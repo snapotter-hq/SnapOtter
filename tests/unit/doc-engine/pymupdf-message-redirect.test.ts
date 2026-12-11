@@ -62,13 +62,16 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
+        "doc_form.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},
         "doc_scrub_meta.py": {"path": dummy_in, "out": dummy_out},
         "doc_sign.py": {"input": dummy_in, "output": dummy_out, "signatures": [dummy_in], "placements": [{"sig": 0, "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1}]},
         "doc_text.py": {"path": dummy_in, "out": dummy_out},
         "doc_to_word.py": {"path": dummy_in, "out": dummy_out},
+        "doc_tables.py": {"path": dummy_in, "out": dummy_out, "mode": "tables", "pages": [1]},
     }
 
     for filename in SCRIPTS:
@@ -146,13 +149,16 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
+        "doc_form.py": {"path": dummy_in, "out": dummy_out},
         "doc_markdown.py": {"path": dummy_in, "out": dummy_out},
         "doc_redact.py": {"path": dummy_in, "out": dummy_out, "terms": ["x"], "caseSensitive": False},
         "doc_scrub_meta.py": {"path": dummy_in, "out": dummy_out},
         "doc_sign.py": {"input": dummy_in, "output": dummy_out, "signatures": [dummy_in], "placements": [{"sig": 0, "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1}]},
         "doc_text.py": {"path": dummy_in, "out": dummy_out},
         "doc_to_word.py": {"path": dummy_in, "out": dummy_out},
+        "doc_tables.py": {"path": dummy_in, "out": dummy_out, "mode": "tables", "pages": [1]},
     }
 
     for filename in SCRIPTS:

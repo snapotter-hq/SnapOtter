@@ -1,8 +1,9 @@
 ---
 description: "Omvandla tal till text med AI-driven transkribering."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 2c0cc1fc4468
+i18n_output_hash: 6a6c7c99e12b
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -20,6 +21,7 @@ Tar emot multipart-formulärdata med en ljudfil och ett JSON-fält `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Språk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Whisper-modellstorlek: `tiny`, `base`, `small`, `medium`. Endast `small` ingår i transkriptionspaketet; övriga storlekar kräver en katalog på `<MODELS_PATH>/faster-whisper-<size>` eller `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` och är långsammare på en CPU |
 | outputFormat | string | No | `"txt"` | Utdataformat: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet ä
 
 ## Notes {#notes}
 
-- Kräver att funktionspaketet **transcription** är installerat. Returnerar `501` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt.
+- Kräver att funktionspaketet **transcription** är installerat. Returnerar `409` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt.
 - Använder faster-whisper för transkribering. Språket `auto` identifierar det talade språket automatiskt.
 - Formaten `srt` och `vtt` innehåller tidsstämplar för varje segment, lämpliga för undertexter.
 - Formatet `txt` returnerar oformaterad text utan tidsstämplar.

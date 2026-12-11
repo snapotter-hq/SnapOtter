@@ -64,6 +64,14 @@ describe("checkBinaryOverrides", () => {
     expect(problems.map((p) => p.variable)).toEqual(["GS_PATH", "PANDOC_PATH"]);
   });
 
+  it("checks TESSERACT_PATH and CAIRE_PATH at boot (#1311)", () => {
+    const problems = checkBinaryOverrides(
+      { TESSERACT_PATH: "/typo/tesseract", CAIRE_PATH: "/typo/caire" },
+      () => "does not exist",
+    );
+    expect(problems.map((p) => p.variable)).toEqual(["TESSERACT_PATH", "CAIRE_PATH"]);
+  });
+
   describe("with the real filesystem probe", () => {
     let dir: string;
 

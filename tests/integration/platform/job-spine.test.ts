@@ -113,14 +113,14 @@ describe("Job spine", () => {
     // Verify durable DB row
     const [job] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
     expect(job).toBeDefined();
-    expect(job!.status).toBe("completed");
-    expect(job!.bytesIn).toBeGreaterThan(0);
-    expect(job!.bytesOut).toBeGreaterThan(0);
-    expect(job!.durationMs).toBeGreaterThanOrEqual(0);
-    expect(job!.startedAt).not.toBeNull();
-    expect(job!.completedAt).not.toBeNull();
-    expect(job!.outputRefs).toBeDefined();
-    expect((job!.outputRefs as string[]).length).toBeGreaterThan(0);
+    expect(job.status).toBe("completed");
+    expect(job.bytesIn).toBeGreaterThan(0);
+    expect(job.bytesOut).toBeGreaterThan(0);
+    expect(job.durationMs).toBeGreaterThanOrEqual(0);
+    expect(job.startedAt).not.toBeNull();
+    expect(job.completedAt).not.toBeNull();
+    expect(job.outputRefs).toBeDefined();
+    expect((job.outputRefs as string[]).length).toBeGreaterThan(0);
     expect(result!.outputRefs).toEqual(job!.outputRefs);
   });
 

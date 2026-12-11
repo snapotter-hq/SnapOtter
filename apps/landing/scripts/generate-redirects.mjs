@@ -5,8 +5,8 @@
 // buildRedirects() is exported (side-effect-free) so a drift test can assert the
 // committed public/_redirects still matches the catalog; the file is only
 // written when this script runs directly (the landing prebuild).
-import { writeFileSync } from "node:fs";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { realpathSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { TOOLS, toolSection } from "@snapotter/shared";
 
 /** Build the full _redirects file contents from the shared TOOLS catalog. */
@@ -32,6 +32,9 @@ function writeRedirects() {
 
 // Write only when executed directly (prebuild); importing for the drift test
 // stays side-effect-free.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   writeRedirects();
 }

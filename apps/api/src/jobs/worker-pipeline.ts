@@ -29,6 +29,7 @@ import {
   updateSingleFileProgressAtomically,
 } from "../routes/progress.js";
 import { isBatchCanceled, recordChildOutcome } from "./batch-progress.js";
+import { reclaimFinishedBatchChildInput } from "./batch-reclaim.js";
 import type { ProgressReporter } from "./monotonic-progress.js";
 import { generatePreview } from "./postprocess.js";
 import { resultPayloadKey, type ToolJobData, type ToolJobResult } from "./types.js";
@@ -251,6 +252,19 @@ export async function processPipelineFinalize(job: Job<ToolJobData>): Promise<To
   const startTime = Date.now();
   const totalSteps = data.totalSteps ?? 0;
 
+  // A pipeline-batch child's step uploads and intermediate outputs are dead
+  // once its row is terminal: the last step's output is copied to
+  // outputs/<child> before this runs. Freeing them here keeps a large batch
+  // from holding every step artifact until batch-finalize (#4179). A no-op for
+  // a single-file pipeline (no parentId).
+  const reclaimChildInputs = () =>
+    reclaimFinishedBatchChildInput({
+      parentId: data.parentId,
+      userId: data.userId,
+      childId: data.jobId,
+      stepCount: totalSteps,
+    });
+
   const steps: Array<{ step: number; toolId: string; size: number; notes?: BatchFileNotes }> = [];
   let firstBytesIn = 0;
   let lastOutputRef = "";
@@ -412,6 +426,7 @@ export async function processPipelineFinalize(job: Job<ToolJobData>): Promise<To
           jobId: data.jobId,
         });
       }
+      reclaimChildInputs();
     }
 
     if (analyticsEnabled()) {
@@ -501,6 +516,7 @@ export async function processPipelineFinalize(job: Job<ToolJobData>): Promise<To
           jobId: data.jobId,
         });
       }
+      reclaimChildInputs();
     }
 
     // Analytics: emit pipeline_executed on failure
@@ -618,6 +634,7 @@ export async function processPipelineFinalize(job: Job<ToolJobData>): Promise<To
           jobId: data.jobId,
         });
       }
+      reclaimChildInputs();
     }
 
     if (analyticsEnabled()) {
@@ -719,6 +736,7 @@ export async function processPipelineFinalize(job: Job<ToolJobData>): Promise<To
         jobId: data.jobId,
       });
     }
+    reclaimChildInputs();
   }
 
   // Analytics: emit pipeline_executed on success

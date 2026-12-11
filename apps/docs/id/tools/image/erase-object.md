@@ -1,8 +1,8 @@
 ---
 description: "Hapus objek yang tidak diinginkan dari gambar dengan inpainting AI (LaMa), dipandu oleh masker area yang akan dihapus."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: e65a266063c4
+i18n_output_hash: e484e70c6bfc
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - Memerlukan model bundle `object-eraser-colorize` terpasang (1-2 GB).
 - Masker harus berdimensi sama dengan gambar sumber. Piksel putih menunjukkan area yang dihapus; AI mengisinya dengan konten yang masuk akal.
 - Menggunakan LaMa (Large Mask Inpainting) secara bawaan.
-- `qualityMode=hq` terlebih dahulu mengisi area bermasker dari sekitarnya, lalu menyempurnakannya dengan inpainting Stable Diffusion 1.5. Tanpa bundle `inpaint-hq`, responsnya `501` dengan `code: "FEATURE_NOT_INSTALLED"`. Pada host CPU yang batas memorinya tidak muat untuk model, responsnya `422` sebelum dijalankan. Pengaturan model adalah variabel [`SD15_INPAINT_*`](/id/guide/configuration#env-sd15-inpaint-dir).
+- `qualityMode=hq` terlebih dahulu mengisi area bermasker dari sekitarnya, lalu menyempurnakannya dengan inpainting Stable Diffusion 1.5. Tanpa bundle `inpaint-hq`, responsnya `409` dengan `code: "FEATURE_NOT_INSTALLED"`. Pada host CPU yang batas memorinya tidak muat untuk model, responsnya `422` sebelum dijalankan. Pengaturan model adalah variabel [`SD15_INPAINT_*`](/id/guide/configuration#env-sd15-inpaint-dir).
 - Untuk format output yang tidak dapat dipratinjau di browser, pratinjau WebP dihasilkan bersama output utama.
 - Mendukung format input HEIC/HEIF, RAW, TGA, PSD, EXR, dan HDR melalui dekode otomatis.

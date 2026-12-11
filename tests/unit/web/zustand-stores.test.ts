@@ -2597,6 +2597,7 @@ const mockApiGet = vi.mocked(apiGet);
 describe("useSettingsStore", () => {
   beforeEach(() => {
     useSettingsStore.setState({
+      settings: {},
       disabledTools: [],
       experimentalEnabled: false,
       defaultToolView: "sidebar",
@@ -2786,7 +2787,6 @@ describe("useFeaturesStore", () => {
       errors: {},
       queued: [],
       installAllActive: false,
-      startTimes: {},
     });
   });
 
@@ -2798,7 +2798,6 @@ describe("useFeaturesStore", () => {
     expect(s.errors).toEqual({});
     expect(s.queued).toEqual([]);
     expect(s.installAllActive).toBe(false);
-    expect(s.startTimes).toEqual({});
   });
 
   it("fetch loads bundles from API", async () => {
@@ -2972,7 +2971,6 @@ describe("useFeaturesStore", () => {
 
     expect(useFeaturesStore.getState().installing["ai-rembg"]).toBeDefined();
     expect(useFeaturesStore.getState().installing["ai-rembg"].percent).toBeGreaterThanOrEqual(5);
-    expect(useFeaturesStore.getState().startTimes["ai-rembg"]).toBeDefined();
   });
 
   it("installBundle sets error on API failure", async () => {

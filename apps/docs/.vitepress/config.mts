@@ -91,6 +91,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   "REST API": "home.card.restApi",
   "Image engine": "sidebar.page.imageEngine",
   "AI engine": "sidebar.page.aiEngine",
+  "OpenWebUI & OpenAPI": "sidebar.page.openwebui",
   Changelog: "nav.changelog",
   "Getting started": "sidebar.guide.gettingStarted",
   Architecture: "sidebar.guide.architecture",
@@ -433,9 +434,11 @@ function buildBaseTheme() {
                 items: [
                   { text: "Resize Image", link: "/tools/image/resize" },
                   { text: "Crop Image", link: "/tools/image/crop" },
+                  { text: "Scan Document", link: "/tools/image/document-scanner" },
                   { text: "Rotate & Flip Image", link: "/tools/image/rotate" },
                   { text: "Convert Image", link: "/tools/image/convert" },
                   { text: "Compress Image", link: "/tools/image/compress" },
+                  { text: "Signature for Forms", link: "/tools/image/signature-for-forms" },
                 ],
               },
               {
@@ -445,6 +448,7 @@ function buildBaseTheme() {
                   { text: "Optimize SVG", link: "/tools/image/optimize-svg" },
                   { text: "Remove Image Metadata", link: "/tools/image/strip-metadata" },
                   { text: "Edit Image Metadata", link: "/tools/image/edit-metadata" },
+                  { text: "Set Image DPI", link: "/tools/image/image-dpi" },
                   { text: "Bulk Rename", link: "/tools/image/bulk-rename" },
                   { text: "Image to PDF", link: "/tools/image/image-to-pdf" },
                   { text: "Favicon Generator", link: "/tools/image/favicon" },
@@ -598,6 +602,10 @@ function buildBaseTheme() {
             text: "PDF",
             items: [
               { text: "PDF to Image", link: "/tools/pdf/pdf-to-image" },
+              {
+                text: "Extract Images from PDF",
+                link: "/tools/pdf/extract-pdf-images",
+              },
               { text: "Merge PDFs", link: "/tools/pdf/merge-pdf" },
               { text: "Split PDF", link: "/tools/pdf/split-pdf" },
               { text: "Compress PDF", link: "/tools/pdf/compress-pdf" },
@@ -622,6 +630,7 @@ function buildBaseTheme() {
               { text: "Redact PDF", link: "/tools/pdf/redact-pdf" },
               { text: "Sign PDF", link: "/tools/pdf/sign-pdf" },
               { text: "PDF to Text", link: "/tools/pdf/pdf-to-text" },
+              { text: "PDF to Excel", link: "/tools/pdf/pdf-to-excel" },
               { text: "PDF to Markdown", link: "/tools/pdf/pdf-to-markdown" },
               { text: "PDF to Word", link: "/tools/pdf/pdf-to-word" },
               { text: "PDF Metadata", link: "/tools/pdf/pdf-metadata" },
@@ -646,6 +655,7 @@ function buildBaseTheme() {
               { text: "Chart Maker", link: "/tools/files/chart-maker" },
               { text: "CSV to Excel", link: "/tools/files/csv-excel" },
               { text: "CSV to JSON", link: "/tools/files/csv-json" },
+              { text: "CSV / Excel to SQL", link: "/tools/files/csv-to-sql" },
               { text: "JSON to XML", link: "/tools/files/json-xml" },
               { text: "Split CSV", link: "/tools/files/split-csv" },
               { text: "Merge CSVs", link: "/tools/files/merge-csvs" },
@@ -666,6 +676,7 @@ function buildBaseTheme() {
         text: "API reference",
         items: [
           { text: "REST API", link: "/api/rest" },
+          { text: "OpenWebUI & OpenAPI", link: "/api/openwebui" },
           { text: "Error codes", link: "/api/errors" },
           { text: "Image engine", link: "/api/image-engine" },
           { text: "AI engine", link: "/api/ai" },

@@ -67,6 +67,7 @@ import {
   acquireInstallLock,
   advanceAiMutationEpoch,
   CPU_NO_AVX_INSTALL_MESSAGE,
+  canReseedFromBakedBase,
   cleanupInterruptedFeatureImports,
   getAiDir,
   getAiMutationEpoch,
@@ -667,6 +668,8 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
           const parsed = JSON.parse(trimmed) as {
             progress?: number;
             stage?: string;
+            bytes?: number;
+            total?: number;
             venvLock?: string;
           };
           if (parsed.venvLock === "acquire") {
@@ -683,17 +686,24 @@ function startInstall(bundleId: string, jobId: string, installLockFd: number): v
             continue;
           }
           if (typeof parsed.progress === "number") {
+            // Byte counts ride only on download frames; dropping them on the
+            // verify/extract/install frames is what lets the client stop
+            // extrapolating time from a parked stage percent (#1050).
+            const hasBytes =
+              typeof parsed.bytes === "number" &&
+              typeof parsed.total === "number" &&
+              parsed.total > 0;
+            const frame = {
+              percent: parsed.progress,
+              stage: parsed.stage ?? "",
+              ...(hasBytes ? { bytes: parsed.bytes, total: parsed.total } : {}),
+            };
             lastProgressAt = Date.now();
-            setInstallProgress(
-              bundleId,
-              { percent: parsed.progress, stage: parsed.stage ?? "" },
-              null,
-            );
+            setInstallProgress(bundleId, frame, null);
             void updateSingleFileProgress({
               jobId,
               phase: "processing",
-              percent: parsed.progress,
-              stage: parsed.stage,
+              ...frame,
             });
           }
         } catch {
@@ -1257,20 +1267,27 @@ async function writeBoundedUpload(
 
 export async function registerFeatureRoutes(app: FastifyInstance): Promise<void> {
   // GET /api/v1/features - List feature bundles and their statuses
-  app.get(
-    "/api/v1/features",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = requireAuth(request, reply);
-      if (!user) return reply;
+  //
+  // No route-level limit: it would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 300/min regardless of the operator setting (#5630). The
+  // web app reads this on load, so the global limiter is the only ceiling.
+  // The admin installs below are writes and keep their limits.
+  app.get("/api/v1/features", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = requireAuth(request, reply);
+    if (!user) return reply;
 
-      // The upscale panel warns before the run that a large photo will be
-      // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
-      // the server stays the source of truth at run time.
-      const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
-      return reply.send({ bundles: getFeatureStates(), upscaleCpuMaxMp });
-    },
-  );
+    // The upscale panel warns before the run that a large photo will be
+    // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
+    // the server stays the source of truth at run time.
+    const upscaleCpuMaxMp = gpuMayBeAvailable("torch") ? null : resolveMaxCpuUpscaleMp();
+    // Lets Settings pick reset copy that matches what this install can do: a
+    // native install keeps the shared venv, so it must not promise a full wipe.
+    return reply.send({
+      bundles: getFeatureStates(),
+      upscaleCpuMaxMp,
+      canReseedVenv: canReseedFromBakedBase(),
+    });
+  });
 
   // POST /api/v1/admin/features/:bundleId/install - Install a feature bundle
   app.post(

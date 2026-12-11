@@ -679,6 +679,8 @@ describe("feature bundle route contracts", () => {
       const res = await postInstall("transcription");
 
       expect(res.statusCode).toBe(500);
+      // This spec runs its routes on a bespoke Fastify app with no production
+      // error handler, so Fastify's default body carries the message.
       expect(JSON.parse(res.body).message).toMatch(/Unable to acquire the AI install lock/);
       expect(hoisted.spawnMock).not.toHaveBeenCalled();
 

@@ -1,9 +1,9 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: e6fea728ba92
 i18n_hash_version: 2
+i18n_output_hash: 0eeb5ffb17af
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Довідник REST API {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | Адмін (`users:manage`; повноваження щодо цілі) | Оновлення ролі або команди користувача |
 | `POST` | `/api/auth/users/:id/reset-password` | Адмін (`users:manage`; повноваження щодо цілі) | Скидання пароля користувача |
 | `DELETE` | `/api/auth/users/:id` | Адмін (`users:manage`; повноваження щодо цілі) | Видалення користувача |
-| `GET` | `/api/v1/config/auth` | Публічний | Перевірка, чи ввімкнено автентифікацію (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Публічний | Перевірка, чи ввімкнено автентифікацію та які методи SSO доступні |
 | `POST` | `/api/auth/mfa/enroll` | Автентиф. | Початок реєстрації TOTP MFA. Потребує корпоративної можливості `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Автентиф. | Підтвердження реєстрації MFA кодом TOTP |
 | `POST` | `/api/auth/mfa/complete` | Публічний | Завершення очікуваного виклику входу MFA |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | Публічний | Служба споживача твердження SAML |
 
 Коли для користувача ввімкнено MFA, `POST /api/auth/login` повертає `{"requiresMfa":true,"mfaToken":"..."}` замість токена сесії. Надішліть цей `mfaToken` разом із кодом TOTP або кодом відновлення на `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` повертає `authEnabled` і `ssoEnforced` на кожному екземплярі. OIDC додає `oidcEnabled`, `oidcProviderName` (null, якщо не задано) і `oidcLoginUrl` лише коли OIDC увімкнено. SAML додає `samlEnabled`, `samlProviderName` і `samlLoginUrl` лише коли SAML увімкнено й ліцензовано. `defaultCredentialsActive` присутній лише коли автентифікацію ввімкнено. `ssoEnforced` залишається false, якщо екземпляр не ліцензовано для примусового SSO.
 
 ### Дозволи {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `resize` | Зміна розміру | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, плюс 23 пресети для соцмереж |
+| `resize` | Зміна розміру | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID полотен для соцмереж), `background` (hex-колір заливки для contain) |
 | `crop` | Обрізання | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Обертання і віддзеркалення | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Сканувати документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Обертання і віддзеркалення | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; лише PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF залишаються чорними) |
 | `convert` | Конвертація | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Стиснення | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Підпис для форм | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Оптимізація {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | Оптимізація SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Видалення метаданих | - |
 | `edit-metadata` | Редагування метаданих | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Задати DPI зображення | `dpi` (1-2400, попередні налаштування 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Масове перейменування | `pattern` (підтримує `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Зображення в PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Генератор фавіконок | `padding`, `backgroundColor`, `borderRadius` - генерує всі стандартні розміри |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `collage` | Колаж / Сітка | `template` (25+ макетів), `gap`, `backgroundColor`, `borderRadius` - багатофайловий |
+| `collage` | Колаж / Сітка | `template`, `gap`, `backgroundColor`, `borderRadius` - багатофайловий |
 | `stitch` | Зшивання / Об'єднання | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - багатофайловий |
 | `split` | Розділення зображення | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Рамка й обрамлення | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | Зміна FPS | `fps` (1-120) |
 | `video-color` | Колір відео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Швидкість відео | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Реверс відео | - (макс. 5 хвилин) |
+| `reverse-video` | Реверс відео | - (типово макс. 5 хвилин; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Нормалізація звуку | - (EBU R128) |
-| `aspect-pad` | Заповнення за співвідношенням | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Заповнення за співвідношенням | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Заповнення розмиттям | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Водяний знак на відео | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Стабілізація відео | `smoothing` (5-60, у кадрах) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | Обрізання аудіо | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулювання гучності | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормалізація звуку | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Затухання аудіо | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Затухання аудіо | `fadeInS` (0-30), `fadeOutS` (0-30); принаймні одне зі значень має бути більше 0 |
 | `reverse-audio` | Реверс аудіо | - |
 | `audio-speed` | Швидкість аудіо | `factor` (0.25-4) |
 | `pitch-shift` | Зсув висоти тону | `semitones` (-12 до 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | Конвертація в PDF/A | - (архівний PDF/A-2) |
 | `crop-pdf` | Обрізання PDF | `mode` (uniform/sides/region), `margin` (0-2000 пунктів), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Змінити розмір сторінок PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (за замовчуванням: true), `margin` (пункти, 0-72, за замовчуванням: 0) |
 | `booklet-pdf` | Буклет PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Водяний знак PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Номери сторінок PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Зведення PDF | - (запікає форми й анотації) |
+| `fill-pdf-form` | Заповнити PDF-форму | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Редагування PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |
+| `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF у Word | - |
+| `extract-pdf-images` | Витягти зображення з PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF у Markdown | - (повертає файл `.md`) |
 | `pdf-metadata` | Метадані PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Конвертація документа | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | Створення діаграм | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV у Excel | `sheet` (номер аркуша для вхідного XLSX) - двонапрямний |
 | `csv-json` | CSV у JSON | `pretty` (bool) - двонапрямний |
+| `csv-to-sql` | CSV / Excel у SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (аркуш XLSX) |
 | `json-xml` | JSON у XML | `pretty` (bool) - двонапрямний |
 | `split-csv` | Розділення CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Об'єднання CSV | - (багатофайловий, збіжні стовпці) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Зберегти іменований конвеєр (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Список збережених конвеєрів (адміни бачать усі; користувачі бачать власні) |
+| `GET` | `/api/v1/pipeline/:id` | Прочитати збережений конвеєр (власник, адміністратор або застарілий конвеєр без власника) |
+| `PUT` | `/api/v1/pipeline/:id` | Оновити назву, опис і кроки конвеєра (власник або адміністратор) |
 | `DELETE` | `/api/v1/pipeline/:id` | Видалити (власник або адмін) |
-| `GET` | `/api/v1/pipeline/tools` | Список ID інструментів, дійсних для кроків конвеєра |
+| `GET` | `/api/v1/pipeline/tools` | Список ID інструментів, дійсних для кроків конвеєра, з назвою, модальністю та прийнятними вхідними даними, якщо інструмент має метадані каталогу |
 
 ## Відстеження прогресу {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Ви можете запросити скасування поставленого в чергу або запущеного завдання за допомогою `POST /api/v1/jobs/:jobId/cancel`. Відповідь: `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | Файл завеликий (див. `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Обробка не вдалася після валідації |
 | 429 | Обмежено за швидкістю (див. `RATE_LIMIT_PER_MIN`) |
-| 501 | Потрібний AI-набір можливостей не встановлено (`FEATURE_NOT_INSTALLED`) |
+| 409 | Потрібний AI-набір можливостей не встановлено (`FEATURE_NOT_INSTALLED`) |
 | 500 | Внутрішня помилка сервера |
+| 503 | Сервер не може зберегти завантаження або результат чи не може запустити потрібний рушій. `code` вказує, що саме. Збій сховища це один із кодів `workspace-cap` (завантаження не вміщується в залишковий простір робочої області), `disk-free-floor` (на диску менше вільного місця, ніж задає поріг), `storage-full`, `storage-not-writable`, `storage-write-failed` або `storage-unavailable` (локальна файлова система або служба S3 недоступна). `ENGINE_UNAVAILABLE` означає, що декодер, ffprobe або qpdf не зміг запуститися. Повторіть спробу за короткий час. Збій сховища зникає, коли звільняється місце або служба сховища відновлюється; `ENGINE_UNAVAILABLE` зникає, коли адміністратор виправляє або перевстановлює рушій. |

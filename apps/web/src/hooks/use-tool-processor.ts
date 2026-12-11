@@ -6,16 +6,18 @@ import {
   PYTHON_SIDECAR_TOOLS,
   TOOLS,
   type ToolRunDegradedProperties,
+  type TranslationKeys,
 } from "@snapotter/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { formatHeaders, parseApiError } from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
+import { asFileErrors, type BatchFileError, parseFileErrorsHeader } from "@/lib/batch-file-errors";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
-import { format } from "@/lib/format";
+import { format, plural } from "@/lib/format";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -28,6 +30,7 @@ import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
 import { MULTI_FILE_TOOLS } from "@/lib/tool-display-modes";
 import { getToolName } from "@/lib/tool-i18n";
+import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { generateId } from "@/lib/utils";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
 
@@ -66,6 +69,20 @@ const IDLE_PROGRESS: ToolProgress = {
   percent: 0,
   elapsed: 0,
 };
+
+/**
+ * The stage line for a job the server reports as queued (#4470). A position,
+ * when the server has one, puts the job in line; without one the line still
+ * explains the wait.
+ */
+function queuedStageText(t: TranslationKeys, locale: string, position: number | undefined): string {
+  if (typeof position === "number" && Number.isFinite(position) && position >= 1) {
+    return format(plural(position, t.tools.processing.queuedPosition, locale), {
+      count: position,
+    });
+  }
+  return t.tools.processing.queuedWaiting;
+}
 
 // AI tools return 202 and deliver results via SSE (not XHR response).
 const AI_PYTHON_TOOLS = new Set<string>(PYTHON_SIDECAR_TOOLS);
@@ -116,8 +133,10 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 export function useToolProcessor(toolId: string) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const tRef = useRef(t);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   tRef.current = t;
   const {
     currentEntry,
@@ -196,6 +215,10 @@ export function useToolProcessor(toolId: string) {
     // through to the single-run settle.
     abandon: (message: string, reason?: string, category?: FeedbackErrorCategory) => boolean;
     onHandlerError: () => void;
+    // Reports the outcome and drops the closure when failRun threw before it
+    // could (#4024). Idempotent: the ref is cleared first, so a second call
+    // finds nothing to report.
+    settleStopped: () => void;
   } | null>(null);
 
   const isAiTool = AI_PYTHON_TOOLS.has(toolId);
@@ -990,6 +1013,19 @@ export function useToolProcessor(toolId: string) {
               return;
             }
 
+            // A queued job publishes nothing until a worker picks it up, so
+            // this replay frame is the only evidence that explains the wait.
+            // Keep the upload's percent and replace the stage with the queue
+            // line; the worker's first real frame takes it from there (#4470).
+            if (data.queued === true) {
+              setProgress((prev) => ({
+                ...prev,
+                phase: "processing",
+                stage: queuedStageText(tRef.current, localeRef.current, data.queuePosition),
+              }));
+              return;
+            }
+
             if (typeof data.percent === "number") {
               const scaled = UPLOAD_WEIGHT + (data.percent / 100) * (100 - UPLOAD_WEIGHT);
               setProgress((prev) => ({
@@ -1114,6 +1150,12 @@ export function useToolProcessor(toolId: string) {
           reportRunEndFailure("Ending a tool run after its panel unmounted failed", cause, toolId);
           // failRun got as far as clearing the job: the run is over.
           if (!activeJobIdRef.current) return;
+          // failRun threw before its teardown could report the outcome (an
+          // error write that never landed). Drop the batch closure and count
+          // the batch here so it does not sit behind a cleared job with no
+          // batch_processed event (#4024). Before the fallback writes, so a
+          // later settle cannot report it twice.
+          batchRun.settleStopped();
         }
       }
       const teardownError = runEndWrites([
@@ -1610,8 +1652,10 @@ export function useToolProcessor(toolId: string) {
           } else {
             let message: string;
             let code: string | undefined;
+            let errorBody: unknown;
             try {
               const body = JSON.parse(xhr.responseText);
+              errorBody = body;
               const bodyCode = (body as { code?: unknown } | null)?.code;
               if (typeof bodyCode === "string" && bodyCode.length > 0) code = bodyCode;
               // Store the canonical "Canceled" sentinel so displayStoredError
@@ -1636,9 +1680,10 @@ export function useToolProcessor(toolId: string) {
             } catch {
               message = format(t.errors.processingFailedWithStatus, { status: xhr.status });
             }
-            // Our API's 413 and a reverse proxy's (an HTML body-size page) mean
-            // the same thing to the user, in their language (#1341).
-            if (xhr.status === 413) message = t.errors.fileTooLarge;
+            // Our API's 413 names the limit in `details`; a reverse proxy's HTML
+            // body-size page does not, so that keeps the generic sentence (#1341,
+            // #5435).
+            if (xhr.status === 413) message = fileTooLargeMessage(t, errorBody);
             failure = {
               message,
               category: xhr.status === 413 ? "upload_error" : undefined,
@@ -1895,8 +1940,10 @@ export function useToolProcessor(toolId: string) {
         setActiveJob(clientJobId, cancelCurrentJob);
 
         // Stops everything that could still act on the run: its timers, its
-        // stream and its batch closure. No store writes.
-        const releaseRun = () => {
+        // stream and its batch closure. No store writes. keepBatchRef leaves
+        // the closure for the caller that takes over a failed error write
+        // (#4024), so it can report batch_processed exactly once.
+        const releaseRun = (keepBatchRef = false) => {
           clearRequestTimer();
           clearJobEvidenceTimer();
           clearStallTimer();
@@ -1905,7 +1952,7 @@ export function useToolProcessor(toolId: string) {
             eventSourceRef.current.close();
             eventSourceRef.current = null;
           }
-          batchRunRef.current = null;
+          if (!keepBatchRef) batchRunRef.current = null;
           setProgress(IDLE_PROGRESS);
         };
 
@@ -1921,10 +1968,12 @@ export function useToolProcessor(toolId: string) {
         // The evidence timer and the cancel 404 end a batch through here, with
         // nothing else left to end it, so a write that throws mustn't skip the
         // rest: the first throw is rethrown once the run is over and reported
-        // (#1814). An error write that throws without landing is different:
-        // the run stays live, as before. The SSE handler's own failure path
-        // (#1287) then ends it with a message, and on the other paths the
-        // cancel button stays armed, so a second click can still end it.
+        // (#1814). An error write that throws without landing is different: the
+        // run is released from the finally, but the batch closure stays for the
+        // caller that takes over. The SSE handler's own failure path (#1287)
+        // then ends it with a message, and the unmount fallback reports the
+        // outcome (#4024), so the run is not left behind and batch_processed
+        // fires once.
         const failRun = (
           message: string,
           reason: string,
@@ -1932,18 +1981,42 @@ export function useToolProcessor(toolId: string) {
           code?: string,
         ) => {
           let teardownError: { cause: unknown } | null = null;
+          let released = false;
+          let keepBatchRef = false;
           try {
             try {
               setError(message, code);
             } catch (cause) {
-              if (useFileStore.getState().error !== message) throw cause;
+              if (useFileStore.getState().error !== message) {
+                // The write never landed. Cleanup still runs below, but the
+                // live caller keeps the batch closure so it can report the
+                // outcome this exit cannot.
+                keepBatchRef = true;
+                throw cause;
+              }
               console.error("Ending the run failed", cause);
               teardownError = { cause };
             }
-            releaseRun();
+            try {
+              releaseRun();
+              released = true;
+            } catch (cause) {
+              console.error("Ending the run failed", cause);
+              teardownError ??= { cause };
+            }
             const writeError = runEndWrites([clearActiveJob, () => setProcessing(false)]);
             teardownError ??= writeError;
           } finally {
+            // The error write above can throw before the teardown runs; the
+            // stream and timers must still go (#4024).
+            if (!released) {
+              try {
+                releaseRun(keepBatchRef);
+              } catch (cause) {
+                console.error("Ending the run failed", cause);
+                teardownError ??= { cause };
+              }
+            }
             // Entries were set to "processing" at kickoff (the reset loop
             // above). A whole-run failure that never reached settleFromZip must
             // settle them, or the result pane keeps pulsing on the stale
@@ -2001,6 +2074,8 @@ export function useToolProcessor(toolId: string) {
         interface ZipSettle {
           fileResults: Record<string, string>;
           fileNotes: Record<string, unknown>;
+          /** Why the uploads missing from fileResults failed (#4199). */
+          fileErrors: Record<string, BatchFileError>;
           status?: number;
         }
 
@@ -2013,7 +2088,7 @@ export function useToolProcessor(toolId: string) {
         let settling = false;
         const settleFromZip = async (
           zipBlob: Blob,
-          { fileResults, fileNotes, status }: ZipSettle,
+          { fileResults, fileNotes, fileErrors, status }: ZipSettle,
         ) => {
           settling = true;
           const entriesCount = useFileStore.getState().entries.length;
@@ -2062,11 +2137,11 @@ export function useToolProcessor(toolId: string) {
             }
             const entryId = captured.id;
             const processedName = fileResults[String(i)];
-            if (processedName && (skipExtraction || (extracted && extracted[processedName]))) {
+            if (processedName && (skipExtraction || extracted?.[processedName])) {
               let processedUrl = null;
               let processedSize = null;
 
-              if (extracted && extracted[processedName]) {
+              if (extracted?.[processedName]) {
                 const ext = processedName.split(".").pop()?.toLowerCase() ?? "";
                 const blobType = MIME_BY_EXT[ext];
                 const blob = new Blob(
@@ -2097,6 +2172,10 @@ export function useToolProcessor(toolId: string) {
               // After a user cancel, a missing result is the cancel doing its
               // job, not a lookup failure.
               if (!canceledByUser) missingResults += 1;
+              // The server sends why each missing result failed (#4199), keyed
+              // like fileResults. The generic text is for a server that sent
+              // nothing (an older build) or a reason the header had no room for.
+              const failure = fileErrors[String(i)];
               updateEntryById(entryId, {
                 // Clear the result so hasProcessed goes false and the failure
                 // screen (guarded by !hasProcessed) renders instead of a stale
@@ -2105,7 +2184,12 @@ export function useToolProcessor(toolId: string) {
                 processedPreviewUrl: null,
                 resultNotes: null,
                 status: "failed",
-                error: canceledByUser ? "Canceled" : t.errors.fileNotFoundInBatch,
+                error: canceledByUser
+                  ? "Canceled"
+                  : (failure?.error ?? t.errors.fileNotFoundInBatch),
+                // A code such as NO_TEXT_LAYER lets this entry offer OCR, the
+                // mixed-batch twin of the run-level code (#4143, #4199).
+                errorCode: canceledByUser ? null : (failure?.code ?? null),
               });
             }
           }
@@ -2165,6 +2249,7 @@ export function useToolProcessor(toolId: string) {
           const url = serverUrl(String(result.downloadUrl));
           const fileResults = (result.fileResults ?? {}) as Record<string, string>;
           const fileNotes = asNotesMap(result.fileNotes);
+          const fileErrors = asFileErrors(result.fileErrors);
           let refusedStatus: number | null = null;
           let zipBlob: Blob | null = null;
           for (let attempt = 0; attempt < 3 && !zipBlob; attempt++) {
@@ -2206,7 +2291,7 @@ export function useToolProcessor(toolId: string) {
             failRun(t.errors.processingInterrupted, "download-failed", "processing_error");
             return;
           }
-          await settleOrFail(zipBlob, { fileResults, fileNotes });
+          await settleOrFail(zipBlob, { fileResults, fileNotes, fileErrors });
         };
 
         batchRunRef.current = {
@@ -2239,6 +2324,14 @@ export function useToolProcessor(toolId: string) {
               canceledByUser ? "canceled" : "frame-handling-failed",
             );
           },
+          settleStopped: () => {
+            if (batchRunRef.current?.jobId !== clientJobId) return;
+            batchRunRef.current = null;
+            trackBatch(
+              canceledByUser ? "canceled" : "failed",
+              canceledByUser ? "canceled" : "panel-unmounted",
+            );
+          },
           onTerminal: (frame) => {
             if (activeJobIdRef.current !== clientJobId) return;
             if (storeWasReset()) return;
@@ -2262,9 +2355,13 @@ export function useToolProcessor(toolId: string) {
             // errors entry (packaging failure, expired result).
             const syntheticError = frame.errors?.find((e) => e.filename === "")?.error;
             const allFilesFailed = frame.totalFiles > 0 && frame.failedFiles >= frame.totalFiles;
+            // The HTTP path labels the same fault with the server's code, so a
+            // frame that carries one uses it here too (#2207). The message
+            // stays the human text either way.
             failRun(
               syntheticError ?? (allFilesFailed ? t.errors.allFilesFailed : t.errors.batchFailed),
-              !syntheticError && allFilesFailed ? "all-files-failed" : "server-failed",
+              frame.code ||
+                (!syntheticError && allFilesFailed ? "all-files-failed" : "server-failed"),
               undefined,
               frame.code,
             );
@@ -2413,11 +2510,13 @@ export function useToolProcessor(toolId: string) {
             // results, but it's logged: silently dropping it would settle every
             // file as fine, the exact thing the notes exist to prevent.
             const fileNotes = parseFileNotesHeader(xhr.getResponseHeader("X-File-Notes"));
+            const fileErrors = parseFileErrorsHeader(xhr.getResponseHeader("X-File-Errors"));
             void settleOrFail(xhr.response as Blob, {
               // Only a canceled run reaches this with null, where an empty map
               // settles the entries as "Canceled" (see above).
               fileResults: fileResults ?? {},
               fileNotes,
+              fileErrors,
               status: xhr.status,
             });
             return;
@@ -2485,8 +2584,9 @@ export function useToolProcessor(toolId: string) {
                 errorMsg = parsed as string;
               }
             }
-            // Our API's 413 and a reverse proxy's mean the same thing (#1341).
-            if (xhr.status === 413) errorMsg = t.errors.fileTooLarge;
+            // Our API's 413 names the limit in `details`; a reverse proxy's does
+            // not, so that keeps the generic sentence (#1341, #5435).
+            if (xhr.status === 413) errorMsg = fileTooLargeMessage(t, parsedJson ? body : null);
             // "Canceled" (not the route's message) so the existing i18n
             // mapping renders it localized.
             failRun(

@@ -1,9 +1,9 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 6038b9cb66e7
 i18n_hash_version: 2
+i18n_output_hash: 8a8495d0ee90
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Referencia de la API REST {#rest-api-reference}
@@ -88,7 +88,7 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; autoridad sobre el objetivo) | Actualizar el rol o el equipo de un usuario |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; autoridad sobre el objetivo) | Restablecer la contraseña de un usuario |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; autoridad sobre el objetivo) | Eliminar un usuario |
-| `GET` | `/api/v1/config/auth` | Público | Comprobar si la autenticación está habilitada (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Público | Comprobar si la autenticación está habilitada y qué métodos SSO se ofrecen |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Iniciar la inscripción de MFA con TOTP. Requiere la función enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirmar la inscripción de MFA con un código TOTP |
 | `POST` | `/api/auth/mfa/complete` | Público | Completar un desafío de inicio de sesión de MFA pendiente |
@@ -101,6 +101,8 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 | `POST` | `/api/auth/saml/callback` | Público | Servicio consumidor de aserciones SAML |
 
 Cuando MFA está habilitado para un usuario, `POST /api/auth/login` devuelve `{"requiresMfa":true,"mfaToken":"..."}` en lugar de un token de sesión. Envía ese `mfaToken` junto con un código TOTP o de recuperación a `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` devuelve `authEnabled` y `ssoEnforced` en todas las instancias. OIDC añade `oidcEnabled`, `oidcProviderName` (null si no se define) y `oidcLoginUrl` solo cuando OIDC está habilitado. SAML añade `samlEnabled`, `samlProviderName` y `samlLoginUrl` solo cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo está presente cuando la autenticación está habilitada. `ssoEnforced` permanece en false salvo que la instancia tenga licencia para la aplicación de SSO.
 
 ### Permisos {#permissions}
 
@@ -166,11 +168,13 @@ Los ajustes preestablecidos de compresión funcionan igual. `compress-image-to-2
 
 | ID de herramienta | Nombre | Ajustes clave |
 |---------|------|-------------|
-| `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, más 23 preajustes de redes sociales |
+| `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ids de lienzo de redes sociales), `background` (color de relleno hexadecimal para contain) |
 | `crop` | Recortar | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Girar y voltear | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Escanear documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Girar y voltear | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siguen en negro) |
 | `convert` | Convertir | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimir | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Firma para formularios | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimización {#optimization}
 
@@ -180,6 +184,7 @@ Los ajustes preestablecidos de compresión funcionan igual. `compress-image-to-2
 | `optimize-svg` | Optimizar SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Eliminar metadatos | - |
 | `edit-metadata` | Editar metadatos | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Definir DPI de la imagen | `dpi` (1-2400, preajustes 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Renombrado masivo | `pattern` (admite `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Imagen a PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Generador de favicon | `padding`, `backgroundColor`, `borderRadius` - genera todos los tamaños estándar |
@@ -253,7 +258,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 
 | ID de herramienta | Nombre | Ajustes clave |
 |---------|------|-------------|
-| `collage` | Collage / Cuadrícula | `template` (más de 25 diseños), `gap`, `backgroundColor`, `borderRadius` - multiarchivo |
+| `collage` | Collage / Cuadrícula | `template`, `gap`, `backgroundColor`, `borderRadius` - multiarchivo |
 | `stitch` | Unir / Combinar | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multiarchivo |
 | `split` | División de imagen | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Borde y marco | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `change-fps` | Cambiar FPS | `fps` (1-120) |
 | `video-color` | Color de vídeo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Velocidad de vídeo | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Invertir vídeo | - (máx. 5 minutos) |
+| `reverse-video` | Invertir vídeo | - (máx. 5 minutos por defecto; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizar audio | - (EBU R128) |
-| `aspect-pad` | Relleno de proporción | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Relleno de proporción | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Relleno difuminado | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Marca de agua en vídeo | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Estabilizar vídeo | `smoothing` (5-60, en fotogramas) |
@@ -316,7 +321,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `trim-audio` | Recortar audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajustar volumen | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizar audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fundido de audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fundido de audio | `fadeInS` (0-30), `fadeOutS` (0-30); al menos uno debe ser mayor que 0 |
 | `reverse-audio` | Invertir audio | - |
 | `audio-speed` | Velocidad de audio | `factor` (0.25-4) |
 | `pitch-shift` | Cambio de tono | `semitones` (-12 a 12) |
@@ -350,15 +355,18 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `pdfa-convert` | Convertir a PDF/A | - (PDF/A-2 de archivo) |
 | `crop-pdf` | Recortar PDF | `mode` (uniform/sides/region), `margin` (0-2000 puntos), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Cambiar tamaño de páginas PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predeterminado: true), `margin` (puntos, 0-72, predeterminado: 0) |
 | `booklet-pdf` | Folleto PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Marca de agua en PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Números de página de PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Aplanar PDF | - (fija formularios y anotaciones) |
+| `fill-pdf-form` | Rellenar formulario PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redactar PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Firmar PDF | Ruta multipart personalizada con PDF `file`, archivos de firma `sig0`, `sig1` y el array JSON `placements` |
 | `pdf-to-text` | PDF a texto | - |
+| `pdf-to-excel` | PDF a Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF a Word | - |
+| `extract-pdf-images` | Extraer imágenes de PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF a Markdown | - (genera un archivo `.md`) |
 | `pdf-metadata` | Metadatos de PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convertir documento | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `chart-maker` | Creador de gráficos | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV a Excel | `sheet` (número de hoja de cálculo para la entrada XLSX) - bidireccional |
 | `csv-json` | CSV a JSON | `pretty` (bool) - bidireccional |
+| `csv-to-sql` | CSV / Excel a SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (hoja de XLSX) |
 | `json-xml` | JSON a XML | `pretty` (bool) - bidireccional |
 | `split-csv` | Dividir CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Combinar CSV | - (multiarchivo, columnas coincidentes) |
@@ -518,8 +527,10 @@ La salida de cada paso es la entrada del siguiente paso. Los pipelines permiten 
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Guardar un pipeline con nombre (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Listar los pipelines guardados (los administradores ven todos; los usuarios ven los propios) |
+| `GET` | `/api/v1/pipeline/:id` | Leer un pipeline guardado (propietario, administrador o pipeline heredado sin propietario) |
+| `PUT` | `/api/v1/pipeline/:id` | Actualizar el nombre, la descripción y los pasos de un pipeline (propietario o administrador) |
 | `DELETE` | `/api/v1/pipeline/:id` | Eliminar (propietario o administrador) |
-| `GET` | `/api/v1/pipeline/tools` | Listar los ID de herramienta válidos para los pasos del pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Listar los ID de herramienta válidos para los pasos del pipeline, con el nombre, la modalidad y las entradas aceptadas cuando la herramienta tiene metadatos de catálogo |
 
 ## Seguimiento del progreso {#progress-tracking}
 
@@ -536,6 +547,8 @@ Formato del evento:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Puedes solicitar la cancelación de un trabajo en cola o en ejecución con `POST /api/v1/jobs/:jobId/cancel`. La respuesta es `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ Todos los errores devuelven JSON:
 | 413 | Archivo demasiado grande (consulta `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Procesamiento fallido tras la validación |
 | 429 | Límite de tasa alcanzado (consulta `RATE_LIMIT_PER_MIN`) |
-| 501 | El paquete de funciones de IA requerido no está instalado (`FEATURE_NOT_INSTALLED`) |
+| 409 | El paquete de funciones de IA requerido no está instalado (`FEATURE_NOT_INSTALLED`) |
 | 500 | Error interno del servidor |
+| 503 | El servidor no puede almacenar la subida o el resultado, o no puede ejecutar el motor que necesita. `code` indica cuál. Un fallo de almacenamiento es uno de `workspace-cap` (la subida no cabe en el espacio de trabajo restante), `disk-free-floor` (el disco está por debajo de su umbral de espacio libre), `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable` (no se puede acceder al sistema de archivos local ni al servicio S3). `ENGINE_UNAVAILABLE` significa que un decodificador, ffprobe o qpdf no pudo ejecutarse. Reinténtelo tras una breve espera. Un fallo de almacenamiento se resuelve cuando se libera espacio o se recupera el servicio de almacenamiento; `ENGINE_UNAVAILABLE` se resuelve cuando un administrador repara o reinstala el motor. |

@@ -1,5 +1,8 @@
 import { ProgressCard } from "@/components/common/progress-card";
-import { ScannedPdfOcrHandoff } from "@/components/common/scanned-pdf-ocr-handoff";
+import {
+  FailedScannedPdfOcrHandoff,
+  ScannedPdfOcrHandoff,
+} from "@/components/common/scanned-pdf-ocr-handoff";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -30,6 +33,12 @@ export function PdfToWordSettings() {
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
       <ScannedPdfOcrHandoff hint={s.scannedHint} label={s.runOcr} testId="pdf-to-word-run-ocr" />
+      {/* A mixed batch reports the scan per file (#4199). */}
+      <FailedScannedPdfOcrHandoff
+        hint={s.scannedHint}
+        label={s.runOcr}
+        testId="pdf-to-word-run-ocr-failed"
+      />
 
       {processing ? (
         <ProgressCard

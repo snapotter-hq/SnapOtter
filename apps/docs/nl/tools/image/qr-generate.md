@@ -1,6 +1,6 @@
 ---
 description: "Genereer QR-codes met aangepaste kleuren en niveaus van foutcorrectie."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 96c7770048b3
 ---
@@ -19,7 +19,7 @@ Accepteert een **JSON body** (geen multipart). Er is geen bestandsupload nodig.
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Inhoud die in de QR-code wordt gecodeerd (1 tot 2000 tekens) |
+| text | string | Ja | - | Inhoud die in de QR-code wordt gecodeerd (1 tot 7089 tekens) |
 | size | number | Nee | `400` | Breedte/hoogte van de uitvoerafbeelding in pixels (100 tot 10000) |
 | errorCorrection | string | Nee | `"M"` | Niveau van foutcorrectie: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | Nee | `"#000000"` | Voorgrond-/modulekleur van de QR-code in hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - De uitvoerbestandsnaam is altijd `qrcode.png`.
 - `originalSize` is altijd 0 omdat deze tool afbeeldingen vanaf nul genereert.
 - Rondom de QR-code is een rustzone (marge) van 2 modules opgenomen.
-- De maximale tekstlengte is 2000 tekens. De werkelijke capaciteit hangt af van het niveau van foutcorrectie en de tekencodering.
+- De maximale tekstlengte is 7089 tekens. De werkelijke capaciteit hangt af van het niveau van foutcorrectie en de tekencodering.
 - Hogere niveaus van foutcorrectie zorgen ervoor dat de QR-code scanbaar blijft, zelfs als deze gedeeltelijk bedekt is, maar verminderen de datacapaciteit.
 - Wanneer een `logoDataUri` is opgegeven, wordt de foutcorrectie automatisch geforceerd naar `H` (30%), zodat de QR-code scanbaar blijft ondanks dat het logo het midden bedekt.

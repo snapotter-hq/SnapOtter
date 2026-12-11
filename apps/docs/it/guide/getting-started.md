@@ -1,9 +1,9 @@
 ---
 description: "Installa SnapOtter con Docker in un solo comando, accedi e apri il tuo primo strumento. Copre accelerazione GPU, macchine piccole, Docker Compose e compilazione dai sorgenti."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 42fc4412494e
+i18n_output_hash: ab27bc362b6e
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Per iniziare {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalità | Numero | Strumenti di esempio |
 |----------|-------|---------------|
-| **Immagine** | 114 | Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato |
+| **Immagine** | 117 | Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato |
 | **Video** | 63 | Taglia, Ritaglia, Comprimi, Converti, Unisci, Estrai audio, Sottotitoli automatici, Video in GIF, Ridimensiona, Stabilizza, preset di formato |
 | **Audio** | 57 | Taglia, Unisci, Converti, Normalizza, Riduzione del rumore, Trascrivi, Cambio di tonalità, Dissolvenza, Creatore di suonerie, preset di formato |
-| **PDF / Documento** | 37 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Word in PDF, Excel in PDF, Ruota, Proteggi, Ripara |
-| **File** | 32 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, preset di formato |
+| **PDF / Documento** | 40 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Word in PDF, Excel in PDF, Ruota, Proteggi, Ripara |
+| **File** | 33 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, CSV / Excel in SQL, preset di formato |
 
 ### Pipeline {#pipelines}
 
@@ -189,6 +189,14 @@ Abilita più utenti con controllo degli accessi basato sui ruoli:
 Crea team in **Impostazioni → Team** per raggruppare gli utenti.
 
 Imposta [`AUTH_ENABLED=true`](/it/guide/configuration#env-auth-enabled) (oppure `false` per uso singolo o personale senza accesso).
+
+### Lingue {#languages}
+
+L'interfaccia è disponibile in 21 lingue, incluso il supporto da destra a sinistra per l'arabo. Ogni utente sceglie una lingua nelle impostazioni, dal selettore del globo nel piè di pagina o dalla pagina di accesso. Gli amministratori impostano la lingua predefinita dell'istanza in Impostazioni → Sistema. La guida alla traduzione elenca tutte le lingue supportate.
+
+### Piattaforme {#platforms}
+
+L'immagine dell'applicazione viene eseguita nativamente su x86-64 e arm64: server Intel e AMD, Mac con Apple Silicon e host ARM a 64 bit. L'ARM a 32 bit (armv7) non è supportato. Controlla i requisiti hardware nella guida al deployment prima di scegliere una macchina.
 
 ## Usalo dal telefono {#use-it-from-your-phone}
 

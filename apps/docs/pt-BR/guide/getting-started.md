@@ -1,9 +1,9 @@
 ---
 description: "Instale o SnapOtter com Docker em um único comando, entre e abra sua primeira ferramenta. Inclui aceleração por GPU, máquinas pequenas, Docker Compose e compilação a partir do código-fonte."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: ac1c113012fe
+i18n_output_hash: dc50ba58e20a
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeiros passos {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalidade | Quantidade | Exemplos de ferramentas |
 |----------|-------|---------------|
-| **Imagem** | 114 | Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
+| **Imagem** | 117 | Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
 | **Vídeo** | 63 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
 | **Áudio** | 57 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
-| **PDF / Documento** | 37 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |
-| **Arquivos** | 32 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, predefinições de formato |
+| **PDF / Documento** | 40 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |
+| **Arquivos** | 33 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, predefinições de formato |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +189,14 @@ Ative vários usuários com controle de acesso baseado em papéis:
 Crie equipes em **Configurações → Equipes** para agrupar usuários.
 
 Defina [`AUTH_ENABLED=true`](/pt-BR/guide/configuration#env-auth-enabled) (ou `false` para uso individual/próprio, sem login).
+
+### Idiomas {#languages}
+
+A interface está disponível em 21 idiomas, incluindo suporte da direita para a esquerda para o árabe. Cada usuário escolhe um idioma nas configurações, no seletor de globo no rodapé ou na página de login. Os administradores definem o padrão da instância em Configurações → Sistema. O guia de tradução lista todos os idiomas suportados.
+
+### Plataformas {#platforms}
+
+A imagem do aplicativo é executada nativamente em x86-64 e arm64: servidores Intel e AMD, Macs com Apple Silicon e hosts ARM de 64 bits. ARM de 32 bits (armv7) não é compatível. Consulte os requisitos de hardware no guia de implantação antes de escolher uma máquina.
 
 ## Use no celular {#use-it-from-your-phone}
 

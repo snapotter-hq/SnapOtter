@@ -32,6 +32,7 @@ import { ToolPage } from "@/pages/tool-page";
 import { useFeaturesStore } from "@/stores/features-store";
 import { type FileEntry, useFileStore } from "@/stores/file-store";
 import { useSettingsStore } from "@/stores/settings-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const storageMap = new Map<string, string>();
 const localStorageMock = {
@@ -80,11 +81,7 @@ beforeEach(() => {
   toastInfoSpy.mockClear();
   Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal("localStorage", localStorageMock);
-  class MockURL extends URL {
-    static createObjectURL = () => `blob:original-input-${++blobCounter}`;
-    static revokeObjectURL = () => {};
-  }
-  vi.stubGlobal("URL", MockURL);
+  stubBlobUrls({ createObjectURL: () => `blob:original-input-${++blobCounter}` });
   vi.stubGlobal(
     "fetch",
     vi.fn(() =>

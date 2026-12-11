@@ -325,6 +325,7 @@ export async function processToolJob(
       let resultFilename: string;
       let resultContentType: string;
       let resultPayload: Record<string, unknown> | undefined;
+      let resultWarnings: string[] | undefined;
       let extraOutputs:
         | Array<{ name: string; buffer?: Buffer; scratchPath?: string; contentType: string }>
         | undefined;
@@ -390,6 +391,9 @@ export async function processToolJob(
         resultFilename = result.filename;
         resultContentType = result.contentType;
         resultPayload = result.resultPayload;
+        if (result.warnings && result.warnings.length > 0) {
+          resultWarnings = result.warnings;
+        }
 
         // Resolve extra outputs with the same buffer/scratchPath duality
         if (result.extraOutputs) {
@@ -558,6 +562,7 @@ export async function processToolJob(
         previewRef,
         ...(stagedSave.fileId && { savedFileId: stagedSave.fileId }),
         ...(stagedSave.error && { autoSaveError: stagedSave.error }),
+        ...(resultWarnings && { warnings: resultWarnings }),
         resultPayload,
       };
       const legacyResult = buildLegacyResultPayload(jobResult, jobId);

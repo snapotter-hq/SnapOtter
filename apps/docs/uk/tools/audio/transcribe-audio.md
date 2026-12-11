@@ -1,8 +1,9 @@
 ---
 description: "Перетворення мовлення на текст за допомогою транскрипції на основі ШІ."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 6a7a86bae8da
+i18n_output_hash: 3cd774db600b
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -20,6 +21,7 @@ i18n_output_hash: 6a7a86bae8da
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Мова: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Розмір моделі Whisper: `tiny`, `base`, `small`, `medium`. У пакеті транскрипції постачається лише `small`; іншим розмірам потрібен каталог у `<MODELS_PATH>/faster-whisper-<size>` або `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, і вони повільніші на CPU |
 | outputFormat | string | No | `"txt"` | Формат виводу: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- Потребує встановлення набору функцій **transcription**. Повертає `501` із кодом `FEATURE_NOT_INSTALLED`, відсутнім `feature`, `featureName` та `estimatedSize`, якщо набір недоступний.
+- Потребує встановлення набору функцій **transcription**. Повертає `409` із кодом `FEATURE_NOT_INSTALLED`, відсутнім `feature`, `featureName` та `estimatedSize`, якщо набір недоступний.
 - Використовує faster-whisper для транскрипції. Мова `auto` визначає мову мовлення автоматично.
 - Формати `srt` та `vtt` включають часові позначки для кожного сегмента, придатні для субтитрів.
 - Формат `txt` повертає простий текст без часових позначок.

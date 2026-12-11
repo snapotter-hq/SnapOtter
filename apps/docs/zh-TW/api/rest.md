@@ -1,9 +1,9 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 52862f6eca28
 i18n_hash_version: 2
+i18n_output_hash: ce55427af5b6
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API 參考 {#rest-api-reference}
@@ -88,7 +88,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 | `PUT` | `/api/auth/users/:id` | Admin（`users:manage`；目標權限） | 更新使用者角色或團隊 |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin（`users:manage`；目標權限） | 重設使用者密碼 |
 | `DELETE` | `/api/auth/users/:id` | Admin（`users:manage`；目標權限） | 刪除使用者 |
-| `GET` | `/api/v1/config/auth` | Public | 檢查是否已啟用驗證（`{ authEnabled: bool }`） |
+| `GET` | `/api/v1/config/auth` | Public | 檢查是否已啟用驗證以及提供哪些 SSO 方式 |
 | `POST` | `/api/auth/mfa/enroll` | Auth | 啟動 TOTP MFA 註冊。需要企業版 `mfa` 功能 |
 | `POST` | `/api/auth/mfa/verify` | Auth | 以 TOTP 代碼確認 MFA 註冊 |
 | `POST` | `/api/auth/mfa/complete` | Public | 完成待處理的 MFA 登入挑戰 |
@@ -101,6 +101,8 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 | `POST` | `/api/auth/saml/callback` | Public | SAML assertion consumer service |
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
+
+`GET /api/v1/config/auth` 在每個執行個體上傳回 `authEnabled` 與 `ssoEnforced`。OIDC 僅在啟用 OIDC 時加入 `oidcEnabled`、`oidcProviderName`（未設定時為 null）與 `oidcLoginUrl`。SAML 僅在啟用 SAML 並取得授權時加入 `samlEnabled`、`samlProviderName` 與 `samlLoginUrl`。`defaultCredentialsActive` 僅在啟用驗證時存在。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 維持 false。
 
 ### 權限 {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `resize` | 調整大小 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`，另有 23 個社群媒體預設 |
+| `resize` | 調整大小 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 個社群媒體畫布 ID）、`background`（contain 用的十六進位填充顏色） |
 | `crop` | 裁切 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
-| `rotate` | 旋轉與翻轉 | `angle`、`horizontal`（bool）、`vertical`（bool） |
+| `document-scanner` | 掃描文件 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | 旋轉與翻轉 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；僅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
 | `convert` | 轉換 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）、`quality` |
 | `compress` | 壓縮 | `mode`（quality/targetSize）、`quality`（1–100）、`targetSizeKb` |
+| `signature-for-forms` | 表單簽名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 最佳化 {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 最佳化 | `precision`（0-8）、`multipass`（bool）、`removeMetadata`（bool）、`pretty`（bool） |
 | `strip-metadata` | 移除中繼資料 | - |
 | `edit-metadata` | 編輯中繼資料 | `title`、`description`、`author`、`copyright`、`keywords`、`gps`（lat/lon）、`dateTime` |
+| `image-dpi` | 設定圖片 DPI | `dpi`（1-2400，預設 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 批次重新命名 | `pattern`（支援 `{n}`、`{date}`、`{original}`）、`startIndex`、`padding` |
 | `image-to-pdf` | 圖片轉 PDF | `pageSize`（A4/Letter/...）、`orientation`、`margin`、`targetSize`（{value, unit}） |
 | `favicon` | Favicon 產生器 | `padding`、`backgroundColor`、`borderRadius` - 產生所有標準尺寸 |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `collage` | 拼貼／網格 | `template`（25+ 種版面）、`gap`、`backgroundColor`、`borderRadius` - 多檔案 |
+| `collage` | 拼貼／網格 | `template`、`gap`、`backgroundColor`、`borderRadius` - 多檔案 |
 | `stitch` | 拼接／合併 | `direction`（horizontal/vertical/grid）、`gap`、`backgroundColor`、`alignment` - 多檔案 |
 | `split` | 影像分割 | `mode`（grid/rows/cols）、`rows`、`cols`、`tileWidth`、`tileHeight` |
 | `border` | 邊框與框架 | `width`、`color`、`style`（solid/gradient/pattern）、`borderRadius`、`padding`、`shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | 變更 FPS | `fps`（1-120） |
 | `video-color` | 影片色彩 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
-| `reverse-video` | 倒轉影片 | - （最多 5 分鐘） |
+| `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 正規化音訊 | - （EBU R128） |
-| `aspect-pad` | 比例填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`color`（hex） |
+| `aspect-pad` | 比例填充 | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）、`ratioW`、`ratioH`、`fill`（pad/blur/crop）、`color`（hex）、`blur`（2-50） |
 | `blur-pad` | 模糊填充 | `target`（16:9/9:16/1:1/4:3/3:4）、`blur`（2-50） |
 | `watermark-video` | 影片浮水印 | `text`、`position`、`fontSize`、`opacity`、`color` |
 | `stabilize-video` | 影片穩定 | `smoothing`（5-60，以影格計） |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 修剪音訊 | `mode`（range/ends）、`startS`、`endS`、`cutStartS`、`cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 至 30） |
 | `normalize-audio` | 正規化音訊 | - （EBU R128，-16 LUFS） |
-| `fade-audio` | 淡入淡出音訊 | `fadeInS`（0-30）、`fadeOutS`（0-30） |
+| `fade-audio` | 淡入淡出音訊 | `fadeInS`（0-30）、`fadeOutS`（0-30）；至少要有一個大於 0 |
 | `reverse-audio` | 倒轉音訊 | - |
 | `audio-speed` | 音訊速度 | `factor`（0.25-4） |
 | `pitch-shift` | 音高位移 | `semitones`（-12 至 12） |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 轉換 | - （封存用 PDF/A-2） |
 | `crop-pdf` | 裁切 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 點）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 調整 PDF 頁面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（預設: true）, `margin`（點，0-72，預設 0） |
 | `booklet-pdf` | 小冊子 PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF 浮水印 | `text`、`position`、`fontSize`、`opacity`、`rotation` |
 | `pdf-page-numbers` | PDF 頁碼 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |
 | `flatten-pdf` | 平面化 PDF | - （將表單與註解烘焙進去） |
+| `fill-pdf-form` | 填寫 PDF 表單 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | 遮蔽 PDF | `terms`（string[]）、`caseSensitive`（bool） |
 | `sign-pdf` | 簽署 PDF | 自訂 multipart 路由，含 PDF `file`、簽名檔案 `sig0`、`sig1` 與 `placements` JSON 陣列 |
 | `pdf-to-text` | PDF 轉文字 | - |
+| `pdf-to-excel` | PDF 轉 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF 轉 Word | - |
+| `extract-pdf-images` | 從 PDF 擷取圖片 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF 轉 Markdown | - （輸出 `.md` 檔案） |
 | `pdf-metadata` | PDF 中繼資料 | `title`、`author`、`subject`、`keywords`、`stripAll` |
 | `convert-document` | 轉換文件 | `format`（docx/odt/rtf/txt） |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 圖表製作 | `kind`（bar/line/pie）、`title`、`width`、`height` |
 | `csv-excel` | CSV 轉 Excel | `sheet`（XLSX 輸入的工作表編號） - 雙向 |
 | `csv-json` | CSV 轉 JSON | `pretty`（bool） - 雙向 |
+| `csv-to-sql` | CSV / Excel 轉 SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX 工作表) |
 | `json-xml` | JSON 轉 XML | `pretty`（bool） - 雙向 |
 | `split-csv` | 分割 CSV | `rowsPerFile`（1-1000000）、`keepHeader`（bool） |
 | `merge-csvs` | 合併 CSV | - （多檔案，欄位需相符） |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 儲存具名管線（`name`、`description`、`steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 列出已儲存的管線（管理員看全部；使用者看自己的） |
+| `GET` | `/api/v1/pipeline/:id` | 讀取已儲存的管線（擁有者、管理員或無擁有者的舊管線） |
+| `PUT` | `/api/v1/pipeline/:id` | 更新管線的名稱、說明與步驟（擁有者或管理員） |
 | `DELETE` | `/api/v1/pipeline/:id` | 刪除（擁有者或管理員） |
-| `GET` | `/api/v1/pipeline/tools` | 列出可用於管線步驟的工具 ID |
+| `GET` | `/api/v1/pipeline/tools` | 列出可用於管線步驟的工具 ID，並在工具具有目錄中繼資料時附上名稱、模態與可接受的輸入 |
 
 ## 進度追蹤 {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 你可以用 `POST /api/v1/jobs/:jobId/cancel` 對排入佇列或執行中的工作要求取消。回應為 `{"canceled":true|false}`。
@@ -778,5 +791,6 @@ SCIM 探索端點為公開。使用者與群組端點需要上方產生的 SCIM 
 | 413 | 檔案太大（見 `MAX_UPLOAD_SIZE_MB`） |
 | 422 | 通過驗證後處理失敗 |
 | 429 | 受速率限制（見 `RATE_LIMIT_PER_MIN`） |
-| 501 | 未安裝所需的 AI 功能 bundle（`FEATURE_NOT_INSTALLED`） |
+| 409 | 未安裝所需的 AI 功能 bundle（`FEATURE_NOT_INSTALLED`） |
 | 500 | 內部伺服器錯誤 |
+| 503 | 伺服器無法儲存上傳內容或結果，或無法執行所需的引擎。`code` 指出是哪一種情況。儲存故障是下列之一：`workspace-cap`（上傳內容放不進剩餘的工作區儲存空間）、`disk-free-floor`（磁碟可用空間低於下限）、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`（無法連線到本機檔案系統或 S3 服務）。`ENGINE_UNAVAILABLE` 表示解碼器、ffprobe 或 qpdf 無法執行。請稍後再試。儲存故障會在釋出空間或儲存服務恢復後消失；`ENGINE_UNAVAILABLE` 會在管理員修復或重新安裝引擎後消失。 |

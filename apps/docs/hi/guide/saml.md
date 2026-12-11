@@ -1,6 +1,6 @@
 ---
 description: "SnapOtter के लिए SAML 2.0 Single Sign-On सेटअप करें। Okta, Azure AD / Entra ID, Google Workspace, और अन्य SAML identity providers के लिए चरण-दर-चरण गाइड।"
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: 2292de650ef6
 i18n_hash_version: 2
@@ -114,6 +114,10 @@ container को पुनः आरंभ करें। login page पर ए
 5. **Set up SnapOtter** के अंतर्गत, **Login URL** कॉपी करें।
 6. `SAML_IDP_SSO_URL` को Login URL पर और `SAML_IDP_CERTIFICATE` को डाउनलोड किए गए certificate की सामग्री पर सेट करें।
 7. **Users and groups** के अंतर्गत application को users या groups सौंपें।
+
+::: tip मुफ़्त OIDC विकल्प
+Entra ID के साथ SAML के लिए एक enterprise license आवश्यक है, लेकिन Entra ID के साथ plain OIDC SSO मुफ़्त है। यदि आपको केवल Entra ID से sign-in चाहिए और SAML की आवश्यकता नहीं है, तो OIDC guide में [Azure AD / Entra ID](/hi/guide/oidc#azure-ad-entra-id) का उपयोग करें।
+:::
 
 ### Google Workspace {#google-workspace}
 

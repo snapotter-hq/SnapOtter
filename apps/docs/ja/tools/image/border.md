@@ -1,6 +1,6 @@
 ---
 description: "予測可能で制御しやすい順序で、画像にボーダー、パディング、角丸、ドロップシャドウを追加します。"
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 5356b70a6b09
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: 5356b70a6b09
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | ボーダーの太さ (ピクセル) (0 ～ 2000) |
+| borderWidth | number | No | 10 | ボーダーの太さ (ピクセル) (0 ～ 16383)。出力は出力ピクセル上限によっても制限されます。 |
 | borderColor | string | No | `"#000000"` | ボーダーの色 (16 進) (例: `#FF0000`) |
 | padding | number | No | 0 | 画像とボーダーの間の内側パディング (ピクセル) (0 ～ 200) |
 | paddingColor | string | No | `"#FFFFFF"` | パディングの塗りつぶし色 (16 進) |

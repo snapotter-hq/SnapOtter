@@ -42,7 +42,6 @@ function renderSection(state: Partial<ReturnType<typeof useFeaturesStore.getStat
     queued: [],
     canceling: [],
     installAllActive: false,
-    startTimes: {},
     fetch: vi.fn(),
     cancelInstall,
     ...state,

@@ -1,6 +1,6 @@
 ---
 description: "Añade superposiciones de texto con estilo, con sombras paralelas y cajas de fondo."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: f76bb6723c6f
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo `settin
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
-| text | string | Sí | - | Texto a superponer (1 a 500 caracteres) |
+| text | string | Sí | - | Texto a superponer. No hay un límite de longitud fijo; el tamaño del contenido de la configuración es el límite. |
 | fontSize | number | No | `48` | Tamaño de fuente en píxeles (8 a 200) |
 | color | string | No | `"#FFFFFF"` | Color del texto en formato hexadecimal (`#RRGGBB`) |
 | position | string | No | `"bottom"` | Ubicación: `top`, `center`, `bottom` o `custom` para colocar el texto en `x` e `y` |

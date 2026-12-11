@@ -1,8 +1,8 @@
 ---
 description: "Hướng dẫn tăng cường bảo mật cho SnapOtter. Bảo mật container, cô lập mạng, Docker secrets, triển khai Kubernetes và các tài liệu tuân thủ."
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 3bd8eb31d2d5
+i18n_output_hash: a6bd479cf019
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-SBOM và bản quét của image phản ánh đúng image theo kiến trúc cụ thể được phát hành cho bản phát hành đó. SBOM và bản quét của archive mô tả riêng archive dựng sẵn. Các bundle model AI được cài sau khi triển khai không nằm trong các SBOM này vì chúng được tải khi runtime.
+SBOM và bản quét của image phản ánh đúng image theo kiến trúc cụ thể được phát hành cho bản phát hành đó. SBOM và bản quét của archive mô tả riêng archive dựng sẵn. Các bundle model AI được cài sau khi triển khai không nằm trong các SBOM này vì chúng được tải khi runtime. Redis nhúng được dựng từ mã nguồn, nên nó xuất hiện trong SBOM của image nhưng không có trong báo cáo Trivy. Workflow theo lịch Embedded Redis Freshness so sánh phiên bản được ghim với upstream và đóng vai trò cảnh báo lệch phiên bản.
 :::

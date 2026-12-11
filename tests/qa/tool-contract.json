@@ -288,6 +288,108 @@
     ]
   },
   {
+    "id": "document-scanner",
+    "name": "Scan Document",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "mode",
+        "values": ["color", "grayscale", "black-white", null]
+      },
+      {
+        "key": "maxDimension",
+        "values": [400, 3200, 6000, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "maxDimension",
+        "value": 399,
+        "why": "below declared min"
+      },
+      {
+        "key": "maxDimension",
+        "value": 6001,
+        "why": "above declared max"
+      },
+      {
+        "key": "maxDimension",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "rotate",
     "name": "Rotate & Flip Image",
     "modality": "image",
@@ -363,6 +465,10 @@
       {
         "key": "vertical",
         "values": [true, false, null]
+      },
+      {
+        "key": "transparent",
+        "values": [true, false, null]
       }
     ],
     "invalidProbes": [
@@ -378,6 +484,11 @@
       },
       {
         "key": "vertical",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "transparent",
         "value": "yes-please",
         "why": "wrong type"
       }
@@ -570,7 +681,7 @@
     "axes": [
       {
         "key": "mode",
-        "values": ["quality", "targetSize", null]
+        "values": ["quality", "targetSize", "minSize", null]
       },
       {
         "key": "quality",
@@ -578,6 +689,10 @@
       },
       {
         "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
+      },
+      {
+        "key": "minSizeKb",
         "values": [1, 51, 101, null]
       }
     ],
@@ -614,6 +729,189 @@
       },
       {
         "key": "targetSizeKb",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "minSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "minSizeKb",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
+    "id": "signature-for-forms",
+    "name": "Signature for Forms",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "width",
+        "values": [1, 8192, 16383, null]
+      },
+      {
+        "key": "height",
+        "values": [1, 8192, 16383, null]
+      },
+      {
+        "key": "background",
+        "values": ["white", "transparent", null]
+      },
+      {
+        "key": "format",
+        "values": ["png", "jpeg", null]
+      },
+      {
+        "key": "maxSizeKb",
+        "values": [1, 5120.5, 10240, null]
+      },
+      {
+        "key": "threshold",
+        "values": [1, 128, 254, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "width",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "height",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "height",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "height",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "background",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "background",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "format",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "format",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": 10241,
+        "why": "above declared max"
+      },
+      {
+        "key": "maxSizeKb",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "threshold",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "threshold",
+        "value": 255,
+        "why": "above declared max"
+      },
+      {
+        "key": "threshold",
         "value": "not-a-number",
         "why": "wrong type"
       }
@@ -1091,6 +1389,108 @@
     ]
   },
   {
+    "id": "image-dpi",
+    "name": "Set Image DPI",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "dpi",
+        "values": [1, 1201, 2400, null]
+      },
+      {
+        "key": "mode",
+        "values": ["metadataOnly", "resample", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "dpi",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "dpi",
+        "value": 2401,
+        "why": "above declared max"
+      },
+      {
+        "key": "dpi",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "bulk-rename",
     "name": "Bulk Rename",
     "modality": "image",
@@ -1383,7 +1783,7 @@
       },
       {
         "key": "hue",
-        "values": [-180, 0, 180, null]
+        "values": [0, 50, 100, null]
       },
       {
         "key": "sharpness",
@@ -1496,16 +1896,6 @@
         "key": "tint",
         "value": "not-a-number",
         "why": "wrong type"
-      },
-      {
-        "key": "hue",
-        "value": -181,
-        "why": "below declared min"
-      },
-      {
-        "key": "hue",
-        "value": 181,
-        "why": "above declared max"
       },
       {
         "key": "hue",
@@ -1679,7 +2069,7 @@
       },
       {
         "key": "amount",
-        "values": [0, 500, 1000, null]
+        "values": [0, 50000000, 100000000, null]
       },
       {
         "key": "radius",
@@ -1810,7 +2200,7 @@
       },
       {
         "key": "amount",
-        "value": 1001,
+        "value": 100000001,
         "why": "above declared max"
       },
       {
@@ -2658,6 +3048,10 @@
         "values": [true, false, null]
       },
       {
+        "key": "outputFormat",
+        "values": ["text", "pdf", null]
+      },
+      {
         "key": "engine",
         "values": ["tesseract", "paddleocr", null]
       }
@@ -2686,6 +3080,16 @@
       {
         "key": "enhance",
         "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
         "why": "wrong type"
       },
       {
@@ -4620,7 +5024,7 @@
     "axes": [
       {
         "key": "fontSize",
-        "values": [8, 504, 1000, null]
+        "values": [8, 8195.5, 16383, null]
       },
       {
         "key": "opacity",
@@ -4643,7 +5047,7 @@
       },
       {
         "key": "fontSize",
-        "value": 1001,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -6200,7 +6604,7 @@
     "axes": [
       {
         "key": "borderWidth",
-        "values": [0, 1000, 2000, null]
+        "values": [0, 8192, 16383, null]
       },
       {
         "key": "padding",
@@ -6239,7 +6643,7 @@
       },
       {
         "key": "borderWidth",
-        "value": 2001,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -6756,7 +7160,7 @@
       },
       {
         "key": "outputSize",
-        "values": [16, 2056, 4096, null]
+        "values": [16, 8200, 16383, null]
       }
     ],
     "invalidProbes": [
@@ -6827,7 +7231,7 @@
       },
       {
         "key": "outputSize",
-        "value": 4097,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -7758,7 +8162,7 @@
     "axes": [
       {
         "key": "width",
-        "values": [4, 34, 64, null]
+        "values": [4, 8194, 16383, null]
       },
       {
         "key": "blur",
@@ -7785,7 +8189,7 @@
       },
       {
         "key": "width",
-        "value": 65,
+        "value": 16384,
         "why": "above declared max"
       },
       {
@@ -8634,15 +9038,33 @@
     "registered": true,
     "axes": [
       {
+        "key": "mode",
+        "values": ["quality", "targetSize", null]
+      },
+      {
         "key": "quality",
         "values": ["light", "balanced", "strong", null]
       },
       {
         "key": "resolution",
         "values": ["original", "1080p", "720p", "480p", null]
+      },
+      {
+        "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
       }
     ],
     "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
       {
         "key": "quality",
         "value": "__snapotter_qa_not_a_member__",
@@ -8661,6 +9083,16 @@
       {
         "key": "resolution",
         "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]
@@ -9413,7 +9845,23 @@
     "axes": [
       {
         "key": "target",
-        "values": ["16:9", "9:16", "1:1", "4:3", "3:4", null]
+        "values": ["16:9", "9:16", "1:1", "4:5", "4:3", "3:4", "custom", null]
+      },
+      {
+        "key": "ratioW",
+        "values": [1, 51, 100, null]
+      },
+      {
+        "key": "ratioH",
+        "values": [1, 51, 100, null]
+      },
+      {
+        "key": "fill",
+        "values": ["pad", "blur", "crop", null]
+      },
+      {
+        "key": "blur",
+        "values": [2, 26, 50, null]
       }
     ],
     "invalidProbes": [
@@ -9425,6 +9873,61 @@
       {
         "key": "target",
         "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "ratioW",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "ratioW",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "ratioW",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "ratioH",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "ratioH",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "ratioH",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "fill",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "fill",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "blur",
+        "value": 1,
+        "why": "below declared min"
+      },
+      {
+        "key": "blur",
+        "value": 51,
+        "why": "above declared max"
+      },
+      {
+        "key": "blur",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]
@@ -10447,8 +10950,16 @@
         "values": ["mp3", "wav", "ogg", "flac", "m4a", null]
       },
       {
+        "key": "mode",
+        "values": ["bitrate", "targetSize", null]
+      },
+      {
         "key": "bitrateKbps",
         "values": [32, 176, 320, null]
+      },
+      {
+        "key": "targetSizeKb",
+        "values": [1, 51, 101, null]
       },
       {
         "key": "sampleRate",
@@ -10467,6 +10978,16 @@
         "why": "wrong type"
       },
       {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
         "key": "bitrateKbps",
         "value": 31,
         "why": "below declared min"
@@ -10478,6 +10999,16 @@
       },
       {
         "key": "bitrateKbps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "targetSizeKb",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "targetSizeKb",
         "value": "not-a-number",
         "why": "wrong type"
       },
@@ -12036,6 +12567,14 @@
       {
         "key": "perSheet",
         "values": [2, 3, 4, 8, 9, 12, 16, null]
+      },
+      {
+        "key": "border",
+        "values": [true, false, null]
+      },
+      {
+        "key": "margin",
+        "values": [0, 36, 72, null]
       }
     ],
     "invalidProbes": [
@@ -12056,6 +12595,26 @@
       },
       {
         "key": "perSheet",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "border",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "margin",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "margin",
+        "value": 73,
+        "why": "above declared max"
+      },
+      {
+        "key": "margin",
         "value": "not-a-number",
         "why": "wrong type"
       }
@@ -12279,6 +12838,29 @@
     "invalidProbes": []
   },
   {
+    "id": "fill-pdf-form",
+    "name": "Fill PDF Form",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "flatten",
+        "values": [true, false, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "flatten",
+        "value": "yes-please",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "pdf-to-text",
     "name": "PDF to Text",
     "modality": "document",
@@ -12290,6 +12872,49 @@
     "registered": true,
     "axes": [],
     "invalidProbes": []
+  },
+  {
+    "id": "pdf-to-excel",
+    "name": "PDF to Excel",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "long",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "mode",
+        "values": ["tables", "text", null]
+      },
+      {
+        "key": "output",
+        "values": ["xlsx", "csv", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "output",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "output",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "pdf-to-markdown",
@@ -12315,6 +12940,54 @@
     "registered": true,
     "axes": [],
     "invalidProbes": []
+  },
+  {
+    "id": "extract-pdf-images",
+    "name": "Extract Images from PDF",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "outputModality": "image",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "minSize",
+        "values": [0, 8192, 16383, null]
+      },
+      {
+        "key": "format",
+        "values": ["original", "png", "jpg", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "minSize",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "minSize",
+        "value": 16384,
+        "why": "above declared max"
+      },
+      {
+        "key": "minSize",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "format",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "format",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "pdf-metadata",
@@ -12556,12 +13229,91 @@
       {
         "key": "pretty",
         "values": [true, false, null]
+      },
+      {
+        "key": "typed",
+        "values": [true, false, null]
       }
     ],
     "invalidProbes": [
       {
         "key": "pretty",
         "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "typed",
+        "value": "yes-please",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
+    "id": "csv-to-sql",
+    "name": "CSV / Excel to SQL",
+    "modality": "file",
+    "section": "files",
+    "acceptedInputs": [".csv", ".tsv", ".xlsx"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "dialect",
+        "values": ["postgres", "mysql", "sqlite", null]
+      },
+      {
+        "key": "createTable",
+        "values": [true, false, null]
+      },
+      {
+        "key": "rowsPerInsert",
+        "values": [1, 501, 1000, null]
+      },
+      {
+        "key": "sheet",
+        "values": [1, 51, 101, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "dialect",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "dialect",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "createTable",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": 1001,
+        "why": "above declared max"
+      },
+      {
+        "key": "rowsPerInsert",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "sheet",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "sheet",
+        "value": "not-a-number",
         "why": "wrong type"
       }
     ]
@@ -12649,7 +13401,7 @@
     "name": "Merge Text Files",
     "modality": "file",
     "section": "files",
-    "acceptedInputs": [".txt", ".md", ".markdown", ".csv", ".log"],
+    "acceptedInputs": [".txt", ".md", ".markdown", ".csv", ".log", ".eml"],
     "executionHint": "fast",
     "isAI": false,
     "registered": true,
@@ -14265,8 +15017,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "mov-to-gif",
@@ -14278,8 +15103,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "mkv-to-gif",
@@ -14291,8 +15189,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "avi-to-gif",
@@ -14304,8 +15275,81 @@
     "outputModality": "image",
     "isAI": false,
     "registered": true,
-    "axes": [],
-    "invalidProbes": []
+    "axes": [
+      {
+        "key": "fps",
+        "values": [1, 16, 30, null]
+      },
+      {
+        "key": "width",
+        "values": [64, 672, 1280, null]
+      },
+      {
+        "key": "startS",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "durationS",
+        "values": [1, 30.5, 60, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 31,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "width",
+        "value": 63,
+        "why": "below declared min"
+      },
+      {
+        "key": "width",
+        "value": 1281,
+        "why": "above declared max"
+      },
+      {
+        "key": "width",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "startS",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "startS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "durationS",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "durationS",
+        "value": 61,
+        "why": "above declared max"
+      },
+      {
+        "key": "durationS",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
   },
   {
     "id": "gif-to-mp4",

@@ -53,7 +53,7 @@ describe("background-replace", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -70,7 +70,7 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("background-removal");
@@ -97,10 +97,10 @@ describe("background-replace", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  // -- Validation: 501 fires before settings parse, so bad hex also 501s --
+  // -- Validation: settings are parsed before the bundle gate, so bad hex is 400 --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 even with invalid color hex (gate fires first)",
+    "returns 400 even with invalid color hex (validates before the gate)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -117,15 +117,16 @@ describe("background-replace", () => {
         body,
       });
 
-      // 501 because the bundle gate fires before settings validation
-      expect(res.statusCode).toBe(501);
+      // 400 because settings are validated before the bundle gate
+      expect(res.statusCode).toBe(400);
       const json = JSON.parse(res.body);
-      expect(json.code).toBe("FEATURE_NOT_INSTALLED");
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
     },
   );
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with gradient settings (gate fires first)",
+    "returns 409 with valid gradient settings (still gated)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -150,14 +151,14 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },
   );
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 with feather and webp format (gate fires first)",
+    "returns 409 with feather and webp format (still gated)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -182,7 +183,7 @@ describe("background-replace", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     },

@@ -3,7 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const submitFeedback = vi.hoisted(() => vi.fn().mockResolvedValue({ ok: true, accepted: true }));
 const trackFeedbackPromptShown = vi.hoisted(() => vi.fn());
@@ -41,10 +41,35 @@ vi.mock("@/stores/analytics-store", () => ({
 }));
 
 import { UsageSurveyOverlay } from "@/components/onboarding/usage-survey-overlay";
+import { useSettingsStore } from "@/stores/settings-store";
 
 // The worker writes this marker on the instance's first successful processing.
 // The survey is only eligible once it exists; without it the overlay stays hidden.
 const PROCESSED = { "onboarding.firstProcessedAt": "2026-01-01T00:00:00Z" };
+
+// Captured so the reset below restores the real action even if a case stubs it.
+const initialFetch = useSettingsStore.getState().fetch;
+
+// The overlay shares the module-level store with the rest of the shell, so each
+// case starts from an empty cache. Without this a previous case's payload would
+// make fetch() early-return and the next case would test nothing.
+function resetSettingsStore() {
+  useSettingsStore.setState({
+    settings: {},
+    disabledTools: [],
+    experimentalEnabled: false,
+    defaultToolView: "sidebar",
+    defaultTheme: "light",
+    instanceHasProcessed: false,
+    loaded: false,
+    loadError: false,
+    fetch: initialFetch,
+  });
+}
+
+beforeEach(() => {
+  resetSettingsStore();
+});
 
 afterEach(() => {
   analyticsConfig.enabled = true;
@@ -133,6 +158,57 @@ describe("UsageSurveyOverlay", () => {
     await settingsReadSettled();
     expect(screen.queryByText("How are you using SnapOtter?")).toBeNull();
     expect(trackFeedbackPromptShown).not.toHaveBeenCalled();
+  });
+
+  // #5634: the overlay used to call apiGet("/v1/settings") itself, so on an
+  // admin page that also mounts the shell both sent the same GET. It now reads
+  // the store's cached payload and calls its fetch(), which early-returns.
+  it("reuses the payload the store already fetched instead of requesting it again", async () => {
+    useAuth.mockReturnValue({ role: "admin", mustChangePassword: false });
+    apiGet.mockResolvedValue({ settings: PROCESSED });
+    useSettingsStore.setState({ settings: PROCESSED, loaded: true, loadError: false });
+
+    renderOverlay();
+
+    expect(await screen.findByText("How are you using SnapOtter?")).toBeDefined();
+    expect(apiGet).not.toHaveBeenCalled();
+  });
+
+  it("fetches through the store when it has no payload yet", async () => {
+    useAuth.mockReturnValue({ role: "admin", mustChangePassword: false });
+    apiGet.mockResolvedValue({ settings: PROCESSED });
+
+    renderOverlay();
+
+    expect(await screen.findByText("How are you using SnapOtter?")).toBeDefined();
+    expect(apiGet.mock.calls.filter(([path]) => path === "/v1/settings")).toHaveLength(1);
+    expect(useSettingsStore.getState().settings).toEqual(PROCESSED);
+  });
+
+  it("stays hidden when the shared settings fetch fails", async () => {
+    useAuth.mockReturnValue({ role: "admin", mustChangePassword: false });
+    apiGet.mockRejectedValue(new Error("network down"));
+
+    renderOverlay();
+
+    await waitFor(() => expect(useSettingsStore.getState().loadError).toBe(true));
+    expect(screen.queryByText("How are you using SnapOtter?")).toBeNull();
+    expect(trackFeedbackPromptShown).not.toHaveBeenCalled();
+  });
+
+  it("hides immediately after a dismissal by updating the store payload", async () => {
+    useAuth.mockReturnValue({ role: "admin", mustChangePassword: false });
+    apiGet.mockResolvedValue({ settings: PROCESSED });
+
+    renderOverlay();
+    await screen.findByText("How are you using SnapOtter?");
+
+    fireEvent.click(screen.getByRole("button", { name: "Don't ask again" }));
+
+    await waitFor(() => expect(screen.queryByText("How are you using SnapOtter?")).toBeNull());
+    expect(useSettingsStore.getState().settings["onboarding.usageSurvey.dismissedAt"]).toEqual(
+      expect.any(String),
+    );
   });
 
   it("shows the telemetry-blind questions after processing and emits a shown event", async () => {

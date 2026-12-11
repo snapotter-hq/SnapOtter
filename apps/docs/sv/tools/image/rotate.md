@@ -1,8 +1,9 @@
 ---
 description: "Rotera bilder i valfri vinkel och vänd horisontellt eller vertikalt."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 79a7660c15b8
+i18n_output_hash: 7e1a38ac510b
+i18n_hash_version: 2
 ---
 
 # Rotera & Vänd bild {#rotate-flip}
@@ -22,6 +23,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | angle | number | Nej | `0` | Rotationsvinkel i grader (medurs). Tar emot valfritt numeriskt värde. |
 | horizontal | boolean | Nej | `false` | Vänd bilden horisontellt (spegla) |
 | vertical | boolean | Nej | `false` | Vänd bilden vertikalt |
+| transparent | boolean | Nej | `false` | Fyll hörnen som en rotation med en vinkel som inte är en multipel av 90 grader lägger till med genomskinlighet. Endast PNG-, WebP-, AVIF-, TIFF- och JXL-utdata kan behålla alfakanalen; JPEG och GIF förblir ogenomskinligt svarta. En uttryckligen angiven bakgrundsfärg har fortfarande företräde. |
 
 ## Exempelförfrågan {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Anteckningar {#notes}
 
 - Rotation appliceras först, sedan vändningsåtgärder.
-- Rotationer som inte är 90 grader (t.ex. 45 grader) förstorar arbetsytan för att rymma den roterade bilden, med transparent eller svart fyllning beroende på utdataformatet.
+- Rotationer som inte är 90 grader (t.ex. 45 grader) förstorar arbetsytan för att rymma den roterade bilden. De frilagda hörnen blir genomskinliga när `transparent` är true och utdataformatet stöder alfa (PNG, WebP, AVIF, TIFF, JXL); JPEG och GIF behåller de ogenomskinligt svarta hörnen.
 - Vanliga värden: 90, 180, 270 för kvartsvarvsrotationer.
 - EXIF-orientering appliceras automatiskt före bearbetning, så rotationen är relativ till den visuella orienteringen.

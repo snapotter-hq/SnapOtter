@@ -1,8 +1,9 @@
 ---
 description: "AI kullanarak görsel arka planını düz bir renk veya gradyanla değiştirin."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 974354540f2e
+i18n_output_hash: cb56d8a35d9e
+i18n_hash_version: 2
 ---
 
 # Arka Plan Değiştirme {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## Notlar {#notes}
 
 - Bu, `202 Accepted` döndüren ve eşzamansız işleyen AI destekli bir araçtır. İlerleme güncellemelerini ve nihai sonucu almak için SSE uç noktasına bağlanın.
-- **background-removal** özellik paketinin yüklü olmasını gerektirir. Paket mevcut değilse `501` döndürür.
+- **background-removal** özellik paketinin yüklü olmasını gerektirir. Paket mevcut değilse `409` döndürür.
 - HEIC, RAW, PSD ve SVG girişleri işlenmeden önce otomatik olarak çözülür.
 - Öznenin çevresindeki saydamlığı korumak için çıktı varsayılan olarak PNG'dir.

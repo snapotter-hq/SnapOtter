@@ -110,7 +110,7 @@ async function renderInDe<T>(hook: () => T) {
 }
 
 function reply(xhr: MockXhr, body: unknown, asBlob: boolean) {
-  xhr.status = 501;
+  xhr.status = 409;
   const json = JSON.stringify(body);
   xhr.responseText = json;
   xhr.response = asBlob ? new Blob([json], { type: "application/json" }) : json;
@@ -197,10 +197,13 @@ describe("feature-not-installed errors are translated (#1410)", () => {
         "processingFailedWithStatus",
         "requestFailedWithStatus",
         "batchFailedWithStatus",
-        "filesFailedSuffix_other",
       ]) {
         expect(tokens(errors[key]), `${locale.code} ${key}`).toEqual(tokens(enErrors[key]));
       }
+      expect(
+        tokens(tr.errors.filesFailedSuffix.other),
+        `${locale.code} filesFailedSuffix.other`,
+      ).toEqual(tokens(en.errors.filesFailedSuffix.other));
       expect(tr.toolSettings["image-to-pdf"].creationFailedWithStatus).not.toContain("{status}");
       expect(tr.toolSettings.favicon.generationFailed).not.toContain("{status}");
       expect(tr.toolSettings["passport-photo"].analysisFailedWithStatus).not.toContain("{status}");
@@ -695,7 +698,7 @@ describe("processing hook errors are translated (#1436, #1923)", () => {
     await vi.waitFor(
       () =>
         expect(view.result.current.value.error).toBe(
-          `Kaputt${format(deErrors.filesFailedSuffix_other, { count: 2 })}`,
+          `Kaputt${format(deErrors.filesFailedSuffix.other, { count: 2 })}`,
         ),
       { timeout: 3_000 },
     );

@@ -5,6 +5,11 @@ import type { Job } from "bullmq";
 import { and, eq, notInArray } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
+import {
+  type BatchFileError,
+  buildFileErrors,
+  mergePreFailureFileErrors,
+} from "../lib/batch-file-errors.js";
 import { type BatchFileNotes, pickChildFileNotes } from "../lib/batch-file-notes.js";
 import { allFailedFault, allFailedInputCode, type BatchFault } from "../lib/engine-unavailable.js";
 import { reportError } from "../lib/error-report.js";
@@ -25,7 +30,11 @@ import {
 import { emitWorkerBatchAudit } from "../lib/tool-audit.js";
 import { cancelBatchJob, completeBatchJob, failBatchJob } from "../routes/progress.js";
 import { isBatchCanceled, readBatchCounters, recordChildOutcome } from "./batch-progress.js";
-import { batchChildDirs, reclaimBatchChildStorage } from "./batch-reclaim.js";
+import {
+  batchChildDirs,
+  reclaimBatchChildStorage,
+  reclaimFinishedBatchChildInput,
+} from "./batch-reclaim.js";
 import { resultPayloadKey, type ToolJobData, type ToolJobResult } from "./types.js";
 import { reportToolJobFailure } from "./worker-shared.js";
 import { processToolJob } from "./worker-tool-job.js";
@@ -70,6 +79,12 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
             ),
           );
         jobsTotal.inc({ pool: job.data.pool, status: "canceled" });
+        // The skipped child is terminal, so its upload is dead too (#4179).
+        reclaimFinishedBatchChildInput({
+          parentId,
+          userId: job.data.userId,
+          childId: job.data.jobId,
+        });
         return {
           outputRefs: [],
           filename: job.data.filename,
@@ -113,6 +128,14 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
         jobId: job.data.jobId,
       });
     }
+    // A failed child is terminal here (its marker below stops BullMQ from
+    // retrying), so its upload is dead and frees the cap while the rest of the
+    // batch runs (#4179).
+    reclaimFinishedBatchChildInput({
+      parentId,
+      userId: job.data.userId,
+      childId: job.data.jobId,
+    });
     // Return a completed job with a failure marker so the parent runs.
     return {
       outputRefs: [],
@@ -140,6 +163,13 @@ export async function processBatchChild(job: Job<ToolJobData>): Promise<ToolJobR
       jobId: job.data.jobId,
     });
   }
+  // The child row is completed, so nothing reads its upload again: the ZIP is
+  // built from the output kept here (#4179).
+  reclaimFinishedBatchChildInput({
+    parentId,
+    userId: job.data.userId,
+    childId: job.data.jobId,
+  });
   return result;
 }
 
@@ -390,6 +420,7 @@ async function storedBatchZipResult(parentId: string): Promise<ToolJobResult | n
         size,
         fileResults: (result?.fileResults ?? {}) as Record<string, string>,
         fileNotes: (result?.fileNotes ?? {}) as Record<string, BatchFileNotes>,
+        fileErrors: (result?.fileErrors ?? {}) as Record<string, BatchFileError>,
       },
     },
   };
@@ -568,6 +599,15 @@ export async function processBatchFinalize(job: Job<ToolJobData>): Promise<ToolJ
   // Per-file notes a single run shows (#1292), keyed exactly like fileResults
   // so they land on the same upload after the flow-to-upload remap.
   const fileNotes: Record<string, BatchFileNotes> = {};
+  // Why each upload that failed did so (#4199). Without it the client can only
+  // see the gap in fileResults and falls back to "not found in batch results",
+  // which hides the tool's own reason and the code a panel keys on. Inputs that
+  // failed before the flow never reach the manifest, so their reasons travel in
+  // the finalize settings and are folded in here (#5737).
+  const fileErrors: Record<string, BatchFileError> = mergePreFailureFileErrors(
+    buildFileErrors(manifest, fileIndexMap),
+    settings.preFailureFaults,
+  );
   const successEntries: Array<{ filename: string; outputRef: string }> = [];
   for (const entry of manifest) {
     if (!entry.outputRef) continue;
@@ -725,6 +765,7 @@ export async function processBatchFinalize(job: Job<ToolJobData>): Promise<ToolJ
           zipFilename,
           fileResults,
           fileNotes,
+          fileErrors,
           totalFiles,
           completedFiles: totalFiles,
           failedFiles,
@@ -794,6 +835,7 @@ export async function processBatchFinalize(job: Job<ToolJobData>): Promise<ToolJ
     zipFilename,
     fileResults,
     fileNotes,
+    fileErrors,
     processedSize: zipSize,
   };
 
@@ -840,7 +882,14 @@ export async function processBatchFinalize(job: Job<ToolJobData>): Promise<ToolJ
     resultPayload: {
       manifest,
       ...(canceled ? { canceled: true } : {}),
-      zip: { key: zipKey, filename: zipFilename, size: zipSize, fileResults, fileNotes },
+      zip: {
+        key: zipKey,
+        filename: zipFilename,
+        size: zipSize,
+        fileResults,
+        fileNotes,
+        fileErrors,
+      },
     },
   };
 }

@@ -385,7 +385,7 @@ describe("find-duplicates skip paths (#1493)", () => {
         ]);
         expect(thumbRes.statusCode).toBe(503);
         expect(JSON.parse(thumbRes.body)).toMatchObject({
-          message: oomMessage,
+          error: oomMessage,
           code: "ENGINE_UNAVAILABLE",
         });
       } finally {
@@ -408,7 +408,7 @@ describe("find-duplicates skip paths (#1493)", () => {
         ]);
         expect(hashRes.statusCode).toBe(503);
         expect(JSON.parse(hashRes.body)).toMatchObject({
-          message: oomMessage,
+          error: oomMessage,
           code: "ENGINE_UNAVAILABLE",
         });
       } finally {

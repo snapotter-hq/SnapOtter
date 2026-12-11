@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 0d5a18c766e9
+i18n_output_hash: dc4b598b6235
 i18n_hash_version: 2
 ---
 # 1.x से 2.0 में अपग्रेड {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 यह प्रति table पंक्तियों की संख्या, disk पर मिली सेव-की-गई library फ़ाइलों की संख्या, और वे job statuses दिखाता है जिन्हें यह normalize करेगा। इसे चालू Postgres की ज़रूरत नहीं है।
+
+यह ऐसी हर SSO पहचान भी बताता है जो एक से अधिक उपयोगकर्ता साझा करते हैं: कौन-सी पंक्ति उसे रखती है और कौन-से उपयोगकर्ता उसके बिना आयात होते हैं। यह जाँच केवल 1.x फ़ाइल के भीतर के डुप्लिकेट को देखती है। जो पहचान 2.0 डेटाबेस में पहले से मौजूद है, उसकी सूचना आयात चलने के बाद मिलती है, इसलिए ड्राई रन साफ़ दिखने पर भी आयात लॉग देखें।
 
 ## क्या साथ आता है, और क्या नहीं {#what-carries-over-and-what-does-not}
 

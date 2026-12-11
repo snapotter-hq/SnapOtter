@@ -69,6 +69,7 @@ vi.mock("@snapotter/ai", async (importOriginal) => {
 });
 
 import {
+  canReseedFromBakedBase,
   getBundleHostUnsupportedReason,
   getModelsDir,
   isFeatureInstalled,
@@ -185,6 +186,13 @@ describe("feature routes on a CPU without AVX (#4680)", () => {
       const res = await app.inject({ method: "GET", url: "/api/v1/features" });
       expect(res.json()).toHaveProperty("upscaleCpuMaxMp", null);
     });
+  });
+
+  it("reports whether Reset can reseed the shared venv, for the pre-click copy (#1137)", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/v1/features" });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().canReseedVenv).toBe(canReseedFromBakedBase());
+    expect(typeof res.json().canReseedVenv).toBe("boolean");
   });
 
   it("refuses the bundle install with FEATURE_CPU_UNSUPPORTED before reserving anything", async () => {

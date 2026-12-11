@@ -1,9 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: ba8ac53b8393
 i18n_hash_version: 2
+i18n_output_hash: 982cbac0e174
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -88,7 +88,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; doelbevoegdheid) | Rol of team van gebruiker bijwerken |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; doelbevoegdheid) | Wachtwoord van gebruiker opnieuw instellen |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; doelbevoegdheid) | Een gebruiker verwijderen |
-| `GET` | `/api/v1/config/auth` | Publiek | Controleren of authenticatie is ingeschakeld (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Publiek | Controleren of authenticatie is ingeschakeld en welke SSO-methoden worden aangeboden |
 | `POST` | `/api/auth/mfa/enroll` | Auth | TOTP MFA-registratie starten. Vereist de enterprise-functie `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | MFA-registratie bevestigen met een TOTP-code |
 | `POST` | `/api/auth/mfa/complete` | Publiek | Een openstaande MFA-inlogverificatie voltooien |
@@ -101,6 +101,8 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 | `POST` | `/api/auth/saml/callback` | Publiek | SAML assertion consumer service |
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` retourneert `authEnabled` en `ssoEnforced` op elke instantie. OIDC voegt `oidcEnabled`, `oidcProviderName` (null wanneer niet ingesteld) en `oidcLoginUrl` alleen toe wanneer OIDC is ingeschakeld. SAML voegt `samlEnabled`, `samlProviderName` en `samlLoginUrl` alleen toe wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` is alleen aanwezig wanneer authenticatie is ingeschakeld. `ssoEnforced` blijft false tenzij de instantie is gelicentieerd voor SSO-afdwinging.
 
 ### Permissies {#permissions}
 
@@ -166,11 +168,13 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 social media-presets |
+| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
 | `crop` | Bijsnijden | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Document scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; alleen PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF blijven zwart) |
 | `convert` | Converteren | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimeren | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Handtekening voor formulieren | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimalisatie {#optimization}
 
@@ -180,6 +184,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 | `optimize-svg` | SVG optimaliseren | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Metadata verwijderen | - |
 | `edit-metadata` | Metadata bewerken | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Afbeeldings-DPI instellen | `dpi` (1-2400, voorinstellingen 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk hernoemen | `pattern` (ondersteunt `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Afbeelding naar PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon-generator | `padding`, `backgroundColor`, `borderRadius` - genereert alle standaardformaten |
@@ -253,7 +258,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `collage` | Collage / raster | `template` (25+ layouts), `gap`, `backgroundColor`, `borderRadius` - meerdere bestanden |
+| `collage` | Collage / raster | `template`, `gap`, `backgroundColor`, `borderRadius` - meerdere bestanden |
 | `stitch` | Aan elkaar plakken / combineren | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - meerdere bestanden |
 | `split` | Afbeelding opsplitsen | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Rand & kader | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `change-fps` | FPS wijzigen | `fps` (1-120) |
 | `video-color` | Videokleur | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videosnelheid | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Video omkeren | - (max 5 minuten) |
+| `reverse-video` | Video omkeren | - (standaard max 5 minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Audio normaliseren | - (EBU R128) |
-| `aspect-pad` | Aspect-opvulling | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect-opvulling | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur-opvulling | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Video van watermerk voorzien | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Video stabiliseren | `smoothing` (5-60, in frames) |
@@ -316,7 +321,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `trim-audio` | Audio inkorten | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume aanpassen | `gainDb` (-30 tot 30) |
 | `normalize-audio` | Audio normaliseren | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Audio faden | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Audio faden | `fadeInS` (0-30), `fadeOutS` (0-30); ten minste één van de twee moet boven 0 liggen |
 | `reverse-audio` | Audio omkeren | - |
 | `audio-speed` | Audiosnelheid | `factor` (0.25-4) |
 | `pitch-shift` | Toonhoogte verschuiven | `semitones` (-12 tot 12) |
@@ -350,15 +355,18 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `pdfa-convert` | PDF/A-conversie | - (archief-PDF/A-2) |
 | `crop-pdf` | PDF bijsnijden | `mode` (uniform/sides/region), `margin` (0-2000 punten), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF-paginaformaat wijzigen | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up-PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up-PDF | `perSheet` (2/3/4/8/9/12/16), `border` (standaard: true), `margin` (punten, 0-72, standaard 0) |
 | `booklet-pdf` | Boekje-PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF van watermerk voorzien | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-paginanummers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF plat maken | - (bakt formulieren en annotaties in) |
+| `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
+| `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF naar Word | - |
+| `extract-pdf-images` | Afbeeldingen uit PDF halen | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF naar Markdown | - (levert een `.md`-bestand) |
 | `pdf-metadata` | PDF-metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Document converteren | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `chart-maker` | Grafiekmaker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV naar Excel | `sheet` (werkbladnummer voor XLSX-invoer) - bidirectioneel |
 | `csv-json` | CSV naar JSON | `pretty` (bool) - bidirectioneel |
+| `csv-to-sql` | CSV / Excel naar SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX-werkblad) |
 | `json-xml` | JSON naar XML | `pretty` (bool) - bidirectioneel |
 | `split-csv` | CSV splitsen | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV's samenvoegen | - (meerdere bestanden, overeenkomende kolommen) |
@@ -518,8 +527,10 @@ De uitvoer van elke stap is de invoer van de volgende stap. Pipelines staan stan
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Een benoemde pipeline opslaan (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Opgeslagen pipelines weergeven (admins zien alles; gebruikers zien de eigen) |
+| `GET` | `/api/v1/pipeline/:id` | Een opgeslagen pipeline lezen (eigenaar, admin of een oudere pipeline zonder eigenaar) |
+| `PUT` | `/api/v1/pipeline/:id` | De naam, beschrijving en stappen van een pipeline bijwerken (eigenaar of admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Verwijderen (eigenaar of admin) |
-| `GET` | `/api/v1/pipeline/tools` | Tool-ID's weergeven die geldig zijn voor pipelinestappen |
+| `GET` | `/api/v1/pipeline/tools` | Tool-ID's weergeven die geldig zijn voor pipelinestappen, met naam, modaliteit en geaccepteerde invoer wanneer de tool catalogusmetadata heeft |
 
 ## Voortgang volgen {#progress-tracking}
 
@@ -536,6 +547,8 @@ Event-formaat:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak met `POST /api/v1/jobs/:jobId/cancel`. De response is `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ Alle fouten retourneren JSON:
 | 413 | Bestand te groot (zie `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Verwerking mislukt na validatie |
 | 429 | Rate-limited (zie `RATE_LIMIT_PER_MIN`) |
-| 501 | Vereiste AI-feature-bundel is niet geïnstalleerd (`FEATURE_NOT_INSTALLED`) |
+| 409 | Vereiste AI-feature-bundel is niet geïnstalleerd (`FEATURE_NOT_INSTALLED`) |
 | 500 | Interne serverfout |
+| 503 | De server kan de upload of het resultaat niet opslaan, of kan de engine die nodig is niet uitvoeren. `code` geeft aan welke. Een opslagfout is een van `workspace-cap` (de upload past niet in de resterende werkruimteopslag), `disk-free-floor` (de schijf zit onder de vrije-ruimtegrens), `storage-full`, `storage-not-writable`, `storage-write-failed` of `storage-unavailable` (het lokale bestandssysteem of de S3-service is onbereikbaar). `ENGINE_UNAVAILABLE` betekent dat een decoder, ffprobe of qpdf niet kon starten. Probeer het na een korte wachttijd opnieuw. Een opslagfout verdwijnt wanneer ruimte vrijkomt of de opslagdienst herstelt; `ENGINE_UNAVAILABLE` verdwijnt wanneer een beheerder de engine repareert of opnieuw installeert. |

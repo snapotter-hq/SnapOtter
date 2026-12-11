@@ -72,6 +72,13 @@ export function sendInputValidationError(
  */
 export interface BatchFault {
   filename?: string;
+  /**
+   * The upload slot the file arrived in. Only the route can know it: a file
+   * that fails input preparation never becomes a flow child, so the finalize
+   * needs this to key its reason alongside `fileResults` (#5737). Ignored by
+   * the all-failed verdict, which weighs faults by count and code.
+   */
+  originalIndex?: number;
   error: string;
   statusCode?: number;
   code?: string;
@@ -156,10 +163,17 @@ export function sharedServerFault(
   if (!first?.code || first.statusCode === undefined || first.statusCode < 500) return null;
   const same = failures.every((f) => f.code === first.code && f.statusCode === first.statusCode);
   if (!same) return null;
+  // Different files under one code can hit different faults (a HEIC decoder and
+  // an out-of-memory decode are both ENGINE_UNAVAILABLE). Keep every distinct
+  // message and hint instead of letting the first file hide the rest (#2214).
+  const errors = [...new Set(failures.map((f) => f.error))];
+  const details = [
+    ...new Set(failures.map((f) => f.details).filter((d): d is string => Boolean(d))),
+  ];
   return {
     statusCode: first.statusCode,
     code: first.code,
-    error: first.error,
-    ...(first.details && { details: first.details }),
+    error: errors.join("; "),
+    ...(details.length > 0 && { details: details.join("; ") }),
   };
 }

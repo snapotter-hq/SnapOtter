@@ -1,3 +1,4 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -72,7 +73,7 @@ export function WatermarkTextControls({
           id="watermark-text-font-size"
           type="range"
           min={8}
-          max={200}
+          max={TOOL_SETTING_LIMITS["watermark-text"].fontSize}
           value={fontSize}
           onChange={(e) => setFontSize(Number(e.target.value))}
           className="w-full mt-1"

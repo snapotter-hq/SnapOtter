@@ -1,14 +1,14 @@
 ---
-description: "Gabungkan beberapa file teks atau Markdown menjadi satu, dengan urutan pilihan Anda."
-i18n_source_hash: 9b3ddd1eba68
+description: "Gabungkan beberapa file teks, Markdown, atau email menjadi satu, dengan urutan pilihan Anda."
+i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: fcb321aff4f2
+i18n_output_hash: 3e34559ede80
 i18n_hash_version: 2
 ---
 
 # Gabung File Teks {#merge-text}
 
-Gabungkan beberapa file teks atau Markdown menjadi satu file. File digabung sesuai urutan unggahan, jadi atur ulang urutannya di daftar file sebelum menjalankan jika urutan penting.
+Gabungkan beberapa file teks, Markdown, atau email menjadi satu file. File digabungkan sesuai urutan unggahan, jadi ubah urutannya di daftar file sebelum menjalankan jika urutan penting.
 
 ## API Endpoint {#api-endpoint}
 
@@ -45,10 +45,11 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 
 ## Catatan {#notes}
 
-- Menerima file `.txt`, `.md`, `.markdown`, `.csv`, dan `.log`, antara 2 hingga 50 per permintaan.
-- Setiap file harus berupa teks UTF-8. File biner atau non-UTF-8 ditolak dan namanya muncul dalam pesan galat.
-- Jika semua input memiliki ekstensi yang sama, keluaran mempertahankannya (`merged.md`, `merged.log`). Input campuran menghasilkan `merged.txt`.
+- Menerima file `.txt`, `.md`, `.markdown`, `.csv`, `.log`, dan `.eml`, antara 2 hingga 50 per permintaan.
+- Setiap file teks harus berupa teks UTF-8. File biner atau teks non-UTF-8 ditolak dan namanya muncul dalam pesan galat.
+- Setiap file `.eml` diratakan sebelum digabung: blok singkat `From`, `To`, `Date`, dan `Subject` hanya dengan header yang dibawa pesan, baris `Attachments` berisi nama lampiran jika ada, lalu isi pesan. Isi lampiran tidak disertakan.
+- Bagian `text/plain` email diutamakan; pesan yang hanya berisi HTML diubah menjadi teks yang mudah dibaca. File `.eml` yang tidak dapat diurai ditolak dan namanya muncul dalam pesan galat.
+- Jika semua input memiliki ekstensi yang sama, keluaran mempertahankannya (`merged.md`, `merged.log`). Input campuran, dan unggahan apa pun yang menyertakan `.eml`, menghasilkan `merged.txt`.
 - Dengan `filename-heading`, keluaran Markdown memakai judul `# name.md`; keluaran teks biasa memakai baris penanda `==> name.txt <==`.
 - Baris kosong di akhir setiap file dipangkas agar pemisah berada rapi di antara dokumen. Byte-order mark di awal dibuang.
 - File CSV digabung sebagai teks biasa. Gunakan [Gabungkan CSV](./merge-csvs) untuk menggabungkan tabel dengan satu baris header.
-- File email `.eml` belum didukung.

@@ -1,6 +1,6 @@
 ---
 description: "Dodawaj stylizowane nakładki tekstowe z cieniami i tłem w formie prostokąta."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 809aee6cbca5
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu i polem JSON `settings`.
 
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
-| text | string | Tak | - | Tekst do nałożenia (1 do 500 znaków) |
+| text | string | Tak | - | Tekst do nałożenia. Nie ma stałego limitu długości; limitem jest rozmiar ładunku ustawień. |
 | fontSize | number | Nie | `48` | Rozmiar czcionki w pikselach (8 do 200) |
 | color | string | Nie | `"#FFFFFF"` | Kolor tekstu w formacie hex (`#RRGGBB`) |
 | position | string | Nie | `"bottom"` | Umieszczenie: `top`, `center`, `bottom` lub `custom`, aby umieścić tekst w punkcie `x` i `y` |

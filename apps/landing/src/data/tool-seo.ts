@@ -6767,7 +6767,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   "video-loudnorm": {
     searchTitle: "Normalize Video Audio Volume Online",
     longDescription:
-      "Bring video audio to a consistent broadcast-standard loudness level using EBU R128 two-pass normalization. This fixes clips that are too quiet or painfully loud without clipping. SnapOtter processes everything on your own server, keeping your media private.",
+      "Bring video audio to a consistent -16 LUFS loudness level for streaming and podcasts using EBU R128 two-pass normalization. This fixes clips that are too quiet or painfully loud without clipping. SnapOtter processes everything on your own server, keeping your media private.",
     useCases: [
       "Equalize volume across interview clips recorded with different microphones before editing",
       "Prepare podcast video episodes so listeners do not need to adjust volume between segments",
@@ -6775,7 +6775,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       "Fix user-submitted event recordings that have wildly inconsistent audio levels",
     ],
     features: [
-      "EBU R128 two-pass loudness normalization to broadcast standard (-14 LUFS)",
+      "EBU R128 two-pass loudness normalization to -16 LUFS for streaming and podcasts",
       "Prevents clipping by applying true-peak limiting during normalization",
       "Leaves the video stream untouched while only re-encoding the audio",
       "Supports MP4, WebM, MOV, and MKV containers",
@@ -6784,7 +6784,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     faqs: [
       {
         q: "What loudness standard does this use?",
-        a: "SnapOtter normalizes to EBU R128 at -14 LUFS, the broadcast standard used by YouTube, Spotify, and major streaming platforms. The two-pass approach measures loudness first, then adjusts precisely. Everything runs locally on your server.",
+        a: "SnapOtter normalizes to -16 LUFS, a target for streaming and podcasts, measured with EBU R128. The two-pass approach measures loudness first, then adjusts precisely. Everything runs locally on your server.",
       },
       {
         q: "Does normalization affect video quality?",
@@ -7439,15 +7439,15 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   "normalize-audio": {
     searchTitle: "Normalize Audio Loudness Levels Free",
     longDescription:
-      "Even out the loudness of an audio file to broadcast-standard levels using EBU R128 normalization. This ensures consistent volume across different recordings and playback environments. SnapOtter processes everything on your own server.",
+      "Even out the loudness of an audio file to -16 LUFS for streaming and podcasts using EBU R128 normalization. This ensures consistent volume across different recordings and playback environments. SnapOtter processes everything on your own server.",
     useCases: [
       "Normalize podcast episodes so all episodes play at the same comfortable volume",
-      "Prepare audio files for radio broadcast compliance with EBU R128 standards",
+      "Prepare audio files for streaming and podcast release with consistent loudness",
       "Even out volume differences between speakers in a multi-guest recording",
       "Standardize loudness across a music library for consistent playlist playback",
     ],
     features: [
-      "EBU R128 loudness normalization to -14 LUFS broadcast standard",
+      "EBU R128 loudness normalization to -16 LUFS for streaming and podcasts",
       "Two-pass analysis for accurate loudness measurement and correction",
       "True-peak limiting to prevent digital clipping during normalization",
       "Supports MP3, WAV, OGG, FLAC, and AAC audio formats",
@@ -7456,7 +7456,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     faqs: [
       {
         q: "What loudness target does normalization use?",
-        a: "SnapOtter normalizes to -14 LUFS following the EBU R128 standard, which is the target used by major streaming platforms like YouTube and Spotify. This ensures your audio sounds consistent everywhere. Processing runs on your server.",
+        a: "SnapOtter normalizes to -16 LUFS, measured with EBU R128. That target suits streaming and podcasts, keeping audio consistent across platforms. Processing runs on your server.",
       },
       {
         q: "Is normalization the same as compression?",
@@ -9440,9 +9440,9 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     ],
   },
   "merge-text": {
-    searchTitle: "Merge Text and Markdown Files Into One",
+    searchTitle: "Merge Text, Markdown and Email Files Into One",
     longDescription:
-      "Join 2 to 50 text, Markdown, CSV or log files into a single file, in the order you arrange them. Put a blank line, a horizontal rule, or each file's name as a heading between them. When every file is Markdown the result is Markdown too, and a file that isn't UTF-8 text is rejected by name instead of turning into garbled characters. Runs on your own SnapOtter instance, so your notes and logs never reach a third party.",
+      "Join 2 to 50 text, Markdown, CSV, log or .eml files into a single file, in the order you arrange them. Put a blank line, a horizontal rule, or each file's name as a heading between them. An email message is flattened first: a short From, To, Date and Subject block, an Attachments line with the filenames, then the plain-text body. When every file is Markdown the result is Markdown too, and a text file that isn't UTF-8 is rejected by name instead of turning into garbled characters. Runs on your own SnapOtter instance, so your notes and logs never reach a third party.",
     useCases: [
       "Stitching chapter or section drafts written as separate Markdown files into one manuscript",
       "Combining a folder of meeting notes into a single document to search or share",
@@ -9452,6 +9452,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     features: [
       "Joins files in the order shown, with drag-to-reorder before you merge",
       "Choice of separator: blank line, horizontal rule, or a filename heading for each file",
+      "Flattens .eml messages to their headers, attachment filenames and plain-text body",
       "Keeps the shared extension, so Markdown inputs come back as merged.md",
       "Rejects binary and non-UTF-8 files with the offending filename in the error",
       "Matches Windows line endings when every input uses them",
@@ -9471,7 +9472,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
       {
         q: "Does it support email files?",
-        a: "Not yet. .eml files aren't accepted, because flattening MIME email into readable text needs its own handling. Supported inputs are .txt, .md, .markdown, .csv and .log.",
+        a: "Yes. An .eml file is flattened to a short From, To, Date and Subject block, an Attachments line with the attachment filenames, and the message body. The plain-text part is used when the message has one, and an HTML-only message is converted to text. Attachment contents are not included.",
       },
     ],
   },

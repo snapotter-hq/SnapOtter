@@ -45,6 +45,7 @@ import {
   type ToolJobResult,
 } from "../jobs/types.js";
 import { autoOrient } from "../lib/auto-orient.js";
+import { type BatchFileError, compactFileErrors } from "../lib/batch-file-errors.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
 import { clientDisconnectSignal } from "../lib/client-disconnect-signal.js";
 import { getSecurityHeaders } from "../lib/csp.js";
@@ -80,7 +81,7 @@ import {
   putObject,
   workspaceHeadroomBytes,
 } from "../lib/object-storage.js";
-import { resolveOcrIngressSettings } from "../lib/ocr-capability.js";
+import { ocrIngressStatus, resolveOcrIngressSettings } from "../lib/ocr-capability.js";
 import { prepareOcrIngressImage } from "../lib/ocr-image-input.js";
 import {
   ocrUploadErrorMessage,
@@ -97,6 +98,7 @@ import {
 } from "../lib/ocr-pdf-ingress.js";
 import { isUniqueViolation } from "../lib/pg-errors.js";
 import { resolveCanonicalToolId, resolveToolPool } from "../lib/pool.js";
+import { rateLimitMax } from "../lib/rate-limit-max.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { toStorableJson } from "../lib/storable-json.js";
@@ -146,7 +148,11 @@ async function readSpooledFile(file: SpooledMultipartFile): Promise<Buffer> {
 export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     "/api/v1/tools/:section/:toolId/batch",
-    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    {
+      config: {
+        rateLimit: { max: rateLimitMax(env.BATCH_RATE_LIMIT_PER_MIN), timeWindow: "1 minute" },
+      },
+    },
     async (
       request: FastifyRequest<{ Params: { section: string; toolId: string } }>,
       reply: FastifyReply,
@@ -379,7 +385,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error:
                   ocrResolution.code === "FEATURE_INCOMPATIBLE"
                     ? "Feature incompatible"
@@ -401,7 +407,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
           const missingBundleId = getFirstMissingBundleForTool(toolId);
           if (missingBundleId) {
             const bundle = FEATURE_BUNDLES[missingBundleId];
-            return reply.status(501).send({
+            return reply.status(409).send({
               error: "Feature not installed",
               code: "FEATURE_NOT_INSTALLED",
               feature: missingBundleId,
@@ -521,7 +527,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 await assertOcrPdfPageSelection(
                   file.path,
                   ocrPdfPagesSetting(resolvedSettingsList[i]),
-                  { signal: ingressSignal, log: request.log },
+                  {
+                    maxPages: env.MAX_OCR_PDF_PAGES,
+                    signal: ingressSignal,
+                    log: request.log,
+                  },
                 );
                 await storeValidatedOcrPdf(file, key, {
                   maxBytes: ocrUploadLimits?.fileBytes ?? file.size,
@@ -573,6 +583,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                     processBuffer,
                     processFilename,
                     scratchDir,
+                    { maxPixels: env.MAX_OCR_INPUT_PIXELS },
                   );
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;
@@ -943,9 +954,11 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 flowChildCount: flowChildren.length,
                 fileIndexMap,
                 // So the finalize weighs every file when deciding whether one
-                // engine fault failed them all (#1627).
+                // engine fault failed them all (#1627), and keys each reason
+                // alongside fileResults (#5737).
                 preFailureFaults: preFailures.map(
-                  ({ filename, error, statusCode, code, details }): BatchFault => ({
+                  ({ originalIndex, filename, error, statusCode, code, details }): BatchFault => ({
+                    originalIndex,
                     filename,
                     error,
                     ...(statusCode !== undefined && { statusCode }),
@@ -1039,6 +1052,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   size: number;
                   fileResults: Record<string, string>;
                   fileNotes?: Record<string, unknown>;
+                  fileErrors?: Record<string, unknown>;
                 };
               }
             | undefined;
@@ -1113,6 +1127,14 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 ),
               ),
             ),
+            // Why each upload missing from X-File-Results failed, keyed the
+            // same way (#4199). The client puts the reason on that file's entry
+            // and can offer OCR for one whose code is NO_TEXT_LAYER.
+            "X-File-Errors": encodeURIComponent(
+              JSON.stringify(
+                compactFileErrors((zip.fileErrors ?? {}) as Record<string, BatchFileError>),
+              ),
+            ),
             ...getSecurityHeaders(),
           });
 
@@ -1131,10 +1153,18 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             });
             // pipe() only unpipes when the destination dies; the source stays
             // open and leaks its descriptor on every mid-download disconnect.
-            reply.raw.on("close", () => {
+            const closeSource = () => {
               stream.destroy();
-            });
+            };
+            reply.raw.on("close", closeSource);
+            reply.raw.on("error", closeSource);
             stream.pipe(reply.raw);
+            // A client that gave up while the batch was still finalizing closed
+            // the response before this branch ran. Its 'close' fired with no
+            // listener, and pipe() to an already-destroyed response leaves the
+            // source open until garbage collection, which Node 25 treats as
+            // fatal. Destroy it here so the descriptor is released now.
+            if (reply.raw.destroyed) closeSource();
           } catch (err) {
             request.log.error({ err, jobId: parentId }, "Failed to open stored batch ZIP");
             reply.raw.destroy(err instanceof Error ? err : new Error(String(err)));

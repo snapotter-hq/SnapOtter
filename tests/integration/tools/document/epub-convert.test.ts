@@ -182,6 +182,18 @@ describe.skipIf(!pandocAvailable())("epub-convert (requires pandoc)", () => {
     expect(dl.payload).toContain("SnapOtter");
   }, 90_000);
 
+  it("converts epub to Markdown without pandoc anchor artifacts", async () => {
+    // Pandoc's EPUB reader wraps each chapter in a span whose id is the
+    // chapter href. The default markdown writer turns it into
+    // `[]{#chapter.xhtml}` (or a raw <span id=...>) at the top of the file
+    // (#4381). The output should be plain Markdown with the body intact.
+    const dl = await convertAndDownload("tiny.epub", EPUB, { format: "md" });
+    expect(dl.payload).toContain("SnapOtter test epub");
+    expect(dl.payload).not.toMatch(/\[\]\{#[^}]*\}/);
+    expect(dl.payload).not.toMatch(/<span\b[^>]*\bid=/);
+    expect(dl.payload).not.toMatch(/^#+ .*\{#[^}]*\}$/m);
+  }, 90_000);
+
   it("inlines embedded EPUB images as data: URIs in HTML output without fetching remote refs", async () => {
     const illustratedEpub = buildRemoteRefEpub("http://127.0.0.1:9", true);
     const dl = await convertAndDownload("illustrated.epub", illustratedEpub, { format: "html" });

@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { hasServerErrorStatus } from "@snapotter/shared";
+import { hasServerErrorStatus, TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import QRCode from "qrcode";
 import sharp from "sharp";
 import { z } from "zod";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
 import { putObject } from "../../lib/object-storage.js";
 
@@ -36,18 +37,15 @@ function qrCapacityMessage(text: string, level: ErrorCorrectionLevel, logoForced
   return `text: ${bytes} bytes is too long for error correction level ${level}, which holds at most ${QR_BYTE_CAPACITY[level]} bytes of general text (more if it is only digits or uppercase letters). ${remedy}`;
 }
 
-const settingsSchema = z.object({
-  text: z.string().min(1).max(2000),
-  size: z.number().min(100).max(10000).default(400),
+export const settingsSchema = z.object({
+  // The densest QR mode (numeric) holds 7,089 characters. The encoder still
+  // checks the lower byte capacity for the chosen error-correction level and
+  // answers with a message naming it (#5380, #4406).
+  text: z.string().min(1).max(TOOL_SETTING_LIMITS["qr-generate"].textLength),
+  size: z.number().min(100).max(TOOL_SETTING_LIMITS["qr-generate"].size).default(400),
   errorCorrection: z.enum(["L", "M", "Q", "H"]).default("M"),
-  foreground: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#000000"),
-  background: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#FFFFFF"),
+  foreground: hexColor.default("#000000"),
+  background: hexColor.default("#FFFFFF"),
   logoDataUri: z
     .string()
     .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/)

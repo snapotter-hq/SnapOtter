@@ -4,13 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Stub the docs dispatcher so we control exactly what stdout the helpers parse.
 const runDocsScript = vi.fn();
+const runDocsScriptWithWarnings = vi.fn(async (...args: unknown[]) => ({
+  stdout: await runDocsScript(...args),
+  warnings: [] as string[],
+}));
 vi.mock("@snapotter/ai", () => ({
   runDocsScript: (...args: unknown[]) => runDocsScript(...args),
+  runDocsScriptWithWarnings: (...args: unknown[]) => runDocsScriptWithWarnings(...args),
 }));
 
 import { isSafeMessageError, isToolInputError, SafeError } from "@snapotter/shared";
 import {
   htmlToPdfPy,
+  pdfExtractImagesPy,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
@@ -48,10 +54,11 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(isToolInputError(e)).toBe(true);
-      expect(e.message).toContain("This PDF is damaged");
-      expect(e.cause).toBe(err);
+      const error = e as SafeError;
+      expect(error.message).toContain("This PDF is damaged");
+      expect(error.cause).toBe(err);
     }
   });
 
@@ -64,7 +71,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });
@@ -78,7 +85,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });
@@ -115,6 +122,50 @@ describe("python-docs sidecar JSON parsing", () => {
   it("parses valid JSON output normally", async () => {
     runDocsScript.mockResolvedValue(JSON.stringify({ found: 3, verified: true }));
     await expect(pdfRedactPy("/in.pdf", "/out.pdf", ["x"], false)).resolves.toEqual({ found: 3 });
+  });
+
+  it("maps an extract-pdf-images code to a ToolInputError", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({ error: "No embedded images", code: "NO_EMBEDDED_IMAGES" }),
+    );
+    const err = await pdfExtractImagesPy("/in.pdf", "/out", {
+      pages: null,
+      minSize: 0,
+      format: "original",
+    }).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as { code?: string }).code).toBe("NO_EMBEDDED_IMAGES");
+  });
+
+  it("returns the extraction report and its skip counts", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({
+        ok: true,
+        pages: 2,
+        selectedPages: [1, 2],
+        images: [{ page: 1, name: "page-1-img-1.jpg", width: 300, height: 200, size: 638 }],
+        skippedSmall: 2,
+        skippedLarge: 0,
+        skippedMasks: 0,
+        duplicates: 1,
+      }),
+    );
+    await expect(
+      pdfExtractImagesPy("/in.pdf", "/out", { pages: [1, 2], minSize: 0, format: "original" }),
+    ).resolves.toMatchObject({
+      pages: 2,
+      selectedPages: [1, 2],
+      skippedSmall: 2,
+      duplicates: 1,
+      images: [{ name: "page-1-img-1.jpg", width: 300, height: 200 }],
+    });
+  });
+
+  it("refuses a malformed image list instead of reporting an empty success", async () => {
+    runDocsScript.mockResolvedValue(JSON.stringify({ ok: true, images: [{ name: 1 }] }));
+    await expect(
+      pdfExtractImagesPy("/in.pdf", "/out", { pages: null, minSize: 0, format: "png" }),
+    ).rejects.toThrow("doc_extract_images failed");
   });
 
   it("throws a safe, diagnosable error (not a bare SyntaxError) when stdout is not JSON", async () => {

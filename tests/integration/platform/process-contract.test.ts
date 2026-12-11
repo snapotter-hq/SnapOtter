@@ -93,11 +93,11 @@ describe("V2 process contract", () => {
     // Verify the durable DB row
     const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
     expect(row).toBeDefined();
-    expect(row!.status).toBe("completed");
-    expect(row!.bytesIn).toBe(4);
-    expect(row!.bytesOut).toBe(8);
-    expect(row!.outputRefs).toBeDefined();
-    expect((row!.outputRefs as string[]).length).toBeGreaterThan(0);
+    expect(row.status).toBe("completed");
+    expect(row.bytesIn).toBe(4);
+    expect(row.bytesOut).toBe(8);
+    expect(row.outputRefs).toBeDefined();
+    expect((row.outputRefs as string[]).length).toBeGreaterThan(0);
   });
 
   it("passes input refs and filenames correctly to processV2", async () => {

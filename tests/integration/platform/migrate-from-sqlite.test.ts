@@ -9,11 +9,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "../../../apps/api/src/db/index.js";
 import { runMigrations } from "../../../apps/api/src/db/migrate.js";
 import {
+  convertRow,
+  type IdentityClaimedByLoginError,
   MIGRATED_TABLES,
   type MigrationResult,
   migrateFromSqlite,
+  twinIdentities,
 } from "../../../apps/api/src/db/migrate-from-sqlite.js";
 import { buildLegacySqlite, seedRealistic1xData } from "../../helpers/legacy-sqlite-fixture.js";
+import { raceRowLocks } from "../../helpers/pg-race.js";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -102,6 +106,79 @@ function buildFixtureSqlite(path: string): void {
   ).run("uf1", "u1", "photo.png", "abc123.png", "image/png", 1024, 1, null, now);
   s.close();
 }
+
+/**
+ * Read-only preview of the duplication detachTwinIdentities settles on import
+ * (#1215). The grouping and the keep-rule must match the copy exactly, or the
+ * dry run would name the wrong row as the one that keeps the identity.
+ */
+describe("twinIdentities", () => {
+  const row = (
+    id: string,
+    username: string,
+    provider: string,
+    externalId: string | null,
+    createdAt: number,
+  ) =>
+    convertRow("users", {
+      id,
+      username,
+      auth_provider: provider,
+      external_id: externalId,
+      created_at: createdAt,
+    });
+
+  it("groups twins by provider and external id, oldest first", () => {
+    expect(
+      twinIdentities([
+        row("u-twin-a", "sso-user-2", "oidc", "ext-twin", 1748000060),
+        row("u-twin-b", "sso-user", "oidc", "ext-twin", 1748000000),
+        row("u-other", "other", "oidc", "ext-other", 1748000000),
+        row("u-local", "admin", "local", null, 1747000000),
+      ]),
+    ).toEqual([
+      {
+        provider: "oidc",
+        externalId: "ext-twin",
+        count: 2,
+        users: [
+          { id: "u-twin-b", username: "sso-user", keepsIdentity: true },
+          { id: "u-twin-a", username: "sso-user-2", keepsIdentity: false },
+        ],
+      },
+    ]);
+  });
+
+  it("breaks a created_at tie on the smallest id, as migration 0008 does", () => {
+    expect(
+      twinIdentities([
+        row("u-z", "younger-by-id", "oidc", "ext-tie", 1748000000),
+        row("u-a", "older-by-id", "oidc", "ext-tie", 1748000000),
+      ])[0].users,
+    ).toEqual([
+      { id: "u-a", username: "older-by-id", keepsIdentity: true },
+      { id: "u-z", username: "younger-by-id", keepsIdentity: false },
+    ]);
+  });
+
+  it("relabels a local row carrying an external id as oidc, like the import does", () => {
+    expect(
+      twinIdentities([
+        row("u-l-1", "one", "local", "sub-789", 1748000000),
+        row("u-l-2", "two", "local", "sub-789", 1748000060),
+      ])[0],
+    ).toMatchObject({ provider: "oidc", externalId: "sub-789", count: 2 });
+  });
+
+  it("returns nothing when every identity is unique", () => {
+    expect(
+      twinIdentities([
+        row("u-1", "one", "oidc", "ext-1", 1748000000),
+        row("u-2", "two", "oidc", "ext-2", 1748000000),
+      ]),
+    ).toEqual([]);
+  });
+});
 
 describe("migrate-from-sqlite", () => {
   const dir = mkdtempSync(join(tmpdir(), "snapotter-migrator-"));
@@ -962,12 +1039,84 @@ describe("migrate-from-sqlite (an identity the target already holds)", () => {
     // must not widen what --force absorbs.
     const run = await importCapturingWarnings(collidingPath, { force: true });
     expect(run.error).toBeInstanceOf(Error);
+    // Only the identity index's 23505 is translated (#1216); a username
+    // collision stays the failure it was, not a login-race story.
+    expect(run.error?.name).not.toBe("IdentityClaimedByLoginError");
     expect(run.result).toBeNull();
     // Nothing landed, so nothing may be reported.
     expect(run.warnings).toEqual([]);
     const rows = (await db.execute(sql`SELECT * FROM users ORDER BY id`)).rows;
     expect(rows.find((u) => u.id === "u-clash")).toBeUndefined();
     expect(rows.find((u) => u.id === "u-held")?.external_id).toBe("ext-held");
+  });
+});
+
+/**
+ * #1216: heldIdentities() reads once, before the users INSERT. An OIDC login
+ * that commits an identity in between is invisible to that read but visible to
+ * the partial unique index, so --force surfaced the bare 23505 #1005 set out to
+ * remove. The advisory lock serializes concurrent imports, not concurrent
+ * logins, and the transaction is READ COMMITTED.
+ */
+describe("migrate-from-sqlite (a login racing the identity pre-scan)", () => {
+  const raceDir = mkdtempSync(join(tmpdir(), "snapotter-migrator-login-race-"));
+  const sourcePath = join(raceDir, "snapotter-1x-handoff.db");
+
+  beforeAll(async () => {
+    buildTwinSource(sourcePath, [
+      {
+        id: "u-handoff",
+        username: "late-arrival",
+        provider: "oidc",
+        externalId: "ext-handoff",
+        createdAt: 1748000000,
+      }, // prettier-ignore
+    ]);
+    await truncateMigratedTables();
+  });
+
+  afterAll(async () => {
+    await truncateMigratedTables();
+  });
+
+  it("names the identity a concurrent login took instead of surfacing 23505", async () => {
+    // Park the import's users INSERT behind an EXCLUSIVE lock; the plain
+    // SELECTs heldIdentities() and the row count use still pass through, so
+    // the pre-scan completes before the contender exists. Commit the login
+    // inside the locking transaction, then let the INSERT reach the index.
+    const outcome = await raceRowLocks<CapturedImport>(
+      "users",
+      1,
+      () => importCapturingWarnings(sourcePath, { force: true }),
+      async (tx) => {
+        await tx.execute(
+          sql`INSERT INTO users (id, username, auth_provider, external_id, created_at, updated_at)
+              VALUES ('u-login-winner', 'first-login', 'oidc', 'ext-handoff', now(), now())`,
+        );
+      },
+    );
+
+    expect(outcome.result).toBeNull();
+    // The named outcome, not the driver's bare 23505. Asserted on `name` so the
+    // teeth check can run this file against unfixed code, where the class does
+    // not exist yet.
+    expect(outcome.error?.name, outcome.error?.message).toBe("IdentityClaimedByLoginError");
+    const error = outcome.error as IdentityClaimedByLoginError;
+    expect(error.identity).toEqual({
+      id: "u-handoff",
+      username: "late-arrival",
+      authProvider: "oidc",
+      externalId: "ext-handoff",
+    });
+    // It names the identity that lost and the login that took it, not the
+    // driver's SQLSTATE.
+    expect(error.message).toContain('oidc identity "ext-handoff"');
+    expect(error.message).toContain("login");
+    expect(error.message).not.toContain("duplicate key value");
+
+    // The import rolled back; only the winning login is in the target.
+    const rows = (await db.execute(sql`SELECT id, external_id FROM users ORDER BY id`)).rows;
+    expect(rows).toEqual([{ id: "u-login-winner", external_id: "ext-handoff" }]);
   });
 });
 

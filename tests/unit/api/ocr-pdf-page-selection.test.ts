@@ -59,6 +59,25 @@ describe("assertOcrPdfPageSelection", () => {
     });
   });
 
+  it("honors a lowered cap from the caller", async () => {
+    mocks.qpdfPageCount.mockResolvedValue(12);
+
+    await expect(
+      assertOcrPdfPageSelection("/tmp/big.pdf", "1-12", { maxPages: 10 }),
+    ).rejects.toMatchObject({
+      code: "TOO_MANY_PAGES",
+      message: "Too many pages for OCR (max 10), selection has 12",
+    });
+  });
+
+  it("accepts more than 50 pages when the caller passes 0", async () => {
+    mocks.qpdfPageCount.mockResolvedValue(80);
+
+    await expect(
+      assertOcrPdfPageSelection("/tmp/big.pdf", "all", { maxPages: 0 }),
+    ).resolves.toBeUndefined();
+  });
+
   it("leaves the cap to the worker when qpdf is unavailable", async () => {
     mocks.qpdfAvailable.mockReturnValue(false);
 

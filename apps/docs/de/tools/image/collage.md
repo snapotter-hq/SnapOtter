@@ -1,13 +1,13 @@
 ---
-description: "Kombiniert mehrere Bilder zu Rastercollagen mit über 25 Vorlagen, einstellbaren Abständen und Ecken sowie Schwenken und Zoomen pro Zelle."
+description: "Kombiniert mehrere Bilder zu Rastercollagen mit vielen Vorlagen, einstellbaren Abständen und Ecken sowie Schwenken und Zoomen pro Zelle."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 480169ab7be2
+i18n_output_hash: 6148f7e13372
 ---
 
 # Collage & Raster {#collage-grid}
 
-Kombiniert mehrere Bilder zu ansprechenden Rastercollagen mit über 25 Vorlagen. Unterstützt Layouts für 2 bis 9 Bilder mit anpassbarem Abstand, Eckenradius, Hintergrundfarbe sowie Schwenk-/Zoom-Steuerung pro Zelle.
+Kombiniert mehrere Bilder zu ansprechenden Rastercollagen mit vielen Vorlagen. Unterstützt Layouts für 2 bis 9 Bilder mit anpassbarem Abstand, Eckenradius, Hintergrundfarbe sowie Schwenk-/Zoom-Steuerung pro Zelle.
 
 ## API-Endpunkt {#api-endpoint}
 

@@ -53,9 +53,10 @@ jobs:
 
       # The docs share the snapotter.com zone, so anything Cloudflare injects
       # at the edge for the zone lands here too (#793). Web Analytics is kept
-      # on purpose and allowlisted; anything else fails the run.
+      # on purpose and allowlisted; Cloudflare Email Obfuscation's
+      # email-decode.min.js is the one other known edge script (#1017).
       - name: Verify the live site loads nothing third-party
-        run: node scripts/check-live-egress.mjs https://docs.snapotter.com/ --allow https://static.cloudflareinsights.com
+        run: node scripts/check-live-egress.mjs https://docs.snapotter.com/ --allow https://static.cloudflareinsights.com --allow-edge /cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
 
       # Same guard as the landing deploy: the snippet is only emitted when the
       # key reaches the build, so check the page visitors get. VitePress

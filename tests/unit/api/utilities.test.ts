@@ -548,7 +548,8 @@ describe("validateImageBuffer", () => {
     // Need non-null bytes to avoid null-byte rejection
     jxlBuf[8] = 0x01;
     const result = await validateImageBuffer(jxlBuf);
-    // JXL is not in CLI_DECODED_FORMATS, so sharp metadata may fail
+    // JXL is in SKIPS_SHARP_METADATA, so the validator skips sharp's metadata
+    // read rather than rejecting the stub
     expect(result).toBeDefined();
     if (result.valid) {
       expect(result.format).toBe("jxl");
@@ -571,8 +572,6 @@ describe("validateImageBuffer", () => {
   // -- Exotic formats from fixture files ------------------------------------
 
   describe("validates exotic formats", () => {
-    const { readFileSync } = require("node:fs");
-
     it("accepts PBM file", async () => {
       const buf = readFixture(fixtures.image.formats("pbm"));
       const result = await validateImageBuffer(buf, "sample.pbm");

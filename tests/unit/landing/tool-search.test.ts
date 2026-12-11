@@ -1,4 +1,4 @@
-import { CATEGORIES, en, TOOLS, toolSection } from "@snapotter/shared";
+import { CATEGORIES, en, loadTranslations, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import {
   buildToolRequestDiscussionUrl,
@@ -162,6 +162,19 @@ const realTools: ToolSearchItem[] = TOOLS.map((tool) => {
     workflowAliases: [],
   };
 });
+
+async function localizedRealTools(locale: string): Promise<ToolSearchItem[]> {
+  const dict = await loadTranslations(locale);
+  const toolStrings =
+    (dict as unknown as { tools?: Record<string, { name?: string; description?: string }> })
+      .tools ?? {};
+  return realTools.map((tool) => ({
+    ...tool,
+    name: toolStrings[tool.id]?.name ?? tool.name,
+    description: toolStrings[tool.id]?.description ?? tool.description,
+    englishName: tool.name,
+  }));
+}
 
 const genericConverterIds = ["convert", "convert-audio", "convert-video", "convert-spreadsheet"];
 const pdfConversionIds = new Set([
@@ -410,6 +423,105 @@ describe("landing searchTools with real catalog metadata", () => {
     expect(result.results[0]?.item.id).toBe(id);
   });
 
+  // #1363: the exact-keyword bonus compares the query against the translated
+  // name, but keywords stay English, so on a translated page the two never
+  // lined up and a bare "compress" left every compress tool tied. The name
+  // check falls back to the English name, so the ranking matches English.
+  it.each(["en", "de", "ja", "fr", "es"])(
+    'a bare "compress" leads with the base tool on the %s page',
+    async (locale) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query: "compress",
+        modality: "all",
+        limit: 8,
+      });
+      expect(result.results[0]?.item.id).toBe("compress");
+    },
+  );
+
+  // #5796: a bare word in the page's own language never equals an English
+  // keyword either, so the bonus could not fire and the five image presets tied
+  // with the base tool. The per-locale verb tables canonicalize it first.
+  it.each([
+    ["en", "compress"],
+    ["de", "komprimieren"],
+    ["ja", "圧縮"],
+    ["fr", "compresser"],
+    ["es", "comprimir"],
+  ])(
+    'a native "compress" search leads with the base tool on the %s page',
+    async (locale, query) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query,
+        modality: "all",
+        limit: 8,
+        locale,
+      });
+      const [top, runnerUp] = result.results;
+      expect(top?.item.id).toBe("compress");
+      // The exact-keyword bonus, not the alphabetical tiebreak: the base tool has
+      // to clear the presets by more than the phrase scores can explain.
+      expect(top?.score).toBeGreaterThan((runnerUp?.score ?? 0) + 50);
+    },
+  );
+
+  it.each([
+    ["50 kb komprimieren", "de"],
+    ["50 kb 圧縮", "ja"],
+    ["50 kb compresser", "fr"],
+    ["50 kb comprimir", "es"],
+  ])(
+    "a sized native query %j still leads with its preset on the %s page",
+    async (query, locale) => {
+      const result = searchTools(await localizedRealTools(locale), {
+        query,
+        modality: "all",
+        limit: 8,
+        locale,
+      });
+      expect(result.results[0]?.item.id).toBe("compress-image-to-50kb");
+    },
+  );
+
+  it.each([
+    ["compress to 50kb", "compress-image-to-50kb"],
+    ["compress image to 50kb", "compress-image-to-50kb"],
+  ])("a sized query %j still leads with %s on a translated page", async (query, id) => {
+    const result = searchTools(await localizedRealTools("de"), {
+      query,
+      modality: "all",
+      limit: 8,
+    });
+    expect(result.results[0]?.item.id).toBe(id);
+  });
+
+  // #1365: the same five presets also repeat "image", so a bare modality word
+  // ranked all of them above the general image tools. A bare word asks for the
+  // general tools; the sized variants only lead a sized query.
+  it.each([
+    ["image", "convert"],
+    ["picture", "convert"],
+  ])("a bare modality word %j leads with %s", (query, id) => {
+    const result = searchTools(realTools, { query, modality: "all", limit: 8 });
+    expect(result.results[0]?.item.id).toBe(id);
+  });
+
+  it("keeps every size preset out of the top five for a bare image query", () => {
+    const ids = searchTools(realTools, { query: "image", modality: "all", limit: 5 }).results.map(
+      (result) => result.item.id,
+    );
+    expect(ids.filter((id) => id.startsWith("compress-image-to-"))).toEqual([]);
+  });
+
+  it("still leads with a size preset when the query names one", () => {
+    const result = searchTools(realTools, {
+      query: "compress image to 50kb",
+      modality: "all",
+      limit: 8,
+    });
+    expect(result.results[0]?.item.id).toBe("compress-image-to-50kb");
+  });
+
   it("does not let a related keyword outrank the tool the word names", () => {
     // rounded-crop lists "favicon" as a keyword; the exact-keyword bonus must
     // not hand it the query the Favicon Generator is named for.
@@ -450,10 +562,17 @@ describe("landing searchTools with real catalog metadata", () => {
   it("gives a bare format word no keyword bonus", () => {
     // Converter presets list their formats as keywords and carry them in their
     // names, so a bonus for "pdf" would lift ten pdf converters over the base
-    // PDF tools and push rotate-pdf and sign-pdf out of the 12-card grid.
+    // PDF tools. The grid is 12 cards and the catalog's own pdf-named tools now
+    // fill it alphabetically, so rotate-pdf and sign-pdf sit just past the cut:
+    // what matters is that every place came from a name match and that the base
+    // tools hold their ground as the window widens.
     const pdf = searchTools(realTools, { query: "pdf", modality: "all", limit: 12 });
     expect(pdf.results.map((r) => r.reason)).not.toContain("keyword exact match");
-    expect(pdf.results.map((r) => r.item.id)).toEqual(
+    expect(pdf.results).toHaveLength(12);
+    expect(pdf.results.map((r) => r.item.id)).toEqual(expect.arrayContaining(["compress-pdf"]));
+    const wider = searchTools(realTools, { query: "pdf", modality: "all", limit: 20 });
+    expect(wider.results.map((r) => r.reason)).not.toContain("keyword exact match");
+    expect(wider.results.map((r) => r.item.id)).toEqual(
       expect.arrayContaining(["rotate-pdf", "sign-pdf"]),
     );
 

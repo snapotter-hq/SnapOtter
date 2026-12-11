@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
-import { apiGet, apiPut } from "@/lib/api";
+import { apiPut } from "@/lib/api";
 import { AUTH_GUARD_UNGATED_PATHS } from "@/lib/auth-routes";
 import {
   canRecordFeedback,
@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { withTimeout } from "@/lib/with-timeout";
 import { useAnalyticsStore } from "@/stores/analytics-store";
+import { useSettingsStore } from "@/stores/settings-store";
 
 // A hung write (connection black-holed, never erroring) would otherwise leave both
 // buttons disabled forever with no exit but a page reload; time it out so the overlay
@@ -49,7 +50,9 @@ export function UsageSurveyOverlay() {
   const analyticsConfigLoaded = useAnalyticsStore((s) => s.configLoaded);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [settings, setSettings] = useState<Record<string, string> | null>(null);
+  const settings = useSettingsStore((s) => s.settings);
+  const fetchSettings = useSettingsStore((s) => s.fetch);
+  const setSetting = useSettingsStore((s) => s.setSetting);
   const [usageType, setUsageType] = useState<FeedbackUsageType | null>(null);
   // The survey asks only what telemetry cannot infer. Modality preference is
   // already visible in tool_used, and install method in instance_started, so
@@ -72,21 +75,22 @@ export function UsageSurveyOverlay() {
 
   useEffect(() => {
     if (!eligibleAuthState || !eligibleRoute) return;
-    apiGet<{ settings: Record<string, string> }>("/v1/settings")
-      .then((data) => setSettings(data.settings))
-      .catch(() => {
-        // Fail closed: without settings we cannot know whether the admin
-        // already answered, and showing the full-screen overlay while the
-        // API is unhealthy would soft-lock them (the dismiss/continue
-        // writes would fail against the same unhealthy API). Skipping the
-        // survey for this load is the cheap, recoverable outcome.
-      });
-  }, [eligibleAuthState, eligibleRoute]);
+    // Shares the shell's in-flight /v1/settings request instead of issuing a
+    // second GET. fetch() early-returns once the store has a payload.
+    void fetchSettings();
+  }, [eligibleAuthState, eligibleRoute, fetchSettings]);
 
+  // The settings payload is the visibility gate, like the migration banner. A
+  // failed shared fetch leaves it empty, so the first-processing marker is
+  // absent and the overlay stays hidden: without settings we cannot know
+  // whether the admin already answered, and showing the survey while the API
+  // is unhealthy would soft-lock them (the dismiss/continue writes would fail
+  // against the same unhealthy API). Skipping it for this load is the cheap,
+  // recoverable outcome. A rejected fetch settles with loadError rather than a
+  // thrown error, so there is no catch here.
   const visible =
     eligibleAuthState &&
     eligibleRoute &&
-    settings !== null &&
     shouldShowUsageSurvey({
       settings,
       role,
@@ -119,7 +123,7 @@ export function UsageSurveyOverlay() {
   async function recordSettingsKey(key: string) {
     const value = new Date().toISOString();
     await withTimeout(apiPut("/v1/settings", { [key]: value }), WRITE_TIMEOUT_MS);
-    setSettings((current) => ({ ...(current ?? {}), [key]: value }));
+    setSetting(key, value);
   }
 
   async function handleContinue() {

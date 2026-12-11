@@ -1,5 +1,6 @@
 import { isToolInputError, ToolInputError } from "@snapotter/shared";
 import sharp, { type Metadata, type Sharp } from "sharp";
+import { apngFrameCount, decodeApngFrames, encodeApng, readApng } from "./apng.js";
 import { asDecoderOutOfMemory, DecoderOutOfMemoryError } from "./format-decoders.js";
 import { assertGifWorkload, MAX_GIF_FRAMES } from "./gif-limits.js";
 import { logger } from "./logger.js";
@@ -24,6 +25,10 @@ import { type EncoderOptions, type OutputFormat, outputFormatFor } from "./outpu
  *     operation that rebuilds from a raw buffer loses the page count because
  *     Sharp ignores `pages`/`pageHeight` on raw input. Those go frame by frame
  *     through `mapFrames`.
+ *
+ * APNG (#1181) never uses the strip at all. Sharp decodes one frame and does
+ * not stack them even with `animated: true`, and it has no APNG writer, so
+ * `mapFrames` splits and rebuilds those through `apng.ts`.
  */
 
 /**
@@ -43,15 +48,38 @@ export interface FrameInfo {
   /** Per-frame delays in milliseconds, preserved across a rebuild. */
   delay?: number[];
   loop?: number;
+  /**
+   * The container the frames came from, and the only one they can go back into.
+   * APNG is set apart because Sharp cannot stack its frames, so it rebuilds
+   * one PNG at a time; the rest use the stacked strip.
+   */
+  container?: FrameContainer;
 }
 
+/** Containers that can hold more than one frame or page on the way out. */
+export type FrameContainer = "gif" | "webp" | "tiff" | "apng";
+
 const STILL: FrameInfo = { animated: false, pages: 1, pageHeight: 0, width: 0 };
+
+/**
+ * Whether these frames have to be rebuilt one at a time.
+ *
+ * Sharp decodes an APNG as its first frame only: `metadata().pages` is
+ * undefined, so `{ animated: true }` cannot stack it and a page-aware
+ * operation would silently keep frame 1. Everything else still goes through
+ * the stacked strip (#1181).
+ */
+export function needsPerFrame(info: FrameInfo): boolean {
+  return info.animated && info.container === "apng";
+}
 
 /**
  * Read frame information without paying for an animated decode.
  *
  * A plain Sharp handle already reports `pages` for GIF and animated WebP, and
  * its `height` there is the per-frame height, so this costs one header read.
+ * APNG is the exception: Sharp sees frame 1 and nothing else, so the frame
+ * table is read from the `acTL`/`fcTL` chunks instead (#1181).
  * Multi-frame input is pushed through the same `assertGifWorkload` cap the GIF
  * tools use, rather than introducing a second limit.
  */
@@ -74,6 +102,24 @@ export async function readAnimation(buffer: Buffer): Promise<FrameInfo> {
     return STILL;
   }
 
+  if (meta.format === "png") {
+    const apng = readApng(buffer);
+    if (!apng) return STILL;
+    const workload = assertGifWorkload(
+      { width: apng.width, height: apng.height, pages: apng.frames.length },
+      "APNG input",
+    );
+    return {
+      animated: true,
+      pages: apng.frames.length,
+      pageHeight: workload.height,
+      width: workload.width,
+      delay: apng.frames.map((frame) => frame.delayMs),
+      loop: apng.loop,
+      container: "apng",
+    };
+  }
+
   if (meta.format !== "gif" && meta.format !== "webp") return STILL;
   const pages = meta.pages ?? 1;
   if (pages <= 1) return STILL;
@@ -90,6 +136,7 @@ export async function readAnimation(buffer: Buffer): Promise<FrameInfo> {
     width: workload.width,
     delay: meta.delay,
     loop: meta.loop,
+    container: meta.format,
   };
 }
 
@@ -101,6 +148,8 @@ export async function readAnimation(buffer: Buffer): Promise<FrameInfo> {
  * taller than the original, so a 100x100 GIF converted to JPEG comes out as a
  * 100x300 contact sheet. Reporting the input as a still keeps those conversions
  * on the single-frame path, which is the correct result for them anyway.
+ * PNG is the narrow exception: an APNG going back out as PNG keeps its frames
+ * through this module's own encoder (#1181).
  * (convert is the one exception for AVIF: it sends an animation to ffmpeg
  * through animated-avif.ts instead.)
  */
@@ -108,6 +157,10 @@ export async function readAnimationFor(buffer: Buffer, outputFormat: string): Pr
   const container = animatedContainerFor(outputFormat);
   if (!container) return STILL;
   if (container === "tiff") return await readTiffPagesFor(buffer, outputFormat);
+  // PNG output keeps frames only when the input was already an APNG. The chunk
+  // is checked before reading the animation so a GIF headed for PNG is not
+  // refused over a frame cap its output is about to discard.
+  if (container === "apng" && (apngFrameCount(buffer) ?? 1) <= 1) return STILL;
   return await readAnimation(buffer);
 }
 
@@ -200,8 +253,8 @@ export async function isMultiPageTiff(buffer: Buffer, outputFormat: string): Pro
  * per page would multiply GPU or CPU time by the page count, and an animated
  * GIF can have hundreds of frames, so they refuse the input rather than return
  * frame 1 with a 200. The rule matches readAnimationFor: a GIF or WebP going
- * out as GIF or WebP, or a TIFF going out as TIFF. Anything bound for a still
- * format keeps frame 1, as convert does.
+ * out as GIF or WebP, an APNG going out as PNG, or a TIFF going out as TIFF.
+ * Anything bound for a still format keeps frame 1, as convert does.
  */
 export async function assertSingleFrameFor(buffer: Buffer, outputFormat: string): Promise<void> {
   const container = animatedContainerFor(outputFormat);
@@ -215,11 +268,18 @@ export async function assertSingleFrameFor(buffer: Buffer, outputFormat: string)
     // The tool decodes the same buffer next and reports its own error.
     return;
   }
-  const pages = meta.pages ?? 1;
+  // Sharp reports 1 for an APNG, so the frame table has to answer for PNG.
+  const apngFrames = meta.format === "png" ? apngFrameCount(buffer) : null;
+  const pages = apngFrames ?? meta.pages ?? 1;
   if (pages <= 1) return;
   const isTiff = meta.format === "tiff";
+  const isApng = apngFrames !== null && apngFrames > 1;
   const keepsFrames =
-    container === "tiff" ? isTiff : meta.format === "gif" || meta.format === "webp";
+    container === "tiff"
+      ? isTiff
+      : container === "apng"
+        ? isApng
+        : meta.format === "gif" || meta.format === "webp";
   if (!keepsFrames) return;
   throw new ToolInputError(
     `This file has ${pages} ${isTiff ? "pages" : "frames"}, and this tool edits one image at a time. Split it into separate images and try again.`,
@@ -229,16 +289,26 @@ export async function assertSingleFrameFor(buffer: Buffer, outputFormat: string)
 
 /** Open a pipeline that keeps every frame; stills get the plain handle. */
 export function openAnimated(buffer: Buffer, info: FrameInfo): Sharp {
+  // Sharp cannot stack APNG frames at all, so opening one here would hand back
+  // frame 1 with the other frames silently gone. Every caller has to route
+  // `needsPerFrame` through runPerFrame instead (#1181).
+  if (needsPerFrame(info)) {
+    throw new ToolInputError(
+      "This animated PNG has to be edited one frame at a time, and this tool cannot do that yet. Convert it to an animated GIF or WebP first.",
+      { code: "MULTI_FRAME_UNSUPPORTED" },
+    );
+  }
   return info.animated ? sharp(buffer, { animated: true }) : sharp(buffer);
 }
 
 /** Containers that can hold more than one frame or page on the way out. */
-type AnimatedContainer = "gif" | "webp" | "tiff";
+type AnimatedContainer = FrameContainer;
 
 function animatedContainerFor(format: string): AnimatedContainer | undefined {
   if (format === "gif") return "gif";
   if (format === "webp") return "webp";
   if (format === "tiff") return "tiff";
+  if (format === "png") return "apng";
   return undefined;
 }
 
@@ -281,19 +351,28 @@ async function mapFrames(
   encoderOptions: EncoderOptions,
   transform: (frame: Buffer, index: number) => Promise<Buffer>,
 ): Promise<Buffer> {
+  // Sharp hands back frame 1 for every page of an APNG, so those frames come
+  // from the chunk-level decoder instead (#1181). It keys off the input, not
+  // the output container: an APNG can be rebuilt into GIF or WebP as well.
+  const sourceFrames = info.container === "apng" ? await decodeApngFrames(buffer) : undefined;
   const rebuilt: Buffer[] = [];
   for (let page = 0; page < info.pages; page++) {
     // PNG both ways. Handing the tool a frame re-encoded as WebP would cost a
     // lossy generation before the tool has done anything (Sharp's default is
     // quality 80), and a GIF frame would cost a palette pass; joining encoded
     // GIF frames also loses the page count outright.
-    const frame = await sharp(buffer, { page, pages: 1 }).png().toBuffer();
+    const frame = sourceFrames
+      ? sourceFrames[page]
+      : await sharp(buffer, { page, pages: 1 }).png().toBuffer();
+    if (!frame) throw new Error(`animation rebuild is missing frame ${page}`);
     const { data: out, info: outInfo } = await sharp(await transform(frame, page))
       .png()
       .toBuffer({ resolveWithObject: true });
     if (page === 0) assertOutputWorkload(outInfo.width, outInfo.height, info.pages);
     rebuilt.push(out);
   }
+
+  if (container === "apng") return await encodeApng(rebuilt, info.delay, info.loop ?? 0);
 
   const joined = sharp(rebuilt, { join: { across: 1, animated: true } });
   // LZW to match outputFormatFor's TIFF encoder; Sharp's own default is JPEG,
@@ -332,6 +411,9 @@ export async function runPerFrame(
   // about to be discarded anyway. readAnimationFor gates in the same order.
   const container = animatedContainerFor(outputFormat.format);
   if (!container) return undefined;
+  // PNG output keeps frames only for an APNG input, matching readAnimationFor.
+  // Checking the chunk first keeps a GIF bound for PNG out of the frame cap.
+  if (container === "apng" && (apngFrameCount(inputBuffer) ?? 1) <= 1) return undefined;
 
   const info =
     container === "tiff"

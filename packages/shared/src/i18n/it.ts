@@ -14,6 +14,7 @@ export const it: TranslationKeys = {
     process: "Elabora",
     download: "Scarica",
     cancel: "Annulla",
+    typeToConfirm: 'Digita "{text}" per confermare',
     save: "Salva",
     delete: "Elimina",
     settings: "Impostazioni",
@@ -49,6 +50,18 @@ export const it: TranslationKeys = {
     privacyPolicy: "Informativa sulla privacy",
     pageNotFound: "Pagina non trovata",
     pageNotFoundDescription: "La pagina che stai cercando non esiste o è stata spostata.",
+  },
+  toolSubmit: {
+    enterWidthOrHeight: "Inserisci una larghezza, un'altezza o un preset",
+    enterPercentage: "Inserisci una percentuale di ridimensionamento",
+    percentageTooLarge: "La percentuale di ridimensionamento supera il massimo",
+    enterTargetSize: "Inserisci una dimensione target",
+    enterCropSize: "Inserisci larghezza e altezza del ritaglio",
+    enterPageRange: "Inserisci un intervallo di pagine",
+    invalidDimensions: "Inserisci una larghezza o un'altezza entro l'intervallo consentito",
+    areaTooLarge: "La larghezza e l'altezza coprono troppi pixel",
+    enterContentAwareSize:
+      "Inserisci una larghezza o un'altezza, oppure attiva il ridimensionamento quadrato",
   },
   feedback: {
     navLabel: "Condividi feedback",
@@ -708,11 +721,16 @@ export const it: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Ridimensiona Immagine",
-      description: "Ridimensiona per pixel, percentuale o preset per social media",
+      description: "Ridimensiona per pixel, percentuale o preset per social media e foto d'esame",
     },
     crop: {
       name: "Ritaglia Immagine",
       description: "Ritaglio libero, rapporti d'aspetto preimpostati, ritaglio a forma",
+    },
+    "document-scanner": {
+      name: "Scansiona documento",
+      description:
+        "Rileva il bordo della pagina, corregge la prospettiva e trasforma una foto da telefono in una scansione piatta",
     },
     rotate: {
       name: "Ruota e capovolgi immagine",
@@ -721,7 +739,8 @@ export const it: TranslationKeys = {
     convert: { name: "Converti Immagine", description: "Converti tra formati di immagine" },
     compress: {
       name: "Comprimi Immagine",
-      description: "Riduci la dimensione del file per qualità o dimensione obiettivo",
+      description:
+        "Riduci la dimensione del file per qualità o dimensione obiettivo, oppure aumentala fino a un minimo",
     },
     "compress-image-to-20kb": {
       name: "Comprimi Immagine a 20 KB",
@@ -743,6 +762,11 @@ export const it: TranslationKeys = {
       name: "Comprimi Immagine a 500 KB",
       description: "Riduci la dimensione del file immagine sotto i 500 KB",
     },
+    "signature-for-forms": {
+      name: "Firma per moduli",
+      description:
+        "Ritaglia la firma sull'inchiostro, imposta la dimensione esatta in pixel e resta sotto il limite KB",
+    },
     "optimize-for-web": {
       name: "Ottimizza per il web",
       description:
@@ -759,6 +783,11 @@ export const it: TranslationKeys = {
     "edit-metadata": {
       name: "Modifica metadati immagine",
       description: "Modifica EXIF, IPTC, XMP, GPS, parole chiave e date",
+    },
+    "image-dpi": {
+      name: "Imposta DPI immagine",
+      description:
+        "Imposta o cambia la risoluzione di stampa (DPI) e mostra la DPI che il file contiene",
     },
     "bulk-rename": {
       name: "Rinomina in blocco",
@@ -1021,7 +1050,7 @@ export const it: TranslationKeys = {
     },
     "chart-maker": {
       name: "Generatore di Grafici",
-      description: "Crea grafici a barre, lineari o a torta da dati CSV o JSON, fino a 100 righe",
+      description: "Crea grafici a barre, lineari o a torta da dati CSV o JSON",
     },
     "convert-video": {
       name: "Converti Video",
@@ -1073,12 +1102,11 @@ export const it: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalizza Audio del Video",
-      description: "Normalizza il volume audio del video agli standard di broadcast",
+      description: "Normalizza l'audio del video a -16 LUFS per streaming e podcast",
     },
     "aspect-pad": {
       name: "Padding Proporzioni",
-      description:
-        "Aggiunge barre a tinta unita per adattare un video a un rapporto d'aspetto specifico",
+      description: "Adatta un video a un formato social con barre, sfocatura o ritaglio",
     },
     "blur-pad": {
       name: "Padding Sfocato",
@@ -1159,7 +1187,7 @@ export const it: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalizza Audio",
-      description: "Uniforma il livello di loudness agli standard di broadcast",
+      description: "Normalizza l'audio a -16 LUFS per streaming e podcast",
     },
     "fade-audio": {
       name: "Dissolvenza Audio",
@@ -1336,6 +1364,10 @@ export const it: TranslationKeys = {
       name: "Appiattisci PDF",
       description: "Incorpora moduli e annotazioni nel contenuto delle pagine",
     },
+    "fill-pdf-form": {
+      name: "Compila modulo PDF",
+      description: "Scrivi nei campi di un modulo PDF e appiattisci il risultato",
+    },
     "redact-pdf": {
       name: "Oscura PDF",
       description: "Rimuove permanentemente le occorrenze di testo (redazione verificata)",
@@ -1344,6 +1376,10 @@ export const it: TranslationKeys = {
       name: "PDF in Testo",
       description: "Estrae testo semplice da un PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF in Excel",
+      description: "Estrai le tabelle di un PDF in un foglio di calcolo, un foglio per tabella",
+    },
     "pdf-to-markdown": {
       name: "PDF in Markdown",
       description: "Mantiene titoli, elenchi e tabelle quando il PDF li contiene",
@@ -1351,6 +1387,10 @@ export const it: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF in Word",
       description: "Ideale per PDF basati su testo; le pagine scansionate richiedono OCR",
+    },
+    "extract-pdf-images": {
+      name: "Estrai immagini da PDF",
+      description: "Estrae le immagini incorporate da un PDF alla loro risoluzione originale",
     },
     "pdf-metadata": {
       name: "Metadati PDF",
@@ -1394,6 +1434,10 @@ export const it: TranslationKeys = {
     "csv-json": {
       name: "CSV in JSON",
       description: "Converte tra CSV e JSON in entrambe le direzioni",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel in SQL",
+      description: "Converti dati CSV, TSV o Excel in istruzioni SQL CREATE TABLE e INSERT",
     },
     "json-xml": {
       name: "JSON in XML",
@@ -1454,6 +1498,11 @@ export const it: TranslationKeys = {
       cancelNotAllowed:
         "Impossibile annullare: sei disconnesso o non hai il permesso di fermare questa elaborazione. È ancora in corso.",
       cancelFailed: "Impossibile annullare l'elaborazione. È ancora in corso, riprova.",
+      queuedWaiting: "In coda, in attesa di uno slot libero",
+      queuedPosition: {
+        one: "In coda, posizione 1",
+        other: "In coda, posizione {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Il tuo browser non supporta questo formato multimediale.",
@@ -1615,6 +1664,12 @@ export const it: TranslationKeys = {
       compressionMode: "Modalità di compressione",
       targetSize: "Dimensione obiettivo",
       quality: "Qualità",
+      minimumSize: "Dimensione minima",
+      submitMinSize: "Aumenta a {size} KB",
+      minSizeAlready: "Già {size} KB, sopra il minimo di {min} KB.",
+      minSizeRaised: "Aumentata a {size} KB per raggiungere il minimo di {min} KB.",
+      minSizeUpscaled: "Ingrandita a {width} × {height} per raggiungere il minimo di {min} KB.",
+      minSizePadded: "Completata con padding dei metadati per raggiungere {min} KB.",
       smallestFile: "File più piccolo",
       bestQuality: "Qualità migliore",
       submit: "Comprimi",
@@ -1622,10 +1677,39 @@ export const it: TranslationKeys = {
       submitTarget: "Comprimi a {size} KB",
       resizedToFit: "Ridimensionata a {width} × {height} per stare in {size} KB",
       batchResized: "{count} immagini su {total} sono state ridimensionate per stare in {size} KB.",
+      framesDroppedToFit: "Mantenuti {kept} fotogrammi su {original} per stare in {size} KB",
+      batchFramesDropped:
+        "Rimossi fotogrammi da {count} immagini su {total} per stare in {size} KB.",
       progressLabel: "Compressione in corso",
       original: "Originale: {size} KB",
       processed: "Elaborato: {size} KB",
       saved: "Risparmiato: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Schiarisci la carta, ritaglia fino all'inchiostro e adatta la dimensione esatta in pixel richiesta dal modulo. L'elaborazione viene rifiutata se il risultato non sta sotto il limite di dimensione.",
+      preset: "Dimensione portale",
+      presetCustom: "Dimensione personalizzata",
+      width: "Larghezza (px)",
+      height: "Altezza (px)",
+      background: "Sfondo",
+      white: "Bianco",
+      transparent: "Trasparente",
+      format: "Formato",
+      transparentNeedsPng:
+        "Uno sfondo trasparente richiede PNG, quindi il file viene salvato come PNG.",
+      maxSizeKb: "Dimensione massima (KB)",
+      capHint:
+        "Se la firma non sta sotto questo limite alla dimensione esatta in pixel, l'elaborazione fallisce con i numeri invece di restituire un file troppo grande.",
+      threshold: "Soglia inchiostro",
+      thresholdHint:
+        "Un valore basso tiene solo i tratti scuri; alzalo per tenere i tratti di penna sbiaditi.",
+      enterSize: "Inserisci prima la dimensione esatta in pixel e un limite di dimensione.",
+      submit: "Prepara firma",
+      submitBatch: "Prepara {count} firme",
+      progressLabel: "Preparazione firma",
+      progressLabelBatch: "Preparazione di {count} firme",
+      resultSize: "{size} KB a {width} x {height} px",
     },
     resize: {
       auto: "Automatico",
@@ -1657,6 +1741,17 @@ export const it: TranslationKeys = {
       maxDimensionExceeded: "Usa una dimensione da 1 a {max} px.",
       maxPercentageExceeded: "Usa una scala da 1 a {max}%.",
     },
+    examPresets: {
+      title: "Foto per esami e documenti",
+      note: "Dimensioni ufficiali di foto e firma per candidature, ammissioni e visti. Comprimi entro il limite in KB prima di caricare.",
+      photo: "Foto",
+      signature: "Firma",
+      noPixels: "Nessuna dimensione in pixel",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Fino a {max} KB",
+      source: "Fonte:",
+      checked: "verificato il {date}",
+    },
     crop: {
       width: "Larghezza",
       height: "Altezza",
@@ -1681,6 +1776,25 @@ export const it: TranslationKeys = {
       progressLabel: "Ritaglio in corso",
       free: "Libero",
     },
+    "document-scanner": {
+      mode: "Uscita",
+      color: "Colore",
+      grayscale: "Scala di grigi",
+      blackWhite: "Bianco e nero",
+      autoDetect: "Rileva automaticamente i bordi della pagina",
+      autoDetectHint:
+        "Disattivalo e imposta i quattro angoli a mano quando la pagina non si distingue dallo sfondo.",
+      corners: "Angoli della pagina (% di larghezza e altezza)",
+      topLeft: "In alto a sinistra",
+      topRight: "In alto a destra",
+      bottomRight: "In basso a destra",
+      bottomLeft: "In basso a sinistra",
+      x: "X",
+      y: "Y",
+      scan: "Scansiona documento",
+      scanBatch: "Scansiona {count} documenti",
+      scanning: "Scansione del documento...",
+    },
     rotate: {
       rotate90CounterClockwise: "Ruota 90° in senso antiorario",
       rotate180: "Ruota di 180°",
@@ -1693,6 +1807,7 @@ export const it: TranslationKeys = {
       flip: "Capovolgi",
       horizontal: "Orizzontale",
       vertical: "Verticale",
+      transparentBackground: "Sfondo trasparente",
       resetAllChanges: "Ripristina tutte le modifiche",
       submit: "Applica",
       submitBatch: "Applica ({count} file)",
@@ -1757,8 +1872,10 @@ export const it: TranslationKeys = {
       viewOnMap: "Vedi sulla mappa",
       locationWarning:
         "Questa immagine contiene la tua posizione precisa. Considera di rimuovere i dati GPS prima di condividerla.",
-      metadataSections: "{count} sezione di metadati trovata",
-      metadataSectionsPlural: "{count} sezioni di metadati trovate",
+      metadataSections: {
+        one: "{count} sezione di metadati trovata",
+        other: "{count} sezioni di metadati trovate",
+      },
       metadataRemoved: "Metadati rimossi: {size} KB",
       submit: "Rimuovi metadati",
       progressLabel: "Rimozione metadati",
@@ -1827,6 +1944,27 @@ export const it: TranslationKeys = {
       progressLabel: "Scrittura metadati",
       inspectFailed: "Impossibile analizzare il file",
     },
+    "image-dpi": {
+      targetDpi: "DPI di destinazione",
+      mode: "Modalità",
+      metadataOnly: "Cambia solo il tag",
+      resample: "Ricampiona i pixel",
+      currentDpi: "DPI attuale",
+      noDensity: "Nessuna DPI trovata",
+      noDensityHint:
+        "Questa immagine non contiene DPI, quindi i pixel restano invariati e il nuovo valore imposta solo il formato di stampa.",
+      readingDpi: "Lettura DPI...",
+      dpiReadFailed: "Impossibile leggere la DPI di questa immagine. Puoi comunque impostarne una.",
+      metadataOnlyOutcome:
+        "I pixel restano {width} x {height}. Stampa a {widthIn} x {heightIn} pollici.",
+      resampleOutcome:
+        "Stampa a {widthIn} x {heightIn} pollici. I pixel diventano {width} x {height}.",
+      unsupportedFormat:
+        "Questo formato non può memorizzare una risoluzione di stampa. Convertilo prima in PNG, JPEG o TIFF.",
+      submit: "Imposta DPI",
+      submitBatch: "Imposta DPI ({count} file)",
+      progressLabel: "Impostazione DPI",
+    },
     "bulk-rename": {
       pattern: "Modello",
       patternHint: "Variabili: {{index}}, {{padded}}, {{original}}",
@@ -1841,8 +1979,10 @@ export const it: TranslationKeys = {
     "image-to-pdf": {
       preview: "Anteprima",
       targetMetWithQuality: "Obiettivo raggiunto (qualità JPEG: {quality}%)",
-      imageCount: "{count} immagine verrà convertita in {mode}",
-      imageCountPlural: "{count} immagini verranno convertite in {mode}",
+      imageCount: {
+        one: "{count} immagine verrà convertita in {mode}",
+        other: "{count} immagini verranno convertite in {mode}",
+      },
       singlePdfMode: "un unico PDF, un'immagine per pagina",
       separatePdfMode: "PDF separati, uno per immagine",
       combineAllImages: "Combina tutte le immagini in un PDF",
@@ -1879,17 +2019,25 @@ export const it: TranslationKeys = {
       generatingPagePreviews: "Generazione anteprime delle pagine...",
       selectAll: "Seleziona tutto",
       deselectAll: "Deseleziona tutto",
-      convertingSelected: "Conversione di {count} pagina...",
-      convertingSelectedPlural: "Conversione di {count} pagine...",
-      pagesConverted: "{count} pagina convertita",
-      pagesConvertedPlural: "{count} pagine convertite",
-      selectedOfPages: "{selected} pagina su {total} selezionata",
-      selectedOfPagesPlural: "{selected} pagine su {total} selezionate",
+      convertingSelected: {
+        one: "Conversione di {count} pagina...",
+        other: "Conversione di {count} pagine...",
+      },
+      pagesConverted: {
+        one: "{count} pagina convertita",
+        other: "{count} pagine convertite",
+      },
+      selectedOfPages: {
+        one: "{selected} pagina su {total} selezionata",
+        other: "{selected} pagine su {total} selezionate",
+      },
       pageAlt: "Pagina {page}",
       dropPdf: "Trascina un PDF qui o fai clic per selezionare",
       readingPdf: "Lettura PDF...",
-      pageCount: "{count} pagina",
-      pageCountPlural: "{count} pagine",
+      pageCount: {
+        one: "{count} pagina",
+        other: "{count} pagine",
+      },
       outputFormat: "Formato di output",
       quality: "Qualità",
       resolutionDpi: "Risoluzione (DPI)",
@@ -1905,9 +2053,40 @@ export const it: TranslationKeys = {
       allPages: "Tutte le pagine",
       pagesHint: "es. 1-3, 5, 8-10 (il documento ha {count} pagine)",
       converting: "Conversione in corso...",
-      submit: "Converti {count} pagina",
-      submitPlural: "Converti {count} pagine",
+      submit: {
+        one: "Converti {count} pagina",
+        other: "Converti {count} pagine",
+      },
       downloadAllZip: "Scarica tutto (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pagine",
+      allPages: "Tutte le pagine",
+      pagesHint: "es. 1-3, 5, 8-10. Lascia vuoto per leggere tutte le pagine.",
+      minSize: "Dimensione minima (px)",
+      minSizeHint:
+        "Salta le immagini più strette o più basse di questo valore. 0 mantiene tutte le dimensioni.",
+      outputFormat: "Formato di output",
+      formatOriginal: "Mantieni originale",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Mantieni originale usa i byte salvati nel PDF. Le immagini CMYK e con maschera vengono convertite in PNG per aprirsi correttamente.",
+      submit: "Estrai immagini",
+      submitBatch: "Estrai immagini da {count} PDF",
+      progressLabel: "Estrazione delle immagini",
+      resultCount: {
+        one: "{count} immagine estratta",
+        other: "{count} immagini estratte",
+      },
+      skippedSmall: {
+        one: "{count} immagine più piccola saltata",
+        other: "{count} immagini più piccole saltate",
+      },
+      skippedLarge: {
+        one: "{count} immagine era troppo grande per essere estratta",
+        other: "{count} immagini erano troppo grandi per essere estratte",
+      },
     },
     favicon: {
       preview: "Anteprima",
@@ -1926,16 +2105,20 @@ export const it: TranslationKeys = {
       multipleHint: "Ciascuna delle {count} immagini ottiene la propria cartella nel ZIP.",
       generatedSizes: "Dimensioni generate (per immagine)",
       plusManifest: "+ manifest.json + frammento HTML",
-      submit: "Genera Favicon ({count} immagine)",
-      submitPlural: "Genera Favicon ({count} immagini)",
+      submit: {
+        one: "Genera Favicon ({count} immagine)",
+        other: "Genera Favicon ({count} immagini)",
+      },
       downloadZip: "Scarica ZIP dei Favicon",
       progressLabel: "Generazione Favicon",
       generationFailed: "Non è stato possibile generare la favicon. Prova con un'altra immagine.",
       networkError: "Errore di rete durante la generazione della favicon",
       timeout: "Richiesta scaduta: il server potrebbe essere sovraccarico",
       uploadingImages: "Caricamento immagini...",
-      processingImagesOne: "Elaborazione di {count} immagine...",
-      processingImagesOther: "Elaborazione di {count} immagini...",
+      processingImages: {
+        one: "Elaborazione di {count} immagine...",
+        other: "Elaborazione di {count} immagini...",
+      },
     },
     "adjust-colors": {
       light: "Luce",
@@ -2239,6 +2422,13 @@ export const it: TranslationKeys = {
       pages: "Pagine",
       pagesPlaceholder: "tutte, 1-3, 5",
       pagesHint: "Inserisci numeri di pagina o intervalli (es. 1-3, 5, 8-10). Max 50 pagine.",
+      outputFormat: "Formato di output",
+      outputText: "Testo semplice (.txt)",
+      outputPdf: "PDF ricercabile",
+      outputPdfHint:
+        "Il PDF ricercabile richiede la qualità Veloce. Passa a Veloce o scegli il testo semplice.",
+      submitPdf: "Crea PDF ricercabile",
+      submitBatchPdf: "Crea PDF ricercabili ({count} file)",
       submit: "Estrai testo",
       submitBatch: "Estrai testo ({count} file)",
       progressLabel: "Estrazione testo dal PDF",
@@ -2634,6 +2824,9 @@ export const it: TranslationKeys = {
       language: "Lingua",
       autoDetect: "Rilevamento automatico",
       outputFormat: "Formato di output",
+      model: "Modello",
+      modelHelp:
+        "Small è il valore predefinito. I modelli più grandi sono più precisi ma più lenti; su una CPU, un file lungo può richiedere diverse volte la sua durata.",
       plainText: "Testo semplice",
       submit: "Trascrivi",
       submitBatch: "Trascrivi ({count} file)",
@@ -2823,6 +3016,9 @@ export const it: TranslationKeys = {
       channels: "Canali",
       colorSpace: "Spazio colore",
       density: "Densità",
+      dpiValue: "{dpi} DPI",
+      printSize: "Dimensione di stampa",
+      printSizeValue: "{widthIn} x {heightIn} pollici ({widthCm} x {heightCm} cm)",
       bitDepth: "Profondità di bit",
       progressive: "Progressivo",
       pages: "Pagine",
@@ -2864,8 +3060,10 @@ export const it: TranslationKeys = {
       downloadGrouped: "Scarica raggruppate",
       downloadUniqueOnly: "Scarica solo le uniche",
       reScanWithDifferentSettings: "Ripeti la scansione con impostazioni diverse",
-      skippedFileOne: "{count} file non è stato analizzato",
-      skippedFileOther: "{count} file non sono stati analizzati",
+      skippedFile: {
+        one: "{count} file non è stato analizzato",
+        other: "{count} file non sono stati analizzati",
+      },
       uploadingPercent: "Caricamento... {percent}%",
       scanImages: "Scansiona {count} immagini",
       preset: "Preselezione",
@@ -3013,8 +3211,10 @@ export const it: TranslationKeys = {
       copyAll: "Copia tutto",
       copyValue: "Copia valore",
       scanBarcodesBatch: "Scansiona codici a barre ({count} file)",
-      foundBarcode: "{count} codice a barre trovato",
-      foundBarcodePlural: "{count} codici a barre trovati",
+      foundBarcode: {
+        one: "{count} codice a barre trovato",
+        other: "{count} codici a barre trovati",
+      },
       submit: "Scansiona codici a barre",
       submitBatch: "Scansiona ({count} file)",
       scanning: "Scansione...",
@@ -3061,8 +3261,10 @@ export const it: TranslationKeys = {
       creating: "Creazione...",
       sizeKbIn: "{size} KB in ingresso",
       sizeKbOut: "{size} KB in uscita",
-      imagesLoadedOne: "{count} immagine caricata",
-      imagesLoadedOther: "{count} immagini caricate",
+      imagesLoaded: {
+        one: "{count} immagine caricata",
+        other: "{count} immagini caricate",
+      },
       bestForImages: "Ideale per {count} immagini",
       inputTotalKb: "Totale in ingresso: {size} KB",
       collageKb: "Collage: {size} KB",
@@ -3603,6 +3805,18 @@ export const it: TranslationKeys = {
       progressLabel: "Conversione",
     },
     "compress-video": {
+      mode: "Modalità",
+      modeQuality: "Qualità",
+      modeTargetSize: "Dimensione target",
+      preset: "Dimensione preimpostata",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Personalizzata",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Adatta l'immagine al tuo obiettivo scegliendo un bitrate adeguato. Gli obiettivi troppo piccoli per un'immagine guardabile falliscono invece di restituire una presentazione.",
+      targetReached: "Obiettivo di {target} raggiunto (risultato: {size}).",
       quality: "Compressione",
       light: "Leggera",
       balanced: "Bilanciata",
@@ -3699,24 +3913,36 @@ export const it: TranslationKeys = {
       progressLabel: "Modifica velocità",
     },
     "reverse-video": {
-      hint: "Limitato a clip fino a 5 minuti",
+      hint: "Limitato per impostazione predefinita a clip fino a 5 minuti",
       submit: "Inverti",
       submitBatch: "Inverti ({count} file)",
       progressLabel: "Inversione",
     },
     "video-loudnorm": {
-      hint: "Normalizza l'audio allo standard broadcast EBU R128",
+      hint: "Normalizza l'audio a -16 LUFS per streaming e podcast",
       submit: "Normalizza",
       submitBatch: "Normalizza ({count} file)",
       progressLabel: "Normalizzazione",
     },
     "aspect-pad": {
       target: "Rapporto target",
+      presetReels: "9:16 - Reels, TikTok, Shorts (verticale)",
+      presetFeed: "4:5 - Feed Instagram",
+      presetSquare: "1:1 - Quadrato Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Rapporto personalizzato",
+      fill: "Riempimento",
+      fillPad: "Riempi con un colore",
+      fillBlur: "Sfondo sfocato",
+      fillCrop: "Ritaglia per riempire",
+      ratioW: "Rapporto larghezza",
+      ratioH: "Rapporto altezza",
+      blur: "Intensità sfocatura",
       color: "Colore sfondo",
       colorHint: "Colore hex, es. #000000",
-      submit: "Applica padding",
-      submitBatch: "Applica padding ({count} file)",
-      progressLabel: "Applicazione padding",
+      submit: "Formatta",
+      submitBatch: "Formatta ({count} file)",
+      progressLabel: "Formattazione",
     },
     "blur-pad": {
       target: "Rapporto target",
@@ -3860,6 +4086,12 @@ export const it: TranslationKeys = {
     },
     "convert-audio": {
       format: "Formato di output",
+      mode: "Modalità",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Dimensione target",
+      targetSize: "Dimensione file target",
+      targetSizeHint: "MP3 e M4A scelgono il bitrate che resta a questa dimensione o sotto.",
+      targetReached: "Obiettivo raggiunto: {size} su {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Frequenza di campionamento (Hz)",
       sampleRatePreserve: "Mantieni originale",
@@ -3898,7 +4130,7 @@ export const it: TranslationKeys = {
       progressLabel: "Regolazione del volume",
     },
     "normalize-audio": {
-      hint: "Normalizzazione della loudness EBU R128",
+      hint: "Normalizza l'audio a -16 LUFS per streaming e podcast",
       submit: "Normalizza",
       submitBatch: "Normalizza ({count} file)",
       progressLabel: "Normalizzazione",
@@ -4204,6 +4436,8 @@ export const it: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Pagine per foglio",
+      border: "Bordi della pagina",
+      margin: "Margine (punti)",
       submit: "Disponi",
       submitBatch: "Disponi ({count} file)",
       progressLabel: "Disposizione",
@@ -4250,6 +4484,18 @@ export const it: TranslationKeys = {
       submit: "Appiattisci",
       submitBatch: "Appiattisci ({count} file)",
       progressLabel: "Appiattimento",
+    },
+    "fill-pdf-form": {
+      loading: "Lettura dei campi del modulo…",
+      noFields: "Nessun campo compilabile trovato in questo PDF.",
+      noFieldsHint: "Le scansioni e i moduli XFA non possono essere compilati qui.",
+      signature: "Questo PDF contiene solo campi firma. Usa Firma PDF per aggiungere una firma.",
+      readOnly: "sola lettura",
+      readError: "Impossibile leggere questo PDF.",
+      flatten: "Appiattisci il modulo dopo la compilazione",
+      flattenHint: "I valori appiattiti non potranno più essere modificati.",
+      submit: "Compila PDF",
+      progressLabel: "Compilazione del modulo",
     },
     "sign-pdf": {
       savedSignature: "firma salvata",
@@ -4305,6 +4551,29 @@ export const it: TranslationKeys = {
         "{count} pagine su {total} non hanno un livello di testo leggibile, quindi la loro parte del .txt potrebbe risultare illeggibile. L'OCR può leggere quelle pagine.",
       partlyUnreadablePages:
         "In {count} pagine su {total}, parte del testo usa un font che non corrisponde a caratteri leggibili, quindi quelle righe potrebbero risultare illeggibili nel .txt. L'OCR può leggerle.",
+    },
+    "pdf-to-excel": {
+      mode: "Estrazione",
+      modeTables: "Solo tabelle",
+      modeTablesHint:
+        "Un foglio per ogni tabella rilevata. Trova le tabelle disegnate con linee; una tabella divisa solo da spazi può unire o separare le celle.",
+      modeText: "Tutto il testo",
+      modeTextHint:
+        "Un foglio per pagina, una riga per ogni riga di testo. Usalo quando le tabelle non hanno linee e la modalità solo tabelle non trova nulla.",
+      output: "Output",
+      outputXlsx: "Cartella di lavoro Excel (.xlsx)",
+      outputCsv: "File CSV (.zip)",
+      pages: "Pagine",
+      pagesPlaceholder: "Tutte le pagine",
+      pagesHint: "es. 1-3, 5, 8-10",
+      submit: "Estrai in Excel",
+      submitBatch: "Estrai in Excel ({count} file)",
+      progressLabel: "Estrazione delle tabelle",
+      scannedHint:
+        "Questo PDF non contiene testo leggibile da estrarre. L'OCR può leggerlo, ma richiede più tempo e il pacchetto IA per l'OCR installato.",
+      runOcr: "Esegui l'OCR su questo PDF",
+      scannedPages:
+        "{count} pagine su {total} non contenevano testo e sono state saltate. Esegui prima l'OCR su quelle pagine se contengono tabelle.",
     },
     "pdf-to-markdown": {
       submit: "Converti in Markdown",
@@ -4381,8 +4650,24 @@ export const it: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Formattazione leggibile",
+      typed: "Valori tipizzati",
+      typedHint:
+        "Scrive numeri e true/false come numeri e booleani JSON, e le celle vuote come null. Gli zeri iniziali e i numeri troppo grandi per JavaScript restano testo.",
       submit: "Converti",
       submitBatch: "Converti ({count} file)",
+      progressLabel: "Conversione",
+    },
+    "csv-to-sql": {
+      tableName: "Nome della tabella",
+      dialect: "Dialetto SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Includi CREATE TABLE",
+      rowsPerInsert: "Righe per INSERT",
+      sheet: "Numero di foglio",
+      submit: "Converti in SQL",
+      submitBatch: "Converti in SQL ({count} file)",
       progressLabel: "Conversione",
     },
     "json-xml": {
@@ -4527,6 +4812,7 @@ export const it: TranslationKeys = {
     nextImage: "Immagine successiva",
     imageCounter: "{current} / {total}",
     settingsLabel: "Impostazioni",
+    docsLink: "Docs",
     downloadAllZip: "Scarica tutto (ZIP)",
     hideSettings: "Nascondi impostazioni",
     imageArea: "Area immagine",
@@ -4557,6 +4843,8 @@ export const it: TranslationKeys = {
       "Al ffmpeg di questo server manca l'encoder {encoder}, quindi non è possibile generare l'anteprima. Contatta l'amministratore.",
     previewEngineUnavailable:
       "ffmpeg non è installato su questo server, quindi non è possibile generare l'anteprima. Chiedi all'amministratore di installare ffmpeg o di impostare FFMPEG_PATH.",
+    previewStorageFull:
+      "Lo spazio di archiviazione del server è esaurito, quindi non è possibile generare l'anteprima. Chiedi all'amministratore di liberare spazio.",
     previewProgressMessages: [
       "La lontra si sta scaldando...",
       "Macinando pixel...",
@@ -5255,6 +5543,11 @@ export const it: TranslationKeys = {
   },
   settings: {
     heading: "Impostazioni",
+    discardTitle: "Scartare le modifiche non salvate?",
+    discardBody: "Questa sezione ha modifiche che non hai salvato.",
+    discardKeepEditing: "Continua a modificare",
+    discardConfirm: "Scarta",
+    discardSave: "Salva",
     nav: {
       general: "Generali",
       systemSettings: "Impostazioni di sistema",
@@ -5278,6 +5571,9 @@ export const it: TranslationKeys = {
       defaultToolViewDescription: "Come vengono visualizzati gli strumenti nella pagina iniziale",
       sidebarOption: "Barra laterale",
       fullscreenGridOption: "Griglia a schermo intero",
+      showSponsorButtonLabel: "Pulsante di supporto",
+      showSponsorButtonDescription:
+        "Mostra il pulsante di supporto nella barra di navigazione superiore",
       appVersionLabel: "Versione dell'app",
       appVersionDescription: "Versione attuale di SnapOtter",
       saveButton: "Salva impostazioni",
@@ -5299,8 +5595,7 @@ export const it: TranslationKeys = {
       languageLabel: "Lingua",
       languageDescription: "Lingua dell'interfaccia",
       loginAttemptLimitLabel: "Limite tentativi di accesso",
-      loginAttemptLimitDescription:
-        "Numero massimo di tentativi di accesso falliti al minuto prima del blocco",
+      loginAttemptLimitDescription: "Numero massimo di richieste di login al minuto per IP",
       fileManagementHeading: "Gestione file",
       maxFileAgeLabel: "Età massima file (ore)",
       maxFileAgeDescription:
@@ -5422,8 +5717,10 @@ export const it: TranslationKeys = {
     people: {
       heading: "Persone",
       description: "Gestisci i membri dell'area di lavoro e i loro permessi",
-      userCount: "{count} utente",
-      userCountPlural: "{count} utenti",
+      userCount: {
+        one: "{count} utente",
+        other: "{count} utenti",
+      },
       searchPlaceholder: "Cerca membri...",
       addMembersButton: "Aggiungi membri",
       newMemberHeading: "Nuovo membro",
@@ -5442,7 +5739,10 @@ export const it: TranslationKeys = {
       createSuccess: "Utente creato con successo",
       createFailed: "Creazione dell'utente non riuscita",
       userLimitReached: "Limite utenti raggiunto ({max} massimo)",
-      deleteConfirm: 'Eliminare l\'utente "{username}"? Questa azione non può essere annullata.',
+      deleteTitle: "Elimina utente",
+      deleteBody:
+        'Eliminare "{username}" cancella i suoi file e chiude tutte le sessioni. Questa azione non può essere annullata.',
+      deleteConfirmLabel: "Elimina utente",
       deleteSuccess: 'Utente "{username}" eliminato',
       deleteFailed: "Eliminazione dell'utente non riuscita",
       editHeading: "Modifica {username}",
@@ -5472,8 +5772,10 @@ export const it: TranslationKeys = {
       passwordCopied: "Copiato!",
       copyPasswordWarning:
         "Copia questa password adesso. Non potrai vederla dopo aver creato l'utente.",
-      memberCount: "{count} membro",
-      memberCountPlural: "{count} membri",
+      memberCount: {
+        one: "{count} membro",
+        other: "{count} membri",
+      },
       usernameTaken: "Questo nome utente è già in uso",
       lastAdmin: "Deve esserci sempre almeno un amministratore",
       cannotDeleteSelf: "Non è possibile eliminare il proprio account",
@@ -5495,7 +5797,10 @@ export const it: TranslationKeys = {
       duplicateTeamError: "Un team con questo nome esiste già",
       renameSuccess: "Team rinominato",
       renameFailed: "Rinomina del team non riuscita",
-      deleteConfirm: 'Eliminare il team "{name}"? I membri verranno rimossi dall\'assegnazione.',
+      deleteTitle: "Elimina team",
+      deleteBody:
+        'Eliminare "{name}" rimuove l\'assegnazione dei suoi membri. Questa azione non può essere annullata.',
+      deleteConfirmLabel: "Elimina team",
       deleteSuccess: 'Team "{name}" eliminato',
       deleteFailed: "Eliminazione del team non riuscita",
       cannotDeleteDefault: "Impossibile eliminare il team predefinito o un team con membri",
@@ -5508,6 +5813,9 @@ export const it: TranslationKeys = {
       renameAction: "Rinomina",
       deleteAction: "Elimina",
       totalMembers: "Totale membri",
+      orphanedMembersWarning:
+        "{count} utente/i sono assegnati a un team che non esiste più. Le quote, le regole di conservazione e i blocchi legali del team non li coprono finché non li sposti in un team esistente.",
+      orphanedMembersAffected: "Utenti interessati: {usernames}",
       nameRequired: "Il nome del team è obbligatorio",
       nameTooLong: "Il nome del team deve avere al massimo 50 caratteri",
       duplicateName: "Un team con questo nome esiste già",
@@ -5538,9 +5846,11 @@ export const it: TranslationKeys = {
       editCancelButton: "Annulla",
       updateSuccess: "Ruolo aggiornato",
       updateFailed: "Aggiornamento del ruolo non riuscito",
-      deleteConfirm:
-        'Eliminare il ruolo "{name}"? I suoi {count} utente/i passeranno al ruolo predefinito "user".',
-      deleteConfirmSimple: 'Eliminare il ruolo "{name}"?',
+      deleteTitle: "Elimina ruolo",
+      deleteBody:
+        'Eliminare "{name}" sposta i suoi {count} utenti nel ruolo integrato "user". Questa azione non può essere annullata.',
+      deleteBodySimple: 'Eliminare "{name}" non può essere annullato.',
+      deleteConfirmLabel: "Elimina ruolo",
       deleteSuccess: 'Ruolo "{name}" eliminato',
       deleteFailed: "Eliminazione del ruolo non riuscita",
       emptyState: "Nessun ruolo trovato.",
@@ -5567,7 +5877,8 @@ export const it: TranslationKeys = {
     auditLog: {
       heading: "Registro di audit",
       allActionsFilter: "Tutte le azioni",
-      emptyState: "Nessuna voce nel registro di audit.",
+      emptyState:
+        "Nessuna voce nel registro di controllo. Le voci appaiono qui quando gli utenti accedono e modificano le impostazioni.",
       loadFailed: "Impossibile caricare il registro di audit.",
       tableHeaderTime: "Ora",
       tableHeaderUser: "Utente",
@@ -5630,8 +5941,10 @@ export const it: TranslationKeys = {
       scopedPrefix: "Ambito:",
       expiresPrefix: "Scade il {date}",
       deleteKeyTitle: "Elimina chiave",
-      deleteConfirm:
-        "Eliminare questa chiave API? Le integrazioni che la utilizzano smetteranno di funzionare.",
+      deleteTitle: "Elimina chiave API",
+      deleteBody:
+        'Eliminare "{name}" interrompe qualsiasi integrazione che lo usa. Questa azione non può essere annullata.',
+      deleteConfirmLabel: "Elimina chiave",
       emptyState: "Nessuna chiave API ancora. Generane una per iniziare.",
       loadFailed: "Impossibile caricare le chiavi API.",
     },
@@ -5645,9 +5958,10 @@ export const it: TranslationKeys = {
       loadFailedError:
         "Caricamento delle impostazioni degli strumenti non riuscito. Il salvataggio è disattivato per prevenire la perdita di dati.",
       saveButton: "Salva impostazioni strumenti",
-      disabledCount: "{count} strumento/i disattivato/i",
-      disabledCountOne: "{count} strumento disattivato",
-      disabledCountOther: "{count} strumenti disattivati",
+      disabledCount: {
+        one: "{count} strumento disattivato",
+        other: "{count} strumenti disattivati",
+      },
       offWithBase: "Disattivato perché lo strumento {base} è disattivato.",
     },
     experimental: {
@@ -5705,9 +6019,13 @@ export const it: TranslationKeys = {
       resetTitle: "Ripristina ambiente IA",
       resetDescription:
         "Elimina tutte le funzionalità IA installate e i modelli scaricati, quindi riparte da zero. Usa questa opzione se gli strumenti IA si comportano in modo anomalo dopo un aggiornamento e la reinstallazione di un bundle non risolve il problema.",
+      resetDescriptionPartial:
+        "Elimina tutte le funzionalità IA installate e i modelli scaricati, quindi riparte da zero. Questa installazione non ha una base Python inclusa, quindi l'ambiente Python condiviso viene conservato e qualsiasi pacchetto obsoleto al suo interno sopravvive. Ricrea tu stesso quell'ambiente se è il problema.",
       resetButton: "Ripristina",
       resetConfirmMessage:
         "Questa operazione elimina tutte le funzionalità e i modelli IA installati. Dovrai reinstallarli da Hugging Face. L'operazione non può essere annullata.",
+      resetConfirmMessagePartial:
+        "Questa operazione elimina tutte le funzionalità e i modelli IA installati. Dovrai reinstallarli da Hugging Face. L'ambiente Python condiviso viene conservato, quindi un pacchetto obsoleto al suo interno sopravvive. L'operazione non può essere annullata.",
       resetFailed: "Ripristino non riuscito: {error}",
       resetVenvKept:
         "L'ambiente Python condiviso è stato lasciato invariato: questa installazione non ha una base inclusa da cui ricostruirlo. Modelli, cache dei download e registri di installazione sono stati cancellati. Ricrea tu stesso quell'ambiente se il problema è un pacchetto obsoleto al suo interno.",
@@ -5786,13 +6104,18 @@ export const it: TranslationKeys = {
     mfaPolicyUnavailable: "Impossibile verificare la policy MFA. Riprova tra qualche istante.",
     accountDisabled: "Questo account è disattivato. Contatta un amministratore.",
     ipNotAllowed: "Il tuo indirizzo IP non è consentito. Contatta un amministratore.",
-    loginThrottled: "Troppi tentativi di accesso. Riprova tra {minutes} minuto.",
-    loginThrottledPlural: "Troppi tentativi di accesso. Riprova tra {minutes} minuti.",
+    loginThrottled: {
+      one: "Troppi tentativi di accesso. Riprova tra {minutes} minuto.",
+      other: "Troppi tentativi di accesso. Riprova tra {minutes} minuti.",
+    },
     loginThrottledUnknownWait: "Troppi tentativi di accesso. Attendi prima di riprovare.",
-    mfaThrottled: "Troppi tentativi. Riprova tra {minutes} minuto.",
-    mfaThrottledPlural: "Troppi tentativi. Riprova tra {minutes} minuti.",
+    mfaThrottled: {
+      one: "Troppi tentativi. Riprova tra {minutes} minuto.",
+      other: "Troppi tentativi. Riprova tra {minutes} minuti.",
+    },
     mfaThrottledUnknownWait: "Troppi tentativi. Attendi prima di riprovare.",
     methodSaml: "SAML",
+    methodSamlLocal: "Locale + SAML",
     passwordManagedByProvider:
       "Le modifiche alla password sono gestite dal tuo provider di identità.",
     enterUsername: "Inserisci il nome utente",
@@ -5872,8 +6195,10 @@ export const it: TranslationKeys = {
       "Pipeline salvata, ma l'elenco salvato non si è aggiornato. Ricarica la pagina per vederla.",
     deleteListRefreshFailed:
       "Pipeline eliminata, ma l'elenco salvato non si è aggiornato. Ricarica la pagina per vedere la modifica.",
-    fileCount: "{count} file",
-    fileCountPlural: "{count} file",
+    fileCount: {
+      one: "{count} file",
+      other: "{count} file",
+    },
     importFromLibrary: "Importa dalla libreria",
     addButton: "+ Aggiungi",
     libraryButton: "Libreria",
@@ -5891,15 +6216,20 @@ export const it: TranslationKeys = {
     templatesLabel: "Modelli",
     importButton: "Importa",
     noSavedPipelines: "Nessun Pipeline salvato",
-    stepCount: "({count} passaggio)",
-    stepCountPlural: "({count} passaggi)",
+    browseTemplates: "Sfoglia modelli",
+    stepCount: {
+      one: "({count} passaggio)",
+      other: "({count} passaggi)",
+    },
     exportPipeline: "Esporta Pipeline",
     deletePipeline: "Elimina Pipeline",
     moreCount: "+{count} altri",
     pipelineBuilder: "Costruttore di Pipeline",
     addToolsPrompt: "Aggiungi strumenti dalla palette per iniziare",
-    stepsConfigured: "{count} passaggio configurato",
-    stepsConfiguredPlural: "{count} passaggi configurati",
+    stepsConfigured: {
+      one: "{count} passaggio configurato",
+      other: "{count} passaggi configurati",
+    },
     noFilesLoaded: "Nessun file caricato",
     downloadZip: "Scarica ZIP",
     saveButton: "Salva",
@@ -5957,6 +6287,8 @@ export const it: TranslationKeys = {
     fileCount: "{count} file",
     fileCountSingular: "{count} file",
     noFilesFound: "Nessun file trovato",
+    noMatchingFiles: "Nessun file corrispondente",
+    clearSearch: "Cancella ricerca",
     loadFailed: "Impossibile caricare i tuoi file.",
     selectFilePrompt: "Seleziona un file per visualizzare i dettagli",
     openFile: "Apri file",
@@ -5981,6 +6313,7 @@ export const it: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "I file {ext} non sono supportati da questo strumento",
     unsupportedFileType: "Questo tipo di file non è supportato da questo strumento",
     urlFetchFailed: "Impossibile recuperare il file dall'URL",
     ariaLabel: "Area di rilascio file",
@@ -5995,6 +6328,8 @@ export const it: TranslationKeys = {
     addUrlButton: "Aggiungi",
     importMultipleUrls: "Importa più URL...",
     filesSelected: "{count} file selezionati",
+    maxFileSize: "Fino a {limit} per file",
+    fileTooLarge: "{file} supera il limite di caricamento di {limit}.",
     dropToAdd: "Rilascia per aggiungere file",
     dropToReplace: "Rilascia per sostituire il file",
     ignoredWhileRunning: "Elaborazione in corso. Attendi che finisca prima di aggiungere file.",
@@ -6013,12 +6348,22 @@ export const it: TranslationKeys = {
     downloadAllZipSize: "Scarica tutto (ZIP, {size})",
     downloadFilesZipSize: "Scarica {count} file (ZIP, {size})",
     downloadTypeSize: "Scarica {type} ({size})",
+    copyImage: "Copia immagine",
+    nextSteps: "Avanti",
+    nextStepsHint: "Continua con lo stesso file",
+    automationPromptTitle: "Vuoi conservare questa sequenza?",
+    automationPromptBody:
+      "Hai concatenato {count} passaggi in questa sessione. Salvali come automazione da riutilizzare.",
+    automationPromptAccept: "Salva come automazione",
+    automationPromptDismiss: "Non ora",
+    warningsTitle: "Completato con avvisi",
   },
   features: {
-    notEnabledTitle: "Funzionalità non attivata",
     notEnabledDescription:
       "Questa funzionalità non è attivata. Chiedi all'amministratore di attivarla nelle Impostazioni.",
     requiresDownload: "Questa funzionalità richiede un download aggiuntivo (~{size})",
+    notInstalledTitle: "{name} non è ancora installato",
+    adminCanInstall: "Un amministratore può installarlo da Impostazioni > Funzionalità AI.",
     retryButton: "Riprova",
     queued: "In coda per l'installazione...",
     enableButton: "Attiva {name}",
@@ -6099,41 +6444,52 @@ export const it: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Errore di rete",
+    networkFailed: "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     loadTemplatesFailed: "Impossibile caricare i modelli",
     memeGenerationFailed: "Generazione del meme non riuscita",
     loadFilesFailed: "Impossibile caricare i file",
-    deleteFailed: "Eliminazione non riuscita",
+    deleteFailed: "Impossibile eliminare. Aggiorna l'elenco e riprova.",
     readPdfFailed: "Impossibile leggere il PDF",
     conversionFailed: "Conversione non riuscita",
     installFailed: "Impossibile avviare l'installazione",
     uninstallFailed: "Disinstallazione non riuscita",
     cancelInstallFailed: "Impossibile annullare l'installazione",
-    resetFailed: "Reimpostazione non riuscita",
+    resetFailed:
+      "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Non è stato possibile leggere la durata dell'audio, quindi non si può calcolare una dimensione target. Usa la modalità bitrate.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "La dimensione target funziona con output MP3 e M4A. Scegli uno dei due o passa alla modalità bitrate.",
+      AUDIO_TARGET_UNREACHABLE:
+        "L'obiettivo è troppo piccolo per la durata dell'audio, anche al bitrate supportato più basso. Scegli un obiettivo più grande o un estratto più corto.",
       MFA_ENROLLMENT_REQUIRED:
         "L’amministratore richiede l’accesso a due fattori. Configuralo per continuare.",
       ANALYSIS_EXPIRED: "Questa analisi è scaduta. Ricomincia.",
       BACKGROUND_REMOVAL_EXPIRED: "Questa rimozione dello sfondo è scaduta. Ricomincia.",
       BROWSER_CRASHED: "Il browser si è arrestato durante il rendering. Riprova.",
       BROWSER_NOT_AVAILABLE:
-        "Il browser richiesto da questo strumento non è disponibile al momento.",
+        "Il browser richiesto da questo strumento non è disponibile al momento. Riprova tra poco oppure chiedi all'amministratore del tuo server di controllare l'installazione del browser.",
       DECODED_DATA_NOT_TEXT:
-        "Questo Base64 contiene dati binari, non testo, quindi non può essere mostrato qui.",
+        "Questo Base64 contiene dati binari, non testo, quindi non può essere mostrato qui. Controlla di aver incollato Base64 di un valore di testo e riprova.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Questa impostazione dipende da un'altra impostazione non valida.",
+        "Questa impostazione dipende da un'altra impostazione non valida. Correggi l'impostazione da cui dipende e riprova.",
       ENCODED_TEXT_INVALID:
         "Questo non è Base64 valido. Controlla che non ci siano caratteri estranei o una fine troncata.",
       FEATURE_CPU_UNSUPPORTED:
-        "Questa funzione richiede una CPU con supporto AVX, e la CPU di questo server non ce l'ha.",
+        "Questa funzione richiede una CPU con supporto AVX, e la CPU di questo server non ce l'ha. Usa un server con una CPU più recente o scegli un altro strumento.",
       FEATURE_INCOMPATIBLE: "Questa funzione non può essere eseguita con le impostazioni attuali.",
-      FST_REQ_FILE_TOO_LARGE: "Questo file è troppo grande per essere caricato.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Questo file è troppo grande per essere caricato. Prova con un file più piccolo o chiedi al tuo amministratore del server di aumentare il limite di caricamento.",
       IDLE_TIMEOUT: "Sei stato disconnesso per inattività. Accedi di nuovo.",
-      INPUT_MISSING: "Manca un file o un'impostazione necessaria a questo passaggio.",
-      INVALID_CIDR: "Questo intervallo di indirizzi IP non è valido.",
+      INPUT_MISSING:
+        "Manca un file o un'impostazione necessaria a questo passaggio. Aggiungi il file o l'impostazione mancante e riprova.",
+      INVALID_CIDR:
+        "Questo intervallo di indirizzi IP non è valido. Inseriscila in formato CIDR, ad esempio 10.0.0.0/8.",
       INVALID_CODE: "Questo codice non è valido. Riprova.",
       INVALID_PASSWORD: "Questa password non è corretta.",
-      INVALID_STORED_NAME: "Questo nome di file salvato non è valido.",
+      INVALID_STORED_NAME:
+        "Questo nome di file salvato non è valido. Aggiorna l'elenco dei file e riprova.",
       LOGIN_THROTTLED: "Troppi tentativi di accesso. Attendi qualche minuto e riprova.",
       MFA_ALREADY_ENABLED: "L'accesso a due fattori è già attivo per questo account.",
       MFA_ATTEMPTS_EXHAUSTED: "Troppi codici errati. Ricomincia l'accesso.",
@@ -6141,8 +6497,10 @@ export const it: TranslationKeys = {
       MFA_NOT_ENABLED: "L'accesso a due fattori non è attivo per questo account.",
       MFA_POLICY_UNAVAILABLE: "Non è stato possibile verificare la policy a due fattori. Riprova.",
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
-      NOT_ANIMATED: "Questo file non è una GIF animata.",
+      NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
+      NO_SIGNATURE_INK:
+        "Nessun inchiostro di firma trovato con questa soglia. Alza la soglia o carica una scansione più scura.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",
       OIDC_DISCOVERY_TIMEOUT: "Il provider di accesso singolo non ha risposto in tempo.",
       OIDC_END_SESSION_INVALID: "L'indirizzo di disconnessione dell'accesso singolo non è valido.",
@@ -6152,39 +6510,55 @@ export const it: TranslationKeys = {
         "L'indirizzo dell'emittente dell'accesso singolo non corrisponde al suo schema.",
       OIDC_NO_PASSWORD: "Questo account accede con l'accesso singolo, quindi non ha una password.",
       PASSWORD_CHANGED: "La tua password è stata cambiata. Accedi di nuovo.",
-      READONLY_SETTING: "Questa impostazione è di sola lettura.",
+      READONLY_SETTING:
+        "Questa impostazione è gestita dal server e non può essere modificata qui. Chiedi al tuo amministratore del server di modificarla se ti serve.",
       SELF_DELETE: "Non puoi eliminare il tuo account.",
       SELF_DEMOTE: "Non puoi rimuovere il tuo ruolo di amministratore.",
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
       SETTING_DECRYPTION_FAILED:
         "Non è stato possibile leggere questa impostazione. Inseriscila di nuovo.",
-      STAGED_DISCARD_FAILED: "Non è stato possibile scartare il file in sospeso.",
-      UNKNOWN_ROLE: "Questo ruolo non esiste.",
-      UNKNOWN_SETTING: "Questa impostazione non esiste.",
-      UNKNOWN_TEAM: "Questo team non esiste.",
+      STAGED_DISCARD_FAILED:
+        "Non è stato possibile scartare il file in sospeso. Aggiorna la pagina e riprova; se continua a non funzionare, chiedi all'amministratore del tuo server di controllare i log.",
+      UNKNOWN_ROLE: "Questo ruolo non esiste. Scegli un ruolo dall'elenco.",
+      UNKNOWN_SETTING: "Questa impostazione non esiste. Aggiorna la pagina e riprova.",
+      UNKNOWN_TEAM: "Questo team non esiste. Scegli un team dall'elenco.",
       USERNAME_RACE_EXHAUSTED: "Questo nome utente è già in uso. Scegline un altro.",
-      USER_LIMIT_REACHED: "Questa istanza ha raggiunto il limite di utenti.",
+      USER_LIMIT_REACHED:
+        "Questa istanza ha raggiunto il limite di utenti. Chiedi all'amministratore del tuo server di alzare il limite.",
       WEBHOOK_DECRYPTION_FAILED:
         "Non è stato possibile leggere il segreto del webhook. Inseriscilo di nuovo.",
-      FEATURE_NOT_INSTALLED: "Questa funzione non è ancora installata.",
-      FEATURE_NOT_LICENSED: "Questa funzione richiede una licenza.",
-      ESCALATION_DENIED: "Non puoi concedere più accessi di quelli che hai.",
-      LAST_ADMIN: "Deve rimanere almeno un amministratore.",
-      USER_DISABLED: "Questo account è disattivato.",
+      FEATURE_NOT_INSTALLED:
+        "Questa funzione non è ancora installata. Installala da Impostazioni > Funzioni IA oppure chiedi all'amministratore del tuo server di installarla.",
+      FEATURE_NOT_LICENSED:
+        "Questa funzione richiede una licenza. Chiedi all'amministratore del tuo server di aggiungere una licenza e riprova.",
+      ESCALATION_DENIED:
+        "Non puoi concedere più accessi di quelli che hai. Chiedi a un amministratore di fare questa modifica per te.",
+      LAST_ADMIN:
+        "Deve rimanere almeno un amministratore. Rendi prima amministratore un altro utente e riprova.",
+      USER_DISABLED:
+        "Questo account è disattivato. Chiedi all'amministratore del tuo server di riattivare l'account.",
       MFA_EXPIRED: "La verifica è scaduta. Ricomincia.",
-      ENGINE_UNAVAILABLE: "Questo motore di elaborazione non è disponibile al momento.",
-      STORAGE_QUOTA_EXCEEDED: "Quota di archiviazione superata.",
-      TARGET_SIZE_EXCEEDED: "Il risultato non può raggiungere la dimensione richiesta.",
-      TOO_MANY_FRAMES: "Questo file ha troppi fotogrammi da elaborare.",
+      ENGINE_UNAVAILABLE:
+        "Questo motore di elaborazione non è disponibile al momento. Riprova tra poco oppure scegli un altro strumento.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Il runtime OCR non è disponibile. Installa o aggiorna il pacchetto OCR Accurate in Impostazioni > Funzioni IA, poi riprova.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Hai esaurito lo spazio di archiviazione. Elimina alcuni file salvati o chiedi a un amministratore di aumentare la tua quota.",
+      TARGET_SIZE_EXCEEDED:
+        "Il risultato non può raggiungere la dimensione richiesta. Scegli una dimensione maggiore o una qualità inferiore.",
+      TOO_MANY_FRAMES:
+        "Questo file ha troppi fotogrammi da elaborare. Usa meno fotogrammi o un'animazione più breve e riprova.",
       FEATURE_INSTALL_BUSY:
         "L'installazione sta aggiornando l'ambiente IA e non può essere interrotta ora. Terminerà a breve.",
       MULTI_FRAME_UNSUPPORTED:
         "Questo strumento modifica un'immagine alla volta. Prima dividi le pagine o i fotogrammi in immagini separate.",
-      SVG_TOO_LARGE: "Questo SVG è troppo grande o complesso da elaborare.",
+      SVG_TOO_LARGE:
+        "Questo SVG è troppo grande o complesso da elaborare. Semplifica l'SVG o usane uno più piccolo e riprova.",
       SVG_ENCODING_UNSUPPORTED:
         "Questo SVG deve essere codificato in UTF-8. Salvalo come UTF-8 e riprova.",
       CANCELED: "L'operazione è stata annullata.",
-      PAGE_OUT_OF_RANGE: "Questo intervallo include una pagina che questo PDF non ha.",
+      PAGE_OUT_OF_RANGE:
+        "Questo intervallo include una pagina che questo PDF non ha. Controlla il numero di pagine e inserisci un intervallo al suo interno.",
       INVALID_PAGE_RANGE:
         "Questo intervallo di pagine non è valido. Usa numeri di pagina come 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Non puoi rimuovere tutte le pagine. Tienine almeno una.",
@@ -6194,26 +6568,34 @@ export const it: TranslationKeys = {
       PDF_DAMAGED: "Questo PDF è danneggiato. Passalo nello strumento Ripara PDF, poi riprova.",
       PDF_PASSWORD_PROTECTED:
         "Questo PDF è protetto da password. Sbloccalo con lo strumento Sblocca PDF, poi riprova.",
+      NO_FORM_FIELDS:
+        "Questo PDF non ha campi modulo compilabili. Scansioni e moduli XFA non possono essere compilati qui.",
+      XFA_FORM_UNSUPPORTED:
+        "Questo PDF usa un modulo XFA, che questo strumento non può compilare. Esportalo prima come PDF AcroForm standard.",
       SVG_TOO_COMPLEX:
         "Il rendering di questo SVG richiede troppo tempo. Semplifica i suoi filtri o le forme ripetute e riprova.",
       IMAGE_TOO_LARGE:
         "Questa immagine è troppo grande da elaborare. Riduci le sue dimensioni e riprova.",
       RESULT_TOO_LARGE:
         "Il risultato di queste impostazioni sarebbe troppo grande. Usa un'immagine più piccola o impostazioni che producano un risultato più piccolo.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Il formato di questo file non può memorizzare una risoluzione di stampa. Convertilo in PNG, JPEG o TIFF e riprova.",
       NO_AUDIO_TRACK: "Questo file non ha una traccia audio. Scegli un file con audio e riprova.",
       IMAGE_UNDECODABLE:
         "Impossibile leggere questa immagine. Il file potrebbe essere danneggiato o usare una codifica che questo strumento non supporta.",
       INVALID_SETTINGS:
         "Queste impostazioni non funzionano con questo file. Controlla i valori e riprova.",
       CHART_DATA_INVALID:
-        "Il Generatore di Grafici non è riuscito a leggere dati da questo file. Usa un CSV o un JSON con al massimo 100 righe, ognuna con un'etichetta e un numero pari o superiore a zero.",
+        "Il Generatore di Grafici non è riuscito a leggere dati da questo file. Usa un CSV o un JSON in cui ogni riga abbia un'etichetta e un numero pari o superiore a zero, e usa meno righe se il set di dati è molto grande.",
       NO_FACE_DETECTED: "Nessun volto trovato. Carica una foto nitida, frontale e ben illuminata.",
       TARGET_SIZE_UNREACHABLE:
         "Questo file non può essere ridotto abbastanza per la dimensione obiettivo. Prova un obiettivo più grande.",
+      MIN_SIZE_UNREACHABLE:
+        "Questo file non può essere ingrandito abbastanza per la dimensione minima. Prova un minimo più piccolo.",
       TOO_MANY_PAGES:
         "Questo PDF ha troppe pagine da elaborare in una volta. Scegli meno pagine e riprova.",
       METADATA_DAMAGED:
-        "I metadati esistenti di questa immagine sono danneggiati, quindi non possono essere modificati in sicurezza.",
+        "I metadati esistenti di questa immagine sono danneggiati, quindi non possono essere modificati in sicurezza. Rimuovi prima i metadati e riprova.",
       REMOTE_RESOURCES_DISABLED:
         "Questo file carica immagini o stili da internet, cosa che questo server non consente. Incorporali nel file e riprova.",
       TOO_MANY_PIXELS:
@@ -6223,7 +6605,8 @@ export const it: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Questo font non può essere convertito. Potrebbe essere danneggiato, troppo grande, una raccolta di font (.ttc) o un font variabile che questo formato non supporta.",
     },
-    generic: "Si è verificato un errore",
+    generic:
+      "Qualcosa è andato storto. Riprova e, se il problema persiste, chiedi al tuo amministratore del server di controllare i log.",
     offline: "Sei offline",
     reconnecting: "Riconnessione al server...",
     connected: "Connesso",
@@ -6234,6 +6617,8 @@ export const it: TranslationKeys = {
     connectionError: "Errore di connessione",
     fileTooLarge:
       "Questo file è troppo grande per essere caricato. Prova con un file più piccolo o chiedi all'amministratore del server di aumentare il limite di caricamento.",
+    fileTooLargeWithLimit:
+      "Questo file supera il limite di caricamento di {limit}. Prova con un file più piccolo o chiedi all'amministratore del server di aumentare il limite di caricamento.",
     featureNotInstalledForTool:
       '{tool} richiede la funzionalità "{feature}". Attivala in Impostazioni → Funzionalità AI.',
     featureNotInstalled:
@@ -6273,8 +6658,10 @@ export const it: TranslationKeys = {
     batchFailed: "Elaborazione in batch non riuscita",
     batchFailedWithStatus: "Non è stato possibile completare l'elaborazione in batch. Riprova.",
     allFilesFailed: "Elaborazione di tutti i file non riuscita",
-    filesFailedSuffix_one: " (1 file non riuscito)",
-    filesFailedSuffix_other: " ({count} file non riusciti)",
+    filesFailedSuffix: {
+      one: " (1 file non riuscito)",
+      other: " ({count} file non riusciti)",
+    },
     uploadTimeout:
       "Timeout del caricamento. Controlla la tua connessione o prova con un file più piccolo.",
     processingInterrupted: "L'elaborazione è stata interrotta. Riprova quando sarai riconnesso.",
@@ -6286,6 +6673,12 @@ export const it: TranslationKeys = {
     fileNotFoundInBatch: "File non trovato nei risultati del batch",
     noFilesSelected: "Nessun file selezionato",
   },
+  commandPalette: {
+    placeholder: "Cerca strumenti...",
+    empty: "Nessuno strumento trovato",
+    hint: "Scrivi uno strumento o un'attività da cercare",
+  },
+
   sidebar: {
     sponsor: "Sostienici",
     tools: "Strumenti",
@@ -6300,6 +6693,10 @@ export const it: TranslationKeys = {
   toolCard: {
     pin: "Fissa",
     unpin: "Rimuovi",
+    aiStatusNotInstalled: "Funzionalità AI non installata",
+    aiStatusQueued: "Funzionalità AI in coda per l'installazione",
+    aiStatusInstalling: "Installazione della funzionalità AI in corso",
+    needsAdmin: "Serve un admin",
   },
   appLayout: {
     mobileNavTools: "Strumenti",
@@ -6350,6 +6747,7 @@ export const it: TranslationKeys = {
     zoomControls: "Controlli zoom",
     dragToReorder: "Trascina per riordinare",
     resultResizedToFit: "Ridimensionata per stare nella dimensione di destinazione",
+    resultFramesDropped: "Fotogrammi rimossi per stare nella dimensione di destinazione",
     resultMissedTarget: "Dimensione di destinazione non raggiunta",
     reverseOrder: "Inverti ordine",
     removeFile: "Rimuovi {name}",
@@ -6386,8 +6784,14 @@ export const it: TranslationKeys = {
     notInstalled: "Non installato",
     queued: "In coda per l'installazione",
     installing: "Installazione in corso",
-    imageNOfTotal: "Immagine {n} di {total}",
-    processingComplete: "Immagine elaborata con successo",
+    fileNOfTotal: "File {n} di {total}",
+    processingComplete: "Elaborazione completata",
+    fileStatusCompleted: "Completato",
+    fileStatusFailed: "Non riuscito",
+    fileStatusProcessing: "Elaborazione in corso",
+    fileStatusWaiting: "In attesa",
+    batchRunComplete: "{completed} di {total} completati",
+    batchRunCompleteWithFailures: "{completed} di {total} completati, {failed} non riusciti",
     processingFailed: "Elaborazione non riuscita",
     settingsDialog: "Impostazioni",
     helpDialog: "Guida",

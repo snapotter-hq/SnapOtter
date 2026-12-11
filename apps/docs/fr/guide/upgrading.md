@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 8a892086a672
+i18n_output_hash: 8de7f23ddbbf
 i18n_hash_version: 2
 ---
 # Mise à niveau de la 1.x vers la 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Elle affiche le nombre de lignes par table, le nombre de fichiers de bibliothèque enregistrés trouvés sur le disque et les statuts de tâche qu'elle va normaliser. Elle n'a pas besoin d'un Postgres en cours d'exécution.
+
+Elle signale aussi toute identité SSO partagée par plusieurs utilisateurs : la ligne qui la conserve et les utilisateurs importés sans elle. Ce contrôle ne couvre que les doublons présents dans le fichier 1.x. Une identité que la base 2.0 contient déjà est signalée une fois l'import lancé, donc consultez le journal d'import même si la simulation semble propre.
 
 ## Ce qui est repris, et ce qui ne l'est pas {#what-carries-over-and-what-does-not}
 

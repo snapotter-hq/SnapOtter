@@ -1,6 +1,6 @@
 ---
 description: "Hasilkan placeholder gambar berkualitas rendah berukuran mungil dengan data URI base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: b64493b73d7c
 ---
@@ -19,7 +19,7 @@ Menerima multipart form data dengan file gambar dan sebuah field JSON `settings`
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | Lebar target dalam piksel (4-64) |
+| width | integer | No | `16` | Lebar target dalam piksel (4-16383). Keluaran juga dibatasi oleh batas piksel keluaran. |
 | blur | number | No | `2` | Radius blur untuk strategi blur (0-20) |
 | strategy | string | No | `"blur"` | Strategi placeholder: `blur`, `pixelate`, atau `solid` |
 | format | string | No | `"webp"` | Format output: `webp`, `png`, atau `jpeg` |

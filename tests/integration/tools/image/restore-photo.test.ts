@@ -2,7 +2,7 @@
  * Integration tests for the restore-photo tool (/api/v1/tools/image/restore-photo).
  *
  * This tool requires the Python sidecar (LaMa / Real-ESRGAN / face enhancement).
- * Tests accept both 200 (sidecar running) and 501 (not installed) for the
+ * Tests accept both 200 (sidecar running) and 409 (not installed) for the
  * processing path while fully testing validation paths.
  */
 
@@ -54,7 +54,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts default settings", async (context) => {
@@ -73,7 +73,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -81,7 +81,7 @@ describe("Restore Photo", () => {
       expect(result.async).toBe(true);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -111,7 +111,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts colorize with custom strength", async (context) => {
@@ -137,7 +137,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts all features disabled", async (context) => {
@@ -163,7 +163,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("processes JPEG input", async (context) => {
@@ -182,7 +182,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async (context) => {
@@ -201,7 +201,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   });
 
   it("handles 1x1 pixel input", async (context) => {
@@ -220,7 +220,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 422, 501], context);
+    expectOutcomeOrSkip(res, [202, 422, 409], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -240,7 +240,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -263,7 +263,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -289,7 +289,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -315,7 +315,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -341,7 +341,7 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -383,6 +383,6 @@ describe("Restore Photo", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 });

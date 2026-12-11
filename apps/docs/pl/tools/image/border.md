@@ -1,6 +1,6 @@
 ---
 description: "Dodaj obramowania, odstępy, zaokrąglone narożniki i cienie do obrazów w przewidywalnej, kontrolowanej kolejności."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 019f3c59df2f
 ---
@@ -17,7 +17,7 @@ Dodaj obramowania, odstępy, zaokrąglone narożniki i cienie do obrazów. Narz�
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | Nie | 10 | Grubość obramowania w pikselach (0 do 2000) |
+| borderWidth | number | Nie | 10 | Grubość obramowania w pikselach (0 do 16383). Wynik jest również ograniczony limitem pikseli wyjściowych. |
 | borderColor | string | Nie | `"#000000"` | Kolor obramowania w formacie hex (np. `#FF0000`) |
 | padding | number | Nie | 0 | Wewnętrzny odstęp między obrazem a obramowaniem w pikselach (0 do 200) |
 | paddingColor | string | Nie | `"#FFFFFF"` | Kolor wypełnienia odstępu w formacie hex |

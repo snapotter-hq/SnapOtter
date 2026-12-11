@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # the tsx -e snippets below are TypeScript in single quotes; shell expansion is not wanted
 set -euo pipefail
 
 # Verify an immutable OCR v3 artifact on its native Linux architecture. This
@@ -601,7 +602,6 @@ PY
 )
 RUNTIME_ROOT="${RUNTIME_PATHS[0]}"
 RUNTIME_PYTHON="${RUNTIME_PATHS[1]}"
-RUNTIME_ENTRYPOINT="${RUNTIME_PATHS[2]}"
 ARTIFACT_VERSION="${RUNTIME_PATHS[3]}"
 ARTIFACT_SHA="${RUNTIME_PATHS[4]}"
 MODEL_DIGESTS="${RUNTIME_PATHS[5]}"

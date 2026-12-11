@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 9c3deafbd3b0
+i18n_output_hash: 9ec53d0a2ee4
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Alat dengan dependensi lintas bundel:
 | `passport-photo` | `background-removal`, `face-detection` | Menghapus latar belakang, lalu memakai landmark wajah untuk membingkai crop sesuai aturan foto paspor dan KTP. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Mendeteksi wajah sebelum menjalankan peningkatan GFPGAN atau CodeFormer pada wilayah wajah yang dipilih. |
 
-Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal, kecuali OCR: tingkat `fast` bawaannya tetap tersedia tanpa paket OCR opsional. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
+Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal. Dua bundel bersifat opsional, bukan wajib: tingkat `fast` bawaan OCR tetap tersedia tanpa paket OCR, dan `erase-object` berjalan pada model LaMa di `object-eraser-colorize` baik `inpaint-hq` terinstal maupun tidak; paket `inpaint-hq` opsional hanya meningkatkannya ke mode kualitas tinggi berbasis diffusion. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
 
 ### Mengunduh melalui mirror {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ Dua hal yang perlu diantisipasi. Bundel `ocr` menjalankan preflight kompatibilit
 
 ### Instalasi runtime OCR yang akurat {#accurate-ocr-runtime-installation}
 
-Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Kedua build menggunakan Python 3.12. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`). Karena itu bahasa Korea memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
+Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Kedua build menggunakan Python 3.12. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`) atau Arab (`ar`). Karena itu bahasa Korea dan Arab memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
 
 Artefak opsional adalah sekitar 208-234 MiB yang dikompresi dan 409-488 MiB yang diekstraksi, bergantung pada arsitektur. Indeks yang ditandatangani mengikat jumlah byte yang dikompresi dan diekstraksi secara tepat yang diterapkan oleh penginstal. Tesseract bawaan menambahkan sekitar 25 MiB ke image resmi dan tidak memerlukan file di `/data/ai`.
 
@@ -193,7 +193,7 @@ Memburamkan latar belakang sambil menjaga subjek tetap tajam.
 | `enhance` | boolean | Bergantung pada tingkatan | Tingkatkan kontras lokal. Fast menerapkannya secara langsung; tingkatan akurat mempertahankan varian hanya ketika skor yang dikalibrasi meningkatkan OCR. Defaultnya aktif untuk yang Terbaik |
 | `engine` | string | - | Alias kompatibilitas yang tidak digunakan lagi. Memetakan `tesseract` ke `fast` dan nilai `paddleocr` lama ke `balanced`; tidak memuat PaddlePaddle |
 
-Mengembalikan teks yang diekstraksi ditambah metadata asal: mesin, kualitas yang diminta dan aktual, perangkat, penyedia, status degradasi, peringatan, dan versi runtime/model yang akurat bila berlaku. Permintaan kualitas eksplisit tidak pernah kembali ke tingkat lain. Jika `balanced` atau `best` tidak tersedia, API mengembalikan `FEATURE_NOT_INSTALLED` atau `FEATURE_INCOMPATIBLE` alih-alih menjalankan `fast` secara diam-diam. Fast eksplisit atau `tesseract` lama dengan bahasa Korea mengembalikan `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported`, dan panduan paket akurat sebelum job diantrekan.
+Mengembalikan teks yang diekstraksi ditambah metadata asal: mesin, kualitas yang diminta dan aktual, perangkat, penyedia, status degradasi, peringatan, dan versi runtime/model yang akurat bila berlaku. Permintaan kualitas eksplisit tidak pernah kembali ke tingkat lain. Jika `balanced` atau `best` tidak tersedia, API mengembalikan `FEATURE_NOT_INSTALLED` atau `FEATURE_INCOMPATIBLE` alih-alih menjalankan `fast` secara diam-diam. Fast eksplisit atau `tesseract` lama dengan bahasa Korea atau Arab mengembalikan `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` atau `fast-arabic-unsupported`, dan panduan paket akurat sebelum job diantrekan.
 
 ## OCR PDF {#pdf-ocr}
 
@@ -210,7 +210,7 @@ Mengekstrak teks dari dokumen PDF hasil pindaian menggunakan OCR bertenaga AI, h
 | `enhance` | boolean | Bergantung pada tingkatan | Tingkatkan kontras lokal. Fast menerapkannya secara langsung; tingkatan akurat mempertahankan varian hanya ketika skor yang dikalibrasi meningkatkan OCR. Defaultnya aktif untuk yang Terbaik |
 | `engine` | string | - | Alias kompatibilitas yang tidak digunakan lagi. Memetakan `tesseract` ke `fast` dan nilai `paddleocr` lama ke `balanced`; tidak memuat PaddlePaddle |
 
-Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal 50 halaman.
+Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal `MAX_OCR_PDF_PAGES` halaman (default 50; 0 berarti tanpa batas).
 
 ## Blur Wajah / PII {#face-pii-blur}
 
@@ -406,6 +406,7 @@ Mengubah ucapan menjadi teks. Mendukung format keluaran teks polos, SRT, dan VTT
 | Parameter | Tipe | Default | Deskripsi |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Bahasa: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Ukuran model Whisper: `tiny`, `base`, `small`, `medium`. Hanya `small` yang disertakan dalam bundel transkripsi; ukuran lain memerlukan direktori di `<MODELS_PATH>/faster-whisper-<size>` atau `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, dan lebih lambat di CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Format keluaran |
 
 ## Subtitle Otomatis {#auto-subtitles}

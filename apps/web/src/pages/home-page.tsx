@@ -16,6 +16,7 @@ import { FeedbackDialog } from "@/components/feedback/feedback-dialog.js";
 import { AppLayout } from "@/components/layout/app-layout.js";
 import { StarterJobs } from "@/components/onboarding/starter-jobs.js";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth.js";
 import { useFuseSearch } from "@/hooks/use-fuse-search.js";
 import { usePageTitle } from "@/hooks/use-page-title.js";
 import { useRecentTools } from "@/hooks/use-recent-tools.js";
@@ -61,7 +62,11 @@ function saveCollapsedSections(collapsed: Set<string>) {
 const SECTION_TABS = new Set<string>(["all", ...SECTIONS.map((s) => s.id)]);
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const { loading: authLoading, hasPermission } = useAuth();
+  // Unknown while the session loads, so an admin never sees a Needs admin badge
+  // flash before permissions arrive.
+  const canInstall = authLoading || hasPermission("settings:write");
   const [activeTab, setActiveTab] = useState<string>("all");
   const [search, setSearch] = useState("");
   const { fetch: fetchSettings, disabledTools, experimentalEnabled, loaded } = useSettingsStore();
@@ -130,7 +135,7 @@ export function HomePage() {
     });
   }, [disabledTools, experimentalEnabled, loaded]);
 
-  const searchResults = useFuseSearch(visibleTools, search);
+  const searchResults = useFuseSearch(visibleTools, search, locale, t);
 
   useEffect(() => {
     if (!search || search.length < 2) return;
@@ -211,15 +216,17 @@ export function HomePage() {
               onClear={() => setSearch("")}
               analyticsOn={analyticsOn}
               onRequest={openRequest}
+              canInstall={canInstall}
             />
           ) : activeTab === "all" ? (
             <AllTabContent
               pinnedTools={pinnedTools}
               recentTools={recentTools}
               visibleTools={visibleTools}
+              canInstall={canInstall}
             />
           ) : (
-            <CategoryGrid groupedTools={groupedTools} />
+            <CategoryGrid groupedTools={groupedTools} canInstall={canInstall} />
           )}
 
           <FeedbackDialog
@@ -405,12 +412,14 @@ function SearchResults({
   onClear,
   analyticsOn,
   onRequest,
+  canInstall,
 }: {
   results: Tool[];
   query: string;
   onClear: () => void;
   analyticsOn: boolean;
   onRequest: (promptVariant: FeedbackPromptVariant) => void;
+  canInstall: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -447,6 +456,7 @@ function SearchResults({
             variant="descriptive"
             showModalityBadge
             showPin
+            canInstall={canInstall}
             onNavigate={() => {
               // search -> click attribution: which result the user opened.
               withAnalytics(({ track }) =>
@@ -477,10 +487,12 @@ function AllTabContent({
   pinnedTools,
   recentTools,
   visibleTools,
+  canInstall,
 }: {
   pinnedTools: Tool[];
   recentTools: Tool[];
   visibleTools: Tool[];
+  canInstall: boolean;
 }) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState<Set<string>>(getCollapsedSections);
@@ -521,7 +533,13 @@ function AllTabContent({
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {pinnedTools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} variant="descriptive" showPin />
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                variant="descriptive"
+                showPin
+                canInstall={canInstall}
+              />
             ))}
           </div>
         </section>
@@ -602,7 +620,13 @@ function AllTabContent({
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                         {tools.map((tool) => (
-                          <ToolCard key={tool.id} tool={tool} variant="descriptive" showPin />
+                          <ToolCard
+                            key={tool.id}
+                            tool={tool}
+                            variant="descriptive"
+                            showPin
+                            canInstall={canInstall}
+                          />
                         ))}
                       </div>
                     </div>
@@ -619,7 +643,13 @@ function AllTabContent({
 
 // ── Category Grid (used by modality tabs) ────────────────────────
 
-function CategoryGrid({ groupedTools }: { groupedTools: Map<string, Tool[]> }) {
+function CategoryGrid({
+  groupedTools,
+  canInstall,
+}: {
+  groupedTools: Map<string, Tool[]>;
+  canInstall: boolean;
+}) {
   const { t } = useTranslation();
 
   if (groupedTools.size === 0) {
@@ -639,7 +669,13 @@ function CategoryGrid({ groupedTools }: { groupedTools: Map<string, Tool[]> }) {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {tools.map((tool) => (
-                <ToolCard key={tool.id} tool={tool} variant="descriptive" showPin />
+                <ToolCard
+                  key={tool.id}
+                  tool={tool}
+                  variant="descriptive"
+                  showPin
+                  canInstall={canInstall}
+                />
               ))}
             </div>
           </section>

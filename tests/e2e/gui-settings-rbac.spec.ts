@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { authFile } from "../../playwright.config";
-import { getTestImagePath, login, openSettings } from "./helpers";
+import { getTestImagePath, login, openSettings, settingsTab } from "./helpers";
 
 const API = process.env.API_URL || "http://localhost:13490";
 
@@ -121,7 +121,7 @@ base.describe("RBAC Settings Visibility - Admin", () => {
     await expect(page.getByRole("button", { name: /general/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /security/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /api keys/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /tools/i })).toBeVisible();
+    await expect(settingsTab(page, "Tools")).toBeVisible();
     await expect(page.getByRole("button", { name: /^usage$/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /about/i })).toBeVisible();
 
@@ -269,7 +269,7 @@ base.describe("RBAC Settings Visibility - Editor", () => {
       await expect(page.getByRole("button", { name: /audit log/i })).not.toBeVisible();
       await expect(page.getByRole("button", { name: /^usage$/i })).not.toBeVisible();
       await expect(page.getByRole("button", { name: /ai features/i })).not.toBeVisible();
-      await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+      await expect(settingsTab(page, "Tools")).not.toBeVisible();
     },
   );
 
@@ -306,7 +306,7 @@ base.describe("RBAC Settings Visibility - Editor", () => {
     await expect(page.getByRole("button", { name: /general/i })).toBeVisible();
 
     // The Tools tab is gated behind settings:write, which editors lack.
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
   });
 
   base("editor General tab shows correct username and role", async ({ page }) => {
@@ -388,7 +388,7 @@ base.describe("RBAC Settings Visibility - User", () => {
       await expect(page.getByRole("button", { name: /audit log/i })).not.toBeVisible();
       await expect(page.getByRole("button", { name: /^usage$/i })).not.toBeVisible();
       await expect(page.getByRole("button", { name: /ai features/i })).not.toBeVisible();
-      await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+      await expect(settingsTab(page, "Tools")).not.toBeVisible();
     },
   );
 
@@ -426,7 +426,7 @@ base.describe("RBAC Settings Visibility - User", () => {
     await expect(page.getByRole("button", { name: /general/i })).toBeVisible();
 
     // The Tools tab is gated behind settings:write, which the user role lacks.
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
   });
 
   base("user can access Security tab and change password form", async ({ page }) => {

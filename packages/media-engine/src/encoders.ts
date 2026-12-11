@@ -476,6 +476,34 @@ export function videoCodecArgs(target: RateControlledTarget, crf: number): strin
   return ["-c:v", encoder, ...rateControlArgs(encoder, crf)];
 }
 
+/**
+ * `-c:v <encoder>` plus average-bitrate rate control, for tools that must land
+ * under a byte budget (#1060). CRF targets a quality and cannot promise a
+ * size, so a target-size tool has to spend its budget as a bitrate instead.
+ *
+ * `-maxrate` sits above the average so a fast-motion scene can borrow from
+ * the buffer instead of being flattened, and `-bufsize` at two seconds keeps
+ * that borrowing short enough that a clip cannot finish wildly over budget.
+ * All three families read these as generic AVOptions, so no family table is
+ * needed beyond the encoder row itself.
+ */
+export function videoBitrateArgs(target: RateControlledTarget, bitsPerSecond: number): string[] {
+  if (!Number.isFinite(bitsPerSecond) || bitsPerSecond <= 0) {
+    throw new Error(`videoBitrateArgs: bitrate must be positive, got ${bitsPerSecond}`);
+  }
+  const encoder = resolveEncoder(target);
+  const family = rateControlFamily(encoder);
+  if (!family) {
+    throw new Error(`No bitrate table for encoder ${encoder}`);
+  }
+  // Round to whole kbps: sub-kilobit precision buys nothing and makes the
+  // command line harder to read in a log.
+  const kbps = (factor: number) => String(Math.round((bitsPerSecond * factor) / 1000) * 1000);
+  const args = ["-b:v", kbps(1), "-maxrate", kbps(1.25), "-bufsize", kbps(2)];
+  if (family === "software") args.push("-preset", "medium");
+  return ["-c:v", encoder, ...args];
+}
+
 export interface SoftwareEncoderStatus {
   /** Software encoders this build does not list, in target order. */
   missing: string[];

@@ -1,6 +1,6 @@
 ---
 description: "SnapOtter için SAML 2.0 Çoklu Oturum Açma kurulumu yapın. Okta, Azure AD / Entra ID, Google Workspace ve diğer SAML kimlik sağlayıcıları için adım adım kılavuzlar."
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: 22dc6011c05b
 i18n_hash_version: 2
@@ -114,6 +114,10 @@ Bazı IdP'ler, ACS URL'sini ve Entity ID'yi otomatik olarak dolduran SP meta ver
 5. **Set up SnapOtter** altında, **Login URL** öğesini kopyalayın.
 6. `SAML_IDP_SSO_URL` değerini Login URL'ye ve `SAML_IDP_CERTIFICATE` değerini indirilen sertifika içeriğine ayarlayın.
 7. **Users and groups** altında uygulamaya kullanıcıları veya grupları atayın.
+
+::: tip Ücretsiz OIDC alternatifi
+Entra ID ile SAML bir kurumsal lisans gerektirir, ancak Entra ID ile düz OIDC SSO ücretsizdir. Yalnızca Entra ID ile oturum açmaya ihtiyacınız varsa ve SAML'ın kendisine ihtiyacınız yoksa, OIDC kılavuzundaki [Azure AD / Entra ID](/tr/guide/oidc#azure-ad-entra-id) bölümünü kullanın.
+:::
 
 ### Google Workspace {#google-workspace}
 

@@ -35,6 +35,11 @@ import urllib.request
 import zipfile
 from datetime import datetime, timezone
 
+# Sibling helper. A script gets its own directory on sys.path, but the tests
+# load this file through importlib, which does not add it, so insert it here.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from venv_state import can_reseed_venv  # noqa: E402
+
 DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024
 DOWNLOAD_META_BYTES = 64 * 1024 * 1024
 
@@ -44,8 +49,18 @@ DOWNLOAD_META_BYTES = 64 * 1024 * 1024
 _progress_pipe_broken = [False]
 
 
-def emit_progress(percent: int, stage: str) -> None:
+def emit_progress(
+    percent: int,
+    stage: str,
+    bytes_done: int | None = None,
+    total: int | None = None,
+) -> None:
     """Emit a progress update via stderr JSON line.
+
+    `bytes_done` and `total` ride along only on download frames, where they let
+    the client estimate the time left from a real byte rate (#1050). Every
+    other stage parks the percent at a fixed marker, so it must leave the byte
+    fields out rather than imply work that can be measured.
 
     Progress frames are advisory liveness. If the parent died and stderr is a
     broken pipe, the write raises BrokenPipeError (an OSError); letting that
@@ -55,8 +70,12 @@ def emit_progress(percent: int, stage: str) -> None:
     stop emitting instead."""
     if _progress_pipe_broken[0]:
         return
+    frame: dict[str, object] = {"progress": percent, "stage": stage}
+    if bytes_done is not None and total:
+        frame["bytes"] = max(0, int(bytes_done))
+        frame["total"] = int(total)
     try:
-        sys.stderr.write(json.dumps({"progress": percent, "stage": stage}) + "\n")
+        sys.stderr.write(json.dumps(frame) + "\n")
         sys.stderr.flush()
     except OSError:
         _progress_pipe_broken[0] = True
@@ -483,7 +502,7 @@ def make_download_reporter(
         else:
             progress = progress_start
         gb = done_bytes / (1024**3)
-        emit_progress(min(progress, progress_end), f"Downloading... {gb:.1f} GB")
+        emit_progress(min(progress, progress_end), f"Downloading... {gb:.1f} GB", done_bytes, size)
 
     return report
 
@@ -820,7 +839,7 @@ def download_with_resume(
                             )
                             progress = min(progress, progress_end)
                             stage = f"Downloading... {bytes_downloaded / (1024**3):.1f} GB"
-                            emit_progress(progress, stage)
+                            emit_progress(progress, stage, bytes_downloaded, expected_size)
 
                         # Write meta periodically so a crash can resume.
                         if bytes_downloaded >= next_meta_at:
@@ -1331,11 +1350,6 @@ def reconcile_opencv(staging_sp: str, site_packages_dir: str) -> None:
             f"[install] dropped orphan OpenCV entries from bundle delta (no cv2/ in bundle): {', '.join(sorted(removed))}\n"
         )
         sys.stderr.flush()
-
-
-def can_reseed_venv() -> bool:
-    """True only when the official image's baked /opt/venv and reseed script exist."""
-    return os.path.exists("/usr/local/bin/reseed-ai-venv.sh") and os.path.exists("/opt/venv")
 
 
 def _venv_python_major_minor(venv_python: str) -> str:
@@ -2158,9 +2172,11 @@ def rollback_reconciliation(sp_dir: str, plan: list, quarantine_dir: str) -> Non
 def mark_venv_writing(marker_path: str, bundle_id: str) -> None:
     """Breadcrumb a destructive write to the shared venv.
 
-    If the process dies while the marker exists, recoverInterruptedInstalls
-    reseeds the venv from the image base on next boot. That is the blunt
-    fallback for a tear this installer could not undo itself.
+    If the process dies while the marker exists, the next boot repairs it: the
+    official image reseeds the venv from its baked base, and a native install
+    has no base to reseed from, so it drops the interrupted bundle from the
+    install ledger instead. That is the blunt fallback for a tear this
+    installer could not undo itself.
     """
     with open(marker_path, "w") as f:
         json.dump({"bundleId": bundle_id, "startedAt": datetime.now(timezone.utc).isoformat()}, f)
@@ -2178,8 +2194,9 @@ def abandon_merge(sp_dir, plan, quarantine_dir, marker_path, bundle_id) -> None:
     fails verification would keep the versions it displaced from the bundles
     that were already working, so one bad install would break tools that used
     to run. Runs under the crash breadcrumb, and deliberately leaves the
-    breadcrumb in place if the rollback itself fails, so a venv this installer
-    could not repair still gets reseeded on next boot.
+    breadcrumb in place if the rollback itself fails, so the next boot can
+    repair what this installer could not: a reseed on the official image, or
+    dropping the interrupted bundle on a native install.
     """
     if not sp_dir or (not plan and not (quarantine_dir and os.path.isdir(quarantine_dir))):
         return
@@ -2193,8 +2210,8 @@ def abandon_merge(sp_dir, plan, quarantine_dir, marker_path, bundle_id) -> None:
         sys.stderr.write("[install] rolled the venv back to its state before this bundle\n")
     except OSError as e:
         sys.stderr.write(
-            f"[install] could not roll the venv back ({e}); the AI environment will be "
-            f"reseeded on next restart\n"
+            f"[install] could not roll the venv back ({e}); the AI environment may need "
+            f"repairing on next restart\n"
         )
     sys.stderr.flush()
 
@@ -2296,7 +2313,7 @@ def apply_fixups(
             sync_failed[0] = True
             sys.stderr.write(
                 f"[install] could not inspect site-packages after fixup ({e}); "
-                f"the AI environment will be reseeded on next restart\n"
+                f"the AI environment may need repairing on next restart\n"
             )
             sys.stderr.flush()
             return
@@ -2376,7 +2393,7 @@ def apply_fixups(
                 sync_failed[0] = True
                 sys.stderr.write(
                     f"[install] could not inspect site-packages after fixup ({e}); "
-                    f"the AI environment will be reseeded on next restart\n"
+                    f"the AI environment may need repairing on next restart\n"
                 )
                 sys.stderr.flush()
                 return

@@ -1,8 +1,9 @@
 ---
 description: "AI を活用した文字起こしで音声をテキストに変換します。"
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: b75787b6745a
+i18n_output_hash: 8a3036da4240
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -20,6 +21,7 @@ AI を活用した文字起こし（faster-whisper）で音声をテキストに
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | 言語: `auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| model | string | No | `"small"` | Whisper モデルサイズ: `tiny`、`base`、`small`、`medium`。文字起こしバンドルには `small` のみが同梱されます。その他のサイズは `<MODELS_PATH>/faster-whisper-<size>` のディレクトリか `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` が必要で、CPU では遅くなります |
 | outputFormat | string | No | `"txt"` | 出力形式: `txt`、`srt`、`vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- **transcription** 機能バンドルのインストールが必要です。バンドルが利用できない場合、コード `FEATURE_NOT_INSTALLED`、不足している `feature`、`featureName`、`estimatedSize` とともに `501` を返します。
+- **transcription** 機能バンドルのインストールが必要です。バンドルが利用できない場合、コード `FEATURE_NOT_INSTALLED`、不足している `feature`、`featureName`、`estimatedSize` とともに `409` を返します。
 - 文字起こしには faster-whisper を使用します。言語 `auto` は、話されている言語を自動検出します。
 - `srt` と `vtt` 形式は各セグメントのタイムスタンプを含み、字幕に適しています。
 - `txt` 形式はタイムスタンプなしのプレーンテキストを返します。

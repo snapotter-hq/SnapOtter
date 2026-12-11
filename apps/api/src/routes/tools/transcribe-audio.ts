@@ -3,7 +3,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { transcribeAudio } from "@snapotter/ai";
 import { runFfmpeg } from "@snapotter/media-engine";
-import { getBundleForTool, TOOL_BUNDLE_MAP } from "@snapotter/shared";
+import {
+  DEFAULT_WHISPER_MODEL,
+  getBundleForTool,
+  TOOL_BUNDLE_MAP,
+  WHISPER_MODEL_SIZES,
+} from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { registerAiJobHandler } from "../../jobs/ai-handlers.js";
@@ -34,6 +39,7 @@ const settingsSchema = z.object({
   language: z
     .enum(["auto", "en", "de", "fr", "es", "zh", "ja", "ko", "id", "th", "vi"])
     .default("auto"),
+  model: z.enum(WHISPER_MODEL_SIZES).default(DEFAULT_WHISPER_MODEL),
   outputFormat: z.enum(["txt", "srt", "vtt"]).default("txt"),
 });
 
@@ -68,7 +74,12 @@ registerAiJobHandler("transcribe-audio", async (input, data, ctx) => {
 
   const result = await transcribeAudio(
     wavPath,
-    { language: settings.language, signal: ctx.signal, toolId: "transcribe-audio" },
+    {
+      language: settings.language,
+      model: settings.model,
+      signal: ctx.signal,
+      toolId: "transcribe-audio",
+    },
     (percent, stage) => ctx.report(percent, stage),
   );
 
@@ -109,17 +120,6 @@ export function registerTranscribeAudio(app: FastifyInstance) {
     "/api/v1/tools/audio/transcribe-audio",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "transcribe-audio";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let filename = "audio";
@@ -179,16 +179,6 @@ export function registerTranscribeAudio(app: FastifyInstance) {
           return reply.status(400).send({ error: "No audio file provided" });
         }
 
-        const rejection = await validateStagedMedia({
-          key: inputKey,
-          filename,
-          kind: "audio",
-          toolId,
-          jobId,
-          log: request.log,
-        });
-        if (rejection) return reply.status(rejection.status).send(rejection.body);
-
         let settings: z.infer<typeof settingsSchema>;
         try {
           const parsed = settingsRaw ? JSON.parse(settingsRaw) : {};
@@ -203,6 +193,29 @@ export function registerTranscribeAudio(app: FastifyInstance) {
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
         }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(409).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+          });
+        }
+
+        // The media ingress check needs ffprobe. It stays after the gate so a
+        // missing engine cannot turn a valid request into 503 ahead of the 409.
+        const rejection = await validateStagedMedia({
+          key: inputKey,
+          filename,
+          kind: "audio",
+          toolId,
+          jobId,
+          log: request.log,
+        });
+        if (rejection) return reply.status(rejection.status).send(rejection.body);
 
         enqueued = true;
         const jobData: ToolJobData = {

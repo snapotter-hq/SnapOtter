@@ -1,6 +1,6 @@
 ---
 description: "產生具有自訂顏色與錯誤更正等級的 QR code。"
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 2a8e4a1e4f06
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 2a8e4a1e4f06
 
 | 參數 | 類型 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| text | string | 是 | - | 要編碼至 QR code 的內容（1 至 2000 個字元） |
+| text | string | 是 | - | 要編碼至 QR code 的內容（1 至 7089 個字元） |
 | size | number | 否 | `400` | 輸出圖片寬度／高度（像素，100 至 10000） |
 | errorCorrection | string | 否 | `"M"` | 錯誤更正等級：`L`（7%）、`M`（15%）、`Q`（25%）、`H`（30%） |
 | foreground | string | 否 | `"#000000"` | QR code 前景／模組顏色的十六進位值（`#RRGGBB`） |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - 輸出檔名一律為 `qrcode.png`。
 - `originalSize` 一律為 0，因為此工具是從零開始產生圖片。
 - QR code 周圍會包含 2 個模組的靜區（邊界）。
-- 文字長度上限為 2000 個字元。實際容量取決於錯誤更正等級與字元編碼。
+- 文字長度上限為 7089 個字元。實際容量取決於錯誤更正等級與字元編碼。
 - 較高的錯誤更正等級可讓 QR code 即使部分被遮蔽仍可掃描，但會降低資料容量。
 - 當提供 `logoDataUri` 時，錯誤更正會自動強制設為 `H`（30%），使 QR code 即使中央被標誌遮擋仍可掃描。

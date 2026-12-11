@@ -227,7 +227,7 @@ describe("People (#1447)", () => {
     await screen.findByRole("alert");
 
     // A failed load leaves the list empty; its count must not read as "0 users".
-    expect(screen.queryByText(s.people.userCountPlural.replace("{count}", "0"))).toBeNull();
+    expect(screen.queryByText(s.people.userCount.other.replace("{count}", "0"))).toBeNull();
   });
 
   it("still shows the users when only the team and role pickers fail to load", async () => {

@@ -1,9 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: c85cac948cb0
 i18n_hash_version: 2
+i18n_output_hash: 3ec5ef7289da
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -88,7 +88,7 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 | `PUT` | `/api/auth/users/:id` | Yönetici (`users:manage`; hedef yetkisi) | Kullanıcı rolünü veya ekibini güncelle |
 | `POST` | `/api/auth/users/:id/reset-password` | Yönetici (`users:manage`; hedef yetkisi) | Kullanıcının parolasını sıfırla |
 | `DELETE` | `/api/auth/users/:id` | Yönetici (`users:manage`; hedef yetkisi) | Bir kullanıcıyı sil |
-| `GET` | `/api/v1/config/auth` | Herkese açık | Kimlik doğrulamanın etkin olup olmadığını kontrol et (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Herkese açık | Kimlik doğrulamanın etkin olup olmadığını ve hangi SSO yöntemlerinin sunulduğunu kontrol et |
 | `POST` | `/api/auth/mfa/enroll` | Kimlik doğrulamalı | TOTP MFA kaydını başlat. Kurumsal `mfa` özelliğini gerektirir |
 | `POST` | `/api/auth/mfa/verify` | Kimlik doğrulamalı | MFA kaydını bir TOTP koduyla onayla |
 | `POST` | `/api/auth/mfa/complete` | Herkese açık | Bekleyen bir MFA oturum açma doğrulamasını tamamla |
@@ -101,6 +101,8 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 | `POST` | `/api/auth/saml/callback` | Herkese açık | SAML doğrulama tüketici hizmeti |
 
 Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir oturum belirteci yerine `{"requiresMfa":true,"mfaToken":"..."}` döndürür. Bu `mfaToken` değerini bir TOTP veya kurtarma kodu ile birlikte `/api/auth/mfa/complete` adresine gönderin.
+
+`GET /api/v1/config/auth`, her örnekte `authEnabled` ve `ssoEnforced` döndürür. OIDC, yalnızca OIDC etkinleştirildiğinde `oidcEnabled`, `oidcProviderName` (ayarlanmadığında null) ve `oidcLoginUrl` ekler. SAML, yalnızca SAML etkinleştirildiğinde ve lisanslandığında `samlEnabled`, `samlProviderName` ve `samlLoginUrl` ekler. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde bulunur. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false kalır.
 
 ### İzinler {#permissions}
 
@@ -166,11 +168,13 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement` ve 23 sosyal medya ön ayarı |
+| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
 | `crop` | Kırp | `left`, `top`, `width`, `height`, `unit` (px/yüzde) |
-| `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Belge Tara | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; yalnızca PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siyah kalır) |
 | `convert` | Dönüştür | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Sıkıştır | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Formlar için İmza | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### İyileştirme {#optimization}
 
@@ -180,6 +184,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 | `optimize-svg` | SVG Optimize Et | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Meta Verileri Kaldır | - |
 | `edit-metadata` | Meta Verileri Düzenle | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (enlem/boylam), `dateTime` |
+| `image-dpi` | Görüntü DPI ayarla | `dpi` (1-2400, ön ayarlar 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Toplu Yeniden Adlandır | `pattern` (`{n}`, `{date}`, `{original}` destekler), `startIndex`, `padding` |
 | `image-to-pdf` | Görüntüden PDF'ye | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Oluşturucu | `padding`, `backgroundColor`, `borderRadius` - tüm standart boyutları oluşturur |
@@ -253,7 +258,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `collage` | Kolaj / Izgara | `template` (25+ düzen), `gap`, `backgroundColor`, `borderRadius` - çok dosyalı |
+| `collage` | Kolaj / Izgara | `template`, `gap`, `backgroundColor`, `borderRadius` - çok dosyalı |
 | `stitch` | Birleştir / Bir Araya Getir | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - çok dosyalı |
 | `split` | Görüntü Bölme | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Kenarlık ve Çerçeve | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `change-fps` | FPS'yi Değiştir | `fps` (1-120) |
 | `video-color` | Video Rengi | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Videoyu Ters Çevir | - (maks. 5 dakika) |
+| `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Sesi Normalleştir | - (EBU R128) |
-| `aspect-pad` | En Boy Dolgusu | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | En Boy Dolgusu | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Bulanık Dolgu | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Videoya Filigran Ekle | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Videoyu Sabitle | `smoothing` (5-60, kare cinsinden) |
@@ -316,7 +321,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `trim-audio` | Sesi Kırp | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ses Düzeyini Ayarla | `gainDb` (-30 ile 30 arası) |
 | `normalize-audio` | Sesi Normalleştir | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Sesi Soldur | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Sesi Soldur | `fadeInS` (0-30), `fadeOutS` (0-30); en az biri 0'dan büyük olmalı |
 | `reverse-audio` | Sesi Ters Çevir | - |
 | `audio-speed` | Ses Hızı | `factor` (0.25-4) |
 | `pitch-shift` | Perde Kaydırma | `semitones` (-12 ile 12 arası) |
@@ -350,15 +355,18 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `pdfa-convert` | PDF/A Dönüştür | - (arşiv PDF/A-2) |
 | `crop-pdf` | PDF'yi Kırp | `mode` (uniform/sides/region), `margin` (0-2000 punto), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF Sayfalarını Yeniden Boyutlandır | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (varsayılan: true), `margin` (punto, 0-72, varsayılan 0) |
 | `booklet-pdf` | Kitapçık PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF'ye Filigran Ekle | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Sayfa Numaraları | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF'yi Düzleştir | - (formları ve ek açıklamaları sabitler) |
+| `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
+| `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF'den Word'e | - |
+| `extract-pdf-images` | PDF'ten Görsel Çıkar | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF'den Markdown'a | - (`.md` dosyası döndürür) |
 | `pdf-metadata` | PDF Meta Verileri | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Belge Dönüştür | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `chart-maker` | Grafik Oluşturucu | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV'den Excel'e | `sheet` (XLSX girişi için çalışma sayfası numarası) - çift yönlü |
 | `csv-json` | CSV'den JSON'a | `pretty` (bool) - çift yönlü |
+| `csv-to-sql` | CSV / Excel'den SQL'e | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX çalışma sayfası) |
 | `json-xml` | JSON'dan XML'e | `pretty` (bool) - çift yönlü |
 | `split-csv` | CSV'yi Böl | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV'leri Birleştir | - (çok dosyalı, eşleşen sütunlar) |
@@ -518,8 +527,10 @@ Her adımın çıktısı bir sonraki adımın girdisidir. İşlem hatları varsa
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Adlandırılmış bir işlem hattı kaydet (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Kayıtlı işlem hatlarını listele (yöneticiler tümünü görür; kullanıcılar kendilerininkini görür) |
+| `GET` | `/api/v1/pipeline/:id` | Kaydedilmiş bir işlem hattını oku (sahibi, yönetici veya sahibi olmayan eski bir işlem hattı) |
+| `PUT` | `/api/v1/pipeline/:id` | Bir işlem hattının adını, açıklamasını ve adımlarını güncelle (sahibi veya yöneticisi) |
 | `DELETE` | `/api/v1/pipeline/:id` | Sil (sahibi veya yöneticisi) |
-| `GET` | `/api/v1/pipeline/tools` | İşlem hattı adımları için geçerli araç kimliklerini listele |
+| `GET` | `/api/v1/pipeline/tools` | İşlem hattı adımları için geçerli araç kimliklerini; araçta katalog meta verisi varsa adı, modalitesi ve kabul edilen girişleriyle listele |
 
 ## İlerleme İzleme {#progress-tracking}
 
@@ -536,6 +547,8 @@ Olay biçimi:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Kuyruğa alınan veya çalışan bir iş için `POST /api/v1/jobs/:jobId/cancel` ile iptal talep edebilirsiniz. Yanıt `{"canceled":true|false}` şeklindedir.
@@ -778,5 +791,6 @@ Tüm hatalar JSON döndürür:
 | 413 | Dosya çok büyük (`MAX_UPLOAD_SIZE_MB` bölümüne bakın) |
 | 422 | Doğrulamadan sonra işleme başarısız oldu |
 | 429 | Hız sınırlaması (`RATE_LIMIT_PER_MIN` bölümüne bakın) |
-| 501 | Gerekli yapay zeka özellik paketi kurulu değil (`FEATURE_NOT_INSTALLED`) |
+| 409 | Gerekli yapay zeka özellik paketi kurulu değil (`FEATURE_NOT_INSTALLED`) |
 | 500 | Dahili sunucu hatası |
+| 503 | Sunucu yüklemeyi veya sonucu saklayamıyor ya da ihtiyaç duyduğu motoru çalıştıramıyor. `code` hangisi olduğunu söyler. Bir depolama hatası şunlardan biridir: `workspace-cap` (yükleme kalan çalışma alanı depolamasına sığmıyor), `disk-free-floor` (disk boş alan eşiğinin altında), `storage-full`, `storage-not-writable`, `storage-write-failed` veya `storage-unavailable` (yerel dosya sistemi veya S3 hizmetine ulaşılamıyor). `ENGINE_UNAVAILABLE` bir kod çözücünün, ffprobe'un veya qpdf'in çalışamadığı anlamına gelir. Kısa bir süre sonra yeniden deneyin. Depolama hatası alan açıldığında veya depolama hizmeti düzeldiğinde ortadan kalkar; `ENGINE_UNAVAILABLE` yönetici motoru onardığında veya yeniden kurduğunda ortadan kalkar. |

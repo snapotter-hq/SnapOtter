@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: 55872eeea570
+i18n_output_hash: fbd735c20f68
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -424,6 +428,10 @@ Zie de [volledige formatenlijst](/nl/guide/supported-formats) voor details over 
 ### AI-bundels installeren met meerdere replica's {#ai-bundle-installs-with-several-replicas}
 
 Wijzig AI-bundels alleen als er één replica draait. Een bundel installeren, offline importeren of de AI-omgeving resetten herschrijft de gedeelde Python-omgeving in `/data/ai/venv`. Een installatie wacht op AI-taken van de eigen replica en elk van deze acties herstart daarna de sidecar van die replica, maar geen ervan ziet AI-taken op de andere replica's. Hun sidecars houden torch en ONNX Runtime geladen vanuit die map terwijl die wordt herschreven en kunnen midden in een taak crashen. Schaal de deployment terug naar één replica (of stop de andere), voer de wijziging door en schaal daarna weer op.
+
+### AI-bundels na een image-upgrade {#ai-bundles-after-an-image-upgrade}
+
+AI-bundels staan in de Python-omgeving onder `/data/ai/venv`, die de container bij de eerste start uit de image vult. Als een update de basis-Pythonpakketten van de image wijzigt, komt de stempel `/opt/venv/.venv-version` (een hash van de interpreterversie en `pip freeze`) niet meer overeen met de kopie op het volume. Bij de volgende start bouwt SnapOtter `/data/ai/venv` opnieuw op uit de image en zet `/data/ai/installed.json` terug, zodat geïnstalleerde bundels niet meer werken tot je ze opnieuw installeert via **Instellingen → AI-functies**. Als er bundels waren geïnstalleerd, toont het containerlog `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, wat bij zulke releases normaal is en geen storing. Modellen onder `/data/ai/models` blijven bewaard, en alleen een update die de stempel verplaatst veroorzaakt dit, dus de meeste upgrades laten je bundels staan.
 
 ## Volumes {#volumes}
 

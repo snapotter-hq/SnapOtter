@@ -1,6 +1,6 @@
 ---
 description: "Snijd een afbeelding bij tot een gecentreerde cirkel met transparante hoeken."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 96e61f0578d1
 ---
@@ -25,7 +25,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON-veld `sett
 | borderWidth | integer | Nee | `0` | Randbreedte in pixels (0-200) |
 | borderColor | string | Nee | `"#ffffff"` | Hex-kleur van de rand |
 | background | string | Nee | `"transparent"` | Hoekopvulling: `"transparent"` of een hex-kleur |
-| outputSize | integer | Nee | - | Uiteindelijke vierkante afmeting in pixels (16-4096) |
+| outputSize | integer | Nee | - | Uiteindelijke vierkante afmeting in pixels (16-16383). De uitvoer is ook beperkt door de uitvoerpixellimiet. |
 
 ## Voorbeeldaanvraag {#example-request}
 

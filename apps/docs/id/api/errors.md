@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 82bb7d867017
-i18n_provenance: machine
-i18n_output_hash: 0da372f24020
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 6b4def2a86df
 i18n_hash_version: 2
 ---
 
@@ -142,9 +142,10 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, atau 400 dari mode wajah Smart Crop | Alat, atau satu langkah dari pipeline atau batch, memerlukan bundel yang belum terpasang. Isi respons menyertakan `feature` (ID bundel) dan `featureName`. | Pasang bundel di Pengaturan, lalu coba lagi. |
+| `FEATURE_NOT_INSTALLED` | 409, atau 400 dari mode wajah Smart Crop | Alat, atau satu langkah dari pipeline atau batch, memerlukan bundel yang belum terpasang. Isi respons menyertakan `feature` (ID bundel) dan `featureName`. | Pasang bundel di Pengaturan, lalu coba lagi. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Pemasangan atau impor offline ditolak karena pustaka x86-64 milik bundel memerlukan AVX dan CPU server ini tidak memilikinya. Tidak ada yang diunduh atau dipasang. Isi respons menyertakan `feature` (ID bundel) dan `reason` (`cpu-no-avx`). `GET /api/v1/features` melaporkan bundel yang sama dengan `compatibility: "incompatible"` dan `compatibilityReason: "cpu-no-avx"`. | Jalankan SnapOtter di CPU dengan AVX, atau di arm64. Bundel lain tetap dapat dipasang. |
 | `FEATURE_INSTALL_BUSY` | 409 | Pembatalan ditolak karena penginstal sedang menulis ke lingkungan AI bersama, dan menghentikannya di tengah proses akan merusak semua alat AI yang terpasang. | Tunggu pemasangan selesai, lalu copot bundel jika Anda tidak menginginkannya. |
+| `install-lock-perms` | 503 | File kunci pemasangan AI pada volume data dimiliki pengguna lain dan dapat diakses semua orang, jadi pemasang tidak mengambil kunci itu. | Administrator memperbaiki kepemilikan volume data agar `PUID` dan `PGID` cocok dengan pengguna aplikasi, atau menghapus `<data>/ai/install.flock`, lalu mencoba lagi. |
 | `FEATURE_INCOMPATIBLE` | 501, atau 400 saat Fast OCR mendapat bahasa yang tidak dapat dibacanya | Fitur yang terpasang tidak dapat menangani kualitas atau bahasa yang diminta. | Ubah pengaturan, atau pasang bundel yang mendukungnya. |
 | `ENGINE_UNAVAILABLE` | 503 | Engine yang diperlukan tidak dapat dijalankan, atau runtime OCR dihapus setelah permintaan divalidasi. | Coba lagi setelah administrator memperbaiki atau memasang ulang fitur. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium belum terpasang, sehingga HTML ke gambar tidak dapat berjalan. | Minta administrator memasang browser tersebut. |
@@ -164,12 +165,16 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `IMAGE_TOO_LARGE` | 400 | Gambar memiliki lebih banyak piksel daripada yang diterima decoder. | Kirim gambar yang lebih kecil. |
 | `SVG_TOO_COMPLEX` | 400 | SVG tidak selesai dirasterisasi dalam `JOB_TIMEOUT_FAST_S`. Filter pada bentuk yang diulang oleh `<use>` biasanya penyebabnya, karena setiap salinan menggambar ulang filter tersebut. | Sederhanakan filter atau bentuk yang diulang, atau minta administrator menaikkan batasnya. |
 | `RESULT_TOO_LARGE` | 400 | Pengaturan tersebut akan menghasilkan gambar yang lebih besar daripada yang diizinkan batas encoder atau piksel. | Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Atur DPI Gambar menerima berkas WebP, GIF, AVIF, atau JXL, dan wadah tersebut tidak dapat menyimpan resolusi cetak. | Ubah gambar ke PNG, JPEG, atau TIFF terlebih dahulu, lalu atur DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize melewati batas waktu mesin untuk gambar ini. | Coba gambar yang lebih kecil atau ukuran target yang lebih besar. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |
 | `NO_AUDIO_TRACK` | 400 | File tidak memiliki aliran audio yang dapat digunakan alat audio. | Kirim file yang memiliki audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg tidak dapat membaca audio atau video: tidak menemukan paket, parameter codec, atom `moov`, atau data yang dapat diurai. | Pastikan file dapat diputar di pemutar media, atau ekspor ulang, lalu coba lagi. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Durasi audio tidak dapat dibaca, jadi ukuran file target tidak dapat direncanakan. | Gunakan mode bitrate sebagai gantinya, atau ekspor ulang file lalu coba lagi. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Ukuran target diminta untuk format keluaran yang ukuran filenya tidak mengikuti bitrate: Vorbis bersifat VBR di sini, dan FLAC serta WAV bersifat lossless. | Pilih keluaran MP3 atau M4A, atau beralih ke mode bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Target lebih kecil daripada yang dapat dicapai audio pada bitrate terendah yang didukung. | Pilih target yang lebih besar, atau pangkas klip terlebih dahulu. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode menerima input yang bukan Base64. Spasi kosong diabaikan dan alfabet standar maupun URL-safe diterima. | Periksa teks dari karakter nyasar atau ujung yang terpotong. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 valid tetapi didekode menjadi data biner, bukan teks UTF-8. | Dekode dengan alat yang menyimpan file alih-alih menampilkan teks. |
 | `PAGE_OUT_OF_RANGE` | 400 | Rentang halaman menyebut halaman yang tidak dimiliki PDF. | Periksa jumlah halaman dan kirim rentang di dalamnya. |
@@ -178,11 +183,12 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `NESTING_TOO_DEEP` | 400 | JSON atau XML bersarang lebih dari 100 tingkat. | Ratakan dokumen, lalu konversi. |
 | `IMAGE_UNDECODABLE` | 400 | Gambar tidak dapat didekode, atau dimensinya tidak dapat dibaca. File mungkin rusak atau menggunakan encoding yang tidak didukung decoder. | Ekspor ulang gambar dari aplikasi lain, atau konversi ke PNG atau JPEG terlebih dahulu. |
 | `INVALID_SETTINGS` | 400 | Sebuah pengaturan di luar rentang atau tidak cocok dengan file ini: pemotongan di luar gambar, perubahan ukuran menjadi nol, frame GIF yang tidak ada pada animasi, spesifikasi paspor yang tidak ada. Teks `error` menyebutkan pengaturannya. | Perbaiki pengaturan yang disebutkan di `error`, lalu coba lagi. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih dari 100 baris, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan hingga 100 baris, masing-masing berisi label dan angka nol atau lebih. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih banyak baris daripada batas titik data server, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan jumlah baris di bawah batas, masing-masing berisi label dan angka nol atau lebih. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo tidak menemukan wajah pada gambar. | Kirim foto yang jelas, menghadap ke depan, dengan pencahayaan yang baik. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresi, atau batas ukuran foto paspor, tidak dapat membuat file lebih kecil dari ukuran yang diminta, bahkan setelah diperkecil. | Minta ukuran target yang lebih besar, atau potong gambar terlebih dahulu. |
 | `TOO_MANY_PAGES` | 400 | OCR diminta memproses lebih banyak halaman daripada yang diproses dalam satu job. | Pilih lebih sedikit halaman dengan rentang halaman. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR pada TIFF multi-halaman membaca lebih dari 1.000.000 byte teks di seluruh halamannya, melebihi yang dapat disimpan satu hasil. | Pisahkan TIFF menjadi file-file yang lebih kecil dan jalankan OCR pada masing-masing. |
+| `OCR_QUEUE_FAILED` | 503 | Server tidak dapat menambahkan tugas OCR ke antreannya, biasanya karena Redis atau layanan antrean tidak dapat dijangkau. | Coba lagi sebentar lagi. Jika tetap terjadi, periksa apakah Redis berjalan dan dapat dijangkau. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata menemukan data EXIF gambar yang ada rusak, sehingga tidak dapat menulis ulang dengan aman. | Hapus metadata dengan Remove Image Metadata terlebih dahulu, lalu edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML atau Markdown ke PDF menemukan referensi ke gambar, stylesheet, atau font di jaringan, yang tidak diambil oleh server. | Sematkan sumber daya tersebut di dalam file (misalnya sebagai URI `data:`), lalu coba lagi. |
 
@@ -193,9 +199,28 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
 
+## Penyimpanan {#storage-codes}
+
+Rute alat atau unggahan menjawab 503 ketika server tidak dapat menyimpan unggahan atau hasil. `code` menunjukkan kondisi penyimpanan. Respons 503 juga dapat membawa `ENGINE_UNAVAILABLE`, yang tercantum di [Fitur dan bundel AI](#feature-codes).
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Unggahan dan hasil yang disimpan telah mencapai `MAX_WORKSPACE_SIZE_GB`. Keduanya dihitung terhadap batas hingga kedaluwarsa setelah `FILE_MAX_AGE_HOURS`, jadi menyelesaikan pekerjaan tidak mengembalikan ruangnya. | Hapus file yang tersimpan, atau minta administrator menaikkan `MAX_WORKSPACE_SIZE_GB`. Nilai `0` menghapus batas. |
+| `disk-free-floor` | 503 | Disk server memiliki ruang kosong kurang dari batas bawahnya, jadi server menolak penulisan baru sebelum mencobanya. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-full` | 503 | Penulisan lokal gagal karena penyimpanan melaporkan penuh: `ENOSPC` atau `EDQUOT`. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-not-writable` | 503 | Penulisan lokal gagal karena penyimpanan hanya-baca atau server tidak diizinkan menulis di sana: `EROFS`, `EACCES`, atau `EPERM`. | Minta administrator memperbaiki mount atau izin volume, lalu coba lagi. |
+| `storage-write-failed` | 503 | Penulisan lokal lain gagal, misalnya karena waktu tunggu habis atau kesalahan yang bukan salah satu kondisi di atas. | Coba lagi. Jika terus gagal, administrator memeriksa volume penyimpanan. |
+| `storage-unavailable` | 503 | Layanan penyimpanan tidak dapat dijangkau. Sistem berkas lokal mengembalikan kesalahan I/O, atau endpoint S3 tidak menjawab. | Coba lagi setelah beberapa saat. Jika terus gagal, administrator memeriksa endpoint dan kredensial S3. |
+
 ## Pipeline dan batch {#pipeline-codes}
 
 Permintaan pipeline dan batch mengembalikan kode fitur di atas untuk setiap langkah yang memerlukan bundel. ID job yang sudah digunakan mengembalikan `CONFLICT` dengan status 409. Kirim ID job yang baru.
+
+Batch yang selesai tetapi tidak menemukan salah satu file yang diproses saat pengemasan membuat tugas finalisasi gagal, dan tidak ada ZIP yang dihasilkan.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | File yang diproses hilang sebelum batch dikemas, biasanya karena dihapus saat batch masih berjalan. | Jalankan batch lagi. |
 
 ## Pengaturan {#settings-codes}
 

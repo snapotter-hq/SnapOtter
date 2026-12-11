@@ -169,11 +169,23 @@ const envSchema = z
     // the docs too if either side moves.
     MAX_UPLOAD_SIZE_MB: z.coerce.number().default(100),
     MAX_BATCH_SIZE: z.coerce.number().default(100),
+    // Most URLs one fetch-urls request may import. 0 = unlimited.
+    MAX_URLS_PER_REQUEST: z.coerce.number().int().min(0).default(50),
     CONCURRENT_JOBS: z.coerce.number().default(0),
     MAX_MEGAPIXELS: z.coerce.number().default(0),
+    // Largest image the OCR tools accept, in pixels. 0 removes the OCR-specific
+    // cap; the image decoder's own ceiling still applies.
+    MAX_OCR_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
+    // Most PDF pages one ocr-pdf request may select, across both the Fast
+    // Tesseract path and the accurate runtime. 0 = unlimited; the aggregate
+    // output byte cap and the job deadline still bound a run.
+    MAX_OCR_PDF_PAGES: z.coerce.number().int().min(0).default(50),
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
     RATE_LIMIT_PER_MIN: z.coerce.number().default(1000),
     API_KEYS_RATE_LIMIT_PER_MIN: z.coerce.number().default(30),
+    // Batch requests carry many files each, so they get a lower ceiling than
+    // single-tool calls. 0 = no batch-specific limit.
+    BATCH_RATE_LIMIT_PER_MIN: z.coerce.number().default(20),
     DATABASE_URL: z.string().default("postgres://snapotter:snapotter@localhost:5432/snapotter"),
     // Privileged connection used only during boot, for migrations and for
     // granting the runtime role. When empty the app runs single-role: DATABASE_URL
@@ -203,10 +215,30 @@ const envSchema = z
     PROCESSING_TIMEOUT_S: z.coerce.number().default(0),
     MAX_PIPELINE_STEPS: z.coerce.number().default(20),
     MAX_PIPELINE_STEP_PIXELS: z.coerce.number().default(67_108_864),
+    // Largest width x height the resize-style tools and other raster-output
+    // tools may produce, in pixels. 0 lifts the pixel cap; the
+    // 16383-per-side ceiling still applies. Pipeline runs also check
+    // MAX_PIPELINE_STEP_PIXELS, so raise both there.
+    MAX_RESIZE_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(67_108_864),
+    // Largest width x height content-aware resize accepts as input or output,
+    // in pixels (25 MP). 0 lifts the pixel cap; the 16383-per-side ceiling and
+    // the 2x enlargement ceiling still apply. See
+    // packages/shared/src/content-aware-limits.ts.
+    CONTENT_AWARE_MAX_PIXELS: z.coerce.number().int().min(0).default(25_000_000),
+    // Seconds added to caire's timeout per source megapixel, with a 120 s
+    // floor. 0 removes the per-image timeout; JOB_TIMEOUT_LONG_S still bounds
+    // the job.
+    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(10),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
     MAX_SUBTITLE_SIZE_MB: z.coerce.number().min(0).default(1),
+    // Largest input yaml-json and xml-to-csv accept, in MB; 0 = unlimited. The
+    // shared upload limit still applies when this is 0.
+    MAX_CONVERSION_INPUT_SIZE_MB: z.coerce.number().min(0).default(10),
+    // Points Chart Maker will plot. 0 = no cap; the SVG grows with the point
+    // count, so a large value costs memory and render time.
+    MAX_CHART_DATA_POINTS: z.coerce.number().int().min(0).default(100),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
     // Each axis of the split grid; 0 lifts the cap (the tile-product limit
@@ -229,6 +261,10 @@ const envSchema = z
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
     MAX_AUDIO_DURATION_S: z.coerce.number().default(0),
+    // Reverse holds the whole clip in memory while the filter buffers frames,
+    // so it has a cap of its own; 0 = unlimited. MAX_VIDEO_DURATION_S and the
+    // job deadline still apply on top of it.
+    REVERSE_VIDEO_MAX_DURATION_S: z.coerce.number().min(0).default(300),
     MAX_VIDEO_BITRATE_KBPS: z.coerce.number().default(0),
     // Per-pass deadline for Ghostscript PDF tools (grayscale, PDF/A, compress).
     // 0 lifts it, matching LIBREOFFICE_TIMEOUT_S.
@@ -236,6 +272,9 @@ const envSchema = z
     LIBREOFFICE_TIMEOUT_S: z.coerce.number().default(120),
     PREVIEW_TIMEOUT_S: z.coerce.number().default(300),
     SESSION_DURATION_HOURS: z.coerce.number().default(168),
+    // Requests per minute per client IP on POST /api/auth/login. This is the
+    // per-IP limiter (RATE_LIMITED), not the failed-password lockout, which
+    // keys on the username via LOGIN_THROTTLE_MAX_FAILURES (LOGIN_THROTTLED).
     LOGIN_ATTEMPT_LIMIT: z.coerce.number().default(10),
     // Per-username sliding-window throttle on failed password logins: once a
     // username accumulates LOGIN_THROTTLE_MAX_FAILURES failures within
@@ -284,6 +323,19 @@ const envSchema = z
       .trim()
       .default("preferred_username")
       .transform((v) => v || "preferred_username"),
+    // RP-initiated logout at the provider. On by default so logging out of
+    // SnapOtter also ends the IdP session. Turning it off keeps that session
+    // alive, which suits a personal machine but not a shared one, where the
+    // next person would land in the previous user's account (#1057).
+    OIDC_RP_LOGOUT: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    // Where the provider sends the browser after ending its session. Empty
+    // means the app's login page under EXTERNAL_URL, the historical default.
+    // The value usually has to be pre-registered with the provider, so a bad
+    // one fails on the IdP's error page rather than here (#1057).
+    OIDC_POST_LOGOUT_URL: z.string().trim().default(""),
     SAML_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -331,6 +383,9 @@ const envSchema = z
     INSTALL_MAX_MS: z.coerce.number().default(7_200_000),
     JOBS_RETENTION_DAYS: z.coerce.number().default(30),
     AUDIT_RETENTION_DAYS: z.coerce.number().default(0),
+    // Largest page GET /api/v1/audit-log returns. A request over it gets a 400
+    // that names the bound. 0 = unlimited, matching the other MAX_* vars.
+    AUDIT_LOG_MAX_LIMIT: z.coerce.number().int().min(0).default(100),
     LOG_DIR: z.string().default("./data/logs"),
     SCRATCH_PATH: z.string().default(""),
     DATA_ENCRYPTION_KEY: z.string().default(""),
@@ -395,6 +450,16 @@ const envSchema = z
           code: z.ZodIssueCode.custom,
           message: "EXTERNAL_URL is required when OIDC_ENABLED=true",
           path: ["EXTERNAL_URL"],
+        });
+      }
+      // The IdP compares this against its registered post-logout redirect
+      // URIs; a non-http(s) value can never be one, and a typo would only
+      // surface as an IdP error page after the local session is gone (#1057).
+      if (data.OIDC_POST_LOGOUT_URL && !isHttpOrHttpsUrl(data.OIDC_POST_LOGOUT_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "OIDC_POST_LOGOUT_URL must be an http(s) URL such as https://example.com/login",
+          path: ["OIDC_POST_LOGOUT_URL"],
         });
       }
     }

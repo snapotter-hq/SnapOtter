@@ -1,8 +1,8 @@
 ---
 description: "Thiết lập Đăng nhập một lần với OpenID Connect. Hướng dẫn từng bước cho Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta và các nhà cung cấp OIDC khác."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 9a052c1bf9c8
+i18n_output_hash: 80803e9cf7e4
 ---
 
 # OIDC / Đăng nhập một lần {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Ví dụ, nếu `EXTERNAL_URL` là `https://photos.example.com`, hãy cấu hìn
 | `OIDC_PROVIDER_NAME` | | Tên hiển thị trên nút đăng nhập (ví dụ "Keycloak", "Google"). Nếu để trống, nút sẽ ghi "SSO". |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Dung sai lệch đồng hồ tính bằng giây khi xác thực token. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Claim trong ID token dùng làm tên đăng nhập cho tài khoản mới. |
+| `OIDC_RP_LOGOUT` | `true` | Kết thúc phiên tại nhà cung cấp khi người dùng đăng xuất khỏi SnapOtter. Đặt thành `false` để giữ phiên của nhà cung cấp mở. Trên máy dùng chung, giữ phiên mở cho phép người tiếp theo đăng nhập thẳng vào tài khoản của người dùng trước. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Nơi nhà cung cấp gửi trình duyệt sau khi đăng xuất. Thường phải được đăng ký với nhà cung cấp dưới dạng URI chuyển hướng sau đăng xuất. |
 | `EXTERNAL_URL` | | URL công khai nơi có thể truy cập SnapOtter. Bắt buộc để OIDC dựng đúng redirect URI. |
 | `COOKIE_SECRET` | tự động tạo | Secret để ký cookie phiên. Đặt giá trị này rõ ràng khi chạy nhiều replica. |
 
@@ -132,6 +134,14 @@ Chỉ bật tự động liên kết nếu bạn tin tưởng nhà cung cấp OI
 ### Tắt đăng nhập cục bộ {#disabling-local-login}
 
 OIDC không tắt đăng nhập bằng tên đăng nhập/mật khẩu cục bộ. Cả hai phương thức vẫn khả dụng. Admin vẫn có thể đăng nhập bằng thông tin đăng nhập cục bộ nếu không thể truy cập nhà cung cấp OIDC.
+
+## Đăng xuất {#signing-out}
+
+Đăng xuất khỏi SnapOtter luôn xóa phiên cục bộ và xóa cookie phiên. Mặc định SnapOtter cũng gửi trình duyệt đến `end_session_endpoint` của nhà cung cấp, nên phiên tại nhà cung cấp danh tính cũng kết thúc.
+
+Đặt `OIDC_RP_LOGOUT` thành `false` để bỏ qua lần đăng xuất tại nhà cung cấp đó. Phiên cục bộ vẫn bị hủy. Điều này phù hợp với máy cá nhân, nơi đăng xuất khỏi SnapOtter không nên đăng xuất bạn khỏi Microsoft, Google hay cổng thông tin của công ty. Không tắt trên máy dùng chung hoặc ki-ốt: phiên của nhà cung cấp vẫn hợp lệ, nên người tiếp theo bấm **Đăng nhập bằng SSO** sẽ vào tài khoản của người dùng trước mà không cần nhập thông tin đăng nhập.
+
+`OIDC_POST_LOGOUT_URL` quyết định nơi nhà cung cấp gửi trình duyệt sau khi phiên của họ kết thúc. Giá trị mặc định là `${EXTERNAL_URL}/login`. Hầu hết nhà cung cấp chỉ chuyển hướng đến URI bạn đã đăng ký với họ, nên hãy thêm giá trị đó ở đó trước khi đặt. Nếu nhà cung cấp từ chối URI, họ hiển thị trang lỗi của riêng họ, và SnapOtter không thể chặn vì đăng xuất cục bộ đã hoàn tất.
 
 ## Chứng chỉ tự ký {#self-signed-certificates}
 

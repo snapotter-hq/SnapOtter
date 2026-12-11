@@ -1,9 +1,9 @@
 ---
 description: "Instale SnapOtter con Docker en un solo comando, inicie sesión y abra su primera herramienta. Cubre la aceleración por GPU, las máquinas pequeñas, Docker Compose y la compilación desde el código fuente."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: f6d06e70a397
+i18n_output_hash: acc443ef56df
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeros pasos {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalidad | Cantidad | Herramientas de ejemplo |
 |----------|-------|---------------|
-| **Imagen** | 114 | Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato |
+| **Imagen** | 117 | Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato |
 | **Vídeo** | 63 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
 | **Audio** | 57 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
-| **PDF / Documento** | 37 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Word a PDF, Excel a PDF, Rotar, Proteger, Reparar |
-| **Archivos** | 32 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, preajustes de formato |
+| **PDF / Documento** | 40 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Word a PDF, Excel a PDF, Rotar, Proteger, Reparar |
+| **Archivos** | 33 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, preajustes de formato |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +189,14 @@ Habilite varios usuarios con control de acceso basado en roles:
 Cree equipos en **Settings → Teams** para agrupar usuarios.
 
 Defina [`AUTH_ENABLED=true`](/es/guide/configuration#env-auth-enabled) (o `false` para uso individual o personal sin inicio de sesión).
+
+### Idiomas {#languages}
+
+La interfaz está disponible en 21 idiomas, incluida la compatibilidad de derecha a izquierda con el árabe. Cada usuario elige un idioma en Ajustes, desde el selector de globo del pie de página o en la página de inicio de sesión. Los administradores establecen el idioma predeterminado de la instancia en Ajustes → Sistema. La guía de traducción enumera todos los idiomas admitidos.
+
+### Plataformas {#platforms}
+
+La imagen de la aplicación se ejecuta de forma nativa en x86-64 y arm64: servidores Intel y AMD, Macs con Apple Silicon y hosts ARM de 64 bits. ARM de 32 bits (armv7) no es compatible. Consulte los requisitos de hardware en la guía de despliegue antes de elegir una máquina.
 
 ## Úselo desde su teléfono {#use-it-from-your-phone}
 

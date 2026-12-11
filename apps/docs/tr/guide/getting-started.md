@@ -1,9 +1,9 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 02a6e51378cc
+i18n_output_hash: 8ab91ba848a5
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Başlangıç {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 114 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
+| **Görsel** | 117 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
 | **Video** | 63 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
 | **Ses** | 57 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
-| **PDF / Belge** | 37 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
-| **Dosyalar** | 32 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, biçim ön ayarları |
+| **PDF / Belge** | 40 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
+| **Dosyalar** | 33 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, CSV / Excel'den SQL'e, biçim ön ayarları |
 
 ### İş Hatları {#pipelines}
 
@@ -189,6 +189,14 @@ Rol tabanlı erişim denetimiyle birden çok kullanıcıyı etkinleştirin:
 Kullanıcıları gruplamak için **Ayarlar → Ekipler** altında ekipler oluşturun.
 
 [`AUTH_ENABLED=true`](/tr/guide/configuration#env-auth-enabled) ayarlayın (oturum açmadan tek kullanıcılı/kişisel kullanım için `false`).
+
+### Diller {#languages}
+
+Arayüz 21 dilde kullanılabilir; Arapça için sağdan sola yazım desteği de vardır. Her kullanıcı dili Ayarlar bölümünden, alt bilgideki dünya simgesinden veya oturum açma sayfasından seçer. Yöneticiler örnek genelindeki varsayılanı Ayarlar → Sistem altında belirler. Çeviri kılavuzu desteklenen tüm dilleri listeler.
+
+### Platformlar {#platforms}
+
+Uygulama imajı x86-64 ve arm64 üzerinde yerel olarak çalışır: Intel ve AMD sunucuları, Apple Silicon Mac'ler ve 64 bit ARM ana makineler. 32 bit ARM (armv7) desteklenmez. Bir makine seçmeden önce dağıtım kılavuzundaki donanım gereksinimlerine bakın.
 
 ## Telefonunuzdan Kullanın {#use-it-from-your-phone}
 

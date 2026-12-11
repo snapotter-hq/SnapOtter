@@ -40,6 +40,13 @@ export interface OcrOptions {
   quality?: OcrQuality;
   language?: string;
   enhance?: boolean;
+  /**
+   * Largest input in pixels. Omitted keeps MAX_OCR_INPUT_PIXELS; 0 lifts the
+   * OCR-specific cap, though the decoder's own ceiling still applies.
+   */
+  maxPixels?: number;
+  /** Longest side in pixels. Omitted keeps MAX_OCR_INPUT_DIMENSION; 0 lifts it. */
+  maxDimension?: number;
   /** @deprecated Use quality instead. Kept for backward compat. */
   engine?: "tesseract" | "paddleocr";
   signal?: AbortSignal;
@@ -199,15 +206,17 @@ export async function extractText(
       code: "IMAGE_UNDECODABLE",
     });
   }
-  if (width > MAX_OCR_INPUT_DIMENSION || height > MAX_OCR_INPUT_DIMENSION) {
+  const maxDimension = options.maxDimension ?? MAX_OCR_INPUT_DIMENSION;
+  if (maxDimension > 0 && (width > maxDimension || height > maxDimension)) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_DIMENSION.toLocaleString("en-US")} pixel dimension safety limit`,
+      `OCR input exceeds the ${maxDimension.toLocaleString("en-US")} pixel dimension safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }
-  if (pixels > MAX_OCR_INPUT_PIXELS) {
+  const maxPixels = options.maxPixels ?? MAX_OCR_INPUT_PIXELS;
+  if (maxPixels > 0 && pixels > maxPixels) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_PIXELS.toLocaleString("en-US")} pixel safety limit`,
+      `OCR input exceeds the ${maxPixels.toLocaleString("en-US")} pixel safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }
@@ -372,7 +381,13 @@ export interface PdfOcrOptions {
   language?: string;
   pages?: string;
   enhance?: boolean;
+  /** Most pages a selection may span. Omitted keeps the 50-page default; 0 lifts it. */
+  maxPages?: number;
   signal?: AbortSignal;
+  /** "pdf" also renders each page with an invisible, selectable text layer (#1044). */
+  outputFormat?: "text" | "pdf";
+  /** Directory receiving the per-page searchable PDFs, required with outputFormat "pdf". */
+  pdfOutputDir?: string;
   /**
    * Called once the accurate runtime's budget is known, just before it starts,
    * with how long the rest of the call may take. The worker moves the job
@@ -408,7 +423,13 @@ export function accuratePdfRuntimeTimeoutMs(
 export interface PdfOcrResult extends OcrExecutionMetadata {
   text: string;
   pages: number;
+  /** One-page searchable PDFs in document order, set with outputFormat "pdf". */
+  pdfPages?: Array<{ page: number; path: string }>;
 }
+
+/** Only the bundled Fast tier can draw a text layer without a new runtime dependency. */
+export const SEARCHABLE_PDF_FAST_ONLY =
+  "Searchable PDF output needs Fast OCR. Choose Fast quality, or plain text with the accurate tiers.";
 
 export async function extractPdfText(
   inputPath: string,
@@ -417,6 +438,9 @@ export async function extractPdfText(
 ): Promise<PdfOcrResult> {
   const quality = opts.quality ?? "fast";
   assertFastLanguageSupported(quality, opts.language);
+  if (opts.outputFormat === "pdf" && quality !== "fast") {
+    throw new ToolInputError(SEARCHABLE_PDF_FAST_ONLY, { code: "FEATURE_INCOMPATIBLE" });
+  }
   if (quality === "fast") {
     const result = await withProgressHeartbeat(
       (heartbeatProgress) =>
@@ -424,7 +448,10 @@ export async function extractPdfText(
           pages: opts.pages ?? "all",
           language: (opts.language ?? "auto") as TesseractLanguage,
           enhance: opts.enhance ?? false,
+          maxPages: opts.maxPages,
           signal: opts.signal,
+          outputFormat: opts.outputFormat,
+          pdfOutputDir: opts.pdfOutputDir,
           onProgress: heartbeatProgress,
         }),
       onProgress,
@@ -434,6 +461,7 @@ export async function extractPdfText(
     return {
       text: result.text,
       pages: result.pages,
+      ...(result.pdfPages && { pdfPages: result.pdfPages }),
       engine: result.engine,
       provider: result.provider,
       device: result.device,
@@ -448,6 +476,7 @@ export async function extractPdfText(
     (heartbeatProgress) =>
       preparePdfOcrPages(inputPath, dirname(inputPath), {
         pages: opts.pages ?? "all",
+        maxPages: opts.maxPages,
         signal: opts.signal,
         onProgress: heartbeatProgress,
       }),
@@ -473,6 +502,7 @@ export async function extractPdfText(
               quality,
               language: opts.language ?? "auto",
               enhance: opts.enhance ?? quality === "best",
+              maxPages: opts.maxPages,
             }),
           ],
           { timeoutMs: runtimeTimeoutMs, signal: opts.signal },

@@ -1,6 +1,6 @@
 ---
 description: "調整亮度、對比、飽和度、色溫、色相、色版，並套用色彩效果。"
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 89962a15c752
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 89962a15c752
 | saturation | number | No | `0` | 色彩飽和度（-100 至 100） |
 | temperature | number | No | `0` | 白平衡：冷/藍到暖/橙（-100 至 100） |
 | tint | number | No | `0` | 色調偏移：綠到洋紅（-100 至 100） |
-| hue | number | No | `0` | 色相旋轉角度（-180 至 180） |
+| hue | number | No | `0` | 色相旋轉角度。接受任意整數，並折算到 -180 至 180 的範圍內。 |
 | sharpness | number | No | `0` | 銳化強度（0 至 100） |
 | red | number | No | `100` | 紅色版色階（0 至 200，100 = 不變） |
 | green | number | No | `100` | 綠色版色階（0 至 200，100 = 不變） |

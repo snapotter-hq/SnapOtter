@@ -1,11 +1,32 @@
 import {
+  type AiBundlePromptedProperties,
+  type AiBundleRequestedProperties,
   type AnalyticsConfig,
   APP_VERSION,
+  type AutomationPromptProperties,
+  type BatchProcessedProperties,
+  type EditorExportedProperties,
+  type EditorToolUsedProperties,
+  type FeedbackPromptDismissedProperties,
+  type FeedbackPromptShownProperties,
+  type FileAddedProperties,
   httpStatusTag,
   isSafeMessageError,
+  type PipelineSavedProperties,
+  type PipelineStepAddedProperties,
+  type PipelineTemplateSelectedProperties,
   POSTHOG_IP_PLACEHOLDER,
+  type ResultDownloadedProperties,
+  type ResultSavedProperties,
   resolvePostHogClientHosts,
   SafeError,
+  type SearchProperties,
+  type StarterJobClickedProperties,
+  type ToolClientErrorProperties,
+  type ToolOpenedProperties,
+  type ToolRunDegradedProperties,
+  type ToolStartedProperties,
+  type ToolSuggestionClickedProperties,
 } from "@snapotter/shared";
 import { appUrl } from "./app-url";
 import { discardEarlyErrors, flushEarlyErrors } from "./early-errors";
@@ -41,36 +62,87 @@ const MAX_PENDING_HANDLED_ERRORS = 25;
 const pendingHandledErrors: Array<{ error: Error; tags?: Record<string, string> }> = [];
 const pendingTags = new Map<string, string>();
 
+// Each key list is pinned to the event's shared properties interface: the
+// argument type rejects a key the interface does not declare and one it declares
+// but this list omits, so the PII boundary cannot drift from the event shape in
+// either direction (#2352). The lists stay literal, because a change here is a
+// boundary change that deserves a reviewed line.
+function allowedKeys<T>(keys: Record<keyof T, 1>): ReadonlySet<string> {
+  return new Set(Object.keys(keys));
+}
+
 // Only these keys may leave the browser per event, and only as primitives.
 const ALLOWED: Record<string, ReadonlySet<string>> = {
-  tool_opened: new Set(["tool_id", "category", "modality"]),
-  file_added: new Set(["tool_id", "count", "file_count"]),
-  tool_started: new Set(["tool_id", "is_batch", "file_count"]),
-  tool_client_error: new Set(["error_name", "tool_id", "phase"]),
-  result_downloaded: new Set(["tool_id"]),
-  result_saved: new Set(["tool_id"]),
-  search: new Set(["results_count", "clicked_tool_id"]),
-  ai_bundle_prompted: new Set(["bundle_id", "tool_id"]),
-  batch_processed: new Set([
-    "tool_id",
-    "file_count",
-    "status",
-    "reason",
-    "total_bytes",
-    "failed_count",
-  ]),
+  tool_opened: allowedKeys<ToolOpenedProperties>({
+    tool_id: 1,
+    category: 1,
+    modality: 1,
+  }),
+  file_added: allowedKeys<FileAddedProperties>({ tool_id: 1, file_count: 1 }),
+  tool_started: allowedKeys<ToolStartedProperties>({
+    tool_id: 1,
+    is_batch: 1,
+    file_count: 1,
+  }),
+  tool_client_error: allowedKeys<ToolClientErrorProperties>({
+    error_name: 1,
+    tool_id: 1,
+    phase: 1,
+  }),
+  result_downloaded: allowedKeys<ResultDownloadedProperties>({ tool_id: 1 }),
+  result_saved: allowedKeys<ResultSavedProperties>({ tool_id: 1 }),
+  search: allowedKeys<SearchProperties>({ results_count: 1, clicked_tool_id: 1 }),
+  ai_bundle_prompted: allowedKeys<AiBundlePromptedProperties>({ bundle_id: 1, tool_id: 1 }),
+  ai_bundle_requested: allowedKeys<AiBundleRequestedProperties>({ bundle_id: 1, tool_id: 1 }),
+  batch_processed: allowedKeys<BatchProcessedProperties>({
+    tool_id: 1,
+    file_count: 1,
+    status: 1,
+    reason: 1,
+    total_bytes: 1,
+    failed_count: 1,
+  }),
   editor_opened: new Set<string>([]),
-  editor_tool_used: new Set(["editor_tool"]),
-  editor_exported: new Set(["output_format", "status", "reason"]),
+  editor_tool_used: allowedKeys<EditorToolUsedProperties>({ editor_tool: 1 }),
+  editor_exported: allowedKeys<EditorExportedProperties>({
+    output_format: 1,
+    status: 1,
+    reason: 1,
+  }),
   pipeline_opened: new Set<string>([]),
-  pipeline_step_added: new Set(["tool_id"]),
-  pipeline_saved: new Set(["step_count"]),
-  pipeline_template_selected: new Set(["template_id"]),
-  starter_job_clicked: new Set(["tool_id"]),
-  feedback_prompt_shown: new Set(["source", "survey_id", "prompt_variant"]),
-  feedback_prompt_dismissed: new Set(["source", "survey_id", "prompt_variant", "dismiss_kind"]),
-  tool_run_degraded: new Set(["tool_id", "is_batch", "trigger", "had_evidence"]),
+  pipeline_step_added: allowedKeys<PipelineStepAddedProperties>({ tool_id: 1 }),
+  pipeline_saved: allowedKeys<PipelineSavedProperties>({ step_count: 1 }),
+  pipeline_template_selected: allowedKeys<PipelineTemplateSelectedProperties>({ template_id: 1 }),
+  starter_job_clicked: allowedKeys<StarterJobClickedProperties>({ tool_id: 1 }),
+  tool_suggestion_clicked: allowedKeys<ToolSuggestionClickedProperties>({
+    source_tool_id: 1,
+    target_tool_id: 1,
+  }),
+  automation_prompt_shown: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),
+  automation_prompt_accepted: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),
+  feedback_prompt_shown: allowedKeys<FeedbackPromptShownProperties>({
+    source: 1,
+    survey_id: 1,
+    prompt_variant: 1,
+  }),
+  feedback_prompt_dismissed: allowedKeys<FeedbackPromptDismissedProperties>({
+    source: 1,
+    survey_id: 1,
+    prompt_variant: 1,
+    dismiss_kind: 1,
+  }),
+  tool_run_degraded: allowedKeys<ToolRunDegradedProperties>({
+    tool_id: 1,
+    is_batch: 1,
+    trigger: 1,
+    had_evidence: 1,
+  }),
 };
+
+// Read-only view for the drift test in tests/unit/web/. It keeps its own mirror
+// and compares exactly, so a key added on either side fails even when no event
+// emits it (#2352).
+export const CLIENT_ANALYTICS_ALLOWLIST: Readonly<Record<string, ReadonlySet<string>>> = ALLOWED;
 
 function sanitize(event: string, properties?: Record<string, unknown>): Record<string, unknown> {
   const allow = ALLOWED[event];

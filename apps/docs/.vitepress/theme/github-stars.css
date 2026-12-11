@@ -23,7 +23,7 @@
 
   /* The Star button links to the same repo, so drop VitePress's plain GitHub
      icon beside it unless the button had to hide (see GitHubStars.vue). */
-  :root:not([data-star-fit="hidden"])
+  :root:not([data-star-fit="hidden"]):not([data-star-fit="minimal"])
     .VPNavBarSocialLinks
     a[href="https://github.com/snapotter-hq/snapotter"] {
     display: none;
@@ -31,12 +31,23 @@
 }
 
 :root[data-star-fit="compact"] .github-btn-label,
-:root[data-star-fit="hidden"] .github-btn-wrapper {
+:root[data-star-fit="hidden"] .github-btn-wrapper,
+:root[data-star-fit="minimal"] .github-btn-wrapper,
+:root[data-star-fit="minimal"] .fund-btn {
   display: none;
 }
 
 @media (min-width: 960px) and (max-width: 1439px) {
   .nav-bar-right > :not(.github-btn-wrapper) {
+    display: none;
+  }
+
+  /* An empty cluster still claims its margin-left, so hiding the Star button
+     used to leave a 16px gap that pushed the nav's right edge outwards on the
+     long localized labels (#4522). Drop the cluster with the button. The Star
+     button is the cluster's only child below 1440px, so nothing else goes. */
+  :root[data-star-fit="hidden"] .nav-bar-right,
+  :root[data-star-fit="minimal"] .nav-bar-right {
     display: none;
   }
 }

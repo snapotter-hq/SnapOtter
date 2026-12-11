@@ -42,13 +42,6 @@ vi.mock("@/lib/analytics", async (importOriginal) => {
   return { ...actual, captureHandledError };
 });
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import {
   AdminSecuritySettings,
   ApiKeysSection,
@@ -68,6 +61,9 @@ import { ApiError } from "@/lib/api";
 import { format } from "@/lib/format";
 import { useAnalyticsStore } from "@/stores/analytics-store";
 import { useConnectionStore } from "@/stores/connection-store";
+import { useSettingsStore } from "@/stores/settings-store";
+
+const initialSettingsFetch = useSettingsStore.getState().fetch;
 
 const s = de.settings;
 const SERVER_TEXT = "SERVER-TEXT";
@@ -157,6 +153,16 @@ beforeEach(() => {
   // findByText's 1 s budget (#5193); i18n-context.test.tsx covers the real load.
   vi.spyOn(localeLoaders, "de").mockResolvedValue({ de });
   useConnectionStore.setState({ status: "connected", failedSince: null, lastHealthCheck: null });
+  // ToolPalette now reads useSettingsStore, so each test starts from a fresh
+  // cached payload and the real fetch action.
+  useSettingsStore.setState({
+    settings: {},
+    disabledTools: [],
+    experimentalEnabled: false,
+    loaded: false,
+    loadError: false,
+    fetch: initialSettingsFetch,
+  });
   useAuth.mockReturnValue({
     loading: false,
     permissions: [],
@@ -177,7 +183,6 @@ beforeEach(() => {
     if (path.startsWith("/v1/api-keys")) return { apiKeys: [apiKey] };
     throw new Error(`unexpected GET ${path}`);
   });
-  vi.stubGlobal("confirm", () => true);
   // A fallback logs the server's reason; keep the run's output clean.
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -831,11 +836,26 @@ describe("People", () => {
   ])("deleting a user: %s", async (_name, err, expected) => {
     apiDelete.mockRejectedValueOnce(err);
     await openUserMenu(s.people.deleteUserAction);
+    const dialog = screen.getByTestId("confirm-dialog");
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: user.username } });
+    fireEvent.click(within(dialog).getByRole("button", { name: s.people.deleteConfirmLabel }));
     await expectShown(expected);
   });
 });
 
 describe("Teams", () => {
+  beforeEach(() => {
+    useAuth.mockReturnValue({
+      loading: false,
+      permissions: ["teams:manage"],
+      hasPermission: (p: string) => p === "teams:manage",
+      authEnabled: true,
+      role: "admin",
+      hasLocalPassword: true,
+      totpEnabled: false,
+    });
+  });
+
   async function openCreateForm() {
     renderDe(<TeamsSection />);
     fireEvent.click(await screen.findByRole("button", { name: s.teams.createButton }));
@@ -855,6 +875,25 @@ describe("Teams", () => {
 
   it("caps the name field at the server's limit", async () => {
     expect(await openCreateForm()).toHaveAttribute("maxLength", "50");
+  });
+
+  it("warns when members point at a team that no longer exists (#1518)", async () => {
+    apiGet.mockResolvedValueOnce({
+      teams: [team],
+      orphanedMembers: { count: 2, usernames: ["ada", "bob"] },
+    });
+    renderDe(<TeamsSection />);
+    const warning = await screen.findByRole("alert");
+    expect(warning).toHaveTextContent(format(s.teams.orphanedMembersWarning, { count: 2 }));
+    expect(warning).toHaveTextContent(
+      format(s.teams.orphanedMembersAffected, { usernames: "ada, bob" }),
+    );
+  });
+
+  it("shows no orphan warning when every member points at a real team", async () => {
+    renderDe(<TeamsSection />);
+    expect(await screen.findByRole("button", { name: s.teams.createButton })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   async function openTeamMenu() {
@@ -883,6 +922,11 @@ describe("Teams", () => {
     apiDelete.mockRejectedValueOnce(err);
     const menu = await openTeamMenu();
     fireEvent.click(within(menu).getByText(s.teams.deleteAction));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.teams.deleteConfirmLabel,
+      }),
+    );
     await expectShown(expected);
   });
 
@@ -890,6 +934,11 @@ describe("Teams", () => {
     apiDelete.mockResolvedValueOnce({});
     const menu = await openTeamMenu();
     fireEvent.click(within(menu).getByText(s.teams.deleteAction));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.teams.deleteConfirmLabel,
+      }),
+    );
     await expectShown(format(s.teams.deleteSuccess, { name: "Design" }));
   });
 
@@ -1001,13 +1050,15 @@ describe("Roles", () => {
   });
 
   it("deleting a role asks and reports in the UI language", async () => {
-    const confirm = vi.fn(() => true);
-    vi.stubGlobal("confirm", confirm);
     apiDelete.mockResolvedValueOnce({});
     renderDe(<RolesSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
 
-    expect(confirm).toHaveBeenCalledWith(format(s.roles.deleteConfirmSimple, { name: "auditor" }));
+    const dialog = screen.getByTestId("confirm-dialog");
+    expect(
+      within(dialog).getByText(format(s.roles.deleteBodySimple, { name: "auditor" })),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: s.roles.deleteConfirmLabel }));
     await expectShown(format(s.roles.deleteSuccess, { name: "auditor" }));
   });
 
@@ -1018,6 +1069,11 @@ describe("Roles", () => {
     apiDelete.mockRejectedValueOnce(err);
     renderDe(<RolesSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.roles.deleteConfirmLabel,
+      }),
+    );
     await expectShown(expected);
   });
 });
@@ -1234,6 +1290,11 @@ describe("API keys (#2713)", () => {
     apiDelete.mockRejectedValueOnce(err);
     renderDe(<ApiKeysSection />);
     fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteKey }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.apiKeys.deleteConfirmLabel,
+      }),
+    );
     await expectAlert(expected);
   });
 
@@ -1248,6 +1309,11 @@ describe("API keys (#2713)", () => {
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), genErr);
 
     fireEvent.click(screen.getByRole("button", { name: de.a11y.deleteKey }));
+    fireEvent.click(
+      within(screen.getByTestId("confirm-dialog")).getByRole("button", {
+        name: s.apiKeys.deleteConfirmLabel,
+      }),
+    );
     await expectAlert(de.common.somethingWentWrong);
     expect(console.warn).toHaveBeenCalledWith(expect.any(String), delErr);
   });
@@ -1425,7 +1491,7 @@ describe("Tools: save disabled tools (#2713)", () => {
       renderDe(<ToolsSection />);
       expect(await screen.findByRole("button", { name: s.tools.saveButton })).toBeEnabled();
       expect(
-        screen.getByText(format(s.tools.disabledCountOther, { count: 0 })),
+        screen.getByText(format(s.tools.disabledCount.other, { count: 0 })),
       ).toBeInTheDocument();
       expect(screen.queryByText(s.tools.loadFailedError)).toBeNull();
     },

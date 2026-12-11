@@ -1,10 +1,12 @@
 import { AlertCircle, Camera, FileImage, FileUp, Upload } from "lucide-react";
-import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTouchDevice } from "@/hooks/use-mobile";
+import { useUploadLimitMb } from "@/hooks/use-upload-limit";
 import { useUrlImport } from "@/hooks/use-url-import";
 import { format } from "@/lib/format";
 import { openFileInput } from "@/lib/open-file-input";
+import { BYTES_PER_MB, formatUploadLimitMb } from "@/lib/upload-limit";
 import { cn } from "@/lib/utils";
 import { UrlImportModal } from "./url-import-modal";
 
@@ -96,6 +98,12 @@ interface DropzoneProps {
   fileFilter?: (file: File) => boolean;
   /** Override the format hint text (e.g. "SVG files only"). */
   acceptDescription?: string;
+  /** The complete accepted-format list, revealed by expanding "and N more". */
+  fullAcceptDescription?: string;
+  /** The trailing "and N more" of `acceptDescription`, rendered as the disclosure button. */
+  acceptDescriptionMore?: string;
+  /** Identity for the expanded-format disclosure; a change collapses the list. */
+  resetKey?: string;
   /** Offer a "Take photo" button on touch devices (image-accepting tools). */
   cameraCapture?: boolean;
   /** Attach a document-level paste listener while mounted. Defaults to true. */
@@ -104,6 +112,8 @@ interface DropzoneProps {
   bulkModalOpen?: boolean;
   /** Controlled open-state change handler for the bulk URL import modal. */
   onBulkModalOpenChange?: (open: boolean) => void;
+  /** Override the instance's per-file upload cap (MB). 0 means unlimited. */
+  maxFileSizeMb?: number;
 }
 
 // Browsers may not map certain formats (HEIC, JXL, RAW, etc.) to image/* in file pickers.
@@ -122,20 +132,77 @@ export function Dropzone({
   compact = false,
   fileFilter,
   acceptDescription,
+  fullAcceptDescription,
+  acceptDescriptionMore,
+  resetKey,
   cameraCapture = false,
   enablePaste = true,
   bulkModalOpen,
   onBulkModalOpenChange,
+  maxFileSizeMb,
 }: DropzoneProps) {
   const { t } = useTranslation();
   // When no explicit filter is given, accept any file: the file picker still
   // restricts via `accept`, and the server validates per modality. Image tools
   // pass an explicit fileFilter, so they are unaffected.
   const checkFile = fileFilter ?? (() => true);
+  const instanceLimitMb = useUploadLimitMb();
+  const limitMb = maxFileSizeMb ?? instanceLimitMb;
+  const limitBytes = limitMb > 0 ? limitMb * BYTES_PER_MB : 0;
   const resolvedAccept = expandAccept(accept);
   const isTouchDevice = useTouchDevice();
   const unsupportedMessage = acceptDescription || t.dropzone.unsupportedFileType;
+  // With a formats hint on screen, name the rejected file's type instead of
+  // repeating that hint as the error. Without a hint the message is unchanged.
+  const rejectedMessage = useCallback(
+    (rejected: File[]): string => {
+      if (!acceptDescription) return unsupportedMessage;
+      const name = rejected[0]?.name ?? "";
+      const dot = name.lastIndexOf(".");
+      const ext = dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toUpperCase() : null;
+      return ext
+        ? format(t.dropzone.unsupportedFileNamed, { ext })
+        : t.dropzone.unsupportedFileType;
+    },
+    [
+      acceptDescription,
+      unsupportedMessage,
+      t.dropzone.unsupportedFileNamed,
+      t.dropzone.unsupportedFileType,
+    ],
+  );
+  const partitionFiles = useCallback(
+    (files: File[]): { valid: File[]; rejected: File[]; oversized: File[] } => {
+      const valid: File[] = [];
+      const rejected: File[] = [];
+      const oversized: File[] = [];
+      for (const file of files) {
+        if (!checkFile(file)) rejected.push(file);
+        else if (limitBytes > 0 && file.size > limitBytes) oversized.push(file);
+        else valid.push(file);
+      }
+      return { valid, rejected, oversized };
+    },
+    [checkFile, limitBytes],
+  );
+  const rejectionMessage = useCallback(
+    (oversized: File[], rejected: File[]): string | null => {
+      if (oversized.length > 0) {
+        return format(t.dropzone.fileTooLarge, {
+          file: oversized[0]?.name ?? "",
+          limit: formatUploadLimitMb(limitMb),
+        });
+      }
+      return rejected.length > 0 ? rejectedMessage(rejected) : null;
+    },
+    [limitMb, rejectedMessage, t.dropzone.fileTooLarge],
+  );
   const [isDragging, setIsDragging] = useState(false);
+  const formatsHintId = useId();
+  // Store which list was expanded, not a flag: a different tool's list no
+  // longer matches the key, so it starts collapsed without an effect.
+  const formatsKey = `${resetKey ?? ""}\u0000${acceptDescription ?? ""}\u0000${fullAcceptDescription ?? ""}`;
+  const [expandedFormatsKey, setExpandedFormatsKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [urlLoading, setUrlLoading] = useState(false);
@@ -174,12 +241,12 @@ export function Dropzone({
     }
     if (file) {
       if (!checkFile(file)) {
-        setUrlError(unsupportedMessage);
+        setUrlError(rejectedMessage([file]));
       } else if (onUrlImportRef.current?.(file) !== false) {
         setUrlInput("");
       }
     }
-  }, [urlInput, importSingleUrl, checkFile, unsupportedMessage, t.dropzone.urlFetchFailed]);
+  }, [urlInput, importSingleUrl, checkFile, rejectedMessage, t.dropzone.urlFetchFailed]);
 
   const handleDrag = useCallback((e: DragEvent) => {
     e.preventDefault();
@@ -194,15 +261,14 @@ export function Dropzone({
       e.stopPropagation();
       setIsDragging(false);
       setError(null);
-      const droppedFiles = Array.from(e.dataTransfer?.files ?? []);
-      const validFiles = droppedFiles.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (droppedFiles.length > 0) {
-        setError(unsupportedMessage);
-      }
+      const { valid, rejected, oversized } = partitionFiles(
+        Array.from(e.dataTransfer?.files ?? []),
+      );
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
+      if (valid.length > 0) onFiles?.(valid);
     },
-    [onFiles, checkFile, unsupportedMessage],
+    [onFiles, partitionFiles, rejectionMessage],
   );
 
   const handleClick = useCallback(() => {
@@ -212,16 +278,15 @@ export function Dropzone({
     input.multiple = multiple;
     if (resolvedAccept) input.accept = resolvedAccept;
     input.onchange = (e) => {
-      const picked = Array.from((e.target as HTMLInputElement).files || []);
-      const validFiles = picked.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (picked.length > 0) {
-        setError(unsupportedMessage);
-      }
+      const { valid, rejected, oversized } = partitionFiles(
+        Array.from((e.target as HTMLInputElement).files || []),
+      );
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
+      if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [multiple, resolvedAccept, checkFile, onFiles, unsupportedMessage]);
+  }, [multiple, resolvedAccept, partitionFiles, onFiles, rejectionMessage]);
 
   const handleCameraClick = useCallback(() => {
     setError(null);
@@ -231,16 +296,15 @@ export function Dropzone({
     // Attribute, not property: jsdom and some engines do not reflect .capture.
     input.setAttribute("capture", "environment");
     input.onchange = (e) => {
-      const picked = Array.from((e.target as HTMLInputElement).files || []);
-      const validFiles = picked.filter(checkFile);
-      if (validFiles.length > 0) {
-        onFiles?.(validFiles);
-      } else if (picked.length > 0) {
-        setError(unsupportedMessage);
-      }
+      const { valid, rejected, oversized } = partitionFiles(
+        Array.from((e.target as HTMLInputElement).files || []),
+      );
+      const message = rejectionMessage(oversized, rejected);
+      if (message) setError(message);
+      if (valid.length > 0) onFiles?.(valid);
     };
     openFileInput(input);
-  }, [checkFile, onFiles, unsupportedMessage]);
+  }, [partitionFiles, onFiles, rejectionMessage]);
 
   useEffect(() => {
     if (!enablePaste) return;
@@ -248,40 +312,47 @@ export function Dropzone({
       const clip = e.clipboardData;
       if (!clip) return;
 
-      const files: File[] = [];
-      let hadCandidateFiles = false;
-
+      const gathered: File[] = [];
       if (clip.files.length > 0) {
-        hadCandidateFiles = true;
-        for (const file of clip.files) {
-          if (checkFile(file)) files.push(file);
-        }
+        gathered.push(...Array.from(clip.files));
       } else if (clip.items) {
         for (const item of clip.items) {
           if (item.kind === "file") {
             const file = item.getAsFile();
-            if (file) {
-              hadCandidateFiles = true;
-              if (checkFile(file)) files.push(file);
-            }
+            if (file) gathered.push(file);
           }
         }
       }
+      if (gathered.length === 0) return;
 
-      if (files.length > 0) {
+      const { valid, rejected, oversized } = partitionFiles(gathered);
+      const message = rejectionMessage(oversized, rejected);
+      setError(message);
+      if (valid.length > 0) {
         e.preventDefault();
-        setError(null);
-        onFiles?.(files);
-      } else if (hadCandidateFiles) {
-        setError(unsupportedMessage);
+        onFiles?.(valid);
       }
     };
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [enablePaste, onFiles, checkFile, unsupportedMessage]);
+  }, [enablePaste, partitionFiles, onFiles, rejectionMessage]);
 
   const hasMultipleFiles = currentFiles.length > 1;
 
+  const formatsMore = acceptDescriptionMore ?? "";
+  const canExpandFormats =
+    !!acceptDescription &&
+    !!fullAcceptDescription &&
+    formatsMore.length > 0 &&
+    fullAcceptDescription !== acceptDescription &&
+    acceptDescription.endsWith(formatsMore);
+  const formatsExpanded = canExpandFormats && expandedFormatsKey === formatsKey;
+  const collapsedFormats =
+    canExpandFormats && acceptDescription
+      ? acceptDescription.slice(0, acceptDescription.length - formatsMore.length).trimEnd()
+      : (acceptDescription ?? t.dropzone.defaultFormats);
+  const formatsHint =
+    formatsExpanded && fullAcceptDescription ? fullAcceptDescription : collapsedFormats;
   return (
     <section
       aria-label={t.a11y.fileDropZone}
@@ -349,9 +420,27 @@ export function Dropzone({
             </button>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {acceptDescription ?? t.dropzone.defaultFormats}
-        </p>
+        <div className="flex max-w-full flex-col items-center gap-1">
+          <p id={formatsHintId} className="max-w-full break-words text-xs text-muted-foreground">
+            {formatsHint}
+          </p>
+          {canExpandFormats && (
+            <button
+              type="button"
+              aria-expanded={formatsExpanded}
+              aria-controls={formatsHintId}
+              onClick={() => setExpandedFormatsKey(formatsExpanded ? null : formatsKey)}
+              className="text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+            >
+              {formatsExpanded ? t.common.showLess : formatsMore}
+            </button>
+          )}
+          {limitMb > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {format(t.dropzone.maxFileSize, { limit: formatUploadLimitMb(limitMb) })}
+            </p>
+          )}
+        </div>
 
         {error && (
           <p className="mt-3 text-sm text-destructive flex items-center gap-1.5">

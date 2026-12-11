@@ -1165,6 +1165,56 @@ describe("useToolProcessor unmount settles the run it stops (#2125)", () => {
     }
   });
 
+  // #4024: failRun rethrew when its first error write never landed, before
+  // releaseRun and trackBatch. The unmount fallback then settled the store but
+  // left the batch closure behind and never emitted batch_processed, so a batch
+  // that fired tool_started was never counted as finished.
+  it("reports the batch and drops its closure when the first error write throws (#4024)", () => {
+    const realSetError = useFileStore.getState().setError;
+    let threw = false;
+    vi.spyOn(useFileStore.getState(), "setError").mockImplementation((message, code) => {
+      if (!threw && message === INTERRUPTED) {
+        threw = true;
+        throw new Error("setError broke");
+      }
+      realSetError(message, code);
+    });
+    try {
+      const files = [image("one.png"), image("two.png")];
+      useFileStore.getState().setFiles(files);
+      const hook = renderHook(() => useToolProcessor("resize"));
+      act(() => {
+        void hook.result.current.processAllFiles(files, { width: 50 });
+      });
+      expect(useFileStore.getState().processing).toBe(true);
+
+      expect(() => hook.unmount()).not.toThrow();
+
+      const state = useFileStore.getState();
+      expect(state.processing).toBe(false);
+      expect(state.error).toBe(INTERRUPTED);
+      expect(state.entries).toMatchObject([
+        { status: "failed", error: INTERRUPTED, errorCategory: "processing_error" },
+        { status: "failed", error: INTERRUPTED, errorCategory: "processing_error" },
+      ]);
+      expect(state.activeJobId).toBeNull();
+      expect(vi.mocked(track).mock.calls.filter(([event]) => event === "batch_processed")).toEqual([
+        [
+          "batch_processed",
+          {
+            tool_id: "resize",
+            file_count: 2,
+            status: "failed",
+            reason: "panel-unmounted",
+            total_bytes: 32,
+          },
+        ],
+      ]);
+    } finally {
+      useFileStore.setState({ setError: realSetError });
+    }
+  });
+
   it("lets a batch whose ZIP is already on its way finish instead of failing it", async () => {
     vi.useRealTimers();
     const zip = new AdmZip();

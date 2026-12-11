@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: ab555c73c895
+i18n_output_hash: 701284be00a3
 i18n_hash_version: 2
 ---
 # Atualizando da 1.x para a 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Ela imprime a contagem de linhas por tabela, quantos arquivos da biblioteca salva ela encontrou no disco e quaisquer status de tarefas que ela vai normalizar. Não precisa de um Postgres em execução.
+
+Ela também informa qualquer identidade SSO compartilhada por mais de um usuário: qual linha a mantém e quais usuários são importados sem ela. Essa verificação cobre apenas duplicatas dentro do arquivo 1.x. Uma identidade que o banco 2.0 já tenha é informada depois que a importação roda, então confira o log de importação mesmo quando a simulação parecer limpa.
 
 ## O que é transferido e o que não é {#what-carries-over-and-what-does-not}
 

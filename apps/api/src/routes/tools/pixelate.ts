@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import sharp, { type Sharp } from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
@@ -58,6 +58,38 @@ function opaqueRect(width: number, height: number): Promise<Buffer> {
     .toBuffer();
 }
 
+/**
+ * A mosaic always rewrites the pixels, so a byte-identical output means the
+ * resize never ran. That is the #678 failure, and it answers 200 with a
+ * perfectly valid file of the wrong content, so tool telemetry has nothing to
+ * report. A warn line naming the tool and the settings is the trail that finds
+ * this class again (#4219).
+ *
+ * Byte equality is a floor, not proof: it catches the #678 passthrough exactly,
+ * and a legitimate no-op on an already-flat image. A re-encode that adds noise,
+ * or a small block size on a low-detail photo, can look unchanged without
+ * matching byte for byte.
+ */
+function warnIfOutputUnchanged(
+  input: Buffer,
+  output: Buffer,
+  settings: z.infer<typeof settingsSchema>,
+  size: { width: number; height: number },
+  log?: FastifyBaseLogger,
+): void {
+  if (!input.equals(output)) return;
+  log?.warn(
+    {
+      toolId: "pixelate",
+      blockSize: settings.blockSize,
+      width: size.width,
+      height: size.height,
+      region: settings.region,
+    },
+    "pixelate output is byte-identical to its input",
+  );
+}
+
 export function registerPixelate(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "pixelate",
@@ -66,8 +98,10 @@ export function registerPixelate(app: FastifyInstance) {
     process: withImageEncodeContext<z.infer<typeof settingsSchema>>(
       "Image pixelation failed",
       (s) => (s?.region ? "region" : "full"),
-      async (inputBuffer, settings, filename) => {
+      async (inputBuffer, settings, filename, ctx) => {
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
+        // Full-size dimensions of the image the mosaic ran on, for the no-op guard.
+        let size: { width: number; height: number } | undefined;
         // mosaic() re-encodes to PNG between its two resizes, and the region path
         // composites, so animation is handled a frame at a time (#1083).
         const core = async (source: Buffer, format = outputFormat): Promise<Buffer> => {
@@ -78,6 +112,7 @@ export function registerPixelate(app: FastifyInstance) {
           }
           const w = meta.width;
           const h = meta.height;
+          size ??= { width: w, height: h };
           const bs = settings.blockSize;
 
           let pixelated: Sharp;
@@ -130,6 +165,7 @@ export function registerPixelate(app: FastifyInstance) {
         } catch (err) {
           throw await asInputErrorIfUndecodable(inputBuffer, err);
         }
+        if (size) warnIfOutputUnchanged(inputBuffer, buffer, settings, size, ctx?.log);
         const base = filename.replace(/\.[^.]+$/, "");
         const ext = outputFormat.extension;
         return {

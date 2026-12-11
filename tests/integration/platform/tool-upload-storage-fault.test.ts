@@ -6,11 +6,9 @@
  * nothing reached Sentry.
  *
  * This fills the workspace past a one-byte cap and uploads to a factory tool
- * and to a hand-written route. The test app doesn't install
- * plugins/error-handler.ts, so the body is Fastify's default shape
- * ({ statusCode, code, error, message }); in production the handler puts the
- * SafeError's message under `error`, keeps its `code`, and reports it
- * (tests/unit/api/error-handler.test.ts).
+ * and to a hand-written route. The test app installs the production error
+ * renderer, so the body is the one production sends: the SafeError's message
+ * under `error` and its `code` (#1243).
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -108,7 +106,7 @@ describe("a storage fault during a tool upload (#1421)", () => {
         expect(res.statusCode, res.body).toBe(503);
         const body = JSON.parse(res.body) as Record<string, unknown>;
         expect(body.code).toBe("workspace-cap");
-        expect(body.message).toMatch(/Workspace storage limit reached/);
+        expect(body.error).toMatch(/Workspace storage limit reached/);
         expect(res.body).not.toMatch(/Failed to parse multipart request/);
       } finally {
         (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = originalCap;

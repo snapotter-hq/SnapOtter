@@ -1,3 +1,11 @@
+import type { Modality } from "../modality.js";
+import type { ToolCategory } from "../types.js";
+import type {
+  FeedbackDismissKind,
+  FeedbackPromptVariant,
+  FeedbackSource,
+  FeedbackSurveyId,
+} from "./feedback.js";
 import type { DeployMode } from "./types.js";
 
 export const ANALYTICS_EVENTS = {
@@ -12,6 +20,10 @@ export const ANALYTICS_EVENTS = {
   PIPELINE_EXECUTED: "pipeline_executed",
   AI_BUNDLE_ACTION: "ai_bundle_action",
   AI_BUNDLE_PROMPTED: "ai_bundle_prompted",
+  // A user without settings:write opened a tool whose bundle is not installed.
+  // Separate from AI_BUNDLE_PROMPTED so demand from people who cannot install
+  // is measurable without the admin funnel's counts (#5446).
+  AI_BUNDLE_REQUESTED: "ai_bundle_requested",
   BATCH_PROCESSED: "batch_processed",
   FEEDBACK_SUBMITTED: "feedback_submitted",
   // The onboarding usage survey (source: "onboarding") is a profiling survey,
@@ -29,6 +41,12 @@ export const ANALYTICS_EVENTS = {
   PIPELINE_TEMPLATE_SELECTED: "pipeline_template_selected",
   // A tool link in the home page's first-run starter block was clicked (#4909).
   STARTER_JOB_CLICKED: "starter_job_clicked",
+  // A next-tool chip on a finished result was clicked (#5433).
+  TOOL_SUGGESTION_CLICKED: "tool_suggestion_clicked",
+  // The review panel offered to keep a chained sequence, and the person
+  // accepted that offer (#5665).
+  AUTOMATION_PROMPT_SHOWN: "automation_prompt_shown",
+  AUTOMATION_PROMPT_ACCEPTED: "automation_prompt_accepted",
   AUTH_LOGIN: "auth_login",
   AUTH_LOGIN_FAILED: "auth_login_failed",
   // Feedback prompt lifecycle (client-side). Fired when any feedback surface is
@@ -45,6 +63,32 @@ export const ANALYTICS_EVENTS = {
 } as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
+
+export interface ToolOpenedProperties {
+  tool_id: string;
+  category: ToolCategory;
+  modality: Modality;
+}
+
+export interface FileAddedProperties {
+  /** Present only when files arrive on a tool page. */
+  tool_id?: string;
+  file_count: number;
+}
+
+export interface ToolStartedProperties {
+  tool_id: string;
+  is_batch: boolean;
+  file_count: number;
+}
+
+export interface ResultDownloadedProperties {
+  tool_id: string;
+}
+
+export interface ResultSavedProperties {
+  tool_id: string;
+}
 
 /**
  * Steps of a multi-request tool that report their own outcome without being a
@@ -126,6 +170,18 @@ export interface AiBundleActionProperties {
   error_kind?: AiInstallErrorKind;
 }
 
+export interface AiBundlePromptedProperties {
+  bundle_id: string;
+  /** Present when the prompt was shown on a tool page. */
+  tool_id?: string;
+}
+
+export interface AiBundleRequestedProperties {
+  bundle_id: string;
+  /** Present when the request came from a tool page. */
+  tool_id?: string;
+}
+
 export interface InstanceStartedProperties {
   arch: "arm64" | "amd64";
   os_platform: string;
@@ -169,6 +225,32 @@ export interface PipelineSavedProperties {
 
 export interface PipelineTemplateSelectedProperties {
   template_id: string;
+}
+
+export interface StarterJobClickedProperties {
+  tool_id: string;
+}
+
+export interface ToolSuggestionClickedProperties {
+  /** The tool whose result was on screen. */
+  source_tool_id: string;
+  /** The next tool the person chose. */
+  target_tool_id: string;
+}
+
+export interface AutomationPromptProperties {
+  /** How many tools the session chained before the prompt appeared. */
+  step_count: number;
+}
+
+export interface FeedbackPromptShownProperties {
+  source: FeedbackSource;
+  survey_id: FeedbackSurveyId;
+  prompt_variant: FeedbackPromptVariant;
+}
+
+export interface FeedbackPromptDismissedProperties extends FeedbackPromptShownProperties {
+  dismiss_kind: FeedbackDismissKind;
 }
 
 export interface ToolRunDegradedProperties {

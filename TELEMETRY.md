@@ -67,6 +67,7 @@ Emitted from `apps/web` through `track()`; properties are filtered by the `ALLOW
 | `search` | A tool search runs | `results_count`, `clicked_tool_id` |
 | `tool_client_error` | The React error boundary catches a crash | `error_name` |
 | `ai_bundle_prompted` | An AI install prompt is shown | `bundle_id` |
+| `ai_bundle_requested` | A user without settings:write opens a tool whose AI bundle is not installed | `bundle_id`, `tool_id` |
 | `editor_opened` | The image editor opens | none |
 | `editor_tool_used` | An editor tool is selected | `editor_tool` |
 | `editor_exported` | An editor export attempt ends: the file reached the browser's download, or the export failed | `output_format`, `status` (`completed` or `failed`), `reason` (absent on completed exports; on failed ones `no-context` when the browser couldn't back or encode the canvas, `tainted` for a cross-origin image, `no-stage`, `server-convert` when the server refused or failed the conversion or couldn't be reached, `server-pending` when a queued conversion timed out or the dialog closed before it finished, `download`, or `bug`) |
@@ -75,6 +76,9 @@ Emitted from `apps/web` through `track()`; properties are filtered by the `ALLOW
 | `pipeline_saved` | A pipeline is saved | `step_count` |
 | `pipeline_template_selected` | A pipeline template is picked | `template_id` |
 | `starter_job_clicked` | A tool in the first-run "Getting Started" block on the home page is opened | `tool_id` |
+| `tool_suggestion_clicked` | A next-tool chip on a finished result is clicked | `source_tool_id`, `target_tool_id` |
+| `automation_prompt_shown` | The review panel offers to keep a chained tool sequence as an automation (two or more handoffs in the session) | `step_count` |
+| `automation_prompt_accepted` | The offer is accepted and the chained steps open in Automate | `step_count` |
 | `sponsor_clicked` | The sponsor link is clicked | none |
 | `feedback_prompt_shown` | A feedback surface becomes visible (usage survey, per-job prompt, admin install card, nav dialog, search miss) | `source`, `survey_id`, `prompt_variant` |
 | `feedback_prompt_dismissed` | A feedback surface is dismissed without submitting | `source`, `survey_id`, `prompt_variant`, `dismiss_kind` (`close`, `dont_ask_again`, or `snooze`) |

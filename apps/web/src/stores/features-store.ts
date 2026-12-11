@@ -1,9 +1,10 @@
-import type { FeatureBundleState } from "@snapotter/shared";
+import type { FeatureBundleState, FeatureInstallProgress } from "@snapotter/shared";
 import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { currentTranslations } from "@/lib/current-translations";
+import { type ByteSample, estimateRemainingMs, pushByteSample } from "@/lib/feature-eta";
 
 /**
  * Every bundle a tool needs: its primary bundle plus any extras. Computed from
@@ -17,14 +18,11 @@ function requiredBundlesForTool(toolId: string): string[] {
   return [...new Set([primary, ...(TOOL_EXTRA_BUNDLES[toolId] ?? [])])];
 }
 
-interface BundleProgress {
-  percent: number;
-  stage: string;
-}
-
 interface FeaturesResponse {
   bundles: FeatureBundleState[];
   upscaleCpuMaxMp?: number | null;
+  /** Whether Reset can rebuild the shared venv; false on a native install. */
+  canReseedVenv?: boolean;
 }
 
 interface ToolBundleInstallResult {
@@ -45,18 +43,25 @@ interface FeaturesState {
    * run upscales uncapped or the server is too old to say (#5036).
    */
   upscaleCpuMaxMp: number | null;
-  installing: Record<string, BundleProgress>;
+  /**
+   * Whether Reset can rebuild the shared venv from a packaged base, which is
+   * what makes it a full wipe. True when the server is too old to say, so the
+   * copy never invents a limitation (#1137).
+   */
+  canReseedVenv: boolean;
+  installing: Record<string, FeatureInstallProgress>;
   errors: Record<string, string>;
   queued: string[];
   /** Bundles whose install the user canceled, until the server settles it. */
   canceling: string[];
   installAllActive: boolean;
-  startTimes: Record<string, number>;
 
   fetch: () => Promise<void>;
   refresh: () => Promise<void>;
   isToolInstalled: (toolId: string) => boolean;
   getBundleForTool: (toolId: string) => FeatureBundleState | null;
+  /** Milliseconds left in a bundle's download, or null when no byte rate can be measured. */
+  downloadEtaMs: (bundleId: string) => number | null;
   installBundle: (bundleId: string) => Promise<void>;
   installTool: (toolId: string) => Promise<void>;
   uninstallBundle: (bundleId: string) => Promise<void>;
@@ -73,6 +78,13 @@ interface FeaturesState {
 export const useFeaturesStore = create<FeaturesState>((set, get) => {
   const esRefs: Record<string, EventSource> = {};
   const pollRefs: Record<string, ReturnType<typeof setInterval>> = {};
+  /**
+   * Recent (time, bytes) points per bundle, the only input to the download
+   * ETA. They live outside the state because they are a measurement, not
+   * something to render: a new frame re-renders the card and it asks for a
+   * fresh estimate.
+   */
+  const byteSamples: Record<string, ByteSample[]> = {};
 
   // Bundles that already got one retry during the current Install All run.
   // Preserves the old one-shot retry-on-failure behavior now that the server
@@ -100,6 +112,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       set({
         bundles: data.bundles,
         upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+        canReseedVenv: data.canReseedVenv ?? true,
         loaded: true,
         bundlesStale: false,
       });
@@ -119,7 +132,43 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
   const stopTracking = (bundleId: string) => {
     const installing = { ...get().installing };
     delete installing[bundleId];
+    delete byteSamples[bundleId];
     set({ installing, queued: get().queued.filter((id) => id !== bundleId) });
+  };
+
+  /**
+   * Merge one progress observation into the installing map. Percent and byte
+   * count only move forward, because a reload or a poll can deliver an older
+   * frame. A frame without both byte numbers clears them: verify, extract and
+   * install park the percent at a stage marker, and the ETA must disappear
+   * rather than extrapolate from it (#1050).
+   */
+  const applyProgress = (
+    bundleId: string,
+    frame: FeatureInstallProgress,
+    at = Date.now(),
+  ): void => {
+    const current = get().installing[bundleId];
+    const percent = Math.max(frame.percent, current?.percent ?? 0);
+    const tracked =
+      typeof frame.bytes === "number" && typeof frame.total === "number" && frame.total > 0
+        ? { bytes: Math.max(frame.bytes, current?.bytes ?? 0), total: frame.total }
+        : null;
+    if (tracked) {
+      byteSamples[bundleId] = pushByteSample(byteSamples[bundleId] ?? [], {
+        at,
+        bytes: tracked.bytes,
+      });
+    }
+    const progress: FeatureInstallProgress = {
+      percent,
+      stage: frame.stage,
+      ...(tracked ?? {}),
+    };
+    set({
+      installing: { ...get().installing, [bundleId]: progress },
+      queued: get().queued.filter((id) => id !== bundleId),
+    });
   };
 
   /** Clear Install All once every bundle it kicked off has drained. */
@@ -192,22 +241,19 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
 
       if (updated?.status === "installing") {
         // Now the active install: move queued -> installing and track progress.
+        // A frame that vanished (older server, race at start) keeps the last
+        // known percent and byte counts instead of clearing them.
         const current = get().installing[bundleId];
-        const percent = Math.max(updated.progress?.percent ?? 0, current?.percent ?? 0);
-        // The ETA clock starts when the install starts, not when it was
-        // queued: dividing the first real percent by the whole queue wait
-        // read as an ETA of hundreds of minutes (#871).
-        const startTimes = current
-          ? get().startTimes
-          : { ...get().startTimes, [bundleId]: Date.now() };
-        set({
-          installing: {
-            ...get().installing,
-            [bundleId]: { percent, stage: updated.progress?.stage ?? current?.stage ?? "" },
+        applyProgress(
+          bundleId,
+          updated.progress ?? {
+            percent: current?.percent ?? 0,
+            stage: current?.stage ?? "",
+            ...(current?.bytes !== undefined && current.total !== undefined
+              ? { bytes: current.bytes, total: current.total }
+              : {}),
           },
-          queued: get().queued.filter((id) => id !== bundleId),
-          startTimes,
-        });
+        );
         return;
       }
 
@@ -246,6 +292,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         phase: string;
         percent: number;
         stage: string;
+        bytes?: number;
+        total?: number;
         error?: string;
         code?: string;
       };
@@ -285,14 +333,11 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         }
         // First progress frame means the server has started this install for
         // real: move it out of the queued pill and into the installing map.
-        const current = get().installing[bundleId];
-        const percent = Math.max(data.percent, current?.percent ?? 0);
-        set({
-          installing: {
-            ...get().installing,
-            [bundleId]: { percent, stage: data.stage },
-          },
-          queued: get().queued.filter((id) => id !== bundleId),
+        applyProgress(bundleId, {
+          percent: data.percent,
+          stage: data.stage,
+          bytes: data.bytes,
+          total: data.total,
         });
       } catch (err) {
         // The stream may already be closed (a terminal frame threw partway),
@@ -316,19 +361,13 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
   const recoverActiveInstalls = () => {
     for (const bundle of get().bundles) {
       if (bundle.status === "installing" && !get().installing[bundle.id]) {
-        set({
-          installing: {
-            ...get().installing,
-            [bundle.id]: bundle.progress ?? { percent: 0, stage: "Resuming..." },
-          },
-          startTimes: { ...get().startTimes, [bundle.id]: Date.now() },
-        });
+        // Whatever the server remembers is all the history a reload gets: the
+        // stage text and, while a download runs, the byte counts. One frame is
+        // not a rate, so downloadEtaMs stays null until live frames arrive.
+        applyProgress(bundle.id, bundle.progress ?? { percent: 0, stage: "Resuming..." });
         startPolling(bundle.id);
       } else if (bundle.status === "queued" && !get().queued.includes(bundle.id)) {
-        set({
-          queued: [...get().queued, bundle.id],
-          startTimes: { ...get().startTimes, [bundle.id]: Date.now() },
-        });
+        set({ queued: [...get().queued, bundle.id] });
         startPolling(bundle.id);
       }
     }
@@ -360,12 +399,12 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     loadError: false,
     bundlesStale: false,
     upscaleCpuMaxMp: null,
+    canReseedVenv: true,
     installing: {},
     errors: {},
     queued: [],
     canceling: [],
     installAllActive: false,
-    startTimes: {},
     resetError: null,
     resetVenvKept: false,
 
@@ -386,6 +425,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         set({
           bundles: data.bundles,
           upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+          canReseedVenv: data.canReseedVenv ?? true,
           loaded: true,
           loadError: false,
           bundlesStale: false,
@@ -422,6 +462,14 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       return bundles.find((b) => b.id === required[0]) ?? null;
     },
 
+    downloadEtaMs: (bundleId: string) => {
+      return estimateRemainingMs(
+        byteSamples[bundleId] ?? [],
+        get().installing[bundleId]?.total,
+        Date.now(),
+      );
+    },
+
     installBundle: async (bundleId: string) => {
       // Always POST immediately: the server owns the queue now, so a POST is
       // durable even if this tab closes. Optimistically show "installing"; the
@@ -429,10 +477,12 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       const epoch = resetSeq;
       const errors = { ...get().errors };
       delete errors[bundleId];
+      // A new install is a new download; the previous run's samples would
+      // skew its rate.
+      delete byteSamples[bundleId];
       set({
         errors,
         installing: { ...get().installing, [bundleId]: { percent: 5, stage: "Starting..." } },
-        startTimes: { ...get().startTimes, [bundleId]: Date.now() },
       });
 
       try {
@@ -493,17 +543,15 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       const epoch = resetSeq;
       const errors = { ...get().errors };
       const installing = { ...get().installing };
-      const startTimes = { ...get().startTimes };
-      const now = Date.now();
 
       for (const bundleId of targets) {
         delete errors[bundleId];
+        delete byteSamples[bundleId];
         if (!get().queued.includes(bundleId)) {
           installing[bundleId] = installing[bundleId] ?? { percent: 5, stage: "Starting..." };
         }
-        startTimes[bundleId] = startTimes[bundleId] ?? now;
       }
-      set({ errors, installing, startTimes });
+      set({ errors, installing });
 
       try {
         const result = await apiPost<{ bundles: ToolBundleInstallResult[] }>(
@@ -620,13 +668,12 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       // between POST dispatches (which would clear installAllActive early).
       const errors = { ...get().errors };
       const installing = { ...get().installing };
-      const startTimes = { ...get().startTimes };
       for (const b of pending) {
         delete errors[b.id];
+        delete byteSamples[b.id];
         installing[b.id] = installing[b.id] ?? { percent: 5, stage: "Starting..." };
-        startTimes[b.id] = startTimes[b.id] ?? Date.now();
       }
-      set({ installAllActive: true, errors, installing, startTimes });
+      set({ installAllActive: true, errors, installing });
 
       // Fire one POST per pending bundle. The server serializes them behind its
       // queue; installBundle() reconciles installing vs queued from each
@@ -665,11 +712,13 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           errors: {},
           queued: [],
           installAllActive: false,
-          startTimes: {},
           // Older servers omit the flag; assume the reset was complete rather
           // than warning about a venv this build knows nothing about.
           resetVenvKept: result?.venvReseeded === false,
         });
+        for (const bundleId of Object.keys(byteSamples)) {
+          delete byteSamples[bundleId];
+        }
         await refreshBundles();
       } catch (err) {
         set({

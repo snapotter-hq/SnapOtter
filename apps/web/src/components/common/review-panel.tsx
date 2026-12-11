@@ -1,25 +1,59 @@
-import { ANALYTICS_EVENTS, isSafeMessageError, SafeError } from "@snapotter/shared";
-import { AlertCircle, ArrowLeft, CheckCircle2, Download, FileText, FolderPlus } from "lucide-react";
-import { useCallback, useMemo } from "react";
-import { Link } from "react-router";
+import {
+  ANALYTICS_EVENTS,
+  getRequiredBundlesForTool,
+  isSafeMessageError,
+  isToolDisabled,
+  SafeError,
+  type Tool,
+} from "@snapotter/shared";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileText,
+  FolderPlus,
+  Workflow,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import {
   ariaKeyShortcuts,
   DOWNLOAD_SHORTCUT,
   formatShortcut,
 } from "@/hooks/use-keyboard-shortcuts";
+import { useTimeouts } from "@/hooks/use-timeouts";
 import { captureHandledError } from "@/lib/analytics";
 import { formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import {
+  buildClipboardImageBlob,
+  canCopyImagesToClipboard,
+  clipboardImageMode,
+} from "@/lib/copy-image";
 import { formatFileSize, triggerDownload } from "@/lib/download";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { isIgnoredError } from "@/lib/sentry-scrub";
-import { cn } from "@/lib/utils";
+import {
+  buildHandoffFiles,
+  compatibleSuggestedTools,
+  handoffEntries,
+  outputExtension,
+} from "@/lib/suggested-tool-handoff";
+import { getToolName } from "@/lib/tool-i18n";
+import { cn, copyImageToClipboard } from "@/lib/utils";
+import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { type SaveFailure, useSaveToFilesStore } from "@/stores/save-to-files-store";
+import { useSettingsStore } from "@/stores/settings-store";
+import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
+import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
 
 /** Tools whose primary output is text/data, not a downloadable file. */
 const DATA_OUTPUT_TOOLS = new Set([
@@ -85,6 +119,8 @@ interface ReviewPanelProps {
   failedCount?: number;
   /** Library id of the auto-saved result (#495); replaces the manual save link. */
   savedLibraryFileId?: string | null;
+  /** Non-fatal notices the tool attached to this result, one per line (#5699). */
+  warnings?: string[] | null;
 }
 
 export function ReviewPanel({
@@ -100,11 +136,132 @@ export function ReviewPanel({
   successCount,
   failedCount,
   savedLibraryFileId,
+  warnings,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const settingsLoaded = useSettingsStore((s) => s.loaded);
+  const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
+  const experimentalEnabled = useSettingsStore((s) => s.experimentalEnabled);
+  const featureBundles = useFeaturesStore((s) => s.bundles) ?? [];
+  const processing = useFileStore((s) => s.processing);
+  const [handoffTarget, setHandoffTarget] = useState<string | null>(null);
+  const chainSteps = useToolChainStore((s) => s.steps);
+  const chainPromptDismissed = useToolChainStore((s) => s.promptDismissed);
+
+  const isBatch = (totalCount ?? 1) > 1;
+  const resultExtension = outputExtension(fileType, filename, downloadUrl);
+  const nextTools = useMemo(() => {
+    if (!settingsLoaded) return [];
+    const bundlesById = new Map(featureBundles.map((bundle) => [bundle.id, bundle]));
+    const isVisible = (tool: Tool) => {
+      if (tool.disabled) return false;
+      if (isToolDisabled(tool.id, disabledTools)) return false;
+      if (tool.experimental && !experimentalEnabled) return false;
+      return getRequiredBundlesForTool(tool.id).every(
+        (bundleId) => bundlesById.get(bundleId)?.status === "installed",
+      );
+    };
+    return compatibleSuggestedTools(currentToolId, resultExtension, isVisible);
+  }, [
+    settingsLoaded,
+    featureBundles,
+    disabledTools,
+    experimentalEnabled,
+    currentToolId,
+    resultExtension,
+  ]);
+
+  const handleNextTool = useCallback(
+    async (target: Tool) => {
+      withAnalytics(({ track }) => {
+        track(ANALYTICS_EVENTS.TOOL_SUGGESTION_CLICKED, {
+          source_tool_id: currentToolId,
+          target_tool_id: target.id,
+        });
+      });
+      setHandoffTarget(target.id);
+      try {
+        const store = useFileStore.getState();
+        const sources = handoffEntries(store.entries, {
+          batch: isBatch,
+          selectedIndex: store.selectedIndex,
+          downloadUrl,
+        });
+        const handedOff = await buildHandoffFiles(sources);
+        if (handedOff.length === 0) return;
+        // Same handoff shape as the OCR flow: drop the finished result before
+        // the next page mounts so it never renders the old output as its own.
+        store.undoProcessing();
+        useFileStore.getState().setFiles(handedOff.map((item) => item.file));
+        // The chain lives outside the file store because setFiles resets it
+        // (#5665). It records only real handoffs, so a rerun after Adjust
+        // settings never adds the same tool twice.
+        useToolChainStore.getState().recordHandoff(currentToolId, target.id);
+        // A library-saved result keeps its id, so the next run can auto-save
+        // against it instead of treating the input as unknown.
+        if (!isBatch && handedOff.length === 1 && savedLibraryFileId) {
+          const [entry] = useFileStore.getState().entries;
+          if (entry) {
+            useFileStore.getState().updateEntryById(entry.id, {
+              serverFileId: savedLibraryFileId,
+            });
+          }
+        }
+        navigate(target.route, { state: { fromLibrary: true } });
+      } finally {
+        setHandoffTarget(null);
+      }
+    },
+    [currentToolId, downloadUrl, isBatch, navigate, savedLibraryFileId],
+  );
+
+  const showAutomationPrompt =
+    !processing && !chainPromptDismissed && chainSteps.length >= AUTOMATION_PROMPT_MIN_STEPS;
+
+  // One shown event per mounted panel, not one per render.
+  const promptShownTracked = useRef(false);
+  useEffect(() => {
+    if (!showAutomationPrompt || promptShownTracked.current) return;
+    promptShownTracked.current = true;
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.AUTOMATION_PROMPT_SHOWN, { step_count: chainSteps.length });
+    });
+  }, [showAutomationPrompt, chainSteps.length]);
+
+  const dismissAutomationPrompt = useCallback(() => {
+    useToolChainStore.getState().dismissPrompt();
+  }, []);
+
+  const handleSaveAsAutomation = useCallback(() => {
+    const steps = useToolChainStore.getState().steps;
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.AUTOMATION_PROMPT_ACCEPTED, { step_count: steps.length });
+    });
+    useToolChainStore.getState().dismissPrompt();
+    // Same arrival-state pattern as the file library (#5665): no files, just
+    // the step list, which is a valid draft in the builder.
+    navigate("/automate", { state: { chainSteps: steps } });
+  }, [navigate]);
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
+  const copyMode = clipboardImageMode(fileType);
+  // Copy is only meaningful for one image: batch results and multi-file ZIPs
+  // have no single image, and non-image or non-decodable formats would need a
+  // conversion the browser cannot do. Insecure installs have no clipboard API,
+  // so the button is hidden instead of failing after the click.
+  const canCopyImage =
+    copyMode !== null &&
+    downloadUrl != null &&
+    !isDataOutput &&
+    !isMultiOutput &&
+    (totalCount == null || totalCount <= 1) &&
+    canCopyImagesToClipboard();
+
+  const [copyStatus, setCopyStatus] = useState<CopyFeedbackStatus>("idle");
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
+  const later = useTimeouts();
 
   const sizeDelta = useMemo(() => {
     if (fileSize == null) return 0;
@@ -119,6 +276,23 @@ export function ReviewPanel({
     if (downloadUrl) triggerDownload(downloadUrl, filename);
     useFileStore.getState().claimSelected();
   };
+
+  const handleCopyImage = useCallback(() => {
+    const url = downloadUrl;
+    if (!url || copyMode === null) return;
+    // The promise goes straight into copyImageToClipboard so the clipboard
+    // write starts inside this click: WebKit drops the gesture across an await
+    // (#1979). Capture the entry before that await for the same reason the save
+    // handler does (#1777).
+    const entry = useFileStore.getState().entries.find((e) => e.processedUrl === url);
+    later.cancel("copyStatus");
+    void copyImageToClipboard(buildClipboardImageBlob(url, copyMode), "image/png").then((ok) => {
+      if (ok && entry) useFileStore.getState().markClaimedById(entry.id, url);
+      setCopyStatus(ok ? "copied" : "failed");
+      bumpCopyNonce();
+      later(() => setCopyStatus("idle"), 2000, "copyStatus");
+    });
+  }, [downloadUrl, copyMode, later, bumpCopyNonce]);
 
   // Per result, keyed by its URL, in a store that outlives this panel (#1502).
   const saveState = useSaveToFilesStore((s) => (downloadUrl ? s.byUrl[downloadUrl] : undefined));
@@ -202,6 +376,29 @@ export function ReviewPanel({
   const hasBatchStats =
     totalCount != null && totalCount > 1 && successCount != null && failedCount != null;
 
+  const copyLabel =
+    copyStatus === "copied"
+      ? t.common.copied
+      : copyStatus === "failed"
+        ? t.common.copyFailed
+        : t.reviewPanel.copyImage;
+
+  // A missing result size is unknown, not zero. Coercing it to 0 read
+  // "Download PNG (0 KB)", so omit the size and keep the count, ZIP, and type
+  // that still apply (#746).
+  const sizeLabel = fileSize != null ? formatFileSize(fileSize) : null;
+  const downloadLabel = isMultiOutput
+    ? sizeLabel
+      ? format(t.reviewPanel.downloadAllZipSize, { size: sizeLabel })
+      : t.toolPage.downloadAllZip
+    : hasBatchStats && successCount != null && successCount > 1
+      ? sizeLabel
+        ? format(t.reviewPanel.downloadFilesZipSize, { count: successCount, size: sizeLabel })
+        : format(t.toolPage.downloadFiles, { count: successCount })
+      : sizeLabel
+        ? format(t.reviewPanel.downloadTypeSize, { type: fileType, size: sizeLabel })
+        : t.reviewPanel.downloadButton;
+
   return (
     <div className="space-y-3">
       <div className="border-t border-border" />
@@ -223,6 +420,30 @@ export function ReviewPanel({
               failed: failedCount,
             })}
           </span>
+        </div>
+      )}
+
+      {/* Non-fatal notices from the tool: the result is usable, something
+          was left out. One line per notice, as the tool wrote it (#5699). */}
+      {warnings && warnings.length > 0 && (
+        <div
+          data-testid="result-warnings"
+          className="rounded-lg bg-amber-50 p-2.5 text-xs dark:bg-amber-950/30"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle
+              className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <span className="font-medium text-amber-800 dark:text-amber-300">
+              {t.reviewPanel.warningsTitle}
+            </span>
+          </div>
+          <ul className="mt-1.5 list-disc space-y-1 ps-5 text-amber-800 dark:text-amber-300">
+            {warnings.map((warning, index) => (
+              <li key={`${index}-${warning}`}>{warning}</li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -269,28 +490,47 @@ export function ReviewPanel({
 
       {/* Download button -- primary for non-data tools */}
       {!isDataOutput && downloadUrl != null && (
-        <button
-          type="button"
-          data-download-button
-          onClick={handleDownload}
-          title={`${t.help.keyboardShortcuts.downloadResult} (${formatShortcut(DOWNLOAD_SHORTCUT)})`}
-          aria-keyshortcuts={ariaKeyShortcuts(DOWNLOAD_SHORTCUT)}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
-        >
-          <Download className="h-4 w-4" />
-          {isMultiOutput
-            ? format(t.reviewPanel.downloadAllZipSize, { size: formatFileSize(fileSize ?? 0) })
-            : hasBatchStats && successCount != null && successCount > 1
-              ? format(t.reviewPanel.downloadFilesZipSize, {
-                  count: successCount,
-                  size: formatFileSize(fileSize ?? 0),
-                })
-              : format(t.reviewPanel.downloadTypeSize, {
-                  type: fileType,
-                  size: formatFileSize(fileSize ?? 0),
-                })}
-        </button>
+        <div className="flex items-stretch gap-2">
+          <button
+            type="button"
+            data-download-button
+            onClick={handleDownload}
+            title={`${t.help.keyboardShortcuts.downloadResult} (${formatShortcut(DOWNLOAD_SHORTCUT)})`}
+            aria-keyshortcuts={ariaKeyShortcuts(DOWNLOAD_SHORTCUT)}
+            className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            {downloadLabel}
+          </button>
+          {canCopyImage && (
+            <button
+              type="button"
+              data-copy-image-button
+              onClick={handleCopyImage}
+              title={copyLabel}
+              aria-label={copyLabel}
+              className={cn(
+                "shrink-0 py-2.5 px-3 rounded-lg border border-border font-medium text-sm flex items-center justify-center gap-2 transition-colors",
+                copyStatus === "copied"
+                  ? "text-success-ink"
+                  : copyStatus === "failed"
+                    ? "text-destructive-ink"
+                    : "text-foreground hover:bg-muted",
+              )}
+            >
+              {copyStatus === "copied" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : copyStatus === "failed" ? (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              ) : (
+                <Copy className="h-4 w-4 shrink-0" />
+              )}
+              <span className="whitespace-nowrap">{copyLabel}</span>
+            </button>
+          )}
+        </div>
       )}
+      <CopyFeedback status={copyStatus} nonce={copyNonce} />
 
       {/* Result already auto-saved to the library: show where it went
           instead of the manual save link (avoids duplicate saves). */}
@@ -346,6 +586,68 @@ export function ReviewPanel({
                     }[saveFailure]
                   : t.toolPage.saveToFiles}
           </button>
+        </div>
+      )}
+
+      {/* Next tools -- continue with the result the panel is showing */}
+      {!processing && nextTools.length > 0 && (
+        <div className="space-y-2" data-testid="next-tools">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium text-foreground">{t.reviewPanel.nextSteps}</p>
+            <p className="text-xs text-muted-foreground">{t.reviewPanel.nextStepsHint}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {nextTools.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                data-testid={`next-tool-${tool.id}`}
+                disabled={handoffTarget != null}
+                aria-busy={handoffTarget === tool.id}
+                onClick={() => void handleNextTool(tool)}
+                className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
+              >
+                {getToolName(t, tool.id, tool.name)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* A chain of two or more handoffs is a pipeline the person built by
+          hand. Offer to keep it, without touching Next, Download, or Save. */}
+      {showAutomationPrompt && (
+        <div
+          data-testid="automation-chain-prompt"
+          className="rounded-lg border border-border bg-muted/40 p-3"
+        >
+          <div className="flex items-start gap-2">
+            <Workflow className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                {t.reviewPanel.automationPromptTitle}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {format(t.reviewPanel.automationPromptBody, { count: chainSteps.length })}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleSaveAsAutomation}
+                  className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  {t.reviewPanel.automationPromptAccept}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissAutomationPrompt}
+                  className="px-1 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  {t.reviewPanel.automationPromptDismiss}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

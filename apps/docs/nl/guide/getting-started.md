@@ -1,9 +1,9 @@
 ---
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 561c2f9aa842
+i18n_output_hash: f81321b31693
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Aan de slag {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modaliteit | Aantal | Voorbeeldtools |
 |----------|-------|---------------|
-| **Afbeelding** | 114 | Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets |
+| **Afbeelding** | 117 | Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets |
 | **Video** | 63 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
 | **Audio** | 57 | Knippen, Samenvoegen, Converteren, Normaliseren, Ruisonderdrukking, Transcriberen, Toonhoogte wijzigen, Fade, Ringtone-maker, formaatpresets |
-| **PDF / Document** | 37 | Samenvoegen, Splitsen, Comprimeren, OCR, Watermerk, Redigeren, Word naar PDF, Excel naar PDF, Roteren, Beveiligen, Repareren |
-| **Bestanden** | 32 | CSV naar JSON, JSON naar XML, CSV's samenvoegen, CSV splitsen, ZIP maken, ZIP uitpakken, Grafiekmaker, YAML/JSON, Lettertype converteren, Verhoudingscalculator, Base64, formaatpresets |
+| **PDF / Document** | 40 | Samenvoegen, Splitsen, Comprimeren, OCR, Watermerk, Redigeren, Word naar PDF, Excel naar PDF, Roteren, Beveiligen, Repareren |
+| **Bestanden** | 33 | CSV naar JSON, JSON naar XML, CSV's samenvoegen, CSV splitsen, ZIP maken, ZIP uitpakken, Grafiekmaker, YAML/JSON, Lettertype converteren, Verhoudingscalculator, Base64, CSV / Excel naar SQL, formaatpresets |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +189,14 @@ Schakel meerdere gebruikers in met rolgebaseerde toegangscontrole:
 Maak teams aan onder **Settings → Teams** om gebruikers te groeperen.
 
 Stel [`AUTH_ENABLED=true`](/nl/guide/configuration#env-auth-enabled) in (of `false` voor gebruik door één persoon zonder aanmelding).
+
+### Talen {#languages}
+
+De interface is beschikbaar in 21 talen, inclusief ondersteuning van rechts naar links voor Arabisch. Elke gebruiker kiest een taal in de instellingen, via de globuskiezer in de voettekst of op de inlogpagina. Beheerders stellen de standaard voor de hele instantie in onder Instellingen → Systeem. De vertaalgids somt alle ondersteunde talen op.
+
+### Platforms {#platforms}
+
+De app-image draait native op x86-64 en arm64: Intel- en AMD-servers, Apple Silicon-Macs en 64-bits ARM-hosts. 32-bits ARM (armv7) wordt niet ondersteund. Controleer de hardwarevereisten in de implementatiegids voordat u een machine kiest.
 
 ## Gebruik het vanaf uw telefoon {#use-it-from-your-phone}
 

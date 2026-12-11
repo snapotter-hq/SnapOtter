@@ -84,7 +84,7 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Update user role or team |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; target authority) | Reset user's password |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Delete a user |
-| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled and which SSO methods are offered |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Start TOTP MFA enrollment. Requires the enterprise `mfa` feature |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirm MFA enrollment with a TOTP code |
 | `POST` | `/api/auth/mfa/complete` | Public | Complete a pending MFA login challenge |
@@ -97,6 +97,8 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `POST` | `/api/auth/saml/callback` | Public | SAML assertion consumer service |
 
 When MFA is enabled for a user, `POST /api/auth/login` returns `{"requiresMfa":true,"mfaToken":"..."}` instead of a session token. Send that `mfaToken` plus a TOTP or recovery code to `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled` and `ssoEnforced` on every instance. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permissions {#permissions}
 
@@ -162,11 +164,13 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 social media presets |
+| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media canvas ids), `background` (hex padding colour for contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Scan Document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; PNG/WebP/AVIF/TIFF/JXL only, JPEG/GIF stay black) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature for Forms | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimization {#optimization}
 
@@ -176,6 +180,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 | `optimize-svg` | Optimize SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Set Image DPI | `dpi` (1-2400, presets 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk Rename | `pattern` (supports `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image to PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Generator | `padding`, `backgroundColor`, `borderRadius` - generates all standard sizes |
@@ -249,7 +254,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `collage` | Collage / Grid | `template` (25+ layouts), `gap`, `backgroundColor`, `borderRadius` - multi-file |
+| `collage` | Collage / Grid | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-file |
 | `stitch` | Stitch / Combine | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-file |
 | `split` | Image Splitting | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Border & Frame | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -283,9 +288,9 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `change-fps` | Change FPS | `fps` (1-120) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Reverse Video | - (max 5 minutes) |
+| `reverse-video` | Reverse Video | - (default max 5 minutes; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, in frames) |
@@ -312,7 +317,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 to 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30); at least one must be above 0 |
 | `reverse-audio` | Reverse Audio | - |
 | `audio-speed` | Audio Speed | `factor` (0.25-4) |
 | `pitch-shift` | Pitch Shift | `semitones` (-12 to 12) |
@@ -346,15 +351,18 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `pdfa-convert` | PDF/A Convert | - (archival PDF/A-2) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Resize PDF Pages | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default true), `margin` (points, 0-72, default 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (bakes forms and annotations) |
+| `fill-pdf-form` | Fill PDF Form | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Sign PDF | Custom multipart route with PDF `file`, signature files `sig0`, `sig1`, and `placements` JSON array |
 | `pdf-to-text` | PDF to Text | - |
+| `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Extract Images from PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF to Markdown | - (returns a `.md` file) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |
@@ -382,6 +390,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (worksheet number for XLSX input) - bidirectional |
 | `csv-json` | CSV to JSON | `pretty` (bool) - bidirectional |
+| `csv-to-sql` | CSV / Excel to SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX worksheet) |
 | `json-xml` | JSON to XML | `pretty` (bool) - bidirectional |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, matching columns) |
@@ -514,8 +523,10 @@ Each step's output is the next step's input. Pipelines allow 20 steps by default
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Save a named pipeline (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | List saved pipelines (admins see all; users see own) |
+| `GET` | `/api/v1/pipeline/:id` | Read one saved pipeline (owner, admin, or a legacy pipeline without an owner) |
+| `PUT` | `/api/v1/pipeline/:id` | Update a pipeline's name, description and steps (owner or admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Delete (owner or admin) |
-| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps |
+| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps, with name, modality and accepted inputs where the tool has catalog metadata |
 
 ## Progress Tracking {#progress-tracking}
 
@@ -532,6 +543,8 @@ Event format:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 You can request cancellation for a queued or running job with `POST /api/v1/jobs/:jobId/cancel`. The response is `{"canceled":true|false}`.
@@ -774,5 +787,6 @@ All errors return JSON:
 | 413 | File too large (see `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Processing failed after validation |
 | 429 | Rate limited (see `RATE_LIMIT_PER_MIN`) |
-| 501 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
+| 409 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internal server error |
+| 503 | The server cannot store the upload or result, or cannot run the engine it needs. `code` names which: a storage fault (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, or `storage-unavailable`) or `ENGINE_UNAVAILABLE`. Retry after a short wait. A storage fault clears when space is freed or the storage service recovers; `ENGINE_UNAVAILABLE` clears when an administrator repairs or reinstalls the engine. |

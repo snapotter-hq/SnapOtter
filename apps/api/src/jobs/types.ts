@@ -10,6 +10,11 @@ import { LIBRARY_SAVE_MODES, type LibrarySaveMode } from "@snapotter/shared";
 export const POOLS = ["image", "media", "ai", "docs", "system"] as const;
 export type Pool = (typeof POOLS)[number];
 
+/** Whether a value names one of the processing pools. */
+export function isPool(value: unknown): value is Pool {
+  return typeof value === "string" && (POOLS as readonly string[]).includes(value);
+}
+
 /** Redis key prefix for all BullMQ data. */
 export function bullPrefix(): string {
   return process.env.BULLMQ_PREFIX ?? "snapotter";
@@ -102,6 +107,13 @@ export interface ToolJobResult {
   previewRef?: string;
   savedFileId?: string;
   autoSaveError?: string;
+  /**
+   * Non-fatal notices the tool wants the person to see beside the result: a
+   * document conversion that refused remote images, say (#5699). Any tool can
+   * return these without failing the job; they reach the result payload and
+   * the client renders one line per entry.
+   */
+  warnings?: string[];
   resultPayload?: Record<string, unknown>;
   audited?: boolean;
 }

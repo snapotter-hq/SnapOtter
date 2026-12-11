@@ -1,8 +1,8 @@
 ---
 description: "إزالة الكائنات غير المرغوبة من الصور بالطلاء التصحيحي بالذكاء الاصطناعي (LaMa)، بتوجيه من قناع للمنطقة المراد محوها."
-i18n_source_hash: 81253766fc4a
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 6eaf67e11d81
+i18n_output_hash: 47ff980bd198
 i18n_hash_version: 2
 ---
 
@@ -77,6 +77,6 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 - يتطلب تثبيت حزمة النموذج `object-eraser-colorize` (1-2 غيغابايت).
 - يجب أن يكون القناع بالأبعاد نفسها للصورة المصدر. البكسلات البيضاء تشير إلى المناطق المراد محوها؛ يملؤها الذكاء الاصطناعي بمحتوى معقول.
 - يستخدم LaMa (Large Mask Inpainting) افتراضيًا.
-- يملأ `qualityMode=hq` المنطقة المقنَّعة أولًا من محيطها، ثم يحسّنها بالطلاء التصحيحي بـ Stable Diffusion 1.5. من دون حزمة `inpaint-hq` يرد بـ `501` مع `code: "FEATURE_NOT_INSTALLED"`. وعلى مضيف بمعالج فقط لا يتّسع حدّ ذاكرته للنموذج، يرد بـ `422` قبل التشغيل. إعدادات النموذج هي متغيرات [`SD15_INPAINT_*`](/ar/guide/configuration#env-sd15-inpaint-dir).
+- يملأ `qualityMode=hq` المنطقة المقنَّعة أولًا من محيطها، ثم يحسّنها بالطلاء التصحيحي بـ Stable Diffusion 1.5. من دون حزمة `inpaint-hq` يرد بـ `409` مع `code: "FEATURE_NOT_INSTALLED"`. وعلى مضيف بمعالج فقط لا يتّسع حدّ ذاكرته للنموذج، يرد بـ `422` قبل التشغيل. إعدادات النموذج هي متغيرات [`SD15_INPAINT_*`](/ar/guide/configuration#env-sd15-inpaint-dir).
 - لصيغ الإخراج غير القابلة للمعاينة في المتصفح، تُولَّد معاينة WebP إلى جانب الإخراج الرئيسي.
 - يدعم صيغ الإدخال HEIC/HEIF وRAW وTGA وPSD وEXR وHDR عبر فكّ الشفرة التلقائي.

@@ -32,9 +32,13 @@ export function registerJobRoutes(app: FastifyInstance): void {
   // queued, processing, completed, failed, or canceled. A canceled job can
   // carry a partial result (for example a ZIP of finished files), so `result`
   // is read from the row whatever the status.
+  //
+  // The read has no route-level limit. Registering one would replace the
+  // global RATE_LIMIT_PER_MIN limiter in index.ts for this route and pin
+  // 300/min regardless of the operator setting (#5623). Cancel below is a
+  // write and keeps its tighter limit.
   app.get(
     "/api/v1/jobs/:jobId",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
       const user = requireAuth(request, reply);
       if (!user) return reply;

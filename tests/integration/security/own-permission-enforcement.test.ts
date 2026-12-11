@@ -43,6 +43,7 @@ let noFilesToken: string;
 let noPipesToken: string;
 let allOnlyToken: string;
 let ownerToken: string;
+let otherToken: string;
 
 /** A file and a pipeline owned by a plain `user`, used for the granted paths. */
 let ownedFileId: string;
@@ -112,6 +113,7 @@ beforeAll(async () => {
   noPipesToken = await createAndLogin(`u_nopipes_${ts}`, ROLE_NO_PIPES);
   allOnlyToken = await createAndLogin(`u_allonly_${ts}`, ROLE_ALL_ONLY);
   ownerToken = await createAndLogin(`u_owner_${ts}`, "user");
+  otherToken = await createAndLogin(`u_other_${ts}`, "user");
 
   const { body, contentType } = uploadPayload();
   const upload = await testApp.app.inject({
@@ -282,6 +284,114 @@ describe("pipelines:own is enforced on the saved-pipeline routes", () => {
       headers: { authorization: `Bearer ${noPipesToken}` },
     });
     expect(res.statusCode).toBe(403);
+  });
+
+  it("denies get and update before resolving the resource", async () => {
+    const missing = randomUUID();
+    const get = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/pipeline/${missing}`,
+      headers: { authorization: `Bearer ${noPipesToken}` },
+    });
+    expect(get.statusCode).toBe(403);
+    expect(JSON.parse(get.body).code).toBe("FORBIDDEN");
+
+    const put = await testApp.app.inject({
+      method: "PUT",
+      url: `/api/v1/pipeline/${missing}`,
+      headers: { authorization: `Bearer ${noPipesToken}` },
+      payload: {
+        name: `denied-update-${ts}`,
+        steps: [{ toolId: "rotate", settings: { angle: 90 } }],
+      },
+    });
+    expect(put.statusCode).toBe(403);
+  });
+
+  it("denies get and update of another user's pipeline to a pipelines:own holder", async () => {
+    const save = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/pipeline/save",
+      headers: { authorization: `Bearer ${ownerToken}` },
+      payload: {
+        name: `other-user-${ts}`,
+        steps: [{ toolId: "rotate", settings: { angle: 90 } }],
+      },
+    });
+    expect(save.statusCode).toBe(201);
+    const id = JSON.parse(save.body).id;
+
+    const get = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${otherToken}` },
+    });
+    expect(get.statusCode).toBe(403);
+
+    const put = await testApp.app.inject({
+      method: "PUT",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${otherToken}` },
+      payload: {
+        name: `hijacked-${ts}`,
+        steps: [{ toolId: "crop", settings: { width: 10, height: 10 } }],
+      },
+    });
+    expect(put.statusCode).toBe(403);
+
+    const ownerGet = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${ownerToken}` },
+    });
+    expect(ownerGet.statusCode).toBe(200);
+    expect(JSON.parse(ownerGet.body).name).toBe(`other-user-${ts}`);
+
+    await testApp.app.inject({
+      method: "DELETE",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${ownerToken}` },
+    });
+  });
+
+  it("does not lock out a pipelines:all holder from reading and updating a pipeline it does not own", async () => {
+    const save = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/pipeline/save",
+      headers: { authorization: `Bearer ${ownerToken}` },
+      payload: {
+        name: `all-scope-${ts}`,
+        steps: [{ toolId: "rotate", settings: { angle: 90 } }],
+      },
+    });
+    expect(save.statusCode).toBe(201);
+    const id = JSON.parse(save.body).id;
+
+    const get = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${allOnlyToken}` },
+    });
+    expect(get.statusCode).toBe(200);
+    expect(JSON.parse(get.body).id).toBe(id);
+
+    const put = await testApp.app.inject({
+      method: "PUT",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${allOnlyToken}` },
+      payload: {
+        name: `all-scope-updated-${ts}`,
+        steps: [{ toolId: "rotate", settings: { angle: 180 } }],
+      },
+    });
+    expect(put.statusCode).toBe(200);
+    expect(JSON.parse(put.body).name).toBe(`all-scope-updated-${ts}`);
+
+    await testApp.app.inject({
+      method: "DELETE",
+      url: `/api/v1/pipeline/${id}`,
+      headers: { authorization: `Bearer ${allOnlyToken}` },
+    });
   });
 
   it("still lets a role holding pipelines:own list, save and delete its own", async () => {

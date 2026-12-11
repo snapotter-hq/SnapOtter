@@ -1,9 +1,9 @@
 ---
 description: "以單一指令透過 Docker 安裝 SnapOtter，登入並開啟您的第一個工具。內容涵蓋 GPU 加速、小型機器、Docker Compose，以及從原始碼建置。"
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 7fc20d4bd15f
+i18n_output_hash: 6294c5cdce6f
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # 快速入門 {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | 類型 | 數量 | 範例工具 |
 |----------|-------|---------------|
-| **圖片** | 114 | 調整大小、裁切、壓縮、轉換、去背、放大、OCR、浮水印、拼貼、上色、GIF 工具、格式預設 |
+| **圖片** | 117 | 調整大小、裁切、壓縮、轉換、去背、放大、OCR、浮水印、拼貼、上色、GIF 工具、格式預設 |
 | **影片** | 63 | 剪輯、裁切、壓縮、轉換、合併、擷取音訊、自動字幕、影片轉 GIF、調整大小、防震、格式預設 |
 | **音訊** | 57 | 剪輯、合併、轉換、正規化、降噪、轉錄、變調、淡入淡出、鈴聲製作、格式預設 |
-| **PDF / 文件** | 37 | 合併、分割、壓縮、OCR、浮水印、塗黑、Word 轉 PDF、Excel 轉 PDF、旋轉、保護、修復 |
-| **檔案** | 32 | CSV 轉 JSON、JSON 轉 XML、合併 CSV、分割 CSV、建立 ZIP、解壓縮 ZIP、圖表製作、YAML/JSON、轉換字型、比例計算機、Base64、格式預設 |
+| **PDF / 文件** | 40 | 合併、分割、壓縮、OCR、浮水印、塗黑、Word 轉 PDF、Excel 轉 PDF、旋轉、保護、修復 |
+| **檔案** | 33 | CSV 轉 JSON、JSON 轉 XML、合併 CSV、分割 CSV、建立 ZIP、解壓縮 ZIP、圖表製作、YAML/JSON、轉換字型、比例計算機、Base64、格式預設 |
 
 ### 管線 {#pipelines}
 
@@ -189,6 +189,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 在 **設定 → 團隊** 下建立團隊，以將使用者分組。
 
 設定 [`AUTH_ENABLED=true`](/zh-TW/guide/configuration#env-auth-enabled)（或設定 `false`，供單人或自用且無須登入的情境）。
+
+### 語言 {#languages}
+
+介面提供 21 種語言，包括對阿拉伯語由右至左書寫的支援。每位使用者可以在設定中、頁尾的地球圖示選擇器中或登入頁上選擇語言。管理員可在設定 → 系統中設定執行個體範圍的預設語言。翻譯指南列出了所有支援的語言。
+
+### 平台 {#platforms}
+
+應用程式映像原生執行於 x86-64 和 arm64：Intel 和 AMD 伺服器、Apple Silicon Mac 以及 64 位元 ARM 主機。不支援 32 位元 ARM（armv7）。選擇機器前，請查看部署指南中的硬體需求。
 
 ## 在手機上使用 {#use-it-from-your-phone}
 

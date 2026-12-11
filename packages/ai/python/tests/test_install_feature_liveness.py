@@ -284,3 +284,25 @@ def test_activity_reporter_throttles_and_emits_json_frames(capsys):
     assert all(f["progress"] == 88 for f in frames)
     assert all(f["stage"].startswith("Extracting packages and models...") for f in frames)
     assert "1.0 GB" in frames[1]["stage"]
+
+
+def test_emit_progress_carries_byte_counts_only_on_download_frames(capsys):
+    """#1050: a parked stage percent is not a measure of work done, so bytes
+    ride only on the frames that have real transfer numbers. The client drops
+    the time estimate when they are absent."""
+    installer = load_installer()
+
+    installer.emit_progress(42, "Downloading... 1.0 GB", 1_000, 4_000)
+    installer.emit_progress(88, "Extracting packages and models...")
+    installer.emit_progress(1, "Downloading without a known size", 10, 0)
+
+    lines = [line for line in capsys.readouterr().err.splitlines() if line.strip()]
+    frames = [json.loads(line) for line in lines]
+    assert frames[0] == {
+        "progress": 42,
+        "stage": "Downloading... 1.0 GB",
+        "bytes": 1_000,
+        "total": 4_000,
+    }
+    assert frames[1] == {"progress": 88, "stage": "Extracting packages and models..."}
+    assert frames[2] == {"progress": 1, "stage": "Downloading without a known size"}

@@ -1,9 +1,9 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 0dd379ddc1ae
 i18n_hash_version: 2
+i18n_output_hash: e4baf3807b06
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Справочник REST API {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; полномочия в отношении цели) | Обновление роли или команды пользователя |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; полномочия в отношении цели) | Сброс пароля пользователя |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; полномочия в отношении цели) | Удаление пользователя |
-| `GET` | `/api/v1/config/auth` | Публичный | Проверка, включена ли аутентификация (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Публичный | Проверка, включена ли аутентификация и какие методы SSO доступны |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Начало регистрации TOTP MFA. Требует enterprise-функцию `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Подтверждение регистрации MFA кодом TOTP |
 | `POST` | `/api/auth/mfa/complete` | Публичный | Завершение ожидающего запроса на вход через MFA |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | Публичный | Служба потребителя утверждений SAML |
 
 Когда для пользователя включён MFA, `POST /api/auth/login` возвращает `{"requiresMfa":true,"mfaToken":"..."}` вместо токена сессии. Отправьте этот `mfaToken` вместе с кодом TOTP или кодом восстановления на `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` возвращает `authEnabled` и `ssoEnforced` на каждом экземпляре. OIDC добавляет `oidcEnabled`, `oidcProviderName` (null, если не задано) и `oidcLoginUrl` только при включённом OIDC. SAML добавляет `samlEnabled`, `samlProviderName` и `samlLoginUrl` только при включённом и лицензированном SAML. `defaultCredentialsActive` присутствует только при включённой аутентификации. `ssoEnforced` остаётся false, если экземпляр не лицензирован для принудительного SSO.
 
 ### Разрешения {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `resize` | Изменение размера | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, плюс 23 пресета для соцсетей |
+| `resize` | Изменение размера | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID холстов для соцсетей), `background` (hex-цвет заливки полей для contain) |
 | `crop` | Обрезка | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Поворот и отражение | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Сканировать документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Поворот и отражение | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; только PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF остаются чёрными) |
 | `convert` | Конвертация | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Сжатие | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Подпись для форм | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Оптимизация {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | Оптимизация SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Удаление метаданных | - |
 | `edit-metadata` | Редактирование метаданных | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Задать DPI изображения | `dpi` (1-2400, предустановки 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Массовое переименование | `pattern` (поддерживает `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Изображение в PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Генератор фавиконов | `padding`, `backgroundColor`, `borderRadius` - генерирует все стандартные размеры |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `collage` | Коллаж / Сетка | `template` (25+ макетов), `gap`, `backgroundColor`, `borderRadius` - несколько файлов |
+| `collage` | Коллаж / Сетка | `template`, `gap`, `backgroundColor`, `borderRadius` - несколько файлов |
 | `stitch` | Сшивка / Объединение | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - несколько файлов |
 | `split` | Разделение изображения | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Рамка и обрамление | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | Изменение FPS | `fps` (1-120) |
 | `video-color` | Цвет видео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Скорость видео | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Реверс видео | - (макс. 5 минут) |
+| `reverse-video` | Реверс видео | - (по умолчанию макс. 5 минут; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Нормализация звука | - (EBU R128) |
-| `aspect-pad` | Отступы по соотношению сторон | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Отступы по соотношению сторон | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Отступы с размытием | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Водяной знак на видео | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Стабилизация видео | `smoothing` (5-60, в кадрах) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | Обрезка аудио | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулировка громкости | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормализация звука | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30); хотя бы одно из значений должно быть больше 0 |
 | `reverse-audio` | Реверс аудио | - |
 | `audio-speed` | Скорость аудио | `factor` (0.25-4) |
 | `pitch-shift` | Сдвиг тона | `semitones` (-12 до 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | Конвертация PDF/A | - (архивный PDF/A-2) |
 | `crop-pdf` | Обрезка PDF | `mode` (uniform/sides/region), `margin` (0-2000 пунктов), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Изменить размер страниц PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (по умолчанию: true), `margin` (пункты, 0-72, по умолчанию: 0) |
 | `booklet-pdf` | Буклет PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Водяной знак PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Номера страниц PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Сведение PDF | - (запекает формы и аннотации) |
+| `fill-pdf-form` | Заполнить PDF-форму | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Редактирование (редакция) PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Подписание PDF | Пользовательский multipart-маршрут с PDF `file`, файлами подписи `sig0`, `sig1` и JSON-массивом `placements` |
 | `pdf-to-text` | PDF в текст | - |
+| `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF в Word | - |
+| `extract-pdf-images` | Извлечь изображения из PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF в Markdown | - (возвращает файл `.md`) |
 | `pdf-metadata` | Метаданные PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Конвертация документа | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | Конструктор диаграмм | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV в Excel | `sheet` (номер листа для входа XLSX) - двунаправленный |
 | `csv-json` | CSV в JSON | `pretty` (bool) - двунаправленный |
+| `csv-to-sql` | CSV / Excel в SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (лист XLSX) |
 | `json-xml` | JSON в XML | `pretty` (bool) - двунаправленный |
 | `split-csv` | Разделение CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Объединение CSV | - (несколько файлов, совпадающие столбцы) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Сохранить именованный конвейер (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Список сохранённых конвейеров (администраторы видят все; пользователи видят свои) |
+| `GET` | `/api/v1/pipeline/:id` | Прочитать сохранённый конвейер (владелец, администратор или устаревший конвейер без владельца) |
+| `PUT` | `/api/v1/pipeline/:id` | Обновить имя, описание и шаги конвейера (владелец или администратор) |
 | `DELETE` | `/api/v1/pipeline/:id` | Удалить (владелец или администратор) |
-| `GET` | `/api/v1/pipeline/tools` | Список ID инструментов, допустимых для шагов конвейера |
+| `GET` | `/api/v1/pipeline/tools` | Список ID инструментов, допустимых для шагов конвейера, с именем, модальностью и допустимыми входными данными, если у инструмента есть метаданные каталога |
 
 ## Отслеживание прогресса {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Вы можете запросить отмену поставленного в очередь или выполняющегося задания через `POST /api/v1/jobs/:jobId/cancel`. Ответом будет `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | Файл слишком большой (см. `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Обработка не удалась после валидации |
 | 429 | Ограничение частоты запросов (см. `RATE_LIMIT_PER_MIN`) |
-| 501 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
+| 409 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
 | 500 | Внутренняя ошибка сервера |
+| 503 | Сервер не может сохранить загрузку или результат либо не может запустить нужный движок. `code` указывает, что именно. Сбой хранилища это один из кодов `workspace-cap` (загрузка не помещается в оставшееся пространство рабочей области), `disk-free-floor` (на диске меньше свободного места, чем задаёт порог), `storage-full`, `storage-not-writable`, `storage-write-failed` или `storage-unavailable` (локальная файловая система или служба S3 недоступна). `ENGINE_UNAVAILABLE` означает, что декодер, ffprobe или qpdf не смог запуститься. Повторите попытку через короткое время. Сбой хранилища исчезает, когда освобождается место или служба хранилища восстанавливается; `ENGINE_UNAVAILABLE` исчезает, когда администратор исправляет или переустанавливает движок. |

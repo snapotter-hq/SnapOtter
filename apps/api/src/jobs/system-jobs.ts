@@ -275,6 +275,15 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.gdprExport: {
       const { gdprExportJob } = await import("./gdpr-export.js");
       const exportData = job.data as unknown as { userId: string; jobId: string };
+      // Move the row to processing before the work, mirroring processToolJob, so
+      // the status route and job history show a start time instead of "queued,
+      // 0%" for the whole run (#1499). Guarded on queued so a cancel or purge
+      // that already settled the row is not reopened; gdprExportJob checks the
+      // row itself and returns null for a row that is no longer live.
+      await db
+        .update(schema.jobs)
+        .set({ status: "processing", startedAt: new Date() })
+        .where(and(eq(schema.jobs.id, exportData.jobId), eq(schema.jobs.status, "queued")));
       const { outputRef } = await gdprExportJob(exportData.userId, exportData.jobId);
       if (!outputRef) {
         await db
@@ -569,6 +578,10 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
           isNotNull(schema.jobs.deleteAfter),
           lt(schema.jobs.deleteAfter, new Date()),
           inArray(schema.jobs.status, [...FINISHED_STATUSES]),
+          // A purged row already had its files deleted (#1526). Keeping it in
+          // the candidate set re-listed and re-deleted both prefixes every
+          // sweep and recounted it in the log until retention pruned the row.
+          isNull(schema.jobs.purgedAt),
         ),
       );
 
@@ -589,7 +602,21 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
           deleteAfterErrors.push(`${prefix}: ${message}`);
         }
       }
-      if (cleaned) deleteAfterCleaned++;
+      if (!cleaned) continue;
+      // Mark the row only after every prefix went, so a partial failure stays
+      // selectable and is retried next sweep. The marker is not delete_after:
+      // the backfill (#4938) refills a NULL deadline for team-override jobs,
+      // which would put the row back in the candidate set.
+      try {
+        await db
+          .update(schema.jobs)
+          .set({ purgedAt: new Date() })
+          .where(eq(schema.jobs.id, job.id));
+        deleteAfterCleaned++;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        deleteAfterErrors.push(`${job.id}: failed to record purge: ${message}`);
+      }
     }
 
     if (deleteAfterCleaned > 0) {
@@ -604,7 +631,7 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
   }
   if (deleteAfterErrors.length > 0) {
     logger.error(
-      `Storage TTL: ${deleteAfterErrors.length} deleteAfter dir(s) failed to delete:\n${listSweepErrors(deleteAfterErrors)}`,
+      `Storage TTL: ${deleteAfterErrors.length} deleteAfter cleanup failure(s):\n${listSweepErrors(deleteAfterErrors)}`,
     );
   }
 
@@ -637,7 +664,7 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
         `Storage TTL: ${errors.length} dir(s) failed to delete:\n${listSweepErrors(errors)}`,
       );
     }
-    return { removed: 0, failed: errors.length + deleteAfterErrors.length };
+    return { removed: deleteAfterCleaned, failed: errors.length + deleteAfterErrors.length };
   }
 
   // Batch-lookup job rows for dirs with unknown mtime (S3 backend)

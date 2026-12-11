@@ -1,8 +1,9 @@
 ---
 description: "Ruota le immagini di qualsiasi angolo e capovolgile orizzontalmente o verticalmente."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: caf0161dab05
+i18n_output_hash: 6378949a2701
+i18n_hash_version: 2
 ---
 
 # Ruota e capovolgi immagine {#rotate-flip}
@@ -22,6 +23,7 @@ Accetta dati form multipart con un file immagine e un campo JSON `settings`.
 | angle | number | No | `0` | Angolo di rotazione in gradi (in senso orario). Accetta qualsiasi valore numerico. |
 | horizontal | boolean | No | `false` | Capovolgi l'immagine orizzontalmente (specchio) |
 | vertical | boolean | No | `false` | Capovolgi l'immagine verticalmente |
+| transparent | boolean | No | `false` | Riempie di trasparenza gli angoli aggiunti da una rotazione con un angolo non multiplo di 90 gradi. Solo le uscite PNG, WebP, AVIF, TIFF e JXL possono mantenere il canale alfa; JPEG e GIF restano neri opachi. Un colore di sfondo esplicito ha comunque la precedenza. |
 
 ## Example Request {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Notes {#notes}
 
 - La rotazione viene applicata per prima, poi le operazioni di capovolgimento.
-- Le rotazioni non a 90 gradi (ad es. 45 gradi) ingrandiscono la tela per adattarsi all'immagine ruotata, con riempimento trasparente o nero a seconda del formato di output.
+- Le rotazioni non a 90 gradi (ad es. 45 gradi) ingrandiscono la tela per adattarsi all'immagine ruotata. Gli angoli esposti sono trasparenti quando `transparent` è true e il formato di output supporta l'alfa (PNG, WebP, AVIF, TIFF, JXL); JPEG e GIF mantengono gli angoli neri opachi.
 - Valori comuni: 90, 180, 270 per rotazioni di un quarto di giro.
 - L'orientamento EXIF viene applicato automaticamente prima dell'elaborazione, quindi la rotazione è relativa all'orientamento visivo.

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { getStoredFilePath, saveThumbnail } from "../../../apps/api/src/lib/file-storage.js";
+import { STORAGE_NOT_WRITABLE_MESSAGE } from "../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
   buildTestApp,
@@ -142,6 +143,23 @@ async function makeUndeletable(storedName: string): Promise<void> {
   await writeFile(join(path, "keep"), "keep");
 }
 
+/**
+ * The production handler's body for a delete that failed (#1455, #1243).
+ * EPERM is an operational write errno, so the reply is the 503 SafeError with
+ * its own message and code; EISDIR is not, so it is masked behind the 500.
+ */
+function expectStorageDeleteFailure(res: { statusCode: number; body: string }): void {
+  if (res.statusCode === 503) {
+    expect(JSON.parse(res.body)).toEqual({
+      error: STORAGE_NOT_WRITABLE_MESSAGE,
+      code: "storage-not-writable",
+    });
+    return;
+  }
+  expect(res.statusCode, res.body).toBe(500);
+  expect(JSON.parse(res.body)).toEqual({ error: "Internal server error" });
+}
+
 describe("a storage delete that fails stops the delete (#1455)", () => {
   afterAll(async () => {
     // Tidy the stand-in directories; nothing else in this file reads them.
@@ -161,10 +179,10 @@ describe("a storage delete that fails stops the delete (#1455)", () => {
       headers: { authorization: `Bearer ${token}` },
       payload: { ids: [file.id] },
     });
-    // 503 where the OS reports EPERM, 500 where it reports EISDIR. The 503
-    // message is pinned in file-storage.test.ts; this harness has no app error
-    // handler (#1243).
-    expect(res.statusCode, res.body).toBeGreaterThanOrEqual(500);
+    // 503 where the OS reports EPERM: the handler shows the SafeError's own
+    // message and code. 500 where it reports EISDIR: that errno isn't a
+    // storage fault, so the same handler masks it (#1455, #1243).
+    expectStorageDeleteFailure(res);
     const rows = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, file.id));
     expect(rows, "the row still points at the file, so a retry can finish").toHaveLength(1);
   });
@@ -180,7 +198,7 @@ describe("a storage delete that fails stops the delete (#1455)", () => {
       url: `/api/auth/users/${userId}`,
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    expect(res.statusCode, res.body).toBeGreaterThanOrEqual(500);
+    expectStorageDeleteFailure(res);
     const users = await db.select().from(schema.users).where(eq(schema.users.id, userId));
     expect(users).toHaveLength(1);
   });

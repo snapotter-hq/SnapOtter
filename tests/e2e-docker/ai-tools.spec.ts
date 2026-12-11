@@ -12,7 +12,7 @@ import { apiToolPath } from "@snapotter/shared";
 // built in; only its signed Balanced/Best runtime is optional. Each test detects
 // whether the required feature bundle is installed:
 //   - 200 or terminal 202 = tool works, verify output
-//   - 501 FEATURE_NOT_INSTALLED = skip gracefully (expected when bundle missing)
+//   - 409 FEATURE_NOT_INSTALLED = skip gracefully (expected when bundle missing)
 //   - Other errors = genuine failures
 
 const FIXTURES = join(process.cwd(), "tests", "fixtures", "image", "valid");
@@ -107,7 +107,7 @@ async function getOcrFeatureState(
 
 /**
  * Post a file to an AI tool and return the response.
- * Handles the 501 FEATURE_NOT_INSTALLED case gracefully.
+ * Handles the 409 FEATURE_NOT_INSTALLED case gracefully.
  */
 async function callAiTool(
   request: import("@playwright/test").APIRequestContext,
@@ -128,7 +128,7 @@ async function callAiTool(
   const status = res.status();
   const body = await res.json();
 
-  if (status === 501 && body.code === "FEATURE_NOT_INSTALLED") {
+  if (status === 409 && body.code === "FEATURE_NOT_INSTALLED") {
     return { installed: false, ok: false, status, body };
   }
 
@@ -176,7 +176,7 @@ async function callAiTool(
 // ─── Remove Background ──────────────────────────────────────────────
 
 test.describe("Remove Background", () => {
-  test("remove background returns download URL or 501", async ({ request }) => {
+  test("remove background returns download URL or 409", async ({ request }) => {
     const result = await callAiTool(request, "remove-background", JPG_100x100, {});
     if (!result.installed) {
       expect(result.body.feature).toBe("background-removal");
@@ -222,7 +222,7 @@ test.describe("Remove Background", () => {
 // ─── Upscale ────────────────────────────────────────────────────────
 
 test.describe("Upscale", () => {
-  test("upscale 2x returns larger image or 501", async ({ request }) => {
+  test("upscale 2x returns larger image or 409", async ({ request }) => {
     const result = await callAiTool(request, "upscale", JPG_100x100, {
       scale: 2,
       model: "auto",
@@ -344,7 +344,7 @@ test.describe("OCR", () => {
           degraded: false,
         });
       } else {
-        expect(result.status).toBe(501);
+        expect(result.status).toBe(result.body.code === "FEATURE_NOT_INSTALLED" ? 409 : 409);
         expect(["FEATURE_NOT_INSTALLED", "FEATURE_INCOMPATIBLE"]).toContain(result.body.code);
         expect(result.body).toMatchObject({ feature: "ocr", requestedQuality: quality });
       }
@@ -387,7 +387,7 @@ test.describe("OCR", () => {
 // ─── Blur Faces ─────────────────────────────────────────────────────
 
 test.describe("Blur Faces", () => {
-  test("blur faces processes image or returns 501", async ({ request }) => {
+  test("blur faces processes image or returns 409", async ({ request }) => {
     const portrait = contentFixture("portrait-color.jpg");
     const result = await callAiTool(
       request,
@@ -459,7 +459,7 @@ test.describe("Blur Faces", () => {
 // ─── Smart Crop ─────────────────────────────────────────────────────
 
 test.describe("Smart Crop", () => {
-  test("smart crop to portrait dimensions or returns 501", async ({ request }) => {
+  test("smart crop to portrait dimensions or returns 409", async ({ request }) => {
     const portrait = contentFixture("portrait-color.jpg");
     const result = await callAiTool(
       request,
@@ -500,7 +500,7 @@ test.describe("Smart Crop", () => {
 // ─── Enhance Faces ──────────────────────────────────────────────────
 
 test.describe("Enhance Faces", () => {
-  test("enhance faces with auto model or returns 501", async ({ request }) => {
+  test("enhance faces with auto model or returns 409", async ({ request }) => {
     const portrait = contentFixture("portrait-color.jpg");
     const result = await callAiTool(
       request,
@@ -559,7 +559,7 @@ test.describe("Enhance Faces", () => {
 // ─── Colorize ───────────────────────────────────────────────────────
 
 test.describe("Colorize", () => {
-  test("colorize B&W image or returns 501", async ({ request }) => {
+  test("colorize B&W image or returns 409", async ({ request }) => {
     const bwPortrait = contentFixture("portrait-bw.jpeg");
     const result = await callAiTool(
       request,
@@ -600,7 +600,7 @@ test.describe("Colorize", () => {
 // ─── Noise Removal ──────────────────────────────────────────────────
 
 test.describe("Noise Removal", () => {
-  test("noise removal with quick tier or returns 501", async ({ request }) => {
+  test("noise removal with quick tier or returns 409", async ({ request }) => {
     const result = await callAiTool(request, "noise-removal", JPG_100x100, {
       tier: "quick",
     });
@@ -657,7 +657,7 @@ test.describe("Noise Removal", () => {
 // ─── Red-Eye Removal ────────────────────────────────────────────────
 
 test.describe("Red-Eye Removal", () => {
-  test("red-eye removal processes image or returns 501", async ({ request }) => {
+  test("red-eye removal processes image or returns 409", async ({ request }) => {
     const redEye = contentFixture("red-eye.jpg");
     const result = await callAiTool(
       request,
@@ -699,7 +699,7 @@ test.describe("Red-Eye Removal", () => {
 // ─── Restore Photo ──────────────────────────────────────────────────
 
 test.describe("Restore Photo", () => {
-  test("restore photo processes image or returns 501", async ({ request }) => {
+  test("restore photo processes image or returns 409", async ({ request }) => {
     const bwPortrait = contentFixture("portrait-bw.jpeg");
     const result = await callAiTool(
       request,
@@ -723,7 +723,7 @@ test.describe("Restore Photo", () => {
 // ─── Passport Photo ─────────────────────────────────────────────────
 
 test.describe("Passport Photo", () => {
-  test("passport photo processes portrait or returns 501", async ({ request }) => {
+  test("passport photo processes portrait or returns 409", async ({ request }) => {
     const portrait = contentFixture("portrait-color.jpg");
     const result = await callAiTool(
       request,
@@ -788,7 +788,7 @@ test.describe("Passport Photo", () => {
 // ─── Erase Object ───────────────────────────────────────────────────
 
 test.describe("Erase Object", () => {
-  test("erase object returns 501 when feature not installed", async ({ request }) => {
+  test("erase object returns 409 when feature not installed", async ({ request }) => {
     const result = await callAiTool(request, "erase-object", JPG_100x100, {});
     if (!result.installed) {
       expect(result.body.feature).toBe("object-eraser-colorize");
@@ -805,7 +805,7 @@ test.describe("Erase Object", () => {
 // ─── AI Canvas Expand ──────────────────────────────────────────────
 
 test.describe("AI Canvas Expand", () => {
-  test("expand canvas or returns 501", async ({ request }) => {
+  test("expand canvas or returns 409", async ({ request }) => {
     const result = await callAiTool(request, "ai-canvas-expand", JPG_100x100, {
       extendTop: 50,
       extendRight: 50,
@@ -877,7 +877,7 @@ test.describe("AI Canvas Expand", () => {
 // ─── Feature Bundle Status ──────────────────────────────────────────
 
 test.describe("AI Feature Bundle Status", () => {
-  test("all AI tools return correct 501 response when uninstalled", async ({ request }) => {
+  test("all AI tools return correct 409 response when uninstalled", async ({ request }) => {
     // Map from tool ID used for the API POST to the lookup key in isFeatureInstalled
     const aiTools = [
       { tool: "remove-background", featureKey: "remove-background", bundle: "background-removal" },
@@ -911,7 +911,7 @@ test.describe("AI Feature Bundle Status", () => {
           settings: JSON.stringify({}),
         },
       });
-      expect(res.status(), `${tool} should return 501`).toBe(501);
+      expect(res.status(), `${tool} should return 409`).toBe(409);
       const body = await res.json();
       expect(body.code, `${tool} missing code`).toBe("FEATURE_NOT_INSTALLED");
       expect(body.feature, `${tool} wrong bundle`).toBe(bundle);
@@ -932,7 +932,7 @@ test.describe("AI Feature Bundle Status", () => {
 // ─── Transparency Fixer ────────────────────────────────────────────
 
 test.describe("Transparency Fixer", () => {
-  test("transparency fixer returns 202 or 501", async ({ request }) => {
+  test("transparency fixer returns 202 or 409", async ({ request }) => {
     const portrait = contentFixture("portrait-color.jpg");
     const res = await request.post("/api/v1/tools/image/transparency-fixer", {
       headers: { Authorization: `Bearer ${token}` },
@@ -942,7 +942,7 @@ test.describe("Transparency Fixer", () => {
       },
     });
 
-    if (res.status() === 501) {
+    if (res.status() === 409) {
       const body = await res.json();
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
       expect(body.feature).toBe("background-removal");
@@ -964,7 +964,7 @@ test.describe("Transparency Fixer", () => {
       },
     });
 
-    if (res.status() === 501) {
+    if (res.status() === 409) {
       const body = await res.json();
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     } else {
@@ -983,7 +983,7 @@ test.describe("Transparency Fixer", () => {
       },
     });
 
-    if (res.status() === 501) {
+    if (res.status() === 409) {
       const body = await res.json();
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     } else {

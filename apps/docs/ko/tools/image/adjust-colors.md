@@ -1,6 +1,6 @@
 ---
 description: "밝기, 대비, 채도, 색온도, 색조, 채널을 조정하고 색상 효과를 적용합니다."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: b1465d8e117e
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: b1465d8e117e
 | saturation | number | 아니요 | `0` | 색상 채도 (-100 ~ 100) |
 | temperature | number | 아니요 | `0` | 화이트 밸런스: 차가운/파랑에서 따뜻한/주황 (-100 ~ 100) |
 | tint | number | 아니요 | `0` | 틴트 시프트: 초록에서 마젠타 (-100 ~ 100) |
-| hue | number | 아니요 | `0` | 색조 회전 각도 (-180 ~ 180) |
+| hue | number | 아니요 | `0` | 색조 회전 각도. 모든 정수를 허용하고 -180~180 범위로 감쌉니다. |
 | sharpness | number | 아니요 | `0` | 선명도 강도 (0 ~ 100) |
 | red | number | 아니요 | `100` | 빨강 채널 레벨 (0 ~ 200, 100 = 변경 없음) |
 | green | number | 아니요 | `100` | 초록 채널 레벨 (0 ~ 200, 100 = 변경 없음) |

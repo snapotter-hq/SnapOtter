@@ -1,9 +1,9 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: f288ef82309f
 i18n_hash_version: 2
+i18n_output_hash: 2d2be55fedb2
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API 레퍼런스 {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | 관리자(`users:manage`; 대상 권한) | 사용자 역할 또는 팀 업데이트 |
 | `POST` | `/api/auth/users/:id/reset-password` | 관리자(`users:manage`; 대상 권한) | 사용자 비밀번호 재설정 |
 | `DELETE` | `/api/auth/users/:id` | 관리자(`users:manage`; 대상 권한) | 사용자 삭제 |
-| `GET` | `/api/v1/config/auth` | 공개 | 인증 활성화 여부 확인(`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | 공개 | 인증 활성화 여부와 제공되는 SSO 방식을 확인 |
 | `POST` | `/api/auth/mfa/enroll` | 인증 | TOTP MFA 등록 시작. 엔터프라이즈 `mfa` 기능 필요 |
 | `POST` | `/api/auth/mfa/verify` | 인증 | TOTP 코드로 MFA 등록 확인 |
 | `POST` | `/api/auth/mfa/complete` | 공개 | 대기 중인 MFA 로그인 챌린지 완료 |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | 공개 | SAML 어설션 컨슈머 서비스 |
 
 사용자에 대해 MFA가 활성화되면 `POST /api/auth/login`는 세션 토큰 대신 `{"requiresMfa":true,"mfaToken":"..."}`를 반환합니다. 해당 `mfaToken`와 함께 TOTP 또는 복구 코드를 `/api/auth/mfa/complete`로 전송하세요.
+
+`GET /api/v1/config/auth`는 모든 인스턴스에서 `authEnabled`와 `ssoEnforced`를 반환합니다. OIDC는 OIDC가 활성화된 경우에만 `oidcEnabled`, `oidcProviderName`(설정되지 않으면 null), `oidcLoginUrl`을 추가합니다. SAML은 SAML이 활성화되고 라이선스가 있는 경우에만 `samlEnabled`, `samlProviderName`, `samlLoginUrl`을 추가합니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 포함됩니다. `ssoEnforced`는 인스턴스에 SSO 강제 적용 라이선스가 없으면 false로 유지됩니다.
 
 ### 권한 {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, 그리고 23개의 소셜 미디어 프리셋 |
+| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset`(소셜 미디어 캔버스 ID 23개), `background`(contain용 16진수 여백 색상) |
 | `crop` | 자르기 | `left`, `top`, `width`, `height`, `unit`(px/percent) |
-| `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool) |
+| `document-scanner` | 문서 스캔 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool), `transparent`(bool; PNG/WebP/AVIF/TIFF/JXL만, JPEG/GIF는 검정 유지) |
 | `convert` | 변환 | `format`(jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | 압축 | `mode`(quality/targetSize), `quality`(1–100), `targetSizeKb` |
+| `signature-for-forms` | 양식용 서명 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 최적화 {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 최적화 | `precision`(0-8), `multipass`(bool), `removeMetadata`(bool), `pretty`(bool) |
 | `strip-metadata` | 메타데이터 제거 | - |
 | `edit-metadata` | 메타데이터 편집 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`(lat/lon), `dateTime` |
+| `image-dpi` | 이미지 DPI 설정 | `dpi`(1-2400, 프리셋 72/96/150/300/600), `mode`(metadataOnly/resample) |
 | `bulk-rename` | 일괄 이름 변경 | `pattern`(`{n}`, `{date}`, `{original}` 지원), `startIndex`, `padding` |
 | `image-to-pdf` | 이미지를 PDF로 | `pageSize`(A4/Letter/...), `orientation`, `margin`, `targetSize`({value, unit}) |
 | `favicon` | 파비콘 생성기 | `padding`, `backgroundColor`, `borderRadius` - 모든 표준 크기를 생성합니다 |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `collage` | 콜라주 / 그리드 | `template`(25개 이상의 레이아웃), `gap`, `backgroundColor`, `borderRadius` - 다중 파일 |
+| `collage` | 콜라주 / 그리드 | `template`, `gap`, `backgroundColor`, `borderRadius` - 다중 파일 |
 | `stitch` | 이어붙이기 / 결합 | `direction`(horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - 다중 파일 |
 | `split` | 이미지 분할 | `mode`(grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | 테두리 및 프레임 | `width`, `color`, `style`(solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | FPS 변경 | `fps`(1-120) |
 | `video-color` | 비디오 색상 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
-| `reverse-video` | 비디오 역재생 | - (최대 5분) |
+| `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | 오디오 정규화 | - (EBU R128) |
-| `aspect-pad` | 화면비 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `color`(hex) |
+| `aspect-pad` | 화면비 패딩 | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | 블러 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `blur`(2-50) |
 | `watermark-video` | 비디오 워터마크 | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | 비디오 안정화 | `smoothing`(5-60, 프레임 단위) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 오디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 볼륨 조정 | `gainDb`(-30 ~ 30) |
 | `normalize-audio` | 오디오 정규화 | - (EBU R128, -16 LUFS) |
-| `fade-audio` | 오디오 페이드 | `fadeInS`(0-30), `fadeOutS`(0-30) |
+| `fade-audio` | 오디오 페이드 | `fadeInS`(0-30), `fadeOutS`(0-30); 둘 중 적어도 하나는 0보다 커야 합니다 |
 | `reverse-audio` | 오디오 역재생 | - |
 | `audio-speed` | 오디오 속도 | `factor`(0.25-4) |
 | `pitch-shift` | 피치 시프트 | `semitones`(-12 ~ 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 변환 | - (보존용 PDF/A-2) |
 | `crop-pdf` | PDF 자르기 | `mode`(uniform/sides/region), `margin`(0-2000 포인트), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF 페이지 크기 조정 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16), `border`(기본값: true), `margin`(포인트, 0-72, 기본값 0) |
 | `booklet-pdf` | 소책자 PDF | `perSheet`(2/4/6/8) |
 | `watermark-pdf` | PDF 워터마크 | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF 페이지 번호 | `position`(bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF 병합(플래튼) | - (양식과 주석을 굽습니다) |
+| `fill-pdf-form` | PDF 양식 작성 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 검정 처리 | `terms`(string[]), `caseSensitive`(bool) |
 | `sign-pdf` | PDF 서명 | PDF `file`, 서명 파일 `sig0`, `sig1`, `placements` JSON 배열을 사용하는 커스텀 멀티파트 경로 |
 | `pdf-to-text` | PDF를 텍스트로 | - |
+| `pdf-to-excel` | PDF를 Excel로 | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF를 Word로 | - |
+| `extract-pdf-images` | PDF에서 이미지 추출 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF를 Markdown으로 | - (`.md` 파일 출력) |
 | `pdf-metadata` | PDF 메타데이터 | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | 문서 변환 | `format`(docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 차트 제작기 | `kind`(bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV를 Excel로 | `sheet`(XLSX 입력용 워크시트 번호) - 양방향 |
 | `csv-json` | CSV를 JSON으로 | `pretty`(bool) - 양방향 |
+| `csv-to-sql` | CSV / Excel에서 SQL로 | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX 워크시트) |
 | `json-xml` | JSON을 XML로 | `pretty`(bool) - 양방향 |
 | `split-csv` | CSV 분할 | `rowsPerFile`(1-1000000), `keepHeader`(bool) |
 | `merge-csvs` | CSV 병합 | - (다중 파일, 일치하는 열) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 이름이 지정된 파이프라인 저장(`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | 저장된 파이프라인 목록(관리자는 전체, 사용자는 본인 것 조회) |
+| `GET` | `/api/v1/pipeline/:id` | 저장된 파이프라인 읽기(소유자, 관리자 또는 소유자가 없는 레거시 파이프라인) |
+| `PUT` | `/api/v1/pipeline/:id` | 파이프라인의 이름, 설명, 단계 업데이트(소유자 또는 관리자) |
 | `DELETE` | `/api/v1/pipeline/:id` | 삭제(소유자 또는 관리자) |
-| `GET` | `/api/v1/pipeline/tools` | 파이프라인 단계에 유효한 도구 ID 목록 |
+| `GET` | `/api/v1/pipeline/tools` | 파이프라인 단계에 유효한 도구 ID 목록(도구에 카탈로그 메타데이터가 있으면 이름, 모달리티, 허용되는 입력 포함) |
 
 ## 진행률 추적 {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 `POST /api/v1/jobs/:jobId/cancel`로 큐에 들어갔거나 실행 중인 작업의 취소를 요청할 수 있습니다. 응답은 `{"canceled":true|false}`입니다.
@@ -778,5 +791,6 @@ SCIM 디스커버리 엔드포인트는 공개입니다. 사용자 및 그룹 �
 | 413 | 파일이 너무 큼(`MAX_UPLOAD_SIZE_MB` 참고) |
 | 422 | 검증 후 처리 실패 |
 | 429 | 속도 제한(`RATE_LIMIT_PER_MIN` 참고) |
-| 501 | 필수 AI 기능 번들이 설치되지 않음(`FEATURE_NOT_INSTALLED`) |
+| 409 | 필수 AI 기능 번들이 설치되지 않음(`FEATURE_NOT_INSTALLED`) |
 | 500 | 내부 서버 오류 |
+| 503 | 서버가 업로드나 결과를 저장할 수 없거나 필요한 엔진을 실행할 수 없습니다. `code`이 어느 경우인지 알려 줍니다. 저장소 오류는 `workspace-cap`(업로드가 남은 작업 공간 저장소에 들어가지 않음), `disk-free-floor`(디스크 여유 공간이 하한 미만), `storage-full`, `storage-not-writable`, `storage-write-failed`, `storage-unavailable`(로컬 파일 시스템이나 S3 서비스에 연결할 수 없음) 중 하나입니다. `ENGINE_UNAVAILABLE`은 디코더, ffprobe 또는 qpdf가 실행되지 못했음을 뜻합니다. 잠시 후 다시 시도하세요. 저장소 오류는 공간이 확보되거나 저장소 서비스가 복구되면 사라지고, `ENGINE_UNAVAILABLE`는 관리자가 엔진을 수리하거나 다시 설치하면 사라집니다. |

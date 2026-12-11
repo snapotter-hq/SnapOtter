@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Moon,
+  Search,
   Sun,
   Workflow,
 } from "lucide-react";
@@ -19,6 +20,8 @@ import { useMobile } from "@/hooks/use-mobile";
 import { useTheme } from "@/hooks/use-theme";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { cn } from "@/lib/utils";
+import { useCommandPaletteStore } from "@/stores/command-palette-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { ImageEditIcon } from "../common/image-edit-icon";
 import { OtterLogo } from "../common/otter-logo";
 import { AvatarDropdown } from "./avatar-dropdown.js";
@@ -64,6 +67,8 @@ export function TopNav({
   const isMobile = useMobile();
   const { t } = useTranslation();
   const navLinks = useNavLinks();
+  const openPalette = useCommandPaletteStore((s) => s.openPalette);
+  const hideSponsor = useSettingsStore((s) => s.hideSponsor);
 
   const isDark = variant === "dark";
 
@@ -115,6 +120,21 @@ export function TopNav({
 
         <div className="flex-1" />
 
+        <button
+          type="button"
+          onClick={openPalette}
+          className={cn(
+            "p-2.5 rounded-md transition-colors",
+            isDark
+              ? "text-[#aaa] hover:text-[#e0e0e0] hover:bg-[#333]"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted",
+          )}
+          aria-label={t.commandPalette.placeholder}
+          data-testid="top-nav-search"
+        >
+          <Search className="h-5 w-5" />
+        </button>
+
         {onFeedbackClick && (
           <button
             type="button"
@@ -131,7 +151,7 @@ export function TopNav({
           </button>
         )}
 
-        <SponsorButton isDark={isDark} compact />
+        {!hideSponsor && <SponsorButton isDark={isDark} compact />}
 
         <button
           type="button"
@@ -250,8 +270,23 @@ export function TopNav({
       {/* Spacer */}
       <div className="flex-1" />
 
-      {/* Right: theme + language + help + avatar */}
+      {/* Right: search + theme + language + help + avatar */}
       <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={openPalette}
+          className={cn(
+            "p-1.5 pointer-coarse:p-3 rounded-md transition-colors",
+            isDark
+              ? "text-[#aaa] hover:text-[#e0e0e0] hover:bg-[#333]"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted",
+          )}
+          aria-label={t.commandPalette.placeholder}
+          data-testid="top-nav-search"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
         {!isMobile && <ThemeToggle isDark={isDark} />}
         {!isMobile && <LanguageSelector isDark={isDark} />}
 
@@ -287,7 +322,7 @@ export function TopNav({
           <HelpCircle className="h-4 w-4" />
         </button>
 
-        <SponsorButton isDark={isDark} />
+        {!hideSponsor && <SponsorButton isDark={isDark} />}
 
         {!isMobile && <AvatarDropdown onSettingsClick={onSettingsClick} variant={variant} />}
       </div>
@@ -332,7 +367,7 @@ function SponsorButton({ isDark, compact = false }: { isDark: boolean; compact?:
       rel="noopener noreferrer"
       onClick={handleClick}
       className={cn(
-        "ms-1 inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 pointer-coarse:py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 dark:focus-visible:ring-pink-300 focus-visible:ring-offset-1",
+        "ms-1 me-2 inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 pointer-coarse:py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 dark:focus-visible:ring-pink-300 focus-visible:ring-offset-1",
         isDark
           ? "border-pink-800 bg-pink-950/30 text-pink-300 hover:bg-pink-950/50"
           : "border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100",
@@ -358,6 +393,7 @@ function ThemeToggle({ isDark }: { isDark: boolean }) {
           : "text-muted-foreground hover:text-foreground hover:bg-muted",
       )}
       title={t.appLayout.topNav.toggleTheme}
+      aria-label={t.appLayout.topNav.toggleTheme}
     >
       {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

@@ -2,11 +2,13 @@ import { expect } from "vitest";
 
 /**
  * Oracle for an API response whose status may legitimately be one of a few
- * values. A bare `expect([202, 501]).toContain(status)` accepts any 501, so a
- * route that answers 501 for every request still passes. This oracle requires
+ * values. A bare `expect([202, 409]).toContain(status)` accepts any 409, so a
+ * route that answers 409 for every request still passes. This oracle requires
  * each allowed status to carry its own contract:
- *   - 501 must declare FEATURE_NOT_INSTALLED, FEATURE_INCOMPATIBLE, or
- *     ENGINE_UNAVAILABLE (the feature or engine is absent on this host).
+ *   - 409 must either declare FEATURE_NOT_INSTALLED or FEATURE_INCOMPATIBLE
+ *     (the feature is absent on this host) or be a normal JSON conflict body.
+ *   - 501 must declare FEATURE_INCOMPATIBLE or ENGINE_UNAVAILABLE (an installed
+ *     feature or engine cannot run on this host).
  *   - 503 must be ENGINE_UNAVAILABLE (a binary or encoder is absent).
  *   - 4xx must be a JSON body with an `error` field.
  *   - 200 and 202 must carry a non-empty body with no active content.
@@ -50,13 +52,14 @@ export function expectOutcome(res: OutcomeResponse, allowed: readonly number[]):
   expect(allowed, `status ${res.statusCode} is not one of the allowed outcomes`).toContain(
     res.statusCode,
   );
+  if (res.statusCode === 409) {
+    const json = parseJson(bodyOf(res), 409);
+    if (json.code === "FEATURE_NOT_INSTALLED" || json.code === "FEATURE_INCOMPATIBLE") return;
+    // Fall through to the normal 4xx body check: 409 also serves conflicts.
+  }
   if (res.statusCode === 501) {
-    // Not installed, installed but incompatible with this host, or an engine missing.
-    expectDeclaredCode(res, [
-      "FEATURE_NOT_INSTALLED",
-      "FEATURE_INCOMPATIBLE",
-      "ENGINE_UNAVAILABLE",
-    ]);
+    // Installed but incompatible with this host, or an engine missing.
+    expectDeclaredCode(res, ["FEATURE_INCOMPATIBLE", "ENGINE_UNAVAILABLE"]);
     return;
   }
   if (res.statusCode === 503) {
@@ -100,8 +103,9 @@ const ABSENCE_CODES = new Set([
 
 /**
  * expectOutcome for a test whose processing path needs a feature or engine. When
- * the response says that absence is declared (501 or 503 with an absence code),
- * the test is reported as skipped with that code as the reason, not as passed.
+ * the response says that absence is declared (409, 501, or 503 with an absence
+ * code), the test is reported as skipped with that code as the reason, not as
+ * passed.
  * Vitest's context.skip() throws, so the assertions after this call never run
  * against an absent feature.
  */
@@ -110,7 +114,10 @@ export function expectOutcomeOrSkip(
   allowed: readonly number[],
   context: SkipContext,
 ): void {
-  if ((res.statusCode === 501 || res.statusCode === 503) && allowed.includes(res.statusCode)) {
+  if (
+    (res.statusCode === 409 || res.statusCode === 501 || res.statusCode === 503) &&
+    allowed.includes(res.statusCode)
+  ) {
     const payload = bodyOf(res).toString("utf8");
     let code: unknown;
     try {

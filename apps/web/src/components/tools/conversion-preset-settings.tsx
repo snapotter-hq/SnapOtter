@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { VideoToGifControls } from "@/components/tools/video-to-gif-settings";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -17,7 +18,8 @@ const LOSSY = new Set(["jpg", "jpeg", "webp", "avif"]);
  * id from the route (the /:section/:toolId param), looks up the preset and its
  * base settingsKind from shared metadata, and renders the matching controls:
  * a quality slider for lossy raster/svg targets, a quality select for
- * convert-video, page size + orientation for image-to-pdf, nothing otherwise.
+ * convert-video, page size + orientation for image-to-pdf, fps/width/start/
+ * duration for video-to-gif, nothing otherwise.
  */
 export function ConversionPresetSettings() {
   const { t } = useTranslation();
@@ -34,6 +36,7 @@ export function ConversionPresetSettings() {
   const [videoQuality, setVideoQuality] = useState<"high" | "balanced" | "small">("balanced");
   const [pageSize, setPageSize] = useState<"A4" | "Letter" | "A3" | "A5">("A4");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
+  const [gifSettings, setGifSettings] = useState<Record<string, unknown>>({});
 
   const hasFile = files.length > 0;
   const targetIsLossy = preset ? LOSSY.has(String(preset.locked.format ?? "")) : false;
@@ -42,6 +45,7 @@ export function ConversionPresetSettings() {
     if (kind === "quality" && targetIsLossy) return { quality };
     if (kind === "video") return { quality: videoQuality };
     if (kind === "pdf") return { pageSize, orientation };
+    if (kind === "gif") return gifSettings;
     return {};
   };
 
@@ -136,6 +140,8 @@ export function ConversionPresetSettings() {
           </div>
         </div>
       )}
+
+      {kind === "gif" && <VideoToGifControls onChange={setGifSettings} />}
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: 82bb7d867017
-i18n_provenance: machine
-i18n_output_hash: 158ca28164fa
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: b354cf3e55d3
 i18n_hash_version: 2
 ---
 
@@ -142,9 +142,10 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 
 | `code` | Status | Betydelse | Vad du ska göra |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, eller 400 från Smart Crops ansiktsläge | Verktyget, eller ett steg i en pipeline eller batch, behöver ett paket som inte är installerat. Svaret innehåller `feature` (paketets ID) och `featureName`. | Installera paketet i Inställningar och försök sedan igen. |
+| `FEATURE_NOT_INSTALLED` | 409, eller 400 från Smart Crops ansiktsläge | Verktyget, eller ett steg i en pipeline eller batch, behöver ett paket som inte är installerat. Svaret innehåller `feature` (paketets ID) och `featureName`. | Installera paketet i Inställningar och försök sedan igen. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | En installation eller offline-import nekades eftersom paketets x86-64-bibliotek kräver AVX och den här serverns CPU saknar det. Inget laddades ned eller installerades. Svaret innehåller `feature` (paketets ID) och `reason` (`cpu-no-avx`). `GET /api/v1/features` rapporterar samma paket med `compatibility: "incompatible"` och `compatibilityReason: "cpu-no-avx"`. | Kör SnapOtter på en CPU med AVX, eller på arm64. Andra paket kan fortfarande installeras. |
 | `FEATURE_INSTALL_BUSY` | 409 | Ett avbrott nekades eftersom installationsprogrammet skriver till den delade AI-miljön, och att stoppa det där skulle förstöra varje installerat AI-verktyg. | Vänta tills installationen är klar och avinstallera sedan paketet om du inte vill ha det. |
+| `install-lock-perms` | 503 | AI-installationens låsfil på datavolymen ägs av en annan användare och är åtkomlig för alla, så installationsprogrammet tar inte låset. | En administratör rättar ägandet av datavolymen så att `PUID` och `PGID` matchar appanvändaren, eller tar bort `<data>/ai/install.flock`, och försöker sedan igen. |
 | `FEATURE_INCOMPATIBLE` | 501, eller 400 när Fast OCR får ett språk den inte kan läsa | Den installerade funktionen kan inte hantera den begärda kvaliteten eller det begärda språket. | Ändra inställningen eller installera ett paket som stöder den. |
 | `ENGINE_UNAVAILABLE` | 503 | En nödvändig motor kunde inte starta, eller en OCR-körmiljö togs bort efter att begäran validerats. | Försök igen efter att en administratör har reparerat eller installerat om funktionen. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium är inte installerat, så HTML till bild kan inte köras. | Be en administratör installera webbläsaren. |
@@ -164,12 +165,16 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `IMAGE_TOO_LARGE` | 400 | Bilden har fler pixlar än avkodaren accepterar. | Skicka en mindre bild. |
 | `SVG_TOO_COMPLEX` | 400 | SVG-filen blev inte färdigrastrerad inom `JOB_TIMEOUT_FAST_S`. Filter på former som `<use>` upprepar är den vanliga orsaken, eftersom varje kopia ritar om filtret. | Förenkla filtren eller de upprepade formerna, eller be en administratör höja gränsen. |
 | `RESULT_TOO_LARGE` | 400 | Inställningarna skulle ge en bild som är större än kodaren eller pixelgränsen tillåter. | Använd en mindre bild eller inställningar som ger ett mindre resultat. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Ange bild-DPI fick en WebP-, GIF-, AVIF- eller JXL-fil, och dessa behållare kan inte lagra utskriftsupplösning. | Konvertera bilden till PNG, JPEG eller TIFF först och ange sedan DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize överskred motorns tidsgräns för den här bilden. | Prova en mindre bild eller en större målstorlek. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice eller pandoc kunde inte öppna dokumentet. Det kan vara skadat, lösenordsskyddat eller inte ha det format som filändelsen anger. | Kontrollera att filen öppnas i ett kontorsprogram och skicka den sedan igen. |
 | `PDF_DAMAGED` | 400 | PDF-motorn hittade trasig dokumentstruktur. | Kör filen genom Repair PDF och försök sedan igen. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF-filen är krypterad och det här verktyget kan inte öppna den. | Lås upp den med Unlock PDF först. |
 | `NO_AUDIO_TRACK` | 400 | Filen har ingen ljudström som ett ljudverktyg kan använda. | Skicka en fil som har ljud. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kunde inte läsa ljudet eller videon: den hittade inga paket, inga kodekparametrar, ingen `moov`-atom eller data som den inte kan tolka. | Kontrollera att filen spelas upp i en mediespelare, eller exportera den på nytt, och försök sedan igen. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Ljudets längd kunde inte läsas, så en målfilstorlek kan inte planeras. | Använd bitrateläget i stället, eller exportera om filen och försök igen. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | En målstorlek begärdes för ett utformat vars filstorlek inte följer bitraten: Vorbis är VBR här, och FLAC och WAV är förlustfria. | Välj MP3- eller M4A-utdata, eller byt till bitrateläget. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Målet är mindre än vad ljudet kan nå vid den lägsta bitraten som stöds. | Välj ett större mål, eller klipp först. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode fick indata som inte är Base64. Blanksteg ignoreras och både standardalfabetet och det URL-säkra alfabetet accepteras. | Kontrollera texten efter överflödiga tecken eller ett avklippt slut. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64-datan är giltig men avkodas till binärdata, inte UTF-8-text. | Avkoda den med ett verktyg som sparar en fil i stället för att visa text. |
 | `PAGE_OUT_OF_RANGE` | 400 | Sidintervallet anger en sida som PDF-filen inte har. | Kontrollera sidantalet och skicka ett intervall inom det. |
@@ -178,11 +183,12 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `NESTING_TOO_DEEP` | 400 | JSON- eller XML-data är nästlad mer än 100 nivåer djupt. | Platta ut dokumentet och konvertera det sedan. |
 | `IMAGE_UNDECODABLE` | 400 | Bilden kan inte avkodas, eller dess dimensioner kan inte läsas. Filen kan vara skadad eller använda en kodning som avkodaren inte stöder. | Exportera bilden på nytt från ett annat program, eller konvertera den till PNG eller JPEG först. |
 | `INVALID_SETTINGS` | 400 | En inställning ligger utanför intervallet eller passar inte den här filen: ett utsnitt utanför bilden, en storleksändring till noll, en GIF-bildruta som animeringen inte har, en passfotospecifikation som inte finns. Texten i `error` anger inställningen. | Rätta inställningen som anges i `error` och försök sedan igen. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker kunde inte läsa diagramdata från filen: CSV- eller JSON-data kan inte tolkas, saknar numerisk kolumn, har fler än 100 rader eller har ett negativt värde. Texten i `error` anger vilket. | Skicka CSV eller JSON med upp till 100 rader, var och en med en etikett och ett tal som är noll eller större. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker kunde inte läsa diagramdata från filen: CSV- eller JSON-data kan inte tolkas, saknar numerisk kolumn, har fler rader än serverns gräns för datapunkter eller har ett negativt värde. Texten i `error` anger vilket. | Skicka CSV eller JSON med rader inom gränsen, var och en med en etikett och ett tal som är noll eller större. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo hittade inget ansikte i bilden. | Skicka ett tydligt foto framifrån med bra belysning. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Komprimering, eller ett passfotos storleksgräns, kan inte få filen under den begärda storleken, inte ens efter att ha skalat ned den. | Be om en större målstorlek eller beskär bilden först. |
 | `TOO_MANY_PAGES` | 400 | OCR ombads behandla fler sidor än den hanterar i ett jobb. | Välj färre sidor med sidintervallet. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR på en TIFF med flera sidor läste mer än 1 000 000 byte text över sidorna, vilket är mer än ett resultat kan lagra. | Dela upp TIFF-filen i mindre filer och kör OCR på var och en. |
+| `OCR_QUEUE_FAILED` | 503 | Servern kunde inte lägga OCR-jobbet i kön, oftast för att Redis eller kötjänsten inte går att nå. | Försök igen om en stund. Om det fortsätter, kontrollera att Redis körs och går att nå. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata fann att bildens befintliga EXIF-data är skadade, så den kan inte skriva om dem på ett säkert sätt. | Ta bort metadata med Remove Image Metadata först och redigera sedan. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML eller Markdown till PDF hittade en referens till en bild, formatmall eller typsnitt på nätverket, vilket servern inte hämtar. | Bädda in resursen i filen (till exempel som en `data:`-URI) och försök sedan igen. |
 
@@ -193,9 +199,28 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
 | `INVALID_STORED_NAME` | 400 | Servern avvisade ett lagrat filnamn. | Ladda upp filen igen. |
 
+## Lagring {#storage-codes}
+
+En verktygs- eller uppladdningsrutt svarar 503 när servern inte kan lagra uppladdningen eller resultatet. `code` anger lagringstillståndet. Ett 503 kan också bära `ENGINE_UNAVAILABLE`, som listas under [Funktioner och AI-paket](#feature-codes).
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Lagrade uppladdningar och resultat har nått `MAX_WORKSPACE_SIZE_GB`. De räknas mot gränsen tills de löper ut efter `FILE_MAX_AGE_HOURS`, så att avsluta ett jobb ger inte tillbaka utrymmet. | Radera lagrade filer, eller be en administratör att höja `MAX_WORKSPACE_SIZE_GB`. Värdet `0` tar bort gränsen. |
+| `disk-free-floor` | 503 | Serverns disk har mindre ledigt utrymme än sin undre gräns, så den avvisar nya skrivningar innan den försöker. | Frigör utrymme på serverns lagringsvolym och försök igen. |
+| `storage-full` | 503 | Den lokala skrivningen misslyckades eftersom lagringen rapporterade att den är full: `ENOSPC` eller `EDQUOT`. | Frigör utrymme på serverns lagringsvolym och försök igen. |
+| `storage-not-writable` | 503 | Den lokala skrivningen misslyckades eftersom lagringen är skrivskyddad eller servern inte får skriva där: `EROFS`, `EACCES` eller `EPERM`. | Be en administratör att åtgärda volymens montering eller behörigheter och försök igen. |
+| `storage-write-failed` | 503 | En annan lokal skrivning misslyckades, till exempel på grund av en tidsgräns eller ett fel som inte är något av villkoren ovan. | Försök igen. Om det fortsätter misslyckas kontrollerar en administratör lagringsvolymen. |
+| `storage-unavailable` | 503 | Lagringstjänsten går inte att nå. Det lokala filsystemet returnerade ett I/O-fel, eller S3-slutpunkten svarade inte. | Försök igen efter en kort stund. Om det fortsätter misslyckas kontrollerar en administratör S3-slutpunkten och inloggningsuppgifterna. |
+
 ## Pipelines och batch {#pipeline-codes}
 
 Pipeline- och batchbegäranden returnerar funktionskoderna ovan för varje steg som behöver ett paket. Ett jobb-ID som redan används returnerar `CONFLICT` med status 409. Skicka ett nytt jobb-ID.
+
+En batch som blir klar men inte hittar en av sina bearbetade filer vid paketeringen får finalize-jobbet att misslyckas, och ingen ZIP skapas.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | En bearbetad fil försvann innan batchen kunde paketeras, oftast för att den raderades medan batchen fortfarande kördes. | Kör batchen igen. |
 
 ## Inställningar {#settings-codes}
 

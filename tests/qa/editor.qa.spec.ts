@@ -5,7 +5,6 @@
 // crop, menu bar, rulers/guides, options bar.
 // Console-error instrumented via qa-helpers.ts.
 
-import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { instrument, isClean, issuesSummary, type PageIssues } from "./qa-helpers";
 
@@ -19,7 +18,7 @@ async function gotoEditor(page: Page): Promise<PageIssues> {
   return issues;
 }
 
-async function createNewDocument(page: Page, width = 1920, height = 1080): Promise<void> {
+async function createNewDocument(page: Page, _width = 1920, _height = 1080): Promise<void> {
   const newDocBtn = page.getByText("New Document");
   if (await newDocBtn.isVisible().catch(() => false)) {
     await newDocBtn.click();
@@ -27,10 +26,6 @@ async function createNewDocument(page: Page, width = 1920, height = 1080): Promi
     await page.locator('button:has-text("Create")').click();
     await page.waitForTimeout(2000);
   }
-}
-
-async function waitForCanvas(page: Page): Promise<void> {
-  await page.locator("canvas").first().waitFor({ state: "visible", timeout: 10_000 });
 }
 
 async function selectTool(page: Page, toolName: string): Promise<void> {
@@ -286,7 +281,7 @@ test.describe("Editor Drawing Tools", () => {
   });
 
   test("brush tool activates and draws", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await selectTool(page, "brush");
     await expect(page.locator("[data-tool='brush']")).toHaveAttribute("data-tool-active", "true");
 

@@ -158,7 +158,9 @@ export const fixtures = {
     pdfScanned: p("document/valid/ocr-scanned.pdf"),
     pdfCidFont: p("document/valid/cid-font-not-embedded.pdf"),
     encrypted: p("document/valid/encrypted.pdf"),
+    pdfForm: p("document/valid/form-acroform.pdf"),
     coloredBlock: p("document/edge/colored-block.pdf"),
+    pdfWithImages: p("document/edge/pdf-with-images.pdf"),
     tiny: (ext: string) => p(`document/formats/tiny.${ext}`),
     remoteImgHtml: p("document/edge/remote-img.html"),
     hostile: {

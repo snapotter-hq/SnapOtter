@@ -17,6 +17,7 @@ Accepts multipart form data with an audio file and a JSON `settings` field.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Language: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Whisper model size: `tiny`, `base`, `small`, `medium`. Only `small` ships in the transcription bundle; the other sizes need a directory at `<MODELS_PATH>/faster-whisper-<size>` or `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, and they are slower on a CPU |
 | outputFormat | string | No | `"txt"` | Output format: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
@@ -43,7 +44,7 @@ Track progress via SSE at `GET /api/v1/jobs/{jobId}/progress`. When the job comp
 
 ## Notes {#notes}
 
-- Requires the **transcription** feature bundle to be installed. Returns `501` with code `FEATURE_NOT_INSTALLED`, the missing `feature`, `featureName`, and `estimatedSize` if the bundle is not available.
+- Requires the **transcription** feature bundle to be installed. Returns `409` with code `FEATURE_NOT_INSTALLED`, the missing `feature`, `featureName`, and `estimatedSize` if the bundle is not available.
 - Uses faster-whisper for transcription. Language `auto` detects the spoken language automatically.
 - `srt` and `vtt` formats include timestamps for each segment, suitable for subtitles.
 - `txt` format returns plain text without timestamps.

@@ -547,6 +547,7 @@ async function invokePipelineExecuteRoute(
       if (url === "/api/v1/pipeline/execute") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);
@@ -623,6 +624,7 @@ async function invokePipelineBatchRoute(
       if (url === "/api/v1/pipeline/batch") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);
@@ -950,7 +952,7 @@ describe("pipeline step error message formatting", () => {
           }),
         },
       ]);
-      expect(missingBundleReply.statusCode).toBe(501);
+      expect(missingBundleReply.statusCode).toBe(409);
       expect(missingBundleReply.payload).toEqual({
         error: `Step 2 (${stepErrorTestToolId}): Feature "Background Removal" is not installed`,
         code: "FEATURE_NOT_INSTALLED",
@@ -1882,7 +1884,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -2153,6 +2155,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(ocrReply.statusCode).toBe(413);
       expect(ocrReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[0]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
 
@@ -2169,6 +2172,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(resizeReply.statusCode).toBe(413);
       expect(resizeReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[1]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
     } finally {
@@ -2346,10 +2350,12 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [0, 3],
               preFailureFaults: [
                 {
+                  originalIndex: 1,
                   filename: "bad.svgz",
                   error: "SVGZ file does not contain valid SVG content after decompression",
                 },
                 {
+                  originalIndex: 2,
                   filename: "too-many.svg",
                   error: "SVG exceeds maximum element count of 5000",
                   code: "SVG_TOO_LARGE",
@@ -2533,12 +2539,14 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -3366,6 +3374,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -3492,7 +3501,10 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         },
       ]);
       expect(reply.statusCode).toBe(413);
-      expect(reply.payload).toEqual({ error: "File exceeds the 512 MB upload limit" });
+      expect(reply.payload).toEqual({
+        error: "File exceeds the 512 MB upload limit",
+        details: { maxUploadSizeMb: 512 },
+      });
       expect(
         rmSpy.mock.calls.some((call: unknown[]) => String(call[0]).endsWith("/0-scan.pdf")),
       ).toBe(true);
@@ -4833,12 +4845,14 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "validate-oom.png",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,

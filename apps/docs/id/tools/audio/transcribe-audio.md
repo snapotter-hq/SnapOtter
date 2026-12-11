@@ -1,8 +1,9 @@
 ---
 description: "Ubah ucapan menjadi teks dengan transkripsi bertenaga AI."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: ed0acb2b52f0
+i18n_output_hash: 98ae72cbc1c3
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -20,6 +21,7 @@ Menerima multipart form data berisi file audio dan field JSON `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Bahasa: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Ukuran model Whisper: `tiny`, `base`, `small`, `medium`. Hanya `small` yang disertakan dalam bundel transkripsi; ukuran lain memerlukan direktori di `<MODELS_PATH>/faster-whisper-<size>` atau `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, dan lebih lambat di CPU |
 | outputFormat | string | No | `"txt"` | Format output: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ Lacak progres melalui SSE di `GET /api/v1/jobs/{jobId}/progress`. Ketika pekerja
 
 ## Notes {#notes}
 
-- Memerlukan feature bundle **transcription** untuk diinstal. Mengembalikan `501` dengan kode `FEATURE_NOT_INSTALLED`, `feature` yang hilang, `featureName`, dan `estimatedSize` jika bundle tidak tersedia.
+- Memerlukan feature bundle **transcription** untuk diinstal. Mengembalikan `409` dengan kode `FEATURE_NOT_INSTALLED`, `feature` yang hilang, `featureName`, dan `estimatedSize` jika bundle tidak tersedia.
 - Menggunakan faster-whisper untuk transkripsi. Bahasa `auto` mendeteksi bahasa yang diucapkan secara otomatis.
 - Format `srt` dan `vtt` menyertakan timestamp untuk setiap segmen, cocok untuk subtitle.
 - Format `txt` mengembalikan teks biasa tanpa timestamp.

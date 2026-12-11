@@ -156,6 +156,74 @@ describe("loadEnv edge validation", () => {
     expect(env.OIDC_ISSUER_URL).toBe("keycloak.lan:8080/realms/x");
   });
 
+  it("defaults OIDC_RP_LOGOUT to true and OIDC_POST_LOGOUT_URL to the login page (#1057)", () => {
+    restoreEnv();
+    const rawEnv: NodeJS.ProcessEnv = { ...process.env };
+    delete rawEnv.OIDC_RP_LOGOUT;
+    delete rawEnv.OIDC_POST_LOGOUT_URL;
+    const env = loadEnv({
+      ...rawEnv,
+      OIDC_ENABLED: "true",
+      OIDC_ISSUER_URL: "https://auth.example.com/realms/myrealm",
+      OIDC_CLIENT_ID: "client",
+      OIDC_CLIENT_SECRET: "secret",
+      EXTERNAL_URL: "https://photos.example.com",
+    });
+    expect(env.OIDC_RP_LOGOUT).toBe(true);
+    expect(env.OIDC_POST_LOGOUT_URL).toBe("");
+  });
+
+  it.each([
+    ["true", true],
+    ["false", false],
+  ])("parses OIDC_RP_LOGOUT=%j as %j (#1057)", (value, expected) => {
+    restoreEnv();
+    const env = loadEnv({ ...process.env, OIDC_RP_LOGOUT: value });
+    expect(env.OIDC_RP_LOGOUT).toBe(expected);
+  });
+
+  it("rejects an OIDC_RP_LOGOUT value that is not true or false (#1057)", () => {
+    expectLoadEnvError({ OIDC_RP_LOGOUT: "yes" }, "Invalid enum value");
+  });
+
+  it.each([
+    ["https://photos.example.com/signed-out", "https://photos.example.com/signed-out"],
+    [" http://snapotter.lan:1349/login\n", "http://snapotter.lan:1349/login"],
+  ])("accepts and trims OIDC_POST_LOGOUT_URL %j to %j (#1057)", (url, expected) => {
+    restoreEnv();
+    const env = loadEnv({
+      ...process.env,
+      OIDC_ENABLED: "true",
+      OIDC_ISSUER_URL: "https://auth.example.com/realms/myrealm",
+      OIDC_CLIENT_ID: "client",
+      OIDC_CLIENT_SECRET: "secret",
+      EXTERNAL_URL: "http://snapotter.lan:1349",
+      OIDC_POST_LOGOUT_URL: url,
+    });
+    expect(env.OIDC_POST_LOGOUT_URL).toBe(expected);
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,bye",
+    "snapotter.lan/login",
+    "ftp://photos.example.com/login",
+    "https://",
+  ])("rejects OIDC_POST_LOGOUT_URL %j when OIDC is enabled (#1057)", (url) => {
+    expectLoadEnvError(
+      {
+        OIDC_ENABLED: "true",
+        OIDC_ISSUER_URL: "https://auth.example.com/realms/myrealm",
+        OIDC_CLIENT_ID: "client",
+        OIDC_CLIENT_SECRET: "secret",
+        EXTERNAL_URL: "http://snapotter.lan:1349",
+        OIDC_POST_LOGOUT_URL: url,
+      },
+      "OIDC_POST_LOGOUT_URL must be an http(s) URL such as https://example.com/login",
+      ["OIDC_POST_LOGOUT_URL"],
+    );
+  });
+
   it.each(["", "   ", "\t\n "])(
     "rejects enabled OIDC when OIDC_CLIENT_ID is blank %j (#3302)",
     (clientId) => {

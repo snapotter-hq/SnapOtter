@@ -5,12 +5,17 @@ which serves data: URIs and refuses every other scheme. A refusal is not fatal:
 WeasyPrint logs it and lays the page out without that resource, so a document
 that links to or embeds remote content still converts, with zero outbound
 requests (#1157).
-Args: {"path": in, "out": o, "mode": "html"|"markdown"}. Prints {"ok": true}."""
+Args: {"path": in, "out": o, "mode": "html"|"markdown"}. Prints {"ok": true}
+and, when a resource was refused, one {"warning": ...} line on stderr."""
 import json
 import sys
 
+# A document can reference hundreds of distinct remote resources, and the bridge
+# logs every stderr line it forwards, so name a handful and give the total.
+MAX_NAMED_REFUSALS = 5
 
-def _make_url_fetcher(fetcher_cls):
+
+def _make_url_fetcher(fetcher_cls, refused=None):
     """Build the url_fetcher: serve data: URIs, refuse every other scheme.
 
     This is the single network chokepoint for the three tools that reach
@@ -26,15 +31,40 @@ def _make_url_fetcher(fetcher_cls):
     WeasyPrint turns any exception a fetcher raises into an omitted resource.
     An ImportError in here would drop every data: image from the PDF and still
     report success; raised from main() it stops the job.
+
+    Every refused URL is appended to `refused` when main() passes a list, so
+    the refusal survives WeasyPrint swallowing the ValueError (#1203). The
+    URL is cut to the same length as the error message: a document can carry a
+    reference far longer than a log line should, and the notice names five.
     """
 
     class DataOnlyFetcher(fetcher_cls):
         def fetch(self, url, headers=None):
             if url[:5].lower() == "data:":
                 return super().fetch(url, headers)
+            if refused is not None:
+                refused.append(url[:120])
             raise ValueError(f"remote resources are disabled: {url[:120]}")
 
     return DataOnlyFetcher(allowed_protocols=("data",), allow_redirects=False)
+
+
+def _refusal_notice(refused):
+    """One-line summary of the refused URLs, or None when nothing was refused.
+
+    Deduped: the same resource can be referenced many times and must be named
+    once. Wording is "not fetched" because the fetcher blocks file:// and
+    ftp:// as well as http(s), so the resource is not always an image and not
+    always remote.
+    """
+    distinct = list(dict.fromkeys(refused))
+    if not distinct:
+        return None
+    named = ", ".join(distinct[:MAX_NAMED_REFUSALS])
+    if len(distinct) > MAX_NAMED_REFUSALS:
+        named += ", ..."
+    noun = "resource" if len(distinct) == 1 else "resources"
+    return f"{len(distinct)} {noun} not fetched (remote access is disabled): {named}"
 
 
 def main():
@@ -66,9 +96,13 @@ def main():
                 "code,pre{background:#f4f4f4;}table,td,th{border:1px solid #999;border-collapse:collapse;padding:4px;}</style>"
                 f"</head><body>{body}</body></html>"
             )
-        fetcher = _make_url_fetcher(URLFetcher)
+        refused = []
+        fetcher = _make_url_fetcher(URLFetcher, refused)
         HTML(string=source, url_fetcher=fetcher, base_url=None).write_pdf(out)
         print(json.dumps({"ok": True}))
+        notice = _refusal_notice(refused)
+        if notice:
+            print(json.dumps({"warning": notice}), file=sys.stderr)
     except SystemExit:
         raise
     except Exception as exc:  # noqa: BLE001

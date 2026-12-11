@@ -7,7 +7,81 @@
  * names the shapes that are accepted.
  */
 import { describe, expect, it } from "vitest";
-import { jsonToRows, rowsToCsv } from "../../../apps/api/src/routes/tools/csv-json.js";
+import {
+  csvToJsonText,
+  inferCsvValue,
+  jsonToRows,
+  rowsToCsv,
+} from "../../../apps/api/src/routes/tools/csv-json.js";
+
+describe("inferCsvValue", () => {
+  it("infers integers, floats, booleans, and null", () => {
+    expect(inferCsvValue("36")).toBe(36);
+    expect(inferCsvValue("-7")).toBe(-7);
+    expect(inferCsvValue("9007199254740991")).toBe(Number.MAX_SAFE_INTEGER);
+    expect(inferCsvValue("3.14")).toBe(3.14);
+    expect(inferCsvValue("-0.5")).toBe(-0.5);
+    expect(inferCsvValue("true")).toBe(true);
+    expect(inferCsvValue("false")).toBe(false);
+    expect(inferCsvValue("")).toBeNull();
+  });
+
+  it("keeps leading-zero strings and unsafe integers as strings", () => {
+    expect(inferCsvValue("007")).toBe("007");
+    expect(inferCsvValue("00")).toBe("00");
+    expect(inferCsvValue("01.5")).toBe("01.5");
+    expect(inferCsvValue("9007199254740992")).toBe("9007199254740992");
+    expect(inferCsvValue("9007199254740993")).toBe("9007199254740993");
+  });
+
+  it("leaves identifiers, partial numbers, and non-strings alone", () => {
+    expect(inferCsvValue("v1")).toBe("v1");
+    expect(inferCsvValue("36px")).toBe("36px");
+    expect(inferCsvValue("1,000")).toBe("1,000");
+    expect(inferCsvValue("1e3")).toBe("1e3");
+    expect(inferCsvValue("1.5e3")).toBe("1.5e3");
+    expect(inferCsvValue("TRUE")).toBe("TRUE");
+    expect(inferCsvValue("null")).toBe("null");
+    expect(inferCsvValue("NaN")).toBe("NaN");
+    expect(inferCsvValue(undefined)).toBeUndefined();
+  });
+});
+
+describe("csvToJsonText", () => {
+  const csv = "name,age,active,code,big,note\nAda,36,true,007,9007199254740993,\n";
+
+  it("leaves every cell a string unless typed is on", () => {
+    expect(JSON.parse(csvToJsonText(csv, { pretty: false, typed: false }))).toEqual([
+      {
+        name: "Ada",
+        age: "36",
+        active: "true",
+        code: "007",
+        big: "9007199254740993",
+        note: "",
+      },
+    ]);
+  });
+
+  it("infers types when typed is on, keeping codes and unsafe integers as text", () => {
+    expect(JSON.parse(csvToJsonText(csv, { pretty: false, typed: true }))).toEqual([
+      {
+        name: "Ada",
+        age: 36,
+        active: true,
+        code: "007",
+        big: "9007199254740993",
+        note: null,
+      },
+    ]);
+  });
+
+  it("applies the same inference to TSV input", () => {
+    expect(
+      JSON.parse(csvToJsonText("id\tcount\tok\n1\t42\ttrue\n", { pretty: false, typed: true })),
+    ).toEqual([{ id: 1, count: 42, ok: true }]);
+  });
+});
 
 describe("jsonToRows", () => {
   it("passes a top-level array of objects through", () => {

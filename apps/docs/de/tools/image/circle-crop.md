@@ -1,6 +1,6 @@
 ---
 description: "Ein Bild auf einen zentrierten Kreis mit transparenten Ecken zuschneiden."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 55ade771d4d8
 ---
@@ -25,7 +25,7 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 | borderWidth | integer | Nein | `0` | Rahmenbreite in Pixeln (0-200) |
 | borderColor | string | Nein | `"#ffffff"` | Hex-Farbe des Rahmens |
 | background | string | Nein | `"transparent"` | Eckenfüllung: `"transparent"` oder eine Hex-Farbe |
-| outputSize | integer | Nein | - | Endgültige quadratische Abmessung in Pixeln (16-4096) |
+| outputSize | integer | Nein | - | Endgültige quadratische Abmessung in Pixeln (16-16383). Die Ausgabe ist außerdem durch das Ausgabepixel-Limit begrenzt. |
 
 ## Beispielanfrage {#example-request}
 

@@ -6,9 +6,17 @@ import { extname, join } from "node:path";
 import { promisify } from "node:util";
 import { convert } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
+import sharp, { type Sharp } from "sharp";
 import { z } from "zod";
 import { encodeAnimatedAvif } from "../../lib/animated-avif.js";
-import { openAnimated, readAnimation, readAnimationFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimation,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
+import { decodeApngFrames } from "../../lib/apng.js";
 import {
   encodeBmp,
   encodeEps,
@@ -21,6 +29,7 @@ import {
 } from "../../lib/format-encoders.js";
 import { encodeHeic } from "../../lib/heic-converter.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import { outputFormatFor } from "../../lib/output-format.js";
 import { openSvgAtDensity } from "../../lib/svg-density.js";
 import { isSvgBuffer } from "../../lib/svg-sanitize.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -142,6 +151,9 @@ export function registerConvert(app: FastifyInstance) {
                 quality: settings.quality,
                 signal: ctx?.signal,
                 scratchDir: ctx?.scratchDir,
+                // Sharp cannot split APNG frames, so those arrive decoded.
+                frames:
+                  frames.container === "apng" ? await decodeApngFrames(inputBuffer) : undefined,
               }),
               filename: `${baseName}.avif`,
               contentType: FORMAT_CONTENT_TYPES.avif,
@@ -150,47 +162,71 @@ export function registerConvert(app: FastifyInstance) {
         }
 
         // Preserve animation frames when both input and output are animatable formats
-        const image = isSvgBuffer(inputBuffer)
-          ? openSvgAtDensity(inputBuffer, 300)
-          : openAnimated(inputBuffer, await readAnimationFor(inputBuffer, settings.format));
+        const animation = await readAnimationFor(inputBuffer, settings.format);
 
-        let buffer: Buffer;
-        if (settings.format === "psd") {
-          let pngBuffer: Buffer;
-          try {
-            pngBuffer = await image.png().toBuffer();
-          } catch (err) {
-            throw await asInputErrorIfUndecodable(inputBuffer, err);
+        const encodeTarget = async (image: Sharp): Promise<Buffer> => {
+          if (settings.format === "psd") {
+            let pngBuffer: Buffer;
+            try {
+              pngBuffer = await image.png().toBuffer();
+            } catch (err) {
+              throw await asInputErrorIfUndecodable(inputBuffer, err);
+            }
+            const id = randomUUID();
+            const inputPath = join(tmpdir(), `psd-enc-in-${id}.png`);
+            const outputPath = join(tmpdir(), `psd-enc-out-${id}.psd`);
+            try {
+              await writeFile(inputPath, pngBuffer);
+              const cmd = await findMagickCmd();
+              await execFileAsync(cmd, magickArgs(cmd, [inputPath, `psd:${outputPath}`]), {
+                timeout: 120_000,
+              });
+              return await readFile(outputPath);
+            } finally {
+              await rm(inputPath, { force: true }).catch(() => {});
+              await rm(outputPath, { force: true }).catch(() => {});
+            }
           }
-          const id = randomUUID();
-          const inputPath = join(tmpdir(), `psd-enc-in-${id}.png`);
-          const outputPath = join(tmpdir(), `psd-enc-out-${id}.psd`);
-          try {
-            await writeFile(inputPath, pngBuffer);
-            const cmd = await findMagickCmd();
-            await execFileAsync(cmd, magickArgs(cmd, [inputPath, `psd:${outputPath}`]), {
-              timeout: 120_000,
-            });
-            buffer = await readFile(outputPath);
-          } finally {
-            await rm(inputPath, { force: true }).catch(() => {});
-            await rm(outputPath, { force: true }).catch(() => {});
+          if (settings.format === "heic" || settings.format === "heif") {
+            let pngBuffer: Buffer;
+            try {
+              pngBuffer = await image.png().toBuffer();
+            } catch (err) {
+              throw await asInputErrorIfUndecodable(inputBuffer, err);
+            }
+            return await encodeHeic(pngBuffer, settings.quality);
           }
-        } else if (settings.format === "heic" || settings.format === "heif") {
-          let pngBuffer: Buffer;
-          try {
-            pngBuffer = await image.png().toBuffer();
-          } catch (err) {
-            throw await asInputErrorIfUndecodable(inputBuffer, err);
-          }
-          buffer = await encodeHeic(pngBuffer, settings.quality);
-        } else {
           const result = await convert(image, settings as Parameters<typeof convert>[1]);
           try {
-            buffer = await result.toBuffer();
+            return await result.toBuffer();
           } catch (err) {
             throw await asInputErrorIfUndecodable(inputBuffer, err);
           }
+        };
+
+        let buffer: Buffer;
+        if (needsPerFrame(animation)) {
+          // APNG never travels on Sharp's stacked strip, so it converts one
+          // frame at a time into whichever animated container the target asks
+          // for (#1181). needsPerFrame only answers for the animated
+          // containers, so PNG is the fallback that cannot be reached.
+          const target: "gif" | "webp" | "png" =
+            settings.format === "gif" || settings.format === "webp" ? settings.format : "png";
+          const perFrame = await runPerFrame(
+            inputBuffer,
+            outputFormatFor(target, settings.quality),
+            async (frame) => {
+              const result = await convert(sharp(frame), { format: "png" });
+              return result.toBuffer();
+            },
+          );
+          if (!perFrame) throw new Error("APNG frames must convert one at a time");
+          buffer = perFrame;
+        } else {
+          const image = isSvgBuffer(inputBuffer)
+            ? openSvgAtDensity(inputBuffer, 300)
+            : openAnimated(inputBuffer, animation);
+          buffer = await encodeTarget(image);
         }
 
         // Change filename extension to match the output format

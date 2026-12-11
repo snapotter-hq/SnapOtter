@@ -249,6 +249,11 @@ def _decode_mountinfo_path(value: str) -> str:
 def _map_cgroup_membership(
     *, mount_root: str, mount_point: str, membership: str
 ) -> str | None:
+    if any(
+        _has_parent_path_segment(value)
+        for value in (mount_root, mount_point, membership)
+    ):
+        return None
     root = posixpath.normpath(mount_root)
     member = posixpath.normpath(membership)
     mounted = posixpath.normpath(mount_point)
@@ -281,6 +286,214 @@ def _read_reason(error: BaseException) -> str:
     return str(error)
 
 
+_CGROUP_RESOLUTION_MESSAGE = "unable to resolve the process cgroup memory capacity"
+
+
+@dataclasses.dataclass(frozen=True)
+class _MountInfoRecord:
+    # Same fields as MountInfoRecord in packages/ai/src/runtime-resources.ts.
+    mount_id: int
+    parent_id: int
+    device: str
+    filesystem: str
+    root: str
+    mount_point: str
+    controllers: frozenset[str]
+
+
+@dataclasses.dataclass(frozen=True)
+class _CgroupMembership:
+    kind: str
+    controllers: frozenset[str]
+    path: str
+
+
+def _has_parent_path_segment(value: str) -> bool:
+    return ".." in value.split("/")
+
+
+def _is_strict_path_prefix(parent: str, child: str) -> bool:
+    if parent == "/":
+        return child != "/"
+    return child.startswith(parent + "/")
+
+
+def _is_path_prefix(parent: str, child: str) -> bool:
+    return parent == child or _is_strict_path_prefix(parent, child)
+
+
+def _path_depth(value: str) -> int:
+    return len([part for part in value.split("/") if part])
+
+
+def _normalized_absolute_path(value: str) -> str | None:
+    if not value.startswith("/") or _has_parent_path_segment(value):
+        return None
+    return posixpath.normpath(value)
+
+
+def _parse_mountinfo(raw: str) -> list[_MountInfoRecord]:
+    # Mirrors parseMountInfo in packages/ai/src/runtime-resources.ts. Every
+    # mount is kept, not only the cgroup ones, because visibility between
+    # overlapping mounts is what decides which cgroup actually owns a path.
+    mounts: list[_MountInfoRecord] = []
+    for line in raw.splitlines():
+        fields = line.split(" ")
+        try:
+            separator = fields.index("-")
+        except ValueError:
+            continue
+        if separator < 6 or separator + 2 >= len(fields):
+            continue
+        if (
+            re.fullmatch(r"[1-9][0-9]*", fields[0]) is None
+            or re.fullmatch(r"[1-9][0-9]*", fields[1]) is None
+            or re.fullmatch(r"[0-9]+:[0-9]+", fields[2]) is None
+        ):
+            raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+        decoded_mount_point = _decode_mountinfo_path(fields[4])
+        if not decoded_mount_point.startswith("/") or _has_parent_path_segment(
+            decoded_mount_point
+        ):
+            raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+        mounts.append(
+            _MountInfoRecord(
+                mount_id=int(fields[0]),
+                parent_id=int(fields[1]),
+                device=fields[2],
+                filesystem=fields[separator + 1],
+                root=_decode_mountinfo_path(fields[3]),
+                mount_point=posixpath.normpath(decoded_mount_point),
+                controllers=frozenset(",".join(fields[separator + 3 :]).split(",")),
+            )
+        )
+    return mounts
+
+
+def _parse_visible_mounts(raw: str) -> list[_MountInfoRecord]:
+    # Mirrors parseVisibleMounts in packages/ai/src/runtime-resources.ts: a
+    # mount whose path is shadowed by a later mount at the same point, or by a
+    # mount of another filesystem/device, is not visible at that path.
+    mounts = _parse_mountinfo(raw)
+    mounts_by_id: dict[int, _MountInfoRecord] = {}
+    for mount in mounts:
+        if mount.mount_id in mounts_by_id:
+            raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+        mounts_by_id[mount.mount_id] = mount
+
+    parent_states: dict[int, str] = {}
+
+    def validate_parent_chain(mount: _MountInfoRecord) -> None:
+        if mount.parent_id == mount.mount_id:
+            if mount.mount_point != "/":
+                raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+            parent_states[mount.mount_id] = "visited"
+            return
+        state = parent_states.get(mount.mount_id)
+        if state == "visiting":
+            raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+        if state == "visited":
+            return
+        parent_states[mount.mount_id] = "visiting"
+        parent = mounts_by_id.get(mount.parent_id)
+        if parent is not None:
+            validate_parent_chain(parent)
+        parent_states[mount.mount_id] = "visited"
+
+    for mount in mounts:
+        validate_parent_chain(mount)
+
+    covered_ids: set[int] = set()
+    for mount in mounts:
+        parent = mounts_by_id.get(mount.parent_id)
+        if (
+            parent is not None
+            and parent.mount_id != mount.mount_id
+            and parent.mount_point == mount.mount_point
+        ):
+            covered_ids.add(parent.mount_id)
+
+    visible_mounts: list[_MountInfoRecord] = []
+    visible_ids: set[int] = set()
+    top_mounts = sorted(
+        (mount for mount in mounts if mount.mount_id not in covered_ids),
+        key=lambda mount: _path_depth(mount.mount_point),
+    )
+    for mount in top_mounts:
+        containing_parent = mounts_by_id.get(mount.parent_id)
+        while (
+            containing_parent is not None
+            and containing_parent.mount_point == mount.mount_point
+        ):
+            if containing_parent.parent_id == containing_parent.mount_id:
+                containing_parent = None
+                break
+            containing_parent = mounts_by_id.get(containing_parent.parent_id)
+
+        longest_visible_prefix: _MountInfoRecord | None = None
+        for visible_mount in visible_mounts:
+            if _is_strict_path_prefix(
+                visible_mount.mount_point, mount.mount_point
+            ) and (
+                longest_visible_prefix is None
+                or len(visible_mount.mount_point)
+                > len(longest_visible_prefix.mount_point)
+            ):
+                longest_visible_prefix = visible_mount
+
+        if containing_parent is not None:
+            visible = (
+                containing_parent.mount_id in visible_ids
+                and longest_visible_prefix is not None
+                and longest_visible_prefix.mount_id == containing_parent.mount_id
+            )
+        else:
+            visible = longest_visible_prefix is None
+        if visible:
+            if any(
+                candidate.mount_point == mount.mount_point
+                for candidate in visible_mounts
+            ):
+                raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+            visible_mounts.append(mount)
+            visible_ids.add(mount.mount_id)
+
+    return visible_mounts
+
+
+def _has_consistent_cgroup_path(
+    selected: _MountInfoRecord,
+    path: str,
+    visible_mounts: Sequence[_MountInfoRecord],
+) -> bool:
+    # Mirrors hasConsistentCgroupPath in packages/ai/src/runtime-resources.ts.
+    owner: _MountInfoRecord | None = None
+    for mount in visible_mounts:
+        if _is_path_prefix(mount.mount_point, path) and (
+            owner is None or len(mount.mount_point) > len(owner.mount_point)
+        ):
+            owner = mount
+    if owner is None:
+        return False
+    if owner.mount_id == selected.mount_id:
+        return True
+    if (
+        owner.filesystem != selected.filesystem
+        or owner.device != selected.device
+        or not _is_strict_path_prefix(selected.mount_point, owner.mount_point)
+    ):
+        return False
+
+    selected_root = _normalized_absolute_path(selected.root)
+    owner_root = _normalized_absolute_path(owner.root)
+    if selected_root is None or owner_root is None:
+        return False
+    relative_mount_point = posixpath.relpath(owner.mount_point, selected.mount_point)
+    return owner_root == posixpath.normpath(
+        posixpath.join(selected_root, relative_mount_point)
+    )
+
+
 def _process_cgroup_memory_limits() -> list[int] | None:
     # Every refusal names the file and what was wrong with it, worded like
     # packages/ai/src/runtime-resources.ts so the API and the installer read
@@ -295,7 +508,7 @@ def _process_cgroup_memory_limits() -> list[int] | None:
             ) from error
         return None
 
-    memberships: list[tuple[str, str]] = []
+    memberships: list[_CgroupMembership] = []
     membership_lines = membership_raw.splitlines()
     if sys.platform.startswith("linux") and not membership_lines:
         raise PreflightError(
@@ -321,12 +534,34 @@ def _process_cgroup_memory_limits() -> list[int] | None:
                 )
             continue
         hierarchy, controllers_raw, membership = fields
-        controllers = set(filter(None, controllers_raw.split(",")))
+        controllers = frozenset(filter(None, controllers_raw.split(",")))
         if hierarchy == "0" and not controllers:
-            memberships.append(("cgroup2", membership))
+            memberships.append(
+                _CgroupMembership(
+                    kind="cgroup2", controllers=controllers, path=membership
+                )
+            )
         elif "memory" in controllers:
-            memberships.append(("cgroup", membership))
-    if not memberships:
+            memberships.append(
+                _CgroupMembership(
+                    kind="cgroup", controllers=controllers, path=membership
+                )
+            )
+    # With both a v1 memory controller and the unified hierarchy present, the
+    # v1 membership owns the memory limit. The API selects the same way, and
+    # picking the deeper-root v2 mount instead is how the two probes drifted
+    # apart (#1678).
+    v1_memory_memberships = [
+        candidate
+        for candidate in memberships
+        if candidate.kind == "cgroup" and "memory" in candidate.controllers
+    ]
+    selected_memberships = (
+        v1_memory_memberships
+        if v1_memory_memberships
+        else [candidate for candidate in memberships if candidate.kind == "cgroup2"]
+    )
+    if not selected_memberships:
         return None
 
     try:
@@ -337,104 +572,105 @@ def _process_cgroup_memory_limits() -> list[int] | None:
             f"/proc/self/mountinfo: {_read_reason(error)}"
         ) from error
 
-    mounts: list[tuple[str, str, str, set[str]]] = []
-    for line in mountinfo_raw.splitlines():
-        fields = line.split(" ")
-        try:
-            separator = fields.index("-")
-        except ValueError:
-            continue
-        if separator < 6 or separator + 2 >= len(fields):
-            continue
-        filesystem = fields[separator + 1]
-        if filesystem not in {"cgroup", "cgroup2"}:
-            continue
-        controllers = set(",".join(fields[separator + 3 :]).split(","))
-        mounts.append(
-            (
-                filesystem,
-                _decode_mountinfo_path(fields[3]),
-                _decode_mountinfo_path(fields[4]),
-                controllers,
-            )
-        )
+    visible_mounts = _parse_visible_mounts(mountinfo_raw)
+    cgroup_mounts = [
+        mount
+        for mount in visible_mounts
+        if mount.filesystem in {"cgroup", "cgroup2"}
+    ]
 
-    selected: tuple[str, str, str] | None = None
-    selected_root_length = -1
-    for kind, membership in memberships:
-        for filesystem, mount_root, mount_point, controllers in mounts:
-            if filesystem != kind or (
-                filesystem == "cgroup" and "memory" not in controllers
+    selected_mounts: list[tuple[_MountInfoRecord, str, str]] = []
+    for membership_record in selected_memberships:
+        covered = False
+        for mount in cgroup_mounts:
+            if mount.filesystem != membership_record.kind or (
+                mount.filesystem == "cgroup" and "memory" not in mount.controllers
             ):
                 continue
             process_path = _map_cgroup_membership(
-                mount_root=mount_root,
-                mount_point=mount_point,
-                membership=membership,
+                mount_root=mount.root,
+                mount_point=mount.mount_point,
+                membership=membership_record.path,
             )
-            if process_path is None or len(mount_root) <= selected_root_length:
+            if process_path is None:
                 continue
-            selected = (
-                mount_point,
-                process_path,
-                "memory.max" if filesystem == "cgroup2" else "memory.limit_in_bytes",
+            covered = True
+            selected_mounts.append(
+                (
+                    mount,
+                    process_path,
+                    "memory.max"
+                    if mount.filesystem == "cgroup2"
+                    else "memory.limit_in_bytes",
+                )
             )
-            selected_root_length = len(mount_root)
-    if selected is None:
-        # Nothing matched, so the first membership is as uncovered as the rest.
-        kind, membership = memberships[0]
-        mount_kind = "cgroup2" if kind == "cgroup2" else "cgroup v1"
-        raise PreflightError(
-            "unable to resolve the process cgroup memory capacity: "
-            f"no {mount_kind} memory mount in /proc/self/mountinfo covers "
-            f"{_quoted(membership)}"
-        )
+        if not covered:
+            mount_kind = (
+                "cgroup2" if membership_record.kind == "cgroup2" else "cgroup v1"
+            )
+            raise PreflightError(
+                "unable to resolve the process cgroup memory capacity: "
+                f"no {mount_kind} memory mount in /proc/self/mountinfo covers "
+                f"{_quoted(membership_record.path)}"
+            )
 
-    mount_point, current, filename = selected
     limits: list[int] = []
-    while True:
-        limit_path = posixpath.join(current, filename)
-        try:
-            raw = Path(limit_path).read_text(encoding="ascii").strip()
-        except FileNotFoundError as error:
-            # A v2 level has no memory.max when the memory controller isn't
-            # enabled there (always so at the root). That means no limit at
-            # this level, provided the level itself is readable. Matches
-            # packages/ai/src/runtime-resources.ts.
-            if filename != "memory.max":
+    for mount, process_path, filename in selected_mounts:
+        # A path owned by a different filesystem, device, or root at the same
+        # point is not this cgroup's limit, so the probe refuses it rather than
+        # reading someone else's file.
+        if not _has_consistent_cgroup_path(mount, process_path, visible_mounts):
+            raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+        current = process_path
+        while True:
+            limit_path = posixpath.join(current, filename)
+            if not _has_consistent_cgroup_path(mount, limit_path, visible_mounts):
+                raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+            try:
+                raw = Path(limit_path).read_text(encoding="ascii").strip()
+            except FileNotFoundError as error:
+                # A v2 level has no memory.max when the memory controller isn't
+                # enabled there (always so at the root). That means no limit at
+                # this level, provided the level itself is readable. Matches
+                # packages/ai/src/runtime-resources.ts.
+                if filename != "memory.max":
+                    raise PreflightError(
+                        "unable to read the process cgroup memory capacity from "
+                        f"{limit_path}: {_read_reason(error)}"
+                    ) from error
+                controllers_path = posixpath.join(current, "cgroup.controllers")
+                if not _has_consistent_cgroup_path(
+                    mount, controllers_path, visible_mounts
+                ):
+                    raise PreflightError(_CGROUP_RESOLUTION_MESSAGE)
+                try:
+                    Path(controllers_path).read_text(encoding="ascii")
+                except (OSError, ValueError) as controllers_error:
+                    raise PreflightError(
+                        "unable to read the process cgroup memory capacity from "
+                        f"{controllers_path} (memory.max is absent): "
+                        f"{_read_reason(controllers_error)}"
+                    ) from controllers_error
+            except (OSError, ValueError) as error:
+                # ValueError also covers an embedded NUL from a decoded mountinfo
+                # path, not only a UnicodeError.
                 raise PreflightError(
                     "unable to read the process cgroup memory capacity from "
                     f"{limit_path}: {_read_reason(error)}"
                 ) from error
-            controllers_path = posixpath.join(current, "cgroup.controllers")
-            try:
-                Path(controllers_path).read_text(encoding="ascii")
-            except (OSError, ValueError) as controllers_error:
-                raise PreflightError(
-                    "unable to read the process cgroup memory capacity from "
-                    f"{controllers_path} (memory.max is absent): "
-                    f"{_read_reason(controllers_error)}"
-                ) from controllers_error
-        except (OSError, ValueError) as error:
-            # ValueError also covers an embedded NUL from a decoded mountinfo
-            # path, not only a UnicodeError.
-            raise PreflightError(
-                "unable to read the process cgroup memory capacity from "
-                f"{limit_path}: {_read_reason(error)}"
-            ) from error
-        else:
-            if raw != "max" and not raw.isdecimal():
-                raise PreflightError(
-                    f"malformed cgroup memory capacity in {limit_path}: {_quoted(raw)}"
-                )
-            if raw != "max" and int(raw) > 0:
-                limits.append(int(raw))
-        if current == mount_point:
-            break
-        parent = posixpath.dirname(current)
-        if parent == current or not parent.startswith(mount_point):
-            break
-        current = parent
+            else:
+                if raw != "max" and not raw.isdecimal():
+                    raise PreflightError(
+                        f"malformed cgroup memory capacity in {limit_path}: {_quoted(raw)}"
+                    )
+                if raw != "max" and int(raw) > 0:
+                    limits.append(int(raw))
+            if current == mount.mount_point:
+                break
+            parent = posixpath.dirname(current)
+            if parent == current or not parent.startswith(mount.mount_point):
+                break
+            current = parent
     return limits
 
 

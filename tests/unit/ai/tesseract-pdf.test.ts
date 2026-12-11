@@ -9,9 +9,10 @@ import { isToolInputError } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
-const { mockSpawn, mockRunAdaptiveTesseract, mockStatfs } = vi.hoisted(() => ({
+const { mockSpawn, mockRunAdaptiveTesseract, mockRunTesseract, mockStatfs } = vi.hoisted(() => ({
   mockSpawn: vi.fn(),
   mockRunAdaptiveTesseract: vi.fn(),
+  mockRunTesseract: vi.fn(),
   mockStatfs: vi.fn(),
 }));
 
@@ -22,7 +23,7 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
 }));
 vi.mock("../../../packages/ai/src/tesseract.js", () => ({
   runAdaptiveTesseract: mockRunAdaptiveTesseract,
-  runTesseract: vi.fn(),
+  runTesseract: mockRunTesseract,
 }));
 
 import {
@@ -123,10 +124,31 @@ describe("parsePdfPageSpec", () => {
     expect(() => parsePdfPageSpec("1,11", 10)).toThrow("document has 10 pages");
   });
 
-  it("rejects selections over the fixed safety cap before rasterization", () => {
+  it("defaults to the fixed 50-page safety cap before rasterization", () => {
     expect(MAX_PDF_OCR_PAGES).toBe(50);
     expect(() => parsePdfPageSpec("1-51", 100)).toThrow("Too many pages for OCR (max 50)");
     expect(() => parsePdfPageSpec("all", 51)).toThrow("Too many pages for OCR (max 50)");
+  });
+
+  it("accepts a selection over 50 pages when the caller raises the cap", () => {
+    expect(parsePdfPageSpec("all", 120, 120)).toHaveLength(120);
+    expect(parsePdfPageSpec("1-51", 100, 60)).toHaveLength(51);
+  });
+
+  it("names the caller's lowered cap in the error", () => {
+    expect(() => parsePdfPageSpec("all", 30, 10)).toThrow(
+      "Too many pages for OCR (max 10), selection has 30",
+    );
+  });
+
+  it("lifts the cap when the caller passes 0", () => {
+    expect(parsePdfPageSpec("all", 300, 0)).toHaveLength(300);
+  });
+
+  it("rejects a negative page cap", () => {
+    expect(() => parsePdfPageSpec("all", 3, -1)).toThrow(
+      "PDF OCR page cap must be a non-negative integer",
+    );
   });
 
   it("reports the resolved selection size in the cap error", () => {
@@ -163,6 +185,23 @@ describe("parsePdfPageSpec", () => {
 });
 
 describe("runTesseractPdf", () => {
+  it("honors a caller-lowered page cap before rasterizing", async () => {
+    mockSuccessfulGhostscript(3);
+
+    await expect(
+      preparePdfOcrPages(inputPath, scratchDir, { pages: "all", maxPages: 2 }),
+    ).rejects.toThrow("Too many pages for OCR (max 2), selection has 3");
+  });
+
+  it("lifts the default page cap when the caller passes 0", async () => {
+    mockSuccessfulGhostscript(60);
+
+    const result = await runTesseractPdf(inputPath, scratchDir, { pages: "all", maxPages: 0 });
+
+    expect(result.pages).toBe(60);
+    expect(mockRunAdaptiveTesseract).toHaveBeenCalledTimes(60);
+  });
+
   it("can prepare ordered raster pages for the isolated accurate runtime", async () => {
     mockSuccessfulGhostscript(3);
 
@@ -266,6 +305,71 @@ describe("runTesseractPdf", () => {
     await runTesseractPdf(inputPath, scratchDir, { pages: "1", enhance: true });
 
     expect(basename(mockRunAdaptiveTesseract.mock.calls[0][0])).toBe("enhanced-page-1.png");
+  });
+
+  it("renders one searchable PDF per page with the layout the adaptive pass chose", async () => {
+    mockSuccessfulGhostscript(2);
+    mockRunAdaptiveTesseract.mockImplementation(async (pagePath: string) => ({
+      text: `Text from ${basename(pagePath)}\n`,
+      layout: { pageSegmentationMode: 11, languages: "eng+deu+fra+spa" },
+      engine: "tesseract",
+      provider: "native",
+      device: "cpu",
+    }));
+    mockRunTesseract.mockImplementation(
+      async (_path: string, options: { pdfOutputPath: string }) => {
+        writeFileSync(options.pdfOutputPath, "%PDF-1.4 searchable");
+        return { text: "", engine: "tesseract", provider: "native", device: "cpu" };
+      },
+    );
+    const pdfOutputDir = join(scratchDir, "searchable");
+    const onProgress = vi.fn();
+
+    const result = await runTesseractPdf(inputPath, scratchDir, {
+      pages: "1-2",
+      outputFormat: "pdf",
+      pdfOutputDir,
+      onProgress,
+    });
+
+    expect(result.pdfPages).toEqual([
+      { page: 1, path: join(pdfOutputDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(pdfOutputDir, "ocr-page-2.pdf") },
+    ]);
+    expect(result.text).toBe(
+      "--- Page 1 ---\n\nText from page-1.png\n\n--- Page 2 ---\n\nText from page-2.png",
+    );
+    expect(mockRunTesseract).toHaveBeenCalledTimes(2);
+    expect(mockRunTesseract.mock.calls[0][1]).toMatchObject({
+      language: "auto",
+      outputFormat: "pdf",
+      pdfOutputPath: join(pdfOutputDir, "ocr-page-1.pdf"),
+      pageSegmentationMode: 11,
+      tesseractLanguages: "eng+deu+fra+spa",
+    });
+    expect(onProgress).toHaveBeenCalledWith(5, "Rendering searchable PDF page 1");
+  });
+
+  it("reports no page PDFs for a transcript-only run", async () => {
+    mockSuccessfulGhostscript(1);
+
+    const result = await runTesseractPdf(inputPath, scratchDir, { pages: "1" });
+
+    expect(result.pdfPages).toBeUndefined();
+    expect(mockRunTesseract).not.toHaveBeenCalled();
+  });
+
+  it("rejects searchable PDF output without a destination directory", async () => {
+    await expect(runTesseractPdf(inputPath, scratchDir, { outputFormat: "pdf" })).rejects.toThrow(
+      "Searchable PDF output needs a directory for its page PDFs",
+    );
+    expect(mockRunAdaptiveTesseract).not.toHaveBeenCalled();
+  });
+
+  it("rejects a page PDF directory on a transcript-only run", async () => {
+    await expect(
+      runTesseractPdf(inputPath, scratchDir, { pdfOutputDir: join(scratchDir, "searchable") }),
+    ).rejects.toThrow("A searchable PDF output directory is only valid for PDF output");
   });
 
   it("reduces DPI to keep oversized pages under dimension and pixel limits", async () => {

@@ -1,9 +1,9 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 8d0eb491167d
 i18n_hash_version: 2
+i18n_output_hash: 8612d526e883
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API संदर्भ {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | उपयोगकर्ता की भूमिका या टीम अपडेट करें |
 | `POST` | `/api/auth/users/:id/reset-password` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | उपयोगकर्ता का पासवर्ड रीसेट करें |
 | `DELETE` | `/api/auth/users/:id` | एडमिन (`users:manage`; लक्ष्य प्राधिकार) | एक उपयोगकर्ता हटाएँ |
-| `GET` | `/api/v1/config/auth` | सार्वजनिक | जाँचें कि प्रमाणीकरण सक्षम है या नहीं (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | सार्वजनिक | जाँचें कि प्रमाणीकरण सक्षम है या नहीं और कौन-सी SSO विधियाँ उपलब्ध हैं |
 | `POST` | `/api/auth/mfa/enroll` | प्रमाणित | TOTP MFA नामांकन शुरू करें। एंटरप्राइज़ `mfa` फ़ीचर आवश्यक है |
 | `POST` | `/api/auth/mfa/verify` | प्रमाणित | TOTP कोड के साथ MFA नामांकन की पुष्टि करें |
 | `POST` | `/api/auth/mfa/complete` | सार्वजनिक | एक लंबित MFA लॉगिन चुनौती पूरी करें |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | सार्वजनिक | SAML असर्शन कंज़्यूमर सर्विस |
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
+
+`GET /api/v1/config/auth` हर instance पर `authEnabled` और `ssoEnforced` लौटाता है। OIDC केवल तब `oidcEnabled`, `oidcProviderName` (सेट न होने पर null) और `oidcLoginUrl` जोड़ता है जब OIDC सक्षम हो। SAML केवल तब `samlEnabled`, `samlProviderName` और `samlLoginUrl` जोड़ता है जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब मौजूद होता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो।
 
 ### अनुमतियाँ {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | टूल ID | नाम | मुख्य सेटिंग्स |
 |---------|------|-------------|
-| `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, साथ ही 23 सोशल मीडिया प्रीसेट |
+| `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 सोशल मीडिया कैनवास आईडी), `background` (contain के लिए hex पैडिंग रंग) |
 | `crop` | क्रॉप | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | रोटेट और फ़्लिप | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | दस्तावेज़ स्कैन करें | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | रोटेट और फ़्लिप | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; केवल PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF काले रहते हैं) |
 | `convert` | कन्वर्ट | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | कम्प्रेस | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | फ़ॉर्म के लिए हस्ताक्षर | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### ऑप्टिमाइज़ेशन {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG ऑप्टिमाइज़ | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | मेटाडेटा हटाएँ | - |
 | `edit-metadata` | मेटाडेटा संपादित करें | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | इमेज DPI सेट करें | `dpi` (1-2400, प्रीसेट 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | बल्क रीनेम | `pattern` (`{n}`, `{date}`, `{original}` का समर्थन करता है), `startIndex`, `padding` |
 | `image-to-pdf` | इमेज से PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | फ़ेविकॉन जेनरेटर | `padding`, `backgroundColor`, `borderRadius` - सभी मानक आकार जेनरेट करता है |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | टूल ID | नाम | मुख्य सेटिंग्स |
 |---------|------|-------------|
-| `collage` | कोलाज / ग्रिड | `template` (25+ लेआउट), `gap`, `backgroundColor`, `borderRadius` - मल्टी-फ़ाइल |
+| `collage` | कोलाज / ग्रिड | `template`, `gap`, `backgroundColor`, `borderRadius` - मल्टी-फ़ाइल |
 | `stitch` | स्टिच / कम्बाइन | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - मल्टी-फ़ाइल |
 | `split` | इमेज स्प्लिटिंग | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | बॉर्डर और फ़्रेम | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | FPS बदलें | `fps` (1-120) |
 | `video-color` | वीडियो रंग | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | वीडियो रिवर्स करें | - (अधिकतम 5 मिनट) |
+| `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | ऑडियो नॉर्मलाइज़ करें | - (EBU R128) |
-| `aspect-pad` | एस्पेक्ट पैड | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | एस्पेक्ट पैड | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | ब्लर पैड | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | वीडियो वॉटरमार्क करें | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | वीडियो स्थिर करें | `smoothing` (5-60, फ़्रेम में) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | ऑडियो ट्रिम करें | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | वॉल्यूम समायोजित करें | `gainDb` (-30 से 30) |
 | `normalize-audio` | ऑडियो नॉर्मलाइज़ करें | - (EBU R128, -16 LUFS) |
-| `fade-audio` | ऑडियो फ़ेड करें | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | ऑडियो फ़ेड करें | `fadeInS` (0-30), `fadeOutS` (0-30); कम से कम एक मान 0 से अधिक होना चाहिए |
 | `reverse-audio` | ऑडियो रिवर्स करें | - |
 | `audio-speed` | ऑडियो गति | `factor` (0.25-4) |
 | `pitch-shift` | पिच शिफ़्ट | `semitones` (-12 से 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A कन्वर्ट | - (आर्काइवल PDF/A-2) |
 | `crop-pdf` | PDF क्रॉप करें | `mode` (uniform/sides/region), `margin` (0-2000 पॉइंट), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF पेज का आकार बदलें | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (डिफ़ॉल्ट: true), `margin` (पॉइंट्स में, 0-72, डिफ़ॉल्ट 0) |
 | `booklet-pdf` | बुकलेट PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF वॉटरमार्क करें | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF पेज नंबर | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF फ़्लैटन करें | - (फ़ॉर्म और एनोटेशन बेक करता है) |
+| `fill-pdf-form` | PDF फ़ॉर्म भरें | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF रीडैक्ट करें | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF साइन करें | PDF `file`, सिग्नेचर फ़ाइलें `sig0`, `sig1`, और `placements` JSON ऐरे के साथ कस्टम मल्टीपार्ट रूट |
 | `pdf-to-text` | PDF से टेक्स्ट | - |
+| `pdf-to-excel` | PDF से Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF से Word | - |
+| `extract-pdf-images` | PDF से इमेज निकालें | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF से Markdown | - (`.md` फ़ाइल लौटाता है) |
 | `pdf-metadata` | PDF मेटाडेटा | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | डॉक्यूमेंट कन्वर्ट करें | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | चार्ट मेकर | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV से Excel | `sheet` (XLSX इनपुट के लिए वर्कशीट संख्या) - द्विदिशात्मक |
 | `csv-json` | CSV से JSON | `pretty` (bool) - द्विदिशात्मक |
+| `csv-to-sql` | CSV / Excel से SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX वर्कशीट) |
 | `json-xml` | JSON से XML | `pretty` (bool) - द्विदिशात्मक |
 | `split-csv` | CSV स्प्लिट करें | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV मर्ज करें | - (मल्टी-फ़ाइल, मेल खाते कॉलम) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | एक नामित पाइपलाइन सहेजें (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | सहेजी गई पाइपलाइन की सूची बनाएँ (एडमिन सभी देखते हैं; उपयोगकर्ता अपनी देखते हैं) |
+| `GET` | `/api/v1/pipeline/:id` | सहेजी गई पाइपलाइन पढ़ें (स्वामी, एडमिन या स्वामी रहित पुरानी पाइपलाइन) |
+| `PUT` | `/api/v1/pipeline/:id` | पाइपलाइन का नाम, विवरण और चरण अपडेट करें (स्वामी या एडमिन) |
 | `DELETE` | `/api/v1/pipeline/:id` | हटाएँ (मालिक या एडमिन) |
-| `GET` | `/api/v1/pipeline/tools` | पाइपलाइन चरणों के लिए मान्य टूल ID की सूची बनाएँ |
+| `GET` | `/api/v1/pipeline/tools` | पाइपलाइन चरणों के लिए मान्य टूल ID की सूची बनाएँ, साथ में नाम, मोडैलिटी और स्वीकृत इनपुट जब टूल में कैटलॉग मेटाडेटा हो |
 
 ## प्रगति ट्रैकिंग {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 आप `POST /api/v1/jobs/:jobId/cancel` के साथ किसी क्यू किए गए या चल रहे जॉब के लिए रद्दीकरण का अनुरोध कर सकते हैं। प्रतिक्रिया `{"canceled":true|false}` है।
@@ -778,5 +791,6 @@ SCIM डिस्कवरी एंडपॉइंट सार्वजनि�
 | 413 | फ़ाइल बहुत बड़ी (`MAX_UPLOAD_SIZE_MB` देखें) |
 | 422 | सत्यापन के बाद प्रोसेसिंग विफल |
 | 429 | रेट लिमिटेड (`RATE_LIMIT_PER_MIN` देखें) |
-| 501 | आवश्यक AI फ़ीचर बंडल इंस्टॉल नहीं है (`FEATURE_NOT_INSTALLED`) |
+| 409 | आवश्यक AI फ़ीचर बंडल इंस्टॉल नहीं है (`FEATURE_NOT_INSTALLED`) |
 | 500 | आंतरिक सर्वर त्रुटि |
+| 503 | सर्वर अपलोड या परिणाम संग्रहीत नहीं कर सकता, या आवश्यक इंजन चला नहीं सकता। `code` बताता है कि कौन-सी स्थिति है। संग्रहण गड़बड़ी इनमें से एक है: `workspace-cap` (अपलोड शेष कार्यक्षेत्र संग्रहण में नहीं फ़िट होता), `disk-free-floor` (डिस्क खाली स्थान की निचली सीमा से नीचे है), `storage-full`, `storage-not-writable`, `storage-write-failed` या `storage-unavailable` (स्थानीय फ़ाइल सिस्टम या S3 सेवा तक नहीं पहुँचा जा सकता)। `ENGINE_UNAVAILABLE` का अर्थ है कि डिकोडर, ffprobe या qpdf नहीं चल सका। थोड़ी देर बाद पुनः प्रयास करें। संग्रहण गड़बड़ी स्थान खाली होने या संग्रहण सेवा ठीक होने पर हट जाती है; `ENGINE_UNAVAILABLE` तब हटती है जब कोई व्यवस्थापक इंजन की मरम्मत या पुनःस्थापना करता है। |

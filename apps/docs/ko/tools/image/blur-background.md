@@ -1,8 +1,9 @@
 ---
 description: "AI를 사용하여 피사체를 선명하게 유지하면서 배경을 흐리게 합니다."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 72bcc93b31b9
+i18n_output_hash: 307e1265017e
+i18n_hash_version: 2
 ---
 
 # Blur Background {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## 참고 사항 {#notes}
 
 - 이 도구는 `202 Accepted`을(를) 반환하고 비동기적으로 처리하는 AI 기반 도구입니다. 진행 상황 업데이트와 최종 결과를 받으려면 SSE 엔드포인트에 연결하세요.
-- **background-removal** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 `501`을(를) 반환합니다.
+- **background-removal** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없는 경우 `409`을(를) 반환합니다.
 - 강도 값이 높을수록 더 강한 블러 효과가 생성됩니다. 80을 초과하는 값은 뚜렷한 보케 같은 분리 효과를 만듭니다.
 - HEIC, RAW, PSD, SVG 입력은 처리 전에 자동으로 디코딩됩니다.

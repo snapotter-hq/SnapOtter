@@ -171,7 +171,7 @@ describe("validateImageBuffer - empty and null-byte guards", () => {
 
 // --------------------------------------------------------------------------
 // Offset-0 magic bytes: exact-signature ACCEPT + flip-byte / truncate REJECT
-// These formats are all in CLI_DECODED_FORMATS or return before sharp, so the
+// These formats are all in SKIPS_SHARP_METADATA or return before sharp, so the
 // verdict is deterministic { valid, format, 0, 0 } without any real decode.
 // --------------------------------------------------------------------------
 
@@ -278,7 +278,7 @@ describe("validateImageBuffer - CLI-decoded magic bytes (exact / flip / truncate
 
 describe("validateImageBuffer - PFM magic detection", () => {
   it("detects the PFM color header 'PF' but fails synthetic sharp decode", async () => {
-    // "PF" is recognized as pfm; pfm is not in CLI_DECODED_FORMATS, so it goes
+    // "PF" is recognized as pfm; pfm is not in SKIPS_SHARP_METADATA, so it goes
     // to sharp, which cannot decode this stub -> exact metadata-failure reason.
     expectRejected(
       await validateImageBuffer(withLeadingBytes([0x50, 0x46])),

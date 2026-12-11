@@ -27,6 +27,9 @@ test.describe("Landing Homepage", () => {
   });
 
   test("navbar renders Book a Demo CTA", async ({ page }) => {
+    // The desktop Book a Demo button only appears from 2xl (see Navbar.astro),
+    // because the full localized desktop row needs that much room (#4521).
+    await page.setViewportSize({ width: 1536, height: 800 });
     await expect(page.getByRole("link", { name: "Book a Demo" }).first()).toBeVisible();
   });
 
@@ -230,6 +233,53 @@ test.describe("Landing Homepage", () => {
   });
 });
 
+test.describe("Navbar layout at the desktop breakpoint", () => {
+  const locales = [
+    { name: "English", path: "/" },
+    { name: "German", path: "/de/" },
+    { name: "Spanish", path: "/es/" },
+    { name: "Russian", path: "/ru/" },
+    { name: "Ukrainian", path: "/uk/" },
+  ];
+
+  for (const { name, path } of locales) {
+    test(`fits the nav row at 1024px in ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await page.goto(path);
+      await expect(page.locator("[data-nav-links]")).toBeVisible();
+      await expect(page.locator("[data-nav-ctas]")).toBeVisible();
+      await expect
+        .poll(() =>
+          page.locator("[data-nav-row]").evaluate((row) => row.scrollWidth - row.clientWidth),
+        )
+        .toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("keeps every desktop link and CTA at 1280px in Ukrainian", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/uk/");
+
+    const links = page.locator("[data-nav-links]");
+    await expect(links.getByRole("button", { name: "Продукт" })).toBeVisible();
+    for (const name of ["Enterprise", "Ціни", "Документація", "Поспілкуватися з людиною"]) {
+      await expect(links.getByRole("link", { name })).toBeVisible();
+    }
+
+    const ctas = page.locator("[data-nav-ctas]");
+    await expect(ctas.locator("[data-star-button]")).toBeVisible();
+    await expect(ctas.getByRole("link", { name: "Встановити" })).toBeVisible();
+  });
+
+  test("returns Book a Demo to the desktop nav on very wide screens", async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 800 });
+    await page.goto("/uk/");
+    await expect(
+      page.locator("[data-nav-ctas]").getByRole("link", { name: "Замовити демо" }),
+    ).toBeVisible();
+  });
+});
+
 test.describe("Navbar Star button", () => {
   test("shows the Star label and count on a wide English nav", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -241,23 +291,27 @@ test.describe("Navbar Star button", () => {
     await expect(star).toHaveAccessibleName(/^Star on GitHub \(.+\)$/);
   });
 
-  // The Ukrainian nav has no room for the label at the 1024px desktop breakpoint, so it drops to
-  // octocat + count. The row can still overflow without the label (#4521, and
-  // wider on Linux fonts), so assert only that the label is what gives way.
   test("drops the label when a localized nav would overflow", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 });
     await page.goto("/uk/");
     const star = page.locator("[data-star-button]");
+    await expect(star.getByText("Зірка", { exact: true })).toBeVisible();
+
+    // No real locale overflows at 1024 any more (#4521), so force the row wider
+    // than its container to exercise the resize fallback itself.
+    await page
+      .locator("[data-nav-links] > a")
+      .first()
+      .evaluate((el) => {
+        el.textContent = "Поспілкуватися з людиною ".repeat(8);
+      });
+    const row = page.locator("[data-nav-row]");
+    await expect
+      .poll(() => row.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeGreaterThan(0);
+
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await expect(star).toHaveAttribute("data-compact", "");
     await expect(star.getByText("Зірка", { exact: true })).toBeHidden();
-    const fullOverflow = await page.locator("[data-nav-row]").evaluate((row) => {
-      const button = row.querySelector<HTMLElement>("[data-star-button]");
-      if (!button) return 0;
-      delete button.dataset.compact;
-      const overflow = row.scrollWidth - row.clientWidth;
-      button.dataset.compact = "";
-      return overflow;
-    });
-    expect(fullOverflow).toBeGreaterThan(0);
   });
 });

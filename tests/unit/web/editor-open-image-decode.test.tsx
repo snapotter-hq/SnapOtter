@@ -59,6 +59,7 @@ import { captureHandledError } from "@/lib/analytics";
 import { EditorPage } from "@/pages/editor-page";
 import { useEditorStore } from "@/stores/editor-store";
 import type { CanvasObject } from "@/types/editor";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const SOURCE_IMAGE_FAILED = en.editor.ui.captureFailure.sourceImageFailed;
 
@@ -178,8 +179,7 @@ beforeEach(() => {
   }) as typeof document.createElement);
 
   let blobCounter = 0;
-  URL.createObjectURL = vi.fn(() => `blob:opened-${++blobCounter}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:opened-${++blobCounter}` });
 });
 
 afterEach(() => {

@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: edbc7320daa7
+i18n_output_hash: 6780fda0e36f
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Herramientas con dependencias entre paquetes:
 | `passport-photo` | `background-removal`, `face-detection` | Elimina el fondo y luego usa los puntos de referencia del rostro para encuadrar el recorte según las reglas de fotos de pasaporte y de identificación. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detecta rostros antes de ejecutar la mejora con GFPGAN o CodeFormer en las regiones de rostro seleccionadas. |
 
-Una herramienta está disponible solo cuando todos los paquetes requeridos están instalados, excepto OCR: su nivel `fast` integrado permanece disponible sin el paquete OCR opcional. Las instalaciones parciales son válidas y se manejan de forma incremental: los paquetes instalados se reutilizan, los paquetes faltantes se muestran como descargas y las instalaciones en cola se ejecutan una a la vez para que el entorno Python compartido no se modifique al mismo tiempo.
+Una herramienta está disponible solo cuando todos los paquetes requeridos están instalados. Dos paquetes son opcionales en lugar de obligatorios: el nivel `fast` integrado de OCR sigue disponible sin el paquete OCR, y `erase-object` se ejecuta con el modelo LaMa de `object-eraser-colorize` tanto si `inpaint-hq` está instalado como si no; el paquete opcional `inpaint-hq` solo lo actualiza al modo de alta calidad basado en difusión. Las instalaciones parciales son válidas y se manejan de forma incremental: los paquetes instalados se reutilizan, los paquetes faltantes se muestran como descargas y las instalaciones en cola se ejecutan una a la vez para que el entorno Python compartido no se modifique al mismo tiempo.
 
 ### Descarga a través de un mirror {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ Hay dos cosas que tener en cuenta. El paquete `ocr` ejecuta una comprobación pr
 
 ### Instalación precisa del tiempo de ejecución de OCR {#accurate-ocr-runtime-installation}
 
-El paquete OCR preciso es un tiempo de ejecución específico de la plataforma para el contenedor oficial Linux amd64 o Linux arm64. Ambas compilaciones utilizan Python 3.12. Ambas compilaciones ejecutan RapidOCR a través de `CPUExecutionProvider` de ONNX Runtime, por lo que el mismo paquete funciona solo en hosts de CPU y NVIDIA Docker. El tiempo de ejecución preciso requiere al menos 4 GiB de memoria efectiva: el límite cgroup del contenedor configurado; de lo contrario, la memoria del host. Un sistema por debajo de ese mínimo de compatibilidad firmado se rechaza antes de la descarga. Este requisito no se aplica al Fast OCR integrado. Las compilaciones de Bare-metal se rechazan porque sus libc y Python ABI no se pueden inferir de forma segura; Fast OCR permanece disponible cuando el host proporciona Tesseract y Ghostscript. Fast admite `auto`, `en`, `de`, `es`, `fr`, `zh` y `ja`, pero no coreano (`ko`). Por tanto, el coreano requiere un tiempo de ejecución preciso compatible y un nivel `balanced` o `best`; los hosts no compatibles reciben una respuesta explícita de incompatibilidad en lugar de volver silenciosamente a Fast.
+El paquete OCR preciso es un tiempo de ejecución específico de la plataforma para el contenedor oficial Linux amd64 o Linux arm64. Ambas compilaciones utilizan Python 3.12. Ambas compilaciones ejecutan RapidOCR a través de `CPUExecutionProvider` de ONNX Runtime, por lo que el mismo paquete funciona solo en hosts de CPU y NVIDIA Docker. El tiempo de ejecución preciso requiere al menos 4 GiB de memoria efectiva: el límite cgroup del contenedor configurado; de lo contrario, la memoria del host. Un sistema por debajo de ese mínimo de compatibilidad firmado se rechaza antes de la descarga. Este requisito no se aplica al Fast OCR integrado. Las compilaciones de Bare-metal se rechazan porque sus libc y Python ABI no se pueden inferir de forma segura; Fast OCR permanece disponible cuando el host proporciona Tesseract y Ghostscript. Fast admite `auto`, `en`, `de`, `es`, `fr`, `zh` y `ja`, pero no coreano (`ko`) ni árabe (`ar`). Por tanto, el coreano y el árabe requieren un tiempo de ejecución preciso compatible y un nivel `balanced` o `best`; los hosts no compatibles reciben una respuesta explícita de incompatibilidad en lugar de volver silenciosamente a Fast.
 
 El artefacto opcional tiene aproximadamente 208-234 MiB comprimidos y 409-488 MiB extraídos, según la arquitectura. El índice firmado vincula los recuentos exactos de bytes comprimidos y extraídos aplicados por el instalador. El Tesseract integrado agrega aproximadamente 25 MiB a la imagen oficial y no necesita archivos en `/data/ai`.
 
@@ -193,7 +193,7 @@ Desenfoca el fondo mientras mantiene nítido al sujeto.
 | `enhance` | booleano | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
 | `engine` | cadena | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
 
-Devuelve el texto extraído más metadatos de procedencia: motor, calidad solicitada y real, dispositivo, proveedor, estado de degradación, advertencias y versiones de modelo/tiempo de ejecución preciso cuando corresponda. Las solicitudes de calidad explícitas nunca recaen en otro nivel. Si `balanced` o `best` no están disponibles, API devuelve `FEATURE_NOT_INSTALLED` o `FEATURE_INCOMPATIBLE` en lugar de ejecutar `fast` de forma silenciosa. Un `tesseract` explícito o el alias heredado con coreano devuelve `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` y la guía del paquete preciso antes de encolar la tarea.
+Devuelve el texto extraído más metadatos de procedencia: motor, calidad solicitada y real, dispositivo, proveedor, estado de degradación, advertencias y versiones de modelo/tiempo de ejecución preciso cuando corresponda. Las solicitudes de calidad explícitas nunca recaen en otro nivel. Si `balanced` o `best` no están disponibles, API devuelve `FEATURE_NOT_INSTALLED` o `FEATURE_INCOMPATIBLE` en lugar de ejecutar `fast` de forma silenciosa. Un `tesseract` explícito o el alias heredado con coreano o árabe devuelve `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` o `fast-arabic-unsupported` y la guía del paquete preciso antes de encolar la tarea.
 
 ## OCR de PDF {#pdf-ocr}
 
@@ -210,7 +210,7 @@ Extrae texto de documentos PDF escaneados usando OCR con IA, página por página
 | `enhance` | booleano | Dependiente del nivel | Mejorar el contraste local. Fast lo aplica directamente; los niveles precisos mantienen la variante solo cuando la puntuación calibrada mejora OCR. Valor predeterminado activado para Mejor |
 | `engine` | cadena | - | Alias de compatibilidad obsoleto. Asigna `tesseract` a `fast` y el valor heredado de `paddleocr` a `balanced`; no carga PaddlePaddle |
 
-Se aplican a PDF OCR las mismas reglas de no degradación y de compatibilidad con el coreano y el árabe. Las páginas PDF se rasterizan antes del reconocimiento y una solicitud puede seleccionar como máximo 50 páginas.
+Se aplican a PDF OCR las mismas reglas de no degradación y de compatibilidad con el coreano y el árabe. Las páginas PDF se rasterizan antes del reconocimiento y una solicitud puede seleccionar como máximo `MAX_OCR_PDF_PAGES` páginas (50 por defecto; 0 significa ilimitado).
 
 ## Desenfoque de rostros / PII {#face-pii-blur}
 
@@ -406,6 +406,7 @@ Convierte voz en texto. Admite formatos de salida de texto plano, SRT y VTT.
 | Parámetro | Tipo | Por defecto | Descripción |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Tamaño del modelo Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` viene incluido en el paquete de transcripción; los demás tamaños necesitan un directorio en `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, y son más lentos en CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Formato de salida |
 
 ## Subtítulos automáticos {#auto-subtitles}

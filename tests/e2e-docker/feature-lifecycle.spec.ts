@@ -435,8 +435,8 @@ test.describe("Tool availability after install", () => {
       height: 100,
       method: "fit",
     });
-    // Should succeed or fail with a processing error, NOT 501
-    expect(res.status()).not.toBe(501);
+    // Should succeed or fail with a processing error, NOT 409
+    expect(res.status()).not.toBe(409);
   });
 });
 
@@ -464,14 +464,14 @@ test.describe("Uninstall lifecycle", () => {
     expect(status).toBe("not_installed");
   });
 
-  test("blur-faces returns 501 after uninstall", async ({ request }) => {
+  test("blur-faces returns 409 after uninstall", async ({ request }) => {
     const res = await callTool(request, "blur-faces");
-    expect(res.status()).toBe(501);
+    expect(res.status()).toBe(409);
   });
 
-  test("501 response has FEATURE_NOT_INSTALLED code and bundle info", async ({ request }) => {
+  test("409 response has FEATURE_NOT_INSTALLED code and bundle info", async ({ request }) => {
     const res = await callTool(request, "blur-faces");
-    expect(res.status()).toBe(501);
+    expect(res.status()).toBe(409);
     const body = await res.json();
     expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     expect(body.feature).toBe("face-detection");

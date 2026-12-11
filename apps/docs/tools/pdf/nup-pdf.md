@@ -17,6 +17,8 @@ Accepts multipart form data with a PDF file and a JSON `settings` field.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Pages per sheet: `2`, `3`, `4`, `8`, `9`, `12`, or `16` |
+| border | boolean | No | `true` | Draw a border around each page. Set to `false` to print without the lines between pages |
+| margin | number | No | `0` | Space around each imposed page, in points (0-72). `0` keeps the default layout |
 
 ## Example Request {#example-request}
 
@@ -43,3 +45,5 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Pages are arranged in reading order (left to right, top to bottom).
 - The output page size matches the original; individual pages are scaled down to fit the grid.
 - A 20-page document with `perSheet: 4` produces a 5-page output.
+- Set `"border": false` to omit the frame around each imposed page.
+- `margin` adds space around each page on the sheet, in points. One point is 1/72 inch, so `18` leaves a quarter-inch gap. The value is capped at 72 points.

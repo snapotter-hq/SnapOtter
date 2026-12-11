@@ -4,26 +4,51 @@ set -euo pipefail
 # ──────────────────────────────────────────────────────────────────────────────
 # build-bundle.sh -- Build a pre-built AI bundle tar.gz inside the Docker image
 #
-# Usage: build-bundle.sh <bundleId> <arch> <outputDir>
+# Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]
 #
 #   bundleId  - One of the bundle IDs in feature-manifest.json
 #   arch      - Architecture variant: amd64-gpu or arm64-cpu
 #   outputDir - Directory for the output .tar.gz and .sha256 files
+#   revision  - Published revision. 1 (the default) writes the unsuffixed name;
+#               N >= 2 writes <bundleId>-<arch>-rN.tar.gz, matching the name
+#               feature-manifest.json publishes. Legacy v2 bundles only; the
+#               OCR runtime is not one. See docker/BUNDLES.md.
 #
 # Runs as root inside the SnapOtter Docker container. The venv at /opt/venv
 # must be activated. Produces:
-#   <outputDir>/<bundleId>-<arch>.tar.gz
-#   <outputDir>/<bundleId>-<arch>.tar.gz.sha256
+#   <outputDir>/<archive name>          (see docker/bundle-archive-name.sh)
+#   <outputDir>/<archive name>.sha256
 # ──────────────────────────────────────────────────────────────────────────────
 
-export BUNDLE_ID="${1:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
-export ARCH="${2:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
-OUTPUT_DIR="${3:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
+export BUNDLE_ID="${1:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+export ARCH="${2:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+OUTPUT_DIR="${3:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+shift 3
+
+REVISION=1
+while [[ $# -gt 0 ]]; do
+  case "${1}" in
+    --revision)
+      REVISION="${2:?--revision needs a value}"
+      shift 2
+      ;;
+    *)
+      echo "ERROR: unknown argument: ${1}" >&2
+      echo "Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]" >&2
+      exit 2
+      ;;
+  esac
+done
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 # OCR uses the v3 complete-runtime format. Keep legacy aliases at this boundary
 # until every release caller has moved to explicit capability target names.
 if [[ "${BUNDLE_ID}" == "ocr" ]]; then
+  if [[ "${REVISION}" != "1" ]]; then
+    echo "ERROR: --revision is for legacy v2 bundles; the OCR runtime uses its own v3 naming" >&2
+    exit 2
+  fi
   case "${ARCH}" in
     amd64-gpu | amd64-cpu | linux-amd64-cpu-py312)
       OCR_TARGET="linux-amd64-cpu-py312"
@@ -43,6 +68,11 @@ if [[ "${BUNDLE_ID}" == "ocr" ]]; then
   fi
   exec "${OCR_BUILDER}" "${OCR_TARGET}" "${OUTPUT_DIR}"
 fi
+
+# shellcheck source=docker/bundle-archive-name.sh
+source "${SCRIPT_DIR}/bundle-archive-name.sh"
+ARCHIVE_NAME="$(bundle_archive_name "${BUNDLE_ID}" "${ARCH}" "${REVISION}")" || exit 2
+echo "Archive: ${ARCHIVE_NAME} (revision ${REVISION})"
 
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}"
 if [[ ! "${SOURCE_DATE_EPOCH}" =~ ^[0-9]+$ ]]; then
@@ -608,7 +638,6 @@ PYBUNDLE
 
 # ── Step 9: Create archive ────────────────────────────────────────────────
 echo "=== Creating archive ==="
-ARCHIVE_NAME="${BUNDLE_ID}-${ARCH}.tar.gz"
 ARCHIVE_PATH="${OUTPUT_DIR}/${ARCHIVE_NAME}"
 
 find "${BUILD_DIR}" -mindepth 1 -printf '%P\0' \

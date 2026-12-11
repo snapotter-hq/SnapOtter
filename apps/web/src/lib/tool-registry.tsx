@@ -110,6 +110,11 @@ const AiCanvasExpandSettings = lazy(() =>
 const CropSettings = lazy(() =>
   import("@/components/tools/crop-settings").then((m) => ({ default: m.CropSettings })),
 );
+const DocumentScannerSettings = lazy(() =>
+  import("@/components/tools/document-scanner-settings").then((m) => ({
+    default: m.DocumentScannerSettings,
+  })),
+);
 const RotateSettings = lazy(() =>
   import("@/components/tools/rotate-settings").then((m) => ({ default: m.RotateSettings })),
 );
@@ -118,6 +123,11 @@ const ConvertSettings = lazy(() =>
 );
 const CompressSettings = lazy(() =>
   import("@/components/tools/compress-settings").then((m) => ({ default: m.CompressSettings })),
+);
+const SignatureForFormsSettings = lazy(() =>
+  import("@/components/tools/signature-for-forms-settings").then((m) => ({
+    default: m.SignatureForFormsSettings,
+  })),
 );
 const CompressPresetSettings = lazy(() =>
   import("@/components/tools/compress-preset-settings").then((m) => ({
@@ -142,6 +152,11 @@ const StripMetadataSettings = lazy(() =>
 const EditMetadataSettings = lazy(() =>
   import("@/components/tools/edit-metadata-settings").then((m) => ({
     default: m.EditMetadataSettings,
+  })),
+);
+const ImageDpiSettings = lazy(() =>
+  import("@/components/tools/image-dpi-settings").then((m) => ({
+    default: m.ImageDpiSettings,
   })),
 );
 const ColorSettings = lazy(() =>
@@ -677,6 +692,11 @@ const CsvJsonSettings = lazy(() =>
     default: m.CsvJsonSettings,
   })),
 );
+const CsvToSqlSettings = lazy(() =>
+  import("@/components/tools/csv-to-sql-settings").then((m) => ({
+    default: m.CsvToSqlSettings,
+  })),
+);
 const JsonXmlSettings = lazy(() =>
   import("@/components/tools/json-xml-settings").then((m) => ({
     default: m.JsonXmlSettings,
@@ -782,6 +802,11 @@ const FlattenPdfSettings = lazy(() =>
     default: m.FlattenPdfSettings,
   })),
 );
+const FillPdfFormSettings = lazy(() =>
+  import("@/components/tools/fill-pdf-form-settings").then((m) => ({
+    default: m.FillPdfFormSettings,
+  })),
+);
 const RedactPdfSettings = lazy(() =>
   import("@/components/tools/redact-pdf-settings").then((m) => ({
     default: m.RedactPdfSettings,
@@ -789,6 +814,11 @@ const RedactPdfSettings = lazy(() =>
 );
 const SignPdfSettings = lazy(() =>
   import("@/components/tools/sign-pdf-settings").then((m) => ({ default: m.SignPdfSettings })),
+);
+const PdfToExcelSettings = lazy(() =>
+  import("@/components/tools/pdf-to-excel-settings").then((m) => ({
+    default: m.PdfToExcelSettings,
+  })),
 );
 const PdfToTextSettings = lazy(() =>
   import("@/components/tools/pdf-to-text-settings").then((m) => ({
@@ -915,6 +945,11 @@ const ExtractZipSettings = lazy(() =>
     default: m.ExtractZipSettings,
   })),
 );
+const ExtractPdfImagesSettings = lazy(() =>
+  import("@/components/tools/extract-pdf-images-settings").then((m) => ({
+    default: m.ExtractPdfImagesSettings,
+  })),
+);
 
 // Wave 5a: Image gap-fill tools
 const AspectRatioCalculatorSettings = lazy(() =>
@@ -1026,9 +1061,11 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   // Essentials
   ["resize", { Settings: ResizeSettings }],
   ["crop", { Settings: CropSettingsWrapper as never }],
+  ["document-scanner", { Settings: DocumentScannerSettings }],
   ["rotate", { livePreview: true, Settings: RotateSettings as never }],
   ["convert", { Settings: ConvertSettings }],
   ["compress", { Settings: CompressSettings }],
+  ["signature-for-forms", { Settings: SignatureForFormsSettings }],
   ["compress-image-to-20kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-50kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-100kb", { Settings: CompressPresetSettings }],
@@ -1036,6 +1073,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["compress-image-to-500kb", { Settings: CompressPresetSettings }],
   ["strip-metadata", { Settings: StripMetadataSettings }],
   ["edit-metadata", { Settings: EditMetadataSettings }],
+  ["image-dpi", { Settings: ImageDpiSettings }],
 
   // Color adjustments (consolidated)
   [
@@ -1245,11 +1283,14 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["grayscale-pdf", { accept: ".pdf", Settings: GrayscalePdfSettings }],
   ["pdfa-convert", { accept: ".pdf", Settings: PdfaConvertSettings }],
   ["flatten-pdf", { accept: ".pdf", Settings: FlattenPdfSettings }],
+  ["fill-pdf-form", { accept: ".pdf", Settings: FillPdfFormSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
+  ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],
   ["pdf-to-markdown", { accept: ".pdf", Settings: PdfToMarkdownSettings }],
   ["pdf-to-word", { accept: ".pdf", Settings: PdfToWordSettings }],
+  ["extract-pdf-images", { accept: ".pdf", Settings: ExtractPdfImagesSettings }],
   ["pdf-metadata", { accept: ".pdf", Settings: PdfMetadataSettings }],
   ["html-to-pdf", { accept: ".html,.htm", Settings: HtmlToPdfSettings }],
   ["markdown-to-pdf", { accept: ".md,.markdown", Settings: MarkdownToPdfSettings }],
@@ -1258,10 +1299,11 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["chart-maker", { accept: ".csv,.json", Settings: ChartMakerSettings }],
   ["csv-excel", { accept: ".csv,.tsv,.xlsx", Settings: CsvExcelSettings }],
   ["csv-json", { accept: ".csv,.tsv,.json", Settings: CsvJsonSettings }],
+  ["csv-to-sql", { accept: ".csv,.tsv,.xlsx", Settings: CsvToSqlSettings }],
   ["json-xml", { accept: ".json,.xml", Settings: JsonXmlSettings }],
   ["split-csv", { accept: ".csv,.tsv", Settings: SplitCsvSettings }],
   ["merge-csvs", { accept: ".csv,.tsv", Settings: MergeCsvsSettings }],
-  ["merge-text", { accept: ".txt,.md,.markdown,.csv,.log", Settings: MergeTextSettings }],
+  ["merge-text", { accept: ".txt,.md,.markdown,.csv,.log,.eml", Settings: MergeTextSettings }],
   ["yaml-json", { accept: ".yaml,.yml,.json", Settings: YamlJsonSettings }],
   ["xml-to-csv", { accept: ".xml", Settings: XmlToCsvSettings }],
   ["convert-font", { accept: ".ttf,.otf,.woff,.woff2", Settings: ConvertFontSettings }],

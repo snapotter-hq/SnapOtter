@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 82bb7d867017
-i18n_provenance: machine
-i18n_output_hash: 2742a4800b71
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: f29ee2baf256
 i18n_hash_version: 2
 ---
 
@@ -142,9 +142,10 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 
 | `code` | Status | Betekenis | Wat te doen |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, of 400 vanuit de gezichtsmodus van Smart Crop | De tool, of een stap van een pipeline of batch, heeft een bundel nodig die niet is geïnstalleerd. De body bevat `feature` (de bundel-ID) en `featureName`. | Installeer de bundel in Instellingen en probeer het opnieuw. |
+| `FEATURE_NOT_INSTALLED` | 409, of 400 vanuit de gezichtsmodus van Smart Crop | De tool, of een stap van een pipeline of batch, heeft een bundel nodig die niet is geïnstalleerd. De body bevat `feature` (de bundel-ID) en `featureName`. | Installeer de bundel in Instellingen en probeer het opnieuw. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Een installatie of offline import is geweigerd omdat de x86-64-bibliotheken van de bundel AVX nodig hebben en de CPU van deze server dat niet heeft. Er is niets gedownload of geïnstalleerd. De body bevat `feature` (de bundel-ID) en `reason` (`cpu-no-avx`). `GET /api/v1/features` meldt dezelfde bundel met `compatibility: "incompatible"` en `compatibilityReason: "cpu-no-avx"`. | Draai SnapOtter op een CPU met AVX, of op arm64. Andere bundels worden nog steeds geïnstalleerd. |
 | `FEATURE_INSTALL_BUSY` | 409 | Een annulering is geweigerd omdat het installatieprogramma de gedeelde AI-omgeving beschrijft en stoppen op dat moment elke geïnstalleerde AI-tool zou breken. | Wacht tot de installatie klaar is en verwijder de bundel daarna als je hem niet wilt. |
+| `install-lock-perms` | 503 | Het vergrendelingsbestand van de AI-installatie op het datavolume is eigendom van een andere gebruiker en is voor iedereen toegankelijk, dus de installer neemt de vergrendeling niet over. | Een beheerder corrigeert het eigendom van het datavolume zodat `PUID` en `PGID` overeenkomen met de app-gebruiker, of verwijdert `<data>/ai/install.flock`, en probeert het daarna opnieuw. |
 | `FEATURE_INCOMPATIBLE` | 501, of 400 wanneer Fast OCR een taal krijgt die hij niet kan lezen | De geïnstalleerde functie kan de gevraagde kwaliteit of taal niet aan. | Wijzig de instelling, of installeer een bundel die dit ondersteunt. |
 | `ENGINE_UNAVAILABLE` | 503 | Een vereiste engine kon niet starten, of een OCR-runtime is verwijderd nadat het verzoek was gevalideerd. | Probeer het opnieuw nadat een beheerder de functie heeft hersteld of opnieuw geïnstalleerd. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium is niet geïnstalleerd, dus HTML naar afbeelding kan niet draaien. | Vraag een beheerder de browser te installeren. |
@@ -164,12 +165,16 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `IMAGE_TOO_LARGE` | 400 | De afbeelding heeft meer pixels dan de decoder accepteert. | Stuur een kleinere afbeelding. |
 | `SVG_TOO_COMPLEX` | 400 | De SVG is niet binnen `JOB_TIMEOUT_FAST_S` klaar met rasteriseren. Filters op vormen die `<use>` herhaalt zijn de gebruikelijke oorzaak, omdat elke kopie het filter opnieuw tekent. | Vereenvoudig de filters of herhaalde vormen, of vraag een beheerder de limiet te verhogen. |
 | `RESULT_TOO_LARGE` | 400 | De instellingen zouden een afbeelding opleveren die groter is dan de encoder- of pixellimiet toestaat. | Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Afbeeldings-DPI instellen ontving een WebP-, GIF-, AVIF- of JXL-bestand, en die containers kunnen geen afdrukresolutie opslaan. | Converteer de afbeelding eerst naar PNG, JPEG of TIFF en stel daarna de DPI in. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize overschreed de tijdslimiet van de engine voor deze afbeelding. | Probeer een kleinere afbeelding of een groter doelformaat. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |
 | `PDF_PASSWORD_PROTECTED` | 400 | De pdf is versleuteld en deze tool kan hem niet openen. | Ontgrendel hem eerst met Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Het bestand heeft geen audiostream die een audiotool kan gebruiken. | Stuur een bestand met audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kon de audio of video niet lezen: er zijn geen pakketten, geen codecparameters, geen `moov`-atom of gegevens die het niet kan parseren. | Controleer of het bestand in een mediaspeler afspeelt, of exporteer het opnieuw, en probeer het daarna opnieuw. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | De duur van de audio kon niet worden gelezen, dus een doeldossiergrootte kan niet worden gepland. | Gebruik in plaats daarvan de bitratemodus, of exporteer het bestand opnieuw en probeer het nog eens. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Er is een doelgrootte gevraagd voor een uitvoerformaat waarvan de bestandsgrootte niet zijn bitrate volgt: Vorbis is hier VBR, en FLAC en WAV zijn verliesloos. | Kies MP3- of M4A-uitvoer, of schakel over naar de bitratemodus. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Het doel is kleiner dan de audio kan bereiken bij de laagste ondersteunde bitrate. | Kies een groter doel, of knip de clip eerst bij. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode kreeg invoer die geen Base64 is. Witruimte wordt genegeerd en zowel het standaardalfabet als het URL-veilige alfabet wordt geaccepteerd. | Controleer de tekst op verdwaalde tekens of een afgekapt einde. |
 | `DECODED_DATA_NOT_TEXT` | 400 | De Base64 is geldig, maar decodeert naar binaire gegevens en niet naar UTF-8-tekst. | Decodeer het met een tool die een bestand opslaat in plaats van tekst te tonen. |
 | `PAGE_OUT_OF_RANGE` | 400 | Het paginabereik noemt een pagina die de pdf niet heeft. | Controleer het aantal pagina's en stuur een bereik binnen dat aantal. |
@@ -178,11 +183,12 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `NESTING_TOO_DEEP` | 400 | De JSON of XML is meer dan 100 niveaus diep genest. | Maak het document vlak en converteer het daarna. |
 | `IMAGE_UNDECODABLE` | 400 | De afbeelding kan niet worden gedecodeerd, of de afmetingen kunnen niet worden gelezen. Het bestand kan beschadigd zijn of een codering gebruiken die de decoder niet ondersteunt. | Exporteer de afbeelding opnieuw vanuit een andere app, of converteer hem eerst naar PNG of JPEG. |
 | `INVALID_SETTINGS` | 400 | Een instelling valt buiten het bereik of past niet bij dit bestand: een uitsnede buiten de afbeelding, een formaatwijziging naar nul, een GIF-frame dat de animatie niet heeft, een pasfotospecificatie die niet bestaat. De tekst van `error` benoemt de instelling. | Corrigeer de instelling die in `error` wordt genoemd en probeer het opnieuw. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker kon geen grafiekgegevens uit het bestand lezen: de CSV of JSON kan niet worden geparsed, heeft geen numerieke kolom, heeft meer dan 100 rijen, of heeft een negatieve waarde. De tekst van `error` zegt welke. | Stuur CSV of JSON met maximaal 100 rijen, elk met een label en een getal van nul of hoger. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker kon geen grafiekgegevens uit het bestand lezen: de CSV of JSON kan niet worden geparsed, heeft geen numerieke kolom, heeft meer rijen dan de datapuntlimiet van de server, of heeft een negatieve waarde. De tekst van `error` zegt welke. | Stuur CSV of JSON met rijen binnen de limiet, elk met een label en een getal van nul of hoger. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo vond geen gezicht in de afbeelding. | Stuur een duidelijke, frontale foto met goede belichting. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Compressie, of de groottelimiet van een pasfoto, kan het bestand niet onder de gevraagde grootte krijgen, zelfs niet na verkleining. | Vraag een grotere doelgrootte, of snijd de afbeelding eerst bij. |
 | `TOO_MANY_PAGES` | 400 | OCR kreeg het verzoek om meer pagina's te verwerken dan in één taak mogelijk is. | Selecteer minder pagina's met het paginabereik. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR op een TIFF met meerdere pagina's las meer dan 1.000.000 bytes tekst over de pagina's heen, wat meer is dan één resultaat kan opslaan. | Splits de TIFF in kleinere bestanden en voer OCR op elk uit. |
+| `OCR_QUEUE_FAILED` | 503 | De server kon de OCR-taak niet in de wachtrij plaatsen, meestal omdat Redis of de wachtrijdienst onbereikbaar is. | Probeer het zo opnieuw. Blijft het misgaan, controleer dan of Redis draait en bereikbaar is. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata vond de bestaande EXIF-gegevens van de afbeelding beschadigd, dus ze kunnen niet veilig worden herschreven. | Verwijder de metadata eerst met Remove Image Metadata en bewerk daarna. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML of Markdown naar pdf vond een verwijzing naar een afbeelding, stylesheet of lettertype op het netwerk, die de server niet ophaalt. | Sluit de bron in het bestand in (bijvoorbeeld als `data:`-URI) en probeer het opnieuw. |
 
@@ -193,9 +199,28 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
 | `INVALID_STORED_NAME` | 400 | De server heeft een opgeslagen bestandsnaam afgewezen. | Upload het bestand opnieuw. |
 
+## Opslag {#storage-codes}
+
+Een tool- of uploadroute antwoordt 503 wanneer de server de upload of het resultaat niet kan opslaan. `code` noemt de opslagconditie. Een 503 kan ook `ENGINE_UNAVAILABLE` bevatten, vermeld onder [Functies en AI-bundels](#feature-codes).
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Opgeslagen uploads en resultaten hebben `MAX_WORKSPACE_SIZE_GB` bereikt. Ze tellen mee voor de limiet tot ze na `FILE_MAX_AGE_HOURS` verlopen, dus een job afronden geeft de ruimte niet terug. | Verwijder opgeslagen bestanden, of vraag een beheerder om `MAX_WORKSPACE_SIZE_GB` te verhogen. De waarde `0` heft de limiet op. |
+| `disk-free-floor` | 503 | De schijf van de server heeft minder vrije ruimte dan de ondergrens, dus weigert hij nieuwe schrijfacties voordat hij ze probeert. | Maak ruimte vrij op het opslagvolume van de server en probeer het opnieuw. |
+| `storage-full` | 503 | De lokale schrijfactie mislukte omdat de opslag meldde dat deze vol is: `ENOSPC` of `EDQUOT`. | Maak ruimte vrij op het opslagvolume van de server en probeer het opnieuw. |
+| `storage-not-writable` | 503 | De lokale schrijfactie mislukte omdat de opslag alleen-lezen is of de server er niet mag schrijven: `EROFS`, `EACCES` of `EPERM`. | Vraag een beheerder om de mount of de rechten van het volume te herstellen en probeer het opnieuw. |
+| `storage-write-failed` | 503 | Een andere lokale schrijfactie mislukte, bijvoorbeeld door een time-out of een fout die geen van de bovenstaande condities is. | Probeer het opnieuw. Als het blijft mislukken, controleert een beheerder het opslagvolume. |
+| `storage-unavailable` | 503 | De opslagdienst is niet bereikbaar. Het lokale bestandssysteem gaf een I/O-fout, of het S3-eindpunt antwoordde niet. | Probeer het na een korte pauze opnieuw. Als het blijft mislukken, controleert een beheerder het S3-eindpunt en de inloggegevens. |
+
 ## Pipelines en batch {#pipeline-codes}
 
 Pipeline- en batchverzoeken geven de bovenstaande functiecodes terug voor elke stap die een bundel nodig heeft. Een taak-ID die al in gebruik is, geeft `CONFLICT` terug met status 409. Stuur een nieuwe taak-ID.
+
+Een batch die klaar is maar bij het verpakken een van zijn verwerkte bestanden niet vindt, laat de finalize-taak mislukken, en er wordt geen ZIP gemaakt.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Een verwerkt bestand was verdwenen voordat de batch werd verpakt, meestal omdat het is verwijderd terwijl de batch nog liep. | Voer de batch opnieuw uit. |
 
 ## Instellingen {#settings-codes}
 

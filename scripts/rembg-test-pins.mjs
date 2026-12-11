@@ -9,7 +9,7 @@
 //
 // writes <out-dir>/pins.txt and <out-dir>/constraints.txt for pip.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,7 +63,10 @@ export function rembgTestPins(source) {
   throw new Error(`unknown pin source "${source}" (expected bundle or requirements)`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   const [source, outDir] = process.argv.slice(2);
   if (!source || !outDir) {
     console.error("usage: node scripts/rembg-test-pins.mjs <bundle|requirements> <out-dir>");

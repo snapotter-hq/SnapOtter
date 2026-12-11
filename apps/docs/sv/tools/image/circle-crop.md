@@ -1,6 +1,6 @@
 ---
 description: "Beskär en bild till en centrerad cirkel med transparenta hörn."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: 34301e3a503d
 ---
@@ -25,7 +25,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | borderWidth | heltal | Nej | `0` | Kantbredd i pixlar (0-200) |
 | borderColor | sträng | Nej | `"#ffffff"` | Kantfärg i hex |
 | background | sträng | Nej | `"transparent"` | Hörnfyllnad: `"transparent"` eller en hex-färg |
-| outputSize | heltal | Nej | - | Slutlig kvadratisk dimension i pixlar (16-4096) |
+| outputSize | heltal | Nej | - | Slutlig kvadratisk dimension i pixlar (16-16383). Utdata begränsas också av utdatapixelgränsen. |
 
 ## Exempelförfrågan {#example-request}
 

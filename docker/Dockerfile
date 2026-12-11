@@ -372,6 +372,10 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate && \
 # fontconfig is installed so the apt layer's fc-match guard below can check it.
 COPY docker/fontconfig/35-snapotter-aptos.conf /etc/fonts/conf.d/
 
+# Shared with CI and the test image: the EXR coder and libx265 probes, fallback
+# order and bounded installs live in one script (#4191).
+COPY scripts/install-image-codecs.sh /usr/local/bin/install-image-codecs.sh
+
 # System dependencies (all platforms)
 # Split into runtime deps and build deps to minimize final image size.
 # Retry apt-get update with backoff — Ubuntu mirrors can be flaky on CI runners
@@ -416,19 +420,7 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Cambria | grep -q Caladea \
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
-    && if apt-cache show libmagickcore-6.q16-7-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-7-extra; \
-       elif apt-cache show libmagickcore-6.q16-6-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-6-extra; \
-       else \
-         echo "No supported ImageMagick EXR coder package found" >&2; exit 1; \
-       fi \
-    && convert -list format | grep -Eq '^[[:space:]]*EXR([*[:space:]]|$)' \
-    && if apt-cache show libx265-199 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-199; \
-       elif apt-cache show libx265-209 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-209; \
-       fi \
+    && install-image-codecs.sh all \
     && if apt-cache show libcublas-12-6 >/dev/null 2>&1; then \
          apt-get install -y --no-install-recommends libcublas-12-6; \
        fi \
@@ -477,10 +469,17 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # to drag in. Nothing here executes redis-server: PR #519 removed the one step
 # that did, because a cross-build emulates it and jemalloc is what falls over.
 #
-# Being a source build rather than a deb has two costs worth knowing. Redis
-# carries no package metadata now, so it drops out of the syft SBOM and Trivy's
-# package findings, and Dependabot only bumps FROM digests, never REDIS_VERSION.
-# Nothing will tell us the embedded Redis is stale; that needs a bump (#961).
+# Being a source build rather than a deb changes how Redis is watched. syft
+# still finds it: its binary classifier reads the version out of
+# /usr/local/bin/redis-server, so the image SBOMs carry
+# pkg:generic/redis@<ARG REDIS_VERSION>. The release workflow asserts that
+# component is present at this pin, so a syft change cannot drop it silently
+# (#5834). The archive SBOM has no Redis entry because the archive ships no
+# Redis binary. Trivy has no data source for a binary outside a package
+# manager, so its vulnerability report does not cover Redis; the scheduled
+# Embedded Redis Freshness workflow is the drift alarm (#961). Dependabot only
+# bumps FROM digests, never REDIS_VERSION, and a bump changes the ARG and the
+# checksum literal above together.
 COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
 # redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
 # is on, and a truncated AOF makes redis-server tell the operator to run
@@ -560,7 +559,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python3 -m venv /opt/venv && \
     SITE_PACKAGES=$(/opt/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') && \
     /opt/venv/bin/pip install --upgrade "pip==26.1.2" && \
-    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==78.1.1" "jaraco.context==6.1.0" && \
+    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==83.0.0" "jaraco.context==6.1.0" && \
     /opt/venv/bin/pip install \
         Pillow==13.0.0 \
         numpy==1.26.4 \
@@ -586,7 +585,9 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 # Stamp the venv so the entrypoint can detect base-package upgrades.
 # If the frozen package list changes, the hash changes, and containers
-# with a stale /data/ai/venv will get a fresh copy on next start. The
+# with a stale /data/ai/venv will get a fresh copy on next start, which
+# resets /data/ai/installed.json and asks the user to reinstall every AI
+# bundle. Bundle a pin bump with another venv change when possible (#1019). The
 # interpreter's major.minor is hashed too: identical pins on a new Python
 # (arm64 went from 3.11 to 3.12) freeze the same, and a copy built for the old
 # interpreter would otherwise be kept even though it can no longer run.

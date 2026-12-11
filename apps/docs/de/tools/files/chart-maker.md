@@ -1,8 +1,9 @@
 ---
 description: "Erstellt Balken-, Linien- oder Kreisdiagramme aus CSV- oder JSON-Daten."
-i18n_source_hash: d3c39384457b
-i18n_provenance: human
-i18n_output_hash: abda7f7fbe89
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: b1420c7d6ab8
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Die Eingabe muss eine `.csv`- oder `.json`-Datei sein. CSV-Dateien sollten eine Kopfzeile mit Spaltennamen haben.
-- Die erste Spalte wird als Kategoriebezeichnung verwendet; die zweite Spalte muss numerisch sein und liefert die Datenwerte. Es werden nur zwei Spalten verwendet.
-- Die JSON-Eingabe sollte ein Array von `{label, value}`-Objekten sein oder ein einfaches Objekt, dessen Schlüssel zu Bezeichnungen und dessen Werte zu Datenpunkten werden.
-- Maximal 100 Datenpunkte. Alle Werte müssen null oder größer sein.
+- Lade eine `.csv`- oder `.json`-Datei hoch. Das Datenformat wird aus dem Dateiinhalt gelesen, daher wird eine CSV-Datei namens `.json` trotzdem eingelesen.
+- Die Wertspalte ist die Spalte am weitesten rechts, die in mehr als der Hälfte ihrer Zeilen Zahlen enthält. Eine Spalte ganz rechts mit negativen Werten wird übersprungen, da Diagrammwerte nicht negativ sein dürfen.
+- Die Bezeichnungsspalte ist die Spalte am weitesten links, die in nicht mehr als der Hälfte ihrer Zeilen Zahlen enthält.
+- Wenn jede Spalte numerisch ist, dient die erste Spalte als Bezeichnung und die letzte als Wert.
+- Eine einzelne Spalte mit Zahlen wird mit den Zeilennummern 1, 2, 3 gezeichnet.
+- Die erste Zeile gilt als Kopfzeile, wenn keine ihrer Zellen eine Zahl ist.
+- Die JSON-Eingabe kann ein Array von Objekten sein (`label` und `value`, falls vorhanden, sonst werden die Spalten wie bei CSV erkannt), ein Objekt, das Namen Zahlen zuordnet, oder ein Array, das in eine Eigenschaft eingebettet ist, etwa `{"data": [...]}`.
+- Zahlen in Anzeigeform, etwa `"1,200"` und `$40`, werden als Zahlen gelesen.
+- Standardmäßig bis zu 100 Datenpunkte, erhöhbar mit `MAX_CHART_DATA_POINTS` (0 hebt die Grenze auf). Alle Werte müssen null oder größer sein.
 - Die Ausgabe ist unabhängig vom Eingabeformat immer ein PNG-Bild.

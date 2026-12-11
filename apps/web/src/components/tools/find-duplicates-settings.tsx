@@ -90,7 +90,7 @@ function isDuplicateResult(value: unknown): value is DuplicateResult {
 }
 
 export function FindDuplicatesSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files } = useFileStore();
   const {
     results,
@@ -541,14 +541,13 @@ export function FindDuplicatesSettings() {
           {results.skippedFiles && results.skippedFiles.length > 0 && (
             <details className="text-xs">
               <summary className="text-amber-700 dark:text-amber-400 cursor-pointer">
-                {plural(
-                  results.skippedFiles.length,
-                  format(t.toolSettings["find-duplicates"].skippedFileOne, {
-                    count: results.skippedFiles.length,
-                  }),
-                  format(t.toolSettings["find-duplicates"].skippedFileOther, {
-                    count: results.skippedFiles.length,
-                  }),
+                {format(
+                  plural(
+                    results.skippedFiles.length,
+                    t.toolSettings["find-duplicates"].skippedFile,
+                    locale,
+                  ),
+                  { count: results.skippedFiles.length },
                 )}
               </summary>
               <ul className="mt-1.5 space-y-0.5 text-muted-foreground">

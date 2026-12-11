@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 1349c1ca2651
+i18n_output_hash: d1e94b32d2a0
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ All konfiguration görs med miljövariabler. Varje variabel har ett rimligt stan
 | `BASE_PATH` | (tom) | Publik distributionssökväg, t.ex. `/snapotter`. Tom eller `/` serverar på domänens rot. Tillämpas vid körning; ingen ombyggnad av avbilden krävs. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Högsta antal förfrågningar per minut och IP. Ange 0 för att inaktivera hastighetsbegränsning. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Högsta antal förfrågningar per minut och IP till slutpunkterna för hantering av API-nycklar (lista, skapa, återkalla). Nycklar som används för verktygsanrop påverkas inte. Ange `0` för ingen gräns. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Högsta antal batchförfrågningar per minut och IP till `/api/v1/tools/{section}/{toolId}/batch`. En batch innehåller många filer och har därför en egen gräns. Ange `0` för ingen gräns. |
 | `CORS_ORIGIN` | (tom) | Kommaseparerade tillåtna ursprung för CORS, eller tom för endast samma ursprung. |
 | `LOG_LEVEL` | `info` | Loggningsnivå. En av: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Vilka peers som får ange klientens IP via `X-Forwarded-For`. Standardvärdet litar bara på en peer i ett privat nätverk, så en omvänd proxy i ett Docker-nätverk eller ett LAN är betrodd medan en falsk rubrik från en publik klient inte är det. Ange `true` endast när en proxy som du kontrollerar står framför på en publik adress. |
@@ -99,8 +100,12 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (obegränsat) | Största filstorlek per uppladdning i megabyte. Ange 0 för obegränsat. Den publicerade avbilden levereras med `0`; ett källbygge startar på 100. |
 | `MAX_BATCH_SIZE` | `0` (obegränsat) | Högsta antal filer i en enskild batchförfrågan. Ange 0 för obegränsat. Den publicerade avbilden levereras med `0`; ett källbygge startar på 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Högsta antal URL:er som en URL-importbegäran (`/api/v1/fetch-urls`) får hämta. En begäran över det får ett `400` som anger gränsen. Ange 0 för obegränsat. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Den största sidan som `GET /api/v1/audit-log` accepterar. En begäran över den får ett `400` som namnger gränsen. Höj den för en bulkexport, eller sätt den till 0 för ingen gräns. |
 | `CONCURRENT_JOBS` | `0` (auto) | Antal batchjobb som körs parallellt. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
 | `MAX_MEGAPIXELS` | `0` (ingen appgräns) | Högsta tillåtna bildupplösning i megapixlar. Ange 0 för att ta bort SnapOtters egen gräns. Bildavkodaren nekar ändå allt över cirka 268 MP (16383 x 16383 pixlar), så ett värde över 268 ger ingen ytterligare effekt. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Största bild, i pixlar, som bild-OCR accepterar. En större uppladdning får en `400` innan jobbet köas, och felet anger gränsen och bildens mått. Ange 0 för att ta bort OCR-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Högsta antal sidor som en PDF-OCR-förfrågan får välja. Ett större urval får en `400` som anger gränsen. Ange 0 för ingen sidgräns; taket för utdatabyte och jobbets tidsgräns gäller fortfarande. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Största indata, i megapixlar, som AI-uppskalning tar emot på en värd utan GPU. Den uppskalade utdatan begränsas också till 16 gånger detta värde (64 MP som standard), så en hög skalfaktor sänker indatagränsen ytterligare. En större bild förminskas för att passa före uppskalning; om resultatet då inte skulle bli större än originalet nekas förfrågan i stället. Lanczos hoppar över indatagränsen men inte utdatataket. Ange 0 för ingen gräns, vilket kräver mycket RAM: RealESRGAN bygger alltid en 4x-buffert internt. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (obegränsat) | Tak i GB för den sammanlagda storleken på uppladdningar och lagrade resultat i arbetsytan. När det passerats får uppladdningar och verktygsförfrågningar 503 tills filerna löper ut efter `FILE_MAX_AGE_HOURS`. Ange 0 för obegränsat; lokal lagring nekar fortfarande skrivningar med 503 när disken har mindre än 0,5 GB ledigt. Den publicerade avbilden levereras med `0`; ett källbygge startar på 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Högsta antal arbetstrådar för bildbearbetning. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
@@ -115,6 +120,9 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_PIPELINE_STEPS` | `20` | Högsta antal steg i en pipeline. Ange 0 för ingen gräns. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Största utdata ett pipelinesteg får begära, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Ett steg vars inställningar begär mer nekas innan pipelinen körs. Ange 0 för ingen gräns. |
 | `MAX_CANVAS_PIXELS` | `0` (ingen gräns) | Största dukstorlek i pixlar för utdatabilder. Ange 0 för ingen gräns. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Största utdata som Resize-verktyget får skapa, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Större utdata får ett `400` som namnger gränsen. Ange 0 för ingen pixelgräns; taket på 16383 per sida gäller fortfarande, så 0 når som mest cirka 268 MP. En pipelinekörning kontrollerar också `MAX_PIPELINE_STEP_PIXELS`, så höj båda när ett steg begär mer. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Största bredd gånger höjd, i pixlar, som den innehållsmedvetna storleksändringen accepterar som indata eller utdata (25 MP som standard). En större indata eller mål får ett `400` som anger den konfigurerade gränsen. Seam carving är mycket dyrare än en vanlig storleksändring, så detta värde ligger under `MAX_RESIZE_OUTPUT_PIXELS`. Sätt till 0 för ingen pixelgräns; taket på 16383 per sida och 2x-förstoringsgränsen gäller fortfarande. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunder som läggs till tidsgränsen för den innehållsmedvetna storleksändringen per källmegapixel, med ett golv på 120 s. Tidsgränsmeddelandet anger bildens megapixlar, den resulterande budgeten och den här inställningen. Sätt till 0 för ingen tidsgräns per bild; tidsfristen för långa jobb (`JOB_TIMEOUT_LONG_S`) gäller fortfarande. |
 | `MAX_SVG_SIZE_MB` | `50` | Största SVG som accepteras före sanering, i megabyte. `0` beter sig annorlunda här än i raderna omkring. Det tar bort storleksgränsen före tolkning helt i stället för att höja den, så låt denna vara satt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Största vattenstämpelbild som Watermark Image accepterar, i kilobyte. En större fil får ett `400` som anger storleken och gränsen. Sätt till 0 för ingen gräns. |
 | `MAX_SPLIT_GRID` | `100` | Största antal kolumner eller rader som Image Split accepterar per axel. Ett större rutnät får ett `400` som anger gränsen. En begäran är fortfarande begränsad till 400 brickor oavsett detta värde. Sätt till 0 för ingen axelgräns. |
@@ -122,6 +130,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_VIDEO_DURATION_S` | `0` (obegränsat) | Längsta video som videoverktygen tar emot, i sekunder. Längre filer nekas före bearbetning, med längden och gränsen i felet. Ange 0 för obegränsat. |
 | `MAX_AUDIO_DURATION_S` | `0` (obegränsat) | Samma, för ljudverktygen. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (obegränsat) | Högsta totala bitrate som videoverktygen tar emot, i kilobit per sekund. Ange 0 för obegränsat. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Längsta klipp som Baklänges video tar emot, i sekunder. Omvändningsfiltret buffrar hela klippet innan det skriver bildrutor, så en lång uppladdning tar minne långt utöver sin storlek. Ett längre klipp får en `400` som anger klippets längd och den konfigurerade gränsen. Ange 0 för ingen gräns specifik för omvändning; `MAX_VIDEO_DURATION_S` och jobbets tidsgräns gäller fortfarande. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tidsgräns för att koda ett förhandsvisningsklipp i webbläsaren av en video- eller ljudfil, i sekunder. Dokumentförhandsvisningar använder `LIBREOFFICE_TIMEOUT_S` i stället. Ange 0 för ingen gräns. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tidsgräns för en LibreOffice-konvertering (Word, Excel och PowerPoint till PDF, dokumentkonverterarna och dokumentförhandsvisningar), i sekunder. Ange `0` för ingen gräns. |
 | `GS_TIMEOUT_S` | `120` | Tidsgräns för en Ghostscript-körning vid PDF-konvertering i Grayscale PDF, PDF/A Convert och Compress PDF, i sekunder. Ange `0` för ingen gräns. Även jobbets tidsgräns gäller (`JOB_TIMEOUT_FAST_S` för Grayscale PDF och PDF/A Convert). |
@@ -129,6 +138,8 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (av) | Tak för adressutrymme, i megabyte, för var och en av dessa hjälpprocesser: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc och pdfcpu i media- och dokumentmotorerna, samt, för bilder, exiftool, avkodare och kodare för HEIF, JPEG XL och JPEG 2000, RAW-avkodaren och ffmpeg-reservavkodaren. ImageMagick begränsas inte, eftersom det har egna minnesgränser, och inte heller AI-sidecaren. En process som passerar taket avslutas i stället för att driva hela containern in i out-of-memory-mekanismen. Det begränsar virtuellt minne, inte residentminne, så sätt det med god marginal över vad en process verkligen använder. JPEG XL-kodaren behöver mest: en bild på 24 MP krävde cirka 1,8 GB och misslyckades vid 1 GB, och fler trådar eller CPU:er ändrar inte det särskilt mycket. Medan taket är satt hålls HEIF-kodaren till två arbetstrådar, vilket pressar ned en kodning av 24 MP till cirka 0,8 GB till priset av en långsammare kodning. Börja på `2048` och sänk det först efter att du har testat dina största filer. Ange 0 för att stänga av det och förlita dig på containerns minnesgräns. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Det största fältet `settings` som en verktygsförfrågan får innehålla, i kilobyte, räknat i UTF-8-byte. Förfrågningar över gränsen får `400`. Ange 0 för ingen gräns. Verkliga verktygsinställningar är mycket mindre än 64 KB, så höj detta bara om en klient skickar ovanligt stora inställningar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Största undertextfil (`.srt`, `.vtt`, `.ass`) som Bränn in undertexter och Bädda in undertexter tar emot, i megabyte. Större filer får ett `400` som anger filstorleken och gränsen. Ange 0 för ingen gräns. En undertextfil till en långfilm är oftast långt under 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Största indata som YAML till JSON, JSON till YAML och XML till CSV tar emot, i megabyte. Större filer får ett `400` som anger den konfigurerade gränsen. Ange 0 för ingen konverteringsspecifik gräns; den gemensamma uppladdningsgränsen (`MAX_UPLOAD_SIZE_MB`) gäller fortfarande. |
+| `MAX_CHART_DATA_POINTS` | `100` | Högsta antal datapunkter som Chart Maker ritar från en CSV- eller JSON-indata. Större indata får ett `400` som anger den konfigurerade gränsen. Ange 0 för ingen gräns; SVG:n växer med antalet punkter, så höj bara så långt servern kan skapa PNG:n. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Längsta värde som Redigera metadata skriver i en enskild tagg (artist, beskrivning, nyckelord och så vidare), i tecken. Längre värden får ett `400` som anger taggen och gränsen. Ange 0 för ingen gräns. Höj det om du lagrar långa bildtexter eller beskrivningar. Ett taggvärde måste också rymmas inom `MAX_SETTINGS_PAYLOAD_KB` och operativsystemets gräns per argument (128 KB på Linux). |
 
 ### AI-verktyg {#ai-tools}
@@ -159,6 +170,8 @@ SnapOtter slår upp varje bearbetningsprogram på `$PATH` inuti containern, så 
 | `PDFCPU_PATH` | (tom) | Sökväg till `pdfcpu`, som används av vissa PDF-verktyg. |
 | `GS_PATH` | (tom) | Sökväg till Ghostscripts `gs`, som används av PDF-verktygen och PDF-OCR. |
 | `PANDOC_PATH` | (tom) | Sökväg till `pandoc`, som används vid dokumentkonverteringar. |
+| `TESSERACT_PATH` | (tom) | Sökväg till `tesseract`, som används av OCR-verktygen och PDF-OCR. |
+| `CAIRE_PATH` | (tom) | Sökväg till `caire`, som används vid innehållsmedveten storleksändring. |
 | `SNAPOTTER_FONT_FILE` | (tom) | Typsnittsfil för text som ritas på video (bränn in undertexter, vattenstämpla video). Tom använder det första typsnitt som avbilden hittar. |
 | `SNAPOTTER_FONT_FAMILY` | (tom) | Familjenamn för `SNAPOTTER_FONT_FILE`. Tom betyder `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (tom) | Familj för hårdvarukodare för video, `nvenc` eller `vaapi`. Tom kodar i mjukvara. |

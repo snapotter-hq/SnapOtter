@@ -1,0 +1,16 @@
+{
+  "$comment": "Warning counts for the exact file set `pnpm lint` checks, per Biome rule. tests/unit/infra/lint-warning-ratchet.test.ts fails when a rule goes above its count, and when a count here is above the live number, so this file only shrinks. Regenerate the live numbers with `node scripts/lint-warnings.mjs`.",
+  "rules": {
+    "lint/style/noNonNullAssertion": 169,
+    "lint/correctness/noUnusedVariables": 16,
+    "lint/suspicious/noExplicitAny": 104,
+    "lint/suspicious/noUndeclaredEnvVars": 78,
+    "lint/correctness/useHookAtTopLevel": 7,
+    "lint/correctness/noUnusedImports": 5,
+    "lint/suspicious/noTemplateCurlyInString": 3,
+    "lint/suspicious/noAssignInExpressions": 2,
+    "lint": 2,
+    "lint/suspicious/noArrayIndexKey": 1,
+    "lint/a11y/noSvgWithoutTitle": 1
+  }
+}

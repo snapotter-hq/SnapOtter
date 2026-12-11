@@ -78,9 +78,34 @@ describe("merge-text (pure JS, no skipIf)", () => {
   it("rejects an extension outside the accepted list", async () => {
     const res = await mergeText([
       { filename: "a.txt", content: "x" },
-      { filename: "mail.eml", content: "From: a@b.c\n\nhi" },
+      { filename: "photo.png", content: "not really a png" },
     ]);
     expect(res.statusCode).toBe(415);
+  }, 30_000);
+
+  it("merges a mixed .txt and .eml upload with the email flattened to text", async () => {
+    const eml = [
+      "From: Alice <alice@example.com>",
+      "To: Bob <bob@example.com>",
+      "Date: Wed, 09 Dec 2026 10:00:00 +0000",
+      "Subject: Hello",
+      'Content-Type: text/plain; charset="utf-8"',
+      "",
+      "Message body.",
+      "",
+    ].join("\n");
+    const res = await mergeText([
+      { filename: "notes.txt", content: "before" },
+      { filename: "mail.eml", content: eml, contentType: "message/rfc822" },
+    ]);
+
+    expect(res.statusCode).toBe(200);
+    const envelope = JSON.parse(res.body);
+    expect(envelope.downloadUrl).toMatch(/merged\.txt$/);
+    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+    expect(dl.payload).toBe(
+      "before\n\nFrom: Alice <alice@example.com>\nTo: Bob <bob@example.com>\nDate: 2026-12-09T10:00:00.000Z\nSubject: Hello\n\nMessage body.\n",
+    );
   }, 30_000);
 
   it("rejects a binary file renamed to .txt and names it", async () => {

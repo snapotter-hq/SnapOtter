@@ -86,7 +86,7 @@ test.describe("Connection Banner & Disconnection", () => {
     // Block all tool API requests to simulate disconnection during processing
     await page.route("**/api/v1/tools/**", (route) => route.abort());
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error state to propagate
@@ -119,7 +119,7 @@ test.describe("Connection Banner & Disconnection", () => {
     await page.route("**/api/v1/tools/**", (route) => route.abort());
 
     // Set width and click process -- should fail gracefully
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait briefly for the error to propagate
@@ -160,10 +160,10 @@ test.describe("Error Boundaries", () => {
   test("error boundary fallback has Go Home button that navigates to /", async ({
     loggedInPage: page,
   }) => {
-    // Trigger the REAL ErrorBoundary (App.tsx) rather than fabricating its
-    // markup. Abort the Automate page's lazy chunk so its dynamic import()
-    // rejects; React.lazy turns that rejection into a thrown error during
-    // render, which propagates to the nearest error boundary.
+    // Trigger the REAL ErrorBoundary (components/common/error-boundary.tsx)
+    // rather than fabricating its markup. Abort the Automate page's lazy chunk
+    // so its dynamic import() rejects; React.lazy turns that rejection into a
+    // thrown error during render, which propagates to the nearest error boundary.
     await page.route("**/automate-page-*.js", (route) => route.abort());
 
     await page.goto("/");
@@ -535,7 +535,7 @@ test.describe("Toast Behavior", () => {
     await uploadTestImage(page);
 
     // Set a width and process
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
 
@@ -562,7 +562,7 @@ test.describe("State Reset on Navigation", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
 
@@ -783,7 +783,7 @@ test.describe("Server Error Handling", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error to appear
@@ -814,7 +814,7 @@ test.describe("Server Error Handling", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error state to propagate
@@ -870,7 +870,7 @@ test.describe("Server Error Handling", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error to display
@@ -903,7 +903,7 @@ test.describe("Server Error Handling", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error/redirect
@@ -941,7 +941,7 @@ test.describe("Server Error Handling", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error to appear
@@ -970,7 +970,7 @@ test.describe("Server Error Handling", () => {
       void route;
     });
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // After a reasonable wait, the page should still be interactive
@@ -995,7 +995,7 @@ test.describe("Server Error Handling", () => {
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify("ok") }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     await expect(
@@ -1015,7 +1015,7 @@ test.describe("Server Error Handling", () => {
       route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     await expect(
@@ -1229,7 +1229,7 @@ test.describe("Tool-Specific Form Validation", () => {
     await uploadTestImage(page);
 
     // Set width to 0
-    await page.locator("input[placeholder='Auto']").first().fill("0");
+    await page.locator("#resize-width").fill("0");
 
     // The Resize button should either be disabled or clicking should show
     // a validation error -- either way, no crash
@@ -1252,7 +1252,7 @@ test.describe("Tool-Specific Form Validation", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("-100");
+    await page.locator("#resize-width").fill("-100");
 
     const resizeBtn = page.getByRole("button", { name: "Resize" });
     if (await resizeBtn.isDisabled().catch(() => false)) {
@@ -1277,7 +1277,7 @@ test.describe("Toast Notifications", () => {
     // Trigger a toast by processing an image
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -1308,7 +1308,7 @@ test.describe("Toast Notifications", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     // Wait for error state
@@ -1327,7 +1327,7 @@ test.describe("Toast Notifications", () => {
     // Process to trigger a toast
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -1353,7 +1353,7 @@ test.describe("Toast Notifications", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -1381,7 +1381,7 @@ test.describe("Toast Notifications", () => {
     await uploadTestImage(page);
 
     // Process twice quickly to generate multiple toasts
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -1389,7 +1389,7 @@ test.describe("Toast Notifications", () => {
     });
 
     // Process again with a different width
-    await page.locator("input[placeholder='Auto']").first().fill("75");
+    await page.locator("#resize-width").fill("75");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
 
@@ -1424,7 +1424,7 @@ test.describe("Toast Notifications", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -1466,7 +1466,7 @@ test.describe("Server Error Handling - Service Unavailable", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     await page.waitForTimeout(3000);
@@ -1492,7 +1492,7 @@ test.describe("Resize Extreme Dimensions", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("999999");
+    await page.locator("#resize-width").fill("999999");
 
     const resizeBtn = page.getByRole("button", { name: "Resize" });
     if (await resizeBtn.isDisabled().catch(() => false)) {
@@ -1510,7 +1510,7 @@ test.describe("Resize Extreme Dimensions", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50.5");
+    await page.locator("#resize-width").fill("50.5");
 
     // Dimensions are whole pixels, so the form refuses a fraction instead of
     // sending it (isDimensionWithinLimit).
@@ -1529,7 +1529,7 @@ test.describe("Double-Click Prevention", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     const requestCount: string[] = [];
     page.on("request", (req) => {
@@ -1645,7 +1645,7 @@ test.describe("Concurrent Error Recovery", () => {
     // Also block health to simulate full outage
     await page.route("**/api/v1/health", (route) => route.abort());
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     await page.waitForTimeout(3000);
@@ -1677,7 +1677,7 @@ test.describe("Processing State Cleanup", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     await page.waitForTimeout(3000);
@@ -1725,7 +1725,7 @@ test.describe("Processing State Cleanup", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     const cancel = page.getByRole("button", { name: "Cancel" });
@@ -1778,7 +1778,7 @@ test.describe("Processing State Cleanup", () => {
       }),
     );
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
 
     const cancel = page.getByRole("button", { name: "Cancel" });
@@ -1837,7 +1837,7 @@ test.describe("Processing State Cleanup", () => {
     );
 
     try {
-      await page.locator("input[placeholder='Auto']").first().fill("50");
+      await page.locator("#resize-width").fill("50");
       await page.getByRole("button", { name: /resize.*2 files/i }).click();
 
       const cancel = page.getByRole("button", { name: "Cancel", exact: true });
@@ -1863,7 +1863,7 @@ test.describe("Processing State Cleanup", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
 
@@ -1895,7 +1895,7 @@ test.describe("Resize Aspect Ratio Lock", () => {
     await uploadTestImage(page);
 
     // Fill only width, leave height as Auto
-    await page.locator("input[placeholder='Auto']").first().fill("200");
+    await page.locator("#resize-width").fill("200");
 
     const resizeBtn = page.getByRole("button", { name: "Resize" });
     await resizeBtn.click();
@@ -1910,7 +1910,7 @@ test.describe("Resize Aspect Ratio Lock", () => {
     await uploadTestImage(page);
 
     // Fill only height (second Auto input)
-    const heightInput = page.locator("input[placeholder='Auto']").nth(1);
+    const heightInput = page.locator("#resize-height");
     if (await heightInput.isVisible({ timeout: 2000 }).catch(() => false)) {
       await heightInput.fill("200");
     }

@@ -16,18 +16,19 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 
 import { ChartMakerSettings } from "@/components/tools/chart-maker-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const csv = () => new File(["month,sales\n"], "data.csv", { type: "text/csv" });
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   useFileStore.getState().setFiles([csv()]);
 });
 
 afterEach(() => {
   cleanup();
   useFileStore.getState().setFiles([]);
+  vi.unstubAllGlobals();
 });
 
 describe("Chart Maker says when rows were left out (#2060)", () => {

@@ -1,9 +1,9 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: d5c9a134e4e7
 i18n_hash_version: 2
+i18n_output_hash: c0406adee4f2
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API リファレンス {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | Admin（`users:manage`；対象への権限） | ユーザーのロールまたはチームを更新 |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin（`users:manage`；対象への権限） | ユーザーのパスワードをリセット |
 | `DELETE` | `/api/auth/users/:id` | Admin（`users:manage`；対象への権限） | ユーザーを削除 |
-| `GET` | `/api/v1/config/auth` | Public | 認証が有効かどうかを確認（`{ authEnabled: bool }`） |
+| `GET` | `/api/v1/config/auth` | Public | 認証が有効かどうかと、利用できる SSO 方式を確認 |
 | `POST` | `/api/auth/mfa/enroll` | Auth | TOTP MFA 登録を開始。エンタープライズの `mfa` 機能が必要 |
 | `POST` | `/api/auth/mfa/verify` | Auth | TOTP コードで MFA 登録を確定 |
 | `POST` | `/api/auth/mfa/complete` | Public | 保留中の MFA ログインチャレンジを完了 |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | Public | SAML アサーションコンシューマーサービス |
 
 ユーザーに対して MFA が有効な場合、`POST /api/auth/login` はセッショントークンの代わりに `{"requiresMfa":true,"mfaToken":"..."}` を返します。その `mfaToken` と TOTP またはリカバリコードを `/api/auth/mfa/complete` に送信してください。
+
+`GET /api/v1/config/auth` はすべてのインスタンスで `authEnabled` と `ssoEnforced` を返します。OIDC は OIDC が有効な場合にのみ `oidcEnabled`、`oidcProviderName`（未設定の場合は null）、`oidcLoginUrl` を追加します。SAML は SAML が有効かつライセンス済みの場合にのみ `samlEnabled`、`samlProviderName`、`samlLoginUrl` を追加します。`defaultCredentialsActive` は認証が有効な場合にのみ含まれます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false のままです。
 
 ### パーミッション {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `resize` | リサイズ | `width`, `height`, `fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, 加えて 23 種類のソーシャルメディアプリセット |
+| `resize` | リサイズ | `width`, `height`, `fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, `preset`（23 種類のソーシャルメディアキャンバス ID）, `background`（contain 用の 16 進パディングカラー） |
 | `crop` | クロップ | `left`, `top`, `width`, `height`, `unit`（px/percent） |
-| `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool） |
+| `document-scanner` | 書類をスキャン | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool）, `transparent`（bool、PNG/WebP/AVIF/TIFF/JXL のみ、JPEG/GIF は黒のまま） |
 | `convert` | 変換 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）, `quality` |
 | `compress` | 圧縮 | `mode`（quality/targetSize）, `quality`（1–100）, `targetSizeKb` |
+| `signature-for-forms` | フォーム用署名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 最適化 {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG最適化 | `precision`（0-8）, `multipass`（bool）, `removeMetadata`（bool）, `pretty`（bool） |
 | `strip-metadata` | メタデータ削除 | - |
 | `edit-metadata` | メタデータ編集 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`（lat/lon）, `dateTime` |
+| `image-dpi` | 画像のDPIを設定 | `dpi`（1-2400、プリセット 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 一括リネーム | `pattern`（`{n}`, `{date}`, `{original}` に対応）, `startIndex`, `padding` |
 | `image-to-pdf` | 画像から PDF | `pageSize`（A4/Letter/...）, `orientation`, `margin`, `targetSize`（{value, unit}） |
 | `favicon` | ファビコンジェネレーター | `padding`, `backgroundColor`, `borderRadius` - 標準サイズをすべて生成 |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `collage` | コラージュ / グリッド | `template`（25 以上のレイアウト）, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
+| `collage` | コラージュ / グリッド | `template`, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
 | `stitch` | 連結 / 結合 | `direction`（horizontal/vertical/grid）, `gap`, `backgroundColor`, `alignment` - 複数ファイル |
 | `split` | 画像分割 | `mode`（grid/rows/cols）, `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | ボーダーとフレーム | `width`, `color`, `style`（solid/gradient/pattern）, `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | FPS の変更 | `fps`（1-120） |
 | `video-color` | 動画の色調整 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
-| `reverse-video` | 動画の逆再生 | -（最大 5 分） |
+| `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 音声のノーマライズ | -（EBU R128） |
-| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `color`（hex） |
+| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）, `ratioW`, `ratioH`, `fill`（pad/blur/crop）, `color`（hex）, `blur`（2-50） |
 | `blur-pad` | ぼかしパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `blur`（2-50） |
 | `watermark-video` | 動画のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | 動画の手ぶれ補正 | `smoothing`（5-60、フレーム単位） |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 音声のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 から 30） |
 | `normalize-audio` | 音声のノーマライズ | -（EBU R128、-16 LUFS） |
-| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30） |
+| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30）、少なくとも一方は 0 より大きくする必要があります |
 | `reverse-audio` | 音声の逆再生 | - |
 | `audio-speed` | 音声の速度 | `factor`（0.25-4） |
 | `pitch-shift` | ピッチシフト | `semitones`（-12 から 12） |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 変換 | -（アーカイブ用 PDF/A-2） |
 | `crop-pdf` | PDF のクロップ | `mode`（uniform/sides/region）, `margin`（0-2000 ポイント）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF ページサイズ変更 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（デフォルト: true）, `margin`（ポイント、0-72、デフォルト 0） |
 | `booklet-pdf` | ブックレット PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF ページ番号 | `position`（bl/bc/br/tl/tc/tr）, `fontSize` |
 | `flatten-pdf` | PDF のフラット化 | -（フォームと注釈を焼き込む） |
+| `fill-pdf-form` | PDFフォームに入力 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF の墨消し | `terms`（string[]）, `caseSensitive`（bool） |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |
+| `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF から Word | - |
+| `extract-pdf-images` | PDFから画像を抽出 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF から Markdown | -（`.md` ファイルを出力） |
 | `pdf-metadata` | PDF メタデータ | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | ドキュメントの変換 | `format`（docx/odt/rtf/txt） |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | チャートメーカー | `kind`（bar/line/pie）, `title`, `width`, `height` |
 | `csv-excel` | CSV から Excel | `sheet`（XLSX 入力のワークシート番号） - 双方向 |
 | `csv-json` | CSV から JSON | `pretty`（bool） - 双方向 |
+| `csv-to-sql` | CSV / Excel → SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX ワークシート) |
 | `json-xml` | JSON から XML | `pretty`（bool） - 双方向 |
 | `split-csv` | CSV の分割 | `rowsPerFile`（1-1000000）, `keepHeader`（bool） |
 | `merge-csvs` | CSV の結合 | -（複数ファイル、列が一致するもの） |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 名前付きパイプラインを保存（`name`, `description`, `steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 保存済みパイプラインを一覧表示（管理者はすべて、ユーザーは自分のものを閲覧） |
+| `GET` | `/api/v1/pipeline/:id` | 保存済みパイプラインを取得（所有者、管理者、または所有者のない従来のパイプライン） |
+| `PUT` | `/api/v1/pipeline/:id` | パイプラインの名前、説明、ステップを更新（所有者または管理者） |
 | `DELETE` | `/api/v1/pipeline/:id` | 削除（所有者または管理者） |
-| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を一覧表示 |
+| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を、ツールがカタログメタデータを持つ場合は名前、モダリティ、受け入れられる入力とともに一覧表示 |
 
 ## 進捗トラッキング {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 `POST /api/v1/jobs/:jobId/cancel` を使って、キューに入っているまたは実行中のジョブのキャンセルをリクエストできます。レスポンスは `{"canceled":true|false}` です。
@@ -778,5 +791,6 @@ SCIM のディスカバリエンドポイントは公開されています。ユ
 | 413 | ファイルが大きすぎる（`MAX_UPLOAD_SIZE_MB` を参照） |
 | 422 | 検証後に処理が失敗 |
 | 429 | レート制限（`RATE_LIMIT_PER_MIN` を参照） |
-| 501 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
+| 409 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
 | 500 | 内部サーバーエラー |
+| 503 | サーバーがアップロードまたは結果を保存できないか、必要なエンジンを実行できません。どちらかは`code`で示されます。ストレージ障害は`workspace-cap`（アップロードが残りのワークスペースストレージに収まらない）、`disk-free-floor`（ディスクの空き容量が下限を下回っている）、`storage-full`、`storage-not-writable`、`storage-write-failed`、`storage-unavailable`（ローカルファイルシステムまたは S3 サービスに到達できない）のいずれかです。`ENGINE_UNAVAILABLE`はデコーダー、ffprobe、または qpdf を実行できなかったことを意味します。しばらく待ってから再試行してください。ストレージ障害は容量が解放されるかストレージサービスが復旧すると解消されます。`ENGINE_UNAVAILABLE`は管理者がエンジンを修復または再インストールすると解消されます。 |

@@ -45,6 +45,13 @@ export interface ResizeOptions {
   withoutEnlargement?: boolean;
   percentage?: number;
   /**
+   * Width x height ceiling for the output, in pixels. Undefined uses
+   * MAX_RESIZE_OUTPUT_PIXELS; 0 or a negative value lifts the pixel cap (the
+   * per-side MAX_RESIZE_OUTPUT_DIMENSION ceiling still applies). The API passes
+   * MAX_RESIZE_OUTPUT_PIXELS from the environment here.
+   */
+  maxOutputPixels?: number;
+  /**
    * Padding colour for `fit: "contain"`. Sharp defaults to opaque black;
    * callers pass `alpha: 0` when the output format can carry transparency.
    */
@@ -62,6 +69,12 @@ export interface CropOptions {
 export interface RotateOptions {
   angle: number;
   background?: string;
+  /**
+   * Fill the corners an off-quarter rotation expands into with transparency
+   * instead of the opaque black default. Encoders that cannot carry an alpha
+   * channel flatten it, so the caller decides by output format.
+   */
+  transparent?: boolean;
 }
 
 export interface FlipOptions {
@@ -139,7 +152,7 @@ export interface SharpenAdvancedOptions {
   y2?: number; // 0-50, max brightening (halo clamp)
   y3?: number; // 0-50, max darkening (halo clamp)
   // Unsharp mask params
-  amount?: number; // 0-500, intensity percentage
+  amount?: number; // 0-100000000, intensity percentage (Sharp's m1/m2 cap at 1,000,000)
   radius?: number; // 0.1-5.0, blur radius
   threshold?: number; // 0-255, minimum edge brightness
   // High-pass params
@@ -201,6 +214,43 @@ export interface CorrectionParams {
    * would crush the subject it is meant to rescue.
    */
   backlit?: boolean;
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type DocumentScanMode = "color" | "grayscale" | "black-white";
+
+export interface DocumentScanOptions {
+  /**
+   * Page corners in fractional source coordinates (0..1), in top-left,
+   * top-right, bottom-right, bottom-left order. Detected from the page edge
+   * when omitted.
+   */
+  corners?: [Point, Point, Point, Point];
+  mode?: DocumentScanMode;
+  /** Longest side of the corrected scan, in pixels. */
+  maxDimension?: number;
+  /**
+   * Ceiling on the output pixel count, mirroring the API's
+   * MAX_RESIZE_OUTPUT_PIXELS. 0 or omitted means unlimited.
+   */
+  maxPixels?: number;
+  /** Fixed black-and-white cut (0..255). Otsu picks the cut when omitted. */
+  threshold?: number;
+}
+
+export interface DocumentScanResult {
+  /** The perspective-corrected page, before the route encodes it. */
+  image: Sharp;
+  width: number;
+  height: number;
+  /** Corners used for the correction, in fractional source coordinates. */
+  corners: [Point, Point, Point, Point];
+  /** False when the page edge was not found and the full frame was used. */
+  detected: boolean;
 }
 
 export interface OptimizeForWebOptions {

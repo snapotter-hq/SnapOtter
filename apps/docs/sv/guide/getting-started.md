@@ -1,9 +1,9 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 96a321a5ae97
+i18n_output_hash: ed22cb0d1626
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Kom igång {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalitet | Antal | Exempelverktyg |
 |----------|-------|---------------|
-| **Bild** | 114 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
+| **Bild** | 117 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
 | **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 57 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
-| **PDF / Dokument** | 37 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
-| **Filer** | 32 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, formatförinställningar |
+| **PDF / Dokument** | 40 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
+| **Filer** | 33 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, formatförinställningar |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +189,14 @@ Aktivera flera användare med rollbaserad åtkomstkontroll:
 Skapa team under **Settings → Teams** för att gruppera användare.
 
 Ange [`AUTH_ENABLED=true`](/sv/guide/configuration#env-auth-enabled) (eller `false` för en enskild användare/eget bruk utan inloggning).
+
+### Språk {#languages}
+
+Gränssnittet finns på 21 språk, inklusive stöd för höger till vänster för arabiska. Varje användare väljer språk i inställningarna, via globväljaren i sidfoten eller på inloggningssidan. Administratörer anger standarden för hela instansen under Inställningar → System. Översättningsguiden listar alla språk som stöds.
+
+### Plattformar {#platforms}
+
+App-avbildningen körs nativt på x86-64 och arm64: Intel- och AMD-servrar, Apple Silicon-Macar och 64-bitars ARM-värdar. 32-bitars ARM (armv7) stöds inte. Kontrollera maskinvarukraven i distributionsguiden innan du väljer maskin.
 
 ## Använd det från mobilen {#use-it-from-your-phone}
 

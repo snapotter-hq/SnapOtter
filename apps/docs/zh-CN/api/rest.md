@@ -1,9 +1,9 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: f50c413f392d
 i18n_hash_version: 2
+i18n_output_hash: d9fc1b832e17
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API 参考 {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | 管理员（`users:manage`；目标权限） | 更新用户角色或团队 |
 | `POST` | `/api/auth/users/:id/reset-password` | 管理员（`users:manage`；目标权限） | 重置用户密码 |
 | `DELETE` | `/api/auth/users/:id` | 管理员（`users:manage`；目标权限） | 删除用户 |
-| `GET` | `/api/v1/config/auth` | 公开 | 检查是否启用了身份验证（`{ authEnabled: bool }`） |
+| `GET` | `/api/v1/config/auth` | 公开 | 检查是否启用了身份验证以及提供哪些 SSO 方式 |
 | `POST` | `/api/auth/mfa/enroll` | 需身份验证 | 开始 TOTP MFA 注册。需要企业版 `mfa` 功能 |
 | `POST` | `/api/auth/mfa/verify` | 需身份验证 | 用 TOTP 验证码确认 MFA 注册 |
 | `POST` | `/api/auth/mfa/complete` | 公开 | 完成待处理的 MFA 登录挑战 |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | 公开 | SAML 断言消费者服务 |
 
 当用户启用了 MFA 时，`POST /api/auth/login` 会返回 `{"requiresMfa":true,"mfaToken":"..."}` 而不是会话令牌。将该 `mfaToken` 连同 TOTP 或恢复码一起发送到 `/api/auth/mfa/complete`。
+
+`GET /api/v1/config/auth` 在每个实例上返回 `authEnabled` 和 `ssoEnforced`。OIDC 仅在启用 OIDC 时添加 `oidcEnabled`、`oidcProviderName`（未设置时为 null）和 `oidcLoginUrl`。SAML 仅在启用 SAML 并获得许可时添加 `samlEnabled`、`samlProviderName` 和 `samlLoginUrl`。`defaultCredentialsActive` 仅在启用身份验证时存在。除非实例获得强制 SSO 的许可，否则 `ssoEnforced` 保持 false。
 
 ### 权限 {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
-| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`，另加 23 个社交媒体预设 |
+| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 个社交媒体画布 ID）、`background`（contain 用的十六进制填充颜色） |
 | `crop` | 裁剪 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
-| `rotate` | 旋转与翻转 | `angle`、`horizontal`（bool）、`vertical`（bool） |
+| `document-scanner` | 扫描文档 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | 旋转与翻转 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；仅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
 | `convert` | 转换 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）、`quality` |
 | `compress` | 压缩 | `mode`（quality/targetSize）、`quality`（1–100）、`targetSizeKb` |
+| `signature-for-forms` | 表单签名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 优化 {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 优化 | `precision`（0-8）、`multipass`（bool）、`removeMetadata`（bool）、`pretty`（bool） |
 | `strip-metadata` | 去除元数据 | - |
 | `edit-metadata` | 编辑元数据 | `title`、`description`、`author`、`copyright`、`keywords`、`gps`（lat/lon）、`dateTime` |
+| `image-dpi` | 设置图片 DPI | `dpi`（1-2400，预设 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 批量重命名 | `pattern`（支持 `{n}`、`{date}`、`{original}`）、`startIndex`、`padding` |
 | `image-to-pdf` | 图片转 PDF | `pageSize`（A4/Letter/...）、`orientation`、`margin`、`targetSize`（{value, unit}） |
 | `favicon` | 网站图标生成器 | `padding`、`backgroundColor`、`borderRadius` - 生成所有标准尺寸 |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
-| `collage` | 拼贴 / 网格 | `template`（25+ 种布局）、`gap`、`backgroundColor`、`borderRadius` - 多文件 |
+| `collage` | 拼贴 / 网格 | `template`、`gap`、`backgroundColor`、`borderRadius` - 多文件 |
 | `stitch` | 拼接 / 合并 | `direction`（horizontal/vertical/grid）、`gap`、`backgroundColor`、`alignment` - 多文件 |
 | `split` | 图片分割 | `mode`（grid/rows/cols）、`rows`、`cols`、`tileWidth`、`tileHeight` |
 | `border` | 边框与相框 | `width`、`color`、`style`（solid/gradient/pattern）、`borderRadius`、`padding`、`shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | 更改帧率 | `fps`（1-120） |
 | `video-color` | 视频调色 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 视频速度 | `factor`（0.25-4）、`keepPitch`（bool） |
-| `reverse-video` | 倒放视频 | -（最长 5 分钟） |
+| `reverse-video` | 倒放视频 | -（默认最长 5 分钟，`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 音频归一化 | -（EBU R128） |
-| `aspect-pad` | 比例留白 | `target`（16:9/9:16/1:1/4:3/3:4）、`color`（hex） |
+| `aspect-pad` | 比例留白 | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）、`ratioW`、`ratioH`、`fill`（pad/blur/crop）、`color`（hex）、`blur`（2-50） |
 | `blur-pad` | 模糊留白 | `target`（16:9/9:16/1:1/4:3/3:4）、`blur`（2-50） |
 | `watermark-video` | 视频加水印 | `text`、`position`、`fontSize`、`opacity`、`color` |
 | `stabilize-video` | 视频防抖 | `smoothing`（5-60，以帧计） |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | 裁剪音频 | `mode`（range/ends）、`startS`、`endS`、`cutStartS`、`cutEndS` |
 | `volume-adjust` | 调整音量 | `gainDb`（-30 至 30） |
 | `normalize-audio` | 音频归一化 | -（EBU R128，-16 LUFS） |
-| `fade-audio` | 音频淡入淡出 | `fadeInS`（0-30）、`fadeOutS`（0-30） |
+| `fade-audio` | 音频淡入淡出 | `fadeInS`（0-30）、`fadeOutS`（0-30）；至少有一个要大于 0 |
 | `reverse-audio` | 倒放音频 | - |
 | `audio-speed` | 音频速度 | `factor`（0.25-4） |
 | `pitch-shift` | 音调变换 | `semitones`（-12 至 12） |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 转换 | -（归档级 PDF/A-2） |
 | `crop-pdf` | 裁剪 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 点）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 调整 PDF 页面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true）, `margin`（点，0-72，默认 0） |
 | `booklet-pdf` | 小册子 PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF 加水印 | `text`、`position`、`fontSize`、`opacity`、`rotation` |
 | `pdf-page-numbers` | PDF 页码 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |
 | `flatten-pdf` | 展平 PDF | -（将表单和批注固化） |
+| `fill-pdf-form` | 填写 PDF 表单 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 涂黑 | `terms`（string[]）、`caseSensitive`（bool） |
 | `sign-pdf` | PDF 签名 | 自定义 multipart 路由，带 PDF `file`、签名文件 `sig0`、`sig1` 和 `placements` JSON 数组 |
 | `pdf-to-text` | PDF 转文本 | - |
+| `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF 转 Word | - |
+| `extract-pdf-images` | 从 PDF 提取图片 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF 转 Markdown | -（输出 `.md` 文件） |
 | `pdf-metadata` | PDF 元数据 | `title`、`author`、`subject`、`keywords`、`stripAll` |
 | `convert-document` | 转换文档 | `format`（docx/odt/rtf/txt） |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 图表制作 | `kind`（bar/line/pie）、`title`、`width`、`height` |
 | `csv-excel` | CSV 转 Excel | `sheet`（XLSX 输入的工作表编号）- 双向 |
 | `csv-json` | CSV 转 JSON | `pretty`（bool）- 双向 |
+| `csv-to-sql` | CSV / Excel 转 SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX 工作表) |
 | `json-xml` | JSON 转 XML | `pretty`（bool）- 双向 |
 | `split-csv` | 拆分 CSV | `rowsPerFile`（1-1000000）、`keepHeader`（bool） |
 | `merge-csvs` | 合并 CSV | -（多文件，列匹配） |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 保存一个命名流水线（`name`、`description`、`steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 列出已保存的流水线（管理员看到全部；用户看到自己的） |
+| `GET` | `/api/v1/pipeline/:id` | 读取已保存的流水线（所有者、管理员或无所有者的旧流水线） |
+| `PUT` | `/api/v1/pipeline/:id` | 更新流水线的名称、说明和步骤（所有者或管理员） |
 | `DELETE` | `/api/v1/pipeline/:id` | 删除（所有者或管理员） |
-| `GET` | `/api/v1/pipeline/tools` | 列出可用于流水线步骤的工具 ID |
+| `GET` | `/api/v1/pipeline/tools` | 列出可用于流水线步骤的工具 ID，并在工具具有目录元数据时附带名称、模态和可接受的输入 |
 
 ## 进度跟踪 {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 你可以用 `POST /api/v1/jobs/:jobId/cancel` 请求取消一个已排队或正在运行的作业。响应为 `{"canceled":true|false}`。
@@ -778,5 +791,6 @@ SCIM 发现端点是公开的。用户和组端点需要上面生成的 SCIM 承
 | 413 | 文件过大（见 `MAX_UPLOAD_SIZE_MB`） |
 | 422 | 校验通过后处理失败 |
 | 429 | 已被限流（见 `RATE_LIMIT_PER_MIN`） |
-| 501 | 所需的 AI 功能捆绑包未安装（`FEATURE_NOT_INSTALLED`） |
+| 409 | 所需的 AI 功能捆绑包未安装（`FEATURE_NOT_INSTALLED`） |
 | 500 | 服务器内部错误 |
+| 503 | 服务器无法存储上传内容或结果，或无法运行所需的引擎。`code` 指明是哪种情况。存储故障是以下之一：`workspace-cap`（上传内容放不进剩余的工作区存储空间）、`disk-free-floor`（磁盘可用空间低于下限）、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`（无法访问本地文件系统或 S3 服务）。`ENGINE_UNAVAILABLE` 表示解码器、ffprobe 或 qpdf 无法运行。请稍后重试。存储故障会在腾出空间或存储服务恢复后消除；`ENGINE_UNAVAILABLE` 会在管理员修复或重新安装引擎后消除。 |

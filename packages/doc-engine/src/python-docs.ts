@@ -1,4 +1,5 @@
-import { runDocsScript } from "@snapotter/ai";
+import { readFile } from "node:fs/promises";
+import { runDocsScript, runDocsScriptWithWarnings } from "@snapotter/ai";
 import {
   type FontFormat,
   isSafeMessageError,
@@ -144,6 +145,94 @@ export async function pdfFlattenPy(
   }
 }
 
+/** The values set for one AcroForm widget. */
+export type PdfFormValue = string | boolean | string[];
+
+export interface PdfFormFillResult {
+  filled: number;
+  /** Requested names the document has no widget for. */
+  unmatched: string[];
+  /** Requested names that are read-only, so the fill left them alone. */
+  readOnly: string[];
+}
+
+/**
+ * Why a form cannot be filled. XFA is a different format that PyMuPDF reports
+ * but cannot set, a PDF with no widgets is not a form, and a page with no text
+ * layer and no widgets is a scan: each one reads differently to the person who
+ * uploaded it, so the caller can say which.
+ */
+const FORM_UNSUPPORTED: Record<string, { message: string; code: string }> = {
+  xfa: {
+    message:
+      "This PDF uses an XFA form, so it cannot be filled here. XFA is a different format from the AcroForm fields this tool sets. Open it in an app that supports XFA, or export it to a standard AcroForm PDF first.",
+    code: "XFA_FORM_UNSUPPORTED",
+  },
+  no_form: {
+    message: "This PDF has no fillable form fields.",
+    code: "NO_FORM_FIELDS",
+  },
+  scan: {
+    message:
+      "This PDF looks like a scan, not a fillable form. It has no form fields, so there is nothing to type into. Run it through OCR first, or use a PDF that was created with form fields.",
+    code: "NO_FORM_FIELDS",
+  },
+};
+
+interface DocFormEnvelope {
+  ok?: boolean;
+  kind?: string;
+  error?: string;
+  filled?: unknown;
+  unmatched?: unknown;
+  readOnly?: unknown;
+}
+
+function formUnsupported(envelope: DocFormEnvelope, raw: string): never {
+  if (envelope.kind === "unavailable" || envelope.error === "PyMuPDF not installed") {
+    throw new SafeError("PDF form processing is unavailable because PyMuPDF is not installed", {
+      kind: "operational",
+      code: "ENGINE_UNAVAILABLE",
+      statusCode: 503,
+    });
+  }
+  const known = envelope.kind ? FORM_UNSUPPORTED[envelope.kind] : undefined;
+  if (known) {
+    throw new ToolInputError(known.message, { code: known.code });
+  }
+  throw new Error(`doc_form failed: ${formatDocsError(envelope.error, raw)}`);
+}
+
+/**
+ * Fill AcroForm fields and optionally bake them into the page content. The
+ * values are applied to every widget whose name matches, so a radio group is
+ * set by the on-state its chosen option names.
+ */
+export async function pdfFillFormPy(
+  inPath: string,
+  outPath: string,
+  fields: Record<string, PdfFormValue>,
+  flatten: boolean,
+  opts?: DocsScriptOptions,
+): Promise<PdfFormFillResult> {
+  const runOpts = buildDocsRunOpts(opts);
+  const stdout = await runDocsScript(
+    "doc_form",
+    { mode: "fill", path: inPath, out: outPath, fields, flatten },
+    ...(runOpts ? [runOpts] : []),
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<DocFormEnvelope>("doc_form", stdout);
+  if (parsed.ok !== true) formUnsupported(parsed, stdout);
+  if (typeof parsed.filled !== "number") {
+    throw new Error(`doc_form fill failed: ${stdout.slice(0, 200)}`);
+  }
+  return {
+    filled: parsed.filled,
+    unmatched: Array.isArray(parsed.unmatched) ? parsed.unmatched.map(String) : [],
+    readOnly: Array.isArray(parsed.readOnly) ? parsed.readOnly.map(String) : [],
+  };
+}
+
 /**
  * Stamp SnapOtter as Producer/Creator on a GENERATED PDF (PyMuPDF), replacing
  * the conversion engine's self-promotion (LibreOffice, Ghostscript, pdfcpu,
@@ -263,6 +352,119 @@ export async function pdfTextPy(
   };
 }
 
+/** One image object lifted out of a PDF, already written to `outDir`. */
+export interface PdfExtractedImage {
+  page: number;
+  name: string;
+  width: number;
+  height: number;
+  size: number;
+  ext: string;
+}
+
+/** What one extraction run produced and what it deliberately left behind. */
+export interface PdfExtractImagesResult {
+  pages: number;
+  selectedPages: number[];
+  images: PdfExtractedImage[];
+  skippedSmall: number;
+  skippedLarge: number;
+  skippedMasks: number;
+  duplicates: number;
+}
+
+export type PdfImageFormat = "original" | "png" | "jpg";
+
+export interface PdfExtractImagesOptions {
+  /** 1-based pages to read, or null for every page. */
+  pages: number[] | null;
+  /** Skip images narrower or shorter than this, in pixels. 0 keeps every size. */
+  minSize: number;
+  format: PdfImageFormat;
+}
+
+function isExtractedImage(value: unknown): value is PdfExtractedImage {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const image = value as Record<string, unknown>;
+  return (
+    typeof image.page === "number" &&
+    typeof image.name === "string" &&
+    image.name.length > 0 &&
+    typeof image.width === "number" &&
+    typeof image.height === "number" &&
+    typeof image.size === "number"
+  );
+}
+
+/**
+ * Extract the image objects a PDF embeds, at their native resolution
+ * (PyMuPDF `get_page_images` / `extract_image`), writing one file per image
+ * into `outDir`. The script reports what it skipped so the caller can say it
+ * rather than hand back a shorter list with no explanation.
+ */
+export async function pdfExtractImagesPy(
+  inPath: string,
+  outDir: string,
+  options: PdfExtractImagesOptions,
+  opts?: DocsScriptOptions,
+): Promise<PdfExtractImagesResult> {
+  const runOpts = buildDocsRunOpts(opts, 300_000);
+  const stdout = await runDocsScript(
+    "doc_extract_images",
+    {
+      path: inPath,
+      outDir,
+      pages: options.pages,
+      minSize: options.minSize,
+      format: options.format,
+    },
+    runOpts,
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<{
+    ok?: boolean;
+    error?: unknown;
+    code?: unknown;
+    pages?: unknown;
+    selectedPages?: unknown;
+    images?: unknown;
+    skippedSmall?: unknown;
+    skippedLarge?: unknown;
+    skippedMasks?: unknown;
+    duplicates?: unknown;
+  }>("doc_extract_images", stdout);
+  if ("error" in parsed) {
+    const detail = formatDocsError(parsed.error, stdout);
+    // A build without PyMuPDF is the operator's container, not the caller's
+    // file: say which engine is missing instead of a 422 "Processing failed".
+    if (detail.includes("PyMuPDF not installed")) {
+      throw new SafeError(
+        "Image extraction is unavailable on this server because PyMuPDF is not installed.",
+        { kind: "operational", code: "ENGINE_UNAVAILABLE", statusCode: 503 },
+      );
+    }
+    // The script's codes describe something the caller can fix (an empty
+    // selection, an encrypted file, too many images), so they answer 400
+    // instead of becoming a worker fault.
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`doc_extract_images failed: ${detail}`);
+  }
+  if (!Array.isArray(parsed.images) || !parsed.images.every(isExtractedImage)) {
+    throw new Error(`doc_extract_images failed: ${stdout.slice(0, 200)}`);
+  }
+  const count = (value: unknown) => (typeof value === "number" ? value : 0);
+  return {
+    pages: count(parsed.pages),
+    selectedPages: Array.isArray(parsed.selectedPages) ? parsed.selectedPages.map(Number) : [],
+    images: parsed.images,
+    skippedSmall: count(parsed.skippedSmall),
+    skippedLarge: count(parsed.skippedLarge),
+    skippedMasks: count(parsed.skippedMasks),
+    duplicates: count(parsed.duplicates),
+  };
+}
+
 /** PDF to Markdown with inferred headings, lists and tables (PyMuPDF). Long-running: 5 min timeout. */
 export async function pdfToMarkdownPy(
   inPath: string,
@@ -282,6 +484,58 @@ export async function pdfToMarkdownPy(
     throw new Error(`doc_markdown failed: ${stdout.slice(0, 200)}`);
   }
   return { chars: parsed.chars };
+}
+
+/**
+ * A table or page block doc_tables found, in reading order. Rows are ragged
+ * only in the sense that a cell can be blank (an empty string), never short.
+ */
+export interface PdfSheetRows {
+  /** 1-based page number the rows came from. */
+  page: number;
+  rows: string[][];
+}
+
+/** What doc_tables reports for the selected pages. */
+export interface PdfTablesResult {
+  pages: number;
+  sheets: number;
+  tables: number;
+  textPages: number;
+  scannedPages: number;
+  chars: number;
+}
+
+/**
+ * Extract each detected table's rows, or each page's text lines, for the
+ * selected 1-based pages (PyMuPDF find_tables). Table detection keys off ruling
+ * lines, so a table drawn with whitespace alone may come back merged or split.
+ * Long-running: 5 min timeout.
+ */
+export async function pdfTablesPy(
+  inPath: string,
+  outJsonPath: string,
+  mode: "tables" | "text",
+  pages: number[],
+  opts?: DocsScriptOptions,
+): Promise<{ sheets: PdfSheetRows[]; stats: PdfTablesResult }> {
+  const stdout = await runDocsScript(
+    "doc_tables",
+    { path: inPath, out: outJsonPath, mode, pages },
+    buildDocsRunOpts(opts, 300_000),
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<PdfTablesResult & { error?: string }>("doc_tables", stdout);
+  if ("error" in parsed) {
+    throw new Error(`doc_tables failed: ${formatDocsError(parsed.error, stdout)}`);
+  }
+  if (typeof parsed.sheets !== "number" || typeof parsed.pages !== "number") {
+    throw new Error(`doc_tables failed: ${stdout.slice(0, 200)}`);
+  }
+  const payload = JSON.parse(await readFile(outJsonPath, "utf8")) as { sheets?: unknown };
+  if (!Array.isArray(payload.sheets)) {
+    throw new Error(`doc_tables wrote no sheets array to ${outJsonPath}`);
+  }
+  return { sheets: payload.sheets as PdfSheetRows[], stats: parsed };
 }
 
 /** PDF to DOCX conversion (pdf2docx). Long-running: 5 min timeout. */
@@ -412,26 +666,31 @@ export async function pdfMetadataStripPy(
   };
 }
 
-/** HTML or Markdown to PDF (WeasyPrint, SSRF-hardened). 2 min default timeout. */
+/**
+ * HTML or Markdown to PDF (WeasyPrint, SSRF-hardened). 2 min default timeout.
+ * Returns any notices the sidecar forwarded about resources it refused to
+ * fetch: the conversion still succeeds, the PDF is just missing them (#1203).
+ */
 export async function htmlToPdfPy(
   inPath: string,
   outPath: string,
   mode: "html" | "markdown",
   opts?: DocsScriptOptions,
-): Promise<void> {
-  const stdout = await runDocsScript(
+): Promise<{ warnings: string[] }> {
+  const result = await runDocsScriptWithWarnings(
     "doc_html_pdf",
     { path: inPath, out: outPath, mode },
     buildDocsRunOpts(opts, 120_000),
   ).catch(withDamageClassification);
-  const parsed = parseDocsJson<{ ok?: boolean; error?: string }>("doc_html_pdf", stdout);
+  const parsed = parseDocsJson<{ ok?: boolean; error?: string }>("doc_html_pdf", result.stdout);
   if ("error" in parsed) {
-    const detail = formatDocsError(parsed.error, stdout);
+    const detail = formatDocsError(parsed.error, result.stdout);
     if (detail.startsWith("remote resources are disabled")) {
       throw new ToolInputError(detail, { code: "REMOTE_RESOURCES_DISABLED" });
     }
     throw new Error(`doc_html_pdf failed: ${detail}`);
   }
+  return { warnings: result.warnings };
 }
 
 /** Stamp signature images onto a PDF (PyMuPDF insert_image), flattened. */

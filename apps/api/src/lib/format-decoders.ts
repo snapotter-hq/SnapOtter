@@ -648,8 +648,20 @@ async function writeTempExclusive(filePath: string, buffer: Buffer): Promise<voi
   }
 }
 
-/** Formats that need external CLI tools (not decodable by Sharp). */
-const CLI_DECODED_FORMATS = new Set([
+/**
+ * Formats that need external CLI tools to decode; Sharp cannot handle them on
+ * its own.
+ *
+ * `heif` is deliberately absent. HEIC/HEIF is decoded by `decodeHeic()` before
+ * any caller asks `needsCliDecode()`, and `decodeToSharpCompat()` has no heif
+ * case to route to. `file-validation.ts` keeps a second list,
+ * `SKIPS_SHARP_METADATA`, that is this set plus `heif`: the prebuilt Sharp
+ * cannot read HEVC bitstreams, so the upload validator's metadata probe has to
+ * skip the format even though decoding never reaches here.
+ * `tests/unit/api/cli-decoded-formats-parity.test.ts` pins the gap at exactly
+ * `heif`.
+ */
+export const CLI_DECODED_FORMATS: ReadonlySet<string> = new Set([
   "raw",
   "ico",
   "tga",

@@ -6,7 +6,7 @@
  *   Phase 2: POST /api/v1/tools/image/passport-photo/generate (crop/resize, JSON body)
  *
  * The Python sidecar may not be running, so processing tests accept both
- * 200 (sidecar available) and 501 (feature not installed). Validation paths
+ * 200 (sidecar available) and 409 (feature not installed). Validation paths
  * are always testable.
  */
 
@@ -54,7 +54,7 @@ afterAll(async () => {
 describe("passport-photo/analyze", () => {
   // ── Processing (sidecar-dependent) ────────────────────────────────
 
-  it("responds to the analyze route (200, 422, or 501)", async (context) => {
+  it("responds to the analyze route (200, 422, or 409)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
     ]);
@@ -66,8 +66,8 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    // 200 = success with face, 422 = no face detected or processing error, 501 = sidecar not installed
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    // 200 = success with face, 422 = no face detected or processing error, 409 = sidecar not installed
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   }, 60_000);
 
   it("returns landmarks and preview on success", async (context) => {
@@ -82,7 +82,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       expect(json.jobId).toBeDefined();
@@ -93,7 +93,7 @@ describe("passport-photo/analyze", () => {
     }
   }, 60_000);
 
-  it("handles HEIC input (200, 422, or 501)", { timeout: 120_000 }, async (context) => {
+  it("handles HEIC input (200, 422, or 409)", { timeout: 120_000 }, async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "photo.heic", contentType: "image/heic", content: HEIC },
     ]);
@@ -105,10 +105,10 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   });
 
-  it("handles 1x1 pixel input (200, 422, or 501)", async (context) => {
+  it("handles 1x1 pixel input (200, 422, or 409)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny.png", contentType: "image/png", content: TINY },
     ]);
@@ -120,7 +120,7 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   }, 60_000);
 
   // ── Validation (always testable) ──────────────────────────────────
@@ -137,8 +137,8 @@ describe("passport-photo/analyze", () => {
       body,
     });
 
-    // 400 when sidecar is available, 501 when not (isToolInstalled check fires first)
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when sidecar is available, 409 when not (isToolInstalled check fires first)
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const json = JSON.parse(res.body);
       expect(json.error).toMatch(/no image/i);
@@ -374,9 +374,10 @@ describe("passport-photo/generate", () => {
 
     const res = await generateFor(jobId);
 
-    // Status only: the test server skips the production error handler
-    // (#1243), so the body is Fastify's default. The unit suite pins ours.
+    // EISDIR is not an operational write errno, so the production handler
+    // masks it behind the generic sentence (#1243).
     expect(res.statusCode).toBe(500);
+    expect(res.json()).toEqual({ error: "Internal server error" });
   });
 });
 

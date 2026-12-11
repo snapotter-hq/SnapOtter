@@ -1,7 +1,8 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Fastify from "fastify";
+import { APP_VERSION } from "@snapotter/shared";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { stripBasePath } from "../../../apps/api/src/lib/base-path.js";
 import {
@@ -380,14 +381,18 @@ it("keeps API documentation redirects and server URLs under the prefix", async (
     expect(page.statusCode).toBe(200);
     const spec = await app.inject("/snapotter/api/docs/openapi.json");
     expect(spec.json().servers).toEqual([{ url: "/snapotter", description: "Current instance" }]);
-    // Only the servers url changes; the rest of the localized file is served as-is.
+    expect(spec.json().info.version).toBe(APP_VERSION);
+    // Only the servers url and the served app version change; the rest of the
+    // localized file is served as-is.
     const localized = await app.inject("/snapotter/api/v1/openapi.yaml?lang=fr");
     const frSource = readFileSync(
       new URL("../../../apps/api/src/openapi.fr.yaml", import.meta.url),
       "utf8",
     );
     expect(localized.body).toBe(
-      frSource.replace("\nservers:\n  - url: /\n", "\nservers:\n  - url: /snapotter\n"),
+      frSource
+        .replace("\nservers:\n  - url: /\n", "\nservers:\n  - url: /snapotter\n")
+        .replace(/^(info:\n {2}title: [^\n]*\n {2}version: )[^\n]*$/m, `$1${APP_VERSION}`),
     );
     expect(localized.body).not.toBe(frSource);
   } finally {
@@ -439,7 +444,7 @@ describe("index.html <base> rewrite", () => {
 });
 
 describe("SPA fallback disambiguation (#1275)", () => {
-  function captureWarnings(app: ReturnType<typeof Fastify>) {
+  function captureWarnings(app: FastifyInstance) {
     const warnings: string[] = [];
     vi.spyOn(app.log, "warn").mockImplementation((message: unknown) => {
       warnings.push(String(message));

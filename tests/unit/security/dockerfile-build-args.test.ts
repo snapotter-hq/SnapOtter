@@ -290,7 +290,7 @@ describe("Dockerfile build args", () => {
   it("pins the Python venv setuptools package to the fixed CVE version", () => {
     const production = stageBody("production");
 
-    expect(production).toContain('"setuptools==78.1.1"');
+    expect(production).toContain('"setuptools==83.0.0"');
     expect(production).toContain('"wheel==0.47.0"');
     expect(production).toContain('"jaraco.context==6.1.0"');
     expect(production).toContain("setuptools/_vendor/wheel-*.dist-info");
@@ -471,7 +471,9 @@ describe("Dockerfile build args", () => {
       ["docker-compose.yml", composeCpu],
       ["docker-compose-gpu.yml", composeGpu],
     ] as const) {
-      const fallback = compose.match(/RATE_LIMIT_PER_MIN:-(\d+)/);
+      // Anchored to a live list item: BATCH_RATE_LIMIT_PER_MIN also ends in
+      // RATE_LIMIT_PER_MIN, and an unanchored match read its fallback instead.
+      const fallback = compose.match(/^\s*- RATE_LIMIT_PER_MIN=\$\{RATE_LIMIT_PER_MIN:-(\d+)\}/m);
       expect(fallback, `${name} should set a RATE_LIMIT_PER_MIN fallback`).not.toBeNull();
       expect(Number(fallback?.[1])).toBeGreaterThanOrEqual(dockerfileDefault);
     }

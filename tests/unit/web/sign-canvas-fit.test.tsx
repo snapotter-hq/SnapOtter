@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -67,17 +67,40 @@ vi.mock("../../../apps/web/node_modules/konva", () => {
 
 import { SignCanvas } from "@/components/tools/sign-canvas";
 
+// jsdom has no ResizeObserver. The canvas watches its area's width to refit after
+// a rotation or a panel resize, so the stub records each callback for the test
+// to fire once the mocked width changes.
+const resizeObservers: Array<() => void> = [];
+
+class ResizeObserverStub {
+  constructor(callback: () => void) {
+    resizeObservers.push(callback);
+  }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+let widthSpy: ReturnType<typeof vi.spyOn> | null = null;
+
 function setContainerWidth(width: number) {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+  if (widthSpy) {
+    widthSpy.mockReturnValue(width);
+    return;
+  }
+  widthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
 }
 
 beforeEach(() => {
   renderSpy.mockClear();
+  resizeObservers.length = 0;
+  vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 
 afterEach(() => {
   cleanup();
+  widthSpy = null;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -129,19 +152,35 @@ describe("SignCanvas page size", () => {
     near(canvas.width, 358);
   });
 
-  it("draws a page again at the scale it was first drawn at", async () => {
-    setContainerWidth(390);
+  it("refits the page when the preview area narrows, as an iPad turned portrait does", async () => {
+    setContainerWidth(1024);
     const canvas = await renderedCanvas();
-    fireEvent.click(screen.getByRole("button", { name: /next/i }));
-    await waitFor(() => expect(canvas.height).toBeLessThan(300));
+    // Wider than 1.5x the page: the max scale still applies.
+    near(canvas.width, PAGES[0].w * 1.5);
 
-    // The area is wider by the time the user comes back (a rotation, a panel): the
-    // signatures placed on page 1 were positioned against its first size.
-    setContainerWidth(1000);
-    fireEvent.click(screen.getByRole("button", { name: /prev/i }));
+    // #2250: the page was drawn once and kept that size, so a narrower area left a
+    // 655px page in a 399px column after a rotation.
+    setContainerWidth(768);
+    await act(async () => {
+      for (const notify of resizeObservers) notify();
+    });
 
-    await waitFor(() => expect(canvas.height).toBeGreaterThan(300));
-    near(canvas.width, 358);
+    await waitFor(() => near(canvas.width, 768 - 32));
+  });
+
+  it("does not raster a page again when the area's width changes but the fit does not", async () => {
+    setContainerWidth(1024);
+    await renderedCanvas();
+    const renders = renderSpy.mock.calls.length;
+
+    // Wide enough that the page is still capped at the max scale: the fit is the
+    // same, so the bitmap is still correct and must not be drawn again.
+    setContainerWidth(1600);
+    await act(async () => {
+      for (const notify of resizeObservers) notify();
+    });
+
+    expect(renderSpy.mock.calls.length).toBe(renders);
   });
 });
 
@@ -186,5 +225,17 @@ describe("SignCanvas root", () => {
     expect(root.className).toContain("overflow-auto");
     expect(root.className).toContain("max-h-full");
     expect(canvas.parentElement?.className).toContain("mx-auto");
+  });
+
+  it("pins the pager above the page so a phone sees it without panning", async () => {
+    setContainerWidth(390);
+    const canvas = await renderedCanvas();
+    const pager = screen.getByTestId("sign-pdf-pager");
+
+    // Sticky keeps it reachable while a tall page scrolls under it (#2250).
+    expect(pager.className).toContain("sticky");
+    // And it comes first, above the page, not below the fold.
+    const page = canvas.parentElement as HTMLElement;
+    expect(pager.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

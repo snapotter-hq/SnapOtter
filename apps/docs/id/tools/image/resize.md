@@ -1,8 +1,9 @@
 ---
 description: "Ubah ukuran gambar berdasarkan piksel, persentase, atau dengan mode fit."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: c35e9fa1bead
+i18n_output_hash: 1239aea9fc48
+i18n_hash_version: 2
 ---
 
 # Ubah Ukuran Gambar {#resize}
@@ -24,8 +25,10 @@ Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 | fit | string | No | `"contain"` | Bagaimana gambar disesuaikan dengan dimensi: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Cegah pembesaran jika gambar lebih kecil dari target |
 | percentage | number | No | - | Skalakan berdasarkan persentase (mis. 50 untuk setengah ukuran) |
+| preset | string | No | - | ID kanvas media sosial dari daftar di bawah. Menetapkan lebar dan tinggi, dan membuat `fit` default ke `cover`. |
+| background | string | No | - | Warna padding hex enam digit untuk `fit: "contain"` (mis. `"#ffffff"`). Tanpa ini, format beralfa tetap transparan dan JPEG diberi padding hitam. |
 
-Setidaknya salah satu dari `width`, `height`, atau `percentage` harus disediakan.
+Setidaknya salah satu dari `width`, `height`, `percentage`, atau `preset` harus disediakan. Preset menetapkan ukuran, jadi tidak dapat dikirim bersama `width`, `height`, atau `percentage`.
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +37,20 @@ Setidaknya salah satu dari `width`, `height`, atau `percentage` harus disediakan
 - **fill** - Regangkan agar persis sesuai dimensi (mengabaikan rasio aspek)
 - **inside** - Seperti `contain`, tetapi hanya memperkecil, tidak pernah memperbesar
 - **outside** - Seperti `cover`, tetapi hanya memperkecil, tidak pernah memperbesar
+
+### Social Media Presets {#social-media-presets}
+
+`preset` menamai kanvas sebuah platform dan menyediakan lebar serta tingginya yang persis, jadi Anda tidak perlu menghitung pikselnya sendiri. Preset saja mengisi kanvas dengan memotong (`fit: "cover"`). Atur `fit: "contain"` untuk letterbox, dan atur `background` untuk memilih warna padding. API menolak ID preset yang tidak dikenal.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Example Request {#example-request}
 

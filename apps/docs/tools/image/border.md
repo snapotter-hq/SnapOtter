@@ -14,7 +14,7 @@ Add borders, padding, rounded corners, and drop shadows to images. The tool appl
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | Border thickness in pixels (0 to 2000) |
+| borderWidth | number | No | 10 | Border thickness in pixels (0 to 16383). The output is also limited by the output pixel limit |
 | borderColor | string | No | `"#000000"` | Border color as hex (e.g. `#FF0000`) |
 | padding | number | No | 0 | Inner padding between image and border in pixels (0 to 200) |
 | paddingColor | string | No | `"#FFFFFF"` | Padding fill color as hex |

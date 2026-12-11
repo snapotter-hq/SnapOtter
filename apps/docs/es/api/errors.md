@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 82bb7d867017
-i18n_provenance: machine
-i18n_output_hash: 52914ee40a82
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 5310a9b87852
 i18n_hash_version: 2
 ---
 
@@ -142,9 +142,10 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, o 400 desde el modo de rostros de Smart Crop | La herramienta, o un paso de un pipeline o lote, necesita un paquete que no está instalado. El cuerpo incluye `feature` (el ID del paquete) y `featureName`. | Instale el paquete en Configuración y reintente. |
+| `FEATURE_NOT_INSTALLED` | 409, o 400 desde el modo de rostros de Smart Crop | La herramienta, o un paso de un pipeline o lote, necesita un paquete que no está instalado. El cuerpo incluye `feature` (el ID del paquete) y `featureName`. | Instale el paquete en Configuración y reintente. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Se rechazó una instalación o importación sin conexión porque las bibliotecas x86-64 del paquete necesitan AVX y la CPU de este servidor no lo tiene. No se descargó ni se instaló nada. El cuerpo incluye `feature` (el ID del paquete) y `reason` (`cpu-no-avx`). `GET /api/v1/features` informa del mismo paquete con `compatibility: "incompatible"` y `compatibilityReason: "cpu-no-avx"`. | Ejecute SnapOtter en una CPU con AVX, o en arm64. Los demás paquetes se siguen instalando. |
 | `FEATURE_INSTALL_BUSY` | 409 | Se rechazó una cancelación porque el instalador está escribiendo en el entorno de IA compartido, y detenerlo en ese punto dejaría inservibles todas las herramientas de IA instaladas. | Espere a que termine la instalación y luego desinstale el paquete si no lo quiere. |
+| `install-lock-perms` | 503 | El archivo de bloqueo de la instalación de IA en el volumen de datos pertenece a otro usuario y es accesible para todos, así que el instalador no toma el bloqueo. | Un administrador corrige la propiedad del volumen de datos para que `PUID` y `PGID` coincidan con el usuario de la aplicación, o elimina `<data>/ai/install.flock`, y luego reintenta. |
 | `FEATURE_INCOMPATIBLE` | 501, o 400 cuando Fast OCR recibe un idioma que no puede leer | La función instalada no puede ofrecer la calidad o el idioma solicitados. | Cambie la configuración o instale un paquete que lo admita. |
 | `ENGINE_UNAVAILABLE` | 503 | Un motor necesario no pudo iniciarse, o se eliminó un runtime de OCR después de validar la solicitud. | Reintente cuando un administrador repare o reinstale la función. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium no está instalado, por lo que HTML a imagen no puede ejecutarse. | Pida a un administrador que instale el navegador. |
@@ -164,12 +165,16 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `IMAGE_TOO_LARGE` | 400 | La imagen tiene más píxeles de los que acepta el decodificador. | Envíe una imagen más pequeña. |
 | `SVG_TOO_COMPLEX` | 400 | El SVG no terminó de rasterizarse dentro de `JOB_TIMEOUT_FAST_S`. Lo habitual es que la causa sean filtros sobre formas que `<use>` repite, ya que cada copia vuelve a pintar el filtro. | Simplifique los filtros o las formas repetidas, o pida a un administrador que aumente el límite. |
 | `RESULT_TOO_LARGE` | 400 | La configuración produciría una imagen mayor de lo que permite el codificador o el límite de píxeles. | Use una imagen más pequeña o una configuración que genere un resultado menor. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Definir DPI de la imagen recibió un archivo WebP, GIF, AVIF o JXL, y esos contenedores no pueden guardar una resolución de impresión. | Convierte primero la imagen a PNG, JPEG o TIFF y luego define la DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize superó el límite de tiempo del motor para esta imagen. | Pruebe con una imagen más pequeña o un tamaño objetivo mayor. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc no pudo abrir el documento. Puede estar dañado, protegido con contraseña o no ser del formato que indica su extensión. | Compruebe que el archivo se abre en una aplicación ofimática y envíelo de nuevo. |
 | `PDF_DAMAGED` | 400 | El motor de PDF encontró una estructura de documento rota. | Pase el archivo por Repair PDF y reintente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | El PDF está cifrado y esta herramienta no puede abrirlo. | Desbloquéelo primero con Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | El archivo no tiene flujo de audio que pueda usar una herramienta de audio. | Envíe un archivo que tenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg no pudo leer el audio o el video: no encontró paquetes, ni parámetros del códec, ni el átomo `moov`, o encontró datos que no puede analizar. | Compruebe que el archivo se reproduce en un reproductor multimedia, o expórtelo de nuevo, y reintente. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | No se pudo leer la duración del audio, así que no se puede planificar un tamaño de archivo objetivo. | Use el modo de tasa de bits, o vuelva a exportar el archivo y reintente. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Se pidió un tamaño objetivo para un formato de salida cuyo tamaño de archivo no sigue su tasa de bits: Vorbis es VBR aquí, y FLAC y WAV no tienen pérdida. | Elija salida MP3 o M4A, o cambie al modo de tasa de bits. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | El objetivo es más pequeño de lo que el audio puede alcanzar con la tasa de bits más baja compatible. | Elija un objetivo mayor, o recorte el clip primero. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode recibió una entrada que no es Base64. Se ignoran los espacios en blanco y se aceptan tanto el alfabeto estándar como el seguro para URL. | Revise el texto en busca de caracteres sueltos o de un final cortado. |
 | `DECODED_DATA_NOT_TEXT` | 400 | El Base64 es válido, pero se decodifica a datos binarios, no a texto UTF-8. | Decodifíquelo con una herramienta que guarde un archivo en lugar de mostrar texto. |
 | `PAGE_OUT_OF_RANGE` | 400 | El rango de páginas nombra una página que el PDF no tiene. | Revise el número de páginas y envíe un rango que esté dentro de él. |
@@ -178,11 +183,12 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `NESTING_TOO_DEEP` | 400 | El JSON o XML está anidado a más de 100 niveles de profundidad. | Aplane el documento y luego conviértalo. |
 | `IMAGE_UNDECODABLE` | 400 | No se puede decodificar la imagen, o no se pueden leer sus dimensiones. El archivo puede estar dañado o usar una codificación que el decodificador no admite. | Exporte la imagen de nuevo desde otra aplicación, o conviértala primero a PNG o JPEG. |
 | `INVALID_SETTINGS` | 400 | Una configuración está fuera de rango o no se ajusta a este archivo: un recorte fuera de la imagen, un cambio de tamaño a cero, un fotograma GIF que la animación no tiene, una especificación de pasaporte que no existe. El texto de `error` nombra la configuración. | Corrija la configuración indicada en `error` y reintente. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker no pudo leer los datos del gráfico del archivo: el CSV o JSON no se analiza, no tiene columna numérica, tiene más de 100 filas o tiene un valor negativo. El texto de `error` indica cuál. | Envíe un CSV o JSON con hasta 100 filas, cada una con una etiqueta y un número mayor o igual a cero. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker no pudo leer los datos del gráfico del archivo: el CSV o JSON no se analiza, no tiene columna numérica, tiene más filas que el límite de puntos de datos del servidor o tiene un valor negativo. El texto de `error` indica cuál. | Envíe un CSV o JSON con filas por debajo del límite, cada una con una etiqueta y un número mayor o igual a cero. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo no encontró ningún rostro en la imagen. | Envíe una foto nítida, de frente y con buena iluminación. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compresión, o el límite de tamaño de una foto de pasaporte, no puede dejar el archivo por debajo del tamaño solicitado, ni siquiera reduciendo su escala. | Pida un tamaño objetivo mayor o recorte primero la imagen. |
 | `TOO_MANY_PAGES` | 400 | Se pidió a OCR más páginas de las que procesa en un solo trabajo. | Seleccione menos páginas con el rango de páginas. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | El OCR de un TIFF de varias páginas leyó más de 1,000,000 de bytes de texto entre sus páginas, más de lo que puede almacenar un solo resultado. | Divida el TIFF en archivos más pequeños y ejecute OCR en cada uno. |
+| `OCR_QUEUE_FAILED` | 503 | El servidor no pudo añadir el trabajo de OCR a su cola, normalmente porque Redis o el servicio de colas no es accesible. | Vuelva a intentarlo en breve. Si persiste, compruebe que Redis esté en ejecución y sea accesible. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata encontró dañados los datos EXIF existentes de la imagen, por lo que no puede reescribirlos de forma segura. | Elimine primero los metadatos con Remove Image Metadata y luego edite. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML o Markdown a PDF encontró una referencia a una imagen, hoja de estilos o fuente en la red, que el servidor no descarga. | Incruste el recurso en el archivo (por ejemplo como URI `data:`) y reintente. |
 
@@ -193,9 +199,28 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
 
+## Almacenamiento {#storage-codes}
+
+Una ruta de herramienta o de subida responde 503 cuando el servidor no puede almacenar la subida o el resultado. `code` indica la condición de almacenamiento. Una respuesta 503 también puede llevar `ENGINE_UNAVAILABLE`, que figura en [Funciones y paquetes de IA](#feature-codes).
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Las subidas y resultados almacenados han alcanzado `MAX_WORKSPACE_SIZE_GB`. Cuentan para el límite hasta que caducan tras `FILE_MAX_AGE_HOURS`, así que terminar un trabajo no devuelve el espacio. | Elimine archivos almacenados, o pida a un administrador que aumente `MAX_WORKSPACE_SIZE_GB`. El valor `0` elimina el límite. |
+| `disk-free-floor` | 503 | El disco del servidor tiene menos espacio libre que su umbral, así que rechaza las escrituras nuevas antes de intentarlas. | Libere espacio en el volumen de almacenamiento del servidor y reintente. |
+| `storage-full` | 503 | La escritura local falló porque el almacenamiento informó de que está lleno: `ENOSPC` o `EDQUOT`. | Libere espacio en el volumen de almacenamiento del servidor y reintente. |
+| `storage-not-writable` | 503 | La escritura local falló porque el almacenamiento es de solo lectura o el servidor no puede escribir allí: `EROFS`, `EACCES` o `EPERM`. | Pida a un administrador que corrija el montaje o los permisos del volumen y reintente. |
+| `storage-write-failed` | 503 | Otra escritura local falló, por ejemplo por un tiempo de espera agotado o un error que no es ninguna de las condiciones anteriores. | Reintente. Si sigue fallando, un administrador revisa el volumen de almacenamiento. |
+| `storage-unavailable` | 503 | No se puede acceder al servicio de almacenamiento. El sistema de archivos local devolvió un error de E/S, o el punto de enlace de S3 no respondió. | Reintente tras una breve espera. Si sigue fallando, un administrador revisa el punto de enlace y las credenciales de S3. |
+
 ## Pipelines y lotes {#pipeline-codes}
 
 Las solicitudes de pipeline y de lote devuelven los códigos de función anteriores para cada paso que necesita un paquete. Un ID de trabajo que ya está en uso devuelve `CONFLICT` con estado 409. Envíe un ID de trabajo nuevo.
+
+Un lote que termina pero no encuentra uno de sus archivos procesados al empaquetar hace fallar el trabajo final, y no se produce ningún ZIP.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Un archivo procesado desapareció antes de empaquetar el lote, normalmente porque se eliminó mientras el lote seguía en ejecución. | Vuelve a ejecutar el lote. |
 
 ## Configuración {#settings-codes}
 

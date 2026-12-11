@@ -2309,11 +2309,11 @@ export function useAutosave(): {
   restoreRecovery: () => void;
 } {
   const [recoveryData, setRecoveryData] = useState<AutosaveData | null>(null);
-  const isDirty = useEditorStore((s) => s.isDirty);
   const sourceImageUrl = useEditorStore((s) => s.sourceImageUrl);
   const lastAutoSave = useEditorStore((s) => s.lastAutoSave);
   const createdUrlsRef = useRef<string[]>([]);
   const restoredRef = useRef(false);
+  const saveInFlightRef = useRef(false);
 
   // Check for recovery on mount
   useEffect(() => {
@@ -2365,22 +2365,46 @@ export function useAutosave(): {
     setRecoveryData(null);
   }, [recoveryData, lastAutoSave]);
 
-  // Autosave interval
+  // Autosave on an interval, flushing immediately when the page is hidden or
+  // torn down. A timer tick can land up to AUTOSAVE_INTERVAL_MS before the tab
+  // goes away, so the flush is what keeps the edits made since then (#4871).
   useEffect(() => {
     if (!sourceImageUrl) return;
 
+    const saveIfDirty = () => {
+      const state = useEditorStore.getState();
+      if (!state.isDirty || state.rebaking || saveInFlightRef.current) return;
+      saveInFlightRef.current = true;
+      void saveEditorState().finally(() => {
+        saveInFlightRef.current = false;
+      });
+    };
+
     const timer = setInterval(() => {
-      if (isDirty && !useEditorStore.getState().rebaking) {
-        if (typeof requestIdleCallback === "function") {
-          requestIdleCallback(() => void saveEditorState());
-        } else {
-          void saveEditorState();
-        }
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(() => saveIfDirty());
+      } else {
+        saveIfDirty();
       }
     }, AUTOSAVE_INTERVAL_MS);
 
-    return () => clearInterval(timer);
-  }, [isDirty, sourceImageUrl]);
+    // `visibilitychange` to hidden is the reliable moment: the page stays alive
+    // long enough for the IndexedDB write to land. `pagehide` is a best-effort
+    // backstop for browsers that skip visibility change during navigation.
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") saveIfDirty();
+    };
+    const onPageHide = () => saveIfDirty();
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", onPageHide);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [sourceImageUrl]);
 
   const dismissRecovery = useCallback(() => {
     for (const url of createdUrlsRef.current) {

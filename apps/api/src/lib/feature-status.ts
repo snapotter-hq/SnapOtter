@@ -37,7 +37,7 @@ import {
   resolveAiVenvPath,
   selectOcrRuntimeTarget,
 } from "@snapotter/ai";
-import type { FeatureBundleState, FeatureStatus } from "@snapotter/shared";
+import type { FeatureBundleState, FeatureInstallProgress, FeatureStatus } from "@snapotter/shared";
 import {
   FEATURE_BUNDLES,
   getRequiredBundlesForTool,
@@ -205,7 +205,7 @@ export function isManagedAiEnvironment(): boolean {
  * too, because /opt/venv is also where a native install puts its own venv when
  * PYTHON_VENV_PATH is unset (see resolveAiVenvPath in @snapotter/ai).
  */
-function canReseedFromBakedBase(): boolean {
+export function canReseedFromBakedBase(): boolean {
   return existsSync(RESEED_SCRIPT) && existsSync(BAKED_BASE_VENV);
 }
 
@@ -975,7 +975,7 @@ export function resetAiEnvironment(
 
 let currentProgress: {
   bundleId: string;
-  progress: { percent: number; stage: string } | null;
+  progress: FeatureInstallProgress | null;
 } | null = null;
 
 /**
@@ -990,7 +990,7 @@ const installErrors = new Map<string, string>();
 
 export function setInstallProgress(
   bundleId: string | null,
-  progress: { percent: number; stage: string } | null,
+  progress: FeatureInstallProgress | null,
   error: string | null,
 ): void {
   if (!bundleId) {
@@ -1584,7 +1584,7 @@ export function getFeatureStates(): FeatureBundleState[] {
     const installedBundle = bundle.id === "ocr" ? undefined : installed.bundles[bundle.id];
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
-    let progress: { percent: number; stage: string } | null = null;
+    let progress: FeatureInstallProgress | null = null;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {

@@ -1,6 +1,6 @@
 ---
 description: "Ajoute des superpositions de texte stylisées avec ombres portées et boîtes d'arrière-plan."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: bcbb67fd79f0
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Oui | - | Texte à superposer (1 à 500 caractères) |
+| text | string | Oui | - | Texte à superposer. Il n'y a pas de limite de longueur fixe ; la taille de la charge utile des réglages en est la limite. |
 | fontSize | number | Non | `48` | Taille de police en pixels (8 à 200) |
 | color | string | Non | `"#FFFFFF"` | Couleur du texte au format hexadécimal (`#RRGGBB`) |
 | position | string | Non | `"bottom"` | Placement : `top`, `center`, `bottom`, ou `custom` pour placer le texte en `x` et `y` |

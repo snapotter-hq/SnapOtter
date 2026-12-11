@@ -12,6 +12,19 @@ import type { CategoryInfo, SocialMediaPreset, Tool } from "./types.js";
 export const PDF_MULTI_TOOL_LIMITS = { documents: 20, outputPages: 1200 } as const;
 
 /**
+ * Longest page specification the page-range tools accept, in characters.
+ *
+ * A spec is a comma list such as "1,3,5-9", so 2048 characters cover roughly
+ * 600 explicit single pages, far more than a person selects by hand. The cap
+ * stays on the raw string because the route schema must reject garbage before
+ * it reaches the parser. The limits that actually protect the worker are the
+ * per-document page ceiling (MAX_PDF_PAGES in the API config) and the bounds
+ * check in parsePageSpec. This was 200, which refused about 60 single pages
+ * (#4440).
+ */
+export const MAX_PAGE_SPEC_LENGTH = 2048;
+
+/**
  * Largest width or height, in pixels, the resize-style tools accept. The API schemas
  * enforce it (image-engine re-exports it for them); web panels import it from here
  * to bound their inputs.
@@ -31,9 +44,28 @@ export const MAX_RESIZE_OUTPUT_PIXELS = 67_108_864;
 export const MAX_RESIZE_PERCENTAGE = 1000;
 
 /**
- * Largest width x height product the content-aware resize route accepts, in pixels
- * (25 MP). Seam carving is far more expensive than a plain resize, so it cannot use
- * the full MAX_RESIZE_OUTPUT_PIXELS budget.
+ * Highest print resolution the image-dpi tool accepts, in pixels per inch. Both
+ * the API schema and the web panel read it from here so they cannot disagree.
+ */
+export const MAX_IMAGE_DPI = 2400;
+
+/** Print resolutions the image-dpi panel offers as one-click presets. */
+export const IMAGE_DPI_PRESETS = [72, 96, 150, 300, 600] as const;
+
+/**
+ * Image containers whose headers carry a print resolution that Sharp writes.
+ * WebP, GIF, AVIF and JXL silently drop the value, so the image-dpi tool refuses
+ * them instead of returning a file the user believes is stamped.
+ */
+export const IMAGE_DPI_FORMATS = ["jpeg", "png", "tiff"] as const;
+export type ImageDpiFormat = (typeof IMAGE_DPI_FORMATS)[number];
+
+/**
+ * Default largest width x height product the content-aware resize route accepts,
+ * in pixels (25 MP). Seam carving is far more expensive than a plain resize, so
+ * it cannot use the full MAX_RESIZE_OUTPUT_PIXELS budget. The API reads
+ * CONTENT_AWARE_MAX_PIXELS, which can raise this or lift it with 0 (#4365); the
+ * shared value remains the default and bounds the web panels.
  */
 export const MAX_CONTENT_AWARE_RESIZE_PIXELS = 25_000_000;
 
@@ -126,31 +158,97 @@ export function apiToolPath(
   return `/api/v1/tools/${toolSection(tool)}/${tool.id}`;
 }
 
+// Platform canvases drift. Keep every pixel number in this table so a refresh
+// is a data edit, not a hunt through the route and the web panel. Checked
+// against each platform's help centre on 2026-12-10 (#1071).
 export const SOCIAL_MEDIA_PRESETS: SocialMediaPreset[] = [
-  { platform: "Instagram", name: "Post (Square)", width: 1080, height: 1080 },
-  { platform: "Instagram", name: "Story / Reel", width: 1080, height: 1920 },
-  { platform: "Instagram", name: "Profile Picture", width: 320, height: 320 },
-  { platform: "Instagram", name: "Landscape Post", width: 1080, height: 566 },
-  { platform: "Instagram", name: "Portrait Post", width: 1080, height: 1350 },
-  { platform: "Twitter/X", name: "Post Image", width: 1200, height: 675 },
-  { platform: "Twitter/X", name: "Header", width: 1500, height: 500 },
-  { platform: "Twitter/X", name: "Profile Picture", width: 400, height: 400 },
-  { platform: "Facebook", name: "Post Image", width: 1200, height: 630 },
-  { platform: "Facebook", name: "Cover Photo", width: 820, height: 312 },
-  { platform: "Facebook", name: "Profile Picture", width: 170, height: 170 },
-  { platform: "Facebook", name: "Event Cover", width: 1920, height: 1005 },
-  { platform: "YouTube", name: "Thumbnail", width: 1280, height: 720 },
-  { platform: "YouTube", name: "Channel Banner", width: 2560, height: 1440 },
-  { platform: "YouTube", name: "Profile Picture", width: 800, height: 800 },
-  { platform: "LinkedIn", name: "Post Image", width: 1200, height: 627 },
-  { platform: "LinkedIn", name: "Banner", width: 1584, height: 396 },
-  { platform: "LinkedIn", name: "Profile Picture", width: 400, height: 400 },
-  { platform: "TikTok", name: "Video Cover", width: 1080, height: 1920 },
-  { platform: "TikTok", name: "Profile Picture", width: 200, height: 200 },
-  { platform: "WhatsApp", name: "Profile Picture", width: 500, height: 500 },
-  { platform: "Pinterest", name: "Pin", width: 1000, height: 1500 },
-  { platform: "Threads", name: "Post Image", width: 1080, height: 1080 },
+  {
+    id: "instagram-post-square",
+    platform: "Instagram",
+    name: "Post (Square)",
+    width: 1080,
+    height: 1080,
+  },
+  { id: "instagram-story", platform: "Instagram", name: "Story / Reel", width: 1080, height: 1920 },
+  {
+    id: "instagram-profile",
+    platform: "Instagram",
+    name: "Profile Picture",
+    width: 320,
+    height: 320,
+  },
+  {
+    id: "instagram-landscape-post",
+    platform: "Instagram",
+    name: "Landscape Post",
+    width: 1080,
+    height: 566,
+  },
+  {
+    id: "instagram-portrait-post",
+    platform: "Instagram",
+    name: "Portrait Post",
+    width: 1080,
+    height: 1350,
+  },
+  { id: "x-post-image", platform: "Twitter/X", name: "Post Image", width: 1200, height: 675 },
+  { id: "x-header", platform: "Twitter/X", name: "Header", width: 1500, height: 500 },
+  { id: "x-profile", platform: "Twitter/X", name: "Profile Picture", width: 400, height: 400 },
+  { id: "facebook-post-image", platform: "Facebook", name: "Post Image", width: 1200, height: 630 },
+  { id: "facebook-cover", platform: "Facebook", name: "Cover Photo", width: 820, height: 312 },
+  {
+    id: "facebook-profile",
+    platform: "Facebook",
+    name: "Profile Picture",
+    width: 170,
+    height: 170,
+  },
+  {
+    id: "facebook-event-cover",
+    platform: "Facebook",
+    name: "Event Cover",
+    width: 1920,
+    height: 1005,
+  },
+  { id: "youtube-thumbnail", platform: "YouTube", name: "Thumbnail", width: 1280, height: 720 },
+  {
+    id: "youtube-channel-banner",
+    platform: "YouTube",
+    name: "Channel Banner",
+    width: 2560,
+    height: 1440,
+  },
+  { id: "youtube-profile", platform: "YouTube", name: "Profile Picture", width: 800, height: 800 },
+  { id: "linkedin-post-image", platform: "LinkedIn", name: "Post Image", width: 1200, height: 627 },
+  { id: "linkedin-banner", platform: "LinkedIn", name: "Banner", width: 1584, height: 396 },
+  {
+    id: "linkedin-profile",
+    platform: "LinkedIn",
+    name: "Profile Picture",
+    width: 400,
+    height: 400,
+  },
+  { id: "tiktok-video-cover", platform: "TikTok", name: "Video Cover", width: 1080, height: 1920 },
+  { id: "tiktok-profile", platform: "TikTok", name: "Profile Picture", width: 200, height: 200 },
+  {
+    id: "whatsapp-profile",
+    platform: "WhatsApp",
+    name: "Profile Picture",
+    width: 500,
+    height: 500,
+  },
+  { id: "pinterest-pin", platform: "Pinterest", name: "Pin", width: 1000, height: 1500 },
+  { id: "threads-post-image", platform: "Threads", name: "Post Image", width: 1080, height: 1080 },
 ];
+
+export const SOCIAL_MEDIA_PRESET_BY_ID: Record<string, SocialMediaPreset> = Object.fromEntries(
+  SOCIAL_MEDIA_PRESETS.map((preset) => [preset.id, preset]),
+);
+
+/** True for a preset id the resize route accepts, such as "instagram-story". */
+export function isSocialMediaPresetId(id: string): boolean {
+  return Object.hasOwn(SOCIAL_MEDIA_PRESET_BY_ID, id);
+}
 
 export interface SmartCropFacePreset {
   id: string;

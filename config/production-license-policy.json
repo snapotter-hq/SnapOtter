@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-07-24",
+  "reviewedAt": "2026-12-10",
   "allowedExpressions": [
     "(Apache-2.0 AND MIT)",
     "(BSD-2-Clause OR MIT OR Apache-2.0)",
@@ -20,6 +20,7 @@
     "ISC",
     "LGPL-3.0-or-later",
     "MIT",
+    "MIT-0",
     "MPL-2.0",
     "Python-2.0"
   ],

@@ -1,6 +1,6 @@
 ---
 description: "ドロップシャドウと背景ボックスを備えたスタイル付きテキストオーバーレイを追加します。"
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 2a9e26970b72
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | オーバーレイするテキスト（1〜500文字） |
+| text | string | Yes | - | オーバーレイするテキスト。固定の長さ上限はありません。設定ペイロードのサイズが上限です。 |
 | fontSize | number | No | `48` | フォントサイズ（ピクセル、8〜200） |
 | color | string | No | `"#FFFFFF"` | テキストの色（16進形式、`#RRGGBB`） |
 | position | string | No | `"bottom"` | 配置: `top`、`center`、`bottom`、またはテキストを `x` と `y` に置く `custom` |

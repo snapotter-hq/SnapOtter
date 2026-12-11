@@ -296,8 +296,13 @@ describe("Error handling", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("returns 400 for hue out of range", async () => {
+  it("accepts a hue rotation outside -180..180 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: 360 });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("returns 400 for a fractional hue", async () => {
+    const res = await postTool("adjust-colors", { hue: 10.5 });
     expect(res.statusCode).toBe(400);
   });
 });
@@ -916,7 +921,6 @@ describe("Reset to defaults", () => {
 // ── Invalid settings JSON ────────────────────────────────────
 describe("Invalid settings JSON", () => {
   it("rejects malformed settings JSON string", async () => {
-    const { body: payload, contentType } = makePayload({ brightness: 50 });
     // Override the settings field to invalid JSON
     const { body: badPayload, contentType: badCt } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -1085,14 +1089,14 @@ describe("Full adjustment pipeline on JPEG", () => {
 
 // ── Hue at exact boundaries ───────────────────────────────────
 describe("Hue exact boundaries", () => {
-  it("rejects hue at +181 (just above max)", async () => {
+  it("accepts hue at +181 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: 181 });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
-  it("rejects hue at -181 (just below min)", async () => {
+  it("accepts hue at -181 and wraps it", async () => {
     const res = await postTool("adjust-colors", { hue: -181 });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 });
 

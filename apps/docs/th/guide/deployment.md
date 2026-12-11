@@ -1,8 +1,8 @@
 ---
 description: "ติดตั้ง SnapOtter ในระบบจริงด้วย Docker ครอบคลุมความต้องการด้านฮาร์ดแวร์ การตั้งค่า GPU และการกำหนดค่า reverse proxy สำหรับ Nginx, Traefik และ Cloudflare"
-i18n_source_hash: 369567b42fad
-i18n_provenance: machine
-i18n_output_hash: 750e1774ce36
+i18n_source_hash: 2517689c7027
+i18n_provenance: human
+i18n_output_hash: 0b97e30bccb9
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -425,6 +429,10 @@ SnapOtter รองรับ **รูปแบบอินพุตมากก�
 
 เปลี่ยนชุด AI เมื่อมีเรพลิกาทำงานอยู่เพียงตัวเดียวเท่านั้น การติดตั้งชุด การนำเข้าชุดแบบออฟไลน์ หรือการรีเซ็ตสภาพแวดล้อม AI จะเขียนสภาพแวดล้อม Python ที่ใช้ร่วมกันใน `/data/ai/venv` ใหม่ การติดตั้งจะรองานของ AI บนเรพลิกาของตัวเองเท่านั้น และทุกการดำเนินการเหล่านี้จะรีสตาร์ท sidecar ของเรพลิกานั้นในภายหลัง แต่ไม่มีการดำเนินการใดมองเห็นงานของ AI บนเรพลิกาอื่น sidecar ของเรพลิกาเหล่านั้นยังคงโหลด torch และ ONNX Runtime จากไดเรกทอรีนั้นไว้ขณะที่ถูกเขียนใหม่ และอาจล่มกลางงานได้ ให้ลดการติดตั้งใช้งานเหลือหนึ่งเรพลิกา (หรือหยุดตัวอื่น) ทำการเปลี่ยนแปลง แล้วค่อยขยายกลับ
 
+### ชุด AI หลังอัปเกรดอิมเมจ {#ai-bundles-after-an-image-upgrade}
+
+ชุด AI อยู่ในสภาพแวดล้อม Python ที่ `/data/ai/venv` ซึ่งคอนเทนเนอร์เติมจากอิมเมจเมื่อเริ่มครั้งแรก เมื่อการอัปเดตเปลี่ยนแพ็กเกจ Python พื้นฐานของอิมเมจ แสตมป์ `/opt/venv/.venv-version` (แฮชของเวอร์ชันตัวแปลภาษาและ `pip freeze`) จะไม่ตรงกับสำเนาบนโวลุ่มอีกต่อไป การเริ่มครั้งถัดไป SnapOtter จะสร้าง `/data/ai/venv` ใหม่จากอิมเมจและรีเซ็ต `/data/ai/installed.json` ดังนั้นชุดที่ติดตั้งไว้จะหยุดทำงานจนกว่าคุณจะติดตั้งใหม่จาก **การตั้งค่า → ฟีเจอร์ AI** หากมีชุดที่ติดตั้งไว้ บันทึกคอนเทนเนอร์จะพิมพ์ `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` ซึ่งเป็นเรื่องคาดหมายในรีลีสเหล่านั้นและไม่ใช่ความล้มเหลว โมเดลใต้ `/data/ai/models` จะยังคงอยู่ และจะเกิดเฉพาะการอัปเดตที่เลื่อนแสตมป์เท่านั้น การอัปเกรดส่วนใหญ่จึงไม่แตะชุดของคุณ
+
 ## วอลุ่ม {#volumes}
 
 | จุดเมานต์ / วอลุ่ม | วัตถุประสงค์ | จำเป็นหรือไม่ |
@@ -446,7 +454,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data -v SnapOtter
 
 ### Bind mount เทียบกับ named volume {#bind-mounts-vs-named-volumes}
 
-
+**Named volume** (แนะนำ): Docker จัดการสิทธิ์ให้โดยอัตโนมัติ:
 ```yaml
 volumes:
   - SnapOtter-data:/data

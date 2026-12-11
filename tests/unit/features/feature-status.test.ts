@@ -2492,6 +2492,24 @@ describe("Composite state - getFeatureStates", () => {
     expect(ocr?.progress).toEqual({ percent: 42, stage: "downloading" });
   });
 
+  it("carries a download frame's byte counts through to the feature state", () => {
+    // #1050: a reload recovers the install from this state, and the ETA needs
+    // the byte counts that came with the frame.
+    mod.acquireInstallLock("ocr");
+    mod.setInstallProgress(
+      "ocr",
+      { percent: 42, stage: "Downloading... 1.2 GB", bytes: 1_200, total: 4_000 },
+      null,
+    );
+    const ocr = mod.getFeatureStates().find((s) => s.id === "ocr");
+    expect(ocr?.progress).toEqual({
+      percent: 42,
+      stage: "Downloading... 1.2 GB",
+      bytes: 1_200,
+      total: 4_000,
+    });
+  });
+
   it("lock held + progress with error returns error with message", () => {
     mod.acquireInstallLock("ocr");
     mod.setInstallProgress("ocr", { percent: 80, stage: "verifying" }, "Checksum mismatch");

@@ -2,6 +2,7 @@ import {
   ANALYTICS_EVENTS,
   modalityForExtension,
   type PipelineTemplate,
+  TOOLS,
   type TranslationKeys,
 } from "@snapotter/shared";
 import {
@@ -50,7 +51,7 @@ import { downloadBlob, formatFileSize, triggerDownload } from "@/lib/download";
 import { format, plural } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
-import { hasResultWarning } from "@/lib/result-notes";
+import { hasResultWarning, resultWarningKey } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
 import { cn } from "@/lib/utils";
@@ -135,9 +136,24 @@ function ResultWarning({ notes }: { notes: ResultNotes | null | undefined }) {
       className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-amber-700 dark:text-amber-400"
     >
       <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {notes?.targetMet === false ? t.a11y.resultMissedTarget : t.a11y.resultResizedToFit}
+      {t.a11y[resultWarningKey(notes)]}
     </span>
   );
+}
+
+interface AutomateArrivalState {
+  libraryFileIds?: string[];
+  chainSteps?: string[];
+}
+
+/**
+ * Tool ids handed over by the review panel's chain prompt (#5665). Only tools
+ * Automate can build are kept, so an unknown id never renders as an empty step.
+ */
+function chainStepsFromState(state: AutomateArrivalState | null): string[] {
+  if (!state?.chainSteps || !Array.isArray(state.chainSteps)) return [];
+  const known = new Set(TOOLS.map((tool) => tool.id));
+  return state.chainSteps.filter((id): id is string => typeof id === "string" && known.has(id));
 }
 
 export function AutomatePage() {
@@ -155,7 +171,8 @@ function AutomatePageContent({
 }: {
   libraryImportAbortRef: RefObject<AbortController | null>;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const templatesRef = useRef<HTMLDivElement>(null);
   usePageTitle(t.sidebar.automate);
 
   useEffect(() => {
@@ -203,6 +220,7 @@ function AutomatePageContent({
   const location = useLocation();
   const navigate = useNavigate();
   const libraryImportHandled = useRef(false);
+  const chainImportHandled = useRef(false);
 
   const [libraryModalOpen, setLibraryModalOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
@@ -346,6 +364,18 @@ function AutomatePageContent({
       }
     })();
   }, [location.state, location.pathname, navigate, resetFiles, setFiles, libraryImportAbortRef]);
+
+  // A chain of handoffs from the review panel arrives as tool ids (#5665). It
+  // replaces the builder's draft, the same way the library import replaces the
+  // file store, so the person sees exactly the sequence they chose to keep.
+  useEffect(() => {
+    if (chainImportHandled.current) return;
+    const chainSteps = chainStepsFromState(location.state as AutomateArrivalState | null);
+    if (chainSteps.length === 0) return;
+    chainImportHandled.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    loadSteps(chainSteps.map((toolId) => ({ toolId, settings: {} })));
+  }, [location.state, location.pathname, navigate, loadSteps]);
 
   // Arrive with a clean file store, the way tool-page does on every tool change.
   //
@@ -849,7 +879,6 @@ function AutomatePageContent({
       }
       // document / data: success card with filename + size
       const fname = currentEntry?.processedFilename ?? selectedFileName ?? files[0]?.name ?? "";
-      const fsize = processedSize ?? 0;
       const ext = fname.split(".").pop()?.toUpperCase() ?? "";
       return (
         <div className="flex items-center justify-center h-full">
@@ -858,9 +887,11 @@ function AutomatePageContent({
               <CheckCircle2 className="h-7 w-7 text-success-ink" />
             </div>
             <p className="font-medium text-foreground mb-1">{fname}</p>
-            <p className="text-xs text-muted-foreground">
-              {ext} &middot; {formatFileSize(fsize)}
-            </p>
+            {processedSize != null && (
+              <p className="text-xs text-muted-foreground">
+                {ext} &middot; {formatFileSize(processedSize)}
+              </p>
+            )}
           </div>
         </div>
       );
@@ -929,7 +960,7 @@ function AutomatePageContent({
             <h1 className="text-base font-semibold text-foreground flex-1">{t.automate.title}</h1>
             {hasFile && (
               <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                {format(plural(files.length, t.automate.fileCount, t.automate.fileCountPlural), {
+                {format(plural(files.length, t.automate.fileCount, locale), {
                   count: files.length,
                 })}
               </span>
@@ -1176,7 +1207,11 @@ function AutomatePageContent({
           <ToolPalette onAddStep={handleAddStep} className="flex-1 min-h-0" />
 
           {/* Pipeline templates */}
-          <TemplatesSection onUse={handleUseTemplate} emphasized={steps.length === 0} />
+          <TemplatesSection
+            sectionRef={templatesRef}
+            onUse={handleUseTemplate}
+            emphasized={steps.length === 0}
+          />
 
           {/* Saved pipelines */}
           <div className="px-3 py-2 border-t border-border shrink-0">
@@ -1212,9 +1247,24 @@ function AutomatePageContent({
             )}
             {savedPipelines.length === 0 ? (
               !listLoadFailed && (
-                <p className="text-xs text-muted-foreground italic">
-                  {t.automate.noSavedPipelines}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground italic">
+                    {t.automate.noSavedPipelines}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      templatesRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest",
+                      });
+                      templatesRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                    }}
+                    className="text-xs text-primary-ink hover:underline font-medium"
+                  >
+                    {t.automate.browseTemplates}
+                  </button>
+                </div>
               )
             ) : showAllSaved && savedPipelines.length > 3 ? (
               <div className="space-y-1 max-h-36 overflow-y-auto">
@@ -1227,10 +1277,9 @@ function AutomatePageContent({
                     >
                       {p.name}
                       <span className="text-muted-foreground ms-1">
-                        {format(
-                          plural(p.steps.length, t.automate.stepCount, t.automate.stepCountPlural),
-                          { count: p.steps.length },
-                        )}
+                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                          count: p.steps.length,
+                        })}
                       </span>
                     </button>
                     <button
@@ -1270,10 +1319,9 @@ function AutomatePageContent({
                     >
                       {p.name}
                       <span className="text-muted-foreground ms-1">
-                        {format(
-                          plural(p.steps.length, t.automate.stepCount, t.automate.stepCountPlural),
-                          { count: p.steps.length },
-                        )}
+                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                          count: p.steps.length,
+                        })}
                       </span>
                     </button>
                     <button
@@ -1320,14 +1368,9 @@ function AutomatePageContent({
               <p className="text-xs text-muted-foreground">
                 {steps.length === 0
                   ? t.automate.addToolsPrompt
-                  : format(
-                      plural(
-                        steps.length,
-                        t.automate.stepsConfigured,
-                        t.automate.stepsConfiguredPlural,
-                      ),
-                      { count: steps.length },
-                    )}
+                  : format(plural(steps.length, t.automate.stepsConfigured, locale), {
+                      count: steps.length,
+                    })}
               </p>
             </div>
 
@@ -1338,7 +1381,9 @@ function AutomatePageContent({
                   <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
                   <span className="text-foreground max-w-[120px] truncate">
                     {files.length > 1
-                      ? format(t.automate.fileCountPlural, { count: files.length })
+                      ? format(plural(files.length, t.automate.fileCount, locale), {
+                          count: files.length,
+                        })
                       : (selectedFileName ?? files[0].name)}
                   </span>
                   <span className="text-muted-foreground">

@@ -60,7 +60,10 @@ describe("tool routes answer 413 for an over-limit upload", () => {
     const res = await post(url, [OVER_LIMIT]);
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({ error: "File exceeds the 10 MB upload limit" });
+    expect(JSON.parse(res.body)).toEqual({
+      error: "File exceeds the 10 MB upload limit",
+      details: { maxUploadSizeMb: 10 },
+    });
   });
 
   // The second route in remove-background.ts kept its own 400 catch after
@@ -73,13 +76,19 @@ describe("tool routes answer 413 for an over-limit upload", () => {
     );
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({ error: "File exceeds the 10 MB upload limit" });
+    expect(JSON.parse(res.body)).toEqual({
+      error: "File exceeds the 10 MB upload limit",
+      details: { maxUploadSizeMb: 10 },
+    });
   });
 
   it("answers 413 when a later file in a multi-file upload is the one over the limit", async () => {
     const res = await post("/api/v1/tools/image/stitch", [SMALL, OVER_LIMIT]);
 
     expect(res.statusCode).toBe(413);
-    expect(JSON.parse(res.body)).toEqual({ error: "File exceeds the 10 MB upload limit" });
+    expect(JSON.parse(res.body)).toEqual({
+      error: "File exceeds the 10 MB upload limit",
+      details: { maxUploadSizeMb: 10 },
+    });
   });
 });

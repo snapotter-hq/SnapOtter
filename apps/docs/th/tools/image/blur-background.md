@@ -1,8 +1,9 @@
 ---
 description: "เบลอพื้นหลังในขณะที่ยังคงความคมชัดของวัตถุโดยใช้ AI"
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: a751073fefd6
+i18n_output_hash: d6e701d99fc9
+i18n_hash_version: 2
 ---
 
 # Blur Background {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## Notes {#notes}
 
 - นี่เป็นเครื่องมือที่ขับเคลื่อนด้วย AI ซึ่งส่งคืน `202 Accepted` และประมวลผลแบบอะซิงโครนัส เชื่อมต่อกับเอนด์พอยต์ SSE เพื่อรับการอัปเดตความคืบหน้าและผลลัพธ์สุดท้าย
-- ต้องติดตั้งชุดฟีเจอร์ **background-removal** ส่งคืน `501` หากไม่มีชุดนี้
+- ต้องติดตั้งชุดฟีเจอร์ **background-removal** ส่งคืน `409` หากไม่มีชุดนี้
 - ค่าความเข้มที่สูงขึ้นให้เอฟเฟกต์เบลอที่แรงขึ้น ค่าที่สูงกว่า 80 สร้างการแยกแบบโบเก้ที่ชัดเจน
 - อินพุต HEIC, RAW, PSD และ SVG จะถูกถอดรหัสอัตโนมัติก่อนประมวลผล

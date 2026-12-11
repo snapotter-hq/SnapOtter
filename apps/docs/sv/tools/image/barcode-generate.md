@@ -1,6 +1,6 @@
 ---
 description: "Generera streckkoder i formaten Code 128, EAN-13, UPC-A, Code 39, ITF-14 och Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: abf2dc5c8075
 ---
@@ -19,7 +19,7 @@ Tar emot en `application/json`-kropp (inte multipart). Streckkoden genereras fr�
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| text | sträng | Ja | - | Text att koda i streckkoden (1-256 tecken) |
+| text | sträng | Ja | - | Text att koda i streckkoden. Det finns ingen fast längdgräns; varje format avvisar text som det inte rymmer. |
 | type | sträng | Nej | `"code128"` | Streckkodsformat: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | heltal | Nej | `3` | Skalfaktor för bilden (1-8) |
 | includeText | boolean | Nej | `true` | Om texten ska renderas under streckkoden |

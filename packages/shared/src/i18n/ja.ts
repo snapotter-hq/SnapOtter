@@ -15,6 +15,7 @@ export const ja: TranslationKeys = {
     process: "処理",
     download: "ダウンロード",
     cancel: "キャンセル",
+    typeToConfirm: "確認のため「{text}」と入力してください",
     save: "保存",
     delete: "削除",
     settings: "設定",
@@ -50,6 +51,17 @@ export const ja: TranslationKeys = {
     privacyPolicy: "プライバシーポリシー",
     pageNotFound: "ページが見つかりません",
     pageNotFoundDescription: "お探しのページは存在しないか、移動された可能性があります。",
+  },
+  toolSubmit: {
+    enterWidthOrHeight: "幅、高さ、またはプリセットを入力してください",
+    enterPercentage: "拡大率を入力してください",
+    percentageTooLarge: "拡大率が上限を超えています",
+    enterTargetSize: "目標サイズを入力してください",
+    enterCropSize: "切り抜きの幅と高さを入力してください",
+    enterPageRange: "ページ範囲を入力してください",
+    invalidDimensions: "許容範囲内の幅または高さを入力してください",
+    areaTooLarge: "幅と高さのピクセル数が多すぎます",
+    enterContentAwareSize: "幅または高さを入力するか、正方形リサイズを有効にしてください",
   },
   feedback: {
     navLabel: "フィードバックを送る",
@@ -709,15 +721,22 @@ export const ja: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "画像リサイズ",
-      description: "ピクセル、パーセント、SNSプリセットでリサイズ",
+      description: "ピクセル、パーセント、SNS・証明写真プリセットでリサイズ",
     },
     crop: {
       name: "画像クロップ",
       description: "自由クロップ、アスペクト比プリセット、シェイプクロップ",
     },
+    "document-scanner": {
+      name: "書類をスキャン",
+      description: "ページの端を検出し、遠近を補正して、スマホの写真を平らなスキャンに変換します",
+    },
     rotate: { name: "画像回転と反転", description: "画像の回転、反転、傾き補正" },
     convert: { name: "画像変換", description: "画像フォーマット間の変換" },
-    compress: { name: "画像圧縮", description: "品質またはターゲットサイズでファイルサイズを削減" },
+    compress: {
+      name: "画像圧縮",
+      description: "品質またはターゲットサイズでファイルサイズを削減、または最小サイズまで増加",
+    },
     "compress-image-to-20kb": {
       name: "画像を20 KBに圧縮",
       description: "画像のファイルサイズを20 KB未満に削減",
@@ -738,6 +757,10 @@ export const ja: TranslationKeys = {
       name: "画像を500 KBに圧縮",
       description: "画像のファイルサイズを500 KB未満に削減",
     },
+    "signature-for-forms": {
+      name: "フォーム用署名",
+      description: "署名をインクまでトリミングし、正確なピクセルサイズに収めてKB上限内に保ちます",
+    },
     "optimize-for-web": {
       name: "Web最適化",
       description: "フォーマット変換、品質調整、ライブプレビューでWeb向けに画像を最適化",
@@ -753,6 +776,10 @@ export const ja: TranslationKeys = {
     "edit-metadata": {
       name: "画像メタデータ編集",
       description: "EXIF、IPTC、XMP、GPS、キーワード、日付を編集",
+    },
+    "image-dpi": {
+      name: "画像のDPIを設定",
+      description: "印刷解像度（DPI）を設定・変更し、ファイルの現在のDPIを表示します",
     },
     "bulk-rename": { name: "一括リネーム", description: "パターンで複数ファイルを一括リネーム" },
     "image-to-pdf": {
@@ -983,7 +1010,7 @@ export const ja: TranslationKeys = {
     },
     "chart-maker": {
       name: "チャート作成",
-      description: "CSV または JSON データから棒グラフ、折れ線グラフ、円グラフを作成（最大100行）",
+      description: "CSV または JSON データから棒グラフ、折れ線グラフ、円グラフを作成",
     },
     "convert-video": {
       name: "動画変換",
@@ -1035,11 +1062,11 @@ export const ja: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "動画音声ノーマライズ",
-      description: "動画の音声を放送基準の音量に正規化",
+      description: "動画の音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化",
     },
     "aspect-pad": {
       name: "アスペクトパディング",
-      description: "目標のアスペクト比に合わせて単色バーを追加",
+      description: "動画をバー、ぼかし、トリミングでソーシャルの縦横比に合わせます",
     },
     "blur-pad": {
       name: "ぼかしパディング",
@@ -1120,7 +1147,7 @@ export const ja: TranslationKeys = {
     },
     "normalize-audio": {
       name: "音声ノーマライズ",
-      description: "音量を放送基準レベルに均一化",
+      description: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化",
     },
     "fade-audio": {
       name: "音声フェード",
@@ -1296,6 +1323,10 @@ export const ja: TranslationKeys = {
       name: "PDF フラット化",
       description: "フォームと注釈をページコンテンツに固定",
     },
+    "fill-pdf-form": {
+      name: "PDFフォームに入力",
+      description: "PDFのフォーム欄に入力し、結果を結合します",
+    },
     "redact-pdf": {
       name: "PDF 墨消し",
       description: "テキストを完全に削除 (検証済みの墨消し)",
@@ -1304,6 +1335,10 @@ export const ja: TranslationKeys = {
       name: "PDF からテキスト",
       description: "PDF からプレーンテキストを抽出",
     },
+    "pdf-to-excel": {
+      name: "PDF から Excel",
+      description: "PDF の表をスプレッドシートに抽出します。表ごとに 1 シート",
+    },
     "pdf-to-markdown": {
       name: "PDF から Markdown",
       description: "PDF にある見出し、リスト、表を保持します",
@@ -1311,6 +1346,10 @@ export const ja: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF を Word に変換",
       description: "テキストベースの PDF に最適。スキャンページには OCR が必要です。",
+    },
+    "extract-pdf-images": {
+      name: "PDFから画像を抽出",
+      description: "PDFに埋め込まれた画像を元の解像度で取り出します",
     },
     "pdf-metadata": {
       name: "PDF メタデータ",
@@ -1354,6 +1393,10 @@ export const ja: TranslationKeys = {
     "csv-json": {
       name: "CSV / JSON 変換",
       description: "CSV と JSON を双方向で変換",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel → SQL",
+      description: "CSV、TSV、Excel のデータを SQL の CREATE TABLE と INSERT 文に変換します",
     },
     "json-xml": {
       name: "JSON / XML 変換",
@@ -1411,6 +1454,11 @@ export const ja: TranslationKeys = {
       cancelNotAllowed:
         "キャンセルできません。サインアウトしているか、この処理を停止する権限がありません。処理は続行中です。",
       cancelFailed: "処理をキャンセルできませんでした。処理は続行中です。もう一度お試しください。",
+      queuedWaiting: "キュー待ちです。空き枠を待っています",
+      queuedPosition: {
+        one: "キュー待ちです。位置は1番目です",
+        other: "キュー待ちです。位置は{count}番目です",
+      },
     },
     mediaPlayer: {
       unsupported: "お使いのブラウザはこのメディア形式に対応していません。",
@@ -1572,6 +1620,12 @@ export const ja: TranslationKeys = {
       compressionMode: "圧縮モード",
       targetSize: "ターゲットサイズ",
       quality: "品質",
+      minimumSize: "最小サイズ",
+      submitMinSize: "{size} KBに増やす",
+      minSizeAlready: "すでに{size} KBで、最小{min} KB以上です",
+      minSizeRaised: "最小{min} KBを満たすため{size} KBに増やしました",
+      minSizeUpscaled: "最小{min} KBに達するため{width} × {height}に拡大しました",
+      minSizePadded: "メタデータのパディングで{min} KBにしました",
       smallestFile: "最小ファイル",
       bestQuality: "最高品質",
       submit: "圧縮",
@@ -1579,10 +1633,37 @@ export const ja: TranslationKeys = {
       submitTarget: "{size} KBに圧縮",
       resizedToFit: "{size} KBに収めるため{width} × {height}に縮小しました",
       batchResized: "{total}枚中{count}枚の画像を{size} KBに収めるため縮小しました。",
+      framesDroppedToFit: "{size} KBに収めるため{original}フレーム中{kept}フレームを残しました",
+      batchFramesDropped:
+        "{total}枚中{count}枚の画像で、{size} KBに収めるためフレームを減らしました。",
       progressLabel: "圧縮中",
       original: "元：{size} KB",
       processed: "処理後：{size} KB",
       saved: "削減：{percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "紙を白く整え、インクまでトリミングし、フォームが求める正確なピクセルサイズに収めます。サイズ上限を満たせない場合は、大きなファイルを返さずに処理を拒否します。",
+      preset: "ポータルサイズ",
+      presetCustom: "カスタムサイズ",
+      width: "幅（px）",
+      height: "高さ（px）",
+      background: "背景",
+      white: "白",
+      transparent: "透明",
+      format: "形式",
+      transparentNeedsPng: "透明な背景にはPNGが必要なため、ファイルはPNGで保存されます。",
+      maxSizeKb: "最大サイズ（KB）",
+      capHint:
+        "正確なピクセルサイズでこの上限に収まらない場合、大きすぎるファイルを返さず、数値を示して失敗します。",
+      threshold: "インクのしきい値",
+      thresholdHint: "低い値では濃い線だけを残します。薄いペン線を残すには上げてください。",
+      enterSize: "先に正確なピクセルサイズとサイズ上限を入力してください。",
+      submit: "署名を準備",
+      submitBatch: "{count}件の署名を準備",
+      progressLabel: "署名を準備中",
+      progressLabelBatch: "{count}件の署名を準備中",
+      resultSize: "{width} x {height} px で {size} KB",
     },
     resize: {
       auto: "自動",
@@ -1613,6 +1694,17 @@ export const ja: TranslationKeys = {
       maxDimensionExceeded: "1〜{max} px のサイズを指定してください。",
       maxPercentageExceeded: "1〜{max}% の倍率を指定してください。",
     },
+    examPresets: {
+      title: "試験・証明写真",
+      note: "応募・入学・ビザ用の公式な写真と署名のサイズです。アップロード前に KB 上限まで圧縮してください。",
+      photo: "写真",
+      signature: "署名",
+      noPixels: "ピクセル指定なし",
+      kbRange: "{min}〜{max} KB",
+      kbMax: "最大 {max} KB",
+      source: "出典:",
+      checked: "{date} 確認",
+    },
     crop: {
       width: "幅",
       height: "高さ",
@@ -1637,6 +1729,25 @@ export const ja: TranslationKeys = {
       progressLabel: "クロップ中",
       free: "自由",
     },
+    "document-scanner": {
+      mode: "出力",
+      color: "カラー",
+      grayscale: "グレースケール",
+      blackWhite: "白黒",
+      autoDetect: "ページの端を自動検出",
+      autoDetectHint:
+        "ページが背景から目立たない場合は、これをオフにして四隅を手動で設定してください。",
+      corners: "ページの四隅（幅と高さの %）",
+      topLeft: "左上",
+      topRight: "右上",
+      bottomRight: "右下",
+      bottomLeft: "左下",
+      x: "X",
+      y: "Y",
+      scan: "書類をスキャン",
+      scanBatch: "{count} 件の書類をスキャン",
+      scanning: "書類をスキャン中...",
+    },
     rotate: {
       rotate90CounterClockwise: "反時計回りに90°回転",
       rotate180: "180°回転",
@@ -1649,6 +1760,7 @@ export const ja: TranslationKeys = {
       flip: "反転",
       horizontal: "水平",
       vertical: "垂直",
+      transparentBackground: "透明な背景",
       resetAllChanges: "すべてリセット",
       submit: "適用",
       submitBatch: "適用（{count}ファイル）",
@@ -1712,8 +1824,10 @@ export const ja: TranslationKeys = {
       viewOnMap: "地図で表示",
       locationWarning:
         "この画像には正確な位置情報が含まれています。共有前にGPSデータの削除をご検討ください。",
-      metadataSections: "{count}個のメタデータセクションが見つかりました",
-      metadataSectionsPlural: "{count}個のメタデータセクションが見つかりました",
+      metadataSections: {
+        one: "{count}個のメタデータセクションが見つかりました",
+        other: "{count}個のメタデータセクションが見つかりました",
+      },
       metadataRemoved: "削除されたメタデータ：{size} KB",
       submit: "メタデータ削除",
       progressLabel: "メタデータを削除中",
@@ -1782,6 +1896,27 @@ export const ja: TranslationKeys = {
       progressLabel: "メタデータを書き込み中",
       inspectFailed: "ファイルの確認に失敗しました",
     },
+    "image-dpi": {
+      targetDpi: "目標DPI",
+      mode: "モード",
+      metadataOnly: "タグのみ変更",
+      resample: "ピクセルを再サンプリング",
+      currentDpi: "現在のDPI",
+      noDensity: "DPIが見つかりません",
+      noDensityHint:
+        "この画像にはDPIがないため、ピクセルはそのまま残り、新しい値は印刷サイズだけを決めます。",
+      readingDpi: "DPIを読み込み中...",
+      dpiReadFailed: "この画像のDPIを読み取れませんでした。それでも設定はできます。",
+      metadataOnlyOutcome:
+        "ピクセルは {width} x {height} のままです。{widthIn} x {heightIn} インチで印刷されます。",
+      resampleOutcome:
+        "{widthIn} x {heightIn} インチで印刷されます。ピクセルは {width} x {height} になります。",
+      unsupportedFormat:
+        "この形式は印刷解像度を保存できません。先にPNG、JPEG、TIFFのいずれかに変換してください。",
+      submit: "DPIを設定",
+      submitBatch: "DPIを設定（{count}ファイル）",
+      progressLabel: "DPIを設定中",
+    },
     "bulk-rename": {
       pattern: "パターン",
       patternHint: "変数：{{index}}、{{padded}}、{{original}}",
@@ -1796,8 +1931,10 @@ export const ja: TranslationKeys = {
     "image-to-pdf": {
       preview: "プレビュー",
       targetMetWithQuality: "目標達成（JPEG品質：{quality}%）",
-      imageCount: "{count}枚の画像が{mode}に変換されます",
-      imageCountPlural: "{count}枚の画像が{mode}に変換されます",
+      imageCount: {
+        one: "{count}枚の画像が{mode}に変換されます",
+        other: "{count}枚の画像が{mode}に変換されます",
+      },
       singlePdfMode: "1つのPDF（1ページに1画像）",
       separatePdfMode: "個別のPDF（1画像につき1つ）",
       combineAllImages: "すべての画像を1つのPDFにまとめる",
@@ -1833,17 +1970,25 @@ export const ja: TranslationKeys = {
       generatingPagePreviews: "ページプレビューを生成中...",
       selectAll: "すべて選択",
       deselectAll: "すべて選択解除",
-      convertingSelected: "{count}ページを変換中...",
-      convertingSelectedPlural: "{count}ページを変換中...",
-      pagesConverted: "{count}ページを変換しました",
-      pagesConvertedPlural: "{count}ページを変換しました",
-      selectedOfPages: "{selected}/{total}ページを選択中",
-      selectedOfPagesPlural: "{selected}/{total}ページを選択中",
+      convertingSelected: {
+        one: "{count}ページを変換中...",
+        other: "{count}ページを変換中...",
+      },
+      pagesConverted: {
+        one: "{count}ページを変換しました",
+        other: "{count}ページを変換しました",
+      },
+      selectedOfPages: {
+        one: "{selected}/{total}ページを選択中",
+        other: "{selected}/{total}ページを選択中",
+      },
       pageAlt: "ページ{page}",
       dropPdf: "PDFをここにドロップまたはクリックして選択",
       readingPdf: "PDFを読み取り中...",
-      pageCount: "{count}ページ",
-      pageCountPlural: "{count}ページ",
+      pageCount: {
+        one: "{count}ページ",
+        other: "{count}ページ",
+      },
       outputFormat: "出力フォーマット",
       quality: "品質",
       resolutionDpi: "解像度（DPI）",
@@ -1859,9 +2004,39 @@ export const ja: TranslationKeys = {
       allPages: "すべてのページ",
       pagesHint: "例：1-3、5、8-10（{count}ページのドキュメント）",
       converting: "変換中...",
-      submit: "{count}ページを変換",
-      submitPlural: "{count}ページを変換",
+      submit: {
+        one: "{count}ページを変換",
+        other: "{count}ページを変換",
+      },
       downloadAllZip: "一括ダウンロード（ZIP）",
+    },
+    "extract-pdf-images": {
+      pages: "ページ",
+      allPages: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10。空欄にすると全ページを読み取ります。",
+      minSize: "最小サイズ (px)",
+      minSizeHint: "これより幅または高さが小さい画像は除外します。0 ですべてのサイズを保持します。",
+      outputFormat: "出力形式",
+      formatOriginal: "元のまま",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "元のままではPDFに保存されたバイト列を使用します。CMYK画像とマスク付き画像は正しく開けるようPNGに変換されます。",
+      submit: "画像を抽出",
+      submitBatch: "{count}個のPDFから画像を抽出",
+      progressLabel: "画像を抽出しています",
+      resultCount: {
+        one: "{count}件の画像を抽出しました",
+        other: "{count}件の画像を抽出しました",
+      },
+      skippedSmall: {
+        one: "小さい画像を{count}件除外しました",
+        other: "小さい画像を{count}件除外しました",
+      },
+      skippedLarge: {
+        one: "{count}件の画像は大きすぎて抽出できませんでした",
+        other: "{count}件の画像は大きすぎて抽出できませんでした",
+      },
     },
     favicon: {
       preview: "プレビュー",
@@ -1880,16 +2055,20 @@ export const ja: TranslationKeys = {
       multipleHint: "{count}枚の画像はそれぞれZIP内に個別フォルダで格納されます。",
       generatedSizes: "生成サイズ（画像ごと）",
       plusManifest: "+ manifest.json + HTMLスニペット",
-      submit: "Favicon生成（{count}枚）",
-      submitPlural: "Favicon生成（{count}枚）",
+      submit: {
+        one: "Favicon生成（{count}枚）",
+        other: "Favicon生成（{count}枚）",
+      },
       downloadZip: "Favicon ZIPをダウンロード",
       progressLabel: "Faviconを生成中",
       generationFailed: "Faviconを生成できませんでした。別の画像をお試しください。",
       networkError: "Favicon生成中にネットワークエラーが発生しました",
       timeout: "リクエストがタイムアウトしました。サーバーが過負荷の可能性があります",
       uploadingImages: "画像をアップロード中...",
-      processingImagesOne: "{count}枚の画像を処理中...",
-      processingImagesOther: "{count}枚の画像を処理中...",
+      processingImages: {
+        one: "{count}枚の画像を処理中...",
+        other: "{count}枚の画像を処理中...",
+      },
     },
     "adjust-colors": {
       light: "ライト",
@@ -2191,6 +2370,13 @@ export const ja: TranslationKeys = {
       pages: "ページ",
       pagesPlaceholder: "すべて, 1-3, 5",
       pagesHint: "ページ番号または範囲を入力（例: 1-3, 5, 8-10）。最大50ページ。",
+      outputFormat: "出力形式",
+      outputText: "プレーンテキスト（.txt）",
+      outputPdf: "検索可能なPDF",
+      outputPdfHint:
+        "検索可能なPDFには「高速」品質が必要です。「高速」に切り替えるか、プレーンテキストを選んでください。",
+      submitPdf: "検索可能なPDFを作成",
+      submitBatchPdf: "検索可能なPDFを作成（{count}ファイル）",
       submit: "テキスト抽出",
       submitBatch: "テキスト抽出（{count}ファイル）",
       progressLabel: "PDFからテキストを抽出中",
@@ -2582,6 +2768,9 @@ export const ja: TranslationKeys = {
       language: "言語",
       autoDetect: "自動検出",
       outputFormat: "出力形式",
+      model: "モデル",
+      modelHelp:
+        "既定は Small です。大きいモデルほど高精度ですが遅くなります。CPU では、長いファイルの処理に音声の長さの数倍かかることがあります。",
       plainText: "プレーンテキスト",
       submit: "文字起こし",
       submitBatch: "文字起こし ({count}ファイル)",
@@ -2772,6 +2961,9 @@ export const ja: TranslationKeys = {
       channels: "チャンネル",
       colorSpace: "色空間",
       density: "密度",
+      dpiValue: "{dpi} DPI",
+      printSize: "印刷サイズ",
+      printSizeValue: "{widthIn} x {heightIn} インチ（{widthCm} x {heightCm} cm）",
       bitDepth: "ビット深度",
       progressive: "プログレッシブ",
       pages: "ページ数",
@@ -2813,8 +3005,10 @@ export const ja: TranslationKeys = {
       downloadGrouped: "グループ別にダウンロード",
       downloadUniqueOnly: "ユニークのみダウンロード",
       reScanWithDifferentSettings: "設定を変えて再スキャン",
-      skippedFileOne: "{count}件のファイルを解析できませんでした",
-      skippedFileOther: "{count}件のファイルを解析できませんでした",
+      skippedFile: {
+        one: "{count}件のファイルを解析できませんでした",
+        other: "{count}件のファイルを解析できませんでした",
+      },
       uploadingPercent: "アップロード中... {percent}%",
       scanImages: "{count}枚の画像をスキャン",
       preset: "プリセット",
@@ -2962,8 +3156,10 @@ export const ja: TranslationKeys = {
       copyAll: "すべてコピー",
       copyValue: "値をコピー",
       scanBarcodesBatch: "バーコードスキャン（{count}ファイル）",
-      foundBarcode: "{count}個のバーコードが見つかりました",
-      foundBarcodePlural: "{count}個のバーコードが見つかりました",
+      foundBarcode: {
+        one: "{count}個のバーコードが見つかりました",
+        other: "{count}個のバーコードが見つかりました",
+      },
       submit: "バーコードスキャン",
       submitBatch: "スキャン（{count}ファイル）",
       scanning: "スキャン中...",
@@ -3009,8 +3205,10 @@ export const ja: TranslationKeys = {
       creating: "作成中...",
       sizeKbIn: "入力 {size} KB",
       sizeKbOut: "出力 {size} KB",
-      imagesLoadedOne: "{count}枚の画像を読み込み済み",
-      imagesLoadedOther: "{count}枚の画像を読み込み済み",
+      imagesLoaded: {
+        one: "{count}枚の画像を読み込み済み",
+        other: "{count}枚の画像を読み込み済み",
+      },
       bestForImages: "{count}枚の画像に最適",
       inputTotalKb: "入力合計：{size} KB",
       collageKb: "コラージュ：{size} KB",
@@ -3548,6 +3746,18 @@ export const ja: TranslationKeys = {
       progressLabel: "変換中",
     },
     "compress-video": {
+      mode: "モード",
+      modeQuality: "画質",
+      modeTargetSize: "目標サイズ",
+      preset: "サイズプリセット",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "メール",
+      presetCustom: "カスタム",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "ビットレートを選んで目標サイズに収めます。視聴に耐える画質を保てない小さすぎる目標は、スライドショーを返さずに失敗します。",
+      targetReached: "目標の {target} に収まりました（結果: {size}）。",
       quality: "圧縮レベル",
       light: "軽め",
       balanced: "バランス",
@@ -3644,24 +3854,36 @@ export const ja: TranslationKeys = {
       progressLabel: "速度を変更中",
     },
     "reverse-video": {
-      hint: "5分以内のクリップに限られます",
+      hint: "既定では5分以内のクリップに限られます",
       submit: "逆再生",
       submitBatch: "逆再生 ({count} ファイル)",
       progressLabel: "逆再生処理中",
     },
     "video-loudnorm": {
-      hint: "EBU R128 放送規格に音声を正規化します",
+      hint: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化します",
       submit: "正規化",
       submitBatch: "正規化 ({count} ファイル)",
       progressLabel: "正規化中",
     },
     "aspect-pad": {
       target: "目標比率",
+      presetReels: "9:16 - Reels、TikTok、Shorts",
+      presetFeed: "4:5 - Instagram フィード",
+      presetSquare: "1:1 - Instagram スクエア",
+      presetYoutube: "16:9 - YouTube",
+      custom: "カスタム比率",
+      fill: "塗りつぶし",
+      fillPad: "色で塗りつぶす",
+      fillBlur: "ぼかし背景",
+      fillCrop: "切り抜いて埋める",
+      ratioW: "幅の比率",
+      ratioH: "高さの比率",
+      blur: "ぼかしの強さ",
       color: "背景色",
       colorHint: "HEX カラー (例: #000000)",
-      submit: "パディング",
-      submitBatch: "パディング ({count} ファイル)",
-      progressLabel: "パディング中",
+      submit: "フォーマット",
+      submitBatch: "フォーマット ({count} ファイル)",
+      progressLabel: "フォーマット中",
     },
     "blur-pad": {
       target: "目標比率",
@@ -3804,6 +4026,12 @@ export const ja: TranslationKeys = {
     },
     "convert-audio": {
       format: "出力形式",
+      mode: "モード",
+      modeBitrate: "ビットレート",
+      modeTargetSize: "目標サイズ",
+      targetSize: "目標ファイルサイズ",
+      targetSizeHint: "MP3 と M4A は、このサイズ以下に収まるビットレートを選びます。",
+      targetReached: "目標を達成: {size} / {target}",
       bitrate: "ビットレート (kbps)",
       sampleRate: "サンプルレート (Hz)",
       sampleRatePreserve: "元のまま維持",
@@ -3842,7 +4070,7 @@ export const ja: TranslationKeys = {
       progressLabel: "音量を調整中",
     },
     "normalize-audio": {
-      hint: "EBU R128 ラウドネス正規化",
+      hint: "音声をストリーミングやポッドキャスト向けに -16 LUFS へ正規化します",
       submit: "正規化",
       submitBatch: "正規化 ({count} ファイル)",
       progressLabel: "正規化中",
@@ -4147,6 +4375,8 @@ export const ja: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "1枚あたりのページ数",
+      border: "ページの枠線",
+      margin: "余白（ポイント）",
       submit: "配置",
       submitBatch: "配置 ({count}ファイル)",
       progressLabel: "配置中",
@@ -4193,6 +4423,19 @@ export const ja: TranslationKeys = {
       submit: "フラット化",
       submitBatch: "フラット化 ({count}ファイル)",
       progressLabel: "フラット化中",
+    },
+    "fill-pdf-form": {
+      loading: "フォーム欄を読み込んでいます…",
+      noFields: "このPDFには入力できるフォーム欄が見つかりませんでした。",
+      noFieldsHint: "スキャンしたPDFとXFAフォームはここでは入力できません。",
+      signature:
+        "このPDFには署名欄しかありません。署名を追加するには「PDFに署名」を使用してください。",
+      readOnly: "読み取り専用",
+      readError: "このPDFを読み込めませんでした。",
+      flatten: "入力後にフォームを結合する",
+      flattenHint: "結合した値は後から編集できません。",
+      submit: "PDFに入力",
+      progressLabel: "フォームに入力中",
     },
     "sign-pdf": {
       savedSignature: "保存済みの署名",
@@ -4246,6 +4489,29 @@ export const ja: TranslationKeys = {
         "{total}ページ中{count}ページに読み取れるテキストレイヤーがないため、.txtのその部分は文字化けしている可能性があります。OCRならそれらのページを読み取れます。",
       partlyUnreadablePages:
         "{total}ページ中{count}ページで、一部のテキストが読み取れる文字に対応しないフォントで書かれているため、.txtのその行は文字化けしている可能性があります。OCRなら読み取れます。",
+    },
+    "pdf-to-excel": {
+      mode: "抽出",
+      modeTables: "表のみ",
+      modeTablesHint:
+        "検出した表ごとに 1 シート。罫線で描かれた表を検出します。空白だけで区切られた表は、セルが結合されたり分割されたりすることがあります。",
+      modeText: "すべてのテキスト",
+      modeTextHint:
+        "ページごとに 1 シート、テキスト行ごとに 1 行。表に罫線がなく、表のみモードで何も見つからない場合に使います。",
+      output: "出力",
+      outputXlsx: "Excel ブック (.xlsx)",
+      outputCsv: "CSV ファイル (.zip)",
+      pages: "ページ",
+      pagesPlaceholder: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10",
+      submit: "Excel に抽出",
+      submitBatch: "Excel に抽出 ({count} ファイル)",
+      progressLabel: "表を抽出中",
+      scannedHint:
+        "このPDFには、抽出できる読み取り可能なテキストがありません。OCRなら読み取れますが、時間がかかり、OCR用AIバンドルのインストールが必要です。",
+      runOcr: "このPDFでOCRを実行",
+      scannedPages:
+        "{total} ページのうち {count} ページにテキストがないためスキップしました。表がある場合は、先にそれらのページで OCR を実行してください。",
     },
     "pdf-to-markdown": {
       submit: "Markdownに変換",
@@ -4322,8 +4588,24 @@ export const ja: TranslationKeys = {
     },
     "csv-json": {
       pretty: "整形出力",
+      typed: "型付きの値",
+      typedHint:
+        "数値と true/false を JSON の数値と真偽値として、空のセルを null として出力します。先頭のゼロと JavaScript で扱えない大きさの数値は文字列のまま残します。",
       submit: "変換",
       submitBatch: "変換 ({count}ファイル)",
+      progressLabel: "変換中",
+    },
+    "csv-to-sql": {
+      tableName: "テーブル名",
+      dialect: "SQL ダイアレクト",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE を含める",
+      rowsPerInsert: "INSERT あたりの行数",
+      sheet: "ワークシート番号",
+      submit: "SQL に変換",
+      submitBatch: "SQL に変換（{count} ファイル）",
       progressLabel: "変換中",
     },
     "json-xml": {
@@ -4468,6 +4750,7 @@ export const ja: TranslationKeys = {
     nextImage: "次の画像",
     imageCounter: "{current} / {total}",
     settingsLabel: "設定",
+    docsLink: "ドキュメント",
     downloadAllZip: "一括ダウンロード（ZIP）",
     hideSettings: "設定を隠す",
     imageArea: "画像エリア",
@@ -4499,6 +4782,8 @@ export const ja: TranslationKeys = {
       "このサーバーの ffmpeg に {encoder} エンコーダーがないため、プレビューを生成できません。管理者にお問い合わせください。",
     previewEngineUnavailable:
       "このサーバーに ffmpeg がインストールされていないため、プレビューを生成できません。ffmpeg のインストールまたは FFMPEG_PATH の設定を管理者に依頼してください。",
+    previewStorageFull:
+      "サーバーのストレージがいっぱいのため、プレビューを生成できません。管理者に空き容量の確保を依頼してください。",
     previewProgressMessages: [
       "カワウソが準備運動中...",
       "ピクセルを噛み砕いています...",
@@ -5195,6 +5480,11 @@ export const ja: TranslationKeys = {
   },
   settings: {
     heading: "設定",
+    discardTitle: "保存していない変更を破棄しますか？",
+    discardBody: "このセクションには保存していない変更があります。",
+    discardKeepEditing: "編集を続ける",
+    discardConfirm: "破棄",
+    discardSave: "保存",
     nav: {
       general: "一般",
       systemSettings: "システム設定",
@@ -5218,6 +5508,8 @@ export const ja: TranslationKeys = {
       defaultToolViewDescription: "ホームページでのツールの表示方法",
       sidebarOption: "サイドバー",
       fullscreenGridOption: "フルスクリーングリッド",
+      showSponsorButtonLabel: "支援ボタン",
+      showSponsorButtonDescription: "上部ナビゲーションに支援ボタンを表示します",
       appVersionLabel: "アプリバージョン",
       appVersionDescription: "SnapOtterの現在のバージョン",
       saveButton: "設定を保存",
@@ -5239,7 +5531,7 @@ export const ja: TranslationKeys = {
       languageLabel: "言語",
       languageDescription: "インターフェースの言語",
       loginAttemptLimitLabel: "ログイン試行制限",
-      loginAttemptLimitDescription: "ロックアウトまでの1分あたりの最大ログイン失敗回数",
+      loginAttemptLimitDescription: "IP ごとの 1 分あたりの最大ログインリクエスト数",
       fileManagementHeading: "ファイル管理",
       maxFileAgeLabel: "ファイル最大保持時間（時間）",
       maxFileAgeDescription: "処理済みファイルが自動クリーンアップまで保持される時間",
@@ -5356,8 +5648,10 @@ export const ja: TranslationKeys = {
     people: {
       heading: "メンバー",
       description: "ワークスペースのメンバーと権限を管理",
-      userCount: "{count}人のユーザー",
-      userCountPlural: "{count}人のユーザー",
+      userCount: {
+        one: "{count}人のユーザー",
+        other: "{count}人のユーザー",
+      },
       searchPlaceholder: "メンバーを検索...",
       addMembersButton: "メンバー追加",
       newMemberHeading: "新しいメンバー",
@@ -5376,7 +5670,10 @@ export const ja: TranslationKeys = {
       createSuccess: "ユーザーを作成しました",
       createFailed: "ユーザーの作成に失敗しました",
       userLimitReached: "ユーザー上限に達しました（最大{max}）",
-      deleteConfirm: "ユーザー「{username}」を削除しますか？この操作は取り消せません。",
+      deleteTitle: "ユーザーを削除",
+      deleteBody:
+        "「{username}」を削除すると、そのユーザーのファイルが削除され、すべてのセッションからサインアウトされます。この操作は取り消せません。",
+      deleteConfirmLabel: "ユーザーを削除",
       deleteSuccess: "ユーザー「{username}」を削除しました",
       deleteFailed: "ユーザーの削除に失敗しました",
       editHeading: "{username}を編集",
@@ -5405,8 +5702,10 @@ export const ja: TranslationKeys = {
       passwordCopied: "コピーしました！",
       copyPasswordWarning:
         "今すぐこのパスワードをコピーしてください。ユーザー作成後は表示できません。",
-      memberCount: "{count}人のメンバー",
-      memberCountPlural: "{count}人のメンバー",
+      memberCount: {
+        one: "{count}人のメンバー",
+        other: "{count}人のメンバー",
+      },
       usernameTaken: "このユーザー名は既に使われています",
       lastAdmin: "管理者は常に1人以上必要です",
       cannotDeleteSelf: "自分のアカウントは削除できません",
@@ -5428,7 +5727,10 @@ export const ja: TranslationKeys = {
       duplicateTeamError: "同じ名前のチームが既にあります",
       renameSuccess: "チーム名を変更しました",
       renameFailed: "チーム名の変更に失敗しました",
-      deleteConfirm: "チーム「{name}」を削除しますか？メンバーは未割り当てになります。",
+      deleteTitle: "チームを削除",
+      deleteBody:
+        "「{name}」を削除すると、メンバーは未割り当てになります。この操作は取り消せません。",
+      deleteConfirmLabel: "チームを削除",
       deleteSuccess: "チーム「{name}」を削除しました",
       deleteFailed: "チームの削除に失敗しました",
       cannotDeleteDefault: "デフォルトチームまたはメンバーのいるチームは削除できません",
@@ -5441,6 +5743,9 @@ export const ja: TranslationKeys = {
       renameAction: "名前変更",
       deleteAction: "削除",
       totalMembers: "合計メンバー数",
+      orphanedMembersWarning:
+        "{count} 人のユーザーが存在しないチームに割り当てられています。既存のチームに移動するまで、チームのクォータ、保持ルール、法的保留は適用されません。",
+      orphanedMembersAffected: "影響を受けるユーザー: {usernames}",
       nameRequired: "チーム名は必須です",
       nameTooLong: "チーム名は50文字以内にしてください",
       duplicateName: "同じ名前のチームが既にあります",
@@ -5469,9 +5774,11 @@ export const ja: TranslationKeys = {
       editCancelButton: "キャンセル",
       updateSuccess: "ロールを更新しました",
       updateFailed: "ロールの更新に失敗しました",
-      deleteConfirm:
-        "ロール「{name}」を削除しますか？このロールの{count}人のユーザーは組み込みの「user」ロールに移動されます。",
-      deleteConfirmSimple: "ロール「{name}」を削除しますか？",
+      deleteTitle: "ロールを削除",
+      deleteBody:
+        "「{name}」を削除すると、{count}人のユーザーが組み込みの「user」ロールに移動します。この操作は取り消せません。",
+      deleteBodySimple: "「{name}」の削除は取り消せません。",
+      deleteConfirmLabel: "ロールを削除",
       deleteSuccess: "ロール「{name}」を削除しました",
       deleteFailed: "ロールの削除に失敗しました",
       emptyState: "ロールが見つかりません。",
@@ -5497,7 +5804,8 @@ export const ja: TranslationKeys = {
     auditLog: {
       heading: "監査ログ",
       allActionsFilter: "すべてのアクション",
-      emptyState: "監査ログエントリーはありません。",
+      emptyState:
+        "監査ログのエントリはありません。ユーザーがサインインして設定を変更すると、ここにエントリが表示されます。",
       loadFailed: "監査ログを読み込めませんでした。",
       tableHeaderTime: "時刻",
       tableHeaderUser: "ユーザー",
@@ -5560,7 +5868,10 @@ export const ja: TranslationKeys = {
       scopedPrefix: "スコープ：",
       expiresPrefix: "{date}に期限切れ",
       deleteKeyTitle: "キーを削除",
-      deleteConfirm: "このAPIキーを削除しますか？このキーを使用するすべての連携が停止します。",
+      deleteTitle: "APIキーを削除",
+      deleteBody:
+        "「{name}」を削除すると、これを使用している連携が停止します。この操作は取り消せません。",
+      deleteConfirmLabel: "キーを削除",
       emptyState: "まだAPIキーがありません。1つ生成して開始しましょう。",
       loadFailed: "APIキーを読み込めませんでした。",
     },
@@ -5574,9 +5885,10 @@ export const ja: TranslationKeys = {
       loadFailedError:
         "ツール設定の読み込みに失敗しました。データ損失を防ぐため、保存は無効になっています。",
       saveButton: "ツール設定を保存",
-      disabledCount: "{count}個のツールが無効",
-      disabledCountOne: "{count}個のツールが無効",
-      disabledCountOther: "{count}個のツールが無効",
+      disabledCount: {
+        one: "{count}個のツールが無効",
+        other: "{count}個のツールが無効",
+      },
       offWithBase: "{base}が無効のため、このツールも無効です。",
     },
     experimental: {
@@ -5630,9 +5942,13 @@ export const ja: TranslationKeys = {
       resetTitle: "AI環境をリセット",
       resetDescription:
         "インストール済みのAI機能とダウンロード済みのモデルをすべて削除し、まっさらな状態からやり直します。アップデート後にAIツールの動作がおかしくなり、バンドルを再インストールしても直らない場合に使用してください。",
+      resetDescriptionPartial:
+        "インストール済みのAI機能とダウンロード済みのモデルをすべて削除し、まっさらな状態からやり直します。このインストールには同梱のPythonベースがないため、共有のPython環境は残され、その中の古いパッケージも残ります。それが原因の場合は、その環境をご自身で作り直してください。",
       resetButton: "リセット",
       resetConfirmMessage:
         "インストール済みのAI機能とモデルがすべて削除されます。Hugging Faceから再インストールする必要があります。この操作は取り消せません。",
+      resetConfirmMessagePartial:
+        "インストール済みのAI機能とモデルがすべて削除されます。Hugging Faceから再インストールする必要があります。共有のPython環境は残るため、その中の古いパッケージも残ります。この操作は取り消せません。",
       resetFailed: "リセットに失敗しました: {error}",
       resetVenvKept:
         "共有のPython環境はそのまま残しました。このインストールには、環境を作り直すための同梱のベースがありません。モデル、ダウンロードキャッシュ、インストール記録は削除済みです。環境内の古いパッケージが原因の場合は、その環境をご自身で作り直してください。",
@@ -5714,14 +6030,19 @@ export const ja: TranslationKeys = {
     accountDisabled: "このアカウントは無効化されています。管理者にお問い合わせください。",
     ipNotAllowed:
       "お使いの IP アドレスからのアクセスは許可されていません。管理者にお問い合わせください。",
-    loginThrottled: "ログインの試行が多すぎます。{minutes}分後にもう一度お試しください。",
-    loginThrottledPlural: "ログインの試行が多すぎます。{minutes}分後にもう一度お試しください。",
+    loginThrottled: {
+      one: "ログインの試行が多すぎます。{minutes}分後にもう一度お試しください。",
+      other: "ログインの試行が多すぎます。{minutes}分後にもう一度お試しください。",
+    },
     loginThrottledUnknownWait:
       "ログインの試行が多すぎます。しばらくしてからもう一度お試しください。",
-    mfaThrottled: "試行回数が多すぎます。{minutes}分後にもう一度お試しください。",
-    mfaThrottledPlural: "試行回数が多すぎます。{minutes}分後にもう一度お試しください。",
+    mfaThrottled: {
+      one: "試行回数が多すぎます。{minutes}分後にもう一度お試しください。",
+      other: "試行回数が多すぎます。{minutes}分後にもう一度お試しください。",
+    },
     mfaThrottledUnknownWait: "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
     methodSaml: "SAML",
+    methodSamlLocal: "ローカル + SAML",
     passwordManagedByProvider: "パスワードはIDプロバイダーで管理されています。",
     enterUsername: "ユーザー名を入力",
     enterPassword: "パスワードを入力",
@@ -5799,8 +6120,10 @@ export const ja: TranslationKeys = {
       "Pipelineを保存しましたが、保存済みリストが更新されませんでした。ページを再読み込みすると表示されます。",
     deleteListRefreshFailed:
       "Pipelineを削除しましたが、保存済みリストが更新されませんでした。ページを再読み込みすると変更が反映されます。",
-    fileCount: "{count}ファイル",
-    fileCountPlural: "{count}ファイル",
+    fileCount: {
+      one: "{count}ファイル",
+      other: "{count}ファイル",
+    },
     importFromLibrary: "ライブラリからインポート",
     addButton: "+ 追加",
     libraryButton: "ライブラリ",
@@ -5818,15 +6141,20 @@ export const ja: TranslationKeys = {
     templatesLabel: "テンプレート",
     importButton: "インポート",
     noSavedPipelines: "保存されたPipelineはありません",
-    stepCount: "（{count}ステップ）",
-    stepCountPlural: "（{count}ステップ）",
+    browseTemplates: "テンプレートを参照",
+    stepCount: {
+      one: "（{count}ステップ）",
+      other: "（{count}ステップ）",
+    },
     exportPipeline: "Pipelineをエクスポート",
     deletePipeline: "Pipelineを削除",
     moreCount: "+{count}件",
     pipelineBuilder: "Pipelineビルダー",
     addToolsPrompt: "パレットからツールを追加して開始",
-    stepsConfigured: "{count}ステップ構成済み",
-    stepsConfiguredPlural: "{count}ステップ構成済み",
+    stepsConfigured: {
+      one: "{count}ステップ構成済み",
+      other: "{count}ステップ構成済み",
+    },
     noFilesLoaded: "ファイルが読み込まれていません",
     downloadZip: "ZIPをダウンロード",
     saveButton: "保存",
@@ -5884,6 +6212,8 @@ export const ja: TranslationKeys = {
     fileCount: "{count} ファイル",
     fileCountSingular: "{count} ファイル",
     noFilesFound: "ファイルが見つかりません",
+    noMatchingFiles: "一致するファイルがありません",
+    clearSearch: "検索をクリア",
     loadFailed: "ファイルを読み込めませんでした。",
     selectFilePrompt: "ファイルを選択して詳細を表示",
     openFile: "ファイルを開く",
@@ -5908,6 +6238,7 @@ export const ja: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext} ファイルはこのツールではサポートされていません",
     unsupportedFileType: "このツールではサポートされていないファイルタイプです",
     urlFetchFailed: "URLからファイルを取得できませんでした",
     ariaLabel: "ファイルドロップゾーン",
@@ -5922,6 +6253,8 @@ export const ja: TranslationKeys = {
     addUrlButton: "追加",
     importMultipleUrls: "複数のURLをインポート...",
     filesSelected: "{count}ファイルを選択済み",
+    maxFileSize: "1ファイルあたり最大{limit}",
+    fileTooLarge: "{file}はアップロード上限の{limit}を超えています。",
     dropToAdd: "ファイルを追加するにはドロップ",
     dropToReplace: "ファイルを置き換えるにはドロップ",
     ignoredWhileRunning: "実行中です。ファイルを追加するには、完了するまでお待ちください。",
@@ -5940,12 +6273,22 @@ export const ja: TranslationKeys = {
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",
     downloadFilesZipSize: "{count} 件のファイルをダウンロード（ZIP、{size}）",
     downloadTypeSize: "{type} をダウンロード（{size}）",
+    copyImage: "画像をコピー",
+    nextSteps: "次へ",
+    nextStepsHint: "同じファイルで続ける",
+    automationPromptTitle: "この手順を保存しますか？",
+    automationPromptBody:
+      "このセッションで{count}つのステップをつなげました。繰り返し実行できる自動化として保存できます。",
+    automationPromptAccept: "自動化として保存",
+    automationPromptDismiss: "今はしない",
+    warningsTitle: "警告ありで完了",
   },
   features: {
-    notEnabledTitle: "機能が無効です",
     notEnabledDescription:
       "この機能は有効になっていません。管理者に設定からの有効化をご依頼ください。",
     requiresDownload: "この機能には追加ダウンロードが必要です（約{size}）",
+    notInstalledTitle: "{name}はまだインストールされていません",
+    adminCanInstall: "管理者が設定 > AI機能からインストールできます。",
     retryButton: "再試行",
     queued: "インストール待ちです...",
     enableButton: "{name}を有効化",
@@ -6026,39 +6369,51 @@ export const ja: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "ネットワークエラー",
+    networkFailed: "サーバーに接続できません。接続を確認して、もう一度お試しください。",
     loadTemplatesFailed: "テンプレートを読み込めませんでした",
     memeGenerationFailed: "ミームの生成に失敗しました",
     loadFilesFailed: "ファイルを読み込めませんでした",
-    deleteFailed: "削除に失敗しました",
+    deleteFailed: "削除できませんでした。一覧を更新して、もう一度お試しください。",
     readPdfFailed: "PDFを読み取れませんでした",
     conversionFailed: "変換に失敗しました",
     installFailed: "インストールを開始できませんでした",
     uninstallFailed: "アンインストールに失敗しました",
     cancelInstallFailed: "インストールをキャンセルできませんでした",
-    resetFailed: "リセットに失敗しました",
+    resetFailed:
+      "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "音声の長さを読み取れないため、目標サイズを計算できません。ビットレートモードを使用してください。",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "目標サイズは MP3 と M4A の出力で使用できます。いずれかを選ぶか、ビットレートモードに切り替えてください。",
+      AUDIO_TARGET_UNREACHABLE:
+        "対応する最小ビットレートでも、音声の長さに対して目標が小さすぎます。より大きい目標か短いクリップを選んでください。",
       MFA_ENROLLMENT_REQUIRED: "管理者により二要素認証が必要です。続けるには設定してください。",
       ANALYSIS_EXPIRED: "この分析は期限切れです。最初からやり直してください。",
       BACKGROUND_REMOVAL_EXPIRED: "この背景除去は期限切れです。最初からやり直してください。",
       BROWSER_CRASHED: "レンダリング中にブラウザがクラッシュしました。もう一度お試しください。",
-      BROWSER_NOT_AVAILABLE: "このツールに必要なブラウザは現在利用できません。",
+      BROWSER_NOT_AVAILABLE:
+        "このツールに必要なブラウザは現在利用できません。しばらくしてからもう一度試すか、サーバー管理者にブラウザのインストール状況を確認してもらってください。",
       DECODED_DATA_NOT_TEXT:
-        "この Base64 はテキストではなくバイナリデータになるため、ここには表示できません。",
-      DEPENDENCY_VALIDATION_FAILED: "この設定は、無効な別の設定に依存しています。",
+        "この Base64 はテキストではなくバイナリデータになるため、ここには表示できません。テキスト値のBase64を貼り付けたか確認して、もう一度試してください。",
+      DEPENDENCY_VALIDATION_FAILED:
+        "この設定は、無効な別の設定に依存しています。依存している設定を修正して、もう一度試してください。",
       ENCODED_TEXT_INVALID:
         "有効な Base64 ではありません。余分な文字や末尾の欠けがないか確認してください。",
       FEATURE_CPU_UNSUPPORTED:
-        "この機能には AVX に対応した CPU が必要ですが、このサーバーの CPU は対応していません。",
+        "この機能には AVX に対応した CPU が必要ですが、このサーバーの CPU は対応していません。より新しい CPU のサーバーを使うか、別のツールを選んでください。",
       FEATURE_INCOMPATIBLE: "この機能は現在の設定では実行できません。",
-      FST_REQ_FILE_TOO_LARGE: "このファイルはサイズが大きすぎるためアップロードできません。",
+      FST_REQ_FILE_TOO_LARGE:
+        "このファイルはサイズが大きすぎるためアップロードできません。小さいファイルをお試しいただくか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
       IDLE_TIMEOUT:
         "一定時間操作がなかったためサインアウトしました。もう一度サインインしてください。",
-      INPUT_MISSING: "この手順に必要なファイルまたは設定がありません。",
-      INVALID_CIDR: "そのIPアドレス範囲は無効です。",
+      INPUT_MISSING:
+        "この手順に必要なファイルまたは設定がありません。不足しているファイルまたは設定を追加して、もう一度試してください。",
+      INVALID_CIDR: "そのIPアドレス範囲は無効です。10.0.0.0/8 のようなCIDR形式で入力してください。",
       INVALID_CODE: "そのコードは無効です。もう一度お試しください。",
       INVALID_PASSWORD: "パスワードが正しくありません。",
-      INVALID_STORED_NAME: "その保存ファイル名は無効です。",
+      INVALID_STORED_NAME:
+        "その保存ファイル名は無効です。ファイル一覧を更新して、もう一度試してください。",
       LOGIN_THROTTLED: "サインインの試行回数が多すぎます。数分待ってからもう一度お試しください。",
       MFA_ALREADY_ENABLED: "このアカウントでは2要素認証によるサインインがすでに有効です。",
       MFA_ATTEMPTS_EXHAUSTED:
@@ -6067,9 +6422,12 @@ export const ja: TranslationKeys = {
       MFA_NOT_ENABLED: "このアカウントでは2要素認証によるサインインが有効になっていません。",
       MFA_POLICY_UNAVAILABLE: "2要素認証のポリシーを確認できませんでした。もう一度お試しください。",
       MUST_CHANGE_PASSWORD: "続行する前にパスワードを変更する必要があります。",
-      NOT_ANIMATED: "このファイルはアニメーションGIFではありません。",
+      NOT_ANIMATED:
+        "このファイルはアニメーションGIFではありません。アニメーションGIFを選んで、もう一度試してください。",
       NO_PENDING_ENROLLMENT:
         "進行中の2要素認証の設定はありません。もう一度最初から設定してください。",
+      NO_SIGNATURE_INK:
+        "このしきい値では署名のインクが見つかりません。しきい値を上げるか、より濃いスキャンをアップロードしてください。",
       OIDC_DISCOVERY_FAILED: "シングルサインオンのプロバイダーに接続できませんでした。",
       OIDC_DISCOVERY_TIMEOUT:
         "シングルサインオンのプロバイダーから時間内に応答がありませんでした。",
@@ -6080,38 +6438,54 @@ export const ja: TranslationKeys = {
       OIDC_NO_PASSWORD:
         "このアカウントはシングルサインオンでサインインするため、パスワードはありません。",
       PASSWORD_CHANGED: "パスワードが変更されました。もう一度サインインしてください。",
-      READONLY_SETTING: "この設定は読み取り専用です。",
+      READONLY_SETTING:
+        "この設定はサーバーが管理しているため、ここでは変更できません。変更が必要な場合は、サーバー管理者に依頼してください。",
       SELF_DELETE: "自分のアカウントは削除できません。",
       SELF_DEMOTE: "自分の管理者ロールは解除できません。",
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
       SETTING_DECRYPTION_FAILED: "この設定を読み取れませんでした。もう一度入力してください。",
-      STAGED_DISCARD_FAILED: "ステージングされたファイルを破棄できませんでした。",
-      UNKNOWN_ROLE: "そのロールは存在しません。",
-      UNKNOWN_SETTING: "その設定は存在しません。",
-      UNKNOWN_TEAM: "そのチームは存在しません。",
+      STAGED_DISCARD_FAILED:
+        "ステージングされたファイルを破棄できませんでした。ページを更新して、もう一度試してください。解決しない場合は、サーバー管理者にログの確認を依頼してください。",
+      UNKNOWN_ROLE: "そのロールは存在しません。一覧からロールを選んでください。",
+      UNKNOWN_SETTING: "その設定は存在しません。ページを更新して、もう一度試してください。",
+      UNKNOWN_TEAM: "そのチームは存在しません。一覧からチームを選んでください。",
       USERNAME_RACE_EXHAUSTED: "そのユーザー名はすでに使われています。別の名前を選んでください。",
-      USER_LIMIT_REACHED: "このインスタンスはユーザー数の上限に達しています。",
+      USER_LIMIT_REACHED:
+        "このインスタンスはユーザー数の上限に達しています。サーバー管理者に上限の引き上げを依頼してください。",
       WEBHOOK_DECRYPTION_FAILED:
         "Webhookのシークレットを読み取れませんでした。もう一度入力してください。",
-      FEATURE_NOT_INSTALLED: "この機能はまだインストールされていません。",
-      FEATURE_NOT_LICENSED: "この機能にはライセンスが必要です。",
-      ESCALATION_DENIED: "自分が持つ権限を超えるアクセス権は付与できません。",
-      LAST_ADMIN: "管理者は少なくとも1人必要です。",
-      USER_DISABLED: "このアカウントは無効になっています。",
+      FEATURE_NOT_INSTALLED:
+        "この機能はまだインストールされていません。設定 > AI 機能からインストールするか、サーバー管理者にインストールを依頼してください。",
+      FEATURE_NOT_LICENSED:
+        "この機能にはライセンスが必要です。サーバー管理者にライセンスの追加を依頼して、もう一度試してください。",
+      ESCALATION_DENIED:
+        "自分が持つ権限を超えるアクセス権は付与できません。この変更は管理者に依頼してください。",
+      LAST_ADMIN:
+        "管理者は少なくとも1人必要です。先に別のユーザーを管理者にしてから、もう一度試してください。",
+      USER_DISABLED:
+        "このアカウントは無効になっています。サーバー管理者にアカウントの再有効化を依頼してください。",
       MFA_EXPIRED: "認証の有効期限が切れました。最初からやり直してください。",
-      ENGINE_UNAVAILABLE: "この処理エンジンは現在利用できません。",
-      STORAGE_QUOTA_EXCEEDED: "ストレージの容量を超えました。",
-      TARGET_SIZE_EXCEEDED: "結果を目標サイズに収めることができません。",
-      TOO_MANY_FRAMES: "このファイルはフレーム数が多すぎて処理できません。",
+      ENGINE_UNAVAILABLE:
+        "この処理エンジンは現在利用できません。しばらくしてからもう一度試すか、別のツールを選んでください。",
+      OCR_RUNTIME_UNAVAILABLE:
+        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してから、もう一度お試しください。",
+      STORAGE_QUOTA_EXCEEDED:
+        "ストレージの空き容量がありません。保存済みのファイルをいくつか削除するか、管理者に容量の上限を増やしてもらってください。",
+      TARGET_SIZE_EXCEEDED:
+        "結果を目標サイズに収めることができません。目標サイズを大きくするか、品質を下げてください。",
+      TOO_MANY_FRAMES:
+        "このファイルはフレーム数が多すぎて処理できません。フレーム数を減らすか、より短いアニメーションを使って、もう一度試してください。",
       FEATURE_INSTALL_BUSY:
         "インストールが AI 環境を更新中のため、今は停止できません。まもなく完了します。",
       MULTI_FRAME_UNSUPPORTED:
         "このツールは一度に1枚の画像のみ編集できます。先にページやフレームを個別の画像に分割してください。",
-      SVG_TOO_LARGE: "このSVGは大きすぎるか複雑すぎるため処理できません。",
+      SVG_TOO_LARGE:
+        "このSVGは大きすぎるか複雑すぎるため処理できません。SVGを簡略化するか、より小さいファイルを使って、もう一度試してください。",
       SVG_ENCODING_UNSUPPORTED:
         "このSVGはUTF-8でエンコードされている必要があります。UTF-8で保存してからもう一度お試しください。",
       CANCELED: "操作はキャンセルされました。",
-      PAGE_OUT_OF_RANGE: "このページ範囲には、このPDFにないページが含まれています。",
+      PAGE_OUT_OF_RANGE:
+        "このページ範囲には、このPDFにないページが含まれています。ページ数を確認し、その範囲内のページを指定してください。",
       INVALID_PAGE_RANGE: "このページ範囲は無効です。1-3,5 のようにページ番号を指定してください。",
       CANNOT_REMOVE_ALL_PAGES:
         "すべてのページを削除することはできません。少なくとも1ページは残してください。",
@@ -6122,12 +6496,18 @@ export const ja: TranslationKeys = {
         "このPDFは破損しています。PDF 修復ツールで修復してから、もう一度お試しください。",
       PDF_PASSWORD_PROTECTED:
         "このPDFはパスワードで保護されています。PDF ロック解除ツールでロックを解除してから、もう一度お試しください。",
+      NO_FORM_FIELDS:
+        "この PDF には入力可能なフォームフィールドがありません。スキャンした文書と XFA フォームはここでは入力できません。",
+      XFA_FORM_UNSUPPORTED:
+        "この PDF は XFA フォームを使用しており、このツールでは入力できません。先に標準の AcroForm PDF にエクスポートしてください。",
       SVG_TOO_COMPLEX:
         "このSVGはレンダリングに時間がかかりすぎます。フィルターや繰り返し図形を簡略化して、もう一度お試しください。",
       IMAGE_TOO_LARGE:
         "この画像は大きすぎて処理できません。サイズを小さくしてもう一度お試しください。",
       RESULT_TOO_LARGE:
         "この設定で生成される結果は大きすぎます。より小さい画像か、結果が小さくなる設定を使用してください。",
+      DPI_UNSUPPORTED_FORMAT:
+        "このファイルの形式は印刷解像度を保存できません。PNG、JPEG、TIFF のいずれかに変換してから、もう一度お試しください。",
       NO_AUDIO_TRACK:
         "このファイルには音声トラックがありません。音声を含むファイルを選んでもう一度お試しください。",
       IMAGE_UNDECODABLE:
@@ -6135,14 +6515,17 @@ export const ja: TranslationKeys = {
       INVALID_SETTINGS:
         "この設定はこのファイルでは使えません。値を確認してもう一度お試しください。",
       CHART_DATA_INVALID:
-        "チャート作成ツールはこのファイルからグラフのデータを読み取れませんでした。各行にラベルと0以上の数値を持つ、100行以内のCSVまたはJSONを使ってください。",
+        "チャート作成ツールはこのファイルからグラフのデータを読み取れませんでした。各行にラベルと0以上の数値を持つCSVまたはJSONを使い、データが非常に多い場合は行数を減らしてください。",
       NO_FACE_DETECTED:
         "顔が見つかりませんでした。明るい場所で正面から撮った鮮明な写真をアップロードしてください。",
       TARGET_SIZE_UNREACHABLE:
         "このファイルは目標サイズまで小さくできません。目標サイズを大きくしてお試しください。",
+      MIN_SIZE_UNREACHABLE:
+        "このファイルは最小サイズまで大きくできません。より小さい最小サイズを試してください。",
       TOO_MANY_PAGES:
         "このPDFはページ数が多すぎて一度に処理できません。ページを減らしてもう一度お試しください。",
-      METADATA_DAMAGED: "この画像の既存のメタデータが破損しているため、安全に編集できません。",
+      METADATA_DAMAGED:
+        "この画像の既存のメタデータが破損しているため、安全に編集できません。先にメタデータを削除してから、もう一度試してください。",
       REMOTE_RESOURCES_DISABLED:
         "このファイルはインターネットから画像やスタイルを読み込みますが、このサーバーでは許可されていません。ファイルに埋め込んでからもう一度お試しください。",
       TOO_MANY_PIXELS:
@@ -6152,7 +6535,8 @@ export const ja: TranslationKeys = {
       FONT_UNSUPPORTED:
         "このフォントは変換できません。破損している、大きすぎる、フォントコレクション（.ttc）である、またはこの形式が対応していないバリアブルフォントである可能性があります。",
     },
-    generic: "エラーが発生しました",
+    generic:
+      "問題が発生しました。もう一度お試しください。それでも解決しない場合は、サーバー管理者にログの確認を依頼してください。",
     offline: "オフラインです",
     reconnecting: "サーバーに再接続中...",
     connected: "接続しました",
@@ -6164,6 +6548,8 @@ export const ja: TranslationKeys = {
     connectionError: "接続エラー",
     fileTooLarge:
       "このファイルは大きすぎるためアップロードできません。より小さいファイルを試すか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
+    fileTooLargeWithLimit:
+      "このファイルはアップロード上限の{limit}を超えています。より小さいファイルを試すか、サーバー管理者にアップロード上限の引き上げを依頼してください。",
     featureNotInstalledForTool:
       "{tool}には「{feature}」機能が必要です。設定 → AI機能で有効にしてください。",
     featureNotInstalled:
@@ -6201,8 +6587,10 @@ export const ja: TranslationKeys = {
     batchFailed: "バッチ処理に失敗しました",
     batchFailedWithStatus: "一括処理を完了できませんでした。もう一度実行してください。",
     allFilesFailed: "すべてのファイルの処理に失敗しました",
-    filesFailedSuffix_one: " (1個のファイルが失敗)",
-    filesFailedSuffix_other: " ({count}個のファイルが失敗)",
+    filesFailedSuffix: {
+      one: " (1個のファイルが失敗)",
+      other: " ({count}個のファイルが失敗)",
+    },
     uploadTimeout:
       "アップロードがタイムアウトしました。接続を確認するか、小さなファイルをお試しください。",
     processingInterrupted: "処理が中断されました。再接続時にもう一度お試しください。",
@@ -6214,6 +6602,12 @@ export const ja: TranslationKeys = {
     fileNotFoundInBatch: "バッチ結果にファイルが見つかりません",
     noFilesSelected: "ファイルが選択されていません",
   },
+  commandPalette: {
+    placeholder: "ツールを検索...",
+    empty: "ツールが見つかりません",
+    hint: "ツール名や作業内容を入力して検索",
+  },
+
   sidebar: {
     sponsor: "支援する",
     tools: "ツール",
@@ -6228,6 +6622,10 @@ export const ja: TranslationKeys = {
   toolCard: {
     pin: "ピン留め",
     unpin: "ピン留め解除",
+    aiStatusNotInstalled: "AI機能は未インストールです",
+    aiStatusQueued: "AI機能はインストール待ちです",
+    aiStatusInstalling: "AI機能をインストールしています",
+    needsAdmin: "管理者が必要",
   },
   appLayout: {
     mobileNavTools: "ツール",
@@ -6278,6 +6676,7 @@ export const ja: TranslationKeys = {
     zoomControls: "ズームコントロール",
     dragToReorder: "ドラッグして並べ替え",
     resultResizedToFit: "目標サイズに収めるため縮小しました",
+    resultFramesDropped: "目標サイズに収めるためフレームを減らしました",
     resultMissedTarget: "目標サイズに届きませんでした",
     reverseOrder: "順序を逆にする",
     removeFile: "{name} を削除",
@@ -6314,8 +6713,14 @@ export const ja: TranslationKeys = {
     notInstalled: "未インストール",
     queued: "インストール待ち",
     installing: "インストール中",
-    imageNOfTotal: "画像 {n}/{total}",
+    fileNOfTotal: "ファイル {n}/{total}",
     processingComplete: "処理が完了しました",
+    fileStatusCompleted: "完了",
+    fileStatusFailed: "失敗",
+    fileStatusProcessing: "処理中",
+    fileStatusWaiting: "待機中",
+    batchRunComplete: "{total} 件中 {completed} 件完了",
+    batchRunCompleteWithFailures: "{total} 件中 {completed} 件完了、{failed} 件失敗",
     processingFailed: "処理に失敗しました",
     settingsDialog: "設定",
     helpDialog: "ヘルプ",

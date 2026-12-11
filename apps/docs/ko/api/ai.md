@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 7f72947c3954
+i18n_output_hash: 10fdcf45b538
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 | `passport-photo` | `background-removal`, `face-detection` | 배경을 제거한 뒤, 얼굴 랜드마크를 사용해 여권 및 신분증 사진 규정에 맞게 크롭 구도를 잡는다. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | 선택된 얼굴 영역에 GFPGAN 또는 CodeFormer 보정을 적용하기 전에 얼굴을 감지한다. |
 
-도구는 OCR 를 제외하고 모든 필수 번들이 설치된 경우에만 사용할 수 있습니다. 내장된 `fast` 계층은 선택적 OCR 팩 없이도 계속 사용할 수 있습니다. 부분 설치는 유효하며 증분적으로 처리됩니다. 설치된 번들은 재사용되고, 누락된 번들은 다운로드로 표시되며, 대기 중인 설치는 한 번에 하나씩 실행되므로 공유 Python 환경이 동시에 수정되지 않습니다.
+도구는 모든 필수 번들이 설치된 경우에만 사용할 수 있습니다. 두 번들은 필수가 아니라 선택 사항입니다. OCR 의 내장 `fast` 계층은 OCR 팩 없이도 계속 사용할 수 있으며, `erase-object` 는 `object-eraser-colorize` 설치 여부와 관계없이 `inpaint-hq` 의 LaMa 모델에서 실행됩니다. 선택적 `inpaint-hq` 팩은 이를 diffusion 기반 고품질 모드로 업그레이드할 뿐입니다. 부분 설치는 유효하며 증분적으로 처리됩니다. 설치된 번들은 재사용되고, 누락된 번들은 다운로드로 표시되며, 대기 중인 설치는 한 번에 하나씩 실행되므로 공유 Python 환경이 동시에 수정되지 않습니다.
 
 ### 미러를 통한 다운로드 {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ done
 
 ### 정확한 OCR 런타임 설치 {#accurate-ocr-runtime-installation}
 
-정확한 OCR 팩은 공식 Linux amd64 또는 Linux arm64 컨테이너를 위한 플랫폼별 런타임입니다. 두 빌드 모두 Python 3.12를 사용합니다. 두 빌드 모두 ONNX Runtime의 `CPUExecutionProvider`를 통해 RapidOCR를 실행하므로 동일한 팩이 CPU 전용 및 NVIDIA Docker 호스트에서 작동합니다. 정확한 런타임에는 최소 4 GiB의 유효 메모리(구성된 컨테이너 cgroup 제한, 없으면 호스트 메모리)가 필요합니다. 서명된 호환성 최소값 미만의 시스템은 다운로드 전에 거부됩니다. 이 요구 사항은 내장 Fast OCR에는 적용되지 않습니다. Bare-metal 빌드는 libc 및 Python ABI를 안전하게 추론할 수 없으므로 거부됩니다. 호스트가 Tesseract와 Ghostscript를 제공하면 Fast OCR는 계속 사용할 수 있습니다. Fast는 `auto`, `en`, `de`, `es`, `fr`, `zh`, `ja`를 지원하지만 한국어(`ko`)는 지원하지 않습니다. 따라서 한국어에는 지원되는 정확한 런타임과 `balanced` 또는 `best` 등급이 필요합니다. 지원되지 않는 호스트는 조용히 Fast로 대체하지 않고 명시적인 비호환 응답을 받습니다.
+정확한 OCR 팩은 공식 Linux amd64 또는 Linux arm64 컨테이너를 위한 플랫폼별 런타임입니다. 두 빌드 모두 Python 3.12를 사용합니다. 두 빌드 모두 ONNX Runtime의 `CPUExecutionProvider`를 통해 RapidOCR를 실행하므로 동일한 팩이 CPU 전용 및 NVIDIA Docker 호스트에서 작동합니다. 정확한 런타임에는 최소 4 GiB의 유효 메모리(구성된 컨테이너 cgroup 제한, 없으면 호스트 메모리)가 필요합니다. 서명된 호환성 최소값 미만의 시스템은 다운로드 전에 거부됩니다. 이 요구 사항은 내장 Fast OCR에는 적용되지 않습니다. Bare-metal 빌드는 libc 및 Python ABI를 안전하게 추론할 수 없으므로 거부됩니다. 호스트가 Tesseract와 Ghostscript를 제공하면 Fast OCR는 계속 사용할 수 있습니다. Fast는 `auto`, `en`, `de`, `es`, `fr`, `zh`, `ja`를 지원하지만 한국어(`ko`)와 아랍어(`ar`)는 지원하지 않습니다. 따라서 한국어와 아랍어에는 지원되는 정확한 런타임과 `balanced` 또는 `best` 등급이 필요합니다. 지원되지 않는 호스트는 조용히 Fast로 대체하지 않고 명시적인 비호환 응답을 받습니다.
 
 선택적 아티팩트는 아키텍처에 따라 약 208-234 MiB 압축 및 409-488 MiB 추출입니다. 서명된 인덱스는 설치 프로그램에서 적용한 정확한 압축 및 추출 바이트 수를 바인딩합니다. 내장된 Tesseract 는 공식 이미지에 약 25 MiB 를 추가하며 `/data/ai`에는 파일이 필요하지 않습니다.
 
@@ -193,7 +193,7 @@ done
 | `enhance` | boolean | 등급에 따라 다름 | 로컬 대비를 개선합니다. Fast는 이를 직접 적용하고, 정확한 등급은 보정된 점수가 OCR을 개선할 때만 변형을 유지합니다. Best에서는 기본으로 켜져 있습니다 |
 | `engine` | string | - | 더 이상 사용되지 않는 호환성 별칭입니다. `tesseract`를 `fast`에 매핑하고 레거시 `paddleocr` 값을 `balanced`에 매핑합니다. PaddlePaddle은 로드하지 않습니다 |
 
-추출된 텍스트와 출처 메타데이터(엔진, 요청 및 실제 품질, 장치, 공급자, 성능 저하 상태, 경고, 해당되는 경우 정확한 런타임/모델 버전)를 반환합니다. 명시적인 품질 요청은 다른 계층으로 돌아가지 않습니다. `balanced` 또는 `best`를 사용할 수 없는 경우 API 는 `FEATURE_NOT_INSTALLED` 또는 `FEATURE_INCOMPATIBLE`를 반환하며 `fast`를 자동으로 실행하지 않습니다. 한국어에 Fast 또는 레거시 `tesseract`를 명시하면 작업이 대기열에 들어가기 전에 `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported`, 정확한 팩 안내를 반환합니다.
+추출된 텍스트와 출처 메타데이터(엔진, 요청 및 실제 품질, 장치, 공급자, 성능 저하 상태, 경고, 해당되는 경우 정확한 런타임/모델 버전)를 반환합니다. 명시적인 품질 요청은 다른 계층으로 돌아가지 않습니다. `balanced` 또는 `best`를 사용할 수 없는 경우 API 는 `FEATURE_NOT_INSTALLED` 또는 `FEATURE_INCOMPATIBLE`를 반환하며 `fast`를 자동으로 실행하지 않습니다. 한국어 또는 아랍어에 Fast 또는 레거시 `tesseract`를 명시하면 작업이 대기열에 들어가기 전에 `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` 또는 `fast-arabic-unsupported`, 정확한 팩 안내를 반환합니다.
 
 ## PDF OCR {#pdf-ocr}
 
@@ -210,7 +210,7 @@ AI 기반 OCR을 사용해 스캔된 PDF 문서에서 페이지별로 텍스트�
 | `enhance` | boolean | 등급에 따라 다름 | 로컬 대비를 개선합니다. Fast는 이를 직접 적용하고, 정확한 등급은 보정된 점수가 OCR을 개선할 때만 변형을 유지합니다. Best에서는 기본으로 켜져 있습니다 |
 | `engine` | string | - | 더 이상 사용되지 않는 호환성 별칭입니다. `tesseract`를 `fast`에 매핑하고 레거시 `paddleocr` 값을 `balanced`에 매핑합니다. PaddlePaddle은 로드하지 않습니다 |
 
-PDF OCR에도 동일한 다운그레이드 금지 규칙과 한국어 및 아랍어 호환성 규칙이 적용됩니다. PDF 페이지는 인식되기 전에 래스터화되며, 한 요청으로 최대 50페이지를 선택할 수 있습니다.
+PDF OCR에도 동일한 다운그레이드 금지 규칙과 한국어 및 아랍어 호환성 규칙이 적용됩니다. PDF 페이지는 인식되기 전에 래스터화되며, 한 요청으로 최대 `MAX_OCR_PDF_PAGES`페이지를 선택할 수 있습니다(기본값 50, 0은 무제한).
 
 ## 얼굴 / PII 블러 {#face-pii-blur}
 
@@ -406,6 +406,7 @@ NVIDIA GPU가 있을 때 CUDA 가속된다.
 | 매개변수 | 타입 | 기본값 | 설명 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 언어: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 모델 크기: `tiny`, `base`, `small`, `medium`. 전사 번들에는 `small`만 포함되며, 다른 크기는 `<MODELS_PATH>/faster-whisper-<size>` 디렉터리 또는 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`이 필요하고 CPU에서 더 느립니다 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 출력 형식 |
 
 ## 자동 자막 {#auto-subtitles}

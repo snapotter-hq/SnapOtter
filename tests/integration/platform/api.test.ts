@@ -7,8 +7,11 @@
  * path traversal, missing auth, type confusion, and boundary conditions.
  */
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { apiToolPath } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
+import { load } from "js-yaml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { decideExpiry } from "../../../apps/api/src/jobs/system-jobs.js";
@@ -37,6 +40,50 @@ const EXIF_JPG = readFixture(fixtures.image.exifGps);
 let testApp: TestApp;
 let app: TestApp["app"];
 let adminToken: string;
+
+// ---------------------------------------------------------------------------
+// Admin health contract (#5845)
+// ---------------------------------------------------------------------------
+// The route in apps/api/src/index.ts is the source of truth for the payload;
+// tests/integration/test-server.ts mirrors it. Every key the endpoint sends has
+// to be in AdminHealthResponse, or the reference and generated clients skip it.
+const ADMIN_HEALTH_KEYS = [
+  "status",
+  "version",
+  "uptime",
+  "storage",
+  "database",
+  "queue",
+  "requestsInFlight",
+  "pools",
+  "libraryStorage",
+  "lastBackup",
+  "ai",
+  "media",
+  "enterprise",
+];
+
+interface JsonSchema {
+  properties?: Record<string, JsonSchema>;
+  additionalProperties?: JsonSchema;
+}
+
+function loadAdminHealthSchema(): JsonSchema {
+  const spec = load(
+    readFileSync(resolve(import.meta.dirname, "../../../apps/api/src/openapi.yaml"), "utf8"),
+  ) as { components: { schemas: Record<string, JsonSchema> } };
+  return spec.components.schemas.AdminHealthResponse;
+}
+
+const schemaKeys = (schema: JsonSchema): string[] => Object.keys(schema.properties ?? {}).sort();
+
+/** Every key in the response must have a property in the schema. */
+function expectDocumented(value: unknown, schema: JsonSchema, label: string): void {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return;
+  for (const key of Object.keys(value)) {
+    expect(schema.properties?.[key], `${label}.${key}`).toBeDefined();
+  }
+}
 
 beforeAll(async () => {
   testApp = await buildTestApp();
@@ -1300,6 +1347,39 @@ describe("Health & Config", () => {
         consecutiveScriptFailures: expect.any(Number),
         lastRecycleReason: null,
       });
+    });
+
+    it("documents every key the route returns (#5845)", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/admin/health",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body) as Record<string, unknown>;
+      const schema = loadAdminHealthSchema();
+
+      // Both directions at the top level: a key the route adds without the
+      // schema fails, and a documented key the route stops sending fails too.
+      expect(schemaKeys(schema)).toEqual([...ADMIN_HEALTH_KEYS].sort());
+      expect(Object.keys(body).sort()).toEqual([...ADMIN_HEALTH_KEYS].sort());
+
+      for (const key of ["storage", "queue", "ai", "media", "enterprise"]) {
+        expectDocumented(body[key], schema.properties?.[key] ?? {}, key);
+      }
+
+      const ai = body.ai as Record<string, unknown>;
+      expectDocumented(
+        ai.dispatcher,
+        schema.properties?.ai?.properties?.dispatcher ?? {},
+        "ai.dispatcher",
+      );
+
+      const pools = body.pools as Record<string, Record<string, unknown>>;
+      const poolSchema = schema.properties?.pools?.additionalProperties ?? {};
+      for (const [pool, entry] of Object.entries(pools)) {
+        expectDocumented(entry, poolSchema, `pools.${pool}`);
+      }
     });
 
     it("rejects unauthenticated requests", async () => {
@@ -2618,6 +2698,147 @@ describe("Pipeline", () => {
       expect(body.pipelines.length).toBeGreaterThan(0);
     });
 
+    it("gets a saved pipeline by id", async () => {
+      const steps = [
+        { toolId: "resize", settings: { width: 320 } },
+        { toolId: "convert", settings: { format: "webp" } },
+      ];
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { name: "Fetchable Pipeline", description: "Read by id", steps },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.id).toBe(saved.id);
+      expect(body.name).toBe("Fetchable Pipeline");
+      expect(body.description).toBe("Read by id");
+      expect(body.steps).toEqual(steps);
+      expect(body.createdAt).toBeDefined();
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
+    it("returns 404 getting a non-existent pipeline", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/pipeline/00000000-0000-0000-0000-000000000000",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it("updates a saved pipeline by id", async () => {
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Before Update",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const steps = [
+        { toolId: "rotate", settings: { angle: 90 } },
+        { toolId: "convert", settings: { format: "png" } },
+      ];
+      const res = await app.inject({
+        method: "PUT",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { name: "After Update", description: "Edited", steps },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.id).toBe(saved.id);
+      expect(body.name).toBe("After Update");
+      expect(body.description).toBe("Edited");
+      expect(body.steps).toEqual(steps);
+
+      const getRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(getRes.statusCode).toBe(200);
+      const fetched = JSON.parse(getRes.body);
+      expect(fetched.name).toBe("After Update");
+      expect(fetched.steps).toEqual(steps);
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
+    it("returns 404 updating a non-existent pipeline", async () => {
+      const res = await app.inject({
+        method: "PUT",
+        url: "/api/v1/pipeline/00000000-0000-0000-0000-000000000000",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Missing",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it("rejects an update with an invalid tool ID and leaves the row unchanged", async () => {
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Guarded Update",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+      });
+      expect(saveRes.statusCode).toBe(201);
+      const saved = JSON.parse(saveRes.body);
+
+      const res = await app.inject({
+        method: "PUT",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          name: "Broken Update",
+          steps: [{ toolId: "does-not-exist", settings: {} }],
+        },
+      });
+      expect(res.statusCode).toBe(400);
+
+      const getRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(JSON.parse(getRes.body).name).toBe("Guarded Update");
+
+      await app.inject({
+        method: "DELETE",
+        url: `/api/v1/pipeline/${saved.id}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+    });
+
     it("deletes a saved pipeline", async () => {
       const res = await app.inject({
         method: "DELETE",
@@ -2845,6 +3066,30 @@ describe("Pipeline", () => {
       expect(toolIds).toContain("rotate");
     });
 
+    it("returns modality and accepted inputs for tools with shared metadata", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/pipeline/tools",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const { toolIds, tools } = JSON.parse(res.body);
+      expect(Array.isArray(tools)).toBe(true);
+
+      const resize = tools.find((t: { id: string }) => t.id === "resize");
+      expect(resize).toMatchObject({ name: "Resize Image", modality: "image" });
+      expect(resize.acceptedInputs).toContain(".png");
+      expect(tools.find((t: { id: string }) => t.id === "trim-audio")?.modality).toBe("audio");
+
+      // The metadata list is a subset of the registered ids, so a client can
+      // still drive its picker from toolIds alone.
+      for (const tool of tools) {
+        expect(toolIds).toContain(tool.id);
+        expect(typeof tool.modality).toBe("string");
+        expect(Array.isArray(tool.acceptedInputs)).toBe(true);
+      }
+    });
+
     it("includes AI tools registered for pipeline use", async () => {
       const res = await app.inject({
         method: "GET",
@@ -2895,7 +3140,7 @@ describe("Pipeline", () => {
       });
       // Native contributors without Tesseract get an actionable execution
       // error, but Fast must be registered and must never return the optional
-      // accurate-pack 400/501 gate.
+      // accurate-pack 400/409 gate.
       expectOutcome(res, [200, 422]);
       if (res.statusCode === 200) {
         const body = JSON.parse(res.body);
@@ -3028,7 +3273,7 @@ describe("OCR API", () => {
 
       // All three params should be accepted without validation errors
       expect(res.statusCode).not.toBe(400);
-      expectOutcomeOrSkip(res, [202, 501], context);
+      expectOutcomeOrSkip(res, [202, 409, 501], context);
       if (res.statusCode === 202) {
         await cancelAcceptedJobAndWait(JSON.parse(res.body).jobId, "ai");
       }
@@ -4205,7 +4450,7 @@ describe("Noise Removal", () => {
     });
     // Either succeeds, Python sidecar unavailable, or feature not installed
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
     if (res.statusCode === 200) {
       expect(res.headers["content-type"]).toMatch(/^image\//);
       expect(res.headers["content-disposition"]).toMatch(/attachment/);
@@ -4228,8 +4473,8 @@ describe("Noise Removal", () => {
       },
       payload,
     });
-    // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when feature is installed, 409 when feature bundle is missing
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("returns 400 for empty file", async (context) => {
@@ -4249,8 +4494,8 @@ describe("Noise Removal", () => {
       },
       payload,
     });
-    // 400 when feature is installed, 501 when feature bundle is missing
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 when feature is installed, 409 when feature bundle is missing
+    expectOutcomeOrSkip(res, [400, 409], context);
   });
 
   it("accepts JPEG input", async (context) => {
@@ -4271,7 +4516,7 @@ describe("Noise Removal", () => {
       payload,
     });
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   });
 
   it("uses default settings when none provided", async (context) => {
@@ -4289,6 +4534,6 @@ describe("Noise Removal", () => {
     });
     // Defaults should be accepted without validation errors
     expect(res.statusCode).not.toBe(400);
-    expectOutcomeOrSkip(res, [200, 422, 501], context);
+    expectOutcomeOrSkip(res, [200, 422, 409], context);
   });
 });

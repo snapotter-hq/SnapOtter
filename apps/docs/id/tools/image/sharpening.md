@@ -1,6 +1,6 @@
 ---
 description: "Menajamkan gambar menggunakan metode adaptive, unsharp mask, atau high-pass dengan pengurangan noise opsional."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 1990226b51e3
 ---
@@ -26,7 +26,7 @@ Menerima data formulir multipart dengan sebuah file gambar dan field JSON `setti
 | x1 | number | No | `2.0` | Adaptive: ambang datar/bergerigi (0 hingga 10) |
 | y2 | number | No | `12` | Adaptive: penajaman datar maksimum (0 hingga 50) |
 | y3 | number | No | `20` | Adaptive: penajaman bergerigi maksimum (0 hingga 50) |
-| amount | number | No | `100` | Unsharp mask: jumlah penajaman (0 hingga 1000) |
+| amount | number | No | `100` | Unsharp mask: jumlah penajaman (0 hingga 100000000) |
 | radius | number | No | `1.0` | Unsharp mask: radius blur dalam piksel (0.1 hingga 5) |
 | threshold | number | No | `0` | Unsharp mask: perbedaan kecerahan minimum untuk menajamkan (0 hingga 255) |
 | strength | number | No | `50` | High-pass: kekuatan filter (0 hingga 100) |

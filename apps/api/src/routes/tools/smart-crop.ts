@@ -10,6 +10,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { isFeatureInstalled } from "../../lib/feature-status.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -20,10 +21,6 @@ const MAX_TRIM_SQUARE_SIDE = Math.floor(Math.sqrt(MAX_STEP_PIXELS));
 
 const dimension = z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION);
 const squareDimension = z.number().int().positive().max(MAX_TRIM_SQUARE_SIDE);
-
-// processTrim slices this into three hex pairs, so anything else used to reach
-// Sharp as NaN (a bare Error) or as the wrong colour with a 200 (#2201).
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex color like #ffffff");
 
 const settingsSchema = z
   .object({
@@ -45,6 +42,8 @@ const settingsSchema = z
     sensitivity: z.number().min(0).max(1).default(0.5),
     threshold: z.number().int().min(0).max(255).default(30),
     padToSquare: z.boolean().default(false),
+    // processTrim slices this into three hex pairs, so anything else used to
+    // reach Sharp as NaN (a bare Error) or as the wrong colour with a 200 (#2201).
     padColor: hexColor.default("#ffffff"),
     targetSize: squareDimension.optional(),
     quality: z.number().int().min(1).max(100).optional(),
@@ -196,7 +195,7 @@ async function planFace(
   settings: z.output<typeof settingsSchema>,
   signal?: AbortSignal,
 ): Promise<PageCrop> {
-  // The route answers 501 first; batch and pipeline runs reach this directly.
+  // The route answers 409 first; batch and pipeline runs reach this directly.
   if (!isFeatureInstalled(FACE_BUNDLE_ID)) {
     throw new ToolInputError(
       "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",

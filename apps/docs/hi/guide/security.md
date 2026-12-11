@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter के लिए सुरक्षा hardening गाइड। Container सुरक्षा, network isolation, Docker secrets, Kubernetes deployment, और compliance artifacts।"
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 30e95097bc4e
+i18n_output_hash: cd874dcac7c3
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-Image SBOMs और scans उस release के लिए प्रकाशित सटीक architecture-विशिष्ट image को दर्शाते हैं। Archive SBOMs और scans पहले से बने archive का अलग से वर्णन करते हैं। Deployment के बाद इंस्टॉल किए गए AI model bundles इन SBOMs में शामिल नहीं हैं क्योंकि वे runtime पर डाउनलोड होते हैं।
+Image SBOMs और scans उस release के लिए प्रकाशित सटीक architecture-विशिष्ट image को दर्शाते हैं। Archive SBOMs और scans पहले से बने archive का अलग से वर्णन करते हैं। Deployment के बाद इंस्टॉल किए गए AI model bundles इन SBOMs में शामिल नहीं हैं क्योंकि वे runtime पर डाउनलोड होते हैं। एम्बेडेड Redis स्रोत से बनाया जाता है, इसलिए यह image SBOM में दिखता है लेकिन Trivy रिपोर्ट में नहीं। निर्धारित Embedded Redis Freshness workflow इसकी पिन की गई version की तुलना upstream से करता है और drift अलार्म के रूप में काम करता है।
 :::

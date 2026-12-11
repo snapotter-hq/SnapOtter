@@ -54,6 +54,7 @@ jobs:
       docs: ${{ steps.filter.outputs.docs }}
       aipython: ${{ steps.filter.outputs.aipython }}
       i18n: ${{ steps.filter.outputs.i18n }}
+      docker: ${{ steps.filter.outputs.docker }}
       # Whether the routed jobs may use the self-hosted `snapotter-fleet`
       # runners (#4965). This repo is public: only a push to main or a PR from
       # a branch of this repo qualifies, never a fork. Dependabot PRs stay
@@ -93,13 +94,16 @@ jobs:
           # unit test can read changed. Unit tests read apps/docs, apps/landing,
           # README.md and CONTRIBUTING.md, so only branding and root docs/ (local
           # scratch) skip it; without this a docs-only commit read green while a
-          # docs contract test was failing on main (#5365).
+          # docs contract test was failing on main (#5365). `docker`: a Dockerfile
+          # or an input every image build copies changed, which gates the
+          # Dockerfile build check (#4192).
           code=true
           unit=true
           landing=true
           docs=true
           aipython=true
           i18n=true
+          docker=true
           if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
             if git fetch --no-tags --depth=1 origin "$base" && git cat-file -e "$base" 2>/dev/null; then
               changed=$(git diff --name-only "$base" HEAD)
@@ -143,6 +147,12 @@ jobs:
                   apps/api/src/openapi*.yaml|apps/docs/*|scripts/i18n/*|packages/shared/src/i18n/index.ts|.github/workflows/ci.yml) i18n=true; break ;;
                 esac
               done
+              docker=false
+              for f in $changed; do
+                case "$f" in
+                  docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|scripts/install-image-codecs.sh|packages/ai/python/*) docker=true; break ;;
+                esac
+              done
             else
               echo "Base commit unavailable; running the full pipeline"
             fi
@@ -155,6 +165,7 @@ jobs:
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           echo "aipython=$aipython" >> "$GITHUB_OUTPUT"
           echo "i18n=$i18n" >> "$GITHUB_OUTPUT"
+          echo "docker=$docker" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -163,6 +174,62 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install actionlint
+        env:
+          # Pinned release, verified against the upstream archive checksum.
+          ACTIONLINT_VERSION: 1.7.12
+        run: |
+          case "$(uname -m)" in
+            x86_64) asset=amd64; sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;;
+            aarch64|arm64) asset=arm64; sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;;
+            *) echo "::error::unsupported architecture: $(uname -m)"; exit 1 ;;
+          esac
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${asset}.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/actionlint.tar.gz" "$url"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate GitHub Actions workflows
+        # shellcheck is left out: its version differs between runners, and the
+        # tests that execute these scripts cover their behavior better than a
+        # lint rule. actionlint still validates syntax, expressions and actions.
+        run: actionlint -shellcheck=
+      - name: Install shellcheck
+        env:
+          # Pinned release, verified against the upstream archive checksum. The
+          # hosted runner ships a shellcheck, but the self-hosted fleet runners
+          # that cover main do not, and the distro build differs between them,
+          # so both paths run the same binary.
+          SHELLCHECK_VERSION: 0.11.0
+        run: |
+          case "$(uname -m)" in
+            x86_64) asset=x86_64; sha=b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6 ;;
+            aarch64|arm64) asset=aarch64; sha=68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc ;;
+            *) echo "::error::unsupported architecture: $(uname -m)"; exit 1 ;;
+          esac
+          url="https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.${asset}.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/shellcheck.tar.gz" "$url"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/shellcheck.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/shellcheck.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+      - name: Lint shell scripts
+        # Runs at shellcheck's default severity: the style and info findings
+        # below the old warning floor were cleared in #5696, so a new one fails
+        # the build instead of piling up. The .sh files carry sh or bash
+        # shebangs, so shellcheck picks the dialect per file; the s6 services
+        # use an s6 shebang it cannot read, hence -s sh. The s6 `up` units are
+        # execline, not sh, and are left out, except postgres-init/up, which is
+        # a shell script. embedded-lib.sh is named again so the s6 files'
+        # source directives resolve without -x.
+        run: |
+          find docker -name '*.sh' -print0 | xargs -0 shellcheck
+          shellcheck --shell=sh \
+            docker/embedded-lib.sh \
+            docker/s6/s6-rc.d/*/run \
+            docker/s6/s6-rc.d/*/finish \
+            docker/s6/s6-rc.d/postgres-init/up
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - name: License boundary check (D15)
@@ -382,7 +449,9 @@ jobs:
 
   test-e2e-smoke:
     name: E2E Smoke (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-smoke
     # Headroom for a degraded-apt-mirror day (#876): bounded install-deps
@@ -449,7 +518,9 @@ jobs:
 
   test-e2e-mobile-smoke:
     name: E2E Mobile Smoke (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-mobile-smoke
     # Headroom for a degraded-apt-mirror day (#876): bounded install-deps
@@ -512,7 +583,9 @@ jobs:
 
   test-e2e-landing:
     name: E2E Landing (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-landing
       # Site builds need more heap than a memory-capped fleet runner's
@@ -555,7 +628,9 @@ jobs:
 
   test-e2e-docs:
     name: E2E Docs (Chromium)
-    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     env:
       PLAYWRIGHT_RUN_ID: e2e-docs
       # The docs build outgrew 4 GB (#5261): about 3,950 pages across 21
@@ -642,12 +717,16 @@ jobs:
       # as is. --strict here and above (#1950): without it pip-audit skips an
       # entry it can't check (a URL pin, a package PyPI no longer lists) and
       # still exits 0, and pip's --require-hashes installs a hashed URL pin.
+      # --strict does not cover an environment marker that is false on the audit
+      # interpreter: pip-audit drops that requirement outright (#1985). The
+      # guard below refuses markers in these locks before the audit runs.
       - name: Audit exact OCR runtime and HF release dependency locks
         run: |
           for requirements in \
             docker/ocr-runtime-requirements-amd64.txt \
             docker/ocr-runtime-requirements-arm64.txt \
             docker/hf-release-requirements.txt; do
+            node scripts/check-audited-lock-markers.mjs "${requirements}"
             pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict
           done
 
@@ -735,6 +814,72 @@ jobs:
             *) exit 1 ;;
           esac
 
+  ai-sidecar-python:
+    # #1630: packages/ai/python/tests holds the dispatcher's security gate, the
+    # offline guard, the feature installer's resume/move/reconcile logic, the
+    # progress heartbeat and the tracing suite, and nothing ran any of it. The
+    # Unit Tests runners have python3 but no pytest, and the only modules CI
+    # reached were the few with their own Vitest wrapper naming them, so most
+    # of the directory ran nowhere. pytest also collects the unittest-style
+    # modules, so this lane covers the directory without a wrapper per module.
+    # The step runs the directory, not a list: a new module needs no workflow
+    # edit, and tests/unit/infra/python-sidecar-tests.test.ts pins that.
+    name: Python sidecar (pytest)
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.aipython == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python test dependencies
+        # The optional modules the suites gate on go in at docker/Dockerfile's
+        # pins, so those suites run here instead of skipping. The extras on
+        # huggingface-hub are for the accelerated download path, which no test
+        # here imports, so the plain package is enough.
+        run: |
+          python -m pip install --disable-pip-version-check -r packages/ai/python/requirements-test.txt
+          python -m pip install --disable-pip-version-check \
+            Pillow==13.0.0 \
+            numpy==1.26.4 \
+            opencv-python-headless==4.10.0.84 \
+            huggingface-hub==0.36.2
+
+      - name: Run the Python sidecar suites
+        # REQUIRE_PYTHON_TEST_DEPS turns a skip for a missing module into a
+        # failure: the install above put every one of them in place, so a skip
+        # here means an install broke and a suite stopped running silently.
+        env:
+          REQUIRE_PYTHON_TEST_DEPS: "1"
+        run: python -m pytest packages/ai/python/tests -q -rs
+
+  ai-sidecar-python-result:
+    # One stable name for the main ruleset to require. The pytest job skips on
+    # the path filter, so it can't be required directly; this reports always
+    # and passes when the suite passed or the filter skipped it, the same shape
+    # as ai-sidecar-rembg-result (#1386).
+    name: Python sidecar
+    # Needs-only gate: on a fleet-routed run it goes to the small
+    # snapotter-gate runner, so it never queues behind heavy fleet jobs.
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-gate"]') || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    needs: [changes, ai-sidecar-python]
+    if: always()
+    steps:
+      - name: Check the sidecar suites
+        env:
+          RESULT: ${{ needs.ai-sidecar-python.result }}
+        run: |
+          echo "ai-sidecar-python: $RESULT"
+          case "$RESULT" in
+            success | skipped) exit 0 ;;
+            *) exit 1 ;;
+          esac
+
   build:
     name: Build
     runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
@@ -753,3 +898,44 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build
+
+  docker-build:
+    name: Dockerfile build check
+    runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-latest' }}
+    # Only runs when a Dockerfile or an input every image build copies changes
+    # (#4192). The cheap string checks in tests/unit/infra stay as guards; this
+    # job proves the Dockerfiles parse and the test image actually builds.
+    needs: [changes]
+    if: needs.changes.outputs.docker == 'true'
+    timeout-minutes: 40
+    env:
+      # `docker build --check` is a BuildKit feature; don't inherit a legacy
+      # builder setting from a host.
+      DOCKER_BUILDKIT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free runner disk space
+        # The test image is ~15 GB; without this a hosted runner dies with
+        # exit 137 mid-build. Fleet hosts carry their own headroom and have no
+        # passwordless sudo.
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af || true
+          df -h /
+      - name: Validate Dockerfiles
+        # BuildKit's check mode parses every stage and resolves COPY sources
+        # without building layers. The production image is too large to build on
+        # a PR (see embedded-image.yml); this still catches syntax, stage and
+        # context errors in it.
+        run: |
+          docker build --check -f docker/Dockerfile .
+          docker build --check -f docker/Dockerfile.test .
+      - name: Build the test image
+        # A real build of the image the docker suite runs, so the apt wrappers
+        # and pinned downloads in the Dockerfile are executed, not just matched.
+        run: docker build -f docker/Dockerfile.test -t snapotter:docker-check .
+      - name: Remove the check image
+        if: always()
+        run: docker image rm -f snapotter:docker-check || true

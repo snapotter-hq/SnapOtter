@@ -1,6 +1,6 @@
 ---
 description: "Skonfiguruj logowanie jednokrotne SAML 2.0 dla SnapOtter. Przewodniki krok po kroku dla Okta, Azure AD / Entra ID, Google Workspace i innych dostawców tożsamości SAML."
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: c8459f961f5e
 i18n_hash_version: 2
@@ -114,6 +114,10 @@ Niektórzy dostawcy tożsamości mogą bezpośrednio zaimportować URL metadanyc
 5. W sekcji **Set up SnapOtter** skopiuj **Login URL**.
 6. Ustaw `SAML_IDP_SSO_URL` na Login URL, a `SAML_IDP_CERTIFICATE` na zawartość pobranego certyfikatu.
 7. Przypisz użytkowników lub grupy do aplikacji w sekcji **Users and groups**.
+
+::: tip Darmowa alternatywa OIDC
+SAML z Entra ID wymaga licencji enterprise, ale zwykłe SSO OIDC z Entra ID jest bezpłatne. Jeśli potrzebujesz tylko logowania przez Entra ID i nie potrzebujesz samego SAML, skorzystaj z [Azure AD / Entra ID](/pl/guide/oidc#azure-ad-entra-id) w przewodniku OIDC.
+:::
 
 ### Google Workspace {#google-workspace}
 

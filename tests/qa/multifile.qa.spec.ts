@@ -17,7 +17,6 @@ import {
   processTool,
   setSecondaryInput,
   uploadFiles,
-  waitForResult,
 } from "./qa-helpers";
 
 // ---------------------------------------------------------------------------

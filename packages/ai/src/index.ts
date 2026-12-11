@@ -13,12 +13,13 @@ export {
   removeBackgroundAnimated,
   resolveGifBgFormat,
 } from "./background-removal-animated.js";
-export type { DispatcherRecycleReason, DispatcherStatus } from "./bridge.js";
+export type { DispatcherRecycleReason, DispatcherStatus, DocsScriptOutput } from "./bridge.js";
 export {
   buildInstallerEnv,
   buildOfflineInstallerEnv,
   enableLazyAiDispatcher,
   enableLazyDocsDispatcher,
+  extractSidecarWarnings,
   getDispatcherStatus,
   getDocsDispatcher,
   gpuMayBeAvailable,
@@ -27,6 +28,7 @@ export {
   isNvidiaDevicePresent,
   PythonDispatcher,
   runDocsScript,
+  runDocsScriptWithWarnings,
   shutdownDispatcher,
   shutdownDocsDispatcher,
 } from "./bridge.js";
@@ -48,6 +50,7 @@ export {
   SCRIPT_GPU_FRAMEWORK,
   SCRIPT_TOOL_LABEL,
   sidecarMemoryRefusal,
+  TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "./feature-gate.js";
 export { type InpaintQuality, inpaint } from "./inpainting.js";
 export { type AiLogger, setAiLogger } from "./log.js";
@@ -69,6 +72,7 @@ export {
   MAX_OCR_INPUT_DIMENSION,
   MAX_OCR_INPUT_PIXELS,
   MAX_OCR_OUTPUT_BYTES,
+  SEARCHABLE_PDF_FAST_ONLY,
 } from "./ocr.js";
 export type {
   OcrRuntimeRunOptions,
@@ -110,6 +114,7 @@ export type {
   OcrRuntimeCapability,
   OcrRuntimeQuality,
   OcrRuntimeTarget,
+  OcrRuntimeUnavailableReason,
   RuntimeIntegrityFile,
   RuntimeIntegrityFileId,
   RuntimePlatformOptions,
@@ -146,10 +151,12 @@ export type {
   PreparedPdfOcrPage,
   PreparedPdfOcrPages,
   RunTesseractPdfOptions,
+  TesseractPdfPdfPage,
   TesseractPdfResult,
 } from "./tesseract-pdf.js";
 export {
   MAX_PDF_OCR_PAGES,
+  MAX_SEARCHABLE_PDF_BYTES,
   parsePdfPageSpec,
   preparePdfOcrPages,
   runTesseractPdf,

@@ -1,14 +1,16 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import pg from "pg";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  type AnalyzeReport,
   analyzeSqlite,
   countLibraryBlobs,
   detachedSummarySuffix,
   evaluateBootState,
+  formatDryRunReport,
   getImportMarker,
   resolveSource,
   runBootImport,
@@ -95,6 +97,126 @@ describe("analyzeSqlite", () => {
     expect(report.tables.jobs).toBe(2);
     expect(report.blobs).toEqual({ present: 1, missing: 0 });
     expect(report.badStatuses).toContain("error"); // will be mapped to "failed" on import
+  });
+
+  it("previews duplicated identities with the affected users and writes nothing (#1215)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "analyze-twins-"));
+    const dbPath = join(dir, "legacy.db");
+    buildLegacySqlite(dbPath);
+    const s = new Database(dbPath);
+    try {
+      const ins = s.prepare(
+        `INSERT INTO users (id, username, password_hash, role, team, must_change_password,
+          auth_provider, external_id, email, created_at, updated_at)
+         VALUES (?,?,NULL,'user','Default',0,?,?,NULL,?,?)`,
+      );
+      // Ids run counter to age so a sort that reaches for id first picks wrong.
+      ins.run("u-twin-b", "sso-user", "oidc", "ext-twin", 1748000000, 1748000000);
+      ins.run("u-twin-a", "sso-user-2", "oidc", "ext-twin", 1748000060, 1748000060);
+      ins.run("u-twin-c", "sso-user-3", "oidc", "ext-twin", 1748000120, 1748000120);
+      // Unique identity and a local account are not duplicates.
+      ins.run("u-other", "other-sso", "oidc", "ext-other", 1748000000, 1748000000);
+      ins.run("u-local", "admin", "local", null, 1747000000, 1747000000);
+    } finally {
+      s.close();
+    }
+
+    const before = readFileSync(dbPath);
+    const report = await analyzeSqlite(dbPath, join(dir, "files"));
+
+    // Read-only by contract: the file must be byte-identical afterwards.
+    expect(readFileSync(dbPath).equals(before)).toBe(true);
+
+    expect(report.twinIdentities).toEqual([
+      {
+        provider: "oidc",
+        externalId: "ext-twin",
+        count: 3,
+        users: [
+          { id: "u-twin-b", username: "sso-user", keepsIdentity: true },
+          { id: "u-twin-a", username: "sso-user-2", keepsIdentity: false },
+          { id: "u-twin-c", username: "sso-user-3", keepsIdentity: false },
+        ],
+      },
+    ]);
+  });
+
+  it("reports no duplicated identities for a source without them", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "analyze-no-twins-"));
+    const dbPath = join(dir, "legacy.db");
+    buildLegacySqlite(dbPath);
+    await seedRealistic1xData(dbPath);
+    const report = await analyzeSqlite(dbPath, join(dir, "files"));
+    expect(report.twinIdentities).toEqual([]);
+  });
+});
+
+describe("formatDryRunReport", () => {
+  const base: AnalyzeReport = {
+    tables: { users: 4, jobs: 2 },
+    blobs: { present: 1, missing: 2 },
+    badStatuses: ["error"],
+    twinIdentities: [],
+  };
+
+  it("names each duplicated identity, its keeper, and the users it detaches", () => {
+    const lines = formatDryRunReport({
+      ...base,
+      twinIdentities: [
+        {
+          provider: "oidc",
+          externalId: "ext-twin",
+          count: 3,
+          users: [
+            { id: "u-twin-b", username: "sso-user", keepsIdentity: true },
+            { id: "u-twin-a", username: "sso-user-2", keepsIdentity: false },
+            { id: "u-twin-c", username: "sso-user-3", keepsIdentity: false },
+          ],
+        },
+      ],
+    });
+    const identity = lines.find((l) => l.includes("external identity"));
+    expect(identity).toContain('oidc "ext-twin"');
+    expect(identity).toContain("shared by 3 users");
+    expect(identity).toContain("sso-user (id u-twin-b) keeps it");
+    expect(identity).toContain("sso-user-2 (id u-twin-a)");
+    expect(identity).toContain("sso-user-3 (id u-twin-c)");
+    // The preview is partial: an identity the target holds needs a live database.
+    expect(lines.some((l) => l.includes("reported after the import runs"))).toBe(true);
+    // Existing lines are untouched.
+    expect(lines).toContain('  rows per table: {"users":4,"jobs":2}');
+    expect(lines).toContain("  library blobs: 1 present, 2 missing");
+    expect(lines).toContain(
+      "  WARNING: some saved-library files are missing from the files directory.",
+    );
+    expect(lines).toContain("  job statuses to be mapped: error -> failed/processing");
+    expect(lines).toContain("  would import 6 rows total (sessions are intentionally skipped).");
+  });
+
+  it("uses singular phrasing for one detached row", () => {
+    const lines = formatDryRunReport({
+      ...base,
+      twinIdentities: [
+        {
+          provider: "oidc",
+          externalId: "ext-1",
+          count: 2,
+          users: [
+            { id: "u-1", username: "one", keepsIdentity: true },
+            { id: "u-2", username: "two", keepsIdentity: false },
+          ],
+        },
+      ],
+    });
+    expect(lines.find((l) => l.includes("external identity"))).toContain(
+      "two (id u-2) is imported without it",
+    );
+  });
+
+  it("says nothing about identities when the source has none", () => {
+    const lines = formatDryRunReport(base);
+    expect(lines.some((l) => l.includes("external identity"))).toBe(false);
+    expect(lines.some((l) => l.includes("reported after the import runs"))).toBe(false);
   });
 });
 

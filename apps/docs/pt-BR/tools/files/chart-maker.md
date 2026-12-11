@@ -1,8 +1,9 @@
 ---
 description: "Crie gráficos de barras, de linhas ou de pizza a partir de dados CSV ou JSON."
-i18n_source_hash: d3c39384457b
-i18n_provenance: human
-i18n_output_hash: fc015d596192
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: 8c8f7d335eab
+i18n_hash_version: 2
 ---
 
 # Criador de Gráficos {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notas {#notes}
 
-- A entrada deve ser um arquivo `.csv` ou `.json`. Arquivos CSV devem ter uma linha de cabeçalho com os nomes das colunas.
-- A primeira coluna é usada como rótulo de categoria; a segunda coluna deve ser numérica e fornece os valores dos dados. Apenas duas colunas são usadas.
-- A entrada JSON deve ser um array de objetos `{label, value}`, ou um objeto simples cujas chaves se tornam rótulos e cujos valores se tornam pontos de dados.
-- Máximo de 100 pontos de dados. Todos os valores devem ser zero ou maiores.
+- Envie um arquivo `.csv` ou `.json`. O formato dos dados é lido do conteúdo do arquivo, então um arquivo CSV chamado `.json` ainda é processado.
+- A coluna de valores é a coluna mais à direita que contém números em mais da metade das linhas. Uma coluna mais à direita com valores negativos é ignorada, já que os valores do gráfico não podem ser negativos.
+- A coluna de rótulos é a coluna mais à esquerda que não contém números em mais da metade das linhas.
+- Quando todas as colunas são numéricas, a primeira coluna é usada para rótulos e a última para valores.
+- Uma única coluna de números é exibida em gráfico com as linhas numeradas 1, 2, 3.
+- A primeira linha é tratada como cabeçalho quando nenhuma de suas células é um número.
+- A entrada JSON pode ser um array de objetos (`label` e `value` quando presentes; caso contrário, as colunas são detectadas como em CSV), um objeto de nome para número, ou um array envolvido em uma propriedade, como `{"data": [...]}`.
+- Números escritos para exibição, como `"1,200"` e `$40`, são lidos como números.
+- Até 100 pontos de dados por padrão, ampliado com `MAX_CHART_DATA_POINTS` (0 remove o limite). Todos os valores devem ser zero ou maiores.
 - A saída é sempre uma imagem PNG, independentemente do formato de entrada.

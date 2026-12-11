@@ -1,9 +1,9 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 76c7c68026fc
 i18n_hash_version: 2
+i18n_output_hash: 163e0520b4ff
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # مرجع REST API {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | مسؤول (`users:manage`؛ صلاحية الهدف) | تحديث دور المستخدم أو فريقه |
 | `POST` | `/api/auth/users/:id/reset-password` | مسؤول (`users:manage`؛ صلاحية الهدف) | إعادة تعيين كلمة مرور المستخدم |
 | `DELETE` | `/api/auth/users/:id` | مسؤول (`users:manage`؛ صلاحية الهدف) | حذف مستخدم |
-| `GET` | `/api/v1/config/auth` | عام | التحقق مما إذا كانت المصادقة مُفعَّلة (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | عام | التحقق مما إذا كانت المصادقة مُفعَّلة وأي طرق SSO متاحة |
 | `POST` | `/api/auth/mfa/enroll` | مصادَق | بدء تسجيل المصادقة متعددة العوامل TOTP MFA. يتطلب ميزة `mfa` للمؤسسات |
 | `POST` | `/api/auth/mfa/verify` | مصادَق | تأكيد تسجيل MFA باستخدام رمز TOTP |
 | `POST` | `/api/auth/mfa/complete` | عام | إكمال تحدي تسجيل دخول MFA معلّق |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | عام | خدمة استهلاك تأكيدات SAML |
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
+
+يعيد `GET /api/v1/config/auth` القيمتين `authEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO.
 
 ### الأذونات {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `resize` | تغيير الحجم | `width`، `height`، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، إضافةً إلى 23 إعدادًا جاهزًا لوسائل التواصل الاجتماعي |
+| `resize` | تغيير الحجم | `width`، `height`، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، `preset` (23 معرّف لوحة لوسائل التواصل الاجتماعي)، `background` (لون حشو hex لوضع contain) |
 | `crop` | قص | `left`، `top`، `width`، `height`، `unit` (px/percent) |
-| `rotate` | تدوير وقلب | `angle`، `horizontal` (منطقي)، `vertical` (منطقي) |
+| `document-scanner` | مسح مستند | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | تدوير وقلب | `angle`، `horizontal` (منطقي)، `vertical` (منطقي)، `transparent` (منطقي؛ PNG/WebP/AVIF/TIFF/JXL فقط، وتبقى JPEG/GIF سوداء) |
 | `convert` | تحويل | `format` (jpg/png/webp/avif/tiff/gif/heic/heif)، `quality` |
 | `compress` | ضغط | `mode` (quality/targetSize)، `quality` (1–100)، `targetSizeKb` |
+| `signature-for-forms` | توقيع للنماذج | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### التحسين {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | تحسين SVG | `precision` (0-8)، `multipass` (منطقي)، `removeMetadata` (منطقي)، `pretty` (منطقي) |
 | `strip-metadata` | إزالة البيانات الوصفية | - |
 | `edit-metadata` | تحرير البيانات الوصفية | `title`، `description`، `author`، `copyright`، `keywords`، `gps` (خط العرض/خط الطول)، `dateTime` |
+| `image-dpi` | تعيين DPI للصورة | `dpi` (1-2400، قيم مسبقة 72/96/150/300/600)، `mode` (metadataOnly/resample) |
 | `bulk-rename` | إعادة التسمية الجماعية | `pattern` (يدعم `{n}` و`{date}` و`{original}`)، `startIndex`، `padding` |
 | `image-to-pdf` | صورة إلى PDF | `pageSize` (A4/Letter/...)، `orientation`، `margin`، `targetSize` ({value, unit}) |
 | `favicon` | مُولِّد Favicon | `padding`، `backgroundColor`، `borderRadius` - يُولِّد جميع الأحجام القياسية |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `collage` | كولاج / شبكة | `template` (أكثر من 25 تخطيطًا)، `gap`، `backgroundColor`، `borderRadius` - متعدد الملفات |
+| `collage` | كولاج / شبكة | `template`، `gap`، `backgroundColor`، `borderRadius` - متعدد الملفات |
 | `stitch` | خياطة / دمج | `direction` (horizontal/vertical/grid)، `gap`، `backgroundColor`، `alignment` - متعدد الملفات |
 | `split` | تقسيم الصورة | `mode` (grid/rows/cols)، `rows`، `cols`، `tileWidth`، `tileHeight` |
 | `border` | حدود وإطار | `width`، `color`، `style` (solid/gradient/pattern)، `borderRadius`، `padding`، `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | تغيير FPS | `fps` (1-120) |
 | `video-color` | لون الفيديو | `brightness`، `contrast`، `saturation`، `gamma` |
 | `video-speed` | سرعة الفيديو | `factor` (0.25-4)، `keepPitch` (منطقي) |
-| `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق) |
+| `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق افتراضيًا؛ `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | تسوية الصوت | - (EBU R128) |
-| `aspect-pad` | تبطين النسبة | `target` (16:9/9:16/1:1/4:3/3:4)، `color` (hex) |
+| `aspect-pad` | تبطين النسبة | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom)، `ratioW`، `ratioH`، `fill` (pad/blur/crop)، `color` (hex)، `blur` (2-50) |
 | `blur-pad` | تبطين بالتمويه | `target` (16:9/9:16/1:1/4:3/3:4)، `blur` (2-50) |
 | `watermark-video` | علامة مائية على الفيديو | `text`، `position`، `fontSize`، `opacity`، `color` |
 | `stabilize-video` | تثبيت الفيديو | `smoothing` (5-60، بالإطارات) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | قص الصوت | `mode` (range/ends)، `startS`، `endS`، `cutStartS`، `cutEndS` |
 | `volume-adjust` | ضبط مستوى الصوت | `gainDb` (-30 إلى 30) |
 | `normalize-audio` | تسوية الصوت | - (EBU R128، -16 LUFS) |
-| `fade-audio` | تلاشي الصوت | `fadeInS` (0-30)، `fadeOutS` (0-30) |
+| `fade-audio` | تلاشي الصوت | `fadeInS` (0-30)، `fadeOutS` (0-30)؛ يجب أن تكون إحداهما على الأقل أكبر من 0 |
 | `reverse-audio` | عكس الصوت | - |
 | `audio-speed` | سرعة الصوت | `factor` (0.25-4) |
 | `pitch-shift` | إزاحة النغمة | `semitones` (-12 إلى 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | التحويل إلى PDF/A | - (PDF/A-2 للأرشفة) |
 | `crop-pdf` | قص PDF | `mode` (uniform/sides/region), `margin` (0-2000 نقطة), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | تغيير حجم صفحات PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (الافتراضي: true), `margin` (بالنقاط، 0-72، الافتراضي 0) |
 | `booklet-pdf` | كتيّب PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | علامة مائية على PDF | `text`، `position`، `fontSize`، `opacity`، `rotation` |
 | `pdf-page-numbers` | أرقام صفحات PDF | `position` (bl/bc/br/tl/tc/tr)، `fontSize` |
 | `flatten-pdf` | تسطيح PDF | - (يدمج النماذج والتعليقات التوضيحية) |
+| `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | تنقيح PDF | `terms` (string[])، `caseSensitive` (منطقي) |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |
+| `pdf-to-excel` | PDF إلى Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF إلى Word | - |
+| `extract-pdf-images` | استخراج الصور من PDF | `pages` (all/range)، `minSize`، `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF إلى Markdown | - (يُخرج ملف `.md`) |
 | `pdf-metadata` | البيانات الوصفية لـ PDF | `title`، `author`، `subject`، `keywords`، `stripAll` |
 | `convert-document` | تحويل مستند | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | صانع المخططات | `kind` (bar/line/pie)، `title`، `width`، `height` |
 | `csv-excel` | CSV إلى Excel | `sheet` (رقم ورقة العمل لإدخال XLSX) - ثنائي الاتجاه |
 | `csv-json` | CSV إلى JSON | `pretty` (منطقي) - ثنائي الاتجاه |
+| `csv-to-sql` | CSV / Excel إلى SQL | `tableName`، `dialect` (postgres/mysql/sqlite)، `createTable` (منطقي)، `rowsPerInsert` (1-1000)، `sheet` (ورقة عمل XLSX) |
 | `json-xml` | JSON إلى XML | `pretty` (منطقي) - ثنائي الاتجاه |
 | `split-csv` | تقسيم CSV | `rowsPerFile` (1-1000000)، `keepHeader` (منطقي) |
 | `merge-csvs` | دمج ملفات CSV | - (متعدد الملفات، أعمدة متطابقة) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | حفظ خط معالجة مُسمّى (`name`، `description`، `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | سرد خطوط المعالجة المحفوظة (يرى المسؤولون الكل؛ ويرى المستخدمون ما يخصهم) |
+| `GET` | `/api/v1/pipeline/:id` | قراءة خط معالجة محفوظ (المالك أو المسؤول أو خط معالجة قديم بلا مالك) |
+| `PUT` | `/api/v1/pipeline/:id` | تحديث اسم خط معالجة ووصفه وخطواته (المالك أو المسؤول) |
 | `DELETE` | `/api/v1/pipeline/:id` | حذف (المالك أو المسؤول) |
-| `GET` | `/api/v1/pipeline/tools` | سرد معرّفات الأدوات الصالحة لخطوات خط المعالجة |
+| `GET` | `/api/v1/pipeline/tools` | سرد معرّفات الأدوات الصالحة لخطوات خط المعالجة، مع الاسم والوسائط والمدخلات المقبولة عندما تمتلك الأداة بيانات وصفية من الكتالوج |
 
 ## تتبع التقدم {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 يمكنك طلب إلغاء مهمة مُدرجة في طابور أو قيد التشغيل باستخدام `POST /api/v1/jobs/:jobId/cancel`. الاستجابة هي `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | الملف كبير جدًا (راجع `MAX_UPLOAD_SIZE_MB`) |
 | 422 | فشلت المعالجة بعد التحقق |
 | 429 | تم تحديد المعدل (راجع `RATE_LIMIT_PER_MIN`) |
-| 501 | حزمة ميزة الذكاء الاصطناعي المطلوبة غير مثبَّتة (`FEATURE_NOT_INSTALLED`) |
+| 409 | حزمة ميزة الذكاء الاصطناعي المطلوبة غير مثبَّتة (`FEATURE_NOT_INSTALLED`) |
 | 500 | خطأ داخلي في الخادم |
+| 503 | لا يمكن للخادم تخزين الرفع أو النتيجة، أو تشغيل المحرك الذي يحتاجه. يحدد `code` أي الحالتين. عطل التخزين هو أحد الرموز `workspace-cap` (لا يتسع الرفع لمساحة العمل المتبقية)، أو `disk-free-floor` (القرص أقل من حد المساحة الحرة)، أو `storage-full`، أو `storage-not-writable`، أو `storage-write-failed`، أو `storage-unavailable` (تعذر الوصول إلى نظام الملفات المحلي أو خدمة S3). يعني `ENGINE_UNAVAILABLE` أن وحدة فك ترميز أو ffprobe أو qpdf لم تتمكن من العمل. أعد المحاولة بعد انتظار قصير. يزول عطل التخزين عند تحرير مساحة أو تعافي خدمة التخزين، ويزول `ENGINE_UNAVAILABLE` عندما يصلح المسؤول المحرك أو يعيد تثبيته. |

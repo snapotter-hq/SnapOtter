@@ -67,6 +67,8 @@ If `RELEASE_TOKEN` is missing, the workflow falls back to the default token, the
 
    The first command installs any missing feature bundle through the admin install route (several GB on the first run). The optional Accurate OCR runtime installs only when the API is told it's the official container and trusts the release key, so also export `SNAPOTTER_OFFICIAL_CONTAINER=1` and the repo variables `OCR_RUNTIME_INDEX_KEY_ID` and `OCR_RUNTIME_INDEX_PUBLIC_KEY_PEM_B64` (a public key). In the second, a tool whose bundle is missing fails by name instead of skipping. Maintainers run both on the GPU box through the fleet tooling.
 2. Optional: to override the auto-generated release notes, add a `.release-notes.md` on `main`. If present, it replaces the GitHub release body and seeds the docs changelog. The generated changelog section is English only, so a custom-notes release also needs the translation handoff in [Translate the docs changelog](#translate-the-docs-changelog). `sync-version.sh` stops the run when the localized changelogs are stale, so nothing is tagged until that handoff is done.
+
+   If the release changes the image's base Python packages or interpreter version, the `/opt/venv/.venv-version` stamp moves, and the first start reseeds `/data/ai/venv` and resets installed AI bundles. Call that out in the release's Upgrade Notes so upgraders know to reinstall their bundles from Settings → AI Features, and point at the deployment guide's "AI bundles after an image upgrade" section (`apps/docs/guide/deployment.md`).
 3. Dispatch the workflow:
    ```bash
    gh workflow run release.yml --repo snapotter-hq/SnapOtter

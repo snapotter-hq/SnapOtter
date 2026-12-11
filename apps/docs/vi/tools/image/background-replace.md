@@ -1,8 +1,9 @@
 ---
 description: "Thay thế nền hình ảnh bằng một màu đơn sắc hoặc dải màu bằng AI."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 69c3fdd4f116
+i18n_output_hash: e0f4ba6b92f7
+i18n_hash_version: 2
 ---
 
 # Background Replace {#background-replace}
@@ -50,6 +51,6 @@ Theo dõi tiến trình qua SSE tại `GET /api/v1/jobs/{jobId}/progress`. Khi c
 ## Notes {#notes}
 
 - Đây là một công cụ dựa trên AI trả về `202 Accepted` và xử lý bất đồng bộ. Kết nối tới endpoint SSE để nhận cập nhật tiến trình và kết quả cuối cùng.
-- Yêu cầu cài đặt gói tính năng **background-removal**. Trả về `501` nếu gói không có sẵn.
+- Yêu cầu cài đặt gói tính năng **background-removal**. Trả về `409` nếu gói không có sẵn.
 - Các đầu vào HEIC, RAW, PSD và SVG được tự động giải mã trước khi xử lý.
 - Đầu ra mặc định là PNG để giữ độ trong suốt quanh chủ thể.

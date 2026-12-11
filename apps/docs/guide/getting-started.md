@@ -139,11 +139,11 @@ pnpm dev
 
 | Modality | Count | Example Tools |
 |----------|-------|---------------|
-| **Image** | 114 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
+| **Image** | 117 | Resize, Crop, Scan Document, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
 | **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF / Document** | 37 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **Files** | 32 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, format presets |
+| **PDF / Document** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
+| **Files** | 33 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, format presets |
 
 ### Pipelines {#pipelines}
 
@@ -185,6 +185,14 @@ Enable multiple users with role-based access control:
 Create teams under **Settings → Teams** to group users.
 
 Set [`AUTH_ENABLED=true`](/guide/configuration#env-auth-enabled) (or `false` for single-user/self-use without login).
+
+### Languages {#languages}
+
+The interface is available in 21 languages, including right-to-left support for Arabic. Each user picks a language in Settings, from the globe selector in the footer, or on the login page. Admins set the instance-wide default under Settings → System. The Translation guide lists every supported language.
+
+### Platforms {#platforms}
+
+The app image runs natively on x86-64 and arm64: Intel and AMD servers, Apple Silicon Macs, and 64-bit ARM hosts. 32-bit ARM (armv7) is not supported. Check the hardware requirements in the Deployment guide before you pick a machine.
 
 ## Use It From Your Phone {#use-it-from-your-phone}
 

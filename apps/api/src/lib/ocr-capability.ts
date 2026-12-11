@@ -4,6 +4,7 @@ import {
   OCR_OPTIONAL_LANGUAGE_MODELS,
   type OcrRuntimeCapability,
   type OcrRuntimeQuality,
+  type OcrRuntimeUnavailableReason,
 } from "@snapotter/ai";
 import { InputValidationError } from "../modality/contract.js";
 
@@ -29,6 +30,17 @@ export type OcrIngressResolution =
       requestedQuality: OcrIngressQuality;
       guidance?: string;
     };
+
+/**
+ * A missing OCR pack is a conflict with the current feature state (409), while
+ * a pack that cannot serve the requested quality or language stays the older
+ * 501. Callers answer both from the same rejection body.
+ */
+export function ocrIngressStatus(
+  code: "FEATURE_NOT_INSTALLED" | "FEATURE_INCOMPATIBLE",
+): 409 | 501 {
+  return code === "FEATURE_NOT_INSTALLED" ? 409 : 501;
+}
 
 type CapabilityReader = () => OcrRuntimeCapability;
 
@@ -158,17 +170,50 @@ export function resolveOcrIngressSettings(
   };
 }
 
+export const OCR_RUNTIME_UNAVAILABLE = "OCR_RUNTIME_UNAVAILABLE";
+
+type OcrRuntimeUnavailableCause = OcrRuntimeUnavailableReason | "quality-not-supported";
+
+const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = {
+  "descriptor-missing":
+    "Install the Accurate OCR pack in Settings > AI Features, then run it again.",
+  "descriptor-invalid":
+    "Reinstall the Accurate OCR pack in Settings > AI Features, then run it again.",
+  "artifact-incompatible":
+    "Update the Accurate OCR pack in Settings > AI Features so it matches this server version, then run it again.",
+  "insufficient-memory": "Free memory or raise the container's memory limit, then run it again.",
+  "memory-capacity-unknown":
+    "Set the container memory limit in Settings > AI Features, then run it again.",
+  "unsupported-host":
+    "Accurate OCR needs a supported Linux host. Use Fast OCR here, or move this instance.",
+  "quality-not-supported":
+    "Update the Accurate OCR pack in Settings > AI Features, then choose a tier it provides.",
+};
+
 /**
  * The accurate OCR runtime was there when the file was uploaded and is gone by
  * the time the worker looks. That is the operator's install, not the caller's
  * file, so it is a 503 with a code: the route and a batch of these answer it as
  * a server-side failure instead of a 422 that blames the upload (#2181).
+ *
+ * The reason travels with the message and picks the hint, so a missing pack, an
+ * artifact that no longer matches this server, and a missing tier read
+ * differently in the log and in Sentry (#2214). It also gets its own code:
+ * ENGINE_UNAVAILABLE grouped an OCR outage with unrelated ffmpeg, qpdf and
+ * decoder faults.
  */
-export function ocrRuntimeUnavailable(quality: OcrRuntimeQuality): InputValidationError {
+export function ocrRuntimeUnavailable(
+  quality: OcrRuntimeQuality,
+  capability: OcrRuntimeCapability,
+): InputValidationError {
+  // `detail` can hold paths, so only the reason token is safe to carry.
+  const reason: OcrRuntimeUnavailableCause = capability.available
+    ? "quality-not-supported"
+    : capability.reason;
   return new InputValidationError(
-    `OCR ${quality} runtime is no longer available`,
+    `OCR ${quality} runtime is unavailable (${reason})`,
     503,
-    "Repair or reinstall OCR in Settings > AI Features, then run it again.",
-    "ENGINE_UNAVAILABLE",
+    OCR_RUNTIME_HINTS[reason],
+    OCR_RUNTIME_UNAVAILABLE,
   );
 }

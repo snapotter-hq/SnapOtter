@@ -1,9 +1,9 @@
 ---
 description: "Installieren Sie SnapOtter mit Docker in einem Befehl, melden Sie sich an und öffnen Sie Ihr erstes Werkzeug. Behandelt GPU-Beschleunigung, kleine Rechner, Docker Compose und den Build aus dem Quellcode."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: aeff94a7d7cd
+i18n_output_hash: 89cdb9959503
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Erste Schritte {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalität | Anzahl | Beispielwerkzeuge |
 |----------|-------|---------------|
-| **Bild** | 114 | Größe ändern, Zuschneiden, Komprimieren, Konvertieren, Hintergrund entfernen, Hochskalieren, OCR, Wasserzeichen, Collage, Kolorieren, GIF-Werkzeuge, Formatvorgaben |
+| **Bild** | 117 | Größe ändern, Zuschneiden, Komprimieren, Konvertieren, Hintergrund entfernen, Hochskalieren, OCR, Wasserzeichen, Collage, Kolorieren, GIF-Werkzeuge, Formatvorgaben |
 | **Video** | 63 | Kürzen, Zuschneiden, Komprimieren, Konvertieren, Zusammenführen, Audio extrahieren, Automatische Untertitel, Video zu GIF, Größe ändern, Stabilisieren, Formatvorgaben |
 | **Audio** | 57 | Kürzen, Zusammenführen, Konvertieren, Normalisieren, Rauschreduzierung, Transkribieren, Tonhöhe ändern, Überblenden, Klingelton-Ersteller, Formatvorgaben |
-| **PDF / Dokument** | 37 | Zusammenführen, Teilen, Komprimieren, OCR, Wasserzeichen, Schwärzen, Word zu PDF, Excel zu PDF, Drehen, Schützen, Reparieren |
-| **Dateien** | 32 | CSV zu JSON, JSON zu XML, CSVs zusammenführen, CSV teilen, ZIP erstellen, ZIP extrahieren, Diagramm-Ersteller, YAML/JSON, Schriftart konvertieren, Proportionsrechner, Base64, Formatvorgaben |
+| **PDF / Dokument** | 40 | Zusammenführen, Teilen, Komprimieren, OCR, Wasserzeichen, Schwärzen, Word zu PDF, Excel zu PDF, Drehen, Schützen, Reparieren |
+| **Dateien** | 33 | CSV zu JSON, JSON zu XML, CSVs zusammenführen, CSV teilen, ZIP erstellen, ZIP extrahieren, Diagramm-Ersteller, YAML/JSON, Schriftart konvertieren, Proportionsrechner, Base64, CSV / Excel zu SQL, Formatvorgaben |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +189,14 @@ Aktivieren Sie mehrere Benutzer mit rollenbasierter Zugriffskontrolle:
 Erstellen Sie Teams unter **Einstellungen → Teams**, um Benutzer zu gruppieren.
 
 Setzen Sie [`AUTH_ENABLED=true`](/de/guide/configuration#env-auth-enabled) (oder `false` für den Einzelbenutzer- bzw. Eigengebrauch ohne Anmeldung).
+
+### Sprachen {#languages}
+
+Die Oberfläche ist in 21 Sprachen verfügbar, einschließlich Unterstützung für Rechts-nach-links bei Arabisch. Jeder Benutzer wählt eine Sprache in den Einstellungen, über den Globus-Selektor in der Fußzeile oder auf der Anmeldeseite. Administratoren legen den instanzweiten Standard unter Einstellungen → System fest. Der Übersetzungsleitfaden listet alle unterstützten Sprachen auf.
+
+### Plattformen {#platforms}
+
+Das App-Image läuft nativ auf x86-64 und arm64: Intel- und AMD-Server, Apple-Silicon-Macs und 64-Bit-ARM-Hosts. 32-Bit-ARM (armv7) wird nicht unterstützt. Prüfen Sie die Hardwareanforderungen im Bereitstellungsleitfaden, bevor Sie eine Maschine auswählen.
 
 ## Vom Smartphone aus nutzen {#use-it-from-your-phone}
 

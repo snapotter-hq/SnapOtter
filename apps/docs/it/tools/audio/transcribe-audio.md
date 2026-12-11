@@ -1,8 +1,9 @@
 ---
 description: "Converte il parlato in testo con trascrizione basata su AI."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 654e18766567
+i18n_output_hash: a8123902f6be
+i18n_hash_version: 2
 ---
 
 # Transcribe Audio {#transcribe-audio}
@@ -20,6 +21,7 @@ Accetta dati form multipart con un file audio e un campo JSON `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Lingua: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Dimensione del modello Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` è incluso nel bundle di trascrizione; le altre dimensioni richiedono una directory in `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` e sono più lente su CPU |
 | outputFormat | string | No | `"txt"` | Formato di output: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ Monitora l'avanzamento tramite SSE su `GET /api/v1/jobs/{jobId}/progress`. Al co
 
 ## Notes {#notes}
 
-- Richiede l'installazione del feature bundle **transcription**. Restituisce `501` con codice `FEATURE_NOT_INSTALLED`, il `feature` mancante, `featureName` e `estimatedSize` se il bundle non è disponibile.
+- Richiede l'installazione del feature bundle **transcription**. Restituisce `409` con codice `FEATURE_NOT_INSTALLED`, il `feature` mancante, `featureName` e `estimatedSize` se il bundle non è disponibile.
 - Usa faster-whisper per la trascrizione. La lingua `auto` rileva automaticamente la lingua parlata.
 - I formati `srt` e `vtt` includono i timestamp per ogni segmento, adatti ai sottotitoli.
 - Il formato `txt` restituisce testo semplice senza timestamp.

@@ -1,8 +1,8 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: 63288dc0bb36
+i18n_output_hash: 842fca295697
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -424,6 +428,10 @@ deploy:
 ### تثبيت حزم الذكاء الاصطناعي مع عدة نسخ متماثلة {#ai-bundle-installs-with-several-replicas}
 
 غيّر حزم الذكاء الاصطناعي ولا يعمل سوى نسخة متماثلة واحدة. تثبيت حزمة أو استيراد حزمة دون اتصال أو إعادة ضبط بيئة الذكاء الاصطناعي يعيد كتابة بيئة Python المشتركة في `/data/ai/venv`. ينتظر التثبيت انتهاء مهام الذكاء الاصطناعي على نسخته المتماثلة فقط، وكل عملية من هذه العمليات تعيد تشغيل العملية الجانبية (sidecar) لتلك النسخة بعد ذلك، لكن أيًّا منها لا يرى مهام الذكاء الاصطناعي على النسخ المتماثلة الأخرى. تبقى العمليات الجانبية في تلك النسخ محمّلةً بـ torch وONNX Runtime من هذا المجلد أثناء إعادة كتابته، وقد تتعطل في منتصف المهمة. قلّص النشر إلى نسخة متماثلة واحدة (أو أوقف النسخ الأخرى)، ثم أجرِ التغيير، ثم أعد التوسيع.
+
+### حزم الذكاء الاصطناعي بعد ترقية الصورة {#ai-bundles-after-an-image-upgrade}
+
+تعيش حزم الذكاء الاصطناعي داخل بيئة Python في `/data/ai/venv`، التي يملؤها الحاوية من الصورة عند أول تشغيل. عندما يغيّر تحديث حزم Python الأساسية في الصورة، لم يعد طابع `/opt/venv/.venv-version` (تجزئة لإصدار المفسّر و`pip freeze`) يطابق النسخة الموجودة على وحدة التخزين. عند التشغيل التالي يعيد SnapOtter بناء `/data/ai/venv` من الصورة ويصفّر `/data/ai/installed.json`، لذا تتوقف الحزم المثبّتة عن العمل حتى تعيد تثبيتها من **الإعدادات → ميزات الذكاء الاصطناعي**. إذا كانت هناك حزم مثبّتة، يطبع سجل الحاوية `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`، وهذا متوقع في تلك الإصدارات وليس فشلاً. تبقى النماذج تحت `/data/ai/models` محفوظة، ولا يحدث ذلك إلا مع تحديث يغيّر الطابع، لذا تترك معظم الترقيات حزمك في مكانها.
 
 ## وحدات التخزين {#volumes}
 

@@ -1,8 +1,9 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: Contract assertions intentionally match Compose interpolation syntax.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dockerfileEnv, zodSchema } from "../../helpers/env-defaults.js";
 
 /**
  * The published Compose files list every variable explicitly under
@@ -70,6 +71,8 @@ const KNOWN_ENGINE_OVERRIDES = [
   "PDFCPU_PATH",
   "GS_PATH",
   "PANDOC_PATH",
+  "TESSERACT_PATH",
+  "CAIRE_PATH",
   "SNAPOTTER_FONT_FILE",
   "SNAPOTTER_FONT_FAMILY",
   "SNAPOTTER_HW_ACCEL",
@@ -89,6 +92,75 @@ describe("published Compose files pass documented engine overrides through", () 
       expect(missing, `${file} must carry NAME=\${NAME:-} for each of these`).toEqual([]);
     });
   }
+});
+
+/**
+ * The block above catches a documented override nobody forwards. It cannot see
+ * an override the code reads that nobody documented, which is how GS_PATH,
+ * PANDOC_PATH, TESSERACT_PATH and CAIRE_PATH went unnoticed (#1311). Scan the
+ * runtime sources for `*_PATH` env reads and require each one to be in the
+ * block or named here with a reason it is not a spawnable binary.
+ */
+const NON_BINARY_PATH_VARS: Record<string, string> = {
+  DOCS_PYTHON_VENV_PATH: "virtualenv directory for the docs build, not a binary",
+  FEATURE_MANIFEST_PATH: "path to docker/feature-manifest.json, not a binary",
+  FILES_STORAGE_PATH: "user-file storage directory, documented under File storage",
+  PYTHON_VENV_PATH: "AI sidecar virtualenv directory, not a binary",
+};
+
+function sourceFilesUnder(absoluteDir: string): string[] {
+  return readdirSync(absoluteDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+function pathEnvNamesIn(absoluteFile: string): string[] {
+  const text = readFileSync(absoluteFile, "utf8");
+  const names = new Set<string>();
+  const patterns = [
+    /process\.env\.([A-Z][A-Z0-9_]*_PATH)\b/g,
+    /process\.env\[["']([A-Z][A-Z0-9_]*_PATH)["']\]/g,
+    /resolveBin\(\s*["']([A-Z][A-Z0-9_]*_PATH)["']/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) names.add(match[1]);
+  }
+  return [...names];
+}
+
+/** The `packages/<name>/src` trees plus `apps/api/src`, the runtime sources. */
+function runtimeSourceDirs(): string[] {
+  const packagesDir = resolve(root, "packages");
+  const packageDirs = readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
+    .map((entry) => resolve(packagesDir, entry.name, "src"));
+  return [...packageDirs, resolve(root, "apps/api/src")];
+}
+
+describe("every path env the runtime reads is documented or allowlisted", () => {
+  it("reports no undocumented *_PATH reads", () => {
+    const documented = new Set(
+      documentedEngineOverrides().filter((name) => name.endsWith("_PATH")),
+    );
+    const allowlisted = new Set(Object.keys(NON_BINARY_PATH_VARS));
+    const offenders: string[] = [];
+    for (const dir of runtimeSourceDirs()) {
+      let files: string[];
+      try {
+        files = sourceFilesUnder(dir);
+      } catch {
+        continue;
+      }
+      for (const file of files) {
+        for (const name of pathEnvNamesIn(file)) {
+          if (!documented.has(name) && !allowlisted.has(name)) {
+            offenders.push(`${name} (${file.slice(root.length + 1)})`);
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
 
 /**
@@ -202,4 +274,143 @@ describe("engine resolvers treat an empty override as unset", () => {
     expect(status.requested).toBe("nvenc");
     expect(status.recognized).toBe(true);
   });
+});
+
+/**
+ * The engine block is only one part of `.env.example`. Every other documented
+ * variable was still host-only: `MAX_PDF_PAGES`, `SNAPOTTER_TELEMETRY`, the
+ * `OTEL_*` set, `SYNC_WAIT_MS` and the rest never entered the container from
+ * `docker compose up` (#1306). The list below is derived from the whole file,
+ * so a documented variable is either forwarded by both published files or
+ * named here with the reason it cannot be.
+ */
+const NOT_FORWARDED: Record<string, string> = {
+  APP_NAME: "nothing in the app reads it; it is not a supported runtime knob",
+  HOST: "the image binds every interface, and narrowing it breaks the published port mapping",
+  LOG_DIR: "the image fixes /data/logs inside the /data volume",
+  FILES_STORAGE_PATH: "the image fixes /data/files inside the /data volume",
+  PORT: "the image and its healthcheck fix 1349",
+  WORKSPACE_PATH: "the image fixes /tmp/workspace, which the workspace volume mounts",
+};
+
+/**
+ * Vars `.env.example` documents that neither the image nor the schema declares
+ * a default for. An empty value is not a placeholder here: the reader treats it
+ * as unset and falls back to the code's own default. That is the only safe
+ * value for a kill switch that defaults to on, and for the OTLP endpoint whose
+ * non-empty default would switch tracing on for every deployment.
+ */
+const OUTSIDE_SCHEMA_DEFAULTS = new Map<string, string>([
+  ["AI_SIDECAR_IDLE_TIMEOUT", "600"],
+  ["ANALYTICS_ENABLED", ""],
+  ["OTEL_EXPORTER_OTLP_ENDPOINT", ""],
+  ["OTEL_EXPORTER_OTLP_HEADERS", ""],
+  ["OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf"],
+  ["OTEL_SERVICE_NAME", "snapotter-api"],
+  ["OTEL_TRACES_EXPORTER", "otlp"],
+  ["OTEL_TRACES_SAMPLER", "parentbased_always_on"],
+  ["SENTRY_TRACES_SAMPLE_RATE", ""],
+  ["SNAPOTTER_ALLOW_MODEL_DOWNLOAD", "0"],
+  ["SNAPOTTER_ENV", ""],
+  ["SNAPOTTER_POSTHOG_PROXY", ""],
+  ["SNAPOTTER_SENTRY_DIAGNOSTIC", ""],
+  ["SNAPOTTER_SENTRY_DSN_OVERRIDE", ""],
+  ["SNAPOTTER_TELEMETRY", ""],
+]);
+
+/**
+ * Connection strings the Compose files build from the POSTGRES_* and REDIS_*
+ * values so the container always points at its own datastores, whatever the
+ * host's `.env` says. They are deliberately not a copy of the schema default.
+ */
+const COMPUTED_VALUES = new Set(["DATABASE_URL", "DATABASE_MIGRATION_URL", "REDIS_URL"]);
+
+/** Every `NAME=` line `.env.example` documents, commented or not. */
+function documentedEnvNames(): string[] {
+  const names: string[] = [];
+  for (const line of read(".env.example").split(/\r?\n/)) {
+    const match = line.match(/^#?\s*([A-Z][A-Z0-9_]*)=/);
+    if (match) names.push(match[1]);
+  }
+  return names;
+}
+
+describe("published Compose files forward every documented runtime variable", () => {
+  const documented = documentedEnvNames();
+  const schema = zodSchema(root);
+  const image = dockerfileEnv(root);
+
+  /** The value the image or the schema produces when the admin sets nothing. */
+  function expectedDefault(name: string): string | undefined {
+    return image.get(name) ?? schema.get(name)?.default ?? OUTSIDE_SCHEMA_DEFAULTS.get(name);
+  }
+
+  it("parsed .env.example", () => {
+    expect(documented.length).toBeGreaterThanOrEqual(90);
+    expect(documented).toEqual(
+      expect.arrayContaining([
+        "BASE_PATH",
+        "MAX_PDF_PAGES",
+        "MAX_UPLOAD_SIZE_MB",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "SNAPOTTER_TELEMETRY",
+        "SYNC_WAIT_MS",
+      ]),
+    );
+  });
+
+  for (const file of PUBLISHED_COMPOSE_FILES) {
+    it(`${file} forwards every documented variable, or lists why not`, () => {
+      const env = composeEnv(file, "SnapOtter");
+      const missing = documented.filter((name) => !env.has(name) && !(name in NOT_FORWARDED));
+      expect(
+        missing,
+        `${file} must carry NAME=... for each of these, or explain it in NOT_FORWARDED`,
+      ).toEqual([]);
+    });
+  }
+
+  it("the not-forwarded list stays honest", () => {
+    for (const file of PUBLISHED_COMPOSE_FILES) {
+      const env = composeEnv(file, "SnapOtter");
+      const wired = Object.keys(NOT_FORWARDED).filter((name) => env.has(name));
+      expect(wired, `${file} now forwards these; drop them from NOT_FORWARDED`).toEqual([]);
+    }
+    const stale = Object.keys(NOT_FORWARDED).filter((name) => !documented.includes(name));
+    expect(stale, "these are no longer documented; drop them from NOT_FORWARDED").toEqual([]);
+    for (const [name, reason] of Object.entries(NOT_FORWARDED)) {
+      expect(reason.trim(), `${name} needs a reason`).not.toBe("");
+    }
+  });
+
+  for (const file of PUBLISHED_COMPOSE_FILES) {
+    it(`${file} mirrors the real default for every forwarded variable`, () => {
+      const env = composeEnv(file, "SnapOtter");
+      // The engine overrides are pinned to an empty default by the spec above.
+      const engineOverrides = new Set(documentedEngineOverrides());
+      const unpinned: string[] = [];
+      const wrong: string[] = [];
+      for (const name of documented) {
+        if (name in NOT_FORWARDED || engineOverrides.has(name)) continue;
+        const value = env.get(name);
+        if (value === undefined) continue; // the forwarding test above names it
+        if (COMPUTED_VALUES.has(name)) {
+          if (!value.includes("${")) wrong.push(`${name}: ${value} is not computed from the stack`);
+          continue;
+        }
+        const expected = expectedDefault(name);
+        if (expected === undefined) {
+          unpinned.push(name);
+          continue;
+        }
+        // Either the literal image/schema value or the host override with that
+        // value as its fallback; both produce the same environment unset.
+        if (value !== expected && value !== `\${${name}:-${expected}}`) {
+          wrong.push(`${name}: ${value} does not default to ${JSON.stringify(expected)}`);
+        }
+      }
+      expect(unpinned, "add these to OUTSIDE_SCHEMA_DEFAULTS with their code default").toEqual([]);
+      expect(wrong, `${file} defaults drifted from the image and the schema`).toEqual([]);
+    });
+  }
 });

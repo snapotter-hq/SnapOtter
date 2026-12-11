@@ -60,6 +60,11 @@ export function registerReplaceAudio(app: FastifyInstance) {
         "-c:v",
         "copy",
         ...audioEncodeArgsForContainer(ext),
+        // Pad the replacement track with silence so -shortest ends on the
+        // video, not the audio. Without this a shorter track cuts the picture
+        // short with no warning (#4372). A longer track is still trimmed.
+        "-af",
+        "apad",
         "-shortest",
         outPath,
       ];

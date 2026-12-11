@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 從影片音軌產生字幕檔案。"
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 40a2fcb5205c
+i18n_output_hash: 36211d3adf3b
+i18n_hash_version: 2
 ---
 
 # 自動字幕 {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## 注意事項 {#notes}
 
-- 這是一個需要安裝 **transcription** 功能套件包的 AI 工具。若未安裝該套件包，API 會回傳 `501 Feature Not Installed`，並附上透過管理員 UI 安裝的說明。
+- 這是一個需要安裝 **transcription** 功能套件包的 AI 工具。若未安裝該套件包，API 會回傳 `409 Feature Not Installed`，並附上透過管理員 UI 安裝的說明。
 - `auto` 語言選項使用 whisper 內建的語言偵測。明確指定語言可提升準確度與速度。
 - SRT 是支援最廣泛的字幕格式。VTT（WebVTT）是網頁影片播放器的標準。
 - 進度更新會透過 SSE 於 `GET /api/v1/jobs/{jobId}/progress` 提供，直到工作完成為止。

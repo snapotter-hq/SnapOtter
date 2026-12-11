@@ -113,4 +113,42 @@ describe("resize output allocation limits", () => {
       withoutEnlargement: true,
     });
   });
+
+  // #4403: the pixel cap is an operator setting. Undefined keeps the shared
+  // default; a positive number replaces it; 0 lifts it.
+  it("rejects a 12000x12000 output under the default cap", async () => {
+    const { image, resizeCall } = imageWithMetadata(200, 150);
+
+    await expect(resize(image, { width: 12000, height: 12000, fit: "fill" })).rejects.toThrow(
+      `Resize output must not exceed ${MAX_RESIZE_OUTPUT_PIXELS} total pixels`,
+    );
+    expect(resizeCall).not.toHaveBeenCalled();
+  });
+
+  it("allows a 12000x12000 output under a raised maxOutputPixels", async () => {
+    const { image, resizeCall, resized } = imageWithMetadata(200, 150);
+
+    await expect(
+      resize(image, { width: 12000, height: 12000, fit: "fill", maxOutputPixels: 144_000_000 }),
+    ).resolves.toBe(resized);
+    expect(resizeCall).toHaveBeenCalledOnce();
+  });
+
+  it("rejects one pixel above a raised maxOutputPixels", async () => {
+    const { image, resizeCall } = imageWithMetadata(200, 150);
+
+    await expect(
+      resize(image, { width: 12000, height: 12000, fit: "fill", maxOutputPixels: 143_999_999 }),
+    ).rejects.toThrow("Resize output must not exceed 143999999 total pixels");
+    expect(resizeCall).not.toHaveBeenCalled();
+  });
+
+  it("treats maxOutputPixels 0 as no pixel limit", async () => {
+    const { image, resizeCall, resized } = imageWithMetadata(200, 150);
+
+    await expect(
+      resize(image, { width: 16000, height: 16000, fit: "fill", maxOutputPixels: 0 }),
+    ).resolves.toBe(resized);
+    expect(resizeCall).toHaveBeenCalledOnce();
+  });
 });

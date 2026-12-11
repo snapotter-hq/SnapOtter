@@ -1,6 +1,6 @@
 ---
 description: "Ajoute des filigranes de texte avec une position, une opacité, une rotation et un motif en mosaïque configurables."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 7ff94835c0c3
 ---
@@ -20,7 +20,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | Paramètre | Type | Requis | Défaut | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Oui | - | Texte du filigrane (1 à 500 caractères) |
-| fontSize | number | Non | `48` | Taille de police en pixels (8 à 1000) |
+| fontSize | number | Non | `48` | Taille de police en pixels (8 à 16383) |
 | color | string | Non | `"#000000"` | Couleur du texte au format hexadécimal (`#RRGGBB`) |
 | opacity | number | Non | `50` | Pourcentage d'opacité du texte (0 à 100) |
 | position | string | Non | `"center"` | Placement : `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 369567b42fad
+i18n_source_hash: 2517689c7027
 i18n_provenance: machine
-i18n_output_hash: 4a26dc549b93
+i18n_output_hash: 45f5b320d5be
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -424,6 +428,10 @@ SnapOtter は **55 以上の入力フォーマット**と **14 の出力フォ�
 ### 複数レプリカでの AI バンドルのインストール {#ai-bundle-installs-with-several-replicas}
 
 AI バンドルを変更するときは、レプリカを 1 つだけ起動した状態にしてください。バンドルのインストール、オフラインでのインポート、AI 環境のリセットはいずれも、`/data/ai/venv` にある共有の Python 環境を書き換えます。インストールは自分のレプリカの AI ジョブの完了を待ち、これらの操作はいずれも終了後にそのレプリカのサイドカーを再起動しますが、他のレプリカの AI ジョブは見えません。他のレプリカのサイドカーは、そのディレクトリが書き換えられている間も torch と ONNX Runtime をそこから読み込んだままなので、ジョブの途中でクラッシュすることがあります。デプロイを 1 レプリカまでスケールダウンするか他のレプリカを停止し、変更を行ってから、元の数にスケールアップしてください。
+
+### イメージ更新後の AI バンドル {#ai-bundles-after-an-image-upgrade}
+
+AI バンドルは `/data/ai/venv` の Python 環境内にあり、コンテナが初回起動時にイメージから展開します。更新でイメージのベース Python パッケージが変わると、`/opt/venv/.venv-version` のスタンプ (インタープリターのバージョンと `pip freeze` のハッシュ) がボリューム上のコピーと一致しなくなります。次回起動時に SnapOtter はイメージから `/data/ai/venv` を再構築し、`/data/ai/installed.json` をリセットするため、インストール済みのバンドルは **Settings → AI Features** から再インストールするまで動作しません。バンドルがインストールされていた場合、コンテナログには `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` と出力されます。これは該当リリースでは想定どおりで、障害ではありません。`/data/ai/models` のモデルは保持され、スタンプが変わる更新でのみ発生するため、ほとんどのアップグレードではバンドルはそのまま残ります。
 
 ## ボリューム {#volumes}
 

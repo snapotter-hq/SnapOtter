@@ -13,6 +13,7 @@ import { FindDuplicatesResults } from "@/components/tools/find-duplicates-result
 import { FindDuplicatesSettings } from "@/components/tools/find-duplicates-settings";
 import { useDuplicateStore } from "@/stores/duplicate-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * #2314: the panel aborted its scan when it unmounted, and the next mount reset the
@@ -76,8 +77,7 @@ let blobCount = 0;
 
 beforeEach(() => {
   blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);
   useDuplicateStore.getState().reset();

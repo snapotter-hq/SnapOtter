@@ -213,8 +213,8 @@ describe("Border", () => {
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
     // Image + border + shadow spread means larger than original + border
-    expect(meta.width!).toBeGreaterThan(200 + 5 * 2);
-    expect(meta.height!).toBeGreaterThan(150 + 5 * 2);
+    expect(meta.width).toBeGreaterThan(200 + 5 * 2);
+    expect(meta.height).toBeGreaterThan(150 + 5 * 2);
   });
 
   it("works with JPEG input", async () => {
@@ -328,12 +328,12 @@ describe("Border", () => {
     expect(result.error).toMatch(/invalid settings/i);
   });
 
-  it("rejects border width exceeding max", async () => {
+  it("rejects border width above the shared image ceiling", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
         name: "settings",
-        content: JSON.stringify({ borderWidth: 3000, borderColor: "#000000" }),
+        content: JSON.stringify({ borderWidth: 16384, borderColor: "#000000" }),
       },
     ]);
 
@@ -399,12 +399,12 @@ describe("Border", () => {
     expect(meta.height).toBe(150);
   });
 
-  it("handles very large border (max 2000px)", async () => {
+  it("handles a border past the old 2000px cap", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
         name: "settings",
-        content: JSON.stringify({ borderWidth: 2000, borderColor: "#FF0000" }),
+        content: JSON.stringify({ borderWidth: 2001, borderColor: "#FF0000" }),
       },
     ]);
 
@@ -423,8 +423,8 @@ describe("Border", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
-    expect(meta.width).toBe(200 + 2000 * 2);
-    expect(meta.height).toBe(150 + 2000 * 2);
+    expect(meta.width).toBe(200 + 2001 * 2);
+    expect(meta.height).toBe(150 + 2001 * 2);
   });
 
   it("applies corner radius with rounded corners and shadow together", async () => {
@@ -1000,8 +1000,8 @@ describe("Border", () => {
     expect(meta.format).toBe("png");
     expect(meta.channels).toBe(4);
     // Canvas should be larger than original + padding + border due to shadow spread
-    expect(meta.width!).toBeGreaterThan(200 + 10 * 2 + 15 * 2);
-    expect(meta.height!).toBeGreaterThan(150 + 10 * 2 + 15 * 2);
+    expect(meta.width).toBeGreaterThan(200 + 10 * 2 + 15 * 2);
+    expect(meta.height).toBeGreaterThan(150 + 10 * 2 + 15 * 2);
   });
 
   it("rejects shadow offset exceeding max (+51)", async () => {

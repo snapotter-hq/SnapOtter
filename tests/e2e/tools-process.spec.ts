@@ -12,7 +12,7 @@ test.describe("Tool processing (core tools)", () => {
 
     // Fill in width (required)
     const _widthInput = page.locator("input").filter({ hasText: /^$/ }).nth(0);
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);

@@ -20,6 +20,12 @@ interface ToolCardProps {
   variant?: "compact" | "descriptive";
   showModalityBadge?: boolean;
   showPin?: boolean;
+  /**
+   * Whether the viewer can install AI bundles (settings:write). Defaults to
+   * true so callers outside the home page keep the admin affordance; pass the
+   * resolved permission to avoid advertising an install the viewer cannot do.
+   */
+  canInstall?: boolean;
   /** Fired when the card is clicked (before navigation), for search attribution. */
   onNavigate?: () => void;
 }
@@ -74,6 +80,7 @@ export function ToolCard({
   variant = "compact",
   showModalityBadge,
   showPin,
+  canInstall = true,
   onNavigate,
 }: ToolCardProps) {
   const { t } = useTranslation();
@@ -114,13 +121,28 @@ export function ToolCard({
 
   const aiStatusIcon =
     aiStatus === "not_installed" ? (
-      <Download className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+      canInstall ? (
+        <Download
+          className="h-3.5 w-3.5 text-muted-foreground shrink-0"
+          role="img"
+          aria-label={t.toolCard.aiStatusNotInstalled}
+        />
+      ) : (
+        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-muted text-muted-foreground shrink-0">
+          {t.toolCard.needsAdmin}
+        </span>
+      )
     ) : aiStatus === "queued" ? (
-      <Clock className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+      <Clock
+        className="h-3.5 w-3.5 text-muted-foreground shrink-0"
+        role="img"
+        aria-label={t.toolCard.aiStatusQueued}
+      />
     ) : aiStatus === "installing" ? (
       <Loader2
         className="h-3.5 w-3.5 text-muted-foreground animate-spin shrink-0"
-        aria-hidden="true"
+        role="img"
+        aria-label={t.toolCard.aiStatusInstalling}
       />
     ) : null;
 
@@ -129,6 +151,7 @@ export function ToolCard({
       <Link
         to={tool.route}
         onClick={onNavigate}
+        data-tool-id={tool.id}
         className={cn(
           "flex items-start gap-3 p-3 rounded-lg border border-border/60 bg-card transition-all",
           "hover:border-border hover:shadow-sm",
@@ -176,6 +199,7 @@ export function ToolCard({
     <Link
       to={tool.route}
       onClick={onNavigate}
+      data-tool-id={tool.id}
       className={cn(
         "flex items-center gap-3 p-2.5 px-3 rounded-lg transition-colors",
         "hover:bg-muted",

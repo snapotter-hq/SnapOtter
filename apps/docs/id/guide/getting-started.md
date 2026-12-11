@@ -1,9 +1,9 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
-i18n_source_hash: fe1b76b26968
 i18n_provenance: machine
-i18n_output_hash: 3040902dbe9a
+i18n_output_hash: 849b9becef4a
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Memulai {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalitas | Jumlah | Contoh Alat |
 |----------|-------|---------------|
-| **Gambar** | 114 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
+| **Gambar** | 117 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
 | **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, preset format |
 | **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, preset format |
-| **PDF / Dokumen** | 37 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **File** | 32 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, preset format |
+| **PDF / Dokumen** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
+| **File** | 33 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel ke SQL, preset format |
 
 ### Pipeline {#pipelines}
 
@@ -189,6 +189,14 @@ Aktifkan banyak pengguna dengan kontrol akses berbasis peran:
 Buat tim di bawah **Settings → Teams** untuk mengelompokkan pengguna.
 
 Atur [`AUTH_ENABLED=true`](/id/guide/configuration#env-auth-enabled) (atau `false` untuk satu pengguna/penggunaan pribadi tanpa login).
+
+### Bahasa {#languages}
+
+Antarmuka tersedia dalam 21 bahasa, termasuk dukungan kanan ke kiri untuk bahasa Arab. Setiap pengguna memilih bahasa di Pengaturan, dari pemilih globe di footer, atau di halaman masuk. Admin menetapkan bahasa bawaan instans di Pengaturan → Sistem. Panduan terjemahan mencantumkan semua bahasa yang didukung.
+
+### Platform {#platforms}
+
+Image aplikasi berjalan native di x86-64 dan arm64: server Intel dan AMD, Mac Apple Silicon, serta host ARM 64-bit. ARM 32-bit (armv7) tidak didukung. Periksa persyaratan perangkat keras di panduan penerapan sebelum memilih mesin.
 
 ## Gunakan dari Ponsel Anda {#use-it-from-your-phone}
 

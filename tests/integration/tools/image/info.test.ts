@@ -1391,7 +1391,7 @@ describe("Info", () => {
       expect(statsRes.statusCode, statsRes.body).toBe(503);
       expect(JSON.parse(statsRes.body)).toMatchObject({
         code: "ENGINE_UNAVAILABLE",
-        message: oomMessage,
+        error: oomMessage,
       });
     } finally {
       statsSpy.mockRestore();
@@ -1425,7 +1425,7 @@ describe("Info", () => {
       expect(dngRes.statusCode, dngRes.body).toBe(503);
       expect(JSON.parse(dngRes.body)).toMatchObject({
         code: "ENGINE_UNAVAILABLE",
-        message: oomMessage,
+        error: oomMessage,
       });
     } finally {
       process.env.PATH = originalPath;

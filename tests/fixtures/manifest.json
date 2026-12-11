@@ -89,6 +89,14 @@
       "bytes": 3069
     },
     {
+      "path": "document/valid/form-acroform.pdf",
+      "sourceUrl": "gen-acroform-pdf.py (PyMuPDF 1.27 + pikepdf, project-generated)",
+      "license": "CC0",
+      "toolsServed": [],
+      "sha256": "5d4e0bc1dc408dbeebd69a0e7a42cf4b2516d1ad89bd1c8a7ffe56338038df0e",
+      "bytes": 7597
+    },
+    {
       "path": "document/valid/multipage-6.pdf",
       "sourceUrl": "gen-synthetic-content.mjs",
       "license": "CC0",

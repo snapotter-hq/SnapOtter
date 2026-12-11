@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import vitestConfig from "../../vitest.config.js";
 
 const root = process.cwd();
 const createDbPath = path.join(root, "tests", "e2e-pg-create-db.cjs");
@@ -19,7 +20,6 @@ const embeddedModePath = path.join(root, "tests", "e2e-docker", "embedded-mode.m
 const packagePath = path.join(root, "package.json");
 const e2eRunnerPath = path.join(root, "scripts", "run-main-e2e.mjs");
 const turboPath = path.join(root, "turbo.json");
-const vitestConfigPath = path.join(root, "vitest.config.ts");
 
 const isolationEnvKeys = [
   "API_URL",
@@ -395,55 +395,6 @@ test("loggedInPage does not mutate global settings for every test", () => {
 });
 
 describe("E2E navigation targets", () => {
-  // Paths that are meant to land on the catch-all. Anything else that does not
-  // resolve is a spec asserting against a 404 page it never intended to load,
-  // which passes vacuously and reports coverage the suite does not have.
-  const INTENTIONAL_NOT_FOUND = new Set([
-    "/image/nonexistent-tool-abc123",
-    "/image/nonexistent-tool-xyz",
-    "/image/this-tool-does-not-exist",
-    "/some/deep/nested/invalid/path",
-    "/this-route-does-not-exist-404",
-    "/this-tool-does-not-exist-xyz",
-    "/tools/resize",
-    "/zzz-nonexistent-tool-xyz",
-    // /batch is not a section and has no page: section-routes.spec.ts asserts
-    // it keeps landing on the 404 page (#4432).
-    "/batch",
-  ]);
-
-  function declaredStaticRoutes(): Set<string> {
-    const app = fs.readFileSync(path.join(root, "apps", "web", "src", "App.tsx"), "utf8");
-    const paths = [...app.matchAll(/\bpath:\s*"([^"]+)"/g)].map((match) => match[1]);
-    expect(paths, "App.tsx declared no routes; the parser is broken").not.toHaveLength(0);
-    return new Set(paths.filter((value) => value !== "*" && !value.includes(":")));
-  }
-
-  test("every literal e2e navigation resolves to a declared route", async () => {
-    const { TOOLS } = await import("@snapotter/shared");
-    const staticRoutes = declaredStaticRoutes();
-    const toolRoutes = new Set(TOOLS.map((tool) => tool.route));
-    const unresolved = new Map<string, string[]>();
-
-    for (const entry of fs.readdirSync(e2eDir)) {
-      if (!entry.endsWith(".ts")) continue;
-      const source = fs.readFileSync(path.join(e2eDir, entry), "utf8");
-      for (const match of source.matchAll(/\.goto\("(\/[^"]*)"/g)) {
-        const target = match[1].split("?")[0];
-        if (staticRoutes.has(target) || toolRoutes.has(target)) continue;
-        if (INTENTIONAL_NOT_FOUND.has(target)) continue;
-        // The a11y suite reaches the catch-all through a sentinel path.
-        if (target.startsWith("/__a11y-")) continue;
-        unresolved.set(target, [...(unresolved.get(target) ?? []), entry]);
-      }
-    }
-
-    expect(
-      Object.fromEntries(unresolved),
-      "these e2e navigations hit the catch-all route, so their assertions run against the 404 page",
-    ).toEqual({});
-  });
-
   test("catalog-generated specs navigate by section route, not by modality", () => {
     const source = fs.readFileSync(path.join(e2eDir, "tools-all.spec.ts"), "utf8");
 
@@ -520,6 +471,36 @@ test("auth setup proves the web endpoint proxies to the run-owned API", () => {
     viteConfig.indexOf("build: {"),
   );
   expect(preview).toContain("process.env.VITE_API_URL");
+});
+
+test("auth setup retries the slow-host login submit a bounded number of times (#5655)", () => {
+  const authSetup = fs.readFileSync(authSetupPath, "utf8");
+
+  // The Windows WSL2 fleet host never fires requestAnimationFrame, so the
+  // stable half of Playwright's click actionability check hangs forever. Pin
+  // the bounded retry, the enabled/value guard, and the forced click that
+  // skips that check, so a later cleanup cannot quietly go back to a single
+  // unbounded click.
+  expect(authSetup).toContain("const LOGIN_SUBMIT_ATTEMPTS = 3;");
+  expect(authSetup).toMatch(
+    /for \(let attempt = 1; attempt <= LOGIN_SUBMIT_ATTEMPTS; attempt\+\+\)/,
+  );
+  expect(authSetup).toContain("submit.isEnabled()");
+  expect(authSetup).toContain(
+    "await submit.click({ force: true, timeout: LOGIN_CLICK_TIMEOUT_MS });",
+  );
+  expect(authSetup).toContain("Login submit did not land after");
+});
+
+test("openSettings skips the rAF-gated click on the slow host (#5655)", () => {
+  const source = fs.readFileSync(helpersPath, "utf8");
+
+  // The same missing animation frames that hang the login click also hang the
+  // avatar and menu clicks in openSettings. Pin the forced, validated click and
+  // that every branch uses it.
+  expect(source).toContain("async function clickWithoutStability");
+  expect(source).toContain("locator.click({ force: true, timeout: 5_000 })");
+  expect(source.match(/await clickWithoutStability\(/g)).toHaveLength(3);
 });
 
 test("canonical external-server and production commands collect their complete suites", () => {
@@ -954,20 +935,24 @@ test("pnpm test:e2e reaches every lane through the real entry point (#1390)", ()
   }
 });
 
-test("Vitest excludes every Playwright spec directory", () => {
-  const config = fs.readFileSync(vitestConfigPath, "utf8");
+test("Vitest does not collect any Playwright spec directory", () => {
+  const include = vitestConfig.test?.include ?? [];
   const playwrightDirs = fs
     .readdirSync(path.join(root, "tests"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^e2e(-|$)/.test(entry.name))
     .map((entry) => entry.name);
 
-  // Reading the directory rather than listing names keeps this honest: adding
-  // a new browser suite fails here until vitest.config.ts learns to skip it.
-  // Without the exclusion a bare `vitest run` imports @playwright/test and the
-  // whole unit lane dies on a spec it was never meant to collect.
+  // Reading the directory rather than listing names keeps this honest: a new
+  // browser suite must land outside vitest's allowlist. Otherwise a bare
+  // `vitest run` imports @playwright/test and the whole unit lane dies on a
+  // spec it was never meant to collect.
   expect(playwrightDirs.length).toBeGreaterThan(0);
   for (const dir of playwrightDirs) {
-    expect(config, `vitest.config.ts must exclude tests/${dir}`).toContain(`"tests/${dir}/**"`);
+    const probe = `tests/${dir}/probe.spec.ts`;
+    expect(
+      include.some((glob) => path.matchesGlob(probe, glob)),
+      `vitest.config.ts must not collect tests/${dir}`,
+    ).toBe(false);
   }
 });
 

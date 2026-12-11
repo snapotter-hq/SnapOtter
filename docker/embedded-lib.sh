@@ -314,13 +314,20 @@ export_embedded_db_env() {
   unset _eede_pg_port _eede_redis_port _eede_owner _eede_app _eede_redis
 }
 
-# exec_without_db_urls <command> [args...]
-# Runs <command> in place of the shell without the variables
-# export_embedded_db_env sets that carry the passwords. The database servers
-# need none of them, and /proc/<pid>/environ is readable by any account with the
-# server's UID, on the host as well as in the container.
-exec_without_db_urls() {
-  exec env -u DATABASE_URL -u DATABASE_MIGRATION_URL -u REDIS_URL -u REDISCLI_AUTH "$@"
+# exec_with_server_env <command> [args...]
+# Runs <command> in place of the shell with an explicit allowlist of the
+# environment a database server needs: PATH, and LANG and TZ when the container
+# sets them. Everything else is dropped. That keeps app secrets (including the
+# ones resolved from a *_FILE mount), cookies and connection URLs out of the
+# server's inherited environment, which any account with the server's UID can
+# read in /proc/<pid>/environ, on the host as well as in the container. An
+# allowlist, not a denylist, so adding an app variable never needs a change here.
+#
+# A caller that has to keep running (the first-boot bootstrap) puts the call in
+# a subshell or a pipeline stage, so this exec replaces only that child.
+exec_with_server_env() {
+  _ewse_path="${PATH:-/command:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}"
+  exec env -i PATH="$_ewse_path" ${LANG:+LANG="$LANG"} ${TZ:+TZ="$TZ"} "$@"
 }
 
 # embedded_setup_db_env

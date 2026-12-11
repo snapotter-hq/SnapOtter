@@ -199,8 +199,9 @@ describe("qr-generate capacity per error-correction level (#4402)", () => {
   ] as const)(
     "returns 400 naming the %s limit when byte-mode text overflows it",
     async (level, limit) => {
-      // Level L and M overflow only past the 2000-character cap, so use 2-byte characters there.
-      const text = limit < 2000 ? "a".repeat(limit + 1) : "é".repeat(Math.ceil((limit + 1) / 2));
+      // Every level's byte capacity fits under the 7,089-character schema cap,
+      // so the encoder, not the schema, names the overflow (#4406).
+      const text = "a".repeat(limit + 1);
       const bytes = Buffer.byteLength(text, "utf8");
       const res = await post({ text, errorCorrection: level });
 

@@ -2,7 +2,7 @@
 description: "KI-gestützte Hintergrundentfernung mit optionalen Effekten (Weichzeichnen, Schatten, Verlauf, eigener Hintergrund)."
 i18n_source_hash: 0814cd471fc1
 i18n_provenance: human
-i18n_output_hash: 2f566832b26c
+i18n_output_hash: 221e95c916f5
 ---
 
 # Hintergrund entfernen {#remove-background}
@@ -33,7 +33,7 @@ Phase 1 entfernt den Hintergrund und speichert die transparente PNG-Maske sowie 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
   -F "file=@photo.jpg" \
-  -F 'settings={"backgroundType":"transparent","edgeRefine":2,"outputFormat":"png"}'
+  -F 'settings={"model":"birefnet-portrait","edgeRefine":2,"decontaminate":true}'
 ```
 
 ## Antwort {#response}

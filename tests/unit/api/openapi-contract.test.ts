@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseLatestRelease, TOOLS, toolSection } from "@snapotter/shared";
+import { DEPLOY_MODES, parseLatestRelease, TOOLS, toolSection } from "@snapotter/shared";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
 const root = join(__dirname, "../../..");
 const spec = load(readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8")) as {
   info: { version: string };
-  paths: Record<string, Record<string, Record<string, unknown>>>;
+  paths: Record<
+    string,
+    Record<string, { security?: Array<Record<string, string[]>> } & Record<string, unknown>>
+  >;
   components: {
     schemas: Record<string, { required?: string[]; properties?: Record<string, unknown> }>;
   };
@@ -34,6 +37,14 @@ const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
 describe("openapi.yaml contract", () => {
   it("reports an API-major version, not the app version", () => {
     expect(spec.info.version).toMatch(/^[1-9]\d*\.0\.0$/);
+  });
+
+  it("documents bearer auth on the preview routes the code gates", () => {
+    // Both POST handlers call requirePermission("tools:use"), so a missing
+    // security entry would tell clients they are public (#4356).
+    for (const path of ["/api/v1/preview", "/api/v1/preview/generate"]) {
+      expect(spec.paths[path]?.post?.security, path).toEqual([{ bearerAuth: [] }]);
+    }
   });
 
   it("declares security on every operation instead of inheriting the global one", () => {
@@ -77,6 +88,37 @@ describe("openapi.yaml contract", () => {
 
   it("documents the job status route", () => {
     expect(spec.paths["/api/v1/jobs/{jobId}"]?.get).toBeDefined();
+  });
+
+  // #4349: a client cannot pick valid steps from IDs alone, and a saved
+  // pipeline was delete-only in the spec.
+  it("documents pipeline tool metadata and the saved-pipeline get/update routes", () => {
+    const item = spec.paths["/api/v1/pipeline/{id}"] as Record<string, unknown>;
+    expect(item.get).toBeDefined();
+    expect(item.put).toBeDefined();
+
+    const ok = (spec.paths["/api/v1/pipeline/tools"].get as { responses: Record<string, unknown> })
+      .responses["200"] as {
+      content: {
+        "application/json": {
+          schema: {
+            properties: {
+              toolIds: unknown;
+              tools: { items: { properties: { modality: { enum: string[] } } } };
+            };
+          };
+        };
+      };
+    };
+    const properties = ok.content["application/json"].schema.properties;
+    expect(properties.toolIds).toBeDefined();
+    expect(properties.tools.items.properties.modality.enum).toEqual([
+      "image",
+      "video",
+      "audio",
+      "document",
+      "file",
+    ]);
   });
 
   it("tags each catalog tool operation with its section", () => {
@@ -126,6 +168,23 @@ describe("openapi.yaml contract", () => {
     expect(ok["200"].description).toMatch(/analytics is off/);
   });
 
+  // The route's .refine rejects fadeInS: 0 with fadeOutS: 0 (#4414), so the
+  // settings text must not leave "0-30" reading as 0/0 valid.
+  it("documents the fade-audio at-least-one-fade rule", () => {
+    const op = spec.paths["/api/v1/tools/audio/fade-audio"]?.post as {
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            schema: { properties: { settings: { description: string } } };
+          };
+        };
+      };
+    };
+    const settingsDoc =
+      op.requestBody.content["multipart/form-data"].schema.properties.settings.description;
+    expect(settingsDoc).toMatch(/at least one of `fadeInS` or `fadeOutS` must be above 0/i);
+  });
+
   // The route enforces one image per cell unless cells opt slots out, and
   // reports dropped extras in warnings (#4405, #4919).
   it("documents the collage image count rules and the warnings field", () => {
@@ -160,5 +219,20 @@ describe("openapi.yaml contract", () => {
       type: "array",
       items: { type: "string" },
     });
+  });
+
+  // The install-type tag is a closed enum. Sharing DEPLOY_MODES keeps the
+  // analytics config response and the Sentry scrubber from accepting a value
+  // the API spec does not document (or the reverse).
+  it("pins the deployMode enum to the shared install-type list", () => {
+    const op = spec.paths["/api/v1/config/analytics"]?.get as {
+      responses: Record<
+        string,
+        { content: { "application/json": { schema: { properties: Record<string, unknown> } } } }
+      >;
+    };
+    const deployMode = op.responses["200"].content["application/json"].schema.properties
+      .deployMode as { enum: string[] };
+    expect(deployMode.enum).toEqual([...DEPLOY_MODES]);
   });
 });

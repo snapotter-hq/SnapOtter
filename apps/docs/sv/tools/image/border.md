@@ -1,6 +1,6 @@
 ---
 description: "Lägg till kanter, utfyllnad, rundade hörn och slagskuggor på bilder i en förutsägbar, kontrollerbar ordning."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: 08e9a4535c5d
 ---
@@ -17,7 +17,7 @@ Lägg till kanter, utfyllnad, rundade hörn och slagskuggor på bilder. Verktyge
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| borderWidth | tal | Nej | 10 | Kanttjocklek i pixlar (0 till 2000) |
+| borderWidth | tal | Nej | 10 | Kanttjocklek i pixlar (0 till 16383). Utdata begränsas också av utdatapixelgränsen. |
 | borderColor | sträng | Nej | `"#000000"` | Kantfärg i hex (t.ex. `#FF0000`) |
 | padding | tal | Nej | 0 | Inre utfyllnad mellan bild och kant i pixlar (0 till 200) |
 | paddingColor | sträng | Nej | `"#FFFFFF"` | Fyllnadsfärg för utfyllnad i hex |

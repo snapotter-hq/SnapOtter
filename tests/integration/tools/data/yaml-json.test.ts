@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../../../apps/api/src/config.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
   buildTestApp,
@@ -11,14 +12,19 @@ const YAML = readFixture(fixtures.data.yaml);
 
 let testApp: TestApp;
 let adminToken: string;
+const originalUploadLimit = env.MAX_UPLOAD_SIZE_MB;
 
 beforeAll(async () => {
+  // The harness caps the request body at 10 MB; the cap tests send larger
+  // conversion inputs, so give the Fastify instance room for them.
+  env.MAX_UPLOAD_SIZE_MB = 100;
   testApp = await buildTestApp();
   adminToken = await loginAsAdmin(testApp.app);
 });
 
 afterAll(async () => {
   await testApp.cleanup();
+  env.MAX_UPLOAD_SIZE_MB = originalUploadLimit;
 });
 
 async function runTool(filename: string, content: Buffer, settings: Record<string, unknown> = {}) {
@@ -77,4 +83,33 @@ describe("yaml-json (pure JS, no skipIf)", () => {
     const parsed = JSON.parse(res.body);
     expect(parsed.error).toMatch(/not valid yaml/i);
   }, 30_000);
+});
+
+describe("yaml-json input cap (#4382)", () => {
+  const originalLimit = env.MAX_CONVERSION_INPUT_SIZE_MB;
+
+  afterEach(() => {
+    env.MAX_CONVERSION_INPUT_SIZE_MB = originalLimit;
+  });
+
+  it("refuses input over the configured limit and names it", async () => {
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 1;
+    const res = await runTool("big.yaml", Buffer.alloc(1024 * 1024 + 1));
+    expect(res.statusCode).toBe(400);
+    const parsed = JSON.parse(res.body);
+    expect(parsed.error).toContain("1 MB limit");
+    expect(parsed.error).toContain("MAX_CONVERSION_INPUT_SIZE_MB");
+  }, 30_000);
+
+  it("honors a raised limit and treats 0 as unlimited", async () => {
+    const big = Buffer.from(`# ${"a".repeat(11 * 1024 * 1024)}\nkey: value\n`);
+
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 12;
+    const raised = await runTool("big.yaml", big);
+    expect(raised.statusCode).toBe(200);
+
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 0;
+    const unlimited = await runTool("big.yaml", big);
+    expect(unlimited.statusCode).toBe(200);
+  }, 60_000);
 });

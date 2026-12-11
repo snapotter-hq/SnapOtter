@@ -92,11 +92,14 @@ const GENERATED_TOOL_MODULES: Readonly<
   Record<string, readonly (keyof GeneratedPythonCapabilities)[]>
 > = {
   "convert-font": ["fontTools"],
+  "extract-pdf-images": ["fitz"],
+  "fill-pdf-form": ["fitz"],
   "flatten-pdf": ["fitz"],
   "html-to-pdf": ["weasyprint"],
   "markdown-to-pdf": ["weasyprint", "markdown"],
   "pdf-metadata": ["pikepdf"],
   "pdf-to-text": ["fitz"],
+  "pdf-to-excel": ["fitz"],
   "pdf-to-markdown": ["fitz"],
   "pdf-to-word": ["pdf2docx"],
   "redact-pdf": ["fitz"],

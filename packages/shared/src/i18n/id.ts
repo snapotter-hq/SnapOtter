@@ -14,6 +14,7 @@ export const id: TranslationKeys = {
     process: "Proses",
     download: "Unduh",
     cancel: "Batal",
+    typeToConfirm: 'Ketik "{text}" untuk mengonfirmasi',
     save: "Simpan",
     delete: "Hapus",
     settings: "Pengaturan",
@@ -49,6 +50,17 @@ export const id: TranslationKeys = {
     privacyPolicy: "Kebijakan Privasi",
     pageNotFound: "Halaman tidak ditemukan",
     pageNotFoundDescription: "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+  },
+  toolSubmit: {
+    enterWidthOrHeight: "Masukkan lebar, tinggi, atau preset",
+    enterPercentage: "Masukkan persentase skala",
+    percentageTooLarge: "Persentase skala melebihi batas maksimum",
+    enterTargetSize: "Masukkan ukuran target",
+    enterCropSize: "Masukkan lebar dan tinggi pangkasan",
+    enterPageRange: "Masukkan rentang halaman",
+    invalidDimensions: "Masukkan lebar atau tinggi dalam rentang yang diizinkan",
+    areaTooLarge: "Lebar dan tinggi mencakup terlalu banyak piksel",
+    enterContentAwareSize: "Masukkan lebar atau tinggi, atau aktifkan pengubahan ukuran persegi",
   },
   feedback: {
     navLabel: "Bagikan masukan",
@@ -707,11 +719,16 @@ export const id: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Ubah Ukuran Gambar",
-      description: "Ubah ukuran berdasarkan piksel, persentase, atau preset media sosial",
+      description: "Ubah ukuran dengan piksel, persentase, atau preset media sosial dan foto ujian",
     },
     crop: {
       name: "Potong Gambar",
       description: "Potong bebas, preset rasio aspek, potong bentuk",
+    },
+    "document-scanner": {
+      name: "Pindai Dokumen",
+      description:
+        "Deteksi tepi halaman, perbaiki perspektif, dan ubah foto ponsel menjadi pindaian datar",
     },
     rotate: {
       name: "Putar & Balik Gambar",
@@ -723,7 +740,8 @@ export const id: TranslationKeys = {
     },
     compress: {
       name: "Kompres Gambar",
-      description: "Kurangi ukuran file berdasarkan kualitas atau ukuran target",
+      description:
+        "Kurangi ukuran file berdasarkan kualitas atau ukuran target, atau naikkan ke minimum",
     },
     "compress-image-to-20kb": {
       name: "Kompres Gambar ke 20 KB",
@@ -745,6 +763,11 @@ export const id: TranslationKeys = {
       name: "Kompres Gambar ke 500 KB",
       description: "Kurangi ukuran file gambar hingga di bawah 500 KB",
     },
+    "signature-for-forms": {
+      name: "Tanda Tangan untuk Formulir",
+      description:
+        "Potong tanda tangan sampai tinta, atur ukuran piksel persis, dan jaga di bawah batas KB",
+    },
     "optimize-for-web": {
       name: "Optimasi untuk Web",
       description:
@@ -761,6 +784,10 @@ export const id: TranslationKeys = {
     "edit-metadata": {
       name: "Sunting Metadata Gambar",
       description: "Edit EXIF, IPTC, XMP, GPS, kata kunci, dan tanggal",
+    },
+    "image-dpi": {
+      name: "Atur DPI Gambar",
+      description: "Atur atau ubah resolusi cetak (DPI) dan tampilkan DPI yang dimiliki berkas",
     },
     "bulk-rename": {
       name: "Ganti Nama Massal",
@@ -1017,8 +1044,7 @@ export const id: TranslationKeys = {
     },
     "chart-maker": {
       name: "Pembuat Grafik",
-      description:
-        "Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON, hingga 100 baris",
+      description: "Buat grafik batang, garis, atau lingkaran dari data CSV atau JSON",
     },
     "convert-video": {
       name: "Konversi Video",
@@ -1070,11 +1096,11 @@ export const id: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Normalisasi Audio Video",
-      description: "Normalisasi volume audio video ke standar siaran",
+      description: "Normalisasi audio video ke -16 LUFS untuk streaming dan podcast",
     },
     "aspect-pad": {
       name: "Padding Rasio Aspek",
-      description: "Tambah bilah warna solid untuk menyesuaikan rasio aspek target",
+      description: "Sesuaikan video ke rasio sosial dengan bilah, buram, atau potong",
     },
     "blur-pad": {
       name: "Padding Blur",
@@ -1155,7 +1181,7 @@ export const id: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Normalisasi Audio",
-      description: "Ratakan kenyaringan ke level standar siaran",
+      description: "Normalisasi audio ke -16 LUFS untuk streaming dan podcast",
     },
     "fade-audio": {
       name: "Fade Audio",
@@ -1331,6 +1357,10 @@ export const id: TranslationKeys = {
       name: "Ratakan PDF",
       description: "Gabungkan formulir dan anotasi ke dalam konten halaman",
     },
+    "fill-pdf-form": {
+      name: "Isi Formulir PDF",
+      description: "Ketik ke dalam kolom formulir PDF dan ratakan hasilnya",
+    },
     "redact-pdf": {
       name: "Redaksi PDF",
       description: "Hapus kemunculan teks secara permanen (redaksi terverifikasi)",
@@ -1339,6 +1369,10 @@ export const id: TranslationKeys = {
       name: "PDF ke Teks",
       description: "Ekstrak teks biasa dari PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF ke Excel",
+      description: "Ekstrak tabel PDF ke spreadsheet, satu lembar per tabel",
+    },
     "pdf-to-markdown": {
       name: "PDF ke Markdown",
       description: "Mempertahankan judul, daftar, dan tabel jika ada di PDF",
@@ -1346,6 +1380,10 @@ export const id: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF ke Word",
       description: "Terbaik untuk PDF berbasis teks; halaman pindaian memerlukan OCR",
+    },
+    "extract-pdf-images": {
+      name: "Ekstrak Gambar dari PDF",
+      description: "Mengambil gambar yang tertanam dalam PDF pada resolusi aslinya",
     },
     "pdf-metadata": {
       name: "Metadata PDF",
@@ -1389,6 +1427,10 @@ export const id: TranslationKeys = {
     "csv-json": {
       name: "CSV ke JSON",
       description: "Konversi antara CSV dan JSON, dua arah",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel ke SQL",
+      description: "Ubah data CSV, TSV, atau Excel menjadi pernyataan SQL CREATE TABLE dan INSERT",
     },
     "json-xml": {
       name: "JSON ke XML",
@@ -1452,6 +1494,11 @@ export const id: TranslationKeys = {
       cancelNotAllowed:
         "Tidak bisa membatalkan: Anda sudah keluar atau tidak diizinkan menghentikan pemrosesan ini. Pemrosesan masih berjalan.",
       cancelFailed: "Gagal membatalkan pemrosesan. Pemrosesan masih berjalan, coba lagi.",
+      queuedWaiting: "Dalam antrean, menunggu slot kosong",
+      queuedPosition: {
+        one: "Dalam antrean, posisi 1",
+        other: "Dalam antrean, posisi {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Browser Anda tidak mendukung format media ini.",
@@ -1611,6 +1658,12 @@ export const id: TranslationKeys = {
       compressionMode: "Mode Kompresi",
       targetSize: "Ukuran Target",
       quality: "Kualitas",
+      minimumSize: "Ukuran Minimum",
+      submitMinSize: "Tingkatkan ke {size} KB",
+      minSizeAlready: "Sudah {size} KB, di atas minimum {min} KB.",
+      minSizeRaised: "Dinaikkan ke {size} KB untuk memenuhi minimum {min} KB.",
+      minSizeUpscaled: "Diperbesar ke {width} × {height} untuk mencapai minimum {min} KB.",
+      minSizePadded: "Ditambah dengan padding metadata untuk mencapai {min} KB.",
       smallestFile: "File terkecil",
       bestQuality: "Kualitas terbaik",
       submit: "Kompres",
@@ -1618,10 +1671,38 @@ export const id: TranslationKeys = {
       submitTarget: "Kompres ke {size} KB",
       resizedToFit: "Diubah ukurannya menjadi {width} × {height} agar muat dalam {size} KB",
       batchResized: "{count} dari {total} gambar diperkecil agar muat dalam {size} KB.",
+      framesDroppedToFit: "Mempertahankan {kept} dari {original} frame agar muat dalam {size} KB",
+      batchFramesDropped:
+        "Frame dikurangi pada {count} dari {total} gambar agar muat dalam {size} KB.",
       progressLabel: "Mengompresi",
       original: "Asli: {size} KB",
       processed: "Diproses: {size} KB",
       saved: "Hemat: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Putihkan kertas, potong sampai tinta, dan pas ke ukuran piksel persis yang diminta formulir. Proses ditolak jika hasilnya tidak muat di bawah batas ukuran.",
+      preset: "Ukuran portal",
+      presetCustom: "Ukuran kustom",
+      width: "Lebar (px)",
+      height: "Tinggi (px)",
+      background: "Latar",
+      white: "Putih",
+      transparent: "Transparan",
+      format: "Format",
+      transparentNeedsPng: "Latar transparan membutuhkan PNG, jadi file disimpan sebagai PNG.",
+      maxSizeKb: "Ukuran maksimum (KB)",
+      capHint:
+        "Jika tanda tangan tidak muat di bawah batas ini pada ukuran piksel persis, proses gagal dengan angkanya, bukan mengembalikan file yang kebesaran.",
+      threshold: "Ambang tinta",
+      thresholdHint:
+        "Nilai rendah hanya menyimpan goresan gelap; naikkan untuk menyimpan goresan pena yang pudar.",
+      enterSize: "Masukkan ukuran piksel persis dan batas ukuran lebih dulu.",
+      submit: "Siapkan tanda tangan",
+      submitBatch: "Siapkan {count} tanda tangan",
+      progressLabel: "Menyiapkan tanda tangan",
+      progressLabelBatch: "Menyiapkan {count} tanda tangan",
+      resultSize: "{size} KB pada {width} x {height} px",
     },
     resize: {
       auto: "Otomatis",
@@ -1653,6 +1734,17 @@ export const id: TranslationKeys = {
       maxDimensionExceeded: "Gunakan ukuran 1 hingga {max} px.",
       maxPercentageExceeded: "Gunakan skala dari 1 hingga {max}%.",
     },
+    examPresets: {
+      title: "Foto ujian dan identitas",
+      note: "Ukuran foto dan tanda tangan resmi untuk lamaran kerja, penerimaan, dan visa. Kompres hingga batas KB sebelum mengunggah.",
+      photo: "Foto",
+      signature: "Tanda tangan",
+      noPixels: "Tanpa ukuran piksel",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Maksimal {max} KB",
+      source: "Sumber:",
+      checked: "diperiksa {date}",
+    },
     crop: {
       width: "Lebar",
       height: "Tinggi",
@@ -1677,6 +1769,25 @@ export const id: TranslationKeys = {
       progressLabel: "Memotong",
       free: "Bebas",
     },
+    "document-scanner": {
+      mode: "Keluaran",
+      color: "Warna",
+      grayscale: "Skala abu-abu",
+      blackWhite: "Hitam putih",
+      autoDetect: "Deteksi tepi halaman secara otomatis",
+      autoDetectHint:
+        "Matikan ini dan atur keempat sudut secara manual jika halaman tidak menonjol dari latar belakang.",
+      corners: "Sudut halaman (% lebar dan tinggi)",
+      topLeft: "Kiri atas",
+      topRight: "Kanan atas",
+      bottomRight: "Kanan bawah",
+      bottomLeft: "Kiri bawah",
+      x: "X",
+      y: "Y",
+      scan: "Pindai dokumen",
+      scanBatch: "Pindai {count} dokumen",
+      scanning: "Memindai dokumen...",
+    },
     rotate: {
       rotate90CounterClockwise: "Putar 90° berlawanan jarum jam",
       rotate180: "Putar 180°",
@@ -1689,6 +1800,7 @@ export const id: TranslationKeys = {
       flip: "Balik",
       horizontal: "Horizontal",
       vertical: "Vertikal",
+      transparentBackground: "Latar belakang transparan",
       resetAllChanges: "Reset semua perubahan",
       submit: "Terapkan",
       submitBatch: "Terapkan ({count} file)",
@@ -1753,8 +1865,10 @@ export const id: TranslationKeys = {
       viewOnMap: "Lihat di peta",
       locationWarning:
         "Gambar ini berisi lokasi presisi Anda. Pertimbangkan untuk menghapus data GPS sebelum membagikan.",
-      metadataSections: "{count} bagian metadata ditemukan",
-      metadataSectionsPlural: "{count} bagian metadata ditemukan",
+      metadataSections: {
+        one: "{count} bagian metadata ditemukan",
+        other: "{count} bagian metadata ditemukan",
+      },
       metadataRemoved: "Metadata dihapus: {size} KB",
       submit: "Hapus Metadata",
       progressLabel: "Menghapus metadata",
@@ -1823,6 +1937,27 @@ export const id: TranslationKeys = {
       progressLabel: "Menulis metadata",
       inspectFailed: "Gagal memeriksa file",
     },
+    "image-dpi": {
+      targetDpi: "DPI target",
+      mode: "Mode",
+      metadataOnly: "Ubah tag saja",
+      resample: "Sampel ulang piksel",
+      currentDpi: "DPI saat ini",
+      noDensity: "DPI tidak ditemukan",
+      noDensityHint:
+        "Gambar ini tidak memiliki DPI, jadi piksel tetap sama dan nilai baru hanya menentukan ukuran cetak.",
+      readingDpi: "Membaca DPI...",
+      dpiReadFailed: "DPI gambar ini tidak dapat dibaca. Anda tetap bisa menetapkannya.",
+      metadataOnlyOutcome:
+        "Piksel tetap {width} x {height}. Tercetak pada {widthIn} x {heightIn} inci.",
+      resampleOutcome:
+        "Tercetak pada {widthIn} x {heightIn} inci. Piksel menjadi {width} x {height}.",
+      unsupportedFormat:
+        "Format ini tidak dapat menyimpan resolusi cetak. Ubah dulu ke PNG, JPEG, atau TIFF.",
+      submit: "Atur DPI",
+      submitBatch: "Atur DPI ({count} berkas)",
+      progressLabel: "Mengatur DPI",
+    },
     "bulk-rename": {
       pattern: "Pola",
       patternHint: "Variabel: {{index}}, {{padded}}, {{original}}",
@@ -1837,8 +1972,10 @@ export const id: TranslationKeys = {
     "image-to-pdf": {
       preview: "Pratinjau",
       targetMetWithQuality: "Target tercapai (kualitas JPEG: {quality}%)",
-      imageCount: "{count} gambar akan dikonversi menjadi {mode}",
-      imageCountPlural: "{count} gambar akan dikonversi menjadi {mode}",
+      imageCount: {
+        one: "{count} gambar akan dikonversi menjadi {mode}",
+        other: "{count} gambar akan dikonversi menjadi {mode}",
+      },
       singlePdfMode: "satu PDF, satu gambar per halaman",
       separatePdfMode: "PDF terpisah, satu per gambar",
       combineAllImages: "Gabungkan semua gambar ke satu PDF",
@@ -1874,17 +2011,25 @@ export const id: TranslationKeys = {
       generatingPagePreviews: "Membuat pratinjau halaman...",
       selectAll: "Pilih Semua",
       deselectAll: "Batalkan Pilihan",
-      convertingSelected: "Mengonversi {count} halaman...",
-      convertingSelectedPlural: "Mengonversi {count} halaman...",
-      pagesConverted: "{count} halaman dikonversi",
-      pagesConvertedPlural: "{count} halaman dikonversi",
-      selectedOfPages: "{selected} dari {total} halaman dipilih",
-      selectedOfPagesPlural: "{selected} dari {total} halaman dipilih",
+      convertingSelected: {
+        one: "Mengonversi {count} halaman...",
+        other: "Mengonversi {count} halaman...",
+      },
+      pagesConverted: {
+        one: "{count} halaman dikonversi",
+        other: "{count} halaman dikonversi",
+      },
+      selectedOfPages: {
+        one: "{selected} dari {total} halaman dipilih",
+        other: "{selected} dari {total} halaman dipilih",
+      },
       pageAlt: "Halaman {page}",
       dropPdf: "Seret PDF ke sini atau klik untuk memilih",
       readingPdf: "Membaca PDF...",
-      pageCount: "{count} halaman",
-      pageCountPlural: "{count} halaman",
+      pageCount: {
+        one: "{count} halaman",
+        other: "{count} halaman",
+      },
       outputFormat: "Format Output",
       quality: "Kualitas",
       resolutionDpi: "Resolusi (DPI)",
@@ -1900,9 +2045,40 @@ export const id: TranslationKeys = {
       allPages: "Semua halaman",
       pagesHint: "mis. 1-3, 5, 8-10 (dokumen memiliki {count} halaman)",
       converting: "Mengonversi...",
-      submit: "Konversi {count} halaman",
-      submitPlural: "Konversi {count} halaman",
+      submit: {
+        one: "Konversi {count} halaman",
+        other: "Konversi {count} halaman",
+      },
       downloadAllZip: "Unduh Semua (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Halaman",
+      allPages: "Semua halaman",
+      pagesHint: "mis. 1-3, 5, 8-10. Biarkan kosong untuk membaca setiap halaman.",
+      minSize: "Ukuran minimum (px)",
+      minSizeHint:
+        "Lewati gambar yang lebih sempit atau lebih pendek dari ini. 0 menyimpan semua ukuran.",
+      outputFormat: "Format keluaran",
+      formatOriginal: "Pertahankan asli",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Pertahankan asli memakai byte yang tersimpan di PDF. Gambar CMYK dan bermasker dikonversi ke PNG agar terbuka dengan benar.",
+      submit: "Ekstrak gambar",
+      submitBatch: "Ekstrak gambar dari {count} PDF",
+      progressLabel: "Mengekstrak gambar",
+      resultCount: {
+        one: "{count} gambar diekstrak",
+        other: "{count} gambar diekstrak",
+      },
+      skippedSmall: {
+        one: "{count} gambar lebih kecil dilewati",
+        other: "{count} gambar lebih kecil dilewati",
+      },
+      skippedLarge: {
+        one: "{count} gambar terlalu besar untuk diekstrak",
+        other: "{count} gambar terlalu besar untuk diekstrak",
+      },
     },
     favicon: {
       preview: "Pratinjau",
@@ -1921,16 +2097,20 @@ export const id: TranslationKeys = {
       multipleHint: "Masing-masing dari {count} gambar mendapat folder sendiri di ZIP.",
       generatedSizes: "Ukuran yang Dibuat (per gambar)",
       plusManifest: "+ manifest.json + cuplikan HTML",
-      submit: "Buat Favicon ({count} gambar)",
-      submitPlural: "Buat Favicon ({count} gambar)",
+      submit: {
+        one: "Buat Favicon ({count} gambar)",
+        other: "Buat Favicon ({count} gambar)",
+      },
       downloadZip: "Unduh Favicon ZIP",
       progressLabel: "Membuat Favicon",
       generationFailed: "Kami tidak dapat membuat favicon. Coba gambar lain.",
       networkError: "Kesalahan jaringan saat membuat Favicon",
       timeout: "Permintaan habis waktu, server mungkin kelebihan beban",
       uploadingImages: "Mengunggah gambar...",
-      processingImagesOne: "Memproses {count} gambar...",
-      processingImagesOther: "Memproses {count} gambar...",
+      processingImages: {
+        one: "Memproses {count} gambar...",
+        other: "Memproses {count} gambar...",
+      },
     },
     "adjust-colors": {
       light: "Cahaya",
@@ -2233,6 +2413,13 @@ export const id: TranslationKeys = {
       pages: "Halaman",
       pagesPlaceholder: "semua, 1-3, 5",
       pagesHint: "Masukkan nomor halaman atau rentang (mis. 1-3, 5, 8-10). Maks 50 halaman.",
+      outputFormat: "Keluaran",
+      outputText: "Teks biasa (.txt)",
+      outputPdf: "PDF yang dapat dicari",
+      outputPdfHint:
+        "PDF yang dapat dicari memerlukan kualitas Cepat. Beralih ke Cepat atau pilih teks biasa.",
+      submitPdf: "Buat PDF yang dapat dicari",
+      submitBatchPdf: "Buat PDF yang dapat dicari ({count} file)",
       submit: "Ekstrak Teks",
       submitBatch: "Ekstrak Teks ({count} file)",
       progressLabel: "Mengekstrak teks dari PDF",
@@ -2626,6 +2813,9 @@ export const id: TranslationKeys = {
       language: "Bahasa",
       autoDetect: "Deteksi otomatis",
       outputFormat: "Format Output",
+      model: "Model",
+      modelHelp:
+        "Small adalah default. Model yang lebih besar lebih akurat tetapi lebih lambat; di CPU, berkas panjang bisa memakan waktu beberapa kali durasinya.",
       plainText: "Teks Biasa",
       submit: "Transkripsi",
       submitBatch: "Transkripsi ({count} file)",
@@ -2817,6 +3007,9 @@ export const id: TranslationKeys = {
       channels: "Saluran",
       colorSpace: "Ruang Warna",
       density: "Kepadatan",
+      dpiValue: "{dpi} DPI",
+      printSize: "Ukuran cetak",
+      printSizeValue: "{widthIn} x {heightIn} inci ({widthCm} x {heightCm} cm)",
       bitDepth: "Kedalaman Bit",
       progressive: "Progresif",
       pages: "Halaman",
@@ -2858,8 +3051,10 @@ export const id: TranslationKeys = {
       downloadGrouped: "Unduh per Grup",
       downloadUniqueOnly: "Unduh Hanya yang Unik",
       reScanWithDifferentSettings: "Pindai ulang dengan pengaturan berbeda",
-      skippedFileOne: "{count} file tidak dapat dianalisis",
-      skippedFileOther: "{count} file tidak dapat dianalisis",
+      skippedFile: {
+        one: "{count} file tidak dapat dianalisis",
+        other: "{count} file tidak dapat dianalisis",
+      },
       uploadingPercent: "Mengunggah... {percent}%",
       scanImages: "Pindai {count} Gambar",
       preset: "Preset",
@@ -3007,8 +3202,10 @@ export const id: TranslationKeys = {
       copyAll: "Salin semua",
       copyValue: "Salin nilai",
       scanBarcodesBatch: "Pindai Barcode ({count} file)",
-      foundBarcode: "Ditemukan {count} barcode",
-      foundBarcodePlural: "Ditemukan {count} barcode",
+      foundBarcode: {
+        one: "Ditemukan {count} barcode",
+        other: "Ditemukan {count} barcode",
+      },
       submit: "Pindai Barcode",
       submitBatch: "Pindai ({count} file)",
       scanning: "Memindai...",
@@ -3054,8 +3251,10 @@ export const id: TranslationKeys = {
       creating: "Membuat...",
       sizeKbIn: "{size} KB masuk",
       sizeKbOut: "{size} KB keluar",
-      imagesLoadedOne: "{count} gambar dimuat",
-      imagesLoadedOther: "{count} gambar dimuat",
+      imagesLoaded: {
+        one: "{count} gambar dimuat",
+        other: "{count} gambar dimuat",
+      },
       bestForImages: "Terbaik untuk {count} gambar",
       inputTotalKb: "Total input: {size} KB",
       collageKb: "Kolase: {size} KB",
@@ -3595,6 +3794,18 @@ export const id: TranslationKeys = {
       progressLabel: "Mengonversi",
     },
     "compress-video": {
+      mode: "Mode",
+      modeQuality: "Kualitas",
+      modeTargetSize: "Ukuran target",
+      preset: "Preset ukuran",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Kustom",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Menyesuaikan gambar ke target Anda dengan memilih bitrate. Target yang terlalu kecil untuk gambar yang layak ditonton akan gagal, bukan menghasilkan slideshow.",
+      targetReached: "Target {target} tercapai (hasil: {size}).",
       quality: "Kompresi",
       light: "Ringan",
       balanced: "Seimbang",
@@ -3691,24 +3902,36 @@ export const id: TranslationKeys = {
       progressLabel: "Mengubah kecepatan",
     },
     "reverse-video": {
-      hint: "Terbatas untuk klip hingga 5 menit",
+      hint: "Secara default terbatas untuk klip hingga 5 menit",
       submit: "Balikkan",
       submitBatch: "Balikkan ({count} file)",
       progressLabel: "Membalikkan",
     },
     "video-loudnorm": {
-      hint: "Menormalkan audio ke standar siaran EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalkan",
       submitBatch: "Normalkan ({count} file)",
       progressLabel: "Menormalkan",
     },
     "aspect-pad": {
       target: "Rasio target",
+      presetReels: "9:16 - Reels, TikTok, Shorts (vertikal)",
+      presetFeed: "4:5 - Feed Instagram",
+      presetSquare: "1:1 - Persegi Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Rasio khusus",
+      fill: "Isian",
+      fillPad: "Isi dengan warna",
+      fillBlur: "Latar buram",
+      fillCrop: "Potong agar memenuhi",
+      ratioW: "Rasio lebar",
+      ratioH: "Rasio tinggi",
+      blur: "Kekuatan buram",
       color: "Warna latar belakang",
       colorHint: "Warna HEX, mis. #000000",
-      submit: "Padding",
-      submitBatch: "Padding ({count} file)",
-      progressLabel: "Menambah padding",
+      submit: "Format",
+      submitBatch: "Format ({count} file)",
+      progressLabel: "Memformat",
     },
     "blur-pad": {
       target: "Rasio target",
@@ -3851,6 +4074,12 @@ export const id: TranslationKeys = {
     },
     "convert-audio": {
       format: "Format keluaran",
+      mode: "Mode",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Ukuran target",
+      targetSize: "Ukuran file target",
+      targetSizeHint: "MP3 dan M4A memilih bitrate yang tetap pada atau di bawah ukuran ini.",
+      targetReached: "Target tercapai: {size} dari {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Laju sampel (Hz)",
       sampleRatePreserve: "Pertahankan asli",
@@ -3889,7 +4118,7 @@ export const id: TranslationKeys = {
       progressLabel: "Mengatur volume",
     },
     "normalize-audio": {
-      hint: "Normalisasi kekerasan suara EBU R128",
+      hint: "Menormalkan audio ke -16 LUFS untuk streaming dan podcast",
       submit: "Normalisasi",
       submitBatch: "Normalisasi ({count} file)",
       progressLabel: "Menormalisasi",
@@ -4196,6 +4425,8 @@ export const id: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Halaman per lembar",
+      border: "Batas halaman",
+      margin: "Margin (poin)",
       submit: "Susun",
       submitBatch: "Susun ({count} file)",
       progressLabel: "Menyusun",
@@ -4242,6 +4473,19 @@ export const id: TranslationKeys = {
       submit: "Ratakan",
       submitBatch: "Ratakan ({count} file)",
       progressLabel: "Meratakan",
+    },
+    "fill-pdf-form": {
+      loading: "Membaca kolom formulir…",
+      noFields: "Tidak ada kolom formulir yang dapat diisi di PDF ini.",
+      noFieldsHint: "Hasil pindai dan formulir XFA tidak dapat diisi di sini.",
+      signature:
+        "PDF ini hanya memiliki kolom tanda tangan. Gunakan Tandatangani PDF untuk menambahkan tanda tangan.",
+      readOnly: "hanya baca",
+      readError: "Tidak dapat membaca PDF ini.",
+      flatten: "Ratakan formulir setelah diisi",
+      flattenHint: "Nilai yang sudah diratakan tidak dapat diedit lagi.",
+      submit: "Isi PDF",
+      progressLabel: "Mengisi formulir",
     },
     "sign-pdf": {
       savedSignature: "tanda tangan tersimpan",
@@ -4297,6 +4541,29 @@ export const id: TranslationKeys = {
         "{count} dari {total} halaman tidak punya lapisan teks yang bisa dibaca, jadi bagiannya di file .txt mungkin kacau. OCR bisa membaca halaman-halaman itu.",
       partlyUnreadablePages:
         "Di {count} dari {total} halaman, sebagian teks memakai font yang tidak cocok dengan karakter yang bisa dibaca, jadi baris-baris itu mungkin kacau di file .txt. OCR bisa membacanya.",
+    },
+    "pdf-to-excel": {
+      mode: "Ekstrak",
+      modeTables: "Hanya tabel",
+      modeTablesHint:
+        "Satu lembar per tabel yang terdeteksi. Menemukan tabel yang digambar dengan garis; tabel yang hanya dipisah spasi bisa menggabungkan atau memecah sel.",
+      modeText: "Semua teks",
+      modeTextHint:
+        "Satu lembar per halaman, satu baris per baris teks. Gunakan ini saat tabel tidak bergaris dan mode tabel tidak menemukan apa pun.",
+      output: "Keluaran",
+      outputXlsx: "Buku kerja Excel (.xlsx)",
+      outputCsv: "File CSV (.zip)",
+      pages: "Halaman",
+      pagesPlaceholder: "Semua halaman",
+      pagesHint: "mis. 1-3, 5, 8-10",
+      submit: "Ekstrak ke Excel",
+      submitBatch: "Ekstrak ke Excel ({count} file)",
+      progressLabel: "Mengekstrak tabel",
+      scannedHint:
+        "PDF ini tidak punya teks yang bisa dibaca untuk diekstrak. OCR bisa membacanya, tetapi butuh waktu lebih lama dan paket AI OCR harus terpasang.",
+      runOcr: "Jalankan OCR pada PDF ini",
+      scannedPages:
+        "{count} dari {total} halaman tidak memiliki teks dan dilewati. Jalankan OCR pada halaman itu dulu jika berisi tabel.",
     },
     "pdf-to-markdown": {
       submit: "Konversi ke Markdown",
@@ -4373,9 +4640,25 @@ export const id: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Cetak rapi",
+      typed: "Nilai bertipe",
+      typedHint:
+        "Tulis angka dan true/false sebagai angka dan boolean JSON, serta sel kosong sebagai null. Nol di depan dan angka yang terlalu besar untuk JavaScript tetap berupa teks.",
       submit: "Konversi",
       submitBatch: "Konversi ({count} file)",
       progressLabel: "Mengonversi",
+    },
+    "csv-to-sql": {
+      tableName: "Nama tabel",
+      dialect: "Dialek SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Sertakan CREATE TABLE",
+      rowsPerInsert: "Baris per INSERT",
+      sheet: "Nomor lembar kerja",
+      submit: "Ubah ke SQL",
+      submitBatch: "Ubah ke SQL ({count} file)",
+      progressLabel: "Mengubah",
     },
     "json-xml": {
       pretty: "Cetak rapi",
@@ -4519,6 +4802,7 @@ export const id: TranslationKeys = {
     nextImage: "Gambar berikutnya",
     imageCounter: "{current} / {total}",
     settingsLabel: "Pengaturan",
+    docsLink: "Dokumen",
     downloadAllZip: "Unduh Semua (ZIP)",
     hideSettings: "Sembunyikan Pengaturan",
     imageArea: "Area gambar",
@@ -4549,6 +4833,8 @@ export const id: TranslationKeys = {
       "ffmpeg di server ini tidak memiliki encoder {encoder}, jadi pratinjau tidak dapat dibuat. Hubungi administrator Anda.",
     previewEngineUnavailable:
       "ffmpeg tidak terpasang di server ini, jadi pratinjau tidak dapat dibuat. Minta administrator Anda untuk memasang ffmpeg atau mengatur FFMPEG_PATH.",
+    previewStorageFull:
+      "Penyimpanan server penuh, jadi pratinjau tidak dapat dibuat. Minta administrator Anda untuk mengosongkan ruang.",
     previewProgressMessages: [
       "Berang-berang sedang pemanasan...",
       "Mengunyah piksel...",
@@ -5242,6 +5528,11 @@ export const id: TranslationKeys = {
   },
   settings: {
     heading: "Pengaturan",
+    discardTitle: "Buang perubahan yang belum disimpan?",
+    discardBody: "Bagian ini memiliki perubahan yang belum Anda simpan.",
+    discardKeepEditing: "Lanjut mengedit",
+    discardConfirm: "Buang",
+    discardSave: "Simpan",
     nav: {
       general: "Umum",
       systemSettings: "Pengaturan Sistem",
@@ -5265,6 +5556,8 @@ export const id: TranslationKeys = {
       defaultToolViewDescription: "Cara alat ditampilkan di halaman beranda",
       sidebarOption: "Bilah Sisi",
       fullscreenGridOption: "Grid Layar Penuh",
+      showSponsorButtonLabel: "Tombol Dukungan",
+      showSponsorButtonDescription: "Tampilkan tombol dukungan di navigasi atas",
       appVersionLabel: "Versi Aplikasi",
       appVersionDescription: "Versi SnapOtter saat ini",
       saveButton: "Simpan Pengaturan",
@@ -5286,7 +5579,7 @@ export const id: TranslationKeys = {
       languageLabel: "Bahasa",
       languageDescription: "Bahasa untuk antarmuka",
       loginAttemptLimitLabel: "Batas Percobaan Login",
-      loginAttemptLimitDescription: "Maksimum percobaan login gagal per menit sebelum dikunci",
+      loginAttemptLimitDescription: "Jumlah maksimum permintaan login per menit per IP",
       fileManagementHeading: "Manajemen File",
       maxFileAgeLabel: "Usia File Maks (jam)",
       maxFileAgeDescription: "Berapa lama file yang diproses disimpan sebelum pembersihan otomatis",
@@ -5404,8 +5697,10 @@ export const id: TranslationKeys = {
     people: {
       heading: "Anggota",
       description: "Kelola anggota workspace dan izin mereka",
-      userCount: "{count} pengguna",
-      userCountPlural: "{count} pengguna",
+      userCount: {
+        one: "{count} pengguna",
+        other: "{count} pengguna",
+      },
       searchPlaceholder: "Cari anggota...",
       addMembersButton: "Tambah Anggota",
       newMemberHeading: "Anggota Baru",
@@ -5424,7 +5719,10 @@ export const id: TranslationKeys = {
       createSuccess: "Pengguna berhasil dibuat",
       createFailed: "Gagal membuat pengguna",
       userLimitReached: "Batas pengguna tercapai (maks {max})",
-      deleteConfirm: 'Hapus pengguna "{username}"? Tindakan ini tidak dapat dibatalkan.',
+      deleteTitle: "Hapus pengguna",
+      deleteBody:
+        'Menghapus "{username}" akan menghapus file mereka dan mengeluarkan mereka dari semua sesi. Tindakan ini tidak dapat dibatalkan.',
+      deleteConfirmLabel: "Hapus pengguna",
       deleteSuccess: 'Pengguna "{username}" dihapus',
       deleteFailed: "Gagal menghapus pengguna",
       editHeading: "Sunting {username}",
@@ -5453,8 +5751,10 @@ export const id: TranslationKeys = {
       passwordCopied: "Disalin!",
       copyPasswordWarning:
         "Salin kata sandi ini sekarang. Anda tidak akan bisa melihatnya setelah membuat pengguna.",
-      memberCount: "{count} anggota",
-      memberCountPlural: "{count} anggota",
+      memberCount: {
+        one: "{count} anggota",
+        other: "{count} anggota",
+      },
       usernameTaken: "Nama pengguna itu sudah dipakai",
       lastAdmin: "Harus selalu ada setidaknya satu admin",
       cannotDeleteSelf: "Tidak dapat menghapus akun Anda sendiri",
@@ -5476,7 +5776,10 @@ export const id: TranslationKeys = {
       duplicateTeamError: "Tim dengan nama tersebut sudah ada",
       renameSuccess: "Tim diganti nama",
       renameFailed: "Gagal mengganti nama tim",
-      deleteConfirm: 'Hapus tim "{name}"? Anggota akan dilepaskan.',
+      deleteTitle: "Hapus tim",
+      deleteBody:
+        'Menghapus "{name}" akan melepas anggotanya. Tindakan ini tidak dapat dibatalkan.',
+      deleteConfirmLabel: "Hapus tim",
       deleteSuccess: 'Tim "{name}" dihapus',
       deleteFailed: "Gagal menghapus tim",
       cannotDeleteDefault: "Tidak dapat menghapus tim default atau tim yang memiliki anggota",
@@ -5489,6 +5792,9 @@ export const id: TranslationKeys = {
       renameAction: "Ganti Nama",
       deleteAction: "Hapus",
       totalMembers: "Total Anggota",
+      orphanedMembersWarning:
+        "{count} pengguna ditugaskan ke tim yang sudah tidak ada. Kuota, aturan retensi, dan penahanan hukum tim tidak berlaku bagi mereka sampai Anda memindahkan mereka ke tim yang ada.",
+      orphanedMembersAffected: "Pengguna terdampak: {usernames}",
       nameRequired: "Nama tim wajib diisi",
       nameTooLong: "Nama tim maksimal 50 karakter",
       duplicateName: "Tim dengan nama ini sudah ada",
@@ -5519,9 +5825,11 @@ export const id: TranslationKeys = {
       editCancelButton: "Batal",
       updateSuccess: "Peran diperbarui",
       updateFailed: "Gagal memperbarui peran",
-      deleteConfirm:
-        'Hapus peran "{name}"? {count} pengguna dengan peran ini akan dipindahkan ke peran bawaan "user".',
-      deleteConfirmSimple: 'Hapus peran "{name}"?',
+      deleteTitle: "Hapus peran",
+      deleteBody:
+        'Menghapus "{name}" memindahkan {count} penggunanya ke peran bawaan "user". Tindakan ini tidak dapat dibatalkan.',
+      deleteBodySimple: 'Menghapus "{name}" tidak dapat dibatalkan.',
+      deleteConfirmLabel: "Hapus peran",
       deleteSuccess: 'Peran "{name}" dihapus',
       deleteFailed: "Gagal menghapus peran",
       emptyState: "Tidak ada peran ditemukan.",
@@ -5548,7 +5856,8 @@ export const id: TranslationKeys = {
     auditLog: {
       heading: "Log Audit",
       allActionsFilter: "Semua tindakan",
-      emptyState: "Tidak ada entri log audit.",
+      emptyState:
+        "Tidak ada entri log audit. Entri akan muncul di sini saat pengguna masuk dan mengubah pengaturan.",
       loadFailed: "Gagal memuat log audit.",
       tableHeaderTime: "Waktu",
       tableHeaderUser: "Pengguna",
@@ -5611,8 +5920,10 @@ export const id: TranslationKeys = {
       scopedPrefix: "Lingkup:",
       expiresPrefix: "Kedaluwarsa {date}",
       deleteKeyTitle: "Hapus kunci",
-      deleteConfirm:
-        "Hapus kunci API ini? Semua integrasi yang menggunakannya akan berhenti berfungsi.",
+      deleteTitle: "Hapus kunci API",
+      deleteBody:
+        'Menghapus "{name}" menghentikan integrasi apa pun yang menggunakannya. Tindakan ini tidak dapat dibatalkan.',
+      deleteConfirmLabel: "Hapus kunci",
       emptyState: "Belum ada kunci API. Buat satu untuk memulai.",
       loadFailed: "Gagal memuat kunci API.",
     },
@@ -5626,9 +5937,10 @@ export const id: TranslationKeys = {
       loadFailedError:
         "Gagal memuat pengaturan alat. Penyimpanan dinonaktifkan untuk mencegah kehilangan data.",
       saveButton: "Simpan Pengaturan Alat",
-      disabledCount: "{count} alat dinonaktifkan",
-      disabledCountOne: "{count} alat dinonaktifkan",
-      disabledCountOther: "{count} alat dinonaktifkan",
+      disabledCount: {
+        one: "{count} alat dinonaktifkan",
+        other: "{count} alat dinonaktifkan",
+      },
       offWithBase: "Nonaktif karena {base} dinonaktifkan.",
     },
     experimental: {
@@ -5685,9 +5997,13 @@ export const id: TranslationKeys = {
       resetTitle: "Reset Lingkungan AI",
       resetDescription:
         "Menghapus semua fitur AI yang terinstal dan model yang telah diunduh, lalu memulai dari awal. Gunakan ini jika alat AI berperilaku tidak semestinya setelah pembaruan dan menginstal ulang bundel tidak menyelesaikan masalah.",
+      resetDescriptionPartial:
+        "Menghapus semua fitur AI yang terinstal dan model yang telah diunduh, lalu memulai dari awal. Instalasi ini tidak memiliki basis Python bawaan, jadi lingkungan Python bersama dipertahankan dan paket usang di dalamnya tetap ada. Buat ulang lingkungan tersebut sendiri jika itu masalahnya.",
       resetButton: "Reset",
       resetConfirmMessage:
         "Ini akan menghapus semua fitur dan model AI yang terinstal. Anda perlu menginstalnya kembali dari Hugging Face. Tindakan ini tidak dapat dibatalkan.",
+      resetConfirmMessagePartial:
+        "Ini akan menghapus semua fitur dan model AI yang terinstal. Anda perlu menginstalnya kembali dari Hugging Face. Lingkungan Python bersama dipertahankan, jadi paket usang di dalamnya tetap ada. Tindakan ini tidak dapat dibatalkan.",
       resetFailed: "Reset gagal: {error}",
       resetVenvKept:
         "Lingkungan Python bersama dibiarkan apa adanya: instalasi ini tidak memiliki basis bawaan untuk membangunnya kembali. Model, cache unduhan, dan catatan instalasi sudah dihapus. Buat ulang lingkungan tersebut sendiri jika paket usang di dalamnya adalah penyebab masalahnya.",
@@ -5765,14 +6081,19 @@ export const id: TranslationKeys = {
     mfaPolicyUnavailable: "Kebijakan MFA tidak dapat diperiksa. Silakan coba lagi sebentar lagi.",
     accountDisabled: "Akun ini dinonaktifkan. Hubungi administrator.",
     ipNotAllowed: "Alamat IP Anda tidak diizinkan. Hubungi administrator.",
-    loginThrottled: "Terlalu banyak percobaan masuk. Coba lagi dalam {minutes} menit.",
-    loginThrottledPlural: "Terlalu banyak percobaan masuk. Coba lagi dalam {minutes} menit.",
+    loginThrottled: {
+      one: "Terlalu banyak percobaan masuk. Coba lagi dalam {minutes} menit.",
+      other: "Terlalu banyak percobaan masuk. Coba lagi dalam {minutes} menit.",
+    },
     loginThrottledUnknownWait:
       "Terlalu banyak percobaan masuk. Silakan tunggu sebelum mencoba lagi.",
-    mfaThrottled: "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
-    mfaThrottledPlural: "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
+    mfaThrottled: {
+      one: "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
+      other: "Terlalu banyak percobaan. Coba lagi dalam {minutes} menit.",
+    },
     mfaThrottledUnknownWait: "Terlalu banyak percobaan. Silakan tunggu sebelum mencoba lagi.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokal + SAML",
     passwordManagedByProvider: "Perubahan kata sandi dikelola oleh penyedia identitas Anda.",
     enterUsername: "Masukkan nama pengguna",
     enterPassword: "Masukkan kata sandi Anda",
@@ -5851,8 +6172,10 @@ export const id: TranslationKeys = {
       "Pipeline berhasil disimpan, tetapi daftar tersimpan tidak diperbarui. Muat ulang halaman untuk melihatnya.",
     deleteListRefreshFailed:
       "Pipeline berhasil dihapus, tetapi daftar tersimpan tidak diperbarui. Muat ulang halaman untuk melihat perubahannya.",
-    fileCount: "{count} file",
-    fileCountPlural: "{count} file",
+    fileCount: {
+      one: "{count} file",
+      other: "{count} file",
+    },
     importFromLibrary: "Impor dari Perpustakaan",
     addButton: "+ Tambah",
     libraryButton: "Perpustakaan",
@@ -5870,15 +6193,20 @@ export const id: TranslationKeys = {
     templatesLabel: "Templat",
     importButton: "Impor",
     noSavedPipelines: "Tidak ada Pipeline tersimpan",
-    stepCount: "({count} langkah)",
-    stepCountPlural: "({count} langkah)",
+    browseTemplates: "Jelajahi templat",
+    stepCount: {
+      one: "({count} langkah)",
+      other: "({count} langkah)",
+    },
     exportPipeline: "Ekspor Pipeline",
     deletePipeline: "Hapus Pipeline",
     moreCount: "+{count} lainnya",
     pipelineBuilder: "Pembuat Pipeline",
     addToolsPrompt: "Tambahkan alat dari palet untuk memulai",
-    stepsConfigured: "{count} langkah dikonfigurasi",
-    stepsConfiguredPlural: "{count} langkah dikonfigurasi",
+    stepsConfigured: {
+      one: "{count} langkah dikonfigurasi",
+      other: "{count} langkah dikonfigurasi",
+    },
     noFilesLoaded: "Tidak ada file dimuat",
     downloadZip: "Unduh ZIP",
     saveButton: "Simpan",
@@ -5936,6 +6264,8 @@ export const id: TranslationKeys = {
     fileCount: "{count} file",
     fileCountSingular: "{count} file",
     noFilesFound: "Tidak ada file ditemukan",
+    noMatchingFiles: "Tidak ada file yang cocok",
+    clearSearch: "Hapus pencarian",
     loadFailed: "Gagal memuat file Anda.",
     selectFilePrompt: "Pilih file untuk melihat detail",
     openFile: "Buka File",
@@ -5960,6 +6290,7 @@ export const id: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "File {ext} tidak didukung oleh alat ini",
     unsupportedFileType: "Jenis file ini tidak didukung oleh alat ini",
     urlFetchFailed: "Tidak dapat mengambil file dari URL",
     ariaLabel: "Area seret file",
@@ -5974,6 +6305,8 @@ export const id: TranslationKeys = {
     addUrlButton: "Tambah",
     importMultipleUrls: "Impor beberapa URL...",
     filesSelected: "{count} file dipilih",
+    maxFileSize: "Hingga {limit} per file",
+    fileTooLarge: "{file} lebih besar dari batas unggahan {limit}.",
     dropToAdd: "Lepas untuk menambahkan file",
     dropToReplace: "Lepas untuk mengganti file",
     ignoredWhileRunning: "Proses sedang berjalan. Tunggu hingga selesai sebelum menambahkan file.",
@@ -5993,12 +6326,22 @@ export const id: TranslationKeys = {
     downloadAllZipSize: "Unduh Semua (ZIP, {size})",
     downloadFilesZipSize: "Unduh {count} file (ZIP, {size})",
     downloadTypeSize: "Unduh {type} ({size})",
+    copyImage: "Salin gambar",
+    nextSteps: "Berikutnya",
+    nextStepsHint: "Lanjutkan dengan file yang sama",
+    automationPromptTitle: "Simpan urutan ini?",
+    automationPromptBody:
+      "Anda merangkai {count} langkah di sesi ini. Simpan sebagai otomatisasi yang dapat dijalankan lagi.",
+    automationPromptAccept: "Simpan sebagai otomatisasi",
+    automationPromptDismiss: "Nanti saja",
+    warningsTitle: "Selesai dengan peringatan",
   },
   features: {
-    notEnabledTitle: "Fitur Tidak Diaktifkan",
     notEnabledDescription:
       "Fitur ini tidak diaktifkan. Minta administrator Anda untuk mengaktifkannya di Pengaturan.",
     requiresDownload: "Fitur ini memerlukan unduhan tambahan (~{size})",
+    notInstalledTitle: "{name} belum diinstal",
+    adminCanInstall: "Administrator dapat menginstalnya dari Pengaturan > Fitur AI.",
     retryButton: "Coba Lagi",
     queued: "Mengantre untuk instalasi...",
     enableButton: "Aktifkan {name}",
@@ -6079,40 +6422,52 @@ export const id: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Kesalahan jaringan",
+    networkFailed: "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
     loadTemplatesFailed: "Gagal memuat templat",
     memeGenerationFailed: "Pembuatan meme gagal",
     loadFilesFailed: "Gagal memuat file",
-    deleteFailed: "Penghapusan gagal",
+    deleteFailed: "Tidak dapat menghapus. Segarkan daftar dan coba lagi.",
     readPdfFailed: "Gagal membaca PDF",
     conversionFailed: "Konversi gagal",
     installFailed: "Gagal memulai instalasi",
     uninstallFailed: "Pencopotan gagal",
     cancelInstallFailed: "Tidak dapat membatalkan instalasi",
-    resetFailed: "Pengaturan ulang gagal",
+    resetFailed:
+      "Tidak dapat mengatur ulang. Coba lagi, dan minta admin server memeriksa log jika terus gagal.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Durasi audio tidak dapat dibaca, jadi ukuran target tidak bisa dihitung. Gunakan mode bitrate.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Ukuran target berfungsi dengan keluaran MP3 dan M4A. Pilih salah satunya atau beralih ke mode bitrate.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Target terlalu kecil untuk durasi audio, bahkan pada bitrate terendah yang didukung. Pilih target yang lebih besar atau klip yang lebih pendek.",
       MFA_ENROLLMENT_REQUIRED:
         "Administrator Anda mewajibkan masuk dua faktor. Atur untuk melanjutkan.",
       ANALYSIS_EXPIRED: "Analisis ini telah kedaluwarsa. Mulai lagi.",
       BACKGROUND_REMOVAL_EXPIRED: "Penghapusan latar belakang ini telah kedaluwarsa. Mulai lagi.",
       BROWSER_CRASHED: "Peramban mengalami crash saat merender. Coba lagi.",
-      BROWSER_NOT_AVAILABLE: "Peramban yang dibutuhkan alat ini sedang tidak tersedia.",
+      BROWSER_NOT_AVAILABLE:
+        "Peramban yang dibutuhkan alat ini sedang tidak tersedia. Coba lagi sebentar lagi, atau minta admin server memeriksa pemasangan peramban.",
       DECODED_DATA_NOT_TEXT:
-        "Base64 ini berisi data biner, bukan teks, jadi tidak bisa ditampilkan di sini.",
+        "Base64 ini berisi data biner, bukan teks, jadi tidak bisa ditampilkan di sini. Pastikan Anda menempelkan Base64 dari nilai teks, lalu coba lagi.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Pengaturan ini bergantung pada pengaturan lain yang tidak valid.",
+        "Pengaturan ini bergantung pada pengaturan lain yang tidak valid. Perbaiki pengaturan yang menjadi dependensinya, lalu coba lagi.",
       ENCODED_TEXT_INVALID:
         "Itu bukan Base64 yang valid. Periksa karakter yang nyasar atau bagian akhir yang terpotong.",
       FEATURE_CPU_UNSUPPORTED:
-        "Fitur ini memerlukan CPU yang mendukung AVX, dan CPU server ini tidak mendukungnya.",
+        "Fitur ini memerlukan CPU yang mendukung AVX, dan CPU server ini tidak mendukungnya. Gunakan server dengan CPU yang lebih baru atau pilih alat lain.",
       FEATURE_INCOMPATIBLE: "Fitur ini tidak dapat berjalan dengan pengaturan saat ini.",
-      FST_REQ_FILE_TOO_LARGE: "File ini terlalu besar untuk diunggah.",
+      FST_REQ_FILE_TOO_LARGE:
+        "File ini terlalu besar untuk diunggah. Coba file yang lebih kecil atau minta admin server menaikkan batas unggahan.",
       IDLE_TIMEOUT: "Anda keluar karena tidak aktif. Masuk lagi.",
-      INPUT_MISSING: "File atau pengaturan yang dibutuhkan langkah ini tidak ada.",
-      INVALID_CIDR: "Rentang alamat IP itu tidak valid.",
+      INPUT_MISSING:
+        "File atau pengaturan yang dibutuhkan langkah ini tidak ada. Tambahkan file atau pengaturan yang hilang, lalu coba lagi.",
+      INVALID_CIDR:
+        "Rentang alamat IP itu tidak valid. Masukkan dalam format CIDR, misalnya 10.0.0.0/8.",
       INVALID_CODE: "Kode itu tidak valid. Coba lagi.",
       INVALID_PASSWORD: "Kata sandi itu salah.",
-      INVALID_STORED_NAME: "Nama file tersimpan itu tidak valid.",
+      INVALID_STORED_NAME:
+        "Nama file tersimpan itu tidak valid. Segarkan daftar file, lalu coba lagi.",
       LOGIN_THROTTLED: "Terlalu banyak percobaan masuk. Tunggu beberapa menit lalu coba lagi.",
       MFA_ALREADY_ENABLED: "Masuk dua faktor sudah aktif untuk akun ini.",
       MFA_ATTEMPTS_EXHAUSTED: "Terlalu banyak kode yang salah. Mulai proses masuk lagi.",
@@ -6120,8 +6475,10 @@ export const id: TranslationKeys = {
       MFA_NOT_ENABLED: "Masuk dua faktor tidak aktif untuk akun ini.",
       MFA_POLICY_UNAVAILABLE: "Kebijakan dua faktor tidak dapat diperiksa. Coba lagi.",
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
-      NOT_ANIMATED: "File ini bukan GIF animasi.",
+      NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
+      NO_SIGNATURE_INK:
+        "Tinta tanda tangan tidak ditemukan pada ambang ini. Naikkan ambang atau unggah pindaian yang lebih gelap.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",
       OIDC_DISCOVERY_TIMEOUT: "Penyedia single sign-on tidak merespons tepat waktu.",
       OIDC_END_SESSION_INVALID: "Alamat keluar single sign-on tidak valid.",
@@ -6129,37 +6486,52 @@ export const id: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "Alamat penerbit single sign-on tidak cocok dengan skemanya.",
       OIDC_NO_PASSWORD: "Akun ini masuk dengan single sign-on, jadi tidak memiliki kata sandi.",
       PASSWORD_CHANGED: "Kata sandi Anda telah diubah. Masuk lagi.",
-      READONLY_SETTING: "Pengaturan ini hanya dapat dibaca.",
+      READONLY_SETTING:
+        "Setelan ini dikelola server, jadi tidak dapat diubah di sini. Minta admin server mengubahnya jika perlu.",
       SELF_DELETE: "Anda tidak dapat menghapus akun Anda sendiri.",
       SELF_DEMOTE: "Anda tidak dapat mencabut peran administrator Anda sendiri.",
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
-      STAGED_DISCARD_FAILED: "File yang disiapkan tidak dapat dibuang.",
-      UNKNOWN_ROLE: "Peran itu tidak ada.",
-      UNKNOWN_SETTING: "Pengaturan itu tidak ada.",
-      UNKNOWN_TEAM: "Tim itu tidak ada.",
+      STAGED_DISCARD_FAILED:
+        "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",
+      UNKNOWN_ROLE: "Peran itu tidak ada. Pilih peran dari daftar.",
+      UNKNOWN_SETTING: "Pengaturan itu tidak ada. Segarkan halaman, lalu coba lagi.",
+      UNKNOWN_TEAM: "Tim itu tidak ada. Pilih tim dari daftar.",
       USERNAME_RACE_EXHAUSTED: "Nama pengguna itu sudah dipakai. Pilih yang lain.",
-      USER_LIMIT_REACHED: "Instans ini telah mencapai batas pengguna.",
+      USER_LIMIT_REACHED:
+        "Instans ini telah mencapai batas pengguna. Minta admin server menaikkan batas.",
       WEBHOOK_DECRYPTION_FAILED: "Rahasia webhook tidak dapat dibaca. Masukkan lagi.",
-      FEATURE_NOT_INSTALLED: "Fitur ini belum terpasang.",
-      FEATURE_NOT_LICENSED: "Fitur ini memerlukan lisensi.",
-      ESCALATION_DENIED: "Anda tidak dapat memberikan akses lebih besar dari yang Anda miliki.",
-      LAST_ADMIN: "Setidaknya satu administrator harus tetap ada.",
-      USER_DISABLED: "Akun ini dinonaktifkan.",
+      FEATURE_NOT_INSTALLED:
+        "Fitur ini belum terpasang. Pasang dari Pengaturan > Fitur AI, atau minta admin server memasangnya.",
+      FEATURE_NOT_LICENSED:
+        "Fitur ini memerlukan lisensi. Minta admin server menambahkan lisensi, lalu coba lagi.",
+      ESCALATION_DENIED:
+        "Anda tidak dapat memberikan akses lebih besar dari yang Anda miliki. Minta admin melakukan perubahan ini untuk Anda.",
+      LAST_ADMIN:
+        "Setidaknya satu administrator harus tetap ada. Jadikan pengguna lain admin terlebih dahulu, lalu coba lagi.",
+      USER_DISABLED: "Akun ini dinonaktifkan. Minta admin server mengaktifkan kembali akun.",
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
-      ENGINE_UNAVAILABLE: "Mesin pemrosesan ini sedang tidak tersedia.",
-      STORAGE_QUOTA_EXCEEDED: "Kuota penyimpanan terlampaui.",
-      TARGET_SIZE_EXCEEDED: "Hasilnya tidak dapat mencapai ukuran target.",
-      TOO_MANY_FRAMES: "File ini memiliki terlalu banyak frame untuk diproses.",
+      ENGINE_UNAVAILABLE:
+        "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
+      TARGET_SIZE_EXCEEDED:
+        "Hasilnya tidak dapat mencapai ukuran target. Pilih target yang lebih besar atau kualitas yang lebih rendah.",
+      TOO_MANY_FRAMES:
+        "File ini memiliki terlalu banyak frame untuk diproses. Gunakan lebih sedikit frame atau animasi yang lebih pendek, lalu coba lagi.",
       FEATURE_INSTALL_BUSY:
         "Instalasi sedang memperbarui lingkungan AI dan tidak dapat dihentikan sekarang. Instalasi akan segera selesai.",
       MULTI_FRAME_UNSUPPORTED:
         "Alat ini mengedit satu gambar dalam satu waktu. Pisahkan halaman atau frame menjadi gambar terpisah terlebih dahulu.",
-      SVG_TOO_LARGE: "SVG ini terlalu besar atau rumit untuk diproses.",
+      SVG_TOO_LARGE:
+        "SVG ini terlalu besar atau rumit untuk diproses. Sederhanakan SVG atau gunakan yang lebih kecil, lalu coba lagi.",
       SVG_ENCODING_UNSUPPORTED:
         "SVG ini harus dienkode sebagai UTF-8. Simpan sebagai UTF-8 lalu coba lagi.",
       CANCELED: "Operasi dibatalkan.",
-      PAGE_OUT_OF_RANGE: "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini.",
+      PAGE_OUT_OF_RANGE:
+        "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini. Periksa jumlah halaman dan masukkan rentang di dalamnya.",
       INVALID_PAGE_RANGE: "Rentang halaman itu tidak valid. Gunakan nomor halaman seperti 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Anda tidak bisa menghapus semua halaman. Sisakan setidaknya satu.",
       NESTING_TOO_DEEP: "File ini bersarang terlalu dalam untuk dikonversi.",
@@ -6168,11 +6540,17 @@ export const id: TranslationKeys = {
       PDF_DAMAGED: "PDF ini rusak. Proses dengan alat Perbaiki PDF, lalu coba lagi.",
       PDF_PASSWORD_PROTECTED:
         "PDF ini dilindungi kata sandi. Buka kuncinya dengan alat Buka Kunci PDF, lalu coba lagi.",
+      NO_FORM_FIELDS:
+        "PDF ini tidak memiliki kolom formulir yang dapat diisi. Hasil pindai dan formulir XFA tidak dapat diisi di sini.",
+      XFA_FORM_UNSUPPORTED:
+        "PDF ini memakai formulir XFA, yang tidak dapat diisi oleh alat ini. Ekspor dulu ke PDF AcroForm standar.",
       SVG_TOO_COMPLEX:
         "SVG ini terlalu lama dirender. Sederhanakan filter atau bentuk berulangnya, lalu coba lagi.",
       IMAGE_TOO_LARGE: "Gambar ini terlalu besar untuk diproses. Kurangi dimensinya dan coba lagi.",
       RESULT_TOO_LARGE:
         "Hasil dari pengaturan ini akan terlalu besar. Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Format berkas ini tidak dapat menyimpan resolusi cetak. Ubah ke PNG, JPEG, atau TIFF, lalu coba lagi.",
       NO_AUDIO_TRACK:
         "File ini tidak memiliki trek audio. Pilih file yang berisi audio dan coba lagi.",
       IMAGE_UNDECODABLE:
@@ -6180,15 +6558,17 @@ export const id: TranslationKeys = {
       INVALID_SETTINGS:
         "Pengaturan ini tidak cocok untuk file ini. Periksa nilainya dan coba lagi.",
       CHART_DATA_INVALID:
-        "Pembuat Grafik tidak dapat membaca data grafik dari file ini. Gunakan CSV atau JSON dengan paling banyak 100 baris, masing-masing berisi label dan angka nol atau lebih.",
+        "Pembuat Grafik tidak dapat membaca data grafik dari file ini. Gunakan CSV atau JSON dengan setiap baris berisi label dan angka nol atau lebih, dan gunakan lebih sedikit baris jika kumpulan data sangat besar.",
       NO_FACE_DETECTED:
         "Tidak ada wajah yang ditemukan. Unggah foto yang jelas, menghadap depan, dengan pencahayaan yang baik.",
       TARGET_SIZE_UNREACHABLE:
         "File ini tidak dapat diperkecil sampai ukuran target. Coba target yang lebih besar.",
+      MIN_SIZE_UNREACHABLE:
+        "File ini tidak dapat diperbesar cukup untuk ukuran minimum. Coba minimum yang lebih kecil.",
       TOO_MANY_PAGES:
         "PDF ini memiliki terlalu banyak halaman untuk diproses sekaligus. Pilih lebih sedikit halaman dan coba lagi.",
       METADATA_DAMAGED:
-        "Metadata yang ada pada gambar ini rusak, jadi tidak dapat diedit dengan aman.",
+        "Metadata yang ada pada gambar ini rusak, jadi tidak dapat diedit dengan aman. Hapus metadata terlebih dahulu, lalu coba lagi.",
       REMOTE_RESOURCES_DISABLED:
         "File ini memuat gambar atau gaya dari internet, yang tidak diizinkan server ini. Sematkan ke dalam file dan coba lagi.",
       TOO_MANY_PIXELS:
@@ -6198,7 +6578,8 @@ export const id: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Font ini tidak dapat dikonversi. Font mungkin rusak, terlalu besar, berupa koleksi font (.ttc), atau font variabel yang tidak didukung format ini.",
     },
-    generic: "Terjadi kesalahan",
+    generic:
+      "Terjadi kesalahan. Coba lagi, dan jika terus terjadi, minta admin server memeriksa log.",
     offline: "Anda sedang offline",
     reconnecting: "Menghubungkan ulang ke server...",
     connected: "Terhubung",
@@ -6209,6 +6590,8 @@ export const id: TranslationKeys = {
     connectionError: "Kesalahan koneksi",
     fileTooLarge:
       "File ini terlalu besar untuk diunggah. Coba file yang lebih kecil, atau minta admin server Anda untuk menaikkan batas unggahan.",
+    fileTooLargeWithLimit:
+      "File ini lebih besar dari batas unggahan {limit}. Coba file yang lebih kecil, atau minta admin server Anda untuk menaikkan batas unggahan.",
     featureNotInstalledForTool:
       '{tool} memerlukan fitur "{feature}". Aktifkan di Pengaturan → Fitur AI.',
     featureNotInstalled: 'Fitur "{feature}" belum terpasang. Aktifkan di Pengaturan → Fitur AI.',
@@ -6248,8 +6631,10 @@ export const id: TranslationKeys = {
     batchFailedWithStatus:
       "Kami tidak dapat menyelesaikan pemrosesan file-file ini. Coba jalankan batch lagi.",
     allFilesFailed: "Gagal memproses semua file",
-    filesFailedSuffix_one: " (1 file gagal)",
-    filesFailedSuffix_other: " ({count} file gagal)",
+    filesFailedSuffix: {
+      one: " (1 file gagal)",
+      other: " ({count} file gagal)",
+    },
     uploadTimeout: "Waktu unggah habis. Periksa koneksi Anda atau coba file yang lebih kecil.",
     processingInterrupted: "Pemrosesan terputus. Coba lagi saat terhubung kembali.",
     processingInterruptedUnconfirmed:
@@ -6259,6 +6644,12 @@ export const id: TranslationKeys = {
     fileNotFoundInBatch: "File tidak ditemukan dalam hasil batch",
     noFilesSelected: "Tidak ada file yang dipilih",
   },
+  commandPalette: {
+    placeholder: "Cari alat...",
+    empty: "Tidak ada alat ditemukan",
+    hint: "Ketik alat atau tugas untuk mencari",
+  },
+
   sidebar: {
     sponsor: "Dukung kami",
     tools: "Alat",
@@ -6273,6 +6664,10 @@ export const id: TranslationKeys = {
   toolCard: {
     pin: "Sematkan",
     unpin: "Lepas sematan",
+    aiStatusNotInstalled: "Fitur AI belum diinstal",
+    aiStatusQueued: "Fitur AI dalam antrean instalasi",
+    aiStatusInstalling: "Fitur AI sedang diinstal",
+    needsAdmin: "Butuh admin",
   },
   appLayout: {
     mobileNavTools: "Alat",
@@ -6323,6 +6718,7 @@ export const id: TranslationKeys = {
     zoomControls: "Kontrol zoom",
     dragToReorder: "Seret untuk mengurutkan ulang",
     resultResizedToFit: "Diperkecil agar muat dalam ukuran target",
+    resultFramesDropped: "Frame dikurangi agar muat dalam ukuran target",
     resultMissedTarget: "Tidak mencapai ukuran target",
     reverseOrder: "Balik urutan",
     removeFile: "Hapus {name}",
@@ -6359,8 +6755,14 @@ export const id: TranslationKeys = {
     notInstalled: "Belum terpasang",
     queued: "Mengantre untuk dipasang",
     installing: "Memasang",
-    imageNOfTotal: "Gambar {n} dari {total}",
-    processingComplete: "Gambar berhasil diproses",
+    fileNOfTotal: "File {n} dari {total}",
+    processingComplete: "Pemrosesan selesai",
+    fileStatusCompleted: "Selesai",
+    fileStatusFailed: "Gagal",
+    fileStatusProcessing: "Memproses",
+    fileStatusWaiting: "Menunggu",
+    batchRunComplete: "{completed} dari {total} selesai",
+    batchRunCompleteWithFailures: "{completed} dari {total} selesai, {failed} gagal",
     processingFailed: "Pemrosesan gagal",
     settingsDialog: "Pengaturan",
     helpDialog: "Bantuan",

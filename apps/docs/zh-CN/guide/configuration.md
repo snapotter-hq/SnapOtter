@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 0c1408ef8729
+i18n_output_hash: d1bbe93405d5
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | `BASE_PATH` | （空） | 公开的部署路径，例如 `/snapotter`。留空或设为 `/` 时在域名根路径提供服务。在运行时生效，无需重新构建镜像。 |
 | `RATE_LIMIT_PER_MIN` | `1000` | 每个 IP 每分钟的最大请求数。设为 0 可禁用速率限制。 |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | 每个 IP 每分钟对 API 密钥管理端点（列出、创建、吊销）的最大请求数。用于工具调用的密钥不受影响。设为 `0` 表示不限制。 |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | 每个 IP 每分钟对 `/api/v1/tools/{section}/{toolId}/batch` 的最大批量请求数。一个批次会携带多个文件，因此有单独的上限。设为 `0` 表示不限制。 |
 | `CORS_ORIGIN` | （空） | 以逗号分隔的 CORS 允许来源，留空则仅允许同源。 |
 | `LOG_LEVEL` | `info` | 日志详细程度。可选值：`fatal`、`error`、`warn`、`info`、`debug`、`trace`。 |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | 哪些对端可以通过 `X-Forwarded-For` 设置客户端 IP。默认值只信任私有网络中的对端，因此 Docker 网络或局域网上的反向代理会被信任，而公网客户端伪造的请求头不会。仅当你控制的代理位于公网地址之前时，才设置 `true`。 |
@@ -99,8 +100,12 @@ i18n_hash_version: 2
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0`（无限制） | 每次上传的最大文件大小，单位为 MB。设为 0 表示无限制。发布的镜像默认为 `0`；从源码构建则从 100 开始。 |
 | `MAX_BATCH_SIZE` | `0`（无限制） | 单个批处理请求中的最大文件数。设为 0 表示无限制。发布的镜像默认为 `0`；从源码构建则从 100 开始。 |
+| `MAX_URLS_PER_REQUEST` | `50` | 单次 URL 导入请求（`/api/v1/fetch-urls`）可获取的最大 URL 数量。超过上限的请求会收到指明上限的 `400`。设为 0 表示无限制。 |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | `GET /api/v1/audit-log` 接受的最大页面大小。超过该值的请求会收到注明上限的 `400`。要批量导出可调高此值，或设为 0 表示不限制。 |
 | `CONCURRENT_JOBS` | `0`（自动） | 并行运行的批处理作业数。设为 0 则根据可用 CPU 核心数自动检测。 |
 | `MAX_MEGAPIXELS` | `0`（应用不设限制） | 允许的最大图像分辨率，单位为百万像素。设为 0 可移除 SnapOtter 自身的限制。图像解码器仍会拒绝约 268 MP（16383 x 16383 像素）以上的任何图像，因此大于 268 的值不会带来额外效果。 |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | 图像 OCR 接受的最大图像尺寸（像素）。更大的上传会在任务排队前收到 `400`，错误信息会说明上限和图像尺寸。设为 0 可移除 OCR 专用上限；图像解码器仍会拒绝约 268 MP 以上的任何图像。 |
+| `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 请求最多可选择的页数。超出此限制的选择会收到标明限制的 `400`。设为 0 可取消页数限制；输出字节上限和作业期限仍然适用。 |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在没有 GPU 的主机上，AI 放大接受的最大输入，单位为百万像素。放大后的输出也被限制在该值的 16 倍以内（默认 64 MP），因此较高的放大倍数会进一步降低输入上限。更大的图像会先缩小到合适尺寸再放大；如果缩小后结果不会比原图更大，则该请求会被拒绝。Lanczos 会跳过输入上限，但不会跳过输出上限。设为 0 表示不设上限，这需要大量内存：RealESRGAN 内部始终会构建一个 4x 缓冲区。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0`（无限制） | 工作区中上传文件和已存储结果的总大小上限，单位为 GB。超过后，上传和工具请求会收到 503，直到文件在 `FILE_MAX_AGE_HOURS` 之后过期。设为 0 表示无限制；当磁盘可用空间不足 0.5 GB 时，本地存储仍会以 503 拒绝写入。发布的镜像默认为 `0`；从源码构建则从 10 开始。 |
 | `MAX_WORKER_THREADS` | `0`（自动） | 图像处理的最大工作线程数。设为 0 则根据可用 CPU 核心数自动检测。 |
@@ -115,6 +120,9 @@ i18n_hash_version: 2
 | `MAX_PIPELINE_STEPS` | `20` | 管道中的最大步骤数。设为 0 表示不设限制。 |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | 流水线步骤可请求的最大输出，以宽乘高的像素数表示（默认为 8192 x 8192）。设置要求超出该值的步骤会在流水线运行前被拒绝。设为 0 表示不设上限。 |
 | `MAX_CANVAS_PIXELS` | `0`（无限制） | 输出图像的最大画布尺寸，单位为像素。设为 0 表示不设限制。 |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 工具可输出的最大尺寸，以宽乘高的像素数表示（默认为 8192 x 8192）。更大的输出会收到标明上限的 `400`。设为 0 表示不限制像素数；单边 16383 的上限仍然生效，所以 0 最多只能到约 268 MP。运行流水线时还会检查 `MAX_PIPELINE_STEP_PIXELS`，因此当某个步骤要求更大尺寸时，请同时提高两者。 |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | 内容感知缩放作为输入或输出接受的最大宽度乘以高度（像素，默认 25 MP）。更大的输入或目标会收到一个 `400`，其中写明配置的上限。接缝裁剪比普通缩放昂贵得多，因此该值低于 `MAX_RESIZE_OUTPUT_PIXELS`。设为 0 表示不限制像素；每边 16383 的上限和 2 倍放大上限仍然适用。 |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | 每源兆像素为内容感知缩放的超时增加的秒数，最低 120 秒。超时消息会写明图像的兆像素、得到的预算以及此设置。设为 0 表示不限制每张图像的超时；长任务截止时间（`JOB_TIMEOUT_LONG_S`）仍然适用。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理之前接受的最大 SVG，单位为 MB。`0` 在这里的行为与周围各行不同。它会完全移除解析前的大小上限，而不是将其调高，所以请保持设置此项。 |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大水印图片大小，单位为 KB。更大的文件会收到 `400`，其中说明文件大小和限制。设为 0 表示不限制。 |
 | `MAX_SPLIT_GRID` | `100` | Image Split 在每个轴上接受的最大列数或行数。更大的网格会收到 `400`，其中说明限制。无论此值如何，单个请求仍限制为 400 个图块。设为 0 表示不限制轴数。 |
@@ -122,6 +130,7 @@ i18n_hash_version: 2
 | `MAX_VIDEO_DURATION_S` | `0`（无限制） | 视频工具接受的最长视频，单位为秒。更长的文件会在处理前被拒绝，错误信息中会包含时长和上限。设为 0 表示无限制。 |
 | `MAX_AUDIO_DURATION_S` | `0`（无限制） | 同上，针对音频工具。 |
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（无限制） | 视频工具接受的最高总比特率，单位为千比特每秒。设为 0 表示无限制。 |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 倒放视频接受的最长片段，单位为秒。倒放滤镜会在写出帧之前缓冲整个片段，因此较长的上传占用的内存远超其文件大小。更长的片段会收到 `400`，其中包含片段时长和所配置的上限。设为 0 表示不设倒放专用上限；`MAX_VIDEO_DURATION_S` 和任务期限仍然生效。 |
 | `PREVIEW_TIMEOUT_S` | `300` | 为视频或音频文件编码一个浏览器内预览片段的时间上限，单位为秒。文档预览改用 `LIBREOFFICE_TIMEOUT_S`。设为 0 表示不设上限。 |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | 一次 LibreOffice 转换（Word、Excel 和 PowerPoint 转 PDF、文档转换器以及文档预览）的时间上限，单位为秒。设为 `0` 表示不设上限。 |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF、PDF/A Convert 和 Compress PDF 转换 PDF 时一次 Ghostscript 处理的时间上限，单位为秒。设为 `0` 表示不设上限。任务的时间上限同样适用（Grayscale PDF 和 PDF/A Convert 为 `JOB_TIMEOUT_FAST_S`）。 |
@@ -129,6 +138,8 @@ i18n_hash_version: 2
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0`（关闭） | 以下每个辅助进程的地址空间上限，单位为 MB：媒体和文档引擎中的 ffmpeg、ffprobe、Ghostscript、qpdf、LibreOffice、pandoc 和 pdfcpu，以及图像处理中的 exiftool、HEIF、JPEG XL 和 JPEG 2000 的解码器和编码器、RAW 解码器和 ffmpeg 回退解码器。ImageMagick 不受限制，因为它有自己的内存限制，AI sidecar 同样不受限制。超出上限的进程会被终止，而不是把整个容器推向内存不足（OOM）终止器。它限制的是虚拟内存而不是常驻内存，所以请设置得远高于进程的实际用量。JPEG XL 编码器需要的最多：一张 24 MP 的图像需要约 1.8 GB，在 1 GB 时失败，而且增加线程或 CPU 对此影响不大。设置该上限期间，HEIF 编码器被限制为两个工作线程，这会让 24 MP 的编码降到约 0.8 GB，代价是编码更慢。请从 `2048` 开始，只有在测试过你最大的文件之后才调低它。设为 0 可关闭该限制，转而依靠容器内存上限。 |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | 工具请求可携带的 `settings` 字段的最大大小，单位为 KB，按 UTF-8 字节计算。超过限制的请求会收到 `400`。设为 0 表示不设限制。实际的工具设置远小于 64 KB，因此仅当客户端发送异常大的设置时才需要调高此值。 |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | 烧录字幕和嵌入字幕接受的最大字幕文件（`.srt`、`.vtt`、`.ass`），单位为 MB。更大的文件会收到 `400`，其中包含文件大小和上限。设为 0 表示不设上限。一部长片的字幕文件通常远小于 1 MB。 |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | 转换 YAML / JSON 和 XML to CSV 接受的最大输入，单位为 MB。更大的文件会收到 `400`，其中包含配置的上限。设为 0 表示不设转换专用上限；共享上传上限（`MAX_UPLOAD_SIZE_MB`）仍然适用。 |
+| `MAX_CHART_DATA_POINTS` | `100` | Chart Maker 从单个 CSV 或 JSON 输入中绘制的最大数据点数。更大的输入会收到 `400`，其中包含配置的上限。设为 0 表示不设上限；SVG 会随数据点数量增大，因此只提高到服务器能够渲染的程度。 |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | 编辑元数据写入单个标签（艺术家、描述、关键词等）的最长值，单位为字符。更长的值会收到 `400`，其中包含标签和上限。设为 0 表示不设上限。如果你存储较长的说明或描述，请调高它。标签值还必须能放入 `MAX_SETTINGS_PAYLOAD_KB` 和操作系统的单个参数上限（Linux 上为 128 KB）。 |
 
 ### AI 工具 {#ai-tools}
@@ -159,6 +170,8 @@ SnapOtter 会在容器内的 `$PATH` 上查找每个处理用的二进制文件�
 | `PDFCPU_PATH` | （空） | `pdfcpu` 的路径，部分 PDF 工具会用到。 |
 | `GS_PATH` | （空） | Ghostscript 的 `gs` 的路径，供 PDF 工具和 PDF OCR 使用。 |
 | `PANDOC_PATH` | （空） | `pandoc` 的路径，用于文档转换。 |
+| `TESSERACT_PATH` | （空） | `tesseract` 的路径，供 OCR 工具和 PDF OCR 使用。 |
+| `CAIRE_PATH` | （空） | `caire` 的路径，用于内容感知缩放。 |
 | `SNAPOTTER_FONT_FILE` | （空） | 绘制到视频上的文字所用的字体文件（烧录字幕、视频水印）。留空则使用镜像找到的第一个字体。 |
 | `SNAPOTTER_FONT_FAMILY` | （空） | `SNAPOTTER_FONT_FILE` 的字体族名称。留空表示 `Sans`。 |
 | `SNAPOTTER_HW_ACCEL` | （空） | 硬件视频编码器系列，`nvenc` 或 `vaapi`。留空则使用软件编码。 |

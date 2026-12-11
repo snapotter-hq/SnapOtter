@@ -2509,6 +2509,7 @@ function runInheritedLockMaintenance(
         finish(
           Object.assign(new Error(`OCR runtime maintenance failed: ${detail}`), {
             code,
+            signal,
             stderr,
             stdout,
           }),
@@ -2569,10 +2570,33 @@ export async function runOcrRuntimeMaintenance(
     return parsed;
   } catch (error) {
     if (isRecord(error) && typeof error.stderr === "string") {
-      throw installerError(
-        error.stderr,
-        typeof error.stdout === "string" ? error.stdout : "",
-        null,
+      const stderr = error.stderr;
+      const stdout = typeof error.stdout === "string" ? error.stdout : "";
+      const code = typeof error.code === "number" ? error.code : null;
+      const signal = typeof error.signal === "string" ? error.signal : null;
+      if (stderr.trim()) {
+        throw Object.assign(installerError(stderr, stdout, code), {
+          cause: error,
+          code,
+          signal,
+          stderr,
+          stdout,
+        });
+      }
+      // Empty stderr is what a signal kill leaves, and with nothing there no
+      // structured {"error"} line can exist to unwrap. The inherited-lock
+      // runner already names the signal or exit code in its message, so keep
+      // it rather than masking the failure as an installer that "exited null".
+      if (error instanceof Error && error.message.startsWith("OCR runtime maintenance failed:")) {
+        throw error;
+      }
+      let detail: string;
+      if (signal) detail = `terminated by ${signal}`;
+      else if (code !== null) detail = `exited ${code}`;
+      else detail = error instanceof Error ? error.message : String(error);
+      throw Object.assign(
+        new Error(`OCR runtime maintenance failed: ${detail}`, { cause: error }),
+        { code, signal, stderr, stdout },
       );
     }
     throw error;

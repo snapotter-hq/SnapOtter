@@ -31,7 +31,10 @@ import { logger } from "../lib/logger.js";
 import {
   checkLoginThrottle,
   clearLoginFailures,
+  LOGIN_THROTTLE_MESSAGE,
+  LOGIN_THROTTLED,
   type LoginThrottleConfig,
+  loginRateLimitError,
   recordLoginFailure,
 } from "../lib/login-throttle.js";
 import { authAttempts } from "../lib/metrics.js";
@@ -652,7 +655,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     "/api/auth/login",
     {
       bodyLimit: AUTH_BODY_LIMIT_BYTES,
-      config: { rateLimit: { max: getLoginAttemptLimit, timeWindow: "1 minute" } },
+      config: {
+        rateLimit: {
+          // Per-IP abuse protection, separate from the per-username lockout
+          // below. Its reply names the IP scope so the two 429s are not
+          // mistaken for one another (#4429).
+          max: getLoginAttemptLimit,
+          timeWindow: "1 minute",
+          errorResponseBuilder: loginRateLimitError,
+        },
+      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       if (!env.AUTH_ENABLED) {
@@ -711,8 +723,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         trackPasswordFailure("rate_limited");
         reply.header("Retry-After", String(throttle.retryAfterS));
         return reply.status(429).send({
-          error: "Too many failed login attempts. Try again later.",
-          code: "LOGIN_THROTTLED",
+          error: LOGIN_THROTTLE_MESSAGE,
+          code: LOGIN_THROTTLED,
           retryAfter: throttle.retryAfterS,
         });
       }
@@ -1050,7 +1062,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           .from(schema.sessions)
           .where(eq(schema.sessions.id, sessionId));
 
-        if (session?.idToken && env.OIDC_ENABLED) {
+        // OIDC_RP_LOGOUT=false keeps the provider session alive on purpose, so
+        // the local session below is still destroyed without touching the IdP
+        // (#1057).
+        if (session?.idToken && env.OIDC_ENABLED && env.OIDC_RP_LOGOUT) {
           // A null endpoint means a local-only logout without a fault: the IdP
           // advertises no end_session_endpoint. A process that hasn't run
           // discovery yet runs it now instead of skipping the IdP (#1787). A
@@ -1096,7 +1111,12 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
                 });
               }
               url.searchParams.set("id_token_hint", session.idToken);
-              url.searchParams.set("post_logout_redirect_uri", `${env.EXTERNAL_URL}/login`);
+              // Empty OIDC_POST_LOGOUT_URL keeps the default: the app's login
+              // page under EXTERNAL_URL, as it has always been (#1057).
+              url.searchParams.set(
+                "post_logout_redirect_uri",
+                env.OIDC_POST_LOGOUT_URL || `${env.EXTERNAL_URL}/login`,
+              );
               logoutUrl = url.toString();
             }
           } catch (err) {
@@ -1543,6 +1563,12 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       }
 
       if (inserted === "limit") {
+        await auditFromRequest(request)("USER_CREATE_FAILED", {
+          adminId: admin.id,
+          username: admin.username,
+          newUsername: body.username,
+          reason: "user_limit_reached",
+        });
         return reply.status(403).send({
           error: `User limit reached (${env.MAX_USERS} max)`,
           code: "USER_LIMIT_REACHED",
@@ -2117,6 +2143,7 @@ export const PUBLIC_PATHS = [
   "/api/v1/jobs/",
   "/api/docs",
   "/api/v1/openapi.yaml",
+  "/api/v1/openapi.json",
   "/api/v1/meme-templates/",
   "/api/v1/scim/",
 ];

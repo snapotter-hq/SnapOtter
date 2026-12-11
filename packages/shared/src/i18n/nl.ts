@@ -15,6 +15,7 @@ export const nl: TranslationKeys = {
     process: "Verwerken",
     download: "Downloaden",
     cancel: "Annuleren",
+    typeToConfirm: 'Typ "{text}" om te bevestigen',
     save: "Opslaan",
     delete: "Verwijderen",
     settings: "Instellingen",
@@ -50,6 +51,17 @@ export const nl: TranslationKeys = {
     privacyPolicy: "Privacybeleid",
     pageNotFound: "Pagina niet gevonden",
     pageNotFoundDescription: "De pagina die je zoekt bestaat niet of is verplaatst.",
+  },
+  toolSubmit: {
+    enterWidthOrHeight: "Voer een breedte, hoogte of voorinstelling in",
+    enterPercentage: "Voer een schaalpercentage in",
+    percentageTooLarge: "Het schaalpercentage is hoger dan het maximum",
+    enterTargetSize: "Voer een doelgrootte in",
+    enterCropSize: "Voer een uitsnijbreedte en -hoogte in",
+    enterPageRange: "Voer een paginabereik in",
+    invalidDimensions: "Voer een breedte of hoogte binnen het toegestane bereik in",
+    areaTooLarge: "De breedte en hoogte beslaan te veel pixels",
+    enterContentAwareSize: "Voer een breedte of hoogte in, of schakel vierkant schalen in",
   },
   feedback: {
     navLabel: "Feedback geven",
@@ -708,11 +720,17 @@ export const nl: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Afbeelding herschalen",
-      description: "Formaat wijzigen op pixels, percentage of social media-presets",
+      description:
+        "Formaat wijzigen op pixels, percentage of presets voor social media en examenpasfoto's",
     },
     crop: {
       name: "Afbeelding bijsnijden",
       description: "Vrij bijsnijden, beeldverhouding-presets, vormsnit",
+    },
+    "document-scanner": {
+      name: "Document scannen",
+      description:
+        "Detecteer de paginarand, corrigeer de perspectief en maak van een telefoonfoto een platte scan",
     },
     rotate: {
       name: "Afbeelding draaien & spiegelen",
@@ -724,7 +742,8 @@ export const nl: TranslationKeys = {
     },
     compress: {
       name: "Afbeelding comprimeren",
-      description: "Bestandsgrootte verkleinen op kwaliteit of doelgrootte",
+      description:
+        "Verklein de bestandsgrootte op kwaliteit of doelgrootte, of verhoog tot een minimum",
     },
     "compress-image-to-20kb": {
       name: "Afbeelding comprimeren tot 20 KB",
@@ -746,6 +765,11 @@ export const nl: TranslationKeys = {
       name: "Afbeelding comprimeren tot 500 KB",
       description: "Bestandsgrootte van een afbeelding verkleinen tot onder 500 KB",
     },
+    "signature-for-forms": {
+      name: "Handtekening voor formulieren",
+      description:
+        "Snijd de handtekening tot de inkt bij, zet de exacte pixelmaat en blijf onder de KB-limiet",
+    },
     "optimize-for-web": {
       name: "Optimaliseren voor web",
       description:
@@ -762,6 +786,10 @@ export const nl: TranslationKeys = {
     "edit-metadata": {
       name: "Afbeeldingsmetadata bewerken",
       description: "EXIF, IPTC, XMP, GPS, trefwoorden en datums bewerken",
+    },
+    "image-dpi": {
+      name: "Afbeeldings-DPI instellen",
+      description: "Stel de afdrukresolutie (DPI) in of wijzig deze en toon de DPI van het bestand",
     },
     "bulk-rename": {
       name: "Bulk hernoemen",
@@ -1020,8 +1048,7 @@ export const nl: TranslationKeys = {
     },
     "chart-maker": {
       name: "Grafiekmaker",
-      description:
-        "Maak staaf-, lijn- of cirkeldiagrammen van CSV- of JSON-gegevens, tot 100 rijen",
+      description: "Maak staaf-, lijn- of cirkeldiagrammen van CSV- of JSON-gegevens",
     },
     "convert-video": {
       name: "Video converteren",
@@ -1073,11 +1100,12 @@ export const nl: TranslationKeys = {
     },
     "video-loudnorm": {
       name: "Video-audio normaliseren",
-      description: "Normaliseer het audiovolume van video naar uitzendstandaard",
+      description: "Normaliseer het audiovolume van video naar -16 LUFS voor streaming en podcasts",
     },
     "aspect-pad": {
       name: "Beeldverhouding opvullen",
-      description: "Voeg effen kleurbalken toe voor een gewenste beeldverhouding",
+      description:
+        "Pas een video aan op een social beeldverhouding met balken, vervaging of bijsnijden",
     },
     "blur-pad": {
       name: "Wazige opvulling",
@@ -1158,7 +1186,7 @@ export const nl: TranslationKeys = {
     },
     "normalize-audio": {
       name: "Audio normaliseren",
-      description: "Egaliseer de luidheid naar uitzendstandaardniveaus",
+      description: "Normaliseer audio naar -16 LUFS voor streaming en podcasts",
     },
     "fade-audio": {
       name: "Audio faden",
@@ -1335,6 +1363,10 @@ export const nl: TranslationKeys = {
       name: "PDF afvlakken",
       description: "Verwerk formulieren en annotaties in de pagina-inhoud",
     },
+    "fill-pdf-form": {
+      name: "PDF-formulier invullen",
+      description: "Typ in de velden van een PDF-formulier en flatten het resultaat",
+    },
     "redact-pdf": {
       name: "PDF zwartlakken",
       description: "Verwijder tekst permanent (geverifieerde echte redactie)",
@@ -1343,6 +1375,10 @@ export const nl: TranslationKeys = {
       name: "PDF naar tekst",
       description: "Extraheer platte tekst uit een PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF naar Excel",
+      description: "Tabellen uit een pdf naar een werkmap exporteren, een blad per tabel",
+    },
     "pdf-to-markdown": {
       name: "PDF naar Markdown",
       description: "Behoudt koppen, lijsten en tabellen waar de PDF ze heeft",
@@ -1350,6 +1386,10 @@ export const nl: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF naar Word",
       description: "Ideaal voor tekst-PDF's; gescande pagina's vereisen OCR",
+    },
+    "extract-pdf-images": {
+      name: "Afbeeldingen uit PDF halen",
+      description: "Haalt de ingesloten afbeeldingen uit een PDF op hun oorspronkelijke resolutie",
     },
     "pdf-metadata": {
       name: "PDF-metadata",
@@ -1394,6 +1434,10 @@ export const nl: TranslationKeys = {
     "csv-json": {
       name: "CSV naar JSON",
       description: "Converteer tussen CSV en JSON, beide richtingen",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel naar SQL",
+      description: "Zet CSV-, TSV- of Excel-gegevens om in SQL CREATE TABLE- en INSERT-opdrachten",
     },
     "json-xml": {
       name: "JSON naar XML",
@@ -1456,6 +1500,11 @@ export const nl: TranslationKeys = {
       cancelNotAllowed:
         "Annuleren lukt niet: je bent afgemeld of mag deze verwerking niet stoppen. Hij loopt nog.",
       cancelFailed: "Annuleren is mislukt. De verwerking loopt nog, probeer het opnieuw.",
+      queuedWaiting: "In de wachtrij, wacht op een vrije plek",
+      queuedPosition: {
+        one: "In de wachtrij, positie 1",
+        other: "In de wachtrij, positie {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Je browser ondersteunt dit mediaformaat niet.",
@@ -1618,6 +1667,12 @@ export const nl: TranslationKeys = {
       compressionMode: "Compressiemodus",
       targetSize: "Doelgrootte",
       quality: "Kwaliteit",
+      minimumSize: "Minimale grootte",
+      submitMinSize: "Verhogen tot {size} KB",
+      minSizeAlready: "Al {size} KB, boven het minimum van {min} KB.",
+      minSizeRaised: "Verhoogd tot {size} KB om het minimum van {min} KB te halen.",
+      minSizeUpscaled: "Opgeschaald naar {width} × {height} om {min} KB te halen.",
+      minSizePadded: "Aangevuld met metadata-opvulling om {min} KB te halen.",
       smallestFile: "Kleinste bestand",
       bestQuality: "Beste kwaliteit",
       submit: "Comprimeren",
@@ -1626,10 +1681,38 @@ export const nl: TranslationKeys = {
       resizedToFit: "Verkleind tot {width} × {height} om binnen {size} KB te passen",
       batchResized:
         "{count} van {total} afbeeldingen zijn verkleind om binnen {size} KB te passen.",
+      framesDroppedToFit: "{kept} van {original} frames behouden om binnen {size} KB te passen",
+      batchFramesDropped:
+        "Bij {count} van {total} afbeeldingen zijn frames weggelaten om binnen {size} KB te passen.",
       progressLabel: "Comprimeren",
       original: "Origineel: {size} KB",
       processed: "Verwerkt: {size} KB",
       saved: "Bespaard: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Maak het papier wit, snijd tot de inkt bij en zet de handtekening op de exacte pixelmaat die het formulier vraagt. De run wordt geweigerd als het resultaat niet onder de groottelimiet past.",
+      preset: "Portaalformaat",
+      presetCustom: "Aangepast formaat",
+      width: "Breedte (px)",
+      height: "Hoogte (px)",
+      background: "Achtergrond",
+      white: "Wit",
+      transparent: "Transparant",
+      format: "Formaat",
+      transparentNeedsPng:
+        "Een transparante achtergrond vereist PNG, dus het bestand wordt als PNG opgeslagen.",
+      maxSizeKb: "Maximale grootte (KB)",
+      capHint:
+        "Past de handtekening op de exacte pixelmaat niet onder deze limiet, dan mislukt de run met de getallen in plaats van een te groot bestand terug te geven.",
+      threshold: "Inktdrempel",
+      thresholdHint: "Lager houdt alleen donkere streken; hoger houdt ook vage penstreken.",
+      enterSize: "Voer eerst de exacte pixelmaat en een groottelimiet in.",
+      submit: "Handtekening voorbereiden",
+      submitBatch: "{count} handtekeningen voorbereiden",
+      progressLabel: "Handtekening voorbereiden",
+      progressLabelBatch: "{count} handtekeningen voorbereiden",
+      resultSize: "{size} KB op {width} x {height} px",
     },
     resize: {
       auto: "Automatisch",
@@ -1662,6 +1745,17 @@ export const nl: TranslationKeys = {
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       maxPercentageExceeded: "Gebruik een schaal van 1 tot {max}%.",
     },
+    examPresets: {
+      title: "Examen- en identiteitsfoto",
+      note: "Officiële foto- en handtekeningformaten voor sollicitaties, toelatingen en visa. Comprimeer tot de KB-limiet voordat je uploadt.",
+      photo: "Foto",
+      signature: "Handtekening",
+      noPixels: "Geen pixelformaat",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Tot {max} KB",
+      source: "Bron:",
+      checked: "gecontroleerd op {date}",
+    },
     crop: {
       width: "Breedte",
       height: "Hoogte",
@@ -1686,6 +1780,25 @@ export const nl: TranslationKeys = {
       progressLabel: "Bijsnijden",
       free: "Vrij",
     },
+    "document-scanner": {
+      mode: "Uitvoer",
+      color: "Kleur",
+      grayscale: "Grijstinten",
+      blackWhite: "Zwart-wit",
+      autoDetect: "Paginaranden automatisch detecteren",
+      autoDetectHint:
+        "Zet dit uit en stel de vier hoeken handmatig in als de pagina niet afsteekt tegen de achtergrond.",
+      corners: "Paginahoeken (% van breedte en hoogte)",
+      topLeft: "Linksboven",
+      topRight: "Rechtsboven",
+      bottomRight: "Rechtsonder",
+      bottomLeft: "Linksonder",
+      x: "X",
+      y: "Y",
+      scan: "Document scannen",
+      scanBatch: "{count} documenten scannen",
+      scanning: "Document wordt gescand...",
+    },
     rotate: {
       rotate90CounterClockwise: "90° linksom draaien",
       rotate180: "180° draaien",
@@ -1698,6 +1811,7 @@ export const nl: TranslationKeys = {
       flip: "Spiegelen",
       horizontal: "Horizontaal",
       vertical: "Verticaal",
+      transparentBackground: "Transparante achtergrond",
       resetAllChanges: "Alle wijzigingen resetten",
       submit: "Toepassen",
       submitBatch: "Toepassen ({count} bestanden)",
@@ -1761,8 +1875,10 @@ export const nl: TranslationKeys = {
       viewOnMap: "Op kaart bekijken",
       locationWarning:
         "Deze afbeelding bevat je precieze locatie. Overweeg GPS-data te verwijderen voor het delen.",
-      metadataSections: "{count} metadata-sectie gevonden",
-      metadataSectionsPlural: "{count} metadata-secties gevonden",
+      metadataSections: {
+        one: "{count} metadata-sectie gevonden",
+        other: "{count} metadata-secties gevonden",
+      },
       metadataRemoved: "Metadata verwijderd: {size} KB",
       submit: "Metadata verwijderen",
       progressLabel: "Metadata verwijderen",
@@ -1831,6 +1947,28 @@ export const nl: TranslationKeys = {
       progressLabel: "Metadata schrijven",
       inspectFailed: "Bestand inspecteren mislukt",
     },
+    "image-dpi": {
+      targetDpi: "Doel-DPI",
+      mode: "Modus",
+      metadataOnly: "Alleen de tag wijzigen",
+      resample: "Pixels opnieuw bemonsteren",
+      currentDpi: "Huidige DPI",
+      noDensity: "Geen DPI gevonden",
+      noDensityHint:
+        "Deze afbeelding heeft geen DPI, dus de pixels blijven gelijk en de nieuwe waarde bepaalt alleen de afdrukgrootte.",
+      readingDpi: "DPI lezen...",
+      dpiReadFailed:
+        "De DPI van deze afbeelding kon niet worden gelezen. Je kunt er alsnog een instellen.",
+      metadataOnlyOutcome:
+        "De pixels blijven {width} x {height}. Afdruk op {widthIn} x {heightIn} inch.",
+      resampleOutcome:
+        "Afdruk op {widthIn} x {heightIn} inch. De pixels worden {width} x {height}.",
+      unsupportedFormat:
+        "Dit formaat kan geen afdrukresolutie opslaan. Converteer het eerst naar PNG, JPEG of TIFF.",
+      submit: "DPI instellen",
+      submitBatch: "DPI instellen ({count} bestanden)",
+      progressLabel: "DPI instellen",
+    },
     "bulk-rename": {
       pattern: "Patroon",
       patternHint: "Variabelen: {{index}}, {{padded}}, {{original}}",
@@ -1845,8 +1983,10 @@ export const nl: TranslationKeys = {
     "image-to-pdf": {
       preview: "Voorbeeld",
       targetMetWithQuality: "Doel bereikt (JPEG-kwaliteit: {quality}%)",
-      imageCount: "{count} afbeelding wordt geconverteerd naar {mode}",
-      imageCountPlural: "{count} afbeeldingen worden geconverteerd naar {mode}",
+      imageCount: {
+        one: "{count} afbeelding wordt geconverteerd naar {mode}",
+        other: "{count} afbeeldingen worden geconverteerd naar {mode}",
+      },
       singlePdfMode: "een enkele PDF, een afbeelding per pagina",
       separatePdfMode: "aparte PDFs, een per afbeelding",
       combineAllImages: "Alle afbeeldingen samenvoegen in een PDF",
@@ -1883,17 +2023,25 @@ export const nl: TranslationKeys = {
       generatingPagePreviews: "Paginavoorbeelden genereren...",
       selectAll: "Alles selecteren",
       deselectAll: "Alles deselecteren",
-      convertingSelected: "{count} pagina converteren...",
-      convertingSelectedPlural: "{count} pagina's converteren...",
-      pagesConverted: "{count} pagina geconverteerd",
-      pagesConvertedPlural: "{count} pagina's geconverteerd",
-      selectedOfPages: "{selected} van {total} pagina geselecteerd",
-      selectedOfPagesPlural: "{selected} van {total} pagina's geselecteerd",
+      convertingSelected: {
+        one: "{count} pagina converteren...",
+        other: "{count} pagina's converteren...",
+      },
+      pagesConverted: {
+        one: "{count} pagina geconverteerd",
+        other: "{count} pagina's geconverteerd",
+      },
+      selectedOfPages: {
+        one: "{selected} van {total} pagina geselecteerd",
+        other: "{selected} van {total} pagina's geselecteerd",
+      },
       pageAlt: "Pagina {page}",
       dropPdf: "Sleep een PDF hierheen of klik om te selecteren",
       readingPdf: "PDF lezen...",
-      pageCount: "{count} pagina",
-      pageCountPlural: "{count} pagina's",
+      pageCount: {
+        one: "{count} pagina",
+        other: "{count} pagina's",
+      },
       outputFormat: "Uitvoerformaat",
       quality: "Kwaliteit",
       resolutionDpi: "Resolutie (DPI)",
@@ -1909,9 +2057,40 @@ export const nl: TranslationKeys = {
       allPages: "Alle pagina's",
       pagesHint: "bijv. 1-3, 5, 8-10 (document heeft {count} pagina's)",
       converting: "Converteren...",
-      submit: "{count} pagina converteren",
-      submitPlural: "{count} pagina's converteren",
+      submit: {
+        one: "{count} pagina converteren",
+        other: "{count} pagina's converteren",
+      },
       downloadAllZip: "Alles downloaden (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pagina's",
+      allPages: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10. Laat leeg om elke pagina te lezen.",
+      minSize: "Minimale grootte (px)",
+      minSizeHint:
+        "Slaat afbeeldingen over die smaller of lager zijn dan dit. 0 behoudt elke grootte.",
+      outputFormat: "Uitvoerformaat",
+      formatOriginal: "Origineel behouden",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Origineel behouden gebruikt de bytes die in de PDF zijn opgeslagen. CMYK- en gemaskeerde afbeeldingen worden naar PNG geconverteerd zodat ze goed openen.",
+      submit: "Afbeeldingen extraheren",
+      submitBatch: "Afbeeldingen uit {count} PDF's halen",
+      progressLabel: "Afbeeldingen worden geëxtraheerd",
+      resultCount: {
+        one: "{count} afbeelding geëxtraheerd",
+        other: "{count} afbeeldingen geëxtraheerd",
+      },
+      skippedSmall: {
+        one: "{count} kleinere afbeelding overgeslagen",
+        other: "{count} kleinere afbeeldingen overgeslagen",
+      },
+      skippedLarge: {
+        one: "{count} afbeelding was te groot om te extraheren",
+        other: "{count} afbeeldingen waren te groot om te extraheren",
+      },
     },
     favicon: {
       preview: "Voorbeeld",
@@ -1930,16 +2109,20 @@ export const nl: TranslationKeys = {
       multipleHint: "Elk van de {count} afbeeldingen krijgt een eigen map in het ZIP.",
       generatedSizes: "Gegenereerde formaten (per afbeelding)",
       plusManifest: "+ manifest.json + HTML-snippet",
-      submit: "Favicons genereren ({count} afbeelding)",
-      submitPlural: "Favicons genereren ({count} afbeeldingen)",
+      submit: {
+        one: "Favicons genereren ({count} afbeelding)",
+        other: "Favicons genereren ({count} afbeeldingen)",
+      },
       downloadZip: "Favicons-ZIP downloaden",
       progressLabel: "Favicons genereren",
       generationFailed: "De favicon kon niet worden gegenereerd. Probeer een andere afbeelding.",
       networkError: "Netwerkfout tijdens het genereren van de favicon",
       timeout: "Time-out van verzoek: de server is mogelijk overbelast",
       uploadingImages: "Afbeeldingen uploaden...",
-      processingImagesOne: "{count} afbeelding verwerken...",
-      processingImagesOther: "{count} afbeeldingen verwerken...",
+      processingImages: {
+        one: "{count} afbeelding verwerken...",
+        other: "{count} afbeeldingen verwerken...",
+      },
     },
     "adjust-colors": {
       light: "Licht",
@@ -2244,6 +2427,13 @@ export const nl: TranslationKeys = {
       pages: "Pagina's",
       pagesPlaceholder: "alles, 1-3, 5",
       pagesHint: "Voer paginanummers of bereiken in (bijv. 1-3, 5, 8-10). Max 50 pagina's.",
+      outputFormat: "Uitvoer",
+      outputText: "Platte tekst (.txt)",
+      outputPdf: "Doorzoekbare pdf",
+      outputPdfHint:
+        "Een doorzoekbare pdf vereist de kwaliteit Snel. Schakel over naar Snel of kies platte tekst.",
+      submitPdf: "Doorzoekbare pdf maken",
+      submitBatchPdf: "Doorzoekbare pdf's maken ({count} bestanden)",
       submit: "Tekst extraheren",
       submitBatch: "Tekst extraheren ({count} bestanden)",
       progressLabel: "Tekst uit PDF extraheren",
@@ -2640,6 +2830,9 @@ export const nl: TranslationKeys = {
       language: "Taal",
       autoDetect: "Automatisch detecteren",
       outputFormat: "Uitvoerformaat",
+      model: "Model",
+      modelHelp:
+        "Small is de standaard. Grotere modellen zijn nauwkeuriger maar langzamer; op een CPU kan een lang bestand meerdere keren zijn lengte kosten.",
       plainText: "Platte tekst",
       submit: "Transcriberen",
       submitBatch: "Transcriberen ({count} bestanden)",
@@ -2831,6 +3024,9 @@ export const nl: TranslationKeys = {
       channels: "Kanalen",
       colorSpace: "Kleurruimte",
       density: "Dichtheid",
+      dpiValue: "{dpi} DPI",
+      printSize: "Afdrukformaat",
+      printSizeValue: "{widthIn} x {heightIn} inch ({widthCm} x {heightCm} cm)",
       bitDepth: "Bitdiepte",
       progressive: "Progressief",
       pages: "Pagina's",
@@ -2872,8 +3068,10 @@ export const nl: TranslationKeys = {
       downloadGrouped: "Gegroepeerd downloaden",
       downloadUniqueOnly: "Alleen unieke downloaden",
       reScanWithDifferentSettings: "Opnieuw scannen met andere instellingen",
-      skippedFileOne: "{count} bestand kon niet worden geanalyseerd",
-      skippedFileOther: "{count} bestanden konden niet worden geanalyseerd",
+      skippedFile: {
+        one: "{count} bestand kon niet worden geanalyseerd",
+        other: "{count} bestanden konden niet worden geanalyseerd",
+      },
       uploadingPercent: "Uploaden... {percent}%",
       scanImages: "{count} afbeeldingen scannen",
       preset: "Voorinstelling",
@@ -3021,8 +3219,10 @@ export const nl: TranslationKeys = {
       copyAll: "Alles kopiëren",
       copyValue: "Waarde kopiëren",
       scanBarcodesBatch: "Barcodes scannen ({count} bestanden)",
-      foundBarcode: "{count} barcode gevonden",
-      foundBarcodePlural: "{count} barcodes gevonden",
+      foundBarcode: {
+        one: "{count} barcode gevonden",
+        other: "{count} barcodes gevonden",
+      },
       submit: "Barcodes scannen",
       submitBatch: "Scannen ({count} bestanden)",
       scanning: "Scannen...",
@@ -3069,8 +3269,10 @@ export const nl: TranslationKeys = {
       creating: "Maken...",
       sizeKbIn: "{size} KB in",
       sizeKbOut: "{size} KB uit",
-      imagesLoadedOne: "{count} afbeelding geladen",
-      imagesLoadedOther: "{count} afbeeldingen geladen",
+      imagesLoaded: {
+        one: "{count} afbeelding geladen",
+        other: "{count} afbeeldingen geladen",
+      },
       bestForImages: "Ideaal voor {count} afbeeldingen",
       inputTotalKb: "Totale invoer: {size} KB",
       collageKb: "Collage: {size} KB",
@@ -3612,6 +3814,18 @@ export const nl: TranslationKeys = {
       progressLabel: "Converteren",
     },
     "compress-video": {
+      mode: "Modus",
+      modeQuality: "Kwaliteit",
+      modeTargetSize: "Doelgrootte",
+      preset: "Groottevoorinstelling",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-mail",
+      presetCustom: "Aangepast",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Past het beeld in je doel door een bitrate te kiezen. Doelen die te klein zijn voor een kijkbaar beeld mislukken in plaats van een diashow op te leveren.",
+      targetReached: "Doel van {target} gehaald (resultaat: {size}).",
       quality: "Compressie",
       light: "Licht",
       balanced: "Gebalanceerd",
@@ -3708,24 +3922,36 @@ export const nl: TranslationKeys = {
       progressLabel: "Snelheid wijzigen",
     },
     "reverse-video": {
-      hint: "Beperkt tot clips van maximaal 5 minuten",
+      hint: "Standaard beperkt tot clips van maximaal 5 minuten",
       submit: "Omkeren",
       submitBatch: "Omkeren ({count} bestanden)",
       progressLabel: "Omkeren",
     },
     "video-loudnorm": {
-      hint: "Normaliseert audio naar de EBU R128-uitzendstandaard",
+      hint: "Normaliseert audio naar -16 LUFS voor streaming en podcasts",
       submit: "Normaliseren",
       submitBatch: "Normaliseren ({count} bestanden)",
       progressLabel: "Normaliseren",
     },
     "aspect-pad": {
       target: "Doelverhouding",
+      presetReels: "9:16 - Reels, TikTok, Shorts (staand)",
+      presetFeed: "4:5 - Instagram-feed",
+      presetSquare: "1:1 - Instagram-vierkant",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Aangepaste verhouding",
+      fill: "Vulling",
+      fillPad: "Vullen met kleur",
+      fillBlur: "Vervagde achtergrond",
+      fillCrop: "Bijsnijden om te vullen",
+      ratioW: "Breedteverhouding",
+      ratioH: "Hoogteverhouding",
+      blur: "Vervagingssterkte",
       color: "Achtergrondkleur",
       colorHint: "HEX-kleur, bijv. #000000",
-      submit: "Opvullen",
-      submitBatch: "Opvullen ({count} bestanden)",
-      progressLabel: "Opvullen",
+      submit: "Formatteren",
+      submitBatch: "Formatteren ({count} bestanden)",
+      progressLabel: "Formatteren",
     },
     "blur-pad": {
       target: "Doelverhouding",
@@ -3869,6 +4095,12 @@ export const nl: TranslationKeys = {
     },
     "convert-audio": {
       format: "Uitvoerformaat",
+      mode: "Modus",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Doelgrootte",
+      targetSize: "Doelbestandsgrootte",
+      targetSizeHint: "MP3 en M4A kiezen de bitrate die op of onder deze grootte blijft.",
+      targetReached: "Doel gehaald: {size} van {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Samplefrequentie (Hz)",
       sampleRatePreserve: "Origineel behouden",
@@ -3907,7 +4139,7 @@ export const nl: TranslationKeys = {
       progressLabel: "Volume aanpassen",
     },
     "normalize-audio": {
-      hint: "EBU R128-luidheidsnormalisatie",
+      hint: "Normaliseert audio naar -16 LUFS voor streaming en podcasts",
       submit: "Normaliseren",
       submitBatch: "Normaliseren ({count} bestanden)",
       progressLabel: "Normaliseren",
@@ -4213,6 +4445,8 @@ export const nl: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Pagina's per vel",
+      border: "Paginakaders",
+      margin: "Marge (punten)",
       submit: "Rangschikken",
       submitBatch: "Rangschikken ({count} bestanden)",
       progressLabel: "Rangschikken",
@@ -4259,6 +4493,19 @@ export const nl: TranslationKeys = {
       submit: "Afvlakken",
       submitBatch: "Afvlakken ({count} bestanden)",
       progressLabel: "Afvlakken",
+    },
+    "fill-pdf-form": {
+      loading: "Formuliervelden lezen…",
+      noFields: "Geen invulbare formuliervelden gevonden in deze PDF.",
+      noFieldsHint: "Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      signature:
+        "Deze PDF heeft alleen handtekeningvelden. Gebruik PDF ondertekenen om een handtekening toe te voegen.",
+      readOnly: "alleen-lezen",
+      readError: "Deze PDF kon niet worden gelezen.",
+      flatten: "Formulier flatten na invullen",
+      flattenHint: "Geflatten waarden kunnen daarna niet meer worden bewerkt.",
+      submit: "PDF invullen",
+      progressLabel: "Formulier invullen",
     },
     "sign-pdf": {
       savedSignature: "opgeslagen handtekening",
@@ -4314,6 +4561,29 @@ export const nl: TranslationKeys = {
         "{count} van de {total} pagina's hebben geen leesbare tekstlaag, dus hun deel van de .txt kan onleesbaar zijn. OCR kan die pagina's lezen.",
       partlyUnreadablePages:
         "Op {count} van de {total} pagina's staat een deel van de tekst in een lettertype dat niet naar leesbare tekens verwijst, dus die regels kunnen onleesbaar zijn in de .txt. OCR kan ze lezen.",
+    },
+    "pdf-to-excel": {
+      mode: "Extractie",
+      modeTables: "Alleen tabellen",
+      modeTablesHint:
+        "Een blad per gevonden tabel. Vindt tabellen die met lijnen zijn getekend; een tabel die alleen met witruimte is opgebouwd kan cellen samenvoegen of splitsen.",
+      modeText: "Alle tekst",
+      modeTextHint:
+        "Een blad per pagina, een rij per tekstregel. Gebruik dit als de tabellen geen lijnen hebben en de modus alleen tabellen niets vindt.",
+      output: "Uitvoer",
+      outputXlsx: "Excel-werkmap (.xlsx)",
+      outputCsv: "CSV-bestanden (.zip)",
+      pages: "Pagina's",
+      pagesPlaceholder: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10",
+      submit: "Naar Excel exporteren",
+      submitBatch: "Naar Excel exporteren ({count} bestanden)",
+      progressLabel: "Tabellen extraheren",
+      scannedHint:
+        "Deze pdf bevat geen leesbare tekst om te extraheren. OCR kan hem lezen, maar dat duurt langer en vereist dat het OCR-AI-pakket is geïnstalleerd.",
+      runOcr: "OCR uitvoeren op deze pdf",
+      scannedPages:
+        "{count} van de {total} pagina's bevatte geen tekst en is overgeslagen. Voer eerst OCR uit op die pagina's als ze tabellen bevatten.",
     },
     "pdf-to-markdown": {
       submit: "Converteren naar Markdown",
@@ -4390,9 +4660,25 @@ export const nl: TranslationKeys = {
     },
     "csv-json": {
       pretty: "Opgemaakte uitvoer",
+      typed: "Getypeerde waarden",
+      typedHint:
+        "Schrijft getallen en true/false als JSON-getallen en -booleans, en lege cellen als null. Voorloopnullen en getallen die te groot zijn voor JavaScript blijven tekst.",
       submit: "Converteren",
       submitBatch: "Converteren ({count} bestanden)",
       progressLabel: "Converteren",
+    },
+    "csv-to-sql": {
+      tableName: "Tabelnaam",
+      dialect: "SQL-dialect",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE opnemen",
+      rowsPerInsert: "Rijen per INSERT",
+      sheet: "Werkbladnummer",
+      submit: "Naar SQL omzetten",
+      submitBatch: "Naar SQL omzetten ({count} bestanden)",
+      progressLabel: "Omzetten",
     },
     "json-xml": {
       pretty: "Opgemaakte uitvoer",
@@ -4536,6 +4822,7 @@ export const nl: TranslationKeys = {
     nextImage: "Volgende afbeelding",
     imageCounter: "{current} / {total}",
     settingsLabel: "Instellingen",
+    docsLink: "Docs",
     downloadAllZip: "Alles downloaden (ZIP)",
     hideSettings: "Instellingen verbergen",
     imageArea: "Afbeeldingsgebied",
@@ -4566,6 +4853,8 @@ export const nl: TranslationKeys = {
       "De ffmpeg van deze server mist de encoder {encoder}, dus het voorbeeld kan niet worden gemaakt. Neem contact op met je beheerder.",
     previewEngineUnavailable:
       "ffmpeg is niet geïnstalleerd op deze server, dus het voorbeeld kan niet worden gemaakt. Vraag je beheerder om ffmpeg te installeren of FFMPEG_PATH in te stellen.",
+    previewStorageFull:
+      "De opslag van de server is vol, dus het voorbeeld kan niet worden gemaakt. Vraag je beheerder om ruimte vrij te maken.",
     previewProgressMessages: [
       "De otter warmt op...",
       "Pixels worden vermalen...",
@@ -5263,6 +5552,11 @@ export const nl: TranslationKeys = {
   },
   settings: {
     heading: "Instellingen",
+    discardTitle: "Niet-opgeslagen wijzigingen verwerpen?",
+    discardBody: "Deze sectie heeft wijzigingen die je nog niet hebt opgeslagen.",
+    discardKeepEditing: "Doorgaan met bewerken",
+    discardConfirm: "Verwerpen",
+    discardSave: "Opslaan",
     nav: {
       general: "Algemeen",
       systemSettings: "Systeeminstellingen",
@@ -5286,6 +5580,8 @@ export const nl: TranslationKeys = {
       defaultToolViewDescription: "Hoe gereedschap wordt weergegeven op de startpagina",
       sidebarOption: "Zijbalk",
       fullscreenGridOption: "Volledig raster",
+      showSponsorButtonLabel: "Steunknop",
+      showSponsorButtonDescription: "Toon de steunknop in de bovenste navigatiebalk",
       appVersionLabel: "App-versie",
       appVersionDescription: "Huidige versie van SnapOtter",
       saveButton: "Instellingen opslaan",
@@ -5307,7 +5603,7 @@ export const nl: TranslationKeys = {
       languageLabel: "Taal",
       languageDescription: "Taal van de interface",
       loginAttemptLimitLabel: "Inlogpogingslimiet",
-      loginAttemptLimitDescription: "Max mislukte inlogpogingen per minuut voor vergrendeling",
+      loginAttemptLimitDescription: "Maximaal aantal loginverzoeken per minuut per IP",
       fileManagementHeading: "Bestandsbeheer",
       maxFileAgeLabel: "Max bestandsleeftijd (uren)",
       maxFileAgeDescription:
@@ -5427,8 +5723,10 @@ export const nl: TranslationKeys = {
     people: {
       heading: "Personen",
       description: "Werkruimteleden en hun rechten beheren",
-      userCount: "{count} gebruiker",
-      userCountPlural: "{count} gebruikers",
+      userCount: {
+        one: "{count} gebruiker",
+        other: "{count} gebruikers",
+      },
       searchPlaceholder: "Leden zoeken...",
       addMembersButton: "Leden toevoegen",
       newMemberHeading: "Nieuw lid",
@@ -5447,7 +5745,10 @@ export const nl: TranslationKeys = {
       createSuccess: "Gebruiker succesvol aangemaakt",
       createFailed: "Gebruiker aanmaken mislukt",
       userLimitReached: "Gebruikerslimiet bereikt (max {max})",
-      deleteConfirm: 'Gebruiker "{username}" verwijderen? Dit kan niet ongedaan worden gemaakt.',
+      deleteTitle: "Gebruiker verwijderen",
+      deleteBody:
+        '"{username}" verwijderen wist de bestanden en meldt de gebruiker af bij alle sessies. Dit kan niet ongedaan worden gemaakt.',
+      deleteConfirmLabel: "Gebruiker verwijderen",
       deleteSuccess: 'Gebruiker "{username}" verwijderd',
       deleteFailed: "Gebruiker verwijderen mislukt",
       editHeading: "{username} bewerken",
@@ -5476,8 +5777,10 @@ export const nl: TranslationKeys = {
       passwordCopied: "Gekopieerd!",
       copyPasswordWarning:
         "Kopieer dit wachtwoord nu. U kunt het niet meer zien na het aanmaken van de gebruiker.",
-      memberCount: "{count} lid",
-      memberCountPlural: "{count} leden",
+      memberCount: {
+        one: "{count} lid",
+        other: "{count} leden",
+      },
       usernameTaken: "Die gebruikersnaam is al in gebruik",
       lastAdmin: "Er moet altijd minstens één beheerder zijn",
       cannotDeleteSelf: "Je kunt je eigen account niet verwijderen",
@@ -5499,7 +5802,9 @@ export const nl: TranslationKeys = {
       duplicateTeamError: "Er bestaat al een team met die naam",
       renameSuccess: "Team hernoemd",
       renameFailed: "Team hernoemen mislukt",
-      deleteConfirm: 'Team "{name}" verwijderen? Leden worden ontkoppeld.',
+      deleteTitle: "Team verwijderen",
+      deleteBody: '"{name}" verwijderen ontkoppelt de leden. Dit kan niet ongedaan worden gemaakt.',
+      deleteConfirmLabel: "Team verwijderen",
       deleteSuccess: 'Team "{name}" verwijderd',
       deleteFailed: "Team verwijderen mislukt",
       cannotDeleteDefault: "Het standaardteam of een team met leden kan niet worden verwijderd",
@@ -5512,6 +5817,9 @@ export const nl: TranslationKeys = {
       renameAction: "Hernoemen",
       deleteAction: "Verwijderen",
       totalMembers: "Totaal leden",
+      orphanedMembersWarning:
+        "{count} gebruiker(s) zijn toegewezen aan een team dat niet meer bestaat. Teamquota's, bewaartermijnen en juridische blokkades gelden niet voor hen totdat je ze aan een bestaand team toewijst.",
+      orphanedMembersAffected: "Betrokken gebruikers: {usernames}",
       nameRequired: "Teamnaam is verplicht",
       nameTooLong: "Teamnaam mag maximaal 50 tekens zijn",
       duplicateName: "Er bestaat al een team met deze naam",
@@ -5541,9 +5849,11 @@ export const nl: TranslationKeys = {
       editCancelButton: "Annuleren",
       updateSuccess: "Rol bijgewerkt",
       updateFailed: "Rol bijwerken mislukt",
-      deleteConfirm:
-        'Rol "{name}" verwijderen? De {count} gebruiker(s) met deze rol worden verplaatst naar de ingebouwde rol "user".',
-      deleteConfirmSimple: 'Rol "{name}" verwijderen?',
+      deleteTitle: "Rol verwijderen",
+      deleteBody:
+        '"{name}" verwijderen verplaatst de {count} gebruikers naar de ingebouwde rol "user". Dit kan niet ongedaan worden gemaakt.',
+      deleteBodySimple: '"{name}" verwijderen kan niet ongedaan worden gemaakt.',
+      deleteConfirmLabel: "Rol verwijderen",
       deleteSuccess: 'Rol "{name}" verwijderd',
       deleteFailed: "Rol verwijderen mislukt",
       emptyState: "Geen rollen gevonden.",
@@ -5570,7 +5880,8 @@ export const nl: TranslationKeys = {
     auditLog: {
       heading: "Auditlog",
       allActionsFilter: "Alle acties",
-      emptyState: "Geen auditlog-vermeldingen.",
+      emptyState:
+        "Geen auditlogvermeldingen. Vermeldingen verschijnen hier wanneer mensen inloggen en instellingen wijzigen.",
       loadFailed: "Auditlog laden mislukt.",
       tableHeaderTime: "Tijd",
       tableHeaderUser: "Gebruiker",
@@ -5633,7 +5944,10 @@ export const nl: TranslationKeys = {
       scopedPrefix: "Beperkt:",
       expiresPrefix: "Verloopt {date}",
       deleteKeyTitle: "Sleutel verwijderen",
-      deleteConfirm: "Deze API-sleutel verwijderen? Integraties die hem gebruiken zullen stoppen.",
+      deleteTitle: "API-sleutel verwijderen",
+      deleteBody:
+        '"{name}" verwijderen stopt elke integratie die hem gebruikt. Dit kan niet ongedaan worden gemaakt.',
+      deleteConfirmLabel: "Sleutel verwijderen",
       emptyState: "Nog geen API-sleutels. Genereer er een om te beginnen.",
       loadFailed: "API-sleutels laden mislukt.",
     },
@@ -5647,9 +5961,10 @@ export const nl: TranslationKeys = {
       loadFailedError:
         "Gereedschapsinstellingen laden mislukt. Opslaan is uitgeschakeld om dataverlies te voorkomen.",
       saveButton: "Gereedschapsinstellingen opslaan",
-      disabledCount: "{count} tool(s) uitgeschakeld",
-      disabledCountOne: "{count} tool uitgeschakeld",
-      disabledCountOther: "{count} tools uitgeschakeld",
+      disabledCount: {
+        one: "{count} tool uitgeschakeld",
+        other: "{count} tools uitgeschakeld",
+      },
       offWithBase: "Uitgeschakeld omdat {base} is uitgeschakeld.",
     },
     experimental: {
@@ -5707,9 +6022,13 @@ export const nl: TranslationKeys = {
       resetTitle: "AI-omgeving resetten",
       resetDescription:
         "Verwijdert alle geïnstalleerde AI-functies en gedownloade modellen, en begint daarna helemaal opnieuw. Gebruik dit als AI-tools zich na een update onverwacht gedragen en het opnieuw installeren van een bundel het probleem niet oplost.",
+      resetDescriptionPartial:
+        "Verwijdert alle geïnstalleerde AI-functies en gedownloade modellen, en begint daarna helemaal opnieuw. Deze installatie heeft geen meegeleverde Python-basis, dus de gedeelde Python-omgeving blijft staan en een verouderd pakket erin overleeft. Bouw die omgeving zelf opnieuw op als dat het probleem is.",
       resetButton: "Resetten",
       resetConfirmMessage:
         "Hiermee worden alle geïnstalleerde AI-functies en modellen verwijderd. Je moet ze opnieuw installeren vanaf Hugging Face. Dit kan niet ongedaan worden gemaakt.",
+      resetConfirmMessagePartial:
+        "Hiermee worden alle geïnstalleerde AI-functies en modellen verwijderd. Je moet ze opnieuw installeren vanaf Hugging Face. De gedeelde Python-omgeving blijft staan, dus een verouderd pakket erin overleeft. Dit kan niet ongedaan worden gemaakt.",
       resetFailed: "Resetten mislukt: {error}",
       resetVenvKept:
         "De gedeelde Python-omgeving is blijven staan: deze installatie heeft geen meegeleverde basis om die opnieuw op te bouwen. Modellen, de downloadcache en de installatiegegevens zijn gewist. Maak die omgeving zelf opnieuw aan als een verouderd pakket erin het probleem is.",
@@ -5789,14 +6108,19 @@ export const nl: TranslationKeys = {
       "Het MFA-beleid kon niet worden gecontroleerd. Probeer het over enkele ogenblikken opnieuw.",
     accountDisabled: "Dit account is uitgeschakeld. Neem contact op met een beheerder.",
     ipNotAllowed: "Uw IP-adres is niet toegestaan. Neem contact op met een beheerder.",
-    loginThrottled: "Te veel aanmeldpogingen. Probeer het over {minutes} minuut opnieuw.",
-    loginThrottledPlural: "Te veel aanmeldpogingen. Probeer het over {minutes} minuten opnieuw.",
+    loginThrottled: {
+      one: "Te veel aanmeldpogingen. Probeer het over {minutes} minuut opnieuw.",
+      other: "Te veel aanmeldpogingen. Probeer het over {minutes} minuten opnieuw.",
+    },
     loginThrottledUnknownWait:
       "Te veel aanmeldpogingen. Wacht even voordat u het opnieuw probeert.",
-    mfaThrottled: "Te veel pogingen. Probeer het over {minutes} minuut opnieuw.",
-    mfaThrottledPlural: "Te veel pogingen. Probeer het over {minutes} minuten opnieuw.",
+    mfaThrottled: {
+      one: "Te veel pogingen. Probeer het over {minutes} minuut opnieuw.",
+      other: "Te veel pogingen. Probeer het over {minutes} minuten opnieuw.",
+    },
     mfaThrottledUnknownWait: "Te veel pogingen. Wacht even voordat u het opnieuw probeert.",
     methodSaml: "SAML",
+    methodSamlLocal: "Lokaal + SAML",
     passwordManagedByProvider: "Wachtwoordwijzigingen worden beheerd door je identiteitsprovider.",
     enterUsername: "Voer gebruikersnaam in",
     enterPassword: "Voer je wachtwoord in",
@@ -5875,8 +6199,10 @@ export const nl: TranslationKeys = {
       "Pipeline opgeslagen, maar de opgeslagen lijst is niet vernieuwd. Laad de pagina opnieuw om hem te zien.",
     deleteListRefreshFailed:
       "Pipeline verwijderd, maar de opgeslagen lijst is niet vernieuwd. Laad de pagina opnieuw om de wijziging te zien.",
-    fileCount: "{count} bestand",
-    fileCountPlural: "{count} bestanden",
+    fileCount: {
+      one: "{count} bestand",
+      other: "{count} bestanden",
+    },
     importFromLibrary: "Importeren uit bibliotheek",
     addButton: "+ Toevoegen",
     libraryButton: "Bibliotheek",
@@ -5894,15 +6220,20 @@ export const nl: TranslationKeys = {
     templatesLabel: "Sjablonen",
     importButton: "Importeren",
     noSavedPipelines: "Geen opgeslagen pipelines",
-    stepCount: "({count} stap)",
-    stepCountPlural: "({count} stappen)",
+    browseTemplates: "Sjablonen bekijken",
+    stepCount: {
+      one: "({count} stap)",
+      other: "({count} stappen)",
+    },
     exportPipeline: "Pipeline exporteren",
     deletePipeline: "Pipeline verwijderen",
     moreCount: "+{count} meer",
     pipelineBuilder: "Pipeline-builder",
     addToolsPrompt: "Voeg tools toe vanuit het palet om te beginnen",
-    stepsConfigured: "{count} stap geconfigureerd",
-    stepsConfiguredPlural: "{count} stappen geconfigureerd",
+    stepsConfigured: {
+      one: "{count} stap geconfigureerd",
+      other: "{count} stappen geconfigureerd",
+    },
     noFilesLoaded: "Geen bestanden geladen",
     downloadZip: "ZIP downloaden",
     saveButton: "Opslaan",
@@ -5960,6 +6291,8 @@ export const nl: TranslationKeys = {
     fileCount: "{count} bestanden",
     fileCountSingular: "{count} bestand",
     noFilesFound: "Geen bestanden gevonden",
+    noMatchingFiles: "Geen overeenkomende bestanden",
+    clearSearch: "Zoekopdracht wissen",
     loadFailed: "Je bestanden laden mislukt.",
     selectFilePrompt: "Selecteer een bestand om details te bekijken",
     openFile: "Bestand openen",
@@ -5984,6 +6317,7 @@ export const nl: TranslationKeys = {
     },
   },
   dropzone: {
+    unsupportedFileNamed: "{ext}-bestanden worden niet ondersteund door deze tool",
     unsupportedFileType: "Dit bestandstype wordt niet ondersteund door deze tool",
     urlFetchFailed: "Bestand kon niet worden opgehaald van URL",
     ariaLabel: "Bestand-dropzone",
@@ -5998,6 +6332,8 @@ export const nl: TranslationKeys = {
     addUrlButton: "Toevoegen",
     importMultipleUrls: "Meerdere URLs importeren...",
     filesSelected: "{count} bestanden geselecteerd",
+    maxFileSize: "Maximaal {limit} per bestand",
+    fileTooLarge: "{file} is groter dan de uploadlimiet van {limit}.",
     dropToAdd: "Laat los om bestanden toe te voegen",
     dropToReplace: "Laat los om bestand te vervangen",
     ignoredWhileRunning:
@@ -6017,12 +6353,22 @@ export const nl: TranslationKeys = {
     downloadAllZipSize: "Alles downloaden (ZIP, {size})",
     downloadFilesZipSize: "{count} bestanden downloaden (ZIP, {size})",
     downloadTypeSize: "{type} downloaden ({size})",
+    copyImage: "Afbeelding kopiëren",
+    nextSteps: "Volgende",
+    nextStepsHint: "Doorgaan met hetzelfde bestand",
+    automationPromptTitle: "Deze volgorde bewaren?",
+    automationPromptBody:
+      "Je hebt in deze sessie {count} stappen aan elkaar gekoppeld. Bewaar ze als automatisering die je opnieuw kunt uitvoeren.",
+    automationPromptAccept: "Opslaan als automatisering",
+    automationPromptDismiss: "Niet nu",
+    warningsTitle: "Voltooid met waarschuwingen",
   },
   features: {
-    notEnabledTitle: "Functie niet ingeschakeld",
     notEnabledDescription:
       "Deze functie is niet ingeschakeld. Vraag je beheerder om het in te schakelen bij Instellingen.",
     requiresDownload: "Deze functie vereist een extra download (~{size})",
+    notInstalledTitle: "{name} is nog niet geïnstalleerd",
+    adminCanInstall: "Een beheerder kan het installeren via Instellingen > AI-functies.",
     retryButton: "Opnieuw proberen",
     queued: "In wachtrij voor installatie...",
     enableButton: "{name} inschakelen",
@@ -6103,40 +6449,52 @@ export const nl: TranslationKeys = {
     versionLabel: "SnapOtter v{version}",
   },
   errors: {
-    networkFailed: "Netwerkfout",
+    networkFailed: "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     loadTemplatesFailed: "Sjablonen laden mislukt",
     memeGenerationFailed: "Meme genereren mislukt",
     loadFilesFailed: "Bestanden laden mislukt",
-    deleteFailed: "Verwijderen mislukt",
+    deleteFailed: "Verwijderen is niet gelukt. Vernieuw de lijst en probeer het opnieuw.",
     readPdfFailed: "PDF lezen mislukt",
     conversionFailed: "Conversie mislukt",
     installFailed: "Installatie starten mislukt",
     uninstallFailed: "Verwijderen van de installatie mislukt",
     cancelInstallFailed: "Installatie annuleren mislukt",
-    resetFailed: "Resetten mislukt",
+    resetFailed:
+      "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "De lengte van de audio kon niet worden gelezen, dus een doelgrootte kan niet worden berekend. Gebruik de bitratemodus.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Doelgrootte werkt met MP3- en M4A-uitvoer. Kies een van deze of schakel over naar de bitratemodus.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Het doel is te klein voor de lengte van de audio, zelfs bij de laagste ondersteunde bitrate. Kies een groter doel of een korter fragment.",
       MFA_ENROLLMENT_REQUIRED:
         "Uw beheerder vereist tweefactorauthenticatie. Stel dit in om door te gaan.",
       ANALYSIS_EXPIRED: "Deze analyse is verlopen. Begin opnieuw.",
       BACKGROUND_REMOVAL_EXPIRED: "Deze achtergrondverwijdering is verlopen. Begin opnieuw.",
       BROWSER_CRASHED: "De browser is gecrasht tijdens het renderen. Probeer het opnieuw.",
-      BROWSER_NOT_AVAILABLE: "De browser die dit hulpprogramma nodig heeft is nu niet beschikbaar.",
+      BROWSER_NOT_AVAILABLE:
+        "De browser die dit hulpprogramma nodig heeft is nu niet beschikbaar. Probeer het zo opnieuw, of vraag je serverbeheerder om de browserinstallatie te controleren.",
       DECODED_DATA_NOT_TEXT:
-        "Deze Base64 bevat binaire gegevens, geen tekst, dus die kan hier niet worden getoond.",
+        "Deze Base64 bevat binaire gegevens, geen tekst, dus die kan hier niet worden getoond. Controleer of je Base64 van een tekstwaarde hebt geplakt en probeer het opnieuw.",
       DEPENDENCY_VALIDATION_FAILED:
-        "Deze instelling hangt af van een andere instelling die niet geldig is.",
+        "Deze instelling hangt af van een andere instelling die niet geldig is. Herstel de instelling waarvan deze afhangt en probeer het opnieuw.",
       ENCODED_TEXT_INVALID:
         "Dat is geen geldige Base64. Controleer op losse tekens of een afgekapt einde.",
       FEATURE_CPU_UNSUPPORTED:
-        "Deze functie heeft een processor met AVX-ondersteuning nodig, en de processor van deze server heeft dat niet.",
+        "Deze functie heeft een processor met AVX-ondersteuning nodig, en de processor van deze server heeft dat niet. Gebruik een server met een nieuwere CPU of kies een andere tool.",
       FEATURE_INCOMPATIBLE: "Deze functie kan niet draaien met de huidige instellingen.",
-      FST_REQ_FILE_TOO_LARGE: "Dit bestand is te groot om te uploaden.",
+      FST_REQ_FILE_TOO_LARGE:
+        "Dit bestand is te groot om te uploaden. Probeer een kleiner bestand of vraag je serverbeheerder de uploadlimiet te verhogen.",
       IDLE_TIMEOUT: "Je bent afgemeld wegens inactiviteit. Log opnieuw in.",
-      INPUT_MISSING: "Een bestand of instelling die deze stap nodig heeft ontbreekt.",
-      INVALID_CIDR: "Dit IP-adresbereik is niet geldig.",
+      INPUT_MISSING:
+        "Een bestand of instelling die deze stap nodig heeft ontbreekt. Voeg het ontbrekende bestand of de ontbrekende instelling toe en probeer het opnieuw.",
+      INVALID_CIDR:
+        "Dit IP-adresbereik is niet geldig. Voer het in CIDR-vorm in, bijvoorbeeld 10.0.0.0/8.",
       INVALID_CODE: "Deze code is niet geldig. Probeer het opnieuw.",
       INVALID_PASSWORD: "Dit wachtwoord is niet juist.",
-      INVALID_STORED_NAME: "Deze opgeslagen bestandsnaam is niet geldig.",
+      INVALID_STORED_NAME:
+        "Deze opgeslagen bestandsnaam is niet geldig. Vernieuw de bestandslijst en probeer het opnieuw.",
       LOGIN_THROTTLED: "Te veel inlogpogingen. Wacht een paar minuten en probeer het opnieuw.",
       MFA_ALREADY_ENABLED: "Tweestapsverificatie staat al aan voor dit account.",
       MFA_ATTEMPTS_EXHAUSTED: "Te veel foute codes. Begin het inloggen opnieuw.",
@@ -6145,8 +6503,11 @@ export const nl: TranslationKeys = {
       MFA_POLICY_UNAVAILABLE:
         "Het tweestapsbeleid kon niet worden gecontroleerd. Probeer het opnieuw.",
       MUST_CHANGE_PASSWORD: "Je moet je wachtwoord wijzigen voordat je verdergaat.",
-      NOT_ANIMATED: "Dit bestand is geen geanimeerde GIF.",
+      NOT_ANIMATED:
+        "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
+      NO_SIGNATURE_INK:
+        "Bij deze drempel is geen handtekeninginkt gevonden. Verhoog de drempel of upload een donkerdere scan.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",
       OIDC_DISCOVERY_TIMEOUT: "De single sign-on-provider reageerde niet op tijd.",
       OIDC_END_SESSION_INVALID: "Het uitlogadres van de single sign-on is niet geldig.",
@@ -6155,37 +6516,53 @@ export const nl: TranslationKeys = {
         "Het issuer-adres van de single sign-on komt niet overeen met het schema.",
       OIDC_NO_PASSWORD: "Dit account logt in met single sign-on en heeft dus geen wachtwoord.",
       PASSWORD_CHANGED: "Je wachtwoord is gewijzigd. Log opnieuw in.",
-      READONLY_SETTING: "Deze instelling is alleen-lezen.",
+      READONLY_SETTING:
+        "Deze instelling wordt door de server beheerd en kan hier niet worden gewijzigd. Vraag je serverbeheerder hem te wijzigen als dat nodig is.",
       SELF_DELETE: "Je kunt je eigen account niet verwijderen.",
       SELF_DEMOTE: "Je kunt je eigen beheerdersrol niet verwijderen.",
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
-      STAGED_DISCARD_FAILED: "Het voorbereide bestand kon niet worden verwijderd.",
-      UNKNOWN_ROLE: "Deze rol bestaat niet.",
-      UNKNOWN_SETTING: "Deze instelling bestaat niet.",
-      UNKNOWN_TEAM: "Dit team bestaat niet.",
+      STAGED_DISCARD_FAILED:
+        "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",
+      UNKNOWN_ROLE: "Deze rol bestaat niet. Kies een rol uit de lijst.",
+      UNKNOWN_SETTING: "Deze instelling bestaat niet. Vernieuw de pagina en probeer het opnieuw.",
+      UNKNOWN_TEAM: "Dit team bestaat niet. Kies een team uit de lijst.",
       USERNAME_RACE_EXHAUSTED: "Deze gebruikersnaam is al in gebruik. Kies een andere.",
-      USER_LIMIT_REACHED: "Deze instantie heeft de gebruikerslimiet bereikt.",
+      USER_LIMIT_REACHED:
+        "Deze instantie heeft de gebruikerslimiet bereikt. Vraag je serverbeheerder om de limiet te verhogen.",
       WEBHOOK_DECRYPTION_FAILED: "Het webhookgeheim kon niet worden gelezen. Voer het opnieuw in.",
-      FEATURE_NOT_INSTALLED: "Deze functie is nog niet geïnstalleerd.",
-      FEATURE_NOT_LICENSED: "Voor deze functie is een licentie nodig.",
-      ESCALATION_DENIED: "Je kunt niet meer toegang geven dan je zelf hebt.",
-      LAST_ADMIN: "Er moet minstens één beheerder overblijven.",
-      USER_DISABLED: "Dit account is uitgeschakeld.",
+      FEATURE_NOT_INSTALLED:
+        "Deze functie is nog niet geïnstalleerd. Installeer het via Instellingen > AI-functies, of vraag je serverbeheerder om het te installeren.",
+      FEATURE_NOT_LICENSED:
+        "Voor deze functie is een licentie nodig. Vraag je serverbeheerder om een licentie toe te voegen en probeer het opnieuw.",
+      ESCALATION_DENIED:
+        "Je kunt niet meer toegang geven dan je zelf hebt. Vraag een beheerder om deze wijziging voor je te doen.",
+      LAST_ADMIN:
+        "Er moet minstens één beheerder overblijven. Maak eerst een andere gebruiker beheerder en probeer het opnieuw.",
+      USER_DISABLED:
+        "Dit account is uitgeschakeld. Vraag je serverbeheerder om het account weer in te schakelen.",
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
-      ENGINE_UNAVAILABLE: "Deze verwerkingsengine is op dit moment niet beschikbaar.",
-      STORAGE_QUOTA_EXCEEDED: "Opslagquotum overschreden.",
-      TARGET_SIZE_EXCEEDED: "Het resultaat kan de doelgrootte niet halen.",
-      TOO_MANY_FRAMES: "Dit bestand heeft te veel frames om te verwerken.",
+      ENGINE_UNAVAILABLE:
+        "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
+      OCR_RUNTIME_UNAVAILABLE:
+        "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies en probeer het opnieuw.",
+      STORAGE_QUOTA_EXCEEDED:
+        "Je opslag is vol. Verwijder een paar opgeslagen bestanden of vraag een beheerder je quotum te verhogen.",
+      TARGET_SIZE_EXCEEDED:
+        "Het resultaat kan de doelgrootte niet halen. Kies een grotere doelgrootte of een lagere kwaliteit.",
+      TOO_MANY_FRAMES:
+        "Dit bestand heeft te veel frames om te verwerken. Gebruik minder frames of een kortere animatie en probeer het opnieuw.",
       FEATURE_INSTALL_BUSY:
         "De installatie werkt de AI-omgeving bij en kan nu niet worden gestopt. Ze is zo klaar.",
       MULTI_FRAME_UNSUPPORTED:
         "Deze tool bewerkt één afbeelding tegelijk. Splits de pagina's of frames eerst in losse afbeeldingen.",
-      SVG_TOO_LARGE: "Deze SVG is te groot of te complex om te verwerken.",
+      SVG_TOO_LARGE:
+        "Deze SVG is te groot of te complex om te verwerken. Vereenvoudig de SVG of gebruik een kleinere en probeer het opnieuw.",
       SVG_ENCODING_UNSUPPORTED:
         "Deze SVG moet als UTF-8 zijn gecodeerd. Sla hem op als UTF-8 en probeer het opnieuw.",
       CANCELED: "De bewerking is geannuleerd.",
-      PAGE_OUT_OF_RANGE: "Dat paginabereik bevat een pagina die deze PDF niet heeft.",
+      PAGE_OUT_OF_RANGE:
+        "Dat paginabereik bevat een pagina die deze PDF niet heeft. Controleer het aantal pagina's en voer een bereik daarbinnen in.",
       INVALID_PAGE_RANGE: "Dat paginabereik is ongeldig. Gebruik paginanummers zoals 1-3,5.",
       CANNOT_REMOVE_ALL_PAGES: "Je kunt niet alle pagina's verwijderen. Houd er minstens één over.",
       NESTING_TOO_DEEP: "Dit bestand is te diep genest om te converteren.",
@@ -6195,12 +6572,18 @@ export const nl: TranslationKeys = {
         "Deze PDF is beschadigd. Haal hem door de tool PDF repareren en probeer het opnieuw.",
       PDF_PASSWORD_PROTECTED:
         "Deze PDF is met een wachtwoord beveiligd. Ontgrendel hem met de tool PDF ontgrendelen en probeer het opnieuw.",
+      NO_FORM_FIELDS:
+        "Deze PDF heeft geen invulbare formuliervelden. Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      XFA_FORM_UNSUPPORTED:
+        "Deze PDF gebruikt een XFA-formulier, dat deze tool niet kan invullen. Exporteer het eerst naar een standaard AcroForm-PDF.",
       SVG_TOO_COMPLEX:
         "Deze SVG doet te lang over het renderen. Vereenvoudig de filters of herhaalde vormen en probeer het opnieuw.",
       IMAGE_TOO_LARGE:
         "Deze afbeelding is te groot om te verwerken. Verklein de afmetingen en probeer het opnieuw.",
       RESULT_TOO_LARGE:
         "Het resultaat van deze instellingen zou te groot worden. Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Het formaat van dit bestand kan geen afdrukresolutie opslaan. Converteer het naar PNG, JPEG of TIFF en probeer het opnieuw.",
       NO_AUDIO_TRACK:
         "Dit bestand heeft geen audiospoor. Kies een bestand met audio en probeer het opnieuw.",
       IMAGE_UNDECODABLE:
@@ -6208,15 +6591,17 @@ export const nl: TranslationKeys = {
       INVALID_SETTINGS:
         "Deze instellingen werken niet met dit bestand. Controleer de waarden en probeer het opnieuw.",
       CHART_DATA_INVALID:
-        "Grafiekmaker kon geen grafiekgegevens uit dit bestand lezen. Gebruik CSV of JSON met maximaal 100 rijen, elk met een label en een getal van nul of meer.",
+        "Grafiekmaker kon geen grafiekgegevens uit dit bestand lezen. Gebruik CSV of JSON waarbij elke rij een label en een getal van nul of meer heeft, en gebruik minder rijen als de gegevensset erg groot is.",
       NO_FACE_DETECTED:
         "Er is geen gezicht gevonden. Upload een scherpe foto van voren met goede belichting.",
       TARGET_SIZE_UNREACHABLE:
         "Dit bestand kan niet klein genoeg worden gemaakt voor de doelgrootte. Probeer een groter doel.",
+      MIN_SIZE_UNREACHABLE:
+        "Dit bestand kan niet groot genoeg worden gemaakt voor de minimale grootte. Probeer een kleinere minimale grootte.",
       TOO_MANY_PAGES:
         "Deze pdf heeft te veel pagina's om in één keer te verwerken. Kies minder pagina's en probeer het opnieuw.",
       METADATA_DAMAGED:
-        "De bestaande metadata van deze afbeelding zijn beschadigd, dus ze kunnen niet veilig worden bewerkt.",
+        "De bestaande metadata van deze afbeelding zijn beschadigd, dus ze kunnen niet veilig worden bewerkt. Verwijder eerst de metadata en probeer het opnieuw.",
       REMOTE_RESOURCES_DISABLED:
         "Dit bestand laadt afbeeldingen of stijlen van internet, wat deze server niet toestaat. Sluit ze in het bestand in en probeer het opnieuw.",
       TOO_MANY_PIXELS:
@@ -6226,7 +6611,8 @@ export const nl: TranslationKeys = {
       FONT_UNSUPPORTED:
         "Dit lettertype kan niet worden geconverteerd. Het is mogelijk beschadigd, te groot, een lettertypeverzameling (.ttc) of een variabel lettertype dat dit formaat niet ondersteunt.",
     },
-    generic: "Er is een fout opgetreden",
+    generic:
+      "Er is iets misgegaan. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft gebeuren.",
     offline: "Je bent offline",
     reconnecting: "Opnieuw verbinden met server...",
     connected: "Verbonden",
@@ -6237,6 +6623,8 @@ export const nl: TranslationKeys = {
     connectionError: "Verbindingsfout",
     fileTooLarge:
       "Dit bestand is te groot om te uploaden. Probeer een kleiner bestand of vraag de serverbeheerder om de uploadlimiet te verhogen.",
+    fileTooLargeWithLimit:
+      "Dit bestand is groter dan de uploadlimiet van {limit}. Probeer een kleiner bestand of vraag de serverbeheerder om de uploadlimiet te verhogen.",
     featureNotInstalledForTool:
       '{tool} heeft de functie "{feature}" nodig. Schakel deze in via Instellingen → AI-functies.',
     featureNotInstalled:
@@ -6275,8 +6663,10 @@ export const nl: TranslationKeys = {
     batchFailed: "Batchverwerking mislukt",
     batchFailedWithStatus: "De batchverwerking kon niet worden voltooid. Probeer het opnieuw.",
     allFilesFailed: "Verwerking van alle bestanden is mislukt",
-    filesFailedSuffix_one: " (1 bestand mislukt)",
-    filesFailedSuffix_other: " ({count} bestanden mislukt)",
+    filesFailedSuffix: {
+      one: " (1 bestand mislukt)",
+      other: " ({count} bestanden mislukt)",
+    },
     uploadTimeout:
       "De time-out voor de upload is verstreken. Controleer je verbinding of probeer een kleiner bestand.",
     processingInterrupted:
@@ -6290,6 +6680,12 @@ export const nl: TranslationKeys = {
     fileNotFoundInBatch: "Bestand niet gevonden in batchresultaten",
     noFilesSelected: "Geen bestanden geselecteerd",
   },
+  commandPalette: {
+    placeholder: "Gereedschap zoeken...",
+    empty: "Geen gereedschap gevonden",
+    hint: "Typ een gereedschap of taak om te zoeken",
+  },
+
   sidebar: {
     sponsor: "Steun ons",
     tools: "Tools",
@@ -6304,6 +6700,10 @@ export const nl: TranslationKeys = {
   toolCard: {
     pin: "Vastzetten",
     unpin: "Losmaken",
+    aiStatusNotInstalled: "AI-functie niet geïnstalleerd",
+    aiStatusQueued: "AI-functie in wachtrij voor installatie",
+    aiStatusInstalling: "AI-functie wordt geïnstalleerd",
+    needsAdmin: "Beheerder nodig",
   },
   appLayout: {
     mobileNavTools: "Tools",
@@ -6354,6 +6754,7 @@ export const nl: TranslationKeys = {
     zoomControls: "Zoombediening",
     dragToReorder: "Sleep om te herordenen",
     resultResizedToFit: "Verkleind om binnen de doelgrootte te passen",
+    resultFramesDropped: "Frames weggelaten om binnen de doelgrootte te passen",
     resultMissedTarget: "Doelgrootte niet gehaald",
     reverseOrder: "Volgorde omkeren",
     removeFile: "{name} verwijderen",
@@ -6390,8 +6791,14 @@ export const nl: TranslationKeys = {
     notInstalled: "Niet geïnstalleerd",
     queued: "In wachtrij voor installatie",
     installing: "Installeren",
-    imageNOfTotal: "Afbeelding {n} van {total}",
-    processingComplete: "Afbeelding succesvol verwerkt",
+    fileNOfTotal: "Bestand {n} van {total}",
+    processingComplete: "Verwerking voltooid",
+    fileStatusCompleted: "Voltooid",
+    fileStatusFailed: "Mislukt",
+    fileStatusProcessing: "Bezig met verwerken",
+    fileStatusWaiting: "Wachtend",
+    batchRunComplete: "{completed} van {total} klaar",
+    batchRunCompleteWithFailures: "{completed} van {total} klaar, {failed} mislukt",
     processingFailed: "Verwerking mislukt",
     settingsDialog: "Instellingen",
     helpDialog: "Help",

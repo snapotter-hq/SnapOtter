@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const loggerMock = vi.hoisted(() => ({
+  error: vi.fn(),
+  warn: vi.fn(),
+  info: vi.fn(),
+  debug: vi.fn(),
+}));
+
+vi.mock("../../../../apps/api/src/lib/logger.js", () => ({ logger: loggerMock }));
+
 const queueInstances: Array<{
   name: string;
   options: Record<string, unknown>;
@@ -8,6 +17,7 @@ const queueInstances: Array<{
   getJobCounts: ReturnType<typeof vi.fn>;
   getJobs: ReturnType<typeof vi.fn>;
   getDelayed: ReturnType<typeof vi.fn>;
+  getWaiting: ReturnType<typeof vi.fn>;
 }> = [];
 
 async function loadQueuesModule() {
@@ -24,6 +34,7 @@ async function loadQueuesModule() {
         getJobCounts: vi.fn().mockResolvedValue({ active: 0, waiting: 0, delayed: 0, failed: 0 }),
         getJobs: vi.fn().mockResolvedValue([]),
         getDelayed: vi.fn().mockResolvedValue([]),
+        getWaiting: vi.fn().mockResolvedValue([]),
       };
       queueInstances.push(queue);
       return queue;
@@ -244,5 +255,48 @@ describe("job queues", () => {
     await expect(perPoolHealth()).resolves.toMatchObject({
       ai: { active: 0, waiting: 1, failed: 0, oldestWaitingMs: 5_000 },
     });
+  });
+
+  it("reports a waiting job's 1-based position, and null when it is not in the page (#4470)", async () => {
+    const { getQueue, queuePositionFor } = await loadQueuesModule();
+    getQueue("ai");
+
+    queueInstances[0].getWaiting.mockResolvedValueOnce([
+      { id: "ahead-1" },
+      { id: "queued-job" },
+      { id: "behind-1" },
+    ]);
+    await expect(queuePositionFor("ai", "queued-job")).resolves.toBe(2);
+
+    queueInstances[0].getWaiting.mockResolvedValueOnce([{ id: "ahead-1" }]);
+    await expect(queuePositionFor("ai", "queued-job")).resolves.toBeNull();
+  });
+
+  it("caps the waiting scan at 1000 jobs and reports no position when the lookup fails (#4470)", async () => {
+    const { getQueue, queuePositionFor } = await loadQueuesModule();
+    getQueue("ai");
+
+    queueInstances[0].getWaiting.mockResolvedValueOnce([{ id: "queued-job" }]);
+    await expect(queuePositionFor("ai", "queued-job")).resolves.toBe(1);
+    expect(queueInstances[0].getWaiting).toHaveBeenCalledWith(0, 999);
+
+    queueInstances[0].getWaiting.mockRejectedValueOnce(new Error("redis down"));
+    await expect(queuePositionFor("ai", "queued-job")).resolves.toBeNull();
+    expect(loggerMock.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ pool: "ai", jobId: "queued-job" }),
+      "[queue] position lookup failed",
+    );
+  });
+
+  it("stops waiting on a stuck queue after 2 seconds (#4470)", async () => {
+    vi.useFakeTimers();
+    const { getQueue, queuePositionFor } = await loadQueuesModule();
+    getQueue("ai");
+    queueInstances[0].getWaiting.mockReturnValueOnce(new Promise(() => {}));
+
+    const position = queuePositionFor("ai", "queued-job");
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    await expect(position).resolves.toBeNull();
   });
 });

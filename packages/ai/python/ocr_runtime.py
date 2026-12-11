@@ -1451,13 +1451,25 @@ class OcrRuntime:
         quality = raw.get("quality", "balanced")
         language = raw.get("language", "auto")
         enhance = raw.get("enhance", False)
+        max_pages = raw.get("maxPages", 50)
         if quality not in SUPPORTED_QUALITIES:
             raise ValueError("Accurate OCR quality must be balanced or best")
         if language not in SUPPORTED_LANGUAGES:
             raise ValueError(f"Unsupported OCR language: {language}")
         if not isinstance(enhance, bool):
             raise ValueError("OCR enhance setting must be boolean")
-        return {"quality": quality, "language": language, "enhance": enhance}
+        if (
+            not isinstance(max_pages, int)
+            or isinstance(max_pages, bool)
+            or max_pages < 0
+        ):
+            raise ValueError("OCR max pages must be a non-negative integer")
+        return {
+            "quality": quality,
+            "language": language,
+            "enhance": enhance,
+            "maxPages": max_pages,
+        }
 
     @staticmethod
     def _image_path(value: Path | str, *, raster_page: bool = False) -> Path:
@@ -1754,8 +1766,9 @@ class OcrRuntime:
         settings = self._settings(raw_settings)
         if not pages:
             raise ValueError("PDF OCR requires at least one rasterized page")
-        if len(pages) > 50:
-            raise OcrLimitError("PDF OCR accepts at most 50 rasterized pages")
+        max_pages = settings["maxPages"]
+        if max_pages > 0 and len(pages) > max_pages:
+            raise OcrLimitError(f"PDF OCR accepts at most {max_pages} rasterized pages")
         validated_pages: list[tuple[int, Path]] = []
         seen_pages: set[int] = set()
         for page_number, raw_path in pages:

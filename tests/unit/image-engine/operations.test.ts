@@ -417,8 +417,8 @@ describe("rotate", () => {
     const result = await rotate(img, { angle: 45 });
     const meta = await getMeta(result);
     // 100x100 rotated 45 deg -> bounding box is ~141x141
-    expect(meta.width!).toBeGreaterThan(100);
-    expect(meta.height!).toBeGreaterThan(100);
+    expect(meta.width).toBeGreaterThan(100);
+    expect(meta.height).toBeGreaterThan(100);
   });
 
   it("arbitrary angle uses custom background color", async () => {
@@ -438,7 +438,7 @@ describe("rotate", () => {
         .toBuffer(),
     );
     const result = await rotate(img, { angle: 45 });
-    const { data, info } = await result.raw().toBuffer({ resolveWithObject: true });
+    const { data } = await result.raw().toBuffer({ resolveWithObject: true });
     // top-left corner pixel should be close to black (the fill)
     const r = data[0];
     const g = data[1];

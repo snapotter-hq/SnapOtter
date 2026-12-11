@@ -52,7 +52,7 @@ describe("friendlyError", () => {
   it("preserves intentional, user-facing validation messages", () => {
     for (const msg of [
       "This video has no audio track to normalize",
-      "Reverse is limited to clips up to 5 minutes",
+      "Reverse is limited to clips up to 300s (this clip is 301s). Raise REVERSE_VIDEO_MAX_DURATION_S for a longer clip, or set it to 0 for no limit.",
       "Crop rectangle 9999x9999+0+0 exceeds video size 640x360",
       "No subtitle track found in this video",
     ]) {

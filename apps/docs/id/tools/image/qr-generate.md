@@ -1,6 +1,6 @@
 ---
 description: "Buat kode QR dengan warna kustom dan tingkat koreksi kesalahan."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: f2de527b0127
 ---
@@ -19,7 +19,7 @@ Menerima **JSON body** (bukan multipart). Tidak perlu unggah berkas.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Konten yang di-encode dalam kode QR (1 hingga 2000 karakter) |
+| text | string | Yes | - | Konten yang di-encode dalam kode QR (1 hingga 7089 karakter) |
 | size | number | No | `400` | Lebar/tinggi gambar output dalam piksel (100 hingga 10000) |
 | errorCorrection | string | No | `"M"` | Tingkat koreksi kesalahan: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | No | `"#000000"` | Warna latar depan/modul kode QR dalam hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Nama berkas output selalu `qrcode.png`.
 - `originalSize` selalu 0 karena alat ini menghasilkan gambar dari awal.
 - Zona sunyi 2 modul (margin) disertakan di sekitar kode QR.
-- Panjang teks maksimum adalah 2000 karakter. Kapasitas sebenarnya bergantung pada tingkat koreksi kesalahan dan enkode karakter.
+- Panjang teks maksimum adalah 7089 karakter. Kapasitas sebenarnya bergantung pada tingkat koreksi kesalahan dan enkode karakter.
 - Tingkat koreksi kesalahan yang lebih tinggi memungkinkan kode QR tetap dapat dipindai meskipun sebagian tertutup, tetapi mengurangi kapasitas data.
 - Saat `logoDataUri` disediakan, koreksi kesalahan secara otomatis dipaksa ke `H` (30%) agar kode QR tetap dapat dipindai meskipun logo menutupi bagian tengah.

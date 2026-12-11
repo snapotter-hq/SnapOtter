@@ -248,6 +248,52 @@ export async function putPreferences(
 }
 
 /**
+ * Make the shared admin look like it has never opened a tool (#5454). Recent
+ * tools live on the server now, so clearing localStorage is not enough. The
+ * interception is read-only: the GET answer loses `recentTools`, and writes
+ * pass through.
+ */
+export async function hideServerRecentTools(page: Page): Promise<void> {
+  await page.route("**/api/v1/preferences", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
+ * Make the shared admin look like it has never opened a tool (#5454) or
+ * dismissed the first-run starter block (#5447), both of which live on the
+ * server now. The GET answer loses `recentTools` and `starterJobsDismissedAt`.
+ * A starter dismissal write is answered here and replayed on later GETs
+ * instead of reaching the shared account, so a parallel spec cannot inherit
+ * it; every other write passes through.
+ */
+export async function hideServerFirstRunState(page: Page): Promise<void> {
+  let starterDismissedAt: string | null = null;
+  await page.route("**/api/v1/preferences", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      if (typeof body.starterJobsDismissedAt === "string") {
+        starterDismissedAt = body.starterJobsDismissedAt;
+        return route.fulfill({ status: 200, json: { ok: true } });
+      }
+      return route.continue();
+    }
+    if (request.method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    if (starterDismissedAt === null) delete body.preferences.starterJobsDismissedAt;
+    else body.preferences.starterJobsDismissedAt = starterDismissedAt;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
  * expectNoPinnedSection(): call right before a screenshot of the home page.
  * Every spec shares one admin, and pinned tools are a server-side preference
  * of that admin, so a pin left by another spec puts a Pinned section in the
@@ -323,6 +369,34 @@ export async function isAiSidecarRunning(page: Page): Promise<boolean> {
 // ---------------------------------------------------------------------------
 // openSettings(): reliably open the Settings dialog across all viewports
 // ---------------------------------------------------------------------------
+/**
+ * Click a control without Playwright's "stable" gate. The windows fleet host
+ * sometimes fires no requestAnimationFrame callbacks (measured 0 over a second,
+ * #5655) even though the page is visible, and the stable half of the default
+ * click waits for two frames, so the click hangs until the test times out.
+ * Confirm the element is present and enabled, then force the click. Retried a
+ * bounded number of times so a transient detach recovers.
+ */
+async function clickWithoutStability(locator: Locator, label: string): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if ((await locator.count()) === 0 || !(await locator.isEnabled().catch(() => false))) {
+      continue;
+    }
+    try {
+      await locator.click({ force: true, timeout: 5_000 });
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    `Could not click ${label} after 3 attempts; it was detached or disabled. ` +
+      `The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
+      `Last error: ${String(lastError)}`,
+  );
+}
+
 export async function openSettings(page: Page): Promise<void> {
   // 2.0 removed the desktop sidebar. Settings now opens from the mobile bottom
   // nav (below the 768px breakpoint) or the top-nav avatar (user) dropdown
@@ -333,12 +407,24 @@ export async function openSettings(page: Page): Promise<void> {
   const width = page.viewportSize()?.width ?? 1280;
   if (width < 768) {
     // Mobile: Settings lives in the fixed bottom nav.
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("open-settings"), "the mobile settings button");
   } else {
-    await page.getByTestId("user-menu").click();
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("user-menu"), "the user menu");
+    await clickWithoutStability(page.getByTestId("open-settings"), "the settings menu item");
   }
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
+}
+
+/**
+ * A settings dialog nav button, matched by its exact visible label.
+ *
+ * Scoped to the dialog and exact-named on purpose: the top nav's search button
+ * is labelled "Search tools...", so a page-wide /tools/i matches two buttons
+ * and Playwright strict mode rejects the click. The absence assertions need
+ * the same scope; otherwise the always-visible search button makes them fail.
+ */
+export function settingsTab(page: Page, label: string): Locator {
+  return page.getByRole("dialog").getByRole("button", { name: label, exact: true });
 }
 
 // ---------------------------------------------------------------------------

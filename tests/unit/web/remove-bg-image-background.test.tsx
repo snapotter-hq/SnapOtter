@@ -32,6 +32,7 @@ import {
 } from "@/components/tools/remove-bg-settings";
 import { RemoveGifBackgroundSettings } from "@/components/tools/remove-gif-background-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const imageLabel = en.toolSettings["remove-bg"].image;
 const gifImageLabel = en.toolSettings["remove-gif-background"].bgImage;
@@ -39,8 +40,7 @@ const png = (name: string) => new File([new Uint8Array([1, 2, 3])], name, { type
 const gif = (name: string) => new File([new Uint8Array([1, 2, 3])], name, { type: "image/gif" });
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   processor.processFiles.mockClear();
   processor.processAllFiles.mockClear();
   processor.downloadUrl = null;
@@ -355,7 +355,7 @@ describe("remove-background HEIC background preview lifecycle (#3204)", () => {
 
   it("aborts in-flight HEIC preview fetches on file swap or removal, clears stale preview URLs while decoding, and revokes decoded URLs on cleanup", async () => {
     let urlCounter = 0;
-    URL.createObjectURL = vi.fn(() => `blob:mock-${++urlCounter}`);
+    stubBlobUrls({ createObjectURL: () => `blob:mock-${++urlCounter}` });
     processor.downloadUrl = "/api/v1/download/JOB123/a_mask.png";
     useFileStore.getState().setFiles([png("a.png")]);
 
@@ -505,7 +505,7 @@ describe("remove-background HEIC background preview lifecycle (#3204)", () => {
 // the blur preview has to draw the browser's own copy of the loaded file.
 describe("remove-background blur preview source", () => {
   it("draws the loaded file's blob URL behind the cutout, never a server _original.png", async () => {
-    URL.createObjectURL = vi.fn(() => "blob:loaded-original");
+    stubBlobUrls({ createObjectURL: () => "blob:loaded-original" });
     processor.downloadUrl = "/api/v1/download/JOB123/a_mask.png";
     useFileStore.getState().setFiles([png("a.png")]);
     const onBgPreview = vi.fn();

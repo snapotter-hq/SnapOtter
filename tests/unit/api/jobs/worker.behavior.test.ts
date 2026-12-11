@@ -1733,6 +1733,51 @@ describe("worker result payload behavior", () => {
     });
   });
 
+  it("carries a job's non-fatal warnings into the client result payload (#5699)", async () => {
+    const { buildLegacyResultPayload } = await loadWorker();
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+    ];
+
+    expect(
+      buildLegacyResultPayload(
+        {
+          outputRefs: ["outputs/job-3/doc.pdf"],
+          filename: "doc.pdf",
+          contentType: "application/pdf",
+          originalSize: 100,
+          processedSize: 90,
+          warnings,
+        },
+        "job-3",
+      ),
+    ).toEqual({
+      jobId: "job-3",
+      downloadUrl: "/api/v1/download/job-3/doc.pdf",
+      originalSize: 100,
+      processedSize: 90,
+      warnings,
+    });
+  });
+
+  it("omits an empty warnings list from the client result payload (#5699)", async () => {
+    const { buildLegacyResultPayload } = await loadWorker();
+
+    const payload = buildLegacyResultPayload(
+      {
+        outputRefs: ["outputs/job-4/doc.pdf"],
+        filename: "doc.pdf",
+        contentType: "application/pdf",
+        originalSize: 100,
+        processedSize: 90,
+        warnings: [],
+      },
+      "job-4",
+    );
+
+    expect(payload).not.toHaveProperty("warnings");
+  });
+
   it("runs a route's direct-only process fn ahead of the tool's pipeline config, with the job id (#4337)", async () => {
     const configProcess = vi.fn();
     const directProcess = vi.fn(async () => ({
@@ -3725,6 +3770,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
             size: 42,
             fileResults: { "0": "a.png" },
             fileNotes: { "0": { resizedTo: "10x10" } },
+            fileErrors: {},
           },
         },
       });
@@ -3934,6 +3980,12 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
         completedFiles: 2,
         failedFiles: 1,
         errors: [{ filename: "b.png", error: "corrupt at [internal]" }],
+        // The reason for the upload missing from fileResults reaches the
+        // durable result, so the web app can put it on that file's entry
+        // instead of the generic "not found in batch results" (#4199).
+        result: expect.objectContaining({
+          fileErrors: { "1": { error: "corrupt at [internal]" } },
+        }),
       }),
     );
     const partialSidecarCall = objectStorageMocks.putObject.mock.calls.find(
@@ -3944,6 +3996,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
       zipFilename: "batch-resize-batch-pa.zip",
       fileResults: { "0": "a.png" },
       fileNotes: {},
+      fileErrors: { "1": { error: "corrupt at [internal]" } },
       totalFiles: 2,
       completedFiles: 2,
       failedFiles: 1,
@@ -3984,6 +4037,7 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
       zipFilename: "batch-resize-batch-pa.zip",
       fileResults: { "0": "a.png" },
       fileNotes: {},
+      fileErrors: { "1": { error: "Canceled" } },
       totalFiles: 2,
       completedFiles: 2,
       failedFiles: 1,
@@ -4023,6 +4077,130 @@ describe("processBatchFinalize durable error recovery (#2629)", () => {
         { filename: "", error: "Failed to package batch results" },
       ],
     });
+  });
+
+  it("carries an ingress pre-failure's reason into the durable result alongside the successful uploads (#5737)", async () => {
+    const { Readable } = await import("node:stream");
+    objectStorageMocks.getObjectStream.mockImplementation(async () =>
+      Readable.from(Buffer.from("ok")),
+    );
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.putObjectStream.mockResolvedValue(42);
+
+    const { processor, completeBatchJobMock } = await setupSystemProcessor({
+      rowsById: {
+        "batch-ingress-f0": {
+          id: "batch-ingress-f0",
+          status: "completed",
+          inputRefs: ["uploads/batch-ingress-f0/real.png"],
+          outputRefs: ["outputs/batch-ingress-f0/real.png"],
+        },
+      },
+    });
+
+    await processor({
+      id: "batch-ingress",
+      name: "batch-finalize",
+      data: {
+        kind: "batch-finalize",
+        jobId: "batch-ingress",
+        toolId: "resize",
+        userId: null,
+        pool: "system",
+        totalFiles: 2,
+        inputRefs: [],
+        filename: "",
+        settings: {
+          flowChildCount: 1,
+          fileIndexMap: [1],
+          // The zero-byte upload never became a flow child, so its reason and
+          // upload index travel in the finalize settings instead (#5737).
+          preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
+        },
+      },
+    });
+
+    // Upload 1 succeeded; upload 0's reason rides alongside it so the web app
+    // says "File is empty" instead of "not found in batch results".
+    expect(completeBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: "batch-ingress",
+        result: expect.objectContaining({
+          fileResults: { "1": "real.png" },
+          fileErrors: { "0": { error: "File is empty" } },
+        }),
+      }),
+    );
+    const sidecarCall = objectStorageMocks.putObject.mock.calls.find(
+      ([key]) => key === "outputs/batch-ingress/.result-payload.json",
+    );
+    expect(sidecarCall).toBeDefined();
+    expect(JSON.parse(String(sidecarCall?.[1]))).toEqual(
+      expect.objectContaining({
+        fileResults: { "1": "real.png" },
+        fileErrors: { "0": { error: "File is empty" } },
+      }),
+    );
+  });
+
+  it("carries a mixed batch's per-file failure reason and code into the durable result (#4199)", async () => {
+    const { Readable } = await import("node:stream");
+    objectStorageMocks.getObjectStream.mockImplementation(async () =>
+      Readable.from(Buffer.from("ok")),
+    );
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.putObjectStream.mockResolvedValue(42);
+
+    const { processor, completeBatchJobMock } = await setupSystemProcessor({
+      rowsById: {
+        "batch-mixed-f0": {
+          id: "batch-mixed-f0",
+          status: "completed",
+          inputRefs: ["uploads/batch-mixed-f0/text.pdf"],
+          outputRefs: ["outputs/batch-mixed-f0/text.txt"],
+        },
+        "batch-mixed-f1": {
+          id: "batch-mixed-f1",
+          status: "failed",
+          inputRefs: ["uploads/batch-mixed-f1/scan.pdf"],
+          error: {
+            message: "This PDF has no extractable text layer.",
+            code: "NO_TEXT_LAYER",
+            httpStatus: 422,
+          },
+        },
+      },
+    });
+
+    await processor({
+      id: "batch-mixed",
+      name: "batch-finalize",
+      data: {
+        kind: "batch-finalize",
+        jobId: "batch-mixed",
+        toolId: "pdf-to-text",
+        userId: null,
+        pool: "system",
+        totalFiles: 2,
+        inputRefs: [],
+        filename: "",
+        settings: { flowChildCount: 2, fileIndexMap: [0, 1] },
+      },
+    });
+
+    // The scanned file is absent from fileResults; its reason and code ride
+    // alongside it so the web app can put them on that entry and offer OCR.
+    expect(completeBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: "batch-mixed",
+        result: expect.objectContaining({
+          fileResults: { "0": "text.txt" },
+          fileErrors: {
+            "1": { error: "This PDF has no extractable text layer.", code: "NO_TEXT_LAYER" },
+          },
+        }),
+      }),
+    );
   });
 
   it("reconstructs step error, fault code, and cancel state from pipeline-step rows when a pipeline-batch child's terminal DB write rolled back (#3189)", async () => {
@@ -5479,6 +5657,60 @@ describe("processPipelineFinalize (#3167, #2703)", () => {
         httpStatus: 503,
       });
     });
+  });
+
+  // #4179: a pipeline-batch child's step uploads and intermediate outputs are
+  // dead once its row is terminal. Only the copied output under
+  // outputs/<child> must survive for the batch ZIP.
+  it("frees a pipeline-batch child's step artifacts once it is terminal (#4179)", async () => {
+    const { processor, recordChildOutcomeMock } = await setupPipelineFinalizeProcessor({
+      "pb-free-s0": {
+        id: "pb-free-s0",
+        status: "completed",
+        toolId: "resize",
+        bytesIn: 200,
+        bytesOut: 150,
+        outputRefs: ["outputs/pb-free-s0/a.png"],
+      },
+      "pb-free-s1": {
+        id: "pb-free-s1",
+        status: "completed",
+        toolId: "compress",
+        bytesIn: 150,
+        bytesOut: 120,
+        outputRefs: ["outputs/pb-free-s1/a.webp"],
+      },
+    });
+    objectStorageMocks.getObjectBuffer.mockResolvedValue(Buffer.from("webp-out"));
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await processor({
+      id: "pb-free",
+      name: "pipeline-finalize",
+      data: {
+        kind: "pipeline-finalize",
+        jobId: "pb-free",
+        parentId: "pbatch-free",
+        totalFiles: 1,
+        toolId: "pipeline",
+        userId: null,
+        pool: "image",
+        totalSteps: 2,
+        inputRefs: [],
+        filename: "a.jpg",
+        settings: {},
+      },
+    });
+
+    expect(recordChildOutcomeMock).toHaveBeenCalledWith("pbatch-free", 1, "a.webp");
+    await vi.waitFor(() => expect(objectStorageMocks.deletePrefix).toHaveBeenCalledTimes(4));
+    expect(objectStorageMocks.deletePrefix.mock.calls.map(([p]) => p).sort()).toEqual([
+      "outputs/pb-free-s0",
+      "outputs/pb-free-s1",
+      "uploads/pb-free-s0",
+      "uploads/pb-free-s1",
+    ]);
   });
 });
 
@@ -7105,7 +7337,10 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
     vi.restoreAllMocks();
   });
 
-  async function setupProcessor(prevRow?: Record<string, unknown>) {
+  async function setupProcessor(
+    prevRow?: Record<string, unknown>,
+    opts: { canceled?: boolean } = {},
+  ) {
     const processV2Mock = vi.fn();
     const reportErrorMock = vi.fn();
     const recordChildOutcomeMock = vi.fn().mockResolvedValue(undefined);
@@ -7154,8 +7389,16 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
         runAiPathToolJob: vi.fn(),
       }));
       vi.doMock("../../../../apps/api/src/jobs/batch-progress.js", () => ({
-        isBatchCanceled: vi.fn(async () => false),
+        isBatchCanceled: vi.fn(async () => opts.canceled ?? false),
         recordChildOutcome: recordChildOutcomeMock,
+      }));
+      // A success path needs a real name and a resolved preview; the default
+      // loadWorker mocks return undefined and leave the output key blank.
+      vi.doMock("../../../../apps/api/src/jobs/postprocess.js", () => ({
+        autoSaveToLibrary: vi.fn(),
+        buildOutputName: vi.fn((name: string) => name),
+        generatePreview: vi.fn().mockResolvedValue(undefined),
+        stageAutoSaveToLibrary: vi.fn().mockResolvedValue({}),
       }));
       vi.doMock("../../../../apps/api/src/lib/error-report.js", () => ({
         classifyError: actualErrorReport.classifyError,
@@ -8146,6 +8389,76 @@ describe("pipeline-step and batch-child failure reporting (#951)", () => {
     });
     expect(callOrder).toEqual(["recordChildOutcome:Canceled", "db.update:canceled"]);
     expect(jobsTotalIncMock.mock.calls).toEqual([[{ pool: "image", status: "canceled" }]]);
+  });
+
+  // #4179: a batch child's upload is dead once its row is terminal, so the
+  // child frees it instead of holding it until batch-finalize. The child's own
+  // output stays because that is what the ZIP is built from.
+  async function runBatchChild(
+    processor: (job: unknown) => Promise<unknown>,
+    jobId: string,
+    parentId: string,
+  ) {
+    return processor({
+      id: jobId,
+      attemptsMade: 0,
+      opts: { attempts: 1 },
+      updateProgress: vi.fn(),
+      data: {
+        kind: "batch-child",
+        jobId,
+        parentId,
+        totalFiles: 2,
+        toolId: "upscale",
+        userId: null,
+        pool: "image",
+        inputRefs: [`uploads/${jobId}/frame.png`],
+        filename: "frame.png",
+        settings: {},
+      },
+    });
+  }
+
+  function deletedPrefixes() {
+    return objectStorageMocks.deletePrefix.mock.calls.map(([prefix]) => prefix);
+  }
+
+  it("frees a completed batch child's input at once, keeping its output for the ZIP (#4179)", async () => {
+    const { processor, processV2Mock } = await setupProcessor();
+    processV2Mock.mockResolvedValueOnce({
+      buffer: Buffer.from("out-bytes"),
+      filename: "frame.png",
+      contentType: "image/png",
+    });
+    objectStorageMocks.deletePrefix.mockClear();
+
+    const result = await runBatchChild(processor, "batch-in-f0", "batch-in");
+
+    expect(result).toMatchObject({
+      outputRefs: ["outputs/batch-in-f0/frame.png"],
+      filename: "frame.png",
+    });
+    expect(deletedPrefixes()).toEqual(["uploads/batch-in-f0"]);
+  });
+
+  it("frees a failed batch child's input, which no retry can need (#4179)", async () => {
+    const { processor, processV2Mock, recordChildOutcomeMock } = await setupProcessor();
+    processV2Mock.mockRejectedValueOnce(new Error("codec fault"));
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await runBatchChild(processor, "batch-bad-f0", "batch-bad");
+
+    expect(recordChildOutcomeMock).toHaveBeenCalledWith("batch-bad", 2, "frame.png", "codec fault");
+    expect(deletedPrefixes()).toEqual(["uploads/batch-bad-f0"]);
+  });
+
+  it("frees the input of a child skipped by a cancel (#4179)", async () => {
+    const { processor } = await setupProcessor(undefined, { canceled: true });
+    objectStorageMocks.deletePrefix.mockClear();
+
+    await runBatchChild(processor, "batch-stop-f0", "batch-stop");
+
+    expect(deletedPrefixes()).toEqual(["uploads/batch-stop-f0"]);
   });
 });
 

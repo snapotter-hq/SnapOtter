@@ -14,6 +14,16 @@
  * Usage:
  *   QA_BASE_URL=... QA_PASSWORD=... \
  *     ./apps/api/node_modules/.bin/tsx tests/qa/lifecycle-sweep.mts [case ...]
+ *
+ * The sweep logs in through /api/auth/login, so the stack must run with auth
+ * enabled. The stock tests/qa/docker-compose.qa.yml sets AUTH_ENABLED=false and
+ * answers that route with 403; add an override that sets AUTH_ENABLED=true,
+ * DEFAULT_PASSWORD, and SKIP_MUST_CHANGE_PASSWORD=true (the seeded admin is
+ * otherwise blocked with MUST_CHANGE_PASSWORD on every API route). Set
+ * QA_COMPOSE_PROJECT to the compose project name the stack was started under
+ * (QA_PROJECT_NAME in the compose file). The app container is resolved from its
+ * compose service label, so its container_name does not matter; Postgres is
+ * still found as `${QA_COMPOSE_PROJECT}-postgres`.
  */
 
 import { execFile } from "node:child_process";
@@ -34,9 +44,8 @@ const PROJECT = process.env.QA_COMPOSE_PROJECT ?? "snapotter-qa-f4c2bde9";
 const OUT_DIR_OVERRIDE = process.env.QA_OUT_DIR;
 /* biome-ignore-end lint/suspicious/noUndeclaredEnvVars: QA harness runs outside Turbo. */
 
-const APP = `${PROJECT}-app`;
-const PG = `${PROJECT}-postgres`;
 const REPO = join(import.meta.dirname, "..", "..");
+const PG = `${PROJECT}-postgres`;
 const OUT_DIR =
   OUT_DIR_OVERRIDE ??
   join(REPO, "docs", "qa", "master-20260724", "evidence", "processing-ai", "final");
@@ -44,8 +53,6 @@ const OUT_DIR =
 const PNG = resolveFixture(".png", "image") as string;
 const JPG = resolveFixture(".jpg", "image") as string;
 const MP4 = resolveFixture(".mp4", "video") as string;
-const MP3 = resolveFixture(".mp3", "audio") as string;
-const PDF = resolveFixture(".pdf", "document") as string;
 
 /**
  * cancel-in-flight has to read the row while the job is still running. The
@@ -53,8 +60,12 @@ const PDF = resolveFixture(".pdf", "document") as string;
  * passes finish in about 100 ms on a fast host, before the pre-cancel poll
  * gets a chance to see "processing". This 30 s clip keeps the job in flight
  * for seconds. Pinned by path so the choice does not depend on index order.
+ *
+ * The restart case uses the same clip for the same reason: a short job can
+ * finish between the processing poll and the kill, so recovery is never
+ * exercised.
  */
-const CANCEL_IN_FLIGHT_MP4 = join(REPO, "tests", "fixtures", "video", "valid", "media-30s.mp4");
+const LONG_MP4 = join(REPO, "tests", "fixtures", "video", "valid", "media-30s.mp4");
 
 interface Check {
   id: string;
@@ -240,7 +251,7 @@ async function checkSseReconnectAndIdempotency(): Promise<void> {
 async function checkCancellation(): Promise<void> {
   for (const id of ["cancel-before-start", "cancel-in-flight"] as const) {
     // Only the in-flight case needs a job that outlives the pre-cancel poll.
-    const fixture = id === "cancel-in-flight" ? CANCEL_IN_FLIGHT_MP4 : MP4;
+    const fixture = id === "cancel-in-flight" ? LONG_MP4 : MP4;
     const submit = await client.submit({
       path: "/api/v1/tools/video/stabilize-video",
       files: [{ field: "file", path: fixture }],
@@ -495,33 +506,124 @@ async function checkPipelineCrossModality(): Promise<void> {
   );
 }
 
+const TERMINAL_STATUSES = ["completed", "failed", "cancelled", "canceled"];
+
 /**
- * PA-006. Starts a long job, restarts the container while it is in flight, and
+ * Resolves the running app container for this compose project.
+ *
+ * The QA compose file names the app container `${QA_PROJECT_NAME}` with no
+ * service suffix, so deriving `${PROJECT}-app` (as this check used to) made
+ * every restart run die with `No such container`. Compose knows the container
+ * by service whatever its container_name is; the name fallbacks cover a stack
+ * started outside `docker compose`. Returning null lets the caller report
+ * "blocked" instead of throwing on `docker restart`.
+ */
+async function resolveAppContainer(): Promise<string | null> {
+  // Compose labels identify the service whatever its container_name is, and
+  // unlike `docker compose ps` they do not need the compose file's required
+  // QA_IMAGE digest to be interpolated in this shell.
+  const byLabel = await run("docker", [
+    "ps",
+    "--filter",
+    `label=com.docker.compose.project=${PROJECT}`,
+    "--filter",
+    "label=com.docker.compose.service=app",
+    "-q",
+  ]).catch(() => null);
+  const id = byLabel?.stdout.split("\n")[0]?.trim();
+  if (id) return id;
+  for (const name of [PROJECT, `${PROJECT}-app`]) {
+    const inspected = await run("docker", ["inspect", "--format", "{{.Id}}", name]).catch(
+      () => null,
+    );
+    const found = inspected?.stdout.trim();
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * Polls until one of the submitted job rows reads `processing`, then returns
+ * its id. An attempt budget rather than wall-clock time bounds the loop so the
+ * unit suite's mocked clock cannot spin. Returns null when every job finished
+ * before it could be caught, which means the restart was not exercised.
+ */
+async function waitForProcessing(
+  jobIds: string[],
+  intervalMs = 250,
+  attempts = 120,
+): Promise<string | null> {
+  const quoted = jobIds.map((id) => `'${id}'`).join(",");
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const rows = await sql(
+      `select id, status from jobs where id in (${quoted}) and status = 'processing' order by created_at limit 1`,
+    );
+    const processingId = rows.split("\n")[0]?.split("|")[0]?.trim();
+    if (processingId) return processingId;
+    await sleep(intervalMs);
+  }
+  return null;
+}
+
+/**
+ * PA-006. Kills the container while a job is demonstrably `processing`, then
  * asserts the job does not stay stuck in a running state. Either BullMQ
- * recovers and finishes it, or startup reconciliation marks it failed. A row
- * still reading "processing" after the restart is the defect.
+ * recovers and finishes it, or reconciliation marks it failed. A row still
+ * reading "processing" after the restart is the defect.
+ *
+ * The job is held by polling its row for `processing` and restarting at once,
+ * not by sleeping a fixed time. The old 6 s sleep raced a job that finished in
+ * under 2 s on a fast host, which read as FAIL even though recovery was never
+ * exercised. When no job can be caught in `processing` the checks report
+ * "blocked" so the report says recovery was not exercised.
  */
 async function checkWorkerRestartRecovery(): Promise<void> {
-  // OCR of a multi-page PDF runs for minutes on this host, so the restart lands
-  // while the job is genuinely in flight rather than after it has finished.
-  const submit = await client.submit({
-    path: "/api/v1/tools/pdf/ocr-pdf",
-    files: [{ field: "file", path: PDF }],
-    settings: {},
-    timeoutMs: 15_000,
-    followAsync: false,
-  });
-  const jobId = submit.jobId;
-  if (!jobId) {
-    report("worker-restart-recovery", "blocked", `could not start a job (${submit.httpStatus})`);
-    report("stale-job-reconciliation", "blocked", `could not start a job (${submit.httpStatus})`);
+  const appContainer = await resolveAppContainer();
+  if (!appContainer) {
+    const detail = `could not resolve the app container for compose project "${PROJECT}" (set QA_COMPOSE_PROJECT to the stack's project name)`;
+    report("worker-restart-recovery", "blocked", detail);
+    report("stale-job-reconciliation", "blocked", detail);
     return;
   }
-  await sleep(6_000);
-  const before = await sql(`select status from jobs where id = '${jobId}'`);
-  const beforeActive = ["processing", "queued", "active"].includes(before);
 
-  await run("docker", ["restart", "-t", "5", APP], { timeout: 120_000 });
+  // Two concurrent encodes hedge the case where one finishes between the poll
+  // and the kill. Software AV1 is CPU-bound, so the row stays processing for
+  // longer than the poll interval on any host, and the retry after the kill
+  // still settles well inside the window below.
+  const submissions = await Promise.all(
+    Array.from({ length: 2 }, () =>
+      client.submit({
+        path: "/api/v1/tools/video/video-to-avif",
+        files: [{ field: "file", path: LONG_MP4 }],
+        settings: { durationS: 5, width: 640, fps: 12, quality: 100 },
+        timeoutMs: 15_000,
+        followAsync: false,
+      }),
+    ),
+  );
+  const jobIds = submissions
+    .map((submit) => submit.jobId)
+    .filter((jobId): jobId is string => Boolean(jobId));
+  if (jobIds.length === 0) {
+    const detail = `could not start a job (${submissions
+      .map((submit) => `${submit.httpStatus}: ${(submit.bodyText ?? "").slice(0, 120)}`)
+      .join("; ")})`;
+    report("worker-restart-recovery", "blocked", detail);
+    report("stale-job-reconciliation", "blocked", detail);
+    return;
+  }
+
+  const jobId = await waitForProcessing(jobIds);
+  if (!jobId) {
+    const detail = `no job reached "processing" within 30s (watched [${jobIds.join(",")}]), so the restart was not exercised`;
+    report("worker-restart-recovery", "blocked", detail);
+    report("stale-job-reconciliation", "blocked", detail);
+    return;
+  }
+
+  // -t 1 sends SIGTERM and then SIGKILL one second later, which lands inside a
+  // job that is still processing rather than letting graceful shutdown finish it.
+  await run("docker", ["restart", "-t", "1", appContainer], { timeout: 120_000 });
 
   // Wait for the API to come back.
   let healthy = false;
@@ -539,19 +641,18 @@ async function checkWorkerRestartRecovery(): Promise<void> {
     return;
   }
 
-  // Give reconciliation and any retry a bounded window to settle the row.
+  // Give stalled-job detection, the retry, and reconciliation a bounded window
+  // to settle the row. Stalled detection alone can take 30s.
   let after = "";
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 90; attempt++) {
     after = await sql(`select status from jobs where id = '${jobId}'`);
-    if (["completed", "failed", "cancelled", "canceled"].includes(after)) break;
+    if (TERMINAL_STATUSES.includes(after)) break;
     await sleep(2_000);
   }
   report(
     "worker-restart-recovery",
-    beforeActive && ["completed", "failed", "cancelled", "canceled"].includes(after)
-      ? "pass"
-      : "fail",
-    `job ${jobId} was "${before}" at restart and settled to "${after}" afterwards (a row still queued or processing means orphan reconciliation did not run)`,
+    TERMINAL_STATUSES.includes(after) ? "pass" : "fail",
+    `job ${jobId} was "processing" when the worker was killed and settled to "${after}" afterwards (a row still queued or processing means stalled-job recovery did not run)`,
   );
 
   // Stale rows left behind by the restart across the whole table.

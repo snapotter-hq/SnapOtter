@@ -1,6 +1,6 @@
 ---
 description: "Generuj kody kreskowe w formatach Code 128, EAN-13, UPC-A, Code 39, ITF-14 i Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 8cf4c56ce48d
 ---
@@ -19,7 +19,7 @@ Przyjmuje treść `application/json` (nie multipart). Kod kreskowy jest generowa
 
 | Parametr | Typ | Wymagany | Domyślnie | Opis |
 |-----------|------|----------|---------|-------------|
-| text | string | Tak | - | Tekst do zakodowania w kodzie kreskowym (1-256 znaków) |
+| text | string | Tak | - | Tekst do zakodowania w kodzie kreskowym. Nie ma stałego limitu długości; każdy format odrzuca tekst, którego nie może pomieścić. |
 | type | string | Nie | `"code128"` | Format kodu kreskowego: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | Nie | `3` | Współczynnik skali obrazu (1-8) |
 | includeText | boolean | Nie | `true` | Czy renderować tekst pod kodem kreskowym |

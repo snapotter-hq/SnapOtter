@@ -1,4 +1,4 @@
-import { expect, test } from "./helpers";
+import { expect, hideServerFirstRunState, test } from "./helpers";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -207,7 +207,10 @@ test.describe("Home Page", () => {
 
   test("first-run starter block links to a tool and can be dismissed (#4909)", async ({ page }) => {
     // Earlier tests may already have run a tool, so strip the processed marker
-    // and the saved dismissal to get a fresh instance's view.
+    // and the saved dismissal to get a fresh instance's view. Recents live on
+    // the account now (#5454), so hide those from the answer too: clearing
+    // localStorage alone no longer makes a returning account look new. The
+    // starter dismissal is a per-user preference as well (#5447).
     await page.route("**/api/v1/settings", async (route) => {
       if (route.request().method() !== "GET") return route.continue();
       const response = await route.fetch();
@@ -215,6 +218,7 @@ test.describe("Home Page", () => {
       delete body.settings["onboarding.firstProcessedAt"];
       await route.fulfill({ response, json: body });
     });
+    await hideServerFirstRunState(page);
     await page.addInitScript(() => {
       if (sessionStorage.getItem("starter-e2e-cleared")) return;
       sessionStorage.setItem("starter-e2e-cleared", "1");
@@ -231,8 +235,17 @@ test.describe("Home Page", () => {
       "/pdf/merge-pdf",
     );
 
+    // The dismissal is a per-user preference now, so wait for the write before
+    // reloading and then drop the local marker: only the server answer can keep
+    // the block hidden (#5447).
+    const dismissedWrite = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PUT" && response.url().endsWith("/preferences"),
+    );
     await page.getByTestId("starter-jobs-dismiss").click();
+    await dismissedWrite;
     await expect(block).toBeHidden();
+    await page.evaluate(() => localStorage.removeItem("snapotter-starter-jobs-dismissed"));
     await page.reload();
     await expect(page.locator("[data-search-input]")).toHaveAttribute("placeholder", /[1-9]/);
     await expect(block).toBeHidden();

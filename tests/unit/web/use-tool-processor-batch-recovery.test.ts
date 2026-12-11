@@ -351,6 +351,69 @@ describe("useToolProcessor batch recovery (#750)", () => {
     unmount();
   });
 
+  it("labels a failed batch frame with its code, matching the HTTP path (#2207)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].onerror?.();
+    });
+
+    act(() => {
+      sendBatchFrame({
+        status: "failed",
+        totalFiles: 2,
+        completedFiles: 2,
+        failedFiles: 2,
+        errors: [],
+        code: "ENGINE_UNAVAILABLE",
+      });
+    });
+
+    // The fault is the same one the HTTP path labels with the code; only the
+    // channel differs, so PostHog sees one reason for it either way.
+    expect(useFileStore.getState().error).toBe("All files failed processing");
+    expect(vi.mocked(track)).toHaveBeenCalledWith("batch_processed", {
+      tool_id: "resize",
+      file_count: 2,
+      status: "failed",
+      reason: "ENGINE_UNAVAILABLE",
+      total_bytes: 32,
+    });
+
+    unmount();
+  });
+
+  it("keeps all-files-failed when a failed batch frame has no code (#2207)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].onerror?.();
+    });
+
+    act(() => {
+      sendBatchFrame({
+        status: "failed",
+        totalFiles: 2,
+        completedFiles: 2,
+        failedFiles: 2,
+        errors: [],
+      });
+    });
+
+    expect(useFileStore.getState().error).toBe("All files failed processing");
+    expect(vi.mocked(track)).toHaveBeenCalledWith("batch_processed", {
+      tool_id: "resize",
+      file_count: 2,
+      status: "failed",
+      reason: "all-files-failed",
+      total_bytes: 32,
+    });
+
+    unmount();
+  });
+
   it("still fails immediately when the socket dies mid-upload", () => {
     const { unmount } = startBatchRun();
 
@@ -1571,6 +1634,122 @@ describe("useToolProcessor per-file result notes (#1292)", () => {
     });
 
     unmount();
+  });
+});
+
+/**
+ * #4199: a mixed batch's failed files only had the generic "not found in batch
+ * results", because the ZIP result carried names for the successes and nothing
+ * for the failures. The server now keys each failure like fileResults, so the
+ * entry keeps the tool's reason and code (NO_TEXT_LAYER offers OCR).
+ */
+describe("useToolProcessor per-file batch failure reasons (#4199)", () => {
+  const FAILURE = {
+    error: "This PDF has no extractable text layer.",
+    code: "NO_TEXT_LAYER",
+  };
+  const partialResults = () => encodeURIComponent(JSON.stringify({ "0": ZIP_NAMES["0"] }));
+
+  it("puts the sync response's X-File-Errors on the failed entry", async () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 200;
+      xhrs[0].response = zipBlob();
+      xhrs[0].getResponseHeader = vi.fn((name: string) => {
+        if (name === "X-File-Results") return partialResults();
+        if (name === "X-File-Errors") {
+          return encodeURIComponent(JSON.stringify({ "1": FAILURE }));
+        }
+        return null;
+      });
+      xhrs[0].onload?.();
+    });
+
+    await settled(() => {
+      expect(useFileStore.getState().entries[1].status).toBe("failed");
+    });
+    const [first, second] = useFileStore.getState().entries;
+    expect(first.status).toBe("completed");
+    expect(first.error).toBeNull();
+    expect(second.error).toBe(FAILURE.error);
+    expect(second.errorCode).toBe("NO_TEXT_LAYER");
+
+    unmount();
+  });
+
+  it("takes the reasons from the terminal frame when the run settles over SSE", async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve({ ok: true, status: 200, blob: () => Promise.resolve(zipBlob()) }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].onerror?.();
+    });
+    act(() => {
+      sendBatchFrame({
+        ...completedTerminalFrame(),
+        result: {
+          ...TERMINAL_RESULT,
+          fileResults: { "0": ZIP_NAMES["0"] },
+          fileErrors: { "1": FAILURE },
+        },
+      });
+    });
+
+    await settled(() => {
+      expect(useFileStore.getState().entries[1].status).toBe("failed");
+    });
+    expect(useFileStore.getState().entries[1].error).toBe(FAILURE.error);
+    expect(useFileStore.getState().entries[1].errorCode).toBe("NO_TEXT_LAYER");
+
+    unmount();
+  });
+
+  it("keeps the generic reason when the header is absent or junk", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 200;
+      xhrs[0].response = zipBlob();
+      xhrs[0].getResponseHeader = vi.fn((name: string) => {
+        if (name === "X-File-Results") return partialResults();
+        if (name === "X-File-Errors") return "%ZZ";
+        return null;
+      });
+      xhrs[0].onload?.();
+    });
+
+    await settled(() => {
+      expect(useFileStore.getState().entries[1].status).toBe("failed");
+    });
+    expect(useFileStore.getState().entries[1].error).toBe(en.errors.fileNotFoundInBatch);
+    expect(useFileStore.getState().entries[1].errorCode).toBeNull();
+    warn.mockRestore();
+
+    unmount();
+  });
+
+  it("drops the previous failure's code when the entry fails again without one", () => {
+    useFileStore
+      .getState()
+      .setFiles([new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" })]);
+    const [entry] = useFileStore.getState().entries;
+    useFileStore.getState().updateEntryById(entry.id, {
+      status: "failed",
+      error: FAILURE.error,
+      errorCode: "NO_TEXT_LAYER",
+    });
+    expect(useFileStore.getState().entries[0].errorCode).toBe("NO_TEXT_LAYER");
+
+    useFileStore.getState().updateEntryById(entry.id, { error: "Something else broke" });
+    expect(useFileStore.getState().entries[0].errorCode).toBeNull();
   });
 });
 

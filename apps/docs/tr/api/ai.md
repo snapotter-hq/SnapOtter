@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 77e5cb168f40
+i18n_output_hash: 412510503c12
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | `passport-photo` | `background-removal`, `face-detection` | Arka planı kaldırır, ardından kırpmayı pasaport ve kimlik fotoğrafı kurallarına göre çerçevelemek için yüz işaret noktalarını kullanır. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Seçilen yüz bölgelerinde GFPGAN veya CodeFormer iyileştirmesini çalıştırmadan önce yüzleri algılar. |
 
-Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir, OCR hariç: yerleşik `fast` katmanı, isteğe bağlı OCR paketi olmadan kullanılabilir durumda kalır. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
+Bir araç yalnızca gerekli tüm paketler yüklendiğinde kullanılabilir. İki paket zorunlu değil isteğe bağlıdır: OCR'nin yerleşik `fast` katmanı OCR paketi olmadan kullanılabilir durumda kalır ve `erase-object`, `object-eraser-colorize` yüklü olsun ya da olmasın `inpaint-hq` içindeki LaMa modeli üzerinde çalışır; isteğe bağlı `inpaint-hq` paketi onu yalnızca diffusion tabanlı yüksek kalite moduna yükseltir. Kısmi kurulumlar geçerlidir ve artımlı olarak işlenir: kurulu paketler yeniden kullanılır, eksik paketler indirmeler olarak gösterilir ve sıraya alınmış kurulumlar birer birer çalıştırılır, böylece paylaşılan Python ortamı aynı anda değiştirilmez.
 
 ### Ayna üzerinden indirme {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ Beklemeniz gereken iki şey var. `ocr` paketi bir ana bilgisayar uyumluluğu ön
 
 ### Doğru OCR çalışma zamanı kurulumu {#accurate-ocr-runtime-installation}
 
-Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. Her iki yapı da Python 3.12'yi kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) desteklemez. Bu yüzden Korece, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
+Doğru OCR paketi, resmi Linux amd64 veya Linux arm64 konteyneri için platforma özel bir çalışma zamanıdır. Her iki yapı da Python 3.12'yi kullanır. Her iki yapı da ONNX Runtime'ın `CPUExecutionProvider` bileşeni aracılığıyla RapidOCR'yi çalıştırır, dolayısıyla aynı paket yalnızca CPU ve NVIDIA Docker ana bilgisayarlarında çalışır. Doğru çalışma zamanı en az 4 GiB etkili bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, aksi takdirde ana bilgisayar belleği. İmzalı uyumluluk minimumunun altındaki bir sistem indirmeden önce reddedilir. Bu gereksinim yerleşik Fast OCR için geçerli değildir. Bare-metal yapıları, libc ve Python ABI güvenli bir şekilde çıkarılamadığından reddedilir; ana bilgisayar Tesseract ve Ghostscript sağladığında Fast OCR kullanılabilir durumda kalır. Fast; `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) veya Arapçayı (`ar`) desteklemez. Bu yüzden Korece ve Arapça, desteklenen bir doğru çalışma zamanı ve `balanced` ya da `best` katmanı gerektirir; desteklenmeyen ana bilgisayarlar sessiz bir Fast yedeği yerine açık bir uyumsuzluk yanıtı alır.
 
 İsteğe bağlı yapıt, mimariye bağlı olarak yaklaşık 208-234 MiB sıkıştırılmış ve 409-488 MiB çıkartılmıştır. İmzalı dizin, yükleyici tarafından zorunlu kılınan sıkıştırılmış ve çıkartılmış bayt sayılarını tam olarak bağlar. Yerleşik Tesseract, resmi imaja yaklaşık 25 MiB ekler ve `/data/ai` içinde hiçbir dosyaya ihtiyaç duymaz.
 
@@ -193,7 +193,7 @@ Arka planı kaldırır ve düz bir renk veya gradyanla değiştirir.
 | `enhance` | boolean | Seviyeye bağlı | Yerel kontrastı iyileştirin. Fast doğrudan uygular; doğru katmanlar, yalnızca kalibre edilmiş puanlama OCR'yi iyileştirdiğinde varyantı korur. Best için varsayılan olarak açıktır |
 | `engine` | string | - | Kullanımdan kaldırılmış uyumluluk takma adı. `tesseract` değerini `fast` değerine ve eski `paddleocr` değerini `balanced` değerine eşler; PaddlePaddle yüklemez |
 
-Çıkarılan metni ve kaynak meta verilerini döndürür: motor, istenen ve gerçek kalite, cihaz, sağlayıcı, bozulma durumu, uyarılar ve uygun olduğunda doğru çalışma zamanı/model sürümleri. Açık kalite istekleri hiçbir zaman başka bir katmana geri dönmez. `balanced` veya `best` kullanılamıyorsa API, `FEATURE_NOT_INSTALLED` değerini sessizce çalıştırmak yerine `FEATURE_INCOMPATIBLE` ya da `fast` döndürür. Korece ile açıkça Fast veya eski `tesseract` istendiğinde, iş kuyruğa alınmadan önce `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` ve doğru pakete yönlendirme döndürülür.
+Çıkarılan metni ve kaynak meta verilerini döndürür: motor, istenen ve gerçek kalite, cihaz, sağlayıcı, bozulma durumu, uyarılar ve uygun olduğunda doğru çalışma zamanı/model sürümleri. Açık kalite istekleri hiçbir zaman başka bir katmana geri dönmez. `balanced` veya `best` kullanılamıyorsa API, `FEATURE_NOT_INSTALLED` değerini sessizce çalıştırmak yerine `FEATURE_INCOMPATIBLE` ya da `fast` döndürür. Korece veya Arapça ile açıkça Fast veya eski `tesseract` istendiğinde, iş kuyruğa alınmadan önce `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` veya `fast-arabic-unsupported` ve doğru pakete yönlendirme döndürülür.
 
 ## PDF OCR {#pdf-ocr}
 
@@ -210,7 +210,7 @@ Yapay zeka destekli OCR kullanarak taranmış PDF belgelerinden sayfa sayfa meti
 | `enhance` | boolean | Seviyeye bağlı | Yerel kontrastı iyileştirin. Fast doğrudan uygular; doğru katmanlar, yalnızca kalibre edilmiş puanlama OCR'yi iyileştirdiğinde varyantı korur. Best için varsayılan olarak açıktır |
 | `engine` | string | - | Kullanımdan kaldırılmış uyumluluk takma adı. `tesseract` değerini `fast` değerine ve eski `paddleocr` değerini `balanced` değerine eşler; PaddlePaddle yüklemez |
 
-Aynı sürüm düşürmeme ve Korece ile Arapça uyumluluk kuralları PDF OCR için de geçerlidir. PDF sayfaları tanımadan önce rasterleştirilir ve bir istek en fazla 50 sayfa seçebilir.
+Aynı sürüm düşürmeme ve Korece ile Arapça uyumluluk kuralları PDF OCR için de geçerlidir. PDF sayfaları tanımadan önce rasterleştirilir ve bir istek en fazla `MAX_OCR_PDF_PAGES` sayfa seçebilir (varsayılan 50; 0 sınırsız demektir).
 
 ## Yüz / PII Bulanıklaştırma {#face-pii-blur}
 
@@ -406,6 +406,7 @@ Konuşmayı metne dönüştürür. Düz metin, SRT ve VTT çıktı biçimlerini 
 | Parametre | Tür | Varsayılan | Açıklama |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Dil: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper model boyutu: `tiny`, `base`, `small`, `medium`. Transkripsiyon paketinde yalnızca `small` bulunur; diğer boyutlar `<MODELS_PATH>/faster-whisper-<size>` dizinini veya `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` gerektirir ve CPU'da daha yavaştır |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Çıktı biçimi |
 
 ## Otomatik Altyazılar {#auto-subtitles}

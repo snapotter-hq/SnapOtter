@@ -1,4 +1,4 @@
-import { expect, login, openSettings, putSettings, test } from "./helpers";
+import { expect, login, openSettings, putSettings, settingsTab, test } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // Settings Dialog -- General, System Settings, About tabs
@@ -37,7 +37,7 @@ test.describe("GUI Settings - Dialog Navigation", () => {
       "Tools",
       "About",
     ]) {
-      await expect(page.getByRole("button", { name: new RegExp(label, "i") })).toBeVisible();
+      await expect(settingsTab(page, label)).toBeVisible();
     }
   });
 
@@ -102,6 +102,50 @@ test.describe("GUI Settings - Dialog Navigation", () => {
     await page.keyboard.press("Escape");
 
     await expect(page.locator("h2").filter({ hasText: "Settings" })).not.toBeVisible();
+  });
+
+  test("Escape asks before discarding an unsaved General edit (#5440)", async ({
+    loggedInPage: page,
+  }) => {
+    await openSettings(page);
+
+    const select = page.locator("select").first();
+    const originalValue = await select.inputValue();
+    await select.selectOption(originalValue === "sidebar" ? "fullscreen" : "sidebar");
+
+    await page.keyboard.press("Escape");
+
+    const prompt = page.getByTestId("confirm-dialog");
+    await expect(prompt).toBeVisible();
+    await expect(prompt.getByRole("button", { name: "Keep editing" })).toBeFocused();
+
+    // Keep editing answers the prompt only, not the settings dialog behind it.
+    await prompt.getByRole("button", { name: "Keep editing" }).click();
+    await expect(prompt).not.toBeVisible();
+    await expect(page.locator("h2").filter({ hasText: "Settings" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Discard" }).click();
+    await expect(page.locator("h2").filter({ hasText: "Settings" })).not.toBeVisible();
+  });
+
+  test("switching tabs asks before discarding an unsaved System edit (#5440)", async ({
+    loggedInPage: page,
+  }) => {
+    await openSettings(page);
+    await page.getByRole("button", { name: /system settings/i }).click();
+    await expect(page.getByText("File Upload Limit (MB)")).toBeVisible();
+
+    const uploadInput = page.locator("input[type='number']").first();
+    const originalValue = await uploadInput.inputValue();
+    await uploadInput.fill(originalValue === "100" ? "200" : "100");
+
+    await page.getByRole("button", { name: "Tools", exact: true }).click();
+    const prompt = page.getByTestId("confirm-dialog");
+    await expect(prompt).toBeVisible();
+
+    await prompt.getByRole("button", { name: "Discard" }).click();
+    await expect(page.locator("h3").filter({ hasText: "Tools" })).toBeVisible();
   });
 
   test("closes dialog by clicking the backdrop", async ({ loggedInPage: page }) => {
@@ -186,34 +230,19 @@ test.describe("GUI Settings - General Tab", () => {
     await expect(page.getByText("Settings saved.")).toBeVisible({ timeout: 5_000 });
   });
 
-  test("a second save inside three seconds keeps its message for the full time (#1798)", async ({
-    loggedInPage: page,
-  }) => {
+  test("a saved message stays until the next edit (#5440)", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    const save = page.getByRole("button", { name: /save settings/i });
+    const select = page.locator("select").first();
+    const originalValue = await select.inputValue();
     const saved = page.getByText("Settings saved.");
-    const savePreferences = async () => {
-      const response = page.waitForResponse(
-        (r) => r.url().includes("/v1/preferences") && r.request().method() === "PUT",
-      );
-      await save.click();
-      await response;
-      await expect(saved).toBeVisible();
-    };
 
-    // Save, then save again two seconds later.
-    await savePreferences();
-    const first = Date.now();
-    await page.waitForTimeout(2_000);
-    await savePreferences();
+    await page.getByRole("button", { name: /save settings/i }).click();
+    await expect(saved).toBeVisible({ timeout: 5_000 });
 
-    // The first save's 3 s reset has fired by now. It must not have taken the
-    // second save's message down with it.
-    await page.waitForTimeout(Math.max(0, 3_500 - (Date.now() - first)));
-    expect(await saved.isVisible()).toBe(true);
-
-    // The second save's own reset still clears it.
-    await expect(saved).toBeHidden({ timeout: 4_000 });
+    // No timer takes the banner down. Editing the default view is what
+    // consumes it, which is the contract #5440 chose over a 3 s fade.
+    await select.selectOption(originalValue === "sidebar" ? "fullscreen" : "sidebar");
+    await expect(saved).toBeHidden();
   });
 
   test("setting Fullscreen Grid and saving no longer redirects (route removed)", async ({
@@ -328,9 +357,7 @@ test.describe("GUI Settings - System Settings Tab", () => {
     await page.getByRole("button", { name: /system settings/i }).click();
 
     await expect(page.getByText("Login Attempt Limit")).toBeVisible();
-    await expect(
-      page.getByText("Max failed login attempts per minute before lockout"),
-    ).toBeVisible();
+    await expect(page.getByText("Max login requests per minute per IP address")).toBeVisible();
   });
 
   test("shows File Management section with Max File Age and Startup Cleanup", async ({
@@ -552,7 +579,7 @@ test.describe("GUI Settings - AI Features Tab", () => {
 test.describe("GUI Settings - Tools Tab (deep)", () => {
   test("all tools are listed with enable/disable toggles", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     await expect(page.locator("h3").filter({ hasText: "Tools" }).first()).toBeVisible();
     // Wait for tools to finish loading (disabled counter appears when loaded)
@@ -567,7 +594,7 @@ test.describe("GUI Settings - Tools Tab (deep)", () => {
 
   test("toggling a tool changes the disabled counter", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     // Read initial disabled count
     const counterText = page.getByText(/\d+ tools? disabled/);
@@ -590,7 +617,7 @@ test.describe("GUI Settings - Tools Tab (deep)", () => {
 
   test("search filters tools in settings dialog", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
 
     // Wait for the tools to load
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });

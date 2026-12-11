@@ -72,7 +72,6 @@ describe("useFeaturesStore", () => {
       queued: [],
       canceling: [],
       installAllActive: false,
-      startTimes: {},
     });
     vi.clearAllMocks();
     FakeEventSource.reset();
@@ -146,6 +145,24 @@ describe("useFeaturesStore", () => {
       apiGetMock.mockResolvedValueOnce({ bundles: [] });
       await useFeaturesStore.getState().refresh();
       expect(useFeaturesStore.getState().upscaleCpuMaxMp).toBeNull();
+    });
+
+    it("keeps whether Reset can reseed the shared venv (#1137)", async () => {
+      useFeaturesStore.setState({ canReseedVenv: true });
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: false });
+      await useFeaturesStore.getState().fetch();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(false);
+
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: true });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
+
+      // An older server omits the flag; assume a full wipe rather than
+      // inventing a limitation this build knows nothing about.
+      useFeaturesStore.setState({ canReseedVenv: false });
+      apiGetMock.mockResolvedValueOnce({ bundles: [] });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
     });
 
     it("sets loadError = true on failure", async () => {
@@ -1385,20 +1402,14 @@ describe("useFeaturesStore", () => {
     });
   });
 
-  describe("ETA clock for queued installs (#871)", () => {
-    it("restarts the bundle's start time when the server actually begins installing it", async () => {
-      // The ETA in the AI Features panel is a linear extrapolation from
-      // startTimes[bundleId]. A bundle queued behind other installs kept the
-      // time it was clicked, so once it finally started, its first real
-      // percent was divided by the whole queue wait and the ETA read as
-      // hundreds of minutes.
+  describe("queued installs", () => {
+    it("moves a bundle from the queued pill to installing when the server starts it", async () => {
       const clickedAt = 1_000;
       const startedAt = clickedAt + 40 * 60_000;
       const nowSpy = vi.spyOn(Date, "now").mockReturnValue(clickedAt);
       useFeaturesStore.setState({
         bundles: [makeBundleState({ id: "eta-bundle" })],
         loaded: true,
-        startTimes: {},
       });
       apiPostMock.mockResolvedValueOnce({ jobId: "job-eta", queued: true });
 
@@ -1418,10 +1429,9 @@ describe("useFeaturesStore", () => {
 
       await useFeaturesStore.getState().installBundle("eta-bundle");
       expect(useFeaturesStore.getState().queued).toContain("eta-bundle");
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(clickedAt);
 
       // Forty minutes later the queue reaches this bundle; the next poll
-      // moves it queued -> installing and must reset its clock.
+      // moves it queued -> installing.
       nowSpy.mockReturnValue(startedAt);
       status = "installing";
       await vi.waitFor(
@@ -1431,10 +1441,12 @@ describe("useFeaturesStore", () => {
         { timeout: 8000 },
       );
       expect(useFeaturesStore.getState().queued).not.toContain("eta-bundle");
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(startedAt);
+      expect(useFeaturesStore.getState().installing["eta-bundle"]).toMatchObject({
+        percent: 3,
+        stage: "Downloading...",
+      });
 
-      // Later polls of the same install must leave the clock alone, or the
-      // ETA would read "less than a minute" for the whole install.
+      // Later polls keep following the percent.
       nowSpy.mockReturnValue(startedAt + 3 * 60_000);
       percent = 10;
       await vi.waitFor(
@@ -1443,7 +1455,6 @@ describe("useFeaturesStore", () => {
         },
         { timeout: 8000 },
       );
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(startedAt);
 
       // Let the poll observe the terminal state so it stops.
       status = "installed";

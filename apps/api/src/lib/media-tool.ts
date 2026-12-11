@@ -9,6 +9,7 @@ import {
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "@snapotter/media-engine";
+import { InputValidationError } from "../modality/contract.js";
 import type { ToolProcessCtxV2 } from "../routes/tool-factory.js";
 
 const EXT_VIDEO_CONTENT_TYPES: Record<string, string> = {
@@ -335,10 +336,27 @@ export async function runMediaTool(
   return { outPath, durationS: info.durationS };
 }
 
+/**
+ * Throws when a start offset is at or past the end, with the message the tools
+ * use. Both the pre-enqueue check (which reads the intake probe) and the job
+ * (batch and pipeline runs skip preValidate) call it, so they answer alike.
+ * A null duration is an unknown end, not a zero one, so it stays permissive.
+ */
+export function assertStartWithinDuration(
+  startS: number,
+  durationS: number | null,
+  noun: "video" | "audio" = "video",
+): void {
+  if (startS >= (durationS ?? Infinity)) {
+    throw new InputValidationError(`Start is beyond the end of the ${noun}`);
+  }
+}
+
 export const TARGETS = {
   "16:9": [16, 9],
   "9:16": [9, 16],
   "1:1": [1, 1],
+  "4:5": [4, 5],
   "4:3": [4, 3],
   "3:4": [3, 4],
 } as const;
@@ -363,4 +381,68 @@ export function canvasFor(
   cw += cw % 2;
   ch += ch % 2;
   return { cw, ch };
+}
+
+/**
+ * Largest canvas at ratio rw:rh that fits inside a WxH source, for crop-to-fill.
+ * The source is scaled to cover it and the overflow is cropped, so a cropped
+ * result never upscales past the source's own resolution.
+ */
+export function coverCanvasFor(
+  w: number,
+  h: number,
+  rw: number,
+  rh: number,
+): { cw: number; ch: number } {
+  let cw: number;
+  let ch: number;
+  if (w * rh >= h * rw) {
+    ch = h;
+    cw = Math.round((h * rw) / rh);
+  } else {
+    cw = w;
+    ch = Math.round((w * rh) / rw);
+  }
+  cw += cw % 2;
+  ch += ch % 2;
+  return { cw, ch };
+}
+
+export type AspectFill = "pad" | "blur" | "crop";
+
+export interface AspectFillFilter {
+  /** A plain -vf chain, or a filtergraph with the split/overlay shape when complex. */
+  filter: string;
+  complex: boolean;
+}
+
+/**
+ * FFmpeg filter for a video fitted to cw x ch. `pad` keeps the frame at native
+ * size over a solid colour, `blur` keeps it over a blurred cover copy, and
+ * `crop` scales it to cover the canvas and crops the overflow.
+ */
+export function aspectFillFilter(
+  cw: number,
+  ch: number,
+  fill: AspectFill,
+  color: string,
+  blur: number,
+): AspectFillFilter {
+  if (fill === "crop") {
+    return {
+      filter: `scale=${cw}:${ch}:force_original_aspect_ratio=increase,crop=${cw}:${ch}`,
+      complex: false,
+    };
+  }
+  if (fill === "blur") {
+    return {
+      filter: `[0:v]split[bg][fg];[bg]scale=${cw}:${ch}:force_original_aspect_ratio=increase,crop=${cw}:${ch},gblur=sigma=${blur}[b];[b][fg]overlay=(W-w)/2:(H-h)/2[v]`,
+      complex: true,
+    };
+  }
+  const c = color.replace("#", "0x");
+  return {
+    filter: `pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:color=${c}`,
+    complex: false,
+  };
 }

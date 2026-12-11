@@ -20,6 +20,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
 import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
@@ -39,10 +40,7 @@ const settingsSchema = z.object({
   gap: z.number().min(0).max(1000).default(0),
   border: z.number().min(0).max(500).default(0),
   cornerRadius: z.number().min(0).max(500).default(0),
-  backgroundColor: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#FFFFFF"),
+  backgroundColor: hexColor.default("#FFFFFF"),
   format: z.enum(["png", "jpeg", "webp", "avif", "jxl"]).default("png"),
   quality: z.number().min(1).max(100).default(90),
 });

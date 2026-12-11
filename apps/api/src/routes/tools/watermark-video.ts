@@ -3,6 +3,7 @@ import { extname, join } from "node:path";
 import { resolveFontFile } from "@snapotter/media-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { hexColor } from "../../lib/hex-color.js";
 import {
   runMediaTool,
   videoContentType,
@@ -15,10 +16,7 @@ const settingsSchema = z.object({
   position: z.enum(["tl", "tc", "tr", "l", "c", "r", "bl", "bc", "br"]).default("br"),
   fontSize: z.number().int().min(8).max(120).default(36),
   opacity: z.number().min(0.05).max(1).default(0.5),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#ffffff"),
+  color: hexColor.default("#ffffff"),
 });
 
 const POS: Record<string, string> = {

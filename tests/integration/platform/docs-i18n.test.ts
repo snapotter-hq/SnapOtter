@@ -1,6 +1,8 @@
 // tests/integration/platform/docs-i18n.test.ts
 import rateLimit from "@fastify/rate-limit";
+import { APP_VERSION } from "@snapotter/shared";
 import Fastify from "fastify";
+import { load } from "js-yaml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { docsRoutes } from "../../../apps/api/src/routes/docs.js";
@@ -23,6 +25,12 @@ describe("API docs i18n serving", () => {
     expect(res.headers["content-type"]).toContain("text/yaml");
     expect(res.body).toContain("Bildgröße ändern");
     expect(res.body).toContain("locale: de");
+  });
+
+  it("serves the application version in a localized spec", async () => {
+    const res = await testApp.app.inject({ method: "GET", url: "/api/v1/openapi.yaml?lang=de" });
+    const spec = load(res.body) as { info: { version: string } };
+    expect(spec.info.version).toBe(APP_VERSION);
   });
 
   it("falls back to English for an unsupported lang", async () => {

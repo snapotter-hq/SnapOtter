@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleClose } from "./helpers/fake-child.js";
 import { makeSpawnHelpers } from "./helpers/spawn-capture.js";
@@ -40,10 +41,10 @@ describe("assertValidRange", () => {
     expect(() => assertValidRange("1-a")).toThrow("Invalid page range");
   });
 
-  it("rejects a range longer than 200 characters", async () => {
+  it("rejects a range longer than MAX_PAGE_SPEC_LENGTH characters", async () => {
     const { assertValidRange } = await import("../src/pdf-ops.js");
-    const longRange = `1${",1".repeat(120)}`; // > 200 chars, all valid characters
-    expect(longRange.length).toBeGreaterThan(200);
+    const longRange = `1${",1".repeat(MAX_PAGE_SPEC_LENGTH / 2)}`; // all valid characters
+    expect(longRange.length).toBeGreaterThan(MAX_PAGE_SPEC_LENGTH);
     expect(() => assertValidRange(longRange)).toThrow("Invalid page range");
   });
 
@@ -60,11 +61,19 @@ describe("assertValidRange", () => {
     }
   });
 
-  it("accepts exactly 200 characters of valid grammar", async () => {
+  it("accepts exactly MAX_PAGE_SPEC_LENGTH characters of valid grammar", async () => {
     const { assertValidRange } = await import("../src/pdf-ops.js");
-    const exactly200 = "1".repeat(200);
-    expect(exactly200.length).toBe(200);
-    expect(() => assertValidRange(exactly200)).not.toThrow();
+    const atCap = "1".repeat(MAX_PAGE_SPEC_LENGTH);
+    expect(atCap.length).toBe(MAX_PAGE_SPEC_LENGTH);
+    expect(() => assertValidRange(atCap)).not.toThrow();
+  });
+
+  it("accepts a 70-single-page spec that used to exceed the cap (#4440)", async () => {
+    const { assertValidRange } = await import("../src/pdf-ops.js");
+    // 224 characters, the selection qpdf handled but the old 200-char cap refused.
+    const seventy = Array.from({ length: 70 }, (_, i) => i * 2 + 1).join(",");
+    expect(seventy.length).toBe(224);
+    expect(() => assertValidRange(seventy)).not.toThrow();
   });
 });
 
@@ -237,10 +246,10 @@ describe("qpdfPagesSpec", () => {
     expect(h.lastArgs()).toEqual(["/in.pdf", "--pages", ".", "3,1,2", "--", "/out.pdf"]);
   });
 
-  it("enforces the 200-char length cap", async () => {
+  it("enforces the MAX_PAGE_SPEC_LENGTH length cap", async () => {
     await expect(
       import("../src/pdf-ops.js").then((m) =>
-        m.qpdfPagesSpec("/in.pdf", "1".repeat(201), "/out.pdf"),
+        m.qpdfPagesSpec("/in.pdf", "1".repeat(MAX_PAGE_SPEC_LENGTH + 1), "/out.pdf"),
       ),
     ).rejects.toThrow("Invalid page range");
     expect(mockSpawn).not.toHaveBeenCalled();
@@ -265,9 +274,9 @@ describe("qpdfPagesSpecUnchecked", () => {
     expect(mockSpawn).not.toHaveBeenCalled();
   });
 
-  it("does NOT enforce the 200-char cap (accepts a very long valid spec)", async () => {
+  it("does NOT enforce the MAX_PAGE_SPEC_LENGTH cap (accepts a very long valid spec)", async () => {
     h.nextClose({ code: 0 });
-    const longSpec = "1".repeat(300);
+    const longSpec = "1".repeat(MAX_PAGE_SPEC_LENGTH + 100);
     await expect(
       import("../src/pdf-ops.js").then((m) =>
         m.qpdfPagesSpecUnchecked("/in.pdf", longSpec, "/out.pdf"),

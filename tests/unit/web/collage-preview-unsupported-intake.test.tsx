@@ -23,6 +23,7 @@ import { CollagePreview } from "@/components/tools/collage-preview";
 import { CollageSettings } from "@/components/tools/collage-settings";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { beginCollageRun, useCollageStore } from "@/stores/collage-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const png = (name: string) => new File([new ArrayBuffer(64)], name, { type: "image/png" });
 const txt = (name: string) => new File(["hello"], name, { type: "text/plain" });
@@ -49,15 +50,13 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
   beforeEach(() => {
     toastErrorSpy.mockClear();
     toastInfoSpy.mockClear();
-    URL.createObjectURL ??= () => "";
-    URL.revokeObjectURL ??= () => {};
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:c");
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    stubBlobUrls({ createObjectURL: () => "blob:c" });
     useCollageStore.getState().reset();
   });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   /**

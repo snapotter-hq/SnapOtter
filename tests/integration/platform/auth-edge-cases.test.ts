@@ -131,7 +131,6 @@ async function loginAs(username: string, password: string): Promise<string> {
 // ═══════════════════════════════════════════════════════════════════════════
 describe("Login failures", () => {
   it("rejects password over 1024 characters with VALIDATION_ERROR and logs audit row (#2309)", async () => {
-    const start = Date.now();
     const username = uid();
     const res = await testApp.app.inject({
       method: "POST",
@@ -271,7 +270,8 @@ describe("Login failures", () => {
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.body);
     const match = body.entries.find(
-      (e: any) => e.action === "LOGIN_FAILED" && e.details?.username === marker,
+      (e: { action: string; details?: { username?: string } }) =>
+        e.action === "LOGIN_FAILED" && e.details?.username === marker,
     );
     expect(match).toBeDefined();
   });

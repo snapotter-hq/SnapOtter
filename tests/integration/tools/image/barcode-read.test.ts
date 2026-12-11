@@ -12,6 +12,7 @@ import { chmodSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { STORAGE_NOT_WRITABLE_MESSAGE } from "../../../../apps/api/src/lib/object-storage.js";
 import { initZXingReader } from "../../../../apps/api/src/routes/tools/barcode-read.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
@@ -1228,23 +1229,23 @@ describe("Barcode Read server-side failures", () => {
     expect(JSON.parse(next.body).barcodes[0]?.text).toBe(QR_TEXT);
   });
 
-  it("answers 503 when Node can't allocate the decoder's copy of the image", async () => {
-    // Before handing the image to wasm, zxing copies it into a one-byte
-    // grayscale Uint8Array in JS. Under memory pressure V8 throws
-    // "Array buffer allocation failed" there; before #1469 that was a 422.
-    // Fail exactly that allocation (400x400 = 160000 bytes) and nothing else.
-    const RealUint8Array = globalThis.Uint8Array;
-    globalThis.Uint8Array = new Proxy(RealUint8Array, {
-      construct(target, args, newTarget) {
-        if (args[0] === 400 * 400) throw new RangeError("Array buffer allocation failed");
-        return Reflect.construct(target, args, newTarget);
-      },
-    });
+  it("answers 503 when the decoder can't allocate its grayscale copy, then recovers", async () => {
+    // zxing copies the image to a one-byte grayscale buffer before the read.
+    // Since zxing-wasm 3.1.6 that buffer is allocated in wasm memory (a
+    // `_malloc` of width * height bytes) instead of in a JS Uint8Array, so a
+    // full heap surfaces as "Failed to allocate ... in WASM memory" and no
+    // longer as V8's "Array buffer allocation failed" (#1469). Fail exactly
+    // that allocation (400x400 = 160000 bytes) and nothing else.
+    const { getZXingModule } = await zxing();
+    await readQr(); // make sure the decoder is instantiated
+    const heap = await getZXingModule();
+    const realMalloc = heap._malloc;
+    heap._malloc = (bytes: number) => (bytes === 400 * 400 ? 0 : realMalloc(bytes));
     let res: Awaited<ReturnType<typeof readQr>>;
     try {
       res = await readQr();
     } finally {
-      globalThis.Uint8Array = RealUint8Array;
+      heap._malloc = realMalloc;
     }
     expect(res.statusCode).toBe(503);
     expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
@@ -1265,11 +1266,14 @@ describe("Barcode Read server-side failures", () => {
       chmodSync(outputs, 0o500);
       try {
         // The error now propagates instead of being caught as a 422. putObject
-        // names a read-only volume as a 503 "storage not writable" (#2120). The
-        // test app keeps Fastify's default handler (#1243); in production
-        // apps/api/src/plugins/error-handler.ts masks it and reports it.
+        // names a read-only volume as a 503 "storage not writable" (#2120), and
+        // the production handler shows that SafeError's own message and code.
         const res = await readQr();
         expect(res.statusCode).toBe(503);
+        expect(JSON.parse(res.body)).toEqual({
+          error: STORAGE_NOT_WRITABLE_MESSAGE,
+          code: "storage-not-writable",
+        });
       } finally {
         chmodSync(outputs, mode);
       }

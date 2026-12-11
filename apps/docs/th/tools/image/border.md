@@ -1,6 +1,6 @@
 ---
 description: "เพิ่มขอบ, ระยะขอบ, มุมโค้งมน และเงาทอดให้กับรูปภาพในลำดับที่คาดเดาได้และควบคุมได้"
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: e060adbbef3f
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: e060adbbef3f
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | ความหนาของขอบเป็นพิกเซล (0 ถึง 2000) |
+| borderWidth | number | No | 10 | ความหนาของขอบเป็นพิกเซล (0 ถึง 16383) เอาต์พุตยังถูกจำกัดด้วยขีดจำกัดพิกเซลของเอาต์พุต |
 | borderColor | string | No | `"#000000"` | สีขอบเป็น hex (เช่น `#FF0000`) |
 | padding | number | No | 0 | ระยะขอบด้านในระหว่างรูปภาพกับขอบเป็นพิกเซล (0 ถึง 200) |
 | paddingColor | string | No | `"#FFFFFF"` | สีเติมระยะขอบเป็น hex |

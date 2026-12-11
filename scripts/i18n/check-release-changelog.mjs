@@ -8,8 +8,9 @@
 //
 // It is deliberately changelog-only: an unrelated stale docs page is a separate
 // problem and must not block a release behind this guard.
+import { realpathSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { createDocsAdapter } from "./adapters/docs-md.mjs";
 import { checkAdapter } from "./check-parity.mjs";
 import { localeCodes } from "./lib/shared-i18n.mjs";
@@ -32,7 +33,10 @@ export async function checkReleaseChangelog({ root, locales } = {}) {
 }
 
 // Only run the CLI body when invoked directly, not when imported by tests.
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   const rootFlag = process.argv.indexOf("--root");
   const root = rootFlag === -1 ? undefined : path.resolve(process.argv[rootFlag + 1] ?? "");
   checkReleaseChangelog({ root })

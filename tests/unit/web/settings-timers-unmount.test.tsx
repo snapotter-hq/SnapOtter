@@ -47,20 +47,11 @@ vi.mock("@/lib/utils", async (importOriginal) => {
 
 vi.mock("@/hooks/use-auth", () => ({ useAuth }));
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import {
   AdminSecuritySettings,
   ApiKeysSection,
   PeopleSection,
   RolesSection,
-  SettingsDialog,
-  SystemSection,
   TeamsSection,
 } from "@/components/settings/settings-dialog";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
@@ -97,6 +88,14 @@ function renderDe(ui: ReactElement) {
   return render(<I18nProvider>{ui}</I18nProvider>);
 }
 
+function confirmDeletion(username?: string) {
+  const dialog = screen.getByTestId("confirm-dialog");
+  if (username !== undefined) {
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: username } });
+  }
+  fireEvent.click(within(dialog).getByRole("button", { name: /löschen/i }));
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
   storage.clear();
@@ -121,7 +120,6 @@ beforeEach(() => {
     if (path.startsWith("/v1/api-keys")) return { apiKeys: [] };
     throw new Error(`unexpected GET ${path}`);
   });
-  vi.stubGlobal("confirm", () => true);
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -137,33 +135,6 @@ afterEach(() => {
 type Flow = [name: string, run: () => Promise<void>];
 
 const flows: Flow[] = [
-  [
-    "General: saving preferences (via the dialog)",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<SettingsDialog open onClose={() => {}} />);
-      fireEvent.click(await screen.findByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveSuccess);
-    },
-  ],
-  [
-    "System: saving settings",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<SystemSection />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveSuccess);
-    },
-  ],
-  [
-    "Admin security: saving settings",
-    async () => {
-      apiPut.mockResolvedValueOnce({});
-      renderDe(<AdminSecuritySettings />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsSaved);
-    },
-  ],
   [
     "People: adding a user",
     async () => {
@@ -187,6 +158,7 @@ const flows: Flow[] = [
       renderDe(<PeopleSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
       fireEvent.click(screen.getByText(s.people.deleteUserAction));
+      confirmDeletion("ada");
       await screen.findByText(format(s.people.deleteSuccess, { username: "ada" }));
     },
   ],
@@ -227,6 +199,7 @@ const flows: Flow[] = [
       renderDe(<TeamsSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
       fireEvent.click(within(screen.getByRole("menu")).getByText(s.teams.deleteAction));
+      confirmDeletion();
       await screen.findByText(format(s.teams.deleteSuccess, { name: "Design" }));
     },
   ],
@@ -236,6 +209,7 @@ const flows: Flow[] = [
       apiDelete.mockResolvedValueOnce({});
       renderDe(<RolesSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(format(s.roles.deleteSuccess, { name: "auditor" }));
     },
   ],
@@ -282,16 +256,19 @@ describe("Settings timers are cancelled when Settings closes", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("still clears the success message after 3 seconds while Settings stays open", async () => {
+  it("keeps the success message up while the form is clean and schedules no timer (#5440)", async () => {
     apiPut.mockResolvedValueOnce({});
     renderDe(<AdminSecuritySettings />);
     fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
     await screen.findByText(s.security.securitySettingsSaved);
 
+    // Nothing clears it but the next edit, so a user who looks away can still
+    // tell the save landed.
+    expect(vi.getTimerCount()).toBe(0);
     await act(async () => {
       vi.advanceTimersByTime(3000);
     });
-    expect(screen.queryByText(s.security.securitySettingsSaved)).toBeNull();
+    expect(screen.getByText(s.security.securitySettingsSaved)).toBeInTheDocument();
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -320,9 +297,10 @@ async function copyAgain(button: HTMLElement) {
 }
 
 /** Opens a row's actions menu in People or Teams and picks an entry. */
-async function pickRowAction(label: string) {
+async function pickRowAction(label: string, username?: string) {
   fireEvent.click(await screen.findByRole("button", { name: de.common.actions }));
   fireEvent.click(within(screen.getByRole("menu")).getByText(label));
+  confirmDeletion(username);
 }
 
 type Race = {
@@ -341,61 +319,16 @@ const has = (text: string) => () => screen.queryByText(text) !== null;
 
 const races: Race[] = [
   {
-    name: "General: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<SettingsDialog open onClose={() => {}} />);
-      fireEvent.click(await screen.findByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.general.saveButton }));
-      await screen.findByText(s.general.saveSuccess);
-    },
-    shown: has(s.general.saveSuccess),
-  },
-  {
-    name: "System: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<SystemSection />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.system.saveSuccess);
-    },
-    shown: has(s.system.saveSuccess),
-  },
-  {
-    name: "Admin security: saveMsg",
-    ms: 3000,
-    first: async () => {
-      apiPut.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
-      renderDe(<AdminSecuritySettings />);
-      fireEvent.click(await screen.findByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsFailed);
-    },
-    second: async () => {
-      fireEvent.click(screen.getByRole("button", { name: s.system.saveButton }));
-      await screen.findByText(s.security.securitySettingsSaved);
-    },
-    shown: has(s.security.securitySettingsSaved),
-  },
-  {
     name: "People: actionMsg",
     ms: 3000,
     first: async () => {
       apiDelete.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
       renderDe(<PeopleSection />);
-      await pickRowAction(s.people.deleteUserAction);
+      await pickRowAction(s.people.deleteUserAction, "ada");
       await screen.findByText(s.people.deleteFailed);
     },
     second: async () => {
-      await pickRowAction(s.people.deleteUserAction);
+      await pickRowAction(s.people.deleteUserAction, "ada");
       await screen.findByText(format(s.people.deleteSuccess, { username: "ada" }));
     },
     shown: has(format(s.people.deleteSuccess, { username: "ada" })),
@@ -458,10 +391,12 @@ const races: Race[] = [
       apiDelete.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({});
       renderDe(<RolesSection />);
       fireEvent.click(await screen.findByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(s.roles.deleteFailed);
     },
     second: async () => {
       fireEvent.click(screen.getByRole("button", { name: de.a11y.deleteRole }));
+      confirmDeletion();
       await screen.findByText(format(s.roles.deleteSuccess, { name: "auditor" }));
     },
     shown: has(format(s.roles.deleteSuccess, { name: "auditor" })),

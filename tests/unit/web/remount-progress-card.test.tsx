@@ -19,6 +19,7 @@ import { OcrSettings, resetOcrResult } from "@/components/tools/ocr-settings";
 import { resetRunProgress } from "@/lib/run-progress";
 import { useFeaturesStore } from "@/stores/features-store";
 import { type FileEntry, useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 class FakeEventSource {
   static OPEN = 1;
@@ -154,8 +155,7 @@ let blobCount = 0;
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   FakeXhr.instances = [];
   FakeEventSource.instances = [];

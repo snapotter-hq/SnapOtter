@@ -27,6 +27,13 @@ export class InputValidationError extends Error {
 export interface PreparedInput {
   buffer: Buffer;
   filename: string;
+  /**
+   * Duration read by the media handler's intake ffprobe. Video/audio/image
+   * handlers set it (null when the probe reports none); document and
+   * subtitle handlers leave it undefined. Lets a tool's preValidate reject a
+   * start offset past the end before enqueue without a second ffprobe.
+   */
+  durationS?: number | null;
 }
 
 /**
@@ -71,6 +78,15 @@ export interface InputHandler {
        * to page 1 (#5133). Built by orientOutputFormat in the tool factory.
        */
       outputFormat?: (input: Buffer) => Promise<string | undefined>;
+      /**
+       * Source extensions this tool promises (a conversion preset's
+       * sourceInputs). Media handlers compare them with the probed container
+       * and the image handler with the validated format, so m4a-to-mp3
+       * refuses an MP3 and jpg-to-png refuses a PNG instead of transcoding
+       * them (#4412, #5622). Generic converters leave this unset and accept
+       * any decodable input.
+       */
+      acceptedSourceInputs?: readonly string[];
     },
   ): Promise<PreparedInput>;
 }

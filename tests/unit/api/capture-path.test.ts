@@ -14,6 +14,8 @@ import {
   resetThrottleForTests,
   setSentryInstanceTag,
 } from "../../../apps/api/src/lib/error-report.js";
+import { ocrRuntimeUnavailable } from "../../../apps/api/src/lib/ocr-capability.js";
+import { InputValidationError } from "../../../apps/api/src/modality/contract.js";
 
 const h = vi.hoisted(() => {
   const scope = {
@@ -121,6 +123,31 @@ describe("capture path", () => {
     const full = Object.assign(new Error("disk full"), { code: "ENOSPC" });
     await reportError(full, { source: "worker", pool: "image" });
     expect(h.scope.setFingerprint).toHaveBeenCalledWith(["operational", "ENOSPC"]);
+  });
+
+  it("groups an OCR runtime outage apart from the other engines (#2214)", async () => {
+    const ocr = ocrRuntimeUnavailable("best", {
+      available: false,
+      status: "incompatible",
+      reason: "artifact-incompatible",
+      qualities: [],
+      providers: [],
+    });
+    await reportError(ocr, { source: "http", toolId: "ocr", statusCode: 503 });
+    expect(h.scope.setFingerprint).toHaveBeenLastCalledWith([
+      "operational",
+      "OCR_RUNTIME_UNAVAILABLE",
+    ]);
+
+    resetThrottleForTests();
+    const engine = new InputValidationError(
+      "ffprobe could not be started",
+      503,
+      "Check the ffmpeg install.",
+      "ENGINE_UNAVAILABLE",
+    );
+    await reportError(engine, { source: "http", toolId: "trim-video", statusCode: 503 });
+    expect(h.scope.setFingerprint).toHaveBeenLastCalledWith(["operational", "ENGINE_UNAVAILABLE"]);
   });
 
   it("groups an operational SafeError by its own code, whatever backend error it wraps (#1413)", async () => {

@@ -1,13 +1,18 @@
 ---
 description: "Riduci la dimensione del file immagine per livello di qualità o verso una dimensione file di destinazione."
-i18n_source_hash: e1cc52597983
+i18n_source_hash: 83bbc6cba054
 i18n_provenance: human
-i18n_output_hash: 5518fb5e2f68
+i18n_output_hash: 93c9af352474
+i18n_hash_version: 2
 ---
 
 # Comprimi Immagine {#compress}
 
 Riduci la dimensione del file immagine specificando un livello di qualità o una dimensione file di destinazione in kilobyte. Lo strumento usa una ricerca binaria iterativa per raggiungere con precisione le dimensioni di destinazione.
+
+Le dimensioni di destinazione contano 1 KB come 1000 byte, come fanno i moduli di caricamento, quindi una destinazione di 20 KB non restituisce mai più di 20.000 byte. Lo strumento abbassa prima la qualità. Se non basta, riduce l'immagine passo dopo passo e la risposta include allora `resizedTo` con la larghezza e l'altezza finali. Se nemmeno il passo più piccolo raggiunge la destinazione, la richiesta fallisce con un messaggio che lo indica.
+
+La modalità dimensione minima funziona al contrario. Alcuni moduli di caricamento rifiutano un file troppo piccolo. Imposta `mode` su `minSize` e `minSizeKb` sulla soglia minima: lo strumento mantiene un file che la supera già, poi aumenta la qualità, quindi ingrandisce entro i limiti delle dimensioni e infine riempie un JPEG con un segmento di commento. La risposta riporta `minSizeAlreadyAbove` quando l'input era già abbastanza grande, `minSizeUpscaledTo` quando l'immagine è stata ingrandita e `minSizePadded` quando è stato aggiunto il riempimento.
 
 ## Endpoint API {#api-endpoint}
 
@@ -19,9 +24,10 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| mode | string | No | `"quality"` | Modalità di compressione: `quality` o `targetSize` |
+| mode | string | No | `"quality"` | Modalità di compressione: `quality`, `targetSize` o `minSize` |
 | quality | number | No | `80` | Livello di qualità (1-100). Usato quando la modalità è `quality`. |
 | targetSizeKb | number | No | - | Dimensione file di destinazione in kilobyte. Usata quando la modalità è `targetSize`. |
+| minSizeKb | number | No | - | Dimensione minima del file in KB (1 KB = 1000 byte). Obbligatoria quando la modalità è `minSize`. |
 
 ## Esempio di richiesta {#example-request}
 
@@ -58,5 +64,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 
 - In modalità `quality`, valori più bassi producono file più piccoli con più artefatti di compressione. Un valore di 80 è un buon predefinito per l'uso web.
 - In modalità `targetSize`, il motore esegue una compressione iterativa per avvicinarsi il più possibile alla destinazione senza superarla.
+- In modalità `minSize`, lo strumento porta il file ad almeno `minSizeKb`. Un file già pari o superiore alla soglia viene restituito invariato. Se nessuna impostazione riesce a raggiungere la soglia, la richiesta fallisce con `MIN_SIZE_UNREACHABLE`.
 - Il formato di output corrisponde al formato di input. La compressione si applica alla codifica nativa del formato (es. qualità JPEG per i file JPEG, qualità WebP per i file WebP).
 - Se la qualità predefinita (80) è accettabile, puoi omettere completamente il parametro `quality`.

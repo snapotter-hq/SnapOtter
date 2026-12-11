@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { ToolSubmitButton } from "@/components/common/tool-submit-button";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -16,6 +17,7 @@ export function ExtractPagesSettings() {
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
+  const disabledReason = hasFile && !range.trim() ? t.toolSubmit.enterPageRange : undefined;
 
   const handleProcess = () => {
     const settings = { range };
@@ -55,15 +57,16 @@ export function ExtractPagesSettings() {
           elapsed={progress.elapsed}
         />
       ) : (
-        <button
+        <ToolSubmitButton
           type="button"
-          data-testid="extract-pages-submit"
-          onClick={handleProcess}
           disabled={!hasFile || processing || !range.trim()}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          disabledReason={disabledReason}
+          processing={processing}
+          testId="extract-pages-submit"
+          onClick={handleProcess}
         >
           {hasMultiple ? format(s.submitBatch, { count: files.length }) : s.submit}
-        </button>
+        </ToolSubmitButton>
       )}
     </div>
   );

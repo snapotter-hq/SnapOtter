@@ -419,20 +419,6 @@ export function registerPassportPhoto(app: FastifyInstance) {
     "/api/v1/tools/image/passport-photo/analyze",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "passport-photo";
-      // Passport Photo needs two bundles (face-detection + background-removal);
-      // report whichever one the user still has to install.
-      const missingBundleId = getFirstMissingBundleForTool(toolId);
-      if (missingBundleId) {
-        const bundle = FEATURE_BUNDLES[missingBundleId];
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: missingBundleId,
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       let fileBuffer: Buffer | null = null;
       let filename = "image";
       let clientJobId: string | null = null;
@@ -468,6 +454,20 @@ export function registerPassportPhoto(app: FastifyInstance) {
       const validation = await validateImageBuffer(fileBuffer, filename);
       if (!validation.valid) {
         return reply.status(400).send({ error: `Invalid image: ${validation.reason}` });
+      }
+
+      // Passport Photo needs two bundles (face-detection + background-removal);
+      // report whichever one the user still has to install.
+      const missingBundleId = getFirstMissingBundleForTool(toolId);
+      if (missingBundleId) {
+        const bundle = FEATURE_BUNDLES[missingBundleId];
+        return reply.status(409).send({
+          error: "Feature not installed",
+          code: "FEATURE_NOT_INSTALLED",
+          feature: missingBundleId,
+          featureName: bundle?.name ?? toolId,
+          estimatedSize: bundle?.estimatedSize ?? "unknown",
+        });
       }
 
       // Progress goes out under the caller's clientJobId, so reserve it first:
@@ -660,7 +660,7 @@ export function registerPassportPhoto(app: FastifyInstance) {
     },
   );
 
-  // ── Base route: return 501 so generic callers don't get 404 ──────
+  // ── Base route: return 409 when a bundle is missing, else 400, so generic callers don't get 404 ──────
   app.post(
     "/api/v1/tools/image/passport-photo",
     async (_request: FastifyRequest, reply: FastifyReply) => {
@@ -668,7 +668,7 @@ export function registerPassportPhoto(app: FastifyInstance) {
       const missingBundleId = getFirstMissingBundleForTool(toolId);
       if (missingBundleId) {
         const bundle = FEATURE_BUNDLES[missingBundleId];
-        return reply.status(501).send({
+        return reply.status(409).send({
           error: "Feature not installed",
           code: "FEATURE_NOT_INSTALLED",
           feature: missingBundleId,

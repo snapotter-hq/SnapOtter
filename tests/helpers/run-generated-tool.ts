@@ -80,7 +80,7 @@ export async function findMissingGeneratedPrerequisite(
 
 /**
  * The route answers a case whose settings need an uninstalled optional bundle
- * (smart-crop's face mode) with a 501 before any job runs. runGeneratedTool
+ * (smart-crop's face mode) with a 409 before any job runs. runGeneratedTool
  * calls processV2 directly and never meets that check, so generated lanes ask
  * missingBundle themselves: a skip reason in ordinary runs, a failure when the
  * campaign declares its AI features installed.

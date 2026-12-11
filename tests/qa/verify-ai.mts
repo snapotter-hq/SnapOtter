@@ -5,7 +5,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { apiToolPath } from "../../packages/shared/src/constants.js";
 
-// biome-ignore lint/suspicious/noUndeclaredEnvVars: QA scripts are run directly, outside Turbo.
 const BASE = process.env.QA_BASE_URL || "http://localhost:13499";
 
 async function pollSSE(jobId: string, timeoutMs = 240_000): Promise<Record<string, unknown>> {

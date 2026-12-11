@@ -18,13 +18,6 @@ vi.mock("@/lib/image-preview", () => ({
   fetchDecodedPreview: vi.fn(() => Promise.resolve(null)),
   revokePreviewUrl: vi.fn(),
 }));
-vi.mock("qr-code-styling", () => ({
-  default: class FakeQRCodeStyling {
-    download = vi.fn();
-    append = vi.fn();
-    update = vi.fn();
-  },
-}));
 
 import { BarcodeGenerateSettings } from "@/components/tools/barcode-generate-settings";
 import { BarcodeReadSettings, resetBarcodeResults } from "@/components/tools/barcode-read-settings";
@@ -75,6 +68,7 @@ import {
   splitTileKey,
   useToolResultClaims,
 } from "@/stores/tool-result-claims";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 function swallowNavigation(e: Event) {
   if ((e.target as HTMLElement | null)?.closest?.("a")) {
@@ -199,11 +193,7 @@ describe("result_downloaded funnel coverage (#3966)", () => {
       },
     });
     let blobSeq = 0;
-    class MockURL extends URL {
-      static createObjectURL = vi.fn(() => `blob:fake-${++blobSeq}`);
-      static revokeObjectURL = vi.fn();
-    }
-    vi.stubGlobal("URL", MockURL);
+    stubBlobUrls({ createObjectURL: () => `blob:fake-${++blobSeq}` });
     vi.stubGlobal(
       "fetch",
       vi.fn(

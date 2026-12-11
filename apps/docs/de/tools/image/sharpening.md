@@ -1,6 +1,6 @@
 ---
 description: "Bilder mit adaptiven, Unschärfemaskierungs- oder Hochpass-Verfahren schärfen, optional mit Rauschreduzierung."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 0d7818436c69
 ---
@@ -26,7 +26,7 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 | x1 | number | Nein | `2.0` | Adaptiv: Schwellenwert flach/zerklüftet (0 bis 10) |
 | y2 | number | Nein | `12` | Adaptiv: maximale Schärfung in flachen Bereichen (0 bis 50) |
 | y3 | number | Nein | `20` | Adaptiv: maximale Schärfung in zerklüfteten Bereichen (0 bis 50) |
-| amount | number | Nein | `100` | Unschärfemaskierung: Schärfungsstärke (0 bis 1000) |
+| amount | number | Nein | `100` | Unschärfemaskierung: Schärfungsstärke (0 bis 100000000) |
 | radius | number | Nein | `1.0` | Unschärfemaskierung: Weichzeichnungsradius in Pixeln (0,1 bis 5) |
 | threshold | number | Nein | `0` | Unschärfemaskierung: minimaler Helligkeitsunterschied zum Schärfen (0 bis 255) |
 | strength | number | Nein | `50` | Hochpass: Filterstärke (0 bis 100) |

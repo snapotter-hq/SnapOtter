@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 4f16bcbeb179
+i18n_output_hash: eb66892609f7
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Verktyg med beroenden över flera paket:
 | `passport-photo` | `background-removal`, `face-detection` | Tar bort bakgrunden och använder sedan ansiktslandmärken för att beskära bilden enligt reglerna för pass- och ID-foton. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Detekterar ansikten innan GFPGAN- eller CodeFormer-förbättring körs på de valda ansiktsregionerna. |
 
-Ett verktyg är endast tillgängligt när alla dess nödvändiga paket är installerade, förutom OCR: dess inbyggda `fast`-nivå förblir tillgänglig utan det valfria OCR-paketet. Delinstallationer är giltiga och hanteras inkrementellt: installerade paket återanvänds, saknade paket visas som nedladdningar och installationer i kö körs en i taget så att den delade Python-miljön inte ändras samtidigt.
+Ett verktyg är endast tillgängligt när alla dess nödvändiga paket är installerade. Två paket är valfria i stället för obligatoriska: OCR:s inbyggda `fast`-nivå förblir tillgänglig utan OCR-paketet, och `erase-object` körs på LaMa-modellen i `object-eraser-colorize` oavsett om `inpaint-hq` är installerat; det valfria `inpaint-hq`-paketet uppgraderar det bara till det diffusion-baserade läget för hög kvalitet. Delinstallationer är giltiga och hanteras inkrementellt: installerade paket återanvänds, saknade paket visas som nedladdningar och installationer i kö körs en i taget så att den delade Python-miljön inte ändras samtidigt.
 
 ### Ladda ned via en spegel {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ Två saker att förvänta sig. Paketet `ocr` kör en förkontroll av värdkompat
 
 ### Exakt OCR runtime installation {#accurate-ocr-runtime-installation}
 
-Det exakta OCR-paketet är en plattformsspecifik körtid för den officiella Linux amd64- eller Linux arm64-behållaren. Båda byggena använder Python 3.12. Båda byggen kör RapidOCR genom ONNX Runtime:s `CPUExecutionProvider`, så samma paket fungerar på endast CPU- och NVIDIA Docker-värdar. Den exakta körtiden kräver minst 4 GiB effektivt minne: den konfigurerade behållarens cgroup-gräns, annars värdminne. Ett system under det signerade kompatibilitetsminimum avvisas före nedladdning. Detta krav gäller inte för inbyggd Fast OCR. Bare-metal-builds avvisas eftersom deras libc och Python ABI inte kan härledas säkert; Snabb OCR förblir tillgänglig när värden tillhandahåller Tesseract och Ghostscript. Fast stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`). Koreanska kräver därför en exakt körtid som stöds och nivån `balanced` eller `best`; värdar som inte stöds får ett uttryckligt inkompatibilitetssvar i stället för en tyst Fast-reserv.
+Det exakta OCR-paketet är en plattformsspecifik körtid för den officiella Linux amd64- eller Linux arm64-behållaren. Båda byggena använder Python 3.12. Båda byggen kör RapidOCR genom ONNX Runtime:s `CPUExecutionProvider`, så samma paket fungerar på endast CPU- och NVIDIA Docker-värdar. Den exakta körtiden kräver minst 4 GiB effektivt minne: den konfigurerade behållarens cgroup-gräns, annars värdminne. Ett system under det signerade kompatibilitetsminimum avvisas före nedladdning. Detta krav gäller inte för inbyggd Fast OCR. Bare-metal-builds avvisas eftersom deras libc och Python ABI inte kan härledas säkert; Snabb OCR förblir tillgänglig när värden tillhandahåller Tesseract och Ghostscript. Fast stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`) eller arabiska (`ar`). Koreanska och arabiska kräver därför en exakt körtid som stöds och nivån `balanced` eller `best`; värdar som inte stöds får ett uttryckligt inkompatibilitetssvar i stället för en tyst Fast-reserv.
 
 Den valfria artefakten är cirka 208-234 MiB komprimerad och 409-488 MiB extraherad, beroende på arkitektur. Det signerade indexet binder de exakta komprimerade och extraherade byteantalerna som upprätthålls av installationsprogrammet. Inbyggd Tesseract lägger till cirka 25 MiB till den officiella bilden och behöver inga filer i `/data/ai`.
 
@@ -193,7 +193,7 @@ Gör bakgrunden oskarp samtidigt som motivet hålls skarpt.
 | `enhance` | boolean | Tierberoende | Förbättra den lokala kontrasten. Fast applicerar det direkt; exakta nivåer behåller varianten endast när kalibrerad poängsättning förbättrar OCR. Aktiverat som standard för Best |
 | `engine` | string | - | Utfasat kompatibilitetsalias. Mappar `tesseract` till `fast` och det äldre `paddleocr`-värdet till `balanced`; det laddar inte PaddlePaddle |
 
-Returnerar extraherad text plus härkomstmetadata: motor, begärd och faktisk kvalitet, enhet, leverantör, försämringstillstånd, varningar och körtid/modellversioner för exakt OCR när tillämpligt. Explicita kvalitetsförfrågningar faller aldrig tillbaka till en annan nivå. Om `balanced` eller `best` är otillgängliga, returnerar API `FEATURE_NOT_INSTALLED` eller `FEATURE_INCOMPATIBLE` i stället för att köra `fast` tyst. Explicit Fast eller det äldre `tesseract` med koreanska returnerar `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` och hänvisning till det exakta paketet innan ett jobb köas.
+Returnerar extraherad text plus härkomstmetadata: motor, begärd och faktisk kvalitet, enhet, leverantör, försämringstillstånd, varningar och körtid/modellversioner för exakt OCR när tillämpligt. Explicita kvalitetsförfrågningar faller aldrig tillbaka till en annan nivå. Om `balanced` eller `best` är otillgängliga, returnerar API `FEATURE_NOT_INSTALLED` eller `FEATURE_INCOMPATIBLE` i stället för att köra `fast` tyst. Explicit Fast eller det äldre `tesseract` med koreanska eller arabiska returnerar `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` eller `fast-arabic-unsupported` och hänvisning till det exakta paketet innan ett jobb köas.
 
 ## PDF-OCR {#pdf-ocr}
 
@@ -210,7 +210,7 @@ Extraherar text från inskannade PDF-dokument med AI-driven OCR, sida för sida.
 | `enhance` | boolean | Tierberoende | Förbättra den lokala kontrasten. Fast applicerar det direkt; exakta nivåer behåller varianten endast när kalibrerad poängsättning förbättrar OCR. Aktiverat som standard för Best |
 | `engine` | string | - | Utfasat kompatibilitetsalias. Mappar `tesseract` till `fast` och det äldre `paddleocr`-värdet till `balanced`; det laddar inte PaddlePaddle |
 
-Samma regler om ingen nedgradering och koreansk och arabisk kompatibilitet gäller för PDF-OCR. PDF-sidor rastreras före igenkänning, och en begäran kan välja högst 50 sidor.
+Samma regler om ingen nedgradering och koreansk och arabisk kompatibilitet gäller för PDF-OCR. PDF-sidor rastreras före igenkänning, och en begäran kan välja högst `MAX_OCR_PDF_PAGES` sidor (50 som standard; 0 betyder obegränsat).
 
 ## Oskärp ansikten / PII {#face-pii-blur}
 
@@ -406,6 +406,7 @@ Omvandlar tal till text. Stöder utdataformaten oformaterad text, SRT och VTT.
 | Parameter | Typ | Standard | Beskrivning |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Språk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper-modellstorlek: `tiny`, `base`, `small`, `medium`. Endast `small` ingår i transkriptionspaketet; övriga storlekar kräver en katalog på `<MODELS_PATH>/faster-whisper-<size>` eller `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` och är långsammare på en CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Utdataformat |
 
 ## Automatiska undertexter {#auto-subtitles}

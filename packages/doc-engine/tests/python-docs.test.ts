@@ -1,4 +1,10 @@
-import type { SignPlacement } from "@snapotter/shared";
+import {
+  isSafeMessageError,
+  isToolInputError,
+  type SafeError,
+  type SignPlacement,
+  toolInputErrorCode,
+} from "@snapotter/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -7,9 +13,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * so parseDocsJson's error type is exercised faithfully.
  */
 const runDocsScript = vi.fn<(script: string, args: unknown, opts?: unknown) => Promise<string>>();
+// The docs helpers that need the sidecar's stderr warnings call this wrapper.
+// Delegating to runDocsScript keeps every existing stdout/timeout assertion
+// below meaningful, and a test that cares about warnings overrides it.
+const runDocsScriptWithWarnings = vi.fn(async (script: string, args: unknown, opts?: unknown) => ({
+  stdout: await runDocsScript(script, args, opts),
+  warnings: [] as string[],
+}));
 vi.mock("@snapotter/ai", () => ({
   runDocsScript: (script: string, args: unknown, opts?: unknown) =>
     runDocsScript(script, args, opts),
+  runDocsScriptWithWarnings: (script: string, args: unknown, opts?: unknown) =>
+    runDocsScriptWithWarnings(script, args, opts),
 }));
 
 function firstCall() {
@@ -18,6 +33,7 @@ function firstCall() {
 
 beforeEach(() => {
   runDocsScript.mockReset();
+  runDocsScriptWithWarnings.mockClear();
 });
 
 describe("pdfPageCountPy", () => {
@@ -728,6 +744,31 @@ describe("htmlToPdfPy", () => {
       { timeoutMs: 120_000, signal: ac.signal },
     ]);
   });
+
+  it("returns the forwarded warnings alongside a successful conversion (#5699)", async () => {
+    const warning =
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css";
+    runDocsScriptWithWarnings.mockResolvedValueOnce({
+      stdout: '{"ok": true}',
+      warnings: [warning],
+    });
+
+    const result = await import("../src/python-docs.js").then((m) =>
+      m.htmlToPdfPy("/in.html", "/out.pdf", "html"),
+    );
+
+    expect(result).toEqual({ warnings: [warning] });
+  });
+
+  it("returns an empty warnings list when the sidecar reported none", async () => {
+    runDocsScriptWithWarnings.mockResolvedValueOnce({ stdout: '{"ok": true}', warnings: [] });
+
+    const result = await import("../src/python-docs.js").then((m) =>
+      m.htmlToPdfPy("/in.html", "/out.pdf", "html"),
+    );
+
+    expect(result).toEqual({ warnings: [] });
+  });
 });
 
 describe("pdfSignPy", () => {
@@ -806,5 +847,100 @@ describe("pdfSignPy", () => {
       },
       { signal: ac.signal, timeoutMs: 90_000 },
     ]);
+  });
+});
+
+describe("pdfFillFormPy", () => {
+  const fields = { full_name: "Jane Doe", subscribed: true, tags: ["a", "b"] };
+
+  it("calls doc_form mode:fill and returns the fill counters", async () => {
+    runDocsScript.mockResolvedValueOnce(
+      '{"ok": true, "filled": 2, "unmatched": ["nope"], "readOnly": ["reference"]}',
+    );
+    const result = await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", fields, true),
+    );
+    expect(result).toEqual({ filled: 2, unmatched: ["nope"], readOnly: ["reference"] });
+    expect(firstCall()).toEqual([
+      "doc_form",
+      { mode: "fill", path: "/in.pdf", out: "/out.pdf", fields, flatten: true },
+      undefined,
+    ]);
+  });
+
+  it("defaults missing counter lists to empty arrays", async () => {
+    runDocsScript.mockResolvedValueOnce('{"ok": true, "filled": 0}');
+    await expect(
+      import("../src/python-docs.js").then((m) =>
+        m.pdfFillFormPy("/in.pdf", "/out.pdf", {}, false),
+      ),
+    ).resolves.toEqual({ filled: 0, unmatched: [], readOnly: [] });
+  });
+
+  it("forwards signal and timeoutMs to runDocsScript when provided", async () => {
+    runDocsScript.mockResolvedValueOnce('{"ok": true, "filled": 1}');
+    const ac = new AbortController();
+    await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", fields, false, {
+        signal: ac.signal,
+        timeoutMs: 45_000,
+      }),
+    );
+    expect(firstCall()).toEqual([
+      "doc_form",
+      { mode: "fill", path: "/in.pdf", out: "/out.pdf", fields, flatten: false },
+      { signal: ac.signal, timeoutMs: 45_000 },
+    ]);
+  });
+
+  it("maps an XFA form to a ToolInputError with its own code", async () => {
+    runDocsScript.mockResolvedValueOnce('{"kind": "xfa", "error": "xfa form"}');
+    const caught = await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", fields, true).catch((error: unknown) => error),
+    );
+    expect(isToolInputError(caught)).toBe(true);
+    expect(toolInputErrorCode(caught)).toBe("XFA_FORM_UNSUPPORTED");
+    expect((caught as Error).message).toContain("XFA");
+  });
+
+  it.each([
+    ["no_form", "This PDF has no fillable form fields."],
+    ["scan", "This PDF looks like a scan"],
+  ])("maps a %s form to NO_FORM_FIELDS with a distinct message", async (kind, message) => {
+    runDocsScript.mockResolvedValueOnce(`{"kind": "${kind}", "error": "unfillable"}`);
+    const caught = await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", {}, true).catch((error: unknown) => error),
+    );
+    expect(isToolInputError(caught)).toBe(true);
+    expect(toolInputErrorCode(caught)).toBe("NO_FORM_FIELDS");
+    expect((caught as Error).message).toContain(message);
+  });
+
+  it("reports an unavailable sidecar as a 503 engine-unavailable SafeError", async () => {
+    runDocsScript.mockResolvedValueOnce(
+      '{"kind": "unavailable", "error": "PyMuPDF not installed"}',
+    );
+    const caught = await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", {}, true).catch((error: unknown) => error),
+    );
+    expect(isSafeMessageError(caught)).toBe(true);
+    expect((caught as SafeError).code).toBe("ENGINE_UNAVAILABLE");
+    expect((caught as SafeError).statusCode).toBe(503);
+  });
+
+  it("still maps a legacy PyMuPDF-not-installed error without a kind", async () => {
+    runDocsScript.mockResolvedValueOnce('{"error": "PyMuPDF not installed"}');
+    const caught = await import("../src/python-docs.js").then((m) =>
+      m.pdfFillFormPy("/in.pdf", "/out.pdf", {}, true).catch((error: unknown) => error),
+    );
+    expect(isSafeMessageError(caught)).toBe(true);
+    expect((caught as SafeError).code).toBe("ENGINE_UNAVAILABLE");
+  });
+
+  it("throws the reported error for any other failure", async () => {
+    runDocsScript.mockResolvedValueOnce('{"error": "save failed"}');
+    await expect(
+      import("../src/python-docs.js").then((m) => m.pdfFillFormPy("/in.pdf", "/out.pdf", {}, true)),
+    ).rejects.toThrow("doc_form failed: save failed");
   });
 });

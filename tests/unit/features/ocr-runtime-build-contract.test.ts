@@ -227,6 +227,12 @@ describe("OCR v3 runtime artifact contract", () => {
         expect(line, `unlocked requirement in ${target}`).toMatch(
           /^[A-Za-z0-9_.-]+==[^\s]+\s+--hash=sha256:[a-f0-9]{64}$/,
         );
+        // pip-audit drops a requirement whose marker is false on the audit
+        // interpreter and --strict does not catch it (#1985). The regex above
+        // accepts `pkg==1.0;marker` because `[^\s]+` swallows the marker, so
+        // reject the semicolon explicitly. scripts/check-audited-lock-markers.mjs
+        // enforces the same rule in the Python Dependency Audit job.
+        expect(line, `environment marker in ${target}`).not.toContain(";");
       }
     }
 

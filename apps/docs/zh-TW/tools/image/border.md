@@ -1,6 +1,6 @@
 ---
 description: "以可預期、可控制的順序為影像加上邊框、內距、圓角及投影。"
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 4ab0ed2853bd
 i18n_provenance: human
 i18n_output_hash: a8a3bf91467b
 ---
@@ -17,7 +17,7 @@ i18n_output_hash: a8a3bf91467b
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | 邊框粗細，以像素為單位（0 至 2000） |
+| borderWidth | number | No | 10 | 邊框粗細，以像素為單位（0 至 16383）。輸出也受輸出像素上限限制。 |
 | borderColor | string | No | `"#000000"` | 邊框顏色，以十六進位表示（例如 `#FF0000`） |
 | padding | number | No | 0 | 影像與邊框之間的內距，以像素為單位（0 至 200） |
 | paddingColor | string | No | `"#FFFFFF"` | 內距填充顏色，以十六進位表示 |

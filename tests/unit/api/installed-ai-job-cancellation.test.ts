@@ -81,7 +81,7 @@ describe("installed AI job cancellation propagation", () => {
     );
     expect(transcribeAudio).toHaveBeenCalledWith(
       expect.stringContaining("audio-16k.wav"),
-      { language: "auto", signal: controller.signal, toolId: "transcribe-audio" },
+      { language: "auto", model: "small", signal: controller.signal, toolId: "transcribe-audio" },
       expect.any(Function),
     );
   });

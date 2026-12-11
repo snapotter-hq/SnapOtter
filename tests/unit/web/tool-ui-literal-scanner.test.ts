@@ -149,11 +149,11 @@ describe("scanToolUiLiterals", () => {
     expect(texts(dir).sort()).toEqual(["Delete {count} items", "Removed {count} pages"]);
   });
 
-  it("reports both branches of a rendered plural()", () => {
+  it("reports both forms of a rendered plural()", () => {
     const dir = fixture({
       "a.tsx": `import { plural } from "@/lib/format";
       export const A = ({ n }: { n: number }) => (
-        <span>{plural(n, "One file selected", "Many files selected")}</span>
+        <span>{plural(n, { one: "One file selected", other: "Many files selected" }, "en")}</span>
       );`,
     });
     expect(texts(dir).sort()).toEqual(["Many files selected", "One file selected"]);
@@ -455,5 +455,110 @@ describe("scanToolUiLiterals", () => {
       );`,
     });
     expect(texts(dir)).toEqual(["...loading more results"]);
+  });
+
+  it("reports a string returned from a same-file helper and rendered at its call site (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `function formatTimeRemaining(ms: number): string {
+        if (ms < 2000) return "About a second left";
+        return "Less than a minute left";
+      }
+      export const A = ({ remaining }: { remaining: number }) => (
+        <span>{formatTimeRemaining(remaining)}</span>
+      );`,
+    });
+    expect(texts(dir).sort()).toEqual(["About a second left", "Less than a minute left"]);
+  });
+
+  it("reports a same-file helper's returned string when a local holds the call (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `function statusLabel(code: number) {
+        if (code === 0) return "Waiting to start";
+        return code > 0 ? "Still running" : "Stopped early";
+      }
+      export const A = ({ code }: { code: number }) => {
+        const label = statusLabel(code);
+        return <p title={label}>{label}</p>;
+      };`,
+    });
+    expect(texts(dir).sort()).toEqual(["Still running", "Stopped early", "Waiting to start"]);
+  });
+
+  it("follows a rendered call through an arrow helper and a nested same-file helper (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `const suffix = (n: number) => (n === 1 ? "file" : "files");
+      function summary(n: number) {
+        return \`Selected \${n} \${suffix(n)}\`;
+      }
+      export const A = ({ n }: { n: number }) => <p>{summary(n)}</p>;`,
+    });
+    expect(kinds(dir).sort()).toEqual([
+      ["HELPER", "Selected"],
+      ["HELPER", "file"],
+      ["HELPER", "files"],
+    ]);
+  });
+
+  it("does not report a same-file helper's non-return literals or an unrendered call (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `function classFor(state: string) {
+        if (state === "empty") return "opacity-50 cursor-wait";
+        return "opacity-100";
+      }
+      export const A = ({ state }: { state: string }) => (
+        <div className={classFor(state)}>Ready</div>
+      );`,
+    });
+    expect(texts(dir)).toEqual(["Ready"]);
+  });
+
+  it("does not recurse forever through mutually recursive helpers (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `function first(n: number): string {
+        return n > 0 ? second(n - 1) : "Nothing left to show";
+      }
+      function second(n: number): string {
+        return n > 0 ? first(n - 1) : "Nothing left to show";
+      }
+      export const A = ({ n }: { n: number }) => <p>{first(n)}</p>;`,
+    });
+    expect(texts(dir)).toEqual(["Nothing left to show", "Nothing left to show"]);
+  });
+
+  it("reports strings held in a same-file array indexed at render time (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `const PROGRESS_MESSAGES = [
+        "Downloading the model",
+        "Warming up the engine",
+      ];
+      export const A = ({ index }: { index: number }) => (
+        <p>{PROGRESS_MESSAGES[index]}</p>
+      );`,
+    });
+    expect(kinds(dir).sort()).toEqual([
+      ["ARRAY", "Downloading the model"],
+      ["ARRAY", "Warming up the engine"],
+    ]);
+  });
+
+  it("reports a same-file array element when a local holds the element access (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `const HINTS = ["Drag to pan", "Scroll to zoom"];
+      export const A = ({ i }: { i: number }) => {
+        const hint = HINTS[i] ?? HINTS[0];
+        return <button title={hint}>{hint}</button>;
+      };`,
+    });
+    expect(texts(dir).sort()).toEqual(["Drag to pan", "Scroll to zoom"]);
+  });
+
+  it("does not report a same-file array that is never indexed at a render site (#1253)", () => {
+    const dir = fixture({
+      "a.tsx": `const CLASSES = ["flex items-center", "justify-between"];
+      export const A = ({ i }: { i: number }) => (
+        <div className={CLASSES[i]}>Visible label</div>
+      );`,
+    });
+    expect(texts(dir)).toEqual(["Visible label"]);
   });
 });

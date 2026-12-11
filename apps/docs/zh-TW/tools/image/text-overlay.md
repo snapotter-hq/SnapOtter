@@ -1,6 +1,6 @@
 ---
 description: "加入帶有陰影與背景框的樣式化文字覆蓋。"
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 8e090e4f6e70
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| text | string | 是 | - | 要覆蓋的文字（1 至 500 個字元） |
+| text | string | 是 | - | 要覆蓋的文字。沒有固定長度上限；設定承載的大小是上限。 |
 | fontSize | number | 否 | `48` | 字型大小（像素）（8 至 200） |
 | color | string | 否 | `"#FFFFFF"` | 文字顏色，以十六進位格式表示（`#RRGGBB`） |
 | position | string | 否 | `"bottom"` | 位置：`top`、`center`、`bottom`，或 `custom`（將文字放在 `x` 與 `y` 處） |

@@ -1241,25 +1241,7 @@ describe("Settings boundary values", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("handles border width at maximum (2000)", async () => {
-    const res = await postTool("border", [
-      {
-        name: "file",
-        filename: "test.png",
-        content: PNG_200x150,
-        contentType: "image/png",
-      },
-      {
-        name: "settings",
-        content: JSON.stringify({ borderWidth: 2000 }),
-      },
-    ]);
-
-    // May succeed or fail at processing, but must not crash
-    expectHandledOutcome(res);
-  });
-
-  it("rejects border width above maximum (2001)", async () => {
+  it("handles border width past the old cap (2001)", async () => {
     const res = await postTool("border", [
       {
         name: "file",
@@ -1270,6 +1252,24 @@ describe("Settings boundary values", () => {
       {
         name: "settings",
         content: JSON.stringify({ borderWidth: 2001 }),
+      },
+    ]);
+
+    // May succeed or fail at processing, but must not crash
+    expectHandledOutcome(res);
+  });
+
+  it("rejects border width above the shared image ceiling (16384)", async () => {
+    const res = await postTool("border", [
+      {
+        name: "file",
+        filename: "test.png",
+        content: PNG_200x150,
+        contentType: "image/png",
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ borderWidth: 16384 }),
       },
     ]);
 

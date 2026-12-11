@@ -1,6 +1,6 @@
 ---
 description: "將影像裁切為置中的圓形，並讓四角透明。"
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: c84f6759837b
 i18n_provenance: human
 i18n_output_hash: f476bdd2646b
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: f476bdd2646b
 | borderWidth | integer | No | `0` | 邊框寬度，以像素為單位（0-200） |
 | borderColor | string | No | `"#ffffff"` | 邊框十六進位色碼 |
 | background | string | No | `"transparent"` | 四角填充：`"transparent"` 或十六進位色碼 |
-| outputSize | integer | No | - | 最終方形尺寸，以像素為單位（16-4096） |
+| outputSize | integer | No | - | 最終方形尺寸，以像素為單位（16-16383）。輸出也受輸出像素上限限制。 |
 
 ## Example Request {#example-request}
 

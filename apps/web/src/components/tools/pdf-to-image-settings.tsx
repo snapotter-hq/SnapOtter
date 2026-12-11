@@ -42,7 +42,7 @@ const COLOR_MODE_OPTIONS = [
 const LOSSY_FORMATS = ["jpg", "webp", "avif", "heic", "heif", "jxl"];
 
 export function PdfToImageSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const store = usePdfToImageStore();
   const file = useFileStore((s) => s.entries[s.selectedIndex]?.file);
 
@@ -77,13 +77,9 @@ export function PdfToImageSettings() {
                   {t.toolSettings["pdf-to-image"].readingPdf}
                 </span>
               ) : store.pageCount !== null ? (
-                plural(
-                  store.pageCount,
-                  format(t.toolSettings["pdf-to-image"].pageCount, { count: store.pageCount }),
-                  format(t.toolSettings["pdf-to-image"].pageCountPlural, {
-                    count: store.pageCount,
-                  }),
-                )
+                format(plural(store.pageCount, t.toolSettings["pdf-to-image"].pageCount, locale), {
+                  count: store.pageCount,
+                })
               ) : null}
             </p>
           </div>
@@ -246,11 +242,9 @@ export function PdfToImageSettings() {
         {store.processing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {store.processing
           ? t.toolSettings["pdf-to-image"].converting
-          : plural(
-              selectedCount,
-              format(t.toolSettings["pdf-to-image"].submit, { count: selectedCount }),
-              format(t.toolSettings["pdf-to-image"].submitPlural, { count: selectedCount }),
-            )}
+          : format(plural(selectedCount, t.toolSettings["pdf-to-image"].submit, locale), {
+              count: selectedCount,
+            })}
       </button>
 
       {/* Download ZIP */}

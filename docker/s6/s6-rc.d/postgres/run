@@ -1,4 +1,8 @@
 #!/command/with-contenv sh
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
-exec_without_db_urls s6-setuidgid postgres /usr/lib/postgresql/17/bin/postgres -D /data/postgres \
+# The postmaster gets only the allowlisted environment (exec_with_server_env),
+# never the app's secrets. It needs the port from here, which this shell still
+# has.
+exec_with_server_env s6-setuidgid postgres /usr/lib/postgresql/17/bin/postgres -D /data/postgres \
   -p "${EMBEDDED_PG_PORT:-5432}"

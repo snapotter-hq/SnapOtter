@@ -1,6 +1,6 @@
 ---
 description: "Barcodes in den Formaten Code 128, EAN-13, UPC-A, Code 39, ITF-14 und Data Matrix erzeugen."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 175106f249fc
 ---
@@ -19,7 +19,7 @@ Nimmt einen `application/json`-Body (nicht multipart) entgegen. Der Barcode wird
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Im Barcode zu codierender Text (1-256 Zeichen) |
+| text | string | Ja | - | Im Barcode zu codierender Text. Es gibt keine feste Längenbegrenzung; jedes Format weist Text ab, den es nicht aufnehmen kann. |
 | type | string | Nein | `"code128"` | Barcode-Format: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | Nein | `3` | Skalierungsfaktor des Bildes (1-8) |
 | includeText | boolean | Nein | `true` | Ob der Text unter dem Barcode dargestellt wird |

@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 7b5d28910457
+i18n_output_hash: a12ec5ff5c89
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Mọi cấu hình đều được thực hiện thông qua biến môi trường
 | `BASE_PATH` | (trống) | Đường dẫn triển khai công khai, ví dụ `/snapotter`. Để trống hoặc `/` sẽ phục vụ ở gốc của tên miền. Được áp dụng khi chạy; không cần build lại image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Số yêu cầu tối đa mỗi phút trên mỗi IP. Đặt là 0 để tắt giới hạn tần suất. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Số yêu cầu tối đa mỗi phút trên mỗi IP tới các endpoint quản lý khóa API (liệt kê, tạo, thu hồi). Các khóa đang dùng cho lệnh gọi công cụ không bị ảnh hưởng. Đặt là `0` để không giới hạn. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Số yêu cầu theo lô tối đa mỗi phút trên mỗi IP tới `/api/v1/tools/{section}/{toolId}/batch`. Một lô chứa nhiều tệp nên có giới hạn riêng. Đặt là `0` để không giới hạn. |
 | `CORS_ORIGIN` | (trống) | Danh sách các origin được phép cho CORS, phân tách bằng dấu phẩy, hoặc để trống để chỉ cho phép cùng origin. |
 | `LOG_LEVEL` | `info` | Mức độ chi tiết của log. Một trong: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Những peer nào được phép đặt IP máy khách thông qua `X-Forwarded-For`. Mặc định chỉ tin một peer thuộc mạng riêng, nên reverse proxy trên mạng Docker hoặc LAN được tin cậy còn header giả mạo từ máy khách công khai thì không. Chỉ đặt `true` khi có một proxy do bạn kiểm soát đứng phía trước ở một địa chỉ công khai. |
@@ -99,8 +100,12 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (không giới hạn) | Dung lượng tệp tối đa cho mỗi lần tải lên, tính bằng megabyte. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
 | `MAX_BATCH_SIZE` | `0` (không giới hạn) | Số tệp tối đa trong một yêu cầu batch. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Số URL tối đa mà một yêu cầu nhập từ URL (`/api/v1/fetch-urls`) có thể tải. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Trang lớn nhất mà `GET /api/v1/audit-log` chấp nhận. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Tăng giá trị này để xuất hàng loạt, hoặc đặt thành 0 để không giới hạn. |
 | `CONCURRENT_JOBS` | `0` (tự động) | Số công việc batch chạy song song. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `MAX_MEGAPIXELS` | `0` (không có giới hạn của ứng dụng) | Độ phân giải hình ảnh tối đa được phép tính bằng megapixel. Đặt là 0 để bỏ giới hạn riêng của SnapOtter. Bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP (16383 x 16383 pixel), nên giá trị trên 268 không có thêm tác dụng. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Hình ảnh lớn nhất, tính bằng pixel, mà OCR hình ảnh chấp nhận. Tệp tải lên lớn hơn sẽ nhận `400` trước khi công việc được đưa vào hàng đợi, và lỗi nêu rõ giới hạn cùng kích thước hình ảnh. Đặt là 0 để bỏ giới hạn riêng của OCR; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Số trang tối đa mà một yêu cầu OCR PDF có thể chọn. Lựa chọn lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt thành 0 để không giới hạn số trang; giới hạn byte đầu ra và thời hạn công việc vẫn áp dụng. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
@@ -115,6 +120,9 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PIPELINE_STEPS` | `20` | Số bước tối đa trong một pipeline. Đặt là 0 để không giới hạn. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Đầu ra lớn nhất mà một bước pipeline có thể yêu cầu, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Một bước có cài đặt yêu cầu nhiều hơn sẽ bị từ chối trước khi pipeline chạy. Đặt là 0 để không giới hạn. |
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Chiều rộng nhân chiều cao tối đa, tính bằng pixel, mà Thay đổi kích thước theo nội dung chấp nhận làm đầu vào hoặc đầu ra (25 MP theo mặc định). Đầu vào hoặc đích lớn hơn sẽ nhận `400` nêu rõ giới hạn đã cấu hình. Khắc đường nối tốn kém hơn nhiều so với thay đổi kích thước thường, nên giá trị này thấp hơn `MAX_RESIZE_OUTPUT_PIXELS`. Đặt 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh và giới hạn phóng to 2x vẫn áp dụng. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
 | `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
@@ -122,6 +130,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_VIDEO_DURATION_S` | `0` (không giới hạn) | Video dài nhất mà các công cụ video chấp nhận, tính bằng giây. Các tệp dài hơn bị từ chối trước khi xử lý, kèm thời lượng và giới hạn trong thông báo lỗi. Đặt là 0 để không giới hạn. |
 | `MAX_AUDIO_DURATION_S` | `0` (không giới hạn) | Tương tự, cho các công cụ âm thanh. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (không giới hạn) | Bitrate tổng thể cao nhất mà các công cụ video chấp nhận, tính bằng kilobit mỗi giây. Đặt là 0 để không giới hạn. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip dài nhất mà Đảo ngược Video chấp nhận, tính bằng giây. Bộ lọc đảo ngược đệm toàn bộ clip trước khi ghi khung hình, nên một lần tải lên dài tốn bộ nhớ vượt xa kích thước tệp. Clip dài hơn nhận `400` ghi rõ thời lượng clip và giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho đảo ngược; `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng. |
 | `PREVIEW_TIMEOUT_S` | `300` | Giới hạn thời gian để mã hóa một đoạn xem trước trong trình duyệt của tệp video hoặc âm thanh, tính bằng giây. Bản xem trước tài liệu dùng `LIBREOFFICE_TIMEOUT_S` thay thế. Đặt là 0 để không giới hạn. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lần chuyển đổi bằng LibreOffice (Word, Excel và PowerPoint sang PDF, các bộ chuyển đổi tài liệu và bản xem trước tài liệu), tính bằng giây. Đặt là `0` để không giới hạn. |
 | `GS_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lượt Ghostscript khi chuyển đổi PDF trong Grayscale PDF, PDF/A Convert và Compress PDF, tính bằng giây. Đặt là `0` để không giới hạn. Giới hạn thời gian của tác vụ cũng áp dụng (`JOB_TIMEOUT_FAST_S` cho Grayscale PDF và PDF/A Convert). |
@@ -129,6 +138,8 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (tắt) | Giới hạn không gian địa chỉ, tính bằng megabyte, cho mỗi tiến trình hỗ trợ sau: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc và pdfcpu trong các engine media và tài liệu, cùng với, đối với ảnh, exiftool, các bộ giải mã và mã hóa HEIF, JPEG XL và JPEG 2000, bộ giải mã RAW và bộ giải mã dự phòng ffmpeg. ImageMagick không bị giới hạn vì nó có giới hạn bộ nhớ riêng, AI sidecar cũng vậy. Tiến trình vượt giới hạn sẽ bị kill thay vì đẩy cả container vào bộ kill do hết bộ nhớ. Giới hạn này áp dụng cho bộ nhớ ảo, không phải bộ nhớ thường trú, nên hãy đặt cao hơn nhiều so với mức một tiến trình thực sự dùng. Bộ mã hóa JPEG XL cần nhiều nhất: một ảnh 24 MP cần khoảng 1,8 GB và thất bại ở 1 GB, và thêm thread hay CPU cũng không thay đổi nhiều. Khi giới hạn được đặt, bộ mã hóa HEIF bị giữ ở hai worker thread, giúp một lần mã hóa 24 MP giảm xuống khoảng 0,8 GB, đổi lại mã hóa chậm hơn. Hãy bắt đầu ở `2048` và chỉ hạ thấp sau khi đã thử với các tệp lớn nhất của bạn. Đặt là 0 để tắt và dựa vào giới hạn bộ nhớ của container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Tệp phụ đề lớn nhất (`.srt`, `.vtt`, `.ass`) mà Burn Subtitles và Embed Subtitles chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu kích thước tệp và giới hạn. Đặt là 0 để không giới hạn. Một tệp phụ đề phim dài thường nhỏ hơn 1 MB rất nhiều. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Đầu vào lớn nhất mà YAML sang JSON, JSON sang YAML và XML to CSV chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho chuyển đổi; giới hạn tải lên chung (`MAX_UPLOAD_SIZE_MB`) vẫn áp dụng. |
+| `MAX_CHART_DATA_POINTS` | `100` | Số điểm dữ liệu tối đa mà Chart Maker vẽ từ một đầu vào CSV hoặc JSON. Đầu vào lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn; SVG lớn dần theo số điểm, nên chỉ nâng đến mức máy chủ của bạn có thể tạo PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Giá trị dài nhất mà Edit Metadata ghi vào một thẻ đơn (nghệ sĩ, mô tả, từ khóa, v.v.), tính bằng ký tự. Giá trị dài hơn nhận `400` nêu thẻ và giới hạn. Đặt là 0 để không giới hạn. Hãy tăng giá trị này nếu bạn lưu chú thích hoặc mô tả dài. Giá trị thẻ cũng phải nằm trong `MAX_SETTINGS_PAYLOAD_KB` và giới hạn trên mỗi đối số của hệ điều hành (128 KB trên Linux). |
 
 ### Công cụ AI {#ai-tools}
@@ -159,6 +170,8 @@ SnapOtter tìm từng binary xử lý trên `$PATH` bên trong container, nên c
 | `PDFCPU_PATH` | (trống) | Đường dẫn đến `pdfcpu`, được một số công cụ PDF dùng. |
 | `GS_PATH` | (trống) | Đường dẫn đến `gs` của Ghostscript, được các công cụ PDF và PDF OCR dùng. |
 | `PANDOC_PATH` | (trống) | Đường dẫn đến `pandoc`, dùng cho chuyển đổi tài liệu. |
+| `TESSERACT_PATH` | (trống) | Đường dẫn đến `tesseract`, dùng cho các công cụ OCR và OCR PDF. |
+| `CAIRE_PATH` | (trống) | Đường dẫn đến `caire`, dùng cho thay đổi kích thước theo nội dung. |
 | `SNAPOTTER_FONT_FILE` | (trống) | Tệp phông chữ cho văn bản được vẽ lên video (ghi cứng phụ đề, watermark video). Để trống thì dùng phông chữ đầu tiên mà image tìm thấy. |
 | `SNAPOTTER_FONT_FAMILY` | (trống) | Tên họ phông chữ của `SNAPOTTER_FONT_FILE`. Để trống nghĩa là `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (trống) | Họ bộ mã hóa video phần cứng, `nvenc` hoặc `vaapi`. Để trống thì mã hóa bằng phần mềm. |

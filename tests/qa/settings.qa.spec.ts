@@ -11,7 +11,6 @@
  */
 
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import {
@@ -22,11 +21,8 @@ import {
   imageLuma,
   imageSaturation,
   instrument,
-  isClean,
-  issuesSummary,
   magicMatches,
   mediaDuration,
-  type PageIssues,
   probeMedia,
   processTool,
   signalStats,
@@ -161,7 +157,7 @@ test.describe("IMAGE: resize", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("width=100 -> output width 100", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     await fillInput(page, "resize-width", 100);
     const dl = await processAndDownload(page, "resize");
@@ -188,7 +184,7 @@ test.describe("IMAGE: resize", () => {
   });
 
   test("height=50 -> output height 50", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     await fillInput(page, "resize-height", 50);
     const dl = await processAndDownload(page, "resize");
@@ -215,7 +211,7 @@ test.describe("IMAGE: resize", () => {
   });
 
   test("percentage=25 via scale tab -> output ~50x38", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     // Click scale tab
     await page.getByRole("button", { name: /scale/i }).first().click();
@@ -245,7 +241,7 @@ test.describe("IMAGE: resize", () => {
   });
 
   test("fit=contain with both dims -> output fits inside box", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     await fillInput(page, "resize-width", 80);
     await fillInput(page, "resize-height", 80);
@@ -280,7 +276,7 @@ test.describe("IMAGE: resize", () => {
   });
 
   test("fit=cover with both dims -> output covers box", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     await fillInput(page, "resize-width", 80);
     await fillInput(page, "resize-height", 80);
@@ -314,7 +310,7 @@ test.describe("IMAGE: resize", () => {
   });
 
   test("fit=fill (stretch) with both dims -> exactly WxH", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize", IMG_200x150);
     await fillInput(page, "resize-width", 80);
     await fillInput(page, "resize-height", 60);
@@ -353,7 +349,7 @@ test.describe("IMAGE: crop", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("crop region -> output dims match crop size", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await gotoTool(page, "crop");
     await uploadFiles(page, IMG_200x150);
     // Wait for interactive crop UI to load, then set numeric values
@@ -394,7 +390,7 @@ test.describe("IMAGE: rotate", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("90 degrees CW -> dims swap (200x150 becomes 150x200)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate", IMG_200x150);
     await page.getByTestId("rotate-right").click();
     const dl = await processAndDownload(page, "rotate");
@@ -422,7 +418,7 @@ test.describe("IMAGE: rotate", () => {
   });
 
   test("180 degrees -> same dims, different content", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate", IMG_200x150);
     await page.getByRole("button", { name: "180" }).first().click();
     const dl = await processAndDownload(page, "rotate");
@@ -450,7 +446,7 @@ test.describe("IMAGE: rotate", () => {
   });
 
   test("270 degrees -> dims swap", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate", IMG_200x150);
     await page.getByTestId("rotate-left").click();
     const dl = await processAndDownload(page, "rotate");
@@ -478,7 +474,7 @@ test.describe("IMAGE: rotate", () => {
   });
 
   test("flip horizontal -> same dims, runs without error", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate", IMG_200x150);
     await page.getByTestId("rotate-flip-h").click();
     const dl = await processAndDownload(page, "rotate");
@@ -494,7 +490,7 @@ test.describe("IMAGE: rotate", () => {
   });
 
   test("flip vertical -> same dims, runs without error", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate", IMG_200x150);
     await page.getByTestId("rotate-flip-v").click();
     const dl = await processAndDownload(page, "rotate");
@@ -517,7 +513,7 @@ test.describe("IMAGE: convert", () => {
 
   for (const fmt of ["jpg", "png", "webp", "avif", "tiff"] as const) {
     test(`format=${fmt} -> output magic bytes match`, async ({ page }) => {
-      const issues = instrument(page);
+      instrument(page);
       await setupTool(page, "convert", IMG_200x150);
       await selectOption(page, "convert-target-format", fmt);
       const dl = await processAndDownload(page, "convert");
@@ -551,7 +547,7 @@ test.describe("IMAGE: compress", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("quality mode low (10) -> smaller than quality high (95)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     // High quality
     await setupTool(page, "compress", IMG_JPG);
     await page
@@ -592,7 +588,7 @@ test.describe("IMAGE: compress", () => {
   });
 
   test("targetSize=50KB -> output roughly <= 50KB", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "compress", IMG_JPG);
     // Quality is the default, so switch to Target Size before filling the field.
     await page.getByRole("button", { name: "Target Size" }).click();
@@ -627,7 +623,7 @@ test.describe("IMAGE: adjust-colors", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("brightness +80 -> luma increases", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     // Baseline
     const baseStats = signalStats(IMG_200x150);
 
@@ -657,7 +653,7 @@ test.describe("IMAGE: adjust-colors", () => {
   });
 
   test("brightness -80 -> luma decreases", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseStats = signalStats(IMG_200x150);
 
     await setupTool(page, "adjust-colors", IMG_200x150);
@@ -686,7 +682,7 @@ test.describe("IMAGE: adjust-colors", () => {
   });
 
   test("saturation=-100 -> near-zero saturation (grayscale)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "adjust-colors", IMG_200x150);
     await setSlider(page, "color-slider-saturation", -100);
     const dl = await processAndDownload(page, "adjust-colors");
@@ -713,7 +709,7 @@ test.describe("IMAGE: adjust-colors", () => {
   });
 
   test("grayscale effect -> near-zero saturation", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "adjust-colors", IMG_200x150);
     await page.getByRole("button", { name: "grayscale", exact: true }).first().click();
     const dl = await processAndDownload(page, "adjust-colors");
@@ -740,7 +736,7 @@ test.describe("IMAGE: adjust-colors", () => {
   });
 
   test("contrast +80 -> output changes (not identical to original)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseLuma = imageLuma(IMG_200x150);
     await setupTool(page, "adjust-colors", IMG_200x150);
     await setSlider(page, "color-slider-contrast", 80);
@@ -768,7 +764,7 @@ test.describe("IMAGE: adjust-colors", () => {
   });
 
   test("invert effect -> luma inverts (~255-original)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseLuma = imageLuma(IMG_200x150);
     await setupTool(page, "adjust-colors", IMG_200x150);
     await page.getByRole("button", { name: "invert", exact: true }).first().click();
@@ -803,7 +799,7 @@ test.describe("IMAGE: border", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("borderWidth=20 -> output dims grow by ~2x20=40", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "border", IMG_200x150);
     await setSlider(page, "border-width", 20);
     const dl = await processAndDownload(page, "border");
@@ -835,7 +831,7 @@ test.describe("IMAGE: border", () => {
   });
 
   test("borderWidth=0, padding=30 -> output dims grow by ~2x30=60", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "border", IMG_200x150);
     await setSlider(page, "border-width", 0);
     await setSlider(page, "border-padding", 30);
@@ -862,7 +858,7 @@ test.describe("IMAGE: pixelate", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("blockSize=2 (min) -> succeeds, same dims", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "pixelate", IMG_200x150);
     await setSlider(page, "pixelate-block-size", 2);
     const dl = await processAndDownload(page, "pixelate");
@@ -884,7 +880,7 @@ test.describe("IMAGE: pixelate", () => {
   test("blockSize=64 (large) -> same dims, image is pixelated (different bytes)", async ({
     page,
   }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "pixelate", IMG_200x150);
     await setSlider(page, "pixelate-block-size", 64);
     const dl = await processAndDownload(page, "pixelate");
@@ -904,7 +900,7 @@ test.describe("IMAGE: pixelate", () => {
   });
 
   test("blockSize=128 (max) -> succeeds", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "pixelate", IMG_200x150);
     await setSlider(page, "pixelate-block-size", 128);
     const dl = await processAndDownload(page, "pixelate");
@@ -926,7 +922,7 @@ test.describe("IMAGE: vignette", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("strength=0.1 (min) -> runs, output slightly darker edges", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "vignette", IMG_200x150);
     await setSlider(page, "vignette-strength", 0.1);
     const dl = await processAndDownload(page, "vignette");
@@ -942,7 +938,7 @@ test.describe("IMAGE: vignette", () => {
   });
 
   test("strength=1.0 (max) -> runs, output darker overall", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseLuma = imageLuma(IMG_200x150);
     await setupTool(page, "vignette", IMG_200x150);
     await setSlider(page, "vignette-strength", 1.0);
@@ -976,7 +972,7 @@ test.describe("IMAGE: duotone", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("duotone -> output has reduced color variety (low saturation)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "duotone", IMG_200x150);
     // Defaults: shadow=#1e3a8a, highlight=#fbbf24
     const dl = await processAndDownload(page, "duotone");
@@ -1002,7 +998,7 @@ test.describe("IMAGE: circle-crop", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("circle-crop -> output has alpha (PNG with transparency)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "circle-crop", IMG_200x150);
     const dl = await processAndDownload(page, "circle-crop");
     if (!dl.ok) {
@@ -1034,7 +1030,7 @@ test.describe("IMAGE: image-pad", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("target=1:1 -> output is square (max dim)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "image-pad", IMG_200x150);
     await clickButton(page, "1:1");
     const dl = await processAndDownload(page, "image-pad");
@@ -1062,7 +1058,7 @@ test.describe("IMAGE: image-pad", () => {
   });
 
   test("target=16:9 -> output is 16:9 ratio", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "image-pad", IMG_200x150);
     await clickButton(page, "16:9");
     const dl = await processAndDownload(page, "image-pad");
@@ -1097,8 +1093,7 @@ test.describe("IMAGE: watermark-text", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("text watermark -> output differs from original (watermark applied)", async ({ page }) => {
-    const issues = instrument(page);
-    const baseLuma = imageLuma(IMG_200x150);
+    instrument(page);
     await setupTool(page, "watermark-text", IMG_200x150);
     // Defaults: text="Sample Watermark", fontSize=48, opacity=50, position=center
     const dl = await processAndDownload(page, "watermark-text");
@@ -1112,7 +1107,6 @@ test.describe("IMAGE: watermark-text", () => {
       });
       return;
     }
-    const outLuma = imageLuma(dl.path);
     const info = imageInfo(dl.path);
     // Dims should be same
     expect(info.width).toBe(200);
@@ -1120,7 +1114,7 @@ test.describe("IMAGE: watermark-text", () => {
   });
 
   test("fontSize=8 (min) -> succeeds", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "watermark-text", IMG_200x150);
     await setSlider(page, "watermark-text-font-size", 8);
     const dl = await processAndDownload(page, "watermark-text");
@@ -1136,7 +1130,7 @@ test.describe("IMAGE: watermark-text", () => {
   });
 
   test("fontSize=200 (max) -> succeeds", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "watermark-text", IMG_200x150);
     await setSlider(page, "watermark-text-font-size", 200);
     const dl = await processAndDownload(page, "watermark-text");
@@ -1152,7 +1146,7 @@ test.describe("IMAGE: watermark-text", () => {
   });
 
   test("position=tiled -> succeeds", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "watermark-text", IMG_200x150);
     await selectOption(page, "watermark-text-position", "tiled");
     const dl = await processAndDownload(page, "watermark-text");
@@ -1170,7 +1164,7 @@ test.describe("IMAGE: watermark-text", () => {
   test("opacity=0 -> output nearly identical to original (invisible watermark)", async ({
     page,
   }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "watermark-text", IMG_200x150);
     await setSlider(page, "watermark-text-opacity", 0);
     const dl = await processAndDownload(page, "watermark-text");
@@ -1195,7 +1189,7 @@ test.describe("IMAGE: sharpening", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("adaptive method default -> runs, output is valid image", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "sharpening", IMG_200x150);
     // Default is adaptive/Medium
     const dl = await processAndDownload(page, "sharpening");
@@ -1211,7 +1205,7 @@ test.describe("IMAGE: sharpening", () => {
   });
 
   test("unsharp-mask method -> runs", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "sharpening", IMG_200x150);
     await page.getByRole("button", { name: "Unsharp Mask" }).first().click();
     const dl = await processAndDownload(page, "sharpening");
@@ -1227,7 +1221,7 @@ test.describe("IMAGE: sharpening", () => {
   });
 
   test("high-pass method -> runs", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "sharpening", IMG_200x150);
     await page.getByRole("button", { name: "High-Pass" }).first().click();
     const dl = await processAndDownload(page, "sharpening");
@@ -1249,7 +1243,7 @@ test.describe("IMAGE: replace-color", () => {
   test.setTimeout(TOOL_TIMEOUT);
 
   test("replace red with green -> output changes", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "replace-color", IMG_200x150);
     // Default: sourceColor=#FF0000, targetColor=#00FF00, tolerance=30
     const dl = await processAndDownload(page, "replace-color");
@@ -1265,7 +1259,7 @@ test.describe("IMAGE: replace-color", () => {
   });
 
   test("makeTransparent=true -> output has alpha", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "replace-color", IMG_200x150);
     // Check the "make transparent" checkbox
     await page.getByRole("checkbox").first().check();
@@ -1296,7 +1290,7 @@ test.describe("IMAGE: replace-color", () => {
   });
 
   test("tolerance=0 (exact match) -> runs", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "replace-color", IMG_200x150);
     await setSlider(page, "replace-tolerance", 0);
     const dl = await processAndDownload(page, "replace-color");
@@ -1312,7 +1306,7 @@ test.describe("IMAGE: replace-color", () => {
   });
 
   test("tolerance=255 (max) -> runs", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "replace-color", IMG_200x150);
     await setSlider(page, "replace-tolerance", 255);
     const dl = await processAndDownload(page, "replace-color");
@@ -1338,7 +1332,7 @@ test.describe("VIDEO: trim-video", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("startS=0, endS=0.5 -> output duration ~0.5s", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "trim-video", VID_MP4);
     await fillInput(page, "tv-start", 0);
     await fillInput(page, "tv-end", 0.5);
@@ -1373,7 +1367,7 @@ test.describe("VIDEO: change-fps", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("fps=15 -> output fps ~15", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "change-fps", VID_MP4);
     await fillInput(page, "cfps-fps", 15);
     const dl = await processAndDownload(page, "change-fps", "long");
@@ -1387,8 +1381,7 @@ test.describe("VIDEO: change-fps", () => {
       });
       return;
     }
-    const probe = probeMedia(dl.path);
-    const videoStream = probe.streams?.find((s) => s.codec_type === "video");
+    probeMedia(dl.path);
     // r_frame_rate parsing not exposed; check file at least produced
     expect(dl.size).toBeGreaterThan(0);
   });
@@ -1400,7 +1393,7 @@ test.describe("VIDEO: video-speed", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("factor=2 -> output duration ~half", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(VID_MP4);
     await setupTool(page, "video-speed", VID_MP4);
     await fillInput(page, "vs-factor", 2);
@@ -1435,7 +1428,7 @@ test.describe("VIDEO: resize-video", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("preset=360p -> output height ~360", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize-video", VID_MP4);
     await selectOption(page, "rv-preset", "360p");
     const dl = await processAndDownload(page, "resize-video", "long");
@@ -1456,7 +1449,7 @@ test.describe("VIDEO: resize-video", () => {
   });
 
   test("custom width=32, height=32 -> output 32x32", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "resize-video", VID_MP4);
     await selectOption(page, "rv-preset", "custom");
     await fillInput(page, "rv-width", 32);
@@ -1491,7 +1484,7 @@ test.describe("VIDEO: rotate-video", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("cw90 -> dims swap (64x64 stays 64x64 for square)", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-video", VID_MP4);
     await selectOption(page, "rtv-transform", "cw90");
     const dl = await processAndDownload(page, "rotate-video", "long");
@@ -1505,14 +1498,13 @@ test.describe("VIDEO: rotate-video", () => {
       });
       return;
     }
-    const probe = probeMedia(dl.path);
-    const vs = probe.streams?.find((s) => s.codec_type === "video");
+    probeMedia(dl.path);
     // Square video: dims stay same. Just verify it ran
     expect(dl.size).toBeGreaterThan(0);
   });
 
   test("180 -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-video", VID_MP4);
     await selectOption(page, "rtv-transform", "180");
     const dl = await processAndDownload(page, "rotate-video", "long");
@@ -1528,7 +1520,7 @@ test.describe("VIDEO: rotate-video", () => {
   });
 
   test("hflip -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-video", VID_MP4);
     await selectOption(page, "rtv-transform", "hflip");
     const dl = await processAndDownload(page, "rotate-video", "long");
@@ -1544,7 +1536,7 @@ test.describe("VIDEO: rotate-video", () => {
   });
 
   test("vflip -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-video", VID_MP4);
     await selectOption(page, "rtv-transform", "vflip");
     const dl = await processAndDownload(page, "rotate-video", "long");
@@ -1566,7 +1558,7 @@ test.describe("VIDEO: crop-video", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("crop to 32x32 at 0,0 -> output 32x32", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "crop-video", VID_MP4);
     await fillInput(page, "crv-width", 32);
     await fillInput(page, "crv-height", 32);
@@ -1608,7 +1600,7 @@ test.describe("AUDIO: trim-audio", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("startS=0, endS=0.5 -> output duration ~0.5s", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "trim-audio", AUD_MP3);
     await fillInput(page, "ta-start", 0);
     await fillInput(page, "ta-end", 0.5);
@@ -1642,7 +1634,7 @@ test.describe("AUDIO: audio-speed", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("factor=2 -> output duration ~half", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(AUD_MP3);
     await setupTool(page, "audio-speed", AUD_MP3);
     await fillInput(page, "as-factor", 2);
@@ -1670,7 +1662,7 @@ test.describe("AUDIO: audio-speed", () => {
   });
 
   test("factor=0.5 -> output duration ~double", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(AUD_MP3);
     await setupTool(page, "audio-speed", AUD_MP3);
     await fillInput(page, "as-factor", 0.5);
@@ -1704,7 +1696,7 @@ test.describe("AUDIO: volume-adjust", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("gainDb=10 -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "volume-adjust", AUD_MP3);
     await fillInput(page, "va-gain", 10);
     const dl = await processAndDownload(page, "volume-adjust", "long");
@@ -1720,7 +1712,7 @@ test.describe("AUDIO: volume-adjust", () => {
   });
 
   test("gainDb=-10 -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "volume-adjust", AUD_MP3);
     await fillInput(page, "va-gain", -10);
     const dl = await processAndDownload(page, "volume-adjust", "long");
@@ -1742,7 +1734,7 @@ test.describe("AUDIO: fade-audio", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("fadeInS=0.5, fadeOutS=0.5 -> runs, duration preserved", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     const baseDur = mediaDuration(AUD_MP3);
     await setupTool(page, "fade-audio", AUD_MP3);
     await fillInput(page, "fa-fadein", 0.5);
@@ -1778,7 +1770,7 @@ test.describe("AUDIO: normalize-audio", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("normalize -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "normalize-audio", AUD_MP3);
     const dl = await processAndDownload(page, "normalize-audio", "long");
     if (!dl.ok)
@@ -1799,7 +1791,7 @@ test.describe("AUDIO: audio-channels", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("stereo-to-mono -> output has 1 channel", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "audio-channels", AUD_STEREO);
     await selectOption(page, "ac-mode", "stereo-to-mono");
     const dl = await processAndDownload(page, "audio-channels", "long");
@@ -1827,7 +1819,7 @@ test.describe("AUDIO: audio-channels", () => {
   });
 
   test("mono-to-stereo with mono source -> output has 2 channels", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "audio-channels", AUD_MP3);
     await selectOption(page, "ac-mode", "mono-to-stereo");
     const dl = await processAndDownload(page, "audio-channels", "long");
@@ -1855,7 +1847,7 @@ test.describe("AUDIO: audio-channels", () => {
   });
 
   test("swap channels on stereo -> runs successfully", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "audio-channels", AUD_STEREO);
     await selectOption(page, "ac-mode", "swap");
     const dl = await processAndDownload(page, "audio-channels", "long");
@@ -1881,7 +1873,7 @@ test.describe("DOCUMENT: rotate-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("angle=90 -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-pdf", PDF_3PAGE);
     await selectOption(page, "rpdf-angle", "90");
     const dl = await processAndDownload(page, "rotate-pdf", "long");
@@ -1907,7 +1899,7 @@ test.describe("DOCUMENT: rotate-pdf", () => {
   });
 
   test("angle=180 -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-pdf", PDF_3PAGE);
     await selectOption(page, "rpdf-angle", "180");
     const dl = await processAndDownload(page, "rotate-pdf", "long");
@@ -1923,7 +1915,7 @@ test.describe("DOCUMENT: rotate-pdf", () => {
   });
 
   test("angle=270 -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "rotate-pdf", PDF_3PAGE);
     await selectOption(page, "rpdf-angle", "270");
     const dl = await processAndDownload(page, "rotate-pdf", "long");
@@ -1947,7 +1939,7 @@ test.describe("DOCUMENT: split-pdf", () => {
   test("range='1-2' on 3-page PDF -> output has 2 pages (or ZIP of 2-page PDF)", async ({
     page,
   }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "split-pdf", PDF_3PAGE);
     // Default mode is range; the range box starts empty (placeholder "1-3,5")
     await fillInput(page, "sp-range", "1-2");
@@ -1983,7 +1975,7 @@ test.describe("DOCUMENT: extract-pages", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("range='1' on 3-page PDF -> output has 1 page", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "extract-pages", PDF_3PAGE);
     await fillInput(page, "ep-range", "1");
     const dl = await processAndDownload(page, "extract-pages", "long");
@@ -2009,7 +2001,7 @@ test.describe("DOCUMENT: extract-pages", () => {
   });
 
   test("range='2-3' on 3-page PDF -> output has 2 pages", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "extract-pages", PDF_3PAGE);
     await fillInput(page, "ep-range", "2-3");
     const dl = await processAndDownload(page, "extract-pages", "long");
@@ -2035,7 +2027,7 @@ test.describe("DOCUMENT: compress-pdf", () => {
   // compress-pdf uses the shared CompressControls (quality / target-size modes),
   // not screen/ebook/printer ghostscript presets. These drive the actual UI.
   test("quality mode (q=20) -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "compress-pdf", PDF_3PAGE);
     await page
       .getByRole("button", { name: /quality/i })
@@ -2057,7 +2049,7 @@ test.describe("DOCUMENT: compress-pdf", () => {
   });
 
   test("quality mode (q=80) -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "compress-pdf", PDF_3PAGE);
     await page
       .getByRole("button", { name: /quality/i })
@@ -2077,7 +2069,7 @@ test.describe("DOCUMENT: compress-pdf", () => {
   });
 
   test("target-size mode -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "compress-pdf", PDF_3PAGE);
     // Quality is the shared control's default, so switch before filling the field.
     await page.getByRole("button", { name: "Target Size" }).click();
@@ -2101,7 +2093,7 @@ test.describe("DOCUMENT: nup-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("perSheet=2 on 3-page PDF -> output has fewer pages", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "nup-pdf", PDF_3PAGE);
     await selectOption(page, "nup-per-sheet", "2");
     const dl = await processAndDownload(page, "nup-pdf", "long");
@@ -2121,7 +2113,7 @@ test.describe("DOCUMENT: nup-pdf", () => {
   });
 
   test("perSheet=4 on 3-page PDF -> output has 1 page", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "nup-pdf", PDF_3PAGE);
     await selectOption(page, "nup-per-sheet", "4");
     const dl = await processAndDownload(page, "nup-pdf", "long");
@@ -2143,7 +2135,7 @@ test.describe("DOCUMENT: grayscale-pdf", () => {
   test.setTimeout(TOOL_TIMEOUT * 2);
 
   test("grayscale -> output is valid PDF", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await setupTool(page, "grayscale-pdf", PDF_3PAGE);
     const dl = await processAndDownload(page, "grayscale-pdf", "long");
     if (!dl.ok) {

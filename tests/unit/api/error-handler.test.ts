@@ -113,6 +113,31 @@ describe("registerErrorHandler", () => {
     await app.close();
   });
 
+  it("keeps a rate limiter's retryAfter on a 4xx SafeError", async () => {
+    // @fastify/rate-limit throws the error its errorResponseBuilder returns.
+    // The login route wraps that in a SafeError carrying retryAfter, so the
+    // handler must serialize it or the 429 body has no countdown (#4358).
+    const app = await appThrowing(() =>
+      Object.assign(
+        new SafeError("Too many failed login attempts. Try again later.", {
+          code: "LOGIN_THROTTLED",
+          statusCode: 429,
+        }),
+        { retryAfter: 34 },
+      ),
+    );
+    const res = await app.inject({ method: "GET", url: "/boom" });
+    expect(res.statusCode).toBe(429);
+    expect(JSON.parse(res.body)).toEqual({
+      error: "Too many failed login attempts. Try again later.",
+      details: "Too many failed login attempts. Try again later.",
+      code: "LOGIN_THROTTLED",
+      retryAfter: 34,
+      requestId: expect.any(String),
+    });
+    await app.close();
+  });
+
   it("masks every other 5xx behind the generic message", async () => {
     const app = await appThrowing(() => new Error("ENOENT: /srv/data/secret.bin"));
     const res = await app.inject({ method: "GET", url: "/boom" });
@@ -198,6 +223,49 @@ describe("a storage fault reaching the handler", () => {
   });
 });
 
+// #1601: routes that rethrow a decoder or storage fault rely on the global
+// handler to report 5xx faults (#795, #1428, #1595). Pin that wiring for a
+// SafeError: one report with the route's full context and the original error,
+// and none for a SafeError the caller caused.
+describe("the global handler's reportError wiring (#1601)", () => {
+  it("reports a 5xx SafeError once with the route's context and the original error", async () => {
+    const fault = new SafeError("No HEIF decoder found.", {
+      kind: "operational",
+      code: "ENGINE_UNAVAILABLE",
+      statusCode: 503,
+    });
+    const app = await appThrowing(() => fault);
+    try {
+      const res = await app.inject({ method: "GET", url: "/boom" });
+
+      expect(res.statusCode).toBe(503);
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(reportError).toHaveBeenCalledWith(fault, {
+        source: "http",
+        route: "/boom",
+        method: "GET",
+        statusCode: 503,
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("doesn't report a 4xx SafeError", async () => {
+    const app = await appThrowing(
+      () => new SafeError("Unsupported input", { code: "unsupported", statusCode: 415 }),
+    );
+    try {
+      const res = await app.inject({ method: "GET", url: "/boom" });
+
+      expect(res.statusCode).toBe(415);
+      expect(reportError).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 // #2225: the library upload, save and preview routes let an over-limit file's
 // error escape their multipart read to this handler, which passed its
 // "request file too large" through, while every route that catches the same
@@ -218,6 +286,7 @@ describe("an over-limit multipart file reaching the handler", () => {
     expect(res.statusCode).toBe(413);
     expect(JSON.parse(res.body)).toEqual({
       error: "File exceeds the 5 MB upload limit",
+      details: { maxUploadSizeMb: 5 },
       code: "PAYLOAD_TOO_LARGE",
       requestId: expect.any(String),
     });
@@ -312,6 +381,7 @@ describe("an over-limit multipart file reaching the handler", () => {
       expect(res.statusCode).toBe(413);
       expect(JSON.parse(res.body)).toEqual({
         error: "File exceeds the 1 KB upload limit",
+        details: { maxUploadSizeMb: 1024 / (1024 * 1024) },
         code: "PAYLOAD_TOO_LARGE",
         requestId: expect.any(String),
       });
@@ -329,6 +399,7 @@ describe("an over-limit multipart file reaching the handler", () => {
       expect(res.statusCode).toBe(413);
       expect(JSON.parse(res.body)).toEqual({
         error: "File exceeds the 10 MB upload limit",
+        details: { maxUploadSizeMb: 10 },
         code: "PAYLOAD_TOO_LARGE",
         requestId: expect.any(String),
       });

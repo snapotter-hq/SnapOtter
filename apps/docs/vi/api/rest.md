@@ -1,9 +1,9 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: 0d61b5d10ed0
 i18n_hash_version: 2
+i18n_output_hash: ad4468aa98ea
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Tài liệu tham khảo REST API {#rest-api-reference}
@@ -88,7 +88,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Cập nhật vai trò hoặc nhóm của người dùng |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Đặt lại mật khẩu của người dùng |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Xóa một người dùng |
-| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không và những phương thức SSO nào được cung cấp |
 | `POST` | `/api/auth/mfa/enroll` | Xác thực | Bắt đầu đăng ký TOTP MFA. Yêu cầu tính năng enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Xác thực | Xác nhận đăng ký MFA bằng mã TOTP |
 | `POST` | `/api/auth/mfa/complete` | Công khai | Hoàn tất thử thách đăng nhập MFA đang chờ |
@@ -101,6 +101,8 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `POST` | `/api/auth/saml/callback` | Công khai | Dịch vụ tiêu thụ khẳng định SAML |
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` trả về `authEnabled` và `ssoEnforced` trên mọi phiên bản. OIDC chỉ thêm `oidcEnabled`, `oidcProviderName` (null khi chưa đặt) và `oidcLoginUrl` khi OIDC được bật. SAML chỉ thêm `samlEnabled`, `samlProviderName` và `samlLoginUrl` khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` vẫn là false trừ khi phiên bản được cấp phép áp dụng SSO.
 
 ### Quyền hạn {#permissions}
 
@@ -166,11 +168,13 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, cùng 23 cấu hình mạng xã hội sẵn |
+| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID canvas mạng xã hội), `background` (màu đệm hex cho contain) |
 | `crop` | Cắt | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Quét tài liệu | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; chỉ PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF vẫn đen) |
 | `convert` | Chuyển đổi | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Nén | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Chữ ký cho biểu mẫu | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Tối ưu hóa {#optimization}
 
@@ -180,6 +184,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 | `optimize-svg` | Tối ưu SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Xóa Metadata | - |
 | `edit-metadata` | Sửa Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Đặt DPI cho ảnh | `dpi` (1-2400, cài sẵn 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Đổi tên hàng loạt | `pattern` (hỗ trợ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Ảnh sang PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Trình tạo Favicon | `padding`, `backgroundColor`, `borderRadius` - tạo mọi kích thước tiêu chuẩn |
@@ -253,7 +258,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `collage` | Ghép ảnh / Lưới | `template` (25+ bố cục), `gap`, `backgroundColor`, `borderRadius` - đa tệp |
+| `collage` | Ghép ảnh / Lưới | `template`, `gap`, `backgroundColor`, `borderRadius` - đa tệp |
 | `stitch` | Ghép nối / Kết hợp | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - đa tệp |
 | `split` | Chia ảnh | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | Viền & Khung | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `change-fps` | Đổi FPS | `fps` (1-120) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Đảo ngược Video | - (tối đa 5 phút) |
+| `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Chuẩn hóa âm thanh | - (EBU R128) |
-| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Đệm mờ | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Đóng dấu Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Ổn định Video | `smoothing` (5-60, theo khung hình) |
@@ -316,7 +321,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `trim-audio` | Cắt âm thanh | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Điều chỉnh âm lượng | `gainDb` (-30 đến 30) |
 | `normalize-audio` | Chuẩn hóa âm thanh | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30); ít nhất một trong hai phải lớn hơn 0 |
 | `reverse-audio` | Đảo ngược âm thanh | - |
 | `audio-speed` | Tốc độ âm thanh | `factor` (0.25-4) |
 | `pitch-shift` | Dịch cao độ | `semitones` (-12 đến 12) |
@@ -350,15 +355,18 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `pdfa-convert` | Chuyển đổi PDF/A | - (PDF/A-2 lưu trữ) |
 | `crop-pdf` | Cắt PDF | `mode` (uniform/sides/region), `margin` (0-2000 điểm), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Đổi kích thước trang PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (mặc định: true), `margin` (point, 0-72, mặc định 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Đóng dấu PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Đánh số trang PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Làm phẳng PDF | - (nướng biểu mẫu và chú thích) |
+| `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Che thông tin PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
+| `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF sang Word | - |
+| `extract-pdf-images` | Trích xuất ảnh từ PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF sang Markdown | - (trả về tệp `.md`) |
 | `pdf-metadata` | Metadata PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Chuyển đổi tài liệu | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `chart-maker` | Trình tạo biểu đồ | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV sang Excel | `sheet` (số trang tính cho đầu vào XLSX) - hai chiều |
 | `csv-json` | CSV sang JSON | `pretty` (bool) - hai chiều |
+| `csv-to-sql` | CSV / Excel sang SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (trang tính XLSX) |
 | `json-xml` | JSON sang XML | `pretty` (bool) - hai chiều |
 | `split-csv` | Chia CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Ghép CSV | - (đa tệp, cột khớp nhau) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Lưu một pipeline có tên (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Liệt kê pipeline đã lưu (admin thấy tất cả; người dùng thấy của riêng mình) |
+| `GET` | `/api/v1/pipeline/:id` | Đọc một pipeline đã lưu (chủ sở hữu, admin hoặc pipeline cũ không có chủ sở hữu) |
+| `PUT` | `/api/v1/pipeline/:id` | Cập nhật tên, mô tả và các bước của một pipeline (chủ sở hữu hoặc admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Xóa (chủ sở hữu hoặc admin) |
-| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline, kèm tên, phương thức và đầu vào được chấp nhận khi công cụ có siêu dữ liệu danh mục |
 
 ## Theo dõi tiến trình {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 Bạn có thể yêu cầu hủy một tác vụ đang xếp hàng hoặc đang chạy bằng `POST /api/v1/jobs/:jobId/cancel`. Response là `{"canceled":true|false}`.
@@ -778,5 +791,6 @@ Mọi lỗi đều trả về JSON:
 | 413 | Tệp quá lớn (xem `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Xử lý thất bại sau khi xác thực |
 | 429 | Bị giới hạn tốc độ (xem `RATE_LIMIT_PER_MIN`) |
-| 501 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
+| 409 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
 | 500 | Lỗi máy chủ nội bộ |
+| 503 | Máy chủ không thể lưu tệp tải lên hoặc kết quả, hoặc không thể chạy công cụ xử lý cần thiết. `code` cho biết trường hợp nào. Lỗi lưu trữ là một trong các mã `workspace-cap` (tệp tải lên không vừa với dung lượng lưu trữ còn lại của không gian làm việc), `disk-free-floor` (đĩa dưới ngưỡng dung lượng trống), `storage-full`, `storage-not-writable`, `storage-write-failed` hoặc `storage-unavailable` (không thể kết nối tới hệ thống tệp cục bộ hoặc dịch vụ S3). `ENGINE_UNAVAILABLE` nghĩa là bộ giải mã, ffprobe hoặc qpdf không thể chạy. Hãy thử lại sau một lát. Lỗi lưu trữ sẽ hết khi dung lượng được giải phóng hoặc dịch vụ lưu trữ phục hồi; `ENGINE_UNAVAILABLE` sẽ hết khi quản trị viên sửa chữa hoặc cài đặt lại công cụ xử lý. |

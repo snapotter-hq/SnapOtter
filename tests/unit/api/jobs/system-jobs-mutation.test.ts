@@ -11,8 +11,8 @@
  *   - withCronMonitor: the ":"->"-" slug transform and the catch fallback.
  *   - dispatchSystemJob: the exact DELETE FROM sessions SQL text.
  *   - decideExpiry: the ageMs < cutoffMs boundary on the S3-row branch.
- *   - storageTtlSweep: empty-set early return dropping deleteAfterCleaned, the
- *     removed + deleteAfterCleaned sum, the deleteAfter/error/removed log
+ *   - storageTtlSweep: the empty-set early return preserving deleteAfterCleaned,
+ *     the removed + deleteAfterCleaned sum, the deleteAfter/error/removed log
  *     guards, the held-team and held-user select gating, and listJobDirs args.
  *   - retentionSweep: the jobs/audit DELETE SQL text, the interpolated window
  *     day counts, the tamperResistantAudit key, and the "off when value=false"
@@ -56,6 +56,7 @@ const parseNumericSettingValueMock = vi.hoisted(() =>
 const analyticsEnabledMock = vi.hoisted(() => vi.fn());
 const dbExecuteMock = vi.hoisted(() => vi.fn());
 const dbSelectMock = vi.hoisted(() => vi.fn());
+const dbUpdateMock = vi.hoisted(() => vi.fn());
 const withMonitorMock = vi.hoisted(() => vi.fn());
 
 // Captured drizzle sql`` calls: each is { strings, values }.
@@ -84,6 +85,7 @@ const schemaMock = vi.hoisted(() => ({
     createdAt: "jobs.createdAt",
     completedAt: "jobs.completedAt",
     deleteAfter: "jobs.deleteAfter",
+    purgedAt: "jobs.purgedAt",
   },
 }));
 
@@ -121,6 +123,23 @@ function queueSelect(table: TableName, rows: unknown[]): void {
   selectQueues[table].push(rows);
 }
 
+/** db.update().set().where() resolves to nothing; the sweep only marks rows. */
+function makeUpdateBuilder(): Record<string, unknown> {
+  const builder: Record<string, unknown> = {
+    set() {
+      return builder;
+    },
+    where() {
+      return builder;
+    },
+    // biome-ignore lint/suspicious/noThenProperty: intentional thenable mocking an awaitable Drizzle query builder
+    then(onFulfilled: (v: unknown[]) => unknown, onRejected?: (e: unknown) => unknown) {
+      return Promise.resolve([]).then(onFulfilled, onRejected);
+    },
+  };
+  return builder;
+}
+
 function resetSelectQueues(): void {
   selectQueues.users = [];
   selectQueues.teams = [];
@@ -155,6 +174,7 @@ async function loadSystemJobs(
   analyticsEnabledMock.mockReset();
   dbExecuteMock.mockReset();
   dbSelectMock.mockReset();
+  dbUpdateMock.mockReset();
   withMonitorMock.mockReset();
 
   deletePrefixMock.mockResolvedValue(undefined);
@@ -162,6 +182,7 @@ async function loadSystemJobs(
   dbExecuteMock.mockResolvedValue(undefined);
   analyticsEnabledMock.mockReturnValue(true);
   dbSelectMock.mockImplementation(() => makeBuilder());
+  dbUpdateMock.mockImplementation(() => makeUpdateBuilder());
   // Default: withMonitor just runs the supplied fn (like the real happy path).
   withMonitorMock.mockImplementation((_slug: string, fn: () => Promise<unknown>) => fn());
 
@@ -170,6 +191,7 @@ async function loadSystemJobs(
     eq: vi.fn(() => "eq"),
     inArray: vi.fn(() => "inArray"),
     isNotNull: vi.fn(() => "isNotNull"),
+    isNull: vi.fn(() => "isNull"),
     lt: vi.fn(() => "lt"),
     ne: vi.fn(() => "ne"),
     // Capturing tagged-template mock: records the literal strings and the
@@ -193,7 +215,7 @@ async function loadSystemJobs(
     db: {
       select: dbSelectMock,
       execute: dbExecuteMock,
-      update: vi.fn(),
+      update: dbUpdateMock,
     },
     schema: schemaMock,
   }));
@@ -661,11 +683,12 @@ describe("decideExpiry S3-row age boundary", () => {
 // -- storageTtlSweep value/branch pinning -------------------------------------
 
 describe("storageTtlSweep return arithmetic and empty-set handling", () => {
-  it("drops the deleteAfter count on the empty-dir early return (removed:0)", async () => {
+  it("preserves the deleteAfter count on the empty-dir early return", async () => {
     // deleteAfterCleaned=2, maxAgeMs>0, but no dirs -> the allDirs.length===0
-    // early return intentionally reports removed:0 (NOT removed:2).
+    // early return must still report removed:2, matching the other returns.
     delete process.env.SENTRY_CRON_MONITORS;
     const errSpy = loggerCalls("error");
+    const infoSpy = loggerCalls("info");
     const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
     queueSelect("users", []);
     queueSelect("teams", []);
@@ -678,13 +701,18 @@ describe("storageTtlSweep return arithmetic and empty-set handling", () => {
 
     const result = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as never);
 
-    // Kills ConditionalExpression `false` on line 285 (fall-through would give
-    // removed:2 because deleteAfterCleaned would be added at line 343).
-    expect(result).toEqual({ removed: 0, failed: 0 });
+    // Kills a `removed: 0` mutant on the early return (line 285).
+    expect(result).toEqual({ removed: 2, failed: 0 });
     expect(errSpy).not.toHaveBeenCalled();
+    expect(infoSpy.mock.calls.map((c) => c[0])).toContain(
+      "Storage TTL: cleaned up 2 jobs by deleteAfter",
+    );
     // The two deleteAfter jobs were still cleaned (4 deletePrefix calls).
     expect(deletePrefixMock).toHaveBeenCalledTimes(4);
+    // Each cleaned job is marked purged so the next sweep misses it (#1526).
+    expect(dbUpdateMock).toHaveBeenCalledTimes(2);
     errSpy.mockRestore();
+    infoSpy.mockRestore();
   });
 
   it("returns removed = global-sweep removals + deleteAfterCleaned (sum, not diff)", async () => {

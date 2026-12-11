@@ -50,7 +50,11 @@ export function ocrPdfPagesSetting(settings: unknown): string {
 export async function assertOcrPdfPageSelection(
   filePath: string,
   pages: string,
-  opts: { signal?: AbortSignal; log?: Pick<FastifyBaseLogger, "warn"> } = {},
+  opts: {
+    maxPages?: number;
+    signal?: AbortSignal;
+    log?: Pick<FastifyBaseLogger, "warn">;
+  } = {},
 ): Promise<void> {
   if (!qpdfAvailable()) return;
   try {
@@ -58,7 +62,7 @@ export async function assertOcrPdfPageSelection(
       filePath,
       opts.signal ? { signal: opts.signal } : undefined,
     );
-    parsePdfPageSpec(pages, totalPages);
+    parsePdfPageSpec(pages, totalPages, opts.maxPages);
   } catch (err) {
     if (isToolInputError(err)) throw err;
     opts.signal?.throwIfAborted();

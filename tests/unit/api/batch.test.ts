@@ -100,6 +100,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_MEGAPIXELS: 100,
     MAX_SVG_SIZE_MB: 10,
     MAX_BATCH_SIZE: 10,
+    BATCH_RATE_LIMIT_PER_MIN: 20,
     MAX_UPLOAD_SIZE_MB: 100,
     MAX_WORKSPACE_SIZE_GB: 0,
     FILE_MAX_AGE_HOURS: 24,
@@ -790,7 +791,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -941,6 +942,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               expect.objectContaining({
+                originalIndex: 0,
                 filename: "big.pdf",
                 error: "Too many pages for OCR (max 50), selection has 51",
                 statusCode: 400,
@@ -1174,6 +1176,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(ocrReply.statusCode).toBe(413);
     expect(ocrReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
 
     const compressReply = await invokeBatchRoute({
@@ -1187,6 +1190,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(compressReply.statusCode).toBe(413);
     expect(compressReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
   });
 
@@ -1481,10 +1485,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [2],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "bad.svgz",
                 error: "SVGZ file does not contain valid SVG content after decompression",
               },
               {
+                originalIndex: 1,
                 filename: "too-many.svg",
                 error: "SVG exceeds maximum element count of 5000",
                 code: "SVG_TOO_LARGE",
@@ -1593,12 +1599,14 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -2217,6 +2225,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -2324,6 +2333,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "oom.png",
                   error: oomMessage,
                   statusCode: 503,
@@ -2369,6 +2379,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,

@@ -9,10 +9,12 @@ umask 0007
 # Shared permission helpers (dir_writable, ensure_writable, remap_user_ids,
 # verify_user_remap).
 # script in the image; sourcing only defines functions (no side effects).
+# shellcheck source=docker/entrypoint-lib.sh
 . /usr/local/bin/entrypoint-lib.sh
 # Embedded-mode helpers (decide_run_mode, embedded_requires_root,
 # embedded_setup_db_env, bootstrap_ai_venv, and the smaller steps those two
 # are built from) and constants. Sourcing it has no other side effects.
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 
 # --- Docker secret file convention (_FILE suffix) ---

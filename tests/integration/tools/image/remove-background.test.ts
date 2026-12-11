@@ -2,7 +2,7 @@
  * Integration tests for the remove-background tool (/api/v1/tools/image/remove-background).
  *
  * This tool requires the Python sidecar (rembg). Tests accept both 200
- * (sidecar running) and 501 (not installed) for the processing path while
+ * (sidecar running) and 409 (not installed) for the processing path while
  * fully testing validation paths that don't depend on the sidecar.
  *
  * Also covers the /effects sub-route for Phase 2 compositing.
@@ -66,7 +66,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts default settings", async (context) => {
@@ -85,7 +85,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -93,7 +93,7 @@ describe("Remove Background", () => {
       expect(result.async).toBe(true);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -118,7 +118,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it.for([
@@ -164,7 +164,7 @@ describe("Remove Background", () => {
         body,
       });
 
-      expectOutcomeOrSkip(res, [400, 501], context);
+      expectOutcomeOrSkip(res, [400, 409], context);
       if (res.statusCode === 400) {
         const result = JSON.parse(res.body);
         expect(result.error).toMatch(/invalid settings/i);
@@ -189,7 +189,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async (context) => {
@@ -208,7 +208,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   });
 
   it("handles 1x1 pixel input", async (context) => {
@@ -227,7 +227,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 422, 501], context);
+    expectOutcomeOrSkip(res, [202, 422, 409], context);
   }, 60_000);
 
   // ── Phase 2: Effects sub-route ───────────────────────────────────
@@ -500,9 +500,10 @@ describe("Remove Background", () => {
 
     const res = await effectsFor({ jobId, filename: "test.png" });
 
-    // Status only: the test server skips the production error handler
-    // (#1243), so the body is Fastify's default. The unit suite pins ours.
+    // EISDIR is not an operational write errno, so the production handler
+    // masks it behind the generic sentence (#1243).
     expect(res.statusCode).toBe(500);
+    expect(res.json()).toEqual({ error: "Internal server error" });
   });
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -522,7 +523,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -545,7 +546,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -571,7 +572,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -597,7 +598,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       expect(JSON.parse(res.body).error).toMatch(/invalid settings/i);
     }
@@ -622,7 +623,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -648,7 +649,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("rejects outputFormat on Phase 1 and points to /effects (#2281)", async (context) => {
@@ -670,7 +671,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -697,7 +698,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -723,7 +724,7 @@ describe("Remove Background", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

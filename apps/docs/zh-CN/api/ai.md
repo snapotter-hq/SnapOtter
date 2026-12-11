@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
-i18n_source_hash: 36a73ff881fa
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 5410b45a677c
+i18n_output_hash: 733249d9aad6
 i18n_hash_version: 2
 ---
 
@@ -77,7 +77,7 @@ Docker 镜像随附应用程序以及通用运行时。大型模型归档会按�
 | `passport-photo` | `background-removal`、`face-detection` | 先移除背景，然后使用人脸关键点将裁剪对齐到护照和证件照规则。 |
 | `enhance-faces` | `upscale-enhance`、`face-detection` | 在对选定的人脸区域运行 GFPGAN 或 CodeFormer 增强之前先检测人脸。 |
 
-仅当安装了工具所需的所有功能包（OCR 除外）后，该工具才可用：其内置 `fast` 层在没有可选 OCR 包的情况下仍然可用。部分安装是有效的，并且是增量处理的：已安装的功能包会被复用，缺少的功能包显示为下载，排队的安装一次运行一个，因此共享的 Python 环境不会被同时修改。
+仅当安装了工具所需的所有功能包后，该工具才可用。有两个功能包是可选的而非必需的：OCR 的内置 `fast` 层在没有 OCR 包的情况下仍然可用，而 `erase-object` 无论是否安装了 `object-eraser-colorize`，都在 `inpaint-hq` 中的 LaMa 模型上运行；可选的 `inpaint-hq` 包只会将其升级为基于 diffusion 的高质量模式。部分安装是有效的，并且是增量处理的：已安装的功能包会被复用，缺少的功能包显示为下载，排队的安装一次运行一个，因此共享的 Python 环境不会被同时修改。
 
 ### 通过镜像下载 {#downloading-through-a-mirror}
 
@@ -106,7 +106,7 @@ done
 
 ### 准确的 OCR 运行时安装 {#accurate-ocr-runtime-installation}
 
-准确的 OCR 包是官方 Linux amd64 或 Linux arm64 容器的特定于平台的运行时。两个构建都使用 Python 3.12。两个构建都通过 ONNX Runtime 的 `CPUExecutionProvider` 运行 RapidOCR，因此同一包可在仅 CPU 和 NVIDIA Docker 主机上运行。准确的运行时需要至少 4 GiB 的有效内存：配置的容器 cgroup 限制，否则为主机内存。低于该签名兼容性最低值的系统在下载前会被拒绝。此要求不适用于内置 Fast OCR。Bare-metal 构建被拒绝，因为它们的 libc 和 Python ABI 无法安全推断；当主机提供 Tesseract 和 Ghostscript 时，Fast OCR 保持可用。Fast 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）。因此，韩语需要受支持的精确运行时以及 `balanced` 或 `best` 层级；不受支持的主机会收到明确的不兼容响应，而不是静默回退到 Fast。
+准确的 OCR 包是官方 Linux amd64 或 Linux arm64 容器的特定于平台的运行时。两个构建都使用 Python 3.12。两个构建都通过 ONNX Runtime 的 `CPUExecutionProvider` 运行 RapidOCR，因此同一包可在仅 CPU 和 NVIDIA Docker 主机上运行。准确的运行时需要至少 4 GiB 的有效内存：配置的容器 cgroup 限制，否则为主机内存。低于该签名兼容性最低值的系统在下载前会被拒绝。此要求不适用于内置 Fast OCR。Bare-metal 构建被拒绝，因为它们的 libc 和 Python ABI 无法安全推断；当主机提供 Tesseract 和 Ghostscript 时，Fast OCR 保持可用。Fast 支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）和阿拉伯语（`ar`）。因此，韩语和阿拉伯语需要受支持的精确运行时以及 `balanced` 或 `best` 层级；不受支持的主机会收到明确的不兼容响应，而不是静默回退到 Fast。
 
 可选工件大约压缩 208-234 MiB 并提取 409-488 MiB，具体取决于架构。签名索引绑定安装程序强制执行的精确压缩和提取字节计数。内置 Tesseract 在官方镜像上增加了约 25 MiB，并且不需要 `/data/ai` 中的文件。
 
@@ -193,7 +193,7 @@ done
 | `enhance` | boolean | 取决于层级 | 提高局部对比度。快速层直接应用；精确层级只有在校准评分能改善 OCR 时才保留该变体。Best 默认开启 |
 | `engine` | string | - | 已弃用的兼容性别名。将 `tesseract` 映射到 `fast`，并将旧版 `paddleocr` 值映射到 `balanced`；它不会加载 PaddlePaddle |
 
-返回提取的文本以及来源元数据：引擎、请求的和实际的质量、设备、提供商、降级状态、警告，以及适用时的精确运行时/模型版本。显式指定的质量层级绝不会回退到其他层级。如果 `balanced` 或 `best` 不可用，API 会返回 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`，而不是静默运行 `fast`。显式指定 Fast 或旧版 `tesseract` 并搭配韩语或阿拉伯语时，会在作业入队前返回 `FEATURE_INCOMPATIBLE`、`compatibilityReason`: `fast-korean-unsupported` 以及精确包的指引。
+返回提取的文本以及来源元数据：引擎、请求的和实际的质量、设备、提供商、降级状态、警告，以及适用时的精确运行时/模型版本。显式指定的质量层级绝不会回退到其他层级。如果 `balanced` 或 `best` 不可用，API 会返回 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`，而不是静默运行 `fast`。显式指定 Fast 或旧版 `tesseract` 并搭配韩语或阿拉伯语时，会在作业入队前返回 `FEATURE_INCOMPATIBLE`、`compatibilityReason`: `fast-korean-unsupported` 或 `fast-arabic-unsupported` 以及精确包的指引。
 
 ## PDF OCR {#pdf-ocr}
 
@@ -210,7 +210,7 @@ done
 | `enhance` | boolean | 取决于层级 | 提高局部对比度。快速层直接应用；精确层级只有在校准评分能改善 OCR 时才保留该变体。Best 默认开启 |
 | `engine` | string | - | 已弃用的兼容性别名。将 `tesseract` 映射到 `fast`，并将旧版 `paddleocr` 值映射到 `balanced`；它不会加载 PaddlePaddle |
 
-同样的不降级与韩语和阿拉伯语兼容性规则也适用于 PDF OCR。PDF 页面在识别前会先栅格化，单次请求最多可选择 50 页。
+同样的不降级与韩语和阿拉伯语兼容性规则也适用于 PDF OCR。PDF 页面在识别前会先栅格化，单次请求最多可选择 `MAX_OCR_PDF_PAGES` 页（默认 50；0 表示不限制）。
 
 ## 人脸 / PII 模糊 {#face-pii-blur}
 
@@ -406,6 +406,7 @@ done
 | 参数 | 类型 | 默认值 | 说明 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 语言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。转录包中仅附带 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目录，或设置 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，并且在 CPU 上更慢 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 输出格式 |
 
 ## 自动字幕 {#auto-subtitles}

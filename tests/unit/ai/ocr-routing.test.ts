@@ -128,6 +128,49 @@ describe("extractPdfText tier routing", () => {
     });
   });
 
+  it("forwards the configured page cap to the Fast engine", async () => {
+    await extractPdfText("/tmp/job/document.pdf", { pages: "1", maxPages: 75 });
+
+    expect(runTesseractPdf).toHaveBeenCalledWith(
+      "/tmp/job/document.pdf",
+      "/tmp/job",
+      expect.objectContaining({ maxPages: 75 }),
+    );
+  });
+
+  it("forwards the configured page cap to the accurate engine", async () => {
+    vi.mocked(runOcrRuntime).mockResolvedValueOnce(
+      runtimeResponse({
+        success: true,
+        text: "Accurate PDF text",
+        pages: 2,
+        engine: "rapidocr-onnx",
+        requestedQuality: "balanced",
+        actualQuality: "balanced",
+        device: "cpu",
+        provider: "CPUExecutionProvider",
+        degraded: false,
+        warnings: [],
+      }),
+    );
+
+    await extractPdfText("/tmp/job/document.pdf", {
+      quality: "balanced",
+      pages: "1-2",
+      maxPages: 0,
+    });
+
+    expect(preparePdfOcrPages).toHaveBeenCalledWith(
+      "/tmp/job/document.pdf",
+      "/tmp/job",
+      expect.objectContaining({ maxPages: 0 }),
+    );
+    const runtimeOptions = JSON.parse(
+      vi.mocked(runOcrRuntime).mock.calls[0]?.[1][1] ?? "null",
+    ) as Record<string, unknown>;
+    expect(runtimeOptions.maxPages).toBe(0);
+  });
+
   it("rejects explicit Korean Fast PDF OCR before native processing", async () => {
     await expect(
       extractPdfText("/tmp/job/document.pdf", {

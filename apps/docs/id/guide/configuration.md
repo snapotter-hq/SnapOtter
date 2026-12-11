@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 5181217f324e
+i18n_source_hash: 2c4f6137a5c0
 i18n_provenance: machine
-i18n_output_hash: 08930ce5d0b2
+i18n_output_hash: a83bf11c515b
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 | `BASE_PATH` | (kosong) | Path deployment publik, mis. `/snapotter`. Kosong atau `/` melayani di root domain. Diterapkan saat runtime; tidak perlu membangun ulang image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Jumlah maksimum permintaan per menit per IP. Atur ke 0 untuk menonaktifkan rate limiting. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Jumlah maksimum permintaan per menit per IP ke endpoint pengelolaan API key (daftar, buat, cabut). Key yang dipakai untuk panggilan tool tidak terpengaruh. Atur ke `0` untuk tanpa batas. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Jumlah maksimum permintaan batch per menit per IP ke `/api/v1/tools/{section}/{toolId}/batch`. Satu batch memuat banyak file, jadi punya batasnya sendiri. Atur ke `0` untuk tanpa batas. |
 | `CORS_ORIGIN` | (kosong) | Origin yang diizinkan untuk CORS, dipisahkan koma, atau kosong untuk same-origin saja. |
 | `LOG_LEVEL` | `info` | Tingkat detail log. Salah satu dari: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |
@@ -99,8 +100,12 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Jumlah URL maksimum yang dapat diambil satu permintaan impor URL (`/api/v1/fetch-urls`). Permintaan yang melebihinya mendapat `400` yang menyebutkan batasnya. Atur ke 0 untuk tanpa batas. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Halaman terbesar yang diterima `GET /api/v1/audit-log`. Permintaan di atasnya mendapat `400` yang menyebutkan batasnya. Naikkan untuk ekspor massal, atau atur ke 0 tanpa batas. |
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Gambar terbesar, dalam piksel, yang diterima OCR gambar. Unggahan yang lebih besar mendapat `400` sebelum pekerjaan dimasukkan ke antrean, dan pesan galat menyebutkan batas serta dimensi gambar. Atur ke 0 untuk menghapus batas khusus OCR; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Jumlah maksimum halaman yang dapat dipilih oleh permintaan OCR PDF. Pilihan yang lebih besar akan menerima `400` yang menyebutkan batasnya. Setel ke 0 untuk tanpa batas halaman; batas byte keluaran dan tenggat tugas tetap berlaku. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |
 | `MAX_WORKER_THREADS` | `0` (otomatis) | Worker thread maksimum untuk pemrosesan gambar. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
@@ -115,6 +120,9 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output terbesar yang boleh dihasilkan alat Resize, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Output yang lebih besar mendapat `400` yang menyebut batasnya. Atur ke 0 untuk tanpa batas piksel; batas 16383 per sisi tetap berlaku, jadi 0 berhenti di sekitar 268 MP. Menjalankan pipeline juga memeriksa `MAX_PIPELINE_STEP_PIXELS`, jadi naikkan keduanya saat sebuah langkah meminta lebih. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Lebar kali tinggi maksimum, dalam piksel, yang diterima Pengubahan Ukuran Sadar-Konten sebagai masukan atau keluaran (25 MP secara default). Masukan atau target yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Seam carving jauh lebih mahal daripada pengubahan ukuran biasa, jadi nilai ini lebih rendah dari `MAX_RESIZE_OUTPUT_PIXELS`. Setel ke 0 untuk tanpa batas piksel; batas 16383 per sisi dan batas pembesaran 2x tetap berlaku. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Detik yang ditambahkan ke batas waktu Pengubahan Ukuran Sadar-Konten untuk setiap megapiksel sumber, dengan lantai 120 s. Pesan batas waktu menyebutkan megapiksel gambar, anggaran yang dihasilkan, dan setelan ini. Setel ke 0 untuk tanpa batas waktu per gambar; tenggat tugas panjang (`JOB_TIMEOUT_LONG_S`) tetap berlaku. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
 | `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |
@@ -122,6 +130,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_VIDEO_DURATION_S` | `0` (tanpa batas) | Video terpanjang yang diterima tool video, dalam detik. File yang lebih panjang ditolak sebelum diproses, dengan durasi dan batasnya di dalam pesan error. Atur ke 0 untuk tanpa batas. |
 | `MAX_AUDIO_DURATION_S` | `0` (tanpa batas) | Sama, untuk tool audio. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (tanpa batas) | Bitrate keseluruhan tertinggi yang diterima tool video, dalam kilobit per detik. Atur ke 0 untuk tanpa batas. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Klip terpanjang yang diterima Reverse Video, dalam detik. Filter reverse menampung seluruh klip sebelum menulis frame, jadi unggahan panjang memakai memori jauh melebihi ukurannya. Klip yang lebih panjang mendapat `400` yang menyebut durasi klip dan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus reverse; `MAX_VIDEO_DURATION_S` dan tenggat job tetap berlaku. |
 | `PREVIEW_TIMEOUT_S` | `300` | Batas waktu untuk meng-encode satu klip pratinjau di browser dari file video atau audio, dalam detik. Pratinjau dokumen memakai `LIBREOFFICE_TIMEOUT_S`. Atur ke 0 untuk tanpa batas. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Batas waktu untuk satu konversi LibreOffice (Word, Excel, dan PowerPoint ke PDF, konverter dokumen, dan pratinjau dokumen), dalam detik. Atur ke `0` untuk tanpa batas. |
 | `GS_TIMEOUT_S` | `120` | Batas waktu untuk satu proses Ghostscript saat mengonversi PDF di Grayscale PDF, PDF/A Convert, dan Compress PDF, dalam detik. Atur ke `0` untuk tanpa batas. Batas waktu tugas juga berlaku (`JOB_TIMEOUT_FAST_S` untuk Grayscale PDF dan PDF/A Convert). |
@@ -129,6 +138,8 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (nonaktif) | Batas address space, dalam megabyte, untuk setiap proses pembantu berikut: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, dan pdfcpu di engine media dan dokumen, ditambah, untuk gambar, exiftool, decoder dan encoder HEIF, JPEG XL, dan JPEG 2000, decoder RAW, dan decoder fallback ffmpeg. ImageMagick tidak dibatasi, karena sudah punya batas memorinya sendiri, begitu pula sidecar AI. Proses yang melampaui batas dihentikan, alih-alih mendorong seluruh container ke out-of-memory killer. Ini membatasi memori virtual, bukan memori resident, jadi atur jauh di atas yang sebenarnya dipakai sebuah proses. Encoder JPEG XL membutuhkan paling banyak: gambar 24 MP membutuhkan sekitar 1,8 GB dan gagal pada 1 GB, dan menambah thread atau CPU tidak banyak mengubahnya. Selama batas ini diatur, encoder HEIF dibatasi pada dua worker thread, yang menurunkan encode 24 MP menjadi sekitar 0,8 GB dengan konsekuensi encode yang lebih lambat. Mulailah dari `2048` dan turunkan hanya setelah menguji file terbesar Anda. Atur ke 0 untuk menonaktifkannya dan mengandalkan batas memori container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | File subtitle terbesar (`.srt`, `.vtt`, `.ass`) yang diterima Burn Subtitles dan Embed Subtitles, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan ukuran file dan batasnya. Atur ke 0 untuk tanpa batas. File subtitle film berdurasi penuh biasanya jauh di bawah 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Input terbesar yang diterima oleh YAML ke JSON, JSON ke YAML, dan XML ke CSV, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus konversi; batas unggah bersama (`MAX_UPLOAD_SIZE_MB`) tetap berlaku. |
+| `MAX_CHART_DATA_POINTS` | `100` | Jumlah maksimum titik data yang digambar Chart Maker dari satu input CSV atau JSON. Input yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas; SVG membesar seiring jumlah titik, jadi naikkan hanya sejauh server Anda dapat membuat PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Nilai terpanjang yang ditulis Edit Metadata ke satu tag (artist, description, keywords, dan seterusnya), dalam karakter. Nilai yang lebih panjang mendapat `400` yang menyebutkan tag dan batasnya. Atur ke 0 untuk tanpa batas. Naikkan jika Anda menyimpan caption atau deskripsi panjang. Nilai tag juga harus muat dalam `MAX_SETTINGS_PAYLOAD_KB` dan batas per argumen sistem operasi (128 KB di Linux). |
 
 ### Alat AI {#ai-tools}
@@ -159,6 +170,8 @@ SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi v
 | `PDFCPU_PATH` | (kosong) | Path ke `pdfcpu`, dipakai oleh beberapa tool PDF. |
 | `GS_PATH` | (kosong) | Path ke `gs` milik Ghostscript, dipakai oleh tool PDF dan OCR PDF. |
 | `PANDOC_PATH` | (kosong) | Path ke `pandoc`, dipakai oleh konversi dokumen. |
+| `TESSERACT_PATH` | (kosong) | Path ke `tesseract`, dipakai oleh alat OCR dan OCR PDF. |
+| `CAIRE_PATH` | (kosong) | Path ke `caire`, dipakai oleh pengubahan ukuran sadar konten. |
 | `SNAPOTTER_FONT_FILE` | (kosong) | File font untuk teks yang digambar ke video (burn subtitle, watermark video). Kosong memakai font pertama yang ditemukan image. |
 | `SNAPOTTER_FONT_FAMILY` | (kosong) | Nama family dari `SNAPOTTER_FONT_FILE`. Kosong berarti `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (kosong) | Keluarga encoder video hardware, `nvenc` atau `vaapi`. Kosong berarti encode dengan software. |

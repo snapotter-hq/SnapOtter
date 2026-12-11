@@ -1,9 +1,9 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 462a2696c40d
-i18n_provenance: human
-i18n_output_hash: cc3a21ec843c
 i18n_hash_version: 2
+i18n_output_hash: a4aba6debca3
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # เอกสารอ้างอิง REST API {#rest-api-reference}
@@ -88,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | อัปเดตบทบาทหรือทีมของผู้ใช้ |
 | `POST` | `/api/auth/users/:id/reset-password` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | รีเซ็ตรหัสผ่านของผู้ใช้ |
 | `DELETE` | `/api/auth/users/:id` | ผู้ดูแลระบบ (`users:manage`; อำนาจเหนือเป้าหมาย) | ลบผู้ใช้ |
-| `GET` | `/api/v1/config/auth` | สาธารณะ | ตรวจสอบว่าเปิดใช้งานการยืนยันตัวตนอยู่หรือไม่ (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | สาธารณะ | ตรวจสอบว่าเปิดใช้งานการยืนยันตัวตนอยู่หรือไม่และมีวิธี SSO ใดบ้าง |
 | `POST` | `/api/auth/mfa/enroll` | ยืนยันตัวตน | เริ่มการลงทะเบียน TOTP MFA ต้องใช้ฟีเจอร์ `mfa` ระดับ enterprise |
 | `POST` | `/api/auth/mfa/verify` | ยืนยันตัวตน | ยืนยันการลงทะเบียน MFA ด้วยรหัส TOTP |
 | `POST` | `/api/auth/mfa/complete` | สาธารณะ | ทำ MFA login challenge ที่ค้างอยู่ให้เสร็จสมบูรณ์ |
@@ -101,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | สาธารณะ | บริการ SAML assertion consumer |
 
 เมื่อเปิดใช้งาน MFA สำหรับผู้ใช้ `POST /api/auth/login` จะคืนค่า `{"requiresMfa":true,"mfaToken":"..."}` แทนโทเคนเซสชัน ส่ง `mfaToken` นั้นพร้อมรหัส TOTP หรือรหัสกู้คืนไปยัง `/api/auth/mfa/complete`
+
+`GET /api/v1/config/auth` ส่งคืน `authEnabled` และ `ssoEnforced` ในทุก instance OIDC จะเพิ่ม `oidcEnabled`, `oidcProviderName` (เป็น null เมื่อไม่ได้ตั้งค่า) และ `oidcLoginUrl` เฉพาะเมื่อเปิดใช้ OIDC SAML จะเพิ่ม `samlEnabled`, `samlProviderName` และ `samlLoginUrl` เฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะมีเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` ยังคงเป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO
 
 ### สิทธิ์ {#permissions}
 
@@ -166,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement` พร้อมพรีเซ็ตโซเชียลมีเดีย 23 รายการ |
+| `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (ID แคนวาสโซเชียลมีเดีย 23 รายการ), `background` (สีเติมขอบแบบ hex สำหรับ contain) |
 | `crop` | ครอป | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | สแกนเอกสาร | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; เฉพาะ PNG/WebP/AVIF/TIFF/JXL ส่วน JPEG/GIF ยังเป็นสีดำ) |
 | `convert` | แปลง | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | บีบอัด | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | ลายเซ็นสำหรับแบบฟอร์ม | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### การปรับปรุงประสิทธิภาพ {#optimization}
 
@@ -180,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | เพิ่มประสิทธิภาพ SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | ลบเมทาดาทา | - |
 | `edit-metadata` | แก้ไขเมทาดาทา | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | ตั้งค่า DPI ของรูปภาพ | `dpi` (1-2400, ค่าตั้งต้น 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | เปลี่ยนชื่อแบบกลุ่ม | `pattern` (รองรับ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | รูปภาพเป็น PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | ตัวสร้าง Favicon | `padding`, `backgroundColor`, `borderRadius` - สร้างขนาดมาตรฐานทั้งหมด |
@@ -253,7 +258,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `collage` | คอลลาจ / ตาราง | `template` (เลย์เอาต์ 25+ แบบ), `gap`, `backgroundColor`, `borderRadius` - หลายไฟล์ |
+| `collage` | คอลลาจ / ตาราง | `template`, `gap`, `backgroundColor`, `borderRadius` - หลายไฟล์ |
 | `stitch` | เย็บ / รวมภาพ | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - หลายไฟล์ |
 | `split` | แยกรูปภาพ | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
 | `border` | ขอบและกรอบ | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
@@ -287,9 +292,9 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `change-fps` | เปลี่ยน FPS | `fps` (1-120) |
 | `video-color` | สีวิดีโอ | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | ความเร็ววิดีโอ | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | ย้อนวิดีโอ | - (สูงสุด 5 นาที) |
+| `reverse-video` | ย้อนวิดีโอ | - (ค่าเริ่มต้นสูงสุด 5 นาที `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | ปรับระดับเสียงให้เท่ากัน | - (EBU R128) |
-| `aspect-pad` | เติมขอบตามอัตราส่วน | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | เติมขอบตามอัตราส่วน | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | เติมขอบด้วยความเบลอ | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | ลายน้ำวิดีโอ | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | ทำวิดีโอให้นิ่ง | `smoothing` (5-60, เป็นเฟรม) |
@@ -316,7 +321,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `trim-audio` | ตัดเสียง | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | ปรับระดับเสียง | `gainDb` (-30 ถึง 30) |
 | `normalize-audio` | ปรับระดับเสียงให้เท่ากัน | - (EBU R128, -16 LUFS) |
-| `fade-audio` | เฟดเสียง | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | เฟดเสียง | `fadeInS` (0-30), `fadeOutS` (0-30); ต้องมีอย่างน้อยหนึ่งค่าที่มากกว่า 0 |
 | `reverse-audio` | ย้อนเสียง | - |
 | `audio-speed` | ความเร็วเสียง | `factor` (0.25-4) |
 | `pitch-shift` | เปลี่ยนระดับเสียง (Pitch) | `semitones` (-12 ถึง 12) |
@@ -350,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | แปลงเป็น PDF/A | - (PDF/A-2 สำหรับการเก็บถาวร) |
 | `crop-pdf` | ครอป PDF | `mode` (uniform/sides/region), `margin` (0-2000 จุด), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | ปรับขนาดหน้า PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (ค่าเริ่มต้น: true), `margin` (พอยต์, 0-72, ค่าเริ่มต้น 0) |
 | `booklet-pdf` | สมุดพับ PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | ลายน้ำ PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | เลขหน้า PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (ทำให้ฟอร์มและคำอธิบายประกอบกลายเป็นภาพ) |
+| `fill-pdf-form` | กรอกแบบฟอร์ม PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | ลงนาม PDF | เส้นทาง multipart กำหนดเองพร้อม PDF `file`, ไฟล์ลายเซ็น `sig0`, `sig1` และอาร์เรย์ JSON `placements` |
 | `pdf-to-text` | PDF เป็นข้อความ | - |
+| `pdf-to-excel` | PDF เป็น Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF เป็น Word | - |
+| `extract-pdf-images` | แยกภาพออกจาก PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF เป็น Markdown | - (ส่งคืนไฟล์ `.md`) |
 | `pdf-metadata` | เมทาดาทา PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | แปลงเอกสาร | `format` (docx/odt/rtf/txt) |
@@ -386,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | ตัวสร้างแผนภูมิ | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV เป็น Excel | `sheet` (หมายเลขเวิร์กชีตสำหรับอินพุต XLSX) - แบบสองทิศทาง |
 | `csv-json` | CSV เป็น JSON | `pretty` (bool) - แบบสองทิศทาง |
+| `csv-to-sql` | CSV / Excel เป็น SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (เวิร์กชีต XLSX) |
 | `json-xml` | JSON เป็น XML | `pretty` (bool) - แบบสองทิศทาง |
 | `split-csv` | แยก CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | รวม CSV | - (หลายไฟล์ คอลัมน์ตรงกัน) |
@@ -518,8 +527,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | บันทึกไปป์ไลน์ที่ตั้งชื่อ (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | แสดงรายการไปป์ไลน์ที่บันทึกไว้ (ผู้ดูแลระบบเห็นทั้งหมด; ผู้ใช้เห็นของตนเอง) |
+| `GET` | `/api/v1/pipeline/:id` | อ่านไปป์ไลน์ที่บันทึกไว้ (เจ้าของ ผู้ดูแลระบบ หรือไปป์ไลน์เก่าที่ไม่มีเจ้าของ) |
+| `PUT` | `/api/v1/pipeline/:id` | อัปเดตชื่อ คำอธิบาย และขั้นตอนของไปป์ไลน์ (เจ้าของหรือผู้ดูแลระบบ) |
 | `DELETE` | `/api/v1/pipeline/:id` | ลบ (เจ้าของหรือผู้ดูแลระบบ) |
-| `GET` | `/api/v1/pipeline/tools` | แสดงรายการ tool ID ที่ใช้ได้กับขั้นตอนไปป์ไลน์ |
+| `GET` | `/api/v1/pipeline/tools` | แสดงรายการ tool ID ที่ใช้ได้กับขั้นตอนไปป์ไลน์ พร้อมชื่อ โมดัลลิตี้ และอินพุตที่ยอมรับเมื่อเครื่องมือมีเมตาดาต้าแคตตาล็อก |
 
 ## การติดตามความคืบหน้า {#progress-tracking}
 
@@ -536,6 +547,8 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
 คุณสามารถขอยกเลิกงานที่เข้าคิวหรือกำลังทำงานได้ด้วย `POST /api/v1/jobs/:jobId/cancel` การตอบกลับคือ `{"canceled":true|false}`
@@ -778,5 +791,6 @@ API สนับสนุนสำหรับเครื่องมือส�
 | 413 | ไฟล์ใหญ่เกินไป (ดู `MAX_UPLOAD_SIZE_MB`) |
 | 422 | การประมวลผลล้มเหลวหลังการตรวจสอบ |
 | 429 | ถูกจำกัดอัตรา (ดู `RATE_LIMIT_PER_MIN`) |
-| 501 | ไม่ได้ติดตั้ง AI feature bundle ที่จำเป็น (`FEATURE_NOT_INSTALLED`) |
+| 409 | ไม่ได้ติดตั้ง AI feature bundle ที่จำเป็น (`FEATURE_NOT_INSTALLED`) |
 | 500 | ข้อผิดพลาดภายในเซิร์ฟเวอร์ |
+| 503 | เซิร์ฟเวอร์ไม่สามารถจัดเก็บไฟล์อัปโหลดหรือผลลัพธ์ หรือไม่สามารถเรียกใช้เอนจินที่จำเป็นได้ `code` บอกว่าเป็นกรณีใด ความผิดพลาดด้านพื้นที่จัดเก็บเป็นหนึ่งในรหัส `workspace-cap` (ไฟล์อัปโหลดไม่พอดีกับพื้นที่ทำงานที่เหลือ), `disk-free-floor` (ดิสก์มีพื้นที่ว่างต่ำกว่าเกณฑ์ขั้นต่ำ), `storage-full`, `storage-not-writable`, `storage-write-failed` หรือ `storage-unavailable` (เข้าถึงระบบไฟล์ภายในหรือบริการ S3 ไม่ได้) `ENGINE_UNAVAILABLE` หมายถึงตัวถอดรหัส ffprobe หรือ qpdf ทำงานไม่ได้ ลองอีกครั้งหลังจากรอสักครู่ ความผิดพลาดด้านพื้นที่จัดเก็บจะหายไปเมื่อมีพื้นที่ว่างหรือบริการพื้นที่จัดเก็บกลับมาทำงาน และ `ENGINE_UNAVAILABLE` จะหายไปเมื่อผู้ดูแลระบบซ่อมแซมหรือติดตั้งเอนจินใหม่ |

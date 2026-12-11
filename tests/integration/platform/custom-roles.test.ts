@@ -44,9 +44,21 @@ describe("custom roles", () => {
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.body);
     expect(body.roles.length).toBeGreaterThanOrEqual(3);
-    expect(body.roles.some((r: any) => r.name === "admin" && r.isBuiltin)).toBe(true);
-    expect(body.roles.some((r: any) => r.name === "editor" && r.isBuiltin)).toBe(true);
-    expect(body.roles.some((r: any) => r.name === "user" && r.isBuiltin)).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "admin" && r.isBuiltin,
+      ),
+    ).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "editor" && r.isBuiltin,
+      ),
+    ).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "user" && r.isBuiltin,
+      ),
+    ).toBe(true);
   });
 
   it("creates a custom role", async () => {
@@ -443,7 +455,9 @@ describe("custom roles", () => {
       url: "/api/v1/roles",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const builtinRole = JSON.parse(listRes.body).roles.find((r: any) => r.name === "admin");
+    const builtinRole = JSON.parse(listRes.body).roles.find(
+      (r: { name: string; isBuiltin?: boolean }) => r.name === "admin",
+    );
     const res = await testApp.app.inject({
       method: "PUT",
       url: `/api/v1/roles/${builtinRole.id}`,
@@ -459,7 +473,9 @@ describe("custom roles", () => {
       url: "/api/v1/roles",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const builtinRole = JSON.parse(listRes.body).roles.find((r: any) => r.name === "admin");
+    const builtinRole = JSON.parse(listRes.body).roles.find(
+      (r: { name: string; isBuiltin?: boolean }) => r.name === "admin",
+    );
     const res = await testApp.app.inject({
       method: "DELETE",
       url: `/api/v1/roles/${builtinRole.id}`,

@@ -51,7 +51,7 @@ describe("transcribe-audio", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -73,7 +73,7 @@ describe("transcribe-audio", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("transcription");
@@ -82,10 +82,43 @@ describe("transcribe-audio", () => {
     },
   );
 
-  // -- Validation (501 fires before settings parse, so these also 501) --
+  // -- Validation (settings are parsed before the bundle gate, so these are 400) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 even with invalid outputFormat (gate fires first)",
+    "returns 400 for an unsupported model size (validates before the gate)",
+    async () => {
+      const { body, contentType } = createMultipartPayload([
+        {
+          name: "file",
+          filename: "tiny.mp3",
+          contentType: "audio/mpeg",
+          content: MP3,
+        },
+        {
+          name: "settings",
+          content: JSON.stringify({ model: "huge" }),
+        },
+      ]);
+
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/audio/transcribe-audio",
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          "content-type": contentType,
+        },
+        body,
+      });
+
+      expect(res.statusCode).toBe(400);
+      const json = JSON.parse(res.body);
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
+    },
+  );
+
+  it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
+    "returns 400 even with invalid outputFormat (validates before the gate)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -110,10 +143,11 @@ describe("transcribe-audio", () => {
         body,
       });
 
-      // 501 because the bundle gate fires before settings validation
-      expect(res.statusCode).toBe(501);
+      // 400 because settings are validated before the bundle gate
+      expect(res.statusCode).toBe(400);
       const json = JSON.parse(res.body);
-      expect(json.code).toBe("FEATURE_NOT_INSTALLED");
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
     },
   );
 

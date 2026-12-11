@@ -1,6 +1,6 @@
 ---
 description: "添加带投影和背景框的样式化文字叠加。"
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 2fc56e36fe45
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ i18n_hash_version: 2
 
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| text | string | 是 | - | 要叠加的文字（1 到 500 个字符） |
+| text | string | 是 | - | 要叠加的文字。没有固定长度上限；设置负载的大小是上限。 |
 | fontSize | number | 否 | `48` | 字体大小（像素，8 到 200） |
 | color | string | 否 | `"#FFFFFF"` | 文字颜色，十六进制格式（`#RRGGBB`） |
 | position | string | 否 | `"bottom"` | 位置：`top`、`center`、`bottom`，或 `custom`（将文字放在 `x` 和 `y` 处） |

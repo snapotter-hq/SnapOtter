@@ -2,10 +2,11 @@ import type { ResultNotes } from "@/stores/file-store";
 
 /**
  * The per-file notes a result carries beyond the file itself (#1292): compress's
- * resizedTo, the target-size verdict from compress and compress-pdf, and Image
- * Enhancement's skipped Deep Enhance (#1303). Takes a single run's result or one
- * entry of a batch's fileNotes map; anything else in the object is ignored, and
- * malformed fields are dropped rather than trusted.
+ * resizedTo and dropped APNG frames (#5930), the target-size verdict from
+ * compress and compress-pdf, Image Enhancement's skipped Deep Enhance (#1303),
+ * and the tool's own non-fatal warnings (#5699). Takes a single run's result or one entry of a batch's
+ * fileNotes map; anything else in the object is ignored, and malformed fields
+ * are dropped rather than trusted.
  */
 export function pickResultNotes(source: unknown): ResultNotes | null {
   if (!source || typeof source !== "object") return null;
@@ -15,8 +16,19 @@ export function pickResultNotes(source: unknown): ResultNotes | null {
   if (resized && typeof resized.width === "number" && typeof resized.height === "number") {
     notes.resizedTo = { width: resized.width, height: resized.height };
   }
+  const frames = raw.frames as { kept?: unknown; original?: unknown } | undefined;
+  if (frames && typeof frames.kept === "number" && typeof frames.original === "number") {
+    notes.frames = { kept: frames.kept, original: frames.original };
+  }
   if (typeof raw.targetKb === "number") notes.targetKb = raw.targetKb;
   if (typeof raw.targetMet === "boolean") notes.targetMet = raw.targetMet;
+  if (typeof raw.minSizeKb === "number") notes.minSizeKb = raw.minSizeKb;
+  if (raw.minSizeAlreadyAbove === true) notes.minSizeAlreadyAbove = true;
+  if (raw.minSizePadded === true) notes.minSizePadded = true;
+  const upscaled = raw.minSizeUpscaledTo as { width?: unknown; height?: unknown } | undefined;
+  if (upscaled && typeof upscaled.width === "number" && typeof upscaled.height === "number") {
+    notes.minSizeUpscaledTo = { width: upscaled.width, height: upscaled.height };
+  }
   const skipped = raw.deepEnhanceSkipped;
   if (skipped === "failed" || skipped === "unavailable" || skipped === "animated") {
     notes.deepEnhanceSkipped = skipped;
@@ -33,6 +45,14 @@ export function pickResultNotes(source: unknown): ResultNotes | null {
   if (partly && typeof partly.count === "number" && typeof partly.total === "number") {
     notes.partlyUnreadablePages = { count: partly.count, total: partly.total };
   }
+  const scanned = raw.scannedPages as { count?: unknown; total?: unknown } | undefined;
+  if (scanned && typeof scanned.count === "number" && typeof scanned.total === "number") {
+    notes.scannedPages = { count: scanned.count, total: scanned.total };
+  }
+  const warnings = Array.isArray(raw.warnings)
+    ? raw.warnings.filter((w): w is string => typeof w === "string" && w.trim() !== "")
+    : [];
+  if (warnings.length > 0) notes.warnings = warnings;
   return Object.keys(notes).length > 0 ? notes : null;
 }
 
@@ -85,7 +105,20 @@ export function parseFileNotesHeader(header: string | null): Record<string, unkn
   return {};
 }
 
-/** A result worth flagging: scaled down to fit, or short of its size target. */
+/**
+ * A result worth flagging: scaled down to fit, short of frames to fit (#5930),
+ * or short of its size target.
+ */
 export function hasResultWarning(notes: ResultNotes | null | undefined): boolean {
-  return notes?.resizedTo != null || notes?.targetMet === false;
+  return notes?.resizedTo != null || notes?.frames != null || notes?.targetMet === false;
+}
+
+/** The a11y line that names a flagged result's warning. */
+export function resultWarningKey(
+  notes: ResultNotes | null | undefined,
+): "resultMissedTarget" | "resultResizedToFit" | "resultFramesDropped" {
+  if (notes?.targetMet === false) return "resultMissedTarget";
+  return notes?.resizedTo == null && notes?.frames != null
+    ? "resultFramesDropped"
+    : "resultResizedToFit";
 }

@@ -1,6 +1,6 @@
 ---
 description: "สร้างบาร์โค้ดในรูปแบบ Code 128, EAN-13, UPC-A, Code 39, ITF-14 และ Data Matrix"
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 8a8da6b3a98f
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 8a8da6b3a98f
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | ข้อความที่จะเข้ารหัสในบาร์โค้ด (1-256 ตัวอักษร) |
+| text | string | Yes | - | ข้อความที่จะเข้ารหัสในบาร์โค้ด ไม่มีการจำกัดความยาวแบบตายตัว แต่ละรูปแบบจะปฏิเสธข้อความที่บรรจุไม่ได้ |
 | type | string | No | `"code128"` | รูปแบบบาร์โค้ด: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | ปัจจัยการปรับขนาดรูปภาพ (1-8) |
 | includeText | boolean | No | `true` | จะเรนเดอร์ข้อความใต้บาร์โค้ดหรือไม่ |

@@ -73,6 +73,7 @@ const EN = {
   "sidebar.sec.project": "Project",
   "sidebar.page.imageEngine": "Image engine",
   "sidebar.page.aiEngine": "AI engine",
+  "sidebar.page.openwebui": "OpenWebUI & OpenAPI",
   "sidebar.guide.gettingStarted": "Getting started",
   "sidebar.guide.architecture": "Architecture",
   "sidebar.guide.configuration": "Configuration",

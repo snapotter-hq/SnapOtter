@@ -5,6 +5,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { imageXObjects } from "../../../helpers/pdf-image-xobjects.js";
 import { hasWeasyprint } from "../../../helpers/python-gate.js";
 import { startRequestRecorder } from "../../../helpers/request-recorder.js";
 import { waitForDownloadedJobArtifact } from "../../settle-job.js";
@@ -56,6 +57,9 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
   it("returns 202 (long hint) and the job completes with a PDF", async () => {
     const artifact = await convertToPdf("tiny.html", HTML);
     expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
+    // A document with no external references has nothing to warn about, so the
+    // result panel shows no warnings area (#5699).
+    expect(artifact.result.warnings).toBeUndefined();
   }, 90_000);
 
   it("converts a page whose only external reference is a hyperlink", async () => {
@@ -85,6 +89,11 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
       expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
       expect(remote.requests).toEqual([]);
       expect(remote.connections()).toBe(0);
+      // The refusal reaches the person who ran the conversion, not only the
+      // server log (#5699). One entry names both refused resources.
+      expect(artifact.result.warnings).toHaveLength(1);
+      expect(artifact.result.warnings?.[0]).toContain(`${remote.origin}/tracker.png`);
+      expect(artifact.result.warnings?.[0]).toContain(`${remote.origin}/theme.css`);
     } finally {
       await remote.close();
     }
@@ -102,12 +111,13 @@ describe.skipIf(!hasWeasyprint)("html-to-pdf (requires weasyprint)", () => {
       convertToPdf("upper.html", upperPage),
     ]);
     // The worker's Producer scrub rewrites WeasyPrint's output with PyMuPDF
-    // when it's installed, and MuPDF writes "/Subtype/Image" where pydyf
-    // writes "/Subtype /Image", so the space has to be optional (#4737).
-    const imageObjRe = /<<[^\n]*\/Subtype\s*\/Image[\s\S]*?\nendobj/g;
-    const lowerImages = lowerPdf.buffer.toString("latin1").match(imageObjRe);
-    const upperImages = upperPdf.buffer.toString("latin1").match(imageObjRe);
-    expect(lowerImages).not.toBeNull();
+    // when it's installed, and the two serializers lay the image dictionaries
+    // out differently (#4737). Read the XObjects from the object structure
+    // instead of matching raw bytes, which also covers dictionaries that span
+    // lines (#4207).
+    const lowerImages = imageXObjects(lowerPdf.buffer);
+    const upperImages = imageXObjects(upperPdf.buffer);
+    expect(lowerImages.length).toBeGreaterThan(0);
     expect(upperImages).toEqual(lowerImages);
   }, 90_000);
 });

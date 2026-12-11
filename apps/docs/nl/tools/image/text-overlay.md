@@ -1,6 +1,6 @@
 ---
 description: "Gestileerde tekstoverlays toevoegen met slagschaduwen en achtergrondvakken."
-i18n_source_hash: c8f0cda8c53a
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
 i18n_output_hash: 5deaa30f8581
 i18n_hash_version: 2
@@ -20,7 +20,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON-veld `sett
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Over te leggen tekst (1 tot 500 tekens) |
+| text | string | Ja | - | Over te leggen tekst. Er is geen vaste lengtelimiet; de grootte van de instellingenpayload is de grens. |
 | fontSize | number | Nee | `48` | Lettergrootte in pixels (8 tot 200) |
 | color | string | Nee | `"#FFFFFF"` | Tekstkleur in hex-formaat (`#RRGGBB`) |
 | position | string | Nee | `"bottom"` | Plaatsing: `top`, `center`, `bottom`, of `custom` om de tekst op `x` en `y` te plaatsen |

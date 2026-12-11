@@ -74,3 +74,63 @@
     display: block !important;
   }
 }
+
+/* The 960-1099px desktop band (#4522).
+
+   The desktop nav takes over at 960px, but the docs sidebar claims 272px of the
+   viewport before it, leaving about 656px for the search box, the five top-level
+   links and the translations flyout. Labels in ru, de, es, pt-BR, fr and pl are
+   long enough that the row's min-content width overflows: on main, ru ran 117px
+   past the viewport at 960px. The nav is position:fixed here, so the overflow
+   clipped its rightmost controls instead of scrolling the page.
+
+   The search box is the only elastic item in the row, so hold it at the
+   icon-only size VitePress already uses below 768px until the longest locale
+   fits again at 1100px. The top-level links give back some horizontal padding
+   at the same time. Nothing becomes unreachable: search (with its label kept
+   for screen readers), every nav link, the version link, the translations
+   flyout and the appearance toggle all stay.
+
+   !important because the search box ships from a Vue <style scoped> block
+   (`.blog-search[data-v-hash] > .nav-search-btn-wait[data-v-hash]`) and the nav
+   links from `.VPNavBarMenuLink[data-v-hash]`, both of which outrank a plain
+   class selector. */
+@media (min-width: 960px) and (max-width: 1099.9px) {
+  .blog-search {
+    flex: 0 0 auto !important;
+    padding-left: 8px !important;
+  }
+
+  .blog-search > .nav-search-btn-wait {
+    width: 48px !important;
+    height: 40px !important;
+    padding: 0 !important;
+  }
+
+  /* Hide the visible label and shortcut hint, but keep the label in the
+     accessibility tree so the icon-only button keeps its name. */
+  .blog-search .nav-search-btn-wait .search-tip {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .blog-search .nav-search-btn-wait .metaKey {
+    display: none !important;
+  }
+
+  .blog-search .nav-search-btn-wait svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .VPNavBarMenuLink {
+    padding: 0 8px !important;
+  }
+}

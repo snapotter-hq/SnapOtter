@@ -4,6 +4,12 @@ import { ToolInputError } from "./tool-errors.js";
 /** Seam insertion can add at most this multiple of a source side (#2997). */
 export const CONTENT_AWARE_MAX_ENLARGE_RATIO = 2;
 
+/** Floor for the caire timeout, so a tiny image still gets a usable budget. */
+export const CONTENT_AWARE_TIMEOUT_MIN_MS = 120_000;
+
+/** Default seconds added to the caire timeout per source megapixel. */
+export const CONTENT_AWARE_TIMEOUT_S_PER_MP = 10;
+
 export interface ContentAwareTargetOptions {
   width?: number;
   height?: number;
@@ -15,10 +21,23 @@ export interface ContentAwareTarget {
   height: number;
 }
 
+export interface ContentAwareLimits {
+  /**
+   * Largest width x height, in pixels, accepted as input or output. 0 lifts
+   * the cap. Defaults to MAX_CONTENT_AWARE_RESIZE_PIXELS when unset.
+   */
+  maxPixels?: number;
+}
+
 function formatExceededMp(actual: number, limit: number): string {
   const oneDec = actual.toFixed(1);
   if (Number(oneDec) > limit) return oneDec;
   return Math.max(limit + 0.01, Math.round(actual * 100) / 100).toFixed(2);
+}
+
+function resolveMaxPixels(limits: ContentAwareLimits): number {
+  const maxPixels = limits.maxPixels ?? MAX_CONTENT_AWARE_RESIZE_PIXELS;
+  return Number.isFinite(maxPixels) && maxPixels > 0 ? maxPixels : 0;
 }
 
 /**
@@ -27,15 +46,20 @@ function formatExceededMp(actual: number, limit: number): string {
  * enlargement ceiling all depend on the decoded image, so the route runs this
  * once the upload is decoded and before a job is enqueued (#4366). Pipelines
  * and batch runs skip that hook, so `seamCarve` runs it again in the worker.
+ *
+ * `limits.maxPixels` is the operator setting (#4365); 0 lifts the pixel cap.
+ * The 2x enlargement ceiling and the decoder's 16383-per-side ceiling stay.
  */
 export function resolveContentAwareTarget(
   sourceWidth: number,
   sourceHeight: number,
   options: ContentAwareTargetOptions = {},
+  limits: ContentAwareLimits = {},
 ): ContentAwareTarget {
-  const maxMegapixels = MAX_CONTENT_AWARE_RESIZE_PIXELS / 1_000_000;
+  const maxPixels = resolveMaxPixels(limits);
+  const maxMegapixels = maxPixels / 1_000_000;
   const megapixels = (sourceWidth * sourceHeight) / 1_000_000;
-  if (megapixels > maxMegapixels) {
+  if (maxPixels > 0 && megapixels > maxMegapixels) {
     throw new ToolInputError(
       `Image is too large for content-aware resize (${formatExceededMp(megapixels, maxMegapixels)} MP, max ${maxMegapixels} MP). Resize the image to a smaller size first.`,
       { code: "IMAGE_TOO_LARGE" },
@@ -55,9 +79,9 @@ export function resolveContentAwareTarget(
     targetH = shortest;
   }
 
-  if (targetW * targetH > MAX_CONTENT_AWARE_RESIZE_PIXELS) {
+  if (maxPixels > 0 && targetW * targetH > maxPixels) {
     throw new ToolInputError(
-      `Target size ${targetW} x ${targetH} is over the ${MAX_CONTENT_AWARE_RESIZE_PIXELS} pixel (${maxMegapixels} MP) limit for content-aware resize`,
+      `Target size ${targetW} x ${targetH} is over the ${maxPixels} pixel (${maxMegapixels} MP) limit for content-aware resize`,
       { code: "RESULT_TOO_LARGE" },
     );
   }
@@ -73,4 +97,21 @@ export function resolveContentAwareTarget(
   }
 
   return { width: targetW, height: targetH };
+}
+
+/**
+ * The caire deadline for a source of `pixels` pixels, in milliseconds.
+ *
+ * The default of 10 s per megapixel (with a 120 s floor) is the formula the
+ * tool shipped with. `secondsPerMegapixel` is operator-configurable (#4365);
+ * 0 or any negative value means no per-image timeout, leaving the job
+ * deadline (JOB_TIMEOUT_LONG_S) as the only bound.
+ */
+export function resolveContentAwareTimeoutMs(
+  pixels: number,
+  secondsPerMegapixel: number = CONTENT_AWARE_TIMEOUT_S_PER_MP,
+): number {
+  if (!Number.isFinite(secondsPerMegapixel) || secondsPerMegapixel <= 0) return 0;
+  const megapixels = Number.isFinite(pixels) && pixels > 0 ? pixels / 1_000_000 : 0;
+  return Math.ceil(Math.max(CONTENT_AWARE_TIMEOUT_MIN_MS, megapixels * secondsPerMegapixel * 1000));
 }

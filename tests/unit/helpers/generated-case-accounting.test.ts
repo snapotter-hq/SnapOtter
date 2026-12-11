@@ -154,7 +154,7 @@ describe("featureUnavailableDisposition", () => {
     expect(
       featureUnavailableDisposition({
         toolId: "remove-background",
-        statusCode: 501,
+        statusCode: 409,
         code: "FEATURE_NOT_INSTALLED",
         requireAiFeatures: false,
       }),
@@ -165,11 +165,11 @@ describe("featureUnavailableDisposition", () => {
     expect(() =>
       featureUnavailableDisposition({
         toolId: "remove-background",
-        statusCode: 501,
+        statusCode: 409,
         code: "FEATURE_NOT_INSTALLED",
         requireAiFeatures: true,
       }),
-    ).toThrow("remove-background: required AI feature returned 501 FEATURE_NOT_INSTALLED");
+    ).toThrow("remove-background: required AI feature returned 409 FEATURE_NOT_INSTALLED");
   });
 
   it("does not classify unrelated responses as prerequisite skips", () => {
@@ -255,7 +255,7 @@ describe("requiredAiGate", () => {
 
   // The strict lane exists to prove the bundles work. A host whose DATA_DIR
   // lacks one must fail and say which bundle and where it looked, not skip or
-  // pass on a pile of anonymous 501s.
+  // pass on a pile of anonymous 409s.
   it("fails the strict lane when a required bundle is missing, naming it and the DATA_DIR", () => {
     expect(
       requiredAiGate("remove-background", {
@@ -283,7 +283,7 @@ describe("requiredAiGate", () => {
 
 // #5206: a whole-tool AI gate skips every case of a tool whose only bundle is
 // optional, so smart-crop's plain-Sharp modes never ran. A member must still be
-// a sidecar tool, so its bundle-needing settings meet the per-request 501 path.
+// a sidecar tool, so its bundle-needing settings meet the per-request 409 path.
 describe("PER_REQUEST_AI_GATED_TOOLS", () => {
   it("holds smart-crop", () => {
     expect(PER_REQUEST_AI_GATED_TOOLS.has("smart-crop")).toBe(true);

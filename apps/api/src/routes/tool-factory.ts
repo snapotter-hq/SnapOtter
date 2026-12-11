@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import {
   apiToolPath,
+  CONVERSION_PRESET_BY_ID,
   FEATURE_BUNDLES,
   isToolInputError,
   type Section,
@@ -95,6 +96,11 @@ export interface ToolProcessResultV2 {
   scratchPath?: string;
   filename: string;
   contentType: string;
+  /**
+   * Non-fatal notices to show beside the result; carried into the job result
+   * and the client's result payload without failing the job.
+   */
+  warnings?: string[];
   resultPayload?: Record<string, unknown>;
   extraOutputs?: Array<{
     name: string;
@@ -140,7 +146,7 @@ export interface ToolRouteConfig<T> {
    * statusCode (default 400) before any job is enqueued (vs a worker 422).
    */
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer }[];
+    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
     settings: T;
   }) => Promise<void> | void;
   /**
@@ -152,7 +158,7 @@ export interface ToolRouteConfig<T> {
   /**
    * For a tool whose bundle is needed only by some settings (smart-crop's face
    * mode): the id of the bundle these settings need but that is not installed,
-   * or null. A bundle id answers with the standard 501 FEATURE_NOT_INSTALLED
+   * or null. A bundle id answers with the standard 409 FEATURE_NOT_INSTALLED
    * before any job is enqueued. Direct processV2 callers (batch, pipelines)
    * skip it, so the process function must refuse the same case itself.
    */
@@ -217,7 +223,7 @@ export interface AnyToolRouteConfig {
   maxInputs?: number;
   minInputs?: number;
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer }[];
+    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
     settings: unknown;
   }) => Promise<void> | void;
   inputKinds?: ("video" | "audio" | "image" | "subtitle")[];
@@ -562,9 +568,25 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
         }
 
+        // Image, video and audio presets skip the extension gate because the
+        // decoder is the authority on what the file is. Hand the preset's
+        // promise to the input handler so it can compare the decoded format
+        // (image) or probed container (media) against it (#4412, #5622).
+        // Generic converters (`convert`, `convert-audio`, ...) are not
+        // presets, so they keep accepting any decodable input.
+        const preset = CONVERSION_PRESET_BY_ID[config.toolId];
+        const acceptedSourceInputs =
+          preset && (modality === "image" || modality === "video" || modality === "audio")
+            ? preset.sourceInputs
+            : undefined;
+
         // Prepare all files through the modality input handler
         const inputRefs: string[] = [];
-        const preparedInputs: { filename: string; buffer: Buffer }[] = [];
+        const preparedInputs: {
+          filename: string;
+          buffer: Buffer;
+          durationS?: number | null;
+        }[] = [];
         for (let i = 0; i < received.length; i++) {
           const upload = received[i];
           let fileBuffer: Buffer;
@@ -576,6 +598,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
           const originalBuffer = fileBuffer;
           let fname = upload.filename;
+          let preparedDurationS: number | null | undefined;
 
           try {
             const prepared = await inputHandlerForInput(modality, config.inputKinds, i).prepare(
@@ -587,6 +610,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
                 // normalization warn joinable to the job row, and filename says
                 // which of a multi-input upload it was (#1417).
                 log: request.log.child({ jobId, toolId: config.toolId, filename: fname }),
+                acceptedSourceInputs,
                 outputFormat: orientOutputFormat(
                   config.toolId,
                   () => (settingsRaw ? JSON.parse(settingsRaw) : {}),
@@ -608,6 +632,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
             );
             fileBuffer = prepared.buffer;
             fname = prepared.filename;
+            preparedDurationS = prepared.durationS;
           } catch (err) {
             if (err instanceof InputValidationError) {
               reportEngineUnavailable(err, config.toolId, request.log);
@@ -642,7 +667,11 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           }
 
           if (config.preValidate) {
-            preparedInputs.push({ filename: fname, buffer: fileBuffer });
+            preparedInputs.push({
+              filename: fname,
+              buffer: fileBuffer,
+              durationS: preparedDurationS,
+            });
           }
         }
 
@@ -699,7 +728,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
         const settingsBundleId = config.missingBundle?.(settings);
         if (settingsBundleId) {
           const bundle = FEATURE_BUNDLES[settingsBundleId];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: settingsBundleId,
@@ -713,7 +742,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
         if (bundleId && !isToolInstalled(config.toolId)) {
           const missingBundleId = getFirstMissingBundleForTool(config.toolId) ?? bundleId;
           const bundle = FEATURE_BUNDLES[missingBundleId];
-          return reply.status(501).send({
+          return reply.status(409).send({
             error: "Feature not installed",
             code: "FEATURE_NOT_INSTALLED",
             feature: missingBundleId,
@@ -884,6 +913,7 @@ export async function enqueueAndAwaitToolJob(
         processedSize: result.processedSize,
         savedFileId: result.savedFileId,
         autoSaveError: result.autoSaveError,
+        ...(result.warnings && result.warnings.length > 0 ? { warnings: result.warnings } : {}),
         ...result.resultPayload,
       });
     }

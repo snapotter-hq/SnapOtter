@@ -1,4 +1,4 @@
-import type { FeatureBundleState, Tool, TranslationKeys } from "@snapotter/shared";
+import type { FeatureBundleState, FeatureInstallProgress, Tool } from "@snapotter/shared";
 import {
   AlertTriangle,
   Clock,
@@ -17,29 +17,12 @@ import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/
 import { appUrl } from "@/lib/app-url";
 import { bundleDescription, bundleName } from "@/lib/bundle-i18n";
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
+import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
 
-export function formatTimeRemaining(ms: number, t: TranslationKeys, locale: string): string {
-  if (ms < 60000) return t.features.lessThanMinute;
-  const mins = Math.round(ms / 60000);
-
-  let rule = "other";
-  try {
-    rule = new Intl.PluralRules(locale).select(mins);
-  } catch (err) {
-    // If the locale is invalid or unsupported, fallback to default 'other' behavior
-    console.error(`Invalid locale for PluralRules: ${locale}`, err);
-  }
-
-  if (rule === "one" && t.features.oneMinuteLeft) return format(t.features.oneMinuteLeft, { mins });
-  if (rule === "two" && t.features.minutesLeftTwo)
-    return format(t.features.minutesLeftTwo, { mins });
-  if (rule === "few" && t.features.minutesLeftFew)
-    return format(t.features.minutesLeftFew, { mins });
-  return format(t.features.minutesLeft, { mins });
-}
+export { formatTimeRemaining } from "@/lib/feature-eta";
 
 export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
@@ -52,7 +35,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     queued,
     canceling,
     installAllActive,
-    startTimes,
+    downloadEtaMs,
     installBundle,
     uninstallBundle,
     cancelInstall,
@@ -61,6 +44,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     resetEnvironment,
     resetError,
     resetVenvKept,
+    canReseedVenv,
   } = useFeaturesStore();
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
   const installableBundles = bundles.filter((bundle) => bundle.compatibility !== "incompatible");
@@ -128,7 +112,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
             isInstalling={!!installing[bundle.id]}
             isQueued={queued.includes(bundle.id)}
             isCanceling={canceling.includes(bundle.id)}
-            startTime={startTimes[bundle.id] ?? null}
+            etaMs={downloadEtaMs(bundle.id)}
             readyTools={readyToolsForBundle(bundle.id, bundles)}
             onNavigate={onNavigate}
           />
@@ -152,6 +136,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
         onReset={resetEnvironment}
         error={resetError}
         venvKept={resetVenvKept}
+        canReseedVenv={canReseedVenv}
         onResetDone={loadDiskUsage}
       />
     </div>
@@ -162,11 +147,13 @@ function ResetEnvironmentSection({
   onReset,
   error,
   venvKept,
+  canReseedVenv,
   onResetDone,
 }: {
   onReset: () => Promise<void>;
   error: string | null;
   venvKept: boolean;
+  canReseedVenv: boolean;
   onResetDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -193,7 +180,9 @@ function ResetEnvironmentSection({
             {t.settings.aiFeatures.resetTitle}
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t.settings.aiFeatures.resetDescription}
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetDescription
+              : t.settings.aiFeatures.resetDescriptionPartial}
           </p>
         </div>
       </div>
@@ -216,7 +205,11 @@ function ResetEnvironmentSection({
 
       {confirming && (
         <div className="space-y-2">
-          <p className="text-xs text-destructive">{t.settings.aiFeatures.resetConfirmMessage}</p>
+          <p className="text-xs text-destructive">
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetConfirmMessage
+              : t.settings.aiFeatures.resetConfirmMessagePartial}
+          </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -437,11 +430,6 @@ function ImportBundleSection({ onImported }: { onImported: () => void }) {
   );
 }
 
-interface BundleProgress {
-  percent: number;
-  stage: string;
-}
-
 function BundleCard({
   bundle,
   progress,
@@ -453,12 +441,12 @@ function BundleCard({
   isInstalling,
   isQueued,
   isCanceling,
-  startTime,
+  etaMs,
   readyTools,
   onNavigate,
 }: {
   bundle: FeatureBundleState;
-  progress: BundleProgress | null;
+  progress: FeatureInstallProgress | null;
   error: string | null;
   onInstall: () => void;
   onUninstall: () => void;
@@ -467,7 +455,7 @@ function BundleCard({
   isInstalling: boolean;
   isQueued: boolean;
   isCanceling: boolean;
-  startTime: number | null;
+  etaMs: number | null;
   readyTools: Tool[];
   onNavigate?: () => void;
 }) {
@@ -480,7 +468,6 @@ function BundleCard({
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );
-  const [now, setNow] = useState(Date.now());
   const status = isQueued ? "queued" : isInstalling ? "installing" : bundle.status;
   const cancelable = status === "queued" || status === "installing";
 
@@ -488,19 +475,17 @@ function BundleCard({
     if (!isInstalling) return;
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % t.features.progressMessages.length);
-      setNow(Date.now());
     }, 3000);
     return () => clearInterval(interval);
   }, [isInstalling, t]);
 
-  const eta = (() => {
-    if (!progress || !startTime || progress.percent <= 2) return null;
-    const elapsed = now - startTime;
-    const rate = progress.percent / elapsed;
-    if (rate <= 0) return null;
-    const remaining = (100 - progress.percent) / rate;
-    return formatTimeRemaining(remaining, t, locale);
-  })();
+  // The stage text is the only real information once the download ends; a
+  // parked stage percent cannot be extrapolated into a time (#1050).
+  const progressLine =
+    progress?.bytes !== undefined
+      ? t.features.progressMessages[messageIndex]
+      : progress?.stage || t.features.progressMessages[messageIndex];
+  const eta = etaMs === null ? null : formatTimeRemaining(etaMs, t, locale);
 
   return (
     <div className="rounded-lg border border-border p-4">
@@ -684,9 +669,7 @@ function BundleCard({
             />
           </div>
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground italic">
-              {t.features.progressMessages[messageIndex]}
-            </p>
+            <p className="text-xs text-muted-foreground italic">{progressLine}</p>
             {eta && <p className="text-xs text-muted-foreground shrink-0 ms-2">{eta}</p>}
           </div>
         </div>

@@ -7,7 +7,8 @@
  */
 
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../../../apps/api/src/config.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -32,6 +33,11 @@ afterAll(async () => {
 function makeCsv(rows: [string, number][]): Buffer {
   const lines = ["label,value", ...rows.map(([l, v]) => `${l},${v}`)];
   return Buffer.from(lines.join("\n"), "utf8");
+}
+
+/** `count` labelled rows, for the point-cap boundary. */
+function makeRows(count: number): [string, number][] {
+  return Array.from({ length: count }, (_, i) => [`row ${i + 1}`, i + 1] as [string, number]);
 }
 
 async function postChart(
@@ -546,5 +552,50 @@ describe("Chart Maker column detection", () => {
     expect(res.statusCode).toBe(200);
     // Since we can't easily parse PNG in the test to check labels, the fact that
     // it returns 200 without throwing is a start. The fix uses Object.hasOwn.
+  });
+});
+
+/**
+ * The 100-point ceiling was hard-coded, so a 1.14M-row CSV got a 400 with no
+ * way to raise it (#4383). MAX_CHART_DATA_POINTS keeps 100 as the default,
+ * 0 lifts it, and the refusal names the setting.
+ */
+describe("Chart Maker data point cap (#4383)", () => {
+  const originalLimit = env.MAX_CHART_DATA_POINTS;
+
+  afterEach(() => {
+    env.MAX_CHART_DATA_POINTS = originalLimit;
+  });
+
+  it("refuses 101 rows at the default limit, naming the setting", async () => {
+    const res = await postChart(makeCsv(makeRows(101)).toString("utf8"));
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toContain("MAX_CHART_DATA_POINTS");
+  });
+
+  it("charts 150 rows when the limit is raised to 150", async () => {
+    env.MAX_CHART_DATA_POINTS = 150;
+
+    const res = await postChart(makeCsv(makeRows(150)).toString("utf8"));
+
+    expect(res.statusCode, res.body).toBe(200);
+  });
+
+  it("refuses 151 rows at a raised limit of 150", async () => {
+    env.MAX_CHART_DATA_POINTS = 150;
+
+    const res = await postChart(makeCsv(makeRows(151)).toString("utf8"));
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toContain("(150 limit");
+  });
+
+  it("charts 300 rows when the limit is 0", async () => {
+    env.MAX_CHART_DATA_POINTS = 0;
+
+    const res = await postChart(makeCsv(makeRows(300)).toString("utf8"));
+
+    expect(res.statusCode, res.body).toBe(200);
   });
 });

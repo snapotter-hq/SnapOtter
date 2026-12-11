@@ -1,13 +1,17 @@
 import {
+  EXAM_PRESETS,
+  type ExamPreset,
+  examPresetPixels,
   MAX_CONTENT_AWARE_RESIZE_PIXELS,
   MAX_RESIZE_OUTPUT_DIMENSION,
   MAX_RESIZE_PERCENTAGE,
   SOCIAL_MEDIA_PRESETS,
 } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { ToolSubmitButton } from "@/components/common/tool-submit-button";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { largestRatioBox, pairedDimension, RESIZE_RATIO_PRESETS } from "@/lib/aspect-ratio";
@@ -17,6 +21,7 @@ import {
   isResizePercentageWithinLimit,
 } from "@/lib/dimension-limits";
 import { format } from "@/lib/format";
+import { needsServerPreview } from "@/lib/image-preview";
 import { useFileStore } from "@/stores/file-store";
 
 type ResizeTab = "presets" | "custom" | "scale" | "content-aware";
@@ -34,9 +39,14 @@ export interface ResizeControlsProps {
 
 export function ResizeControls({ settings: initialSettings, onChange }: ResizeControlsProps) {
   const { t } = useTranslation();
-  const { currentEntry } = useFileStore();
+  const { currentEntry, entries } = useFileStore();
+  const originalSizeId = useId();
   const [tab, setTab] = useState<ResizeTab>("custom");
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
+  // Presets fill the canvas by cropping to cover; Fit inside letterboxes with
+  // the chosen background colour instead.
+  const [presetFit, setPresetFit] = useState<"cover" | "contain">("cover");
+  const [presetBackground, setPresetBackground] = useState("#ffffff");
   const [width, setWidth] = useState<string>("");
   const [height, setHeight] = useState<string>("");
   const [percentage, setPercentage] = useState<string>("50");
@@ -51,6 +61,39 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const [blurRadius, setBlurRadius] = useState(4);
   const [sobelThreshold, setSobelThreshold] = useState(2);
   const [squareMode, setSquareMode] = useState(false);
+
+  const { originalWidth, originalHeight } = currentEntry ?? {};
+  const storedWidth = originalWidth && originalWidth > 0 ? originalWidth : undefined;
+  const storedHeight = originalHeight && originalHeight > 0 ? originalHeight : undefined;
+  // Server previews can be scaled down, so only probe browser-native uploads.
+  const nativeImageUrl =
+    tab === "custom" &&
+    currentEntry &&
+    !needsServerPreview(currentEntry.file) &&
+    (storedWidth === undefined || storedHeight === undefined)
+      ? currentEntry.blobUrl
+      : null;
+  const [nativeSize, setNativeSize] = useState<{
+    url: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!nativeImageUrl) return;
+    const image = new Image();
+    image.onload = () => {
+      const { naturalWidth, naturalHeight } = image;
+      if (naturalWidth > 0 && naturalHeight > 0) {
+        setNativeSize({ url: nativeImageUrl, width: naturalWidth, height: naturalHeight });
+      }
+    };
+    image.onerror = () => setNativeSize(null);
+    image.src = nativeImageUrl;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [nativeImageUrl]);
 
   const initializedRef = useRef(false);
   useEffect(() => {
@@ -68,8 +111,17 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     if (initialSettings.sobelThreshold != null)
       setSobelThreshold(Number(initialSettings.sobelThreshold));
     if (initialSettings.square != null) setSquareMode(Boolean(initialSettings.square));
+    if (initialSettings.background != null) setPresetBackground(String(initialSettings.background));
+    if (initialSettings.preset != null) {
+      setSelectedPreset(String(initialSettings.preset));
+      setTab("presets");
+    }
+    if (initialSettings.fit === "cover" || initialSettings.fit === "contain") {
+      setPresetFit(initialSettings.fit);
+    }
     if (initialSettings.contentAware) setTab("content-aware");
     else if (initialSettings.percentage != null) setTab("scale");
+    else if (initialSettings.preset != null) setTab("presets");
   }, [initialSettings]);
 
   const onChangeRef = useRef(onChange);
@@ -91,15 +143,37 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       settings.square = squareMode;
     } else if (tab === "scale") {
       settings.percentage = Number(percentage);
+    } else if (tab === "presets") {
+      // A platform preset carries its own pixel size on the server, so send the
+      // id rather than a copy of the numbers. Exam presets have no server
+      // canvas, so they keep sending the dimensions they filled in.
+      const platformPreset =
+        selectedPreset !== null &&
+        SOCIAL_MEDIA_PRESETS.some((preset) => preset.id === selectedPreset);
+      if (platformPreset) {
+        settings.preset = selectedPreset;
+        settings.fit = presetFit;
+        if (presetFit === "contain") settings.background = presetBackground;
+      } else {
+        if (width) settings.width = Number(width);
+        if (height) settings.height = Number(height);
+        // Exam rows keep the presets tab's cover fit, as they did before the
+        // platform presets took their own fit control.
+        settings.fit = "cover";
+      }
+      settings.withoutEnlargement = withoutEnlargement;
     } else {
       if (width) settings.width = Number(width);
       if (height) settings.height = Number(height);
-      settings.fit = tab === "presets" ? "cover" : fit;
+      settings.fit = fit;
       settings.withoutEnlargement = withoutEnlargement;
     }
     onChangeRef.current?.(settings);
   }, [
     tab,
+    selectedPreset,
+    presetFit,
+    presetBackground,
     width,
     height,
     percentage,
@@ -166,17 +240,56 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   };
 
   const handlePreset = (preset: (typeof SOCIAL_MEDIA_PRESETS)[number]) => {
-    const key = `${preset.platform}-${preset.name}`;
-    if (selectedPreset === key) {
+    if (selectedPreset === preset.id) {
       setSelectedPreset(null);
       setWidth("");
       setHeight("");
     } else {
-      setSelectedPreset(key);
+      setSelectedPreset(preset.id);
       setWidth(String(preset.width));
       setHeight(String(preset.height));
     }
   };
+
+  // Exam presets use the same selection slot as the platform presets, so only
+  // one row can be active and clicking the active one clears the box. A portal
+  // that publishes no pixel size selects for its KB band and source only; it
+  // never invents a box, and Submit stays disabled until one is set.
+  const handleExamPreset = (
+    preset: ExamPreset,
+    pixels: { width: number; height: number } | null,
+  ) => {
+    const key = `exam:${preset.id}`;
+    if (selectedPreset === key) {
+      setSelectedPreset(null);
+      if (pixels) {
+        setWidth("");
+        setHeight("");
+      }
+      return;
+    }
+    setSelectedPreset(key);
+    if (pixels) {
+      setWidth(String(pixels.width));
+      setHeight(String(pixels.height));
+    }
+  };
+
+  const selectedExamPreset =
+    EXAM_PRESETS.find((preset) => `exam:${preset.id}` === selectedPreset) ?? null;
+
+  const examKindLabel = (preset: ExamPreset) =>
+    preset.kind === "photo"
+      ? t.toolSettings.examPresets.photo
+      : t.toolSettings.examPresets.signature;
+
+  const examKbLabel = (preset: ExamPreset) =>
+    preset.minKb === undefined
+      ? format(t.toolSettings.examPresets.kbMax, { max: preset.maxKb })
+      : format(t.toolSettings.examPresets.kbRange, {
+          min: preset.minKb,
+          max: preset.maxKb,
+        });
 
   const tabClass = (t: ResizeTab) =>
     `flex-1 text-xs py-1.5 rounded ${tab === t ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`;
@@ -187,10 +300,10 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     ...RESIZE_RATIO_PRESETS.map((p) => ({ id: p.id, label: p.id })),
   ];
 
-  // Dimensions are only in the payload on the custom, presets, and non-square
-  // content-aware tabs. A leftover over-limit value on another tab must not keep
-  // flagging the form.
-  const dimensionsInPayload = contentAware ? !squareMode : tab !== "scale";
+  // Dimensions are only in the payload on the custom and non-square
+  // content-aware tabs; presets send their id instead. A leftover over-limit
+  // value on another tab must not keep flagging the form.
+  const dimensionsInPayload = contentAware ? !squareMode : tab === "custom";
   const widthValue = width === "" ? undefined : Number(width);
   const heightValue = height === "" ? undefined : Number(height);
   const widthOverLimit =
@@ -220,8 +333,39 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const percentageOverLimit =
     percentageValue !== undefined && !isResizePercentageWithinLimit(percentageValue);
 
+  const selectedNativeSize = nativeSize?.url === nativeImageUrl ? nativeSize : null;
+  const sourceWidth = storedWidth ?? selectedNativeSize?.width;
+  const sourceHeight = storedHeight ?? selectedNativeSize?.height;
+  // A source dimension only helps as a placeholder while both fields are empty.
+  // Once one side is typed the server derives the other, so the old source
+  // number would mislead.
+  const showSourcePlaceholders = width === "" && height === "";
+  // Reuse the crop canvas's existing original-dimensions label in every locale.
+  const originalSize =
+    tab === "custom" && sourceWidth !== undefined && sourceHeight !== undefined
+      ? format(t.toolSettings["crop-canvas"].originalSize, {
+          width: sourceWidth,
+          height: sourceHeight,
+        })
+      : null;
+  const dimensionDescriptions =
+    [originalSize && originalSizeId, dimensionsOverLimit && "resize-dimension-error"]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   const dimensionInputs = (
     <div>
+      {originalSize && (
+        <p id={originalSizeId} className="mb-1 text-xs text-muted-foreground">
+          {entries.length > 1 && currentEntry && (
+            <>
+              <bdi className="break-all">{currentEntry.file.name}</bdi>
+              {": "}
+            </>
+          )}
+          {originalSize}
+        </p>
+      )}
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label htmlFor="resize-width" className="text-xs text-muted-foreground">
@@ -232,12 +376,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={width}
             onChange={(e) => handleWidthChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && showSourcePlaceholders && sourceWidth !== undefined
+                ? String(sourceWidth)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={widthOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
@@ -250,12 +398,16 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             type="number"
             value={height}
             onChange={(e) => handleHeightChange(e.target.value)}
-            placeholder={t.toolSettings.resize.auto}
+            placeholder={
+              tab === "custom" && showSourcePlaceholders && sourceHeight !== undefined
+                ? String(sourceHeight)
+                : t.toolSettings.resize.auto
+            }
             disabled={squareMode && contentAware}
             min={1}
             max={MAX_RESIZE_OUTPUT_DIMENSION}
             aria-invalid={heightOverLimit || undefined}
-            aria-describedby={dimensionsOverLimit ? "resize-dimension-error" : undefined}
+            aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
           />
         </div>
@@ -308,18 +460,91 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       {/* Presets tab */}
       {tab === "presets" && (
         <div className="space-y-3 max-h-[50dvh] overflow-y-auto pe-1">
-          <p className="text-xs text-muted-foreground">{t.toolSettings.resize.presetsCropNote}</p>
+          {presetFit === "cover" && (
+            <p className="text-xs text-muted-foreground">{t.toolSettings.resize.presetsCropNote}</p>
+          )}
           {dimensionError}
+
+          {/* Government exam and portal photo/signature specs (#1073) */}
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-1.5">
+              {t.toolSettings.examPresets.title}
+            </p>
+            <p className="text-[10px] text-muted-foreground mb-1.5">
+              {t.toolSettings.examPresets.note}
+            </p>
+            <div className="space-y-1">
+              {EXAM_PRESETS.map((preset) => {
+                const pixels = examPresetPixels(preset);
+                const name = `${preset.authority} · ${examKindLabel(preset)}`;
+                const body = (
+                  <>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate">{name}</span>
+                      <span className="text-xs tabular-nums whitespace-nowrap">
+                        {pixels
+                          ? `${pixels.width} x ${pixels.height}`
+                          : t.toolSettings.examPresets.noPixels}
+                      </span>
+                    </span>
+                    <span className="block text-[10px] text-muted-foreground tabular-nums">
+                      {examKbLabel(preset)}
+                    </span>
+                  </>
+                );
+                // A row is selectable whether or not it publishes a pixel box:
+                // selecting a KB-only row shows its ceiling and source, which
+                // is the whole spec, and leaves the width and height alone.
+                const isSelected = selectedPreset === `exam:${preset.id}`;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-testid={`exam-preset-${preset.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleExamPreset(preset, pixels)}
+                    className={`w-full text-start px-2.5 py-1.5 rounded border text-sm transition-colors ${
+                      isSelected
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                    }`}
+                  >
+                    {body}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedExamPreset && (
+              <p
+                data-testid="exam-preset-source"
+                className="mt-1.5 text-[10px] text-muted-foreground"
+              >
+                {t.toolSettings.examPresets.source}{" "}
+                <a
+                  href={selectedExamPreset.source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-foreground"
+                >
+                  {selectedExamPreset.source.label}
+                </a>{" "}
+                ·{" "}
+                {format(t.toolSettings.examPresets.checked, {
+                  date: selectedExamPreset.source.lastChecked,
+                })}
+              </p>
+            )}
+          </div>
+
           {platforms.map((platform) => (
             <div key={platform}>
               <p className="text-xs font-medium text-muted-foreground mb-1.5">{platform}</p>
               <div className="space-y-1">
                 {SOCIAL_MEDIA_PRESETS.filter((p) => p.platform === platform).map((preset) => {
-                  const key = `${preset.platform}-${preset.name}`;
-                  const isSelected = selectedPreset === key;
+                  const isSelected = selectedPreset === preset.id;
                   return (
                     <button
-                      key={key}
+                      key={preset.id}
                       type="button"
                       onClick={() => handlePreset(preset)}
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded border text-sm transition-colors ${
@@ -338,6 +563,44 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
               </div>
             </div>
           ))}
+
+          <div>
+            <p className="text-xs text-muted-foreground">{t.toolSettings.resize.fitMode}</p>
+            <div className="flex gap-1 mt-1">
+              {(["cover", "contain"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setPresetFit(mode)}
+                  aria-pressed={presetFit === mode}
+                  className={`flex-1 text-xs py-1.5 rounded ${
+                    presetFit === mode
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {mode === "cover"
+                    ? t.toolSettings.resize.cropToFit
+                    : t.toolSettings.resize.fitInside}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {presetFit === "contain" && (
+            <div>
+              <label htmlFor="resize-preset-background" className="text-xs text-muted-foreground">
+                {t.toolSettings["image-pad"].color}
+              </label>
+              <input
+                id="resize-preset-background"
+                type="color"
+                value={presetBackground}
+                onChange={(e) => setPresetBackground(e.target.value)}
+                className="mt-0.5 h-8 w-16 rounded border border-border bg-background"
+              />
+            </div>
+          )}
 
           {enlargementCheckbox}
         </div>
@@ -538,6 +801,7 @@ export function ResizeSettings() {
 
   const hasFile = files.length > 0;
   const tab = settings.percentage !== undefined ? "scale" : "other";
+  const hasPreset = typeof settings.preset === "string" && settings.preset.length > 0;
   const dimensionInvalid = [settings.width, settings.height].some(
     (value) => typeof value === "number" && !isDimensionWithinLimit(value),
   );
@@ -563,7 +827,29 @@ export function ResizeSettings() {
       ? Boolean(settings.width) || Boolean(settings.height) || Boolean(settings.square)
       : tab === "scale"
         ? Number(settings.percentage) > 0
-        : Boolean(settings.width) || Boolean(settings.height));
+        : Boolean(settings.width) || Boolean(settings.height) || hasPreset);
+
+  // Only name a reason when a file is loaded; before that the dropzone is the
+  // obvious next step and a second instruction is noise.
+  const disabledReason = !hasFile
+    ? undefined
+    : dimensionInvalid
+      ? t.toolSubmit.invalidDimensions
+      : areaInvalid
+        ? t.toolSubmit.areaTooLarge
+        : percentageInvalid
+          ? typeof settings.percentage === "number" && settings.percentage > MAX_RESIZE_PERCENTAGE
+            ? t.toolSubmit.percentageTooLarge
+            : t.toolSubmit.enterPercentage
+          : isContentAware && !settings.square && !settings.width && !settings.height
+            ? t.toolSubmit.enterContentAwareSize
+            : tab !== "scale" &&
+                !isContentAware &&
+                !settings.width &&
+                !settings.height &&
+                !hasPreset
+              ? t.toolSubmit.enterWidthOrHeight
+              : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -588,16 +874,16 @@ export function ResizeSettings() {
           elapsed={progress.elapsed}
         />
       ) : (
-        <button
-          type="submit"
-          data-testid="resize-submit"
+        <ToolSubmitButton
           disabled={!canProcess}
-          className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabledReason={disabledReason}
+          processing={processing}
+          testId="resize-submit"
         >
           {files.length > 1
             ? format(t.toolSettings.resize.submitBatch, { count: files.length })
             : t.toolSettings.resize.submit}
-        </button>
+        </ToolSubmitButton>
       )}
 
       {/* Download */}

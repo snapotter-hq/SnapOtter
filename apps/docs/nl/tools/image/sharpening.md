@@ -1,6 +1,6 @@
 ---
 description: "Afbeeldingen verscherpen met adaptieve, unsharp mask- of high-passmethoden, met optionele ruisonderdrukking."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 6f670017465b
 ---
@@ -26,7 +26,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON-veld `sett
 | x1 | number | Nee | `2.0` | Adaptief: drempel vlak/gekarteld (0 tot 10) |
 | y2 | number | Nee | `12` | Adaptief: maximale verscherping vlak (0 tot 50) |
 | y3 | number | Nee | `20` | Adaptief: maximale verscherping gekarteld (0 tot 50) |
-| amount | number | Nee | `100` | Unsharp mask: verscherpingshoeveelheid (0 tot 1000) |
+| amount | number | Nee | `100` | Unsharp mask: verscherpingshoeveelheid (0 tot 100000000) |
 | radius | number | Nee | `1.0` | Unsharp mask: vervagingsradius in pixels (0.1 tot 5) |
 | threshold | number | Nee | `0` | Unsharp mask: minimaal helderheidsverschil om te verscherpen (0 tot 255) |
 | strength | number | Nee | `50` | High-pass: filtersterkte (0 tot 100) |

@@ -1,7 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import sharp, { type OverlayOptions } from "sharp";
 import { z } from "zod";
+import { isAnimated, runPerFrame } from "../../lib/animated-image.js";
+import { hexColor, transparentOrHexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
+import { outputFormatFor } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -16,15 +19,9 @@ const settingsSchema = z.object({
   offsetY: z.number().min(0).max(1).default(0.5),
   // Styling.
   borderWidth: z.number().int().min(0).max(200).default(0),
-  borderColor: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#ffffff"),
+  borderColor: hexColor.default("#ffffff"),
   // "transparent" leaves the corners clear; a hex fills them.
-  background: z
-    .string()
-    .regex(/^(transparent|#[0-9a-fA-F]{6})$/)
-    .default("transparent"),
+  background: transparentOrHexColor.default("transparent"),
   // Final output dimension in px (square). Omitted = native size.
   outputSize: z.number().int().min(16).max(4096).optional(),
 });
@@ -77,72 +74,94 @@ export function registerRoundedCrop(app: FastifyInstance) {
       "Rounded crop failed",
       (s) => s?.shape ?? "rounded-square",
       async (inputBuffer, settings, filename) => {
-        const meta = await sharp(inputBuffer).metadata();
-        const W = meta.width ?? 1;
-        const H = meta.height ?? 1;
+        // PNG keeps the transparent corners for a still. It cannot hold frames,
+        // and Sharp has no APNG writer (#1181), so an animation goes to WebP,
+        // whose 8-bit alpha keeps the rounded edge clean where GIF's 1-bit alpha
+        // would jag it (#1182).
+        const outputFormat = (await isAnimated(inputBuffer))
+          ? outputFormatFor("webp")
+          : outputFormatFor("png");
 
-        // The crop box, derived from zoom + offsets.
-        let d = Math.round(Math.min(W, H) / settings.zoom);
-        d = Math.max(8, Math.min(d, W, H));
-        let left = Math.round((W - d) * settings.offsetX);
-        let top = Math.round((H - d) * settings.offsetY);
-        left = Math.max(0, Math.min(left, W - d));
-        top = Math.max(0, Math.min(top, H - d));
+        const core = async (source: Buffer, format = outputFormat): Promise<Buffer> => {
+          const meta = await sharp(source).metadata();
+          const W = meta.width ?? 1;
+          const H = meta.height ?? 1;
 
-        const bw = Math.min(settings.borderWidth, Math.floor(d / 2));
-        const canvas = d + 2 * bw;
-        // Percent of the shorter side, capped at half (a full round = circle).
-        const radiusPx = Math.min((settings.cornerRadius / 100) * d, d / 2);
+          // The crop box, derived from zoom + offsets.
+          let d = Math.round(Math.min(W, H) / settings.zoom);
+          d = Math.max(8, Math.min(d, W, H));
+          let left = Math.round((W - d) * settings.offsetX);
+          let top = Math.round((H - d) * settings.offsetY);
+          left = Math.max(0, Math.min(left, W - d));
+          top = Math.max(0, Math.min(top, H - d));
 
-        // Extract the square, mask it to the chosen shape. PNG, so a JPEG source
-        // does not pay a second generation here (#1190).
-        let squareBuf: Buffer;
-        try {
-          squareBuf = await sharp(inputBuffer)
-            .extract({ left, top, width: d, height: d })
+          const bw = Math.min(settings.borderWidth, Math.floor(d / 2));
+          const canvas = d + 2 * bw;
+          // Percent of the shorter side, capped at half (a full round = circle).
+          const radiusPx = Math.min((settings.cornerRadius / 100) * d, d / 2);
+
+          // Extract the square, mask it to the chosen shape. PNG, so a JPEG source
+          // does not pay a second generation here (#1190).
+          let squareBuf: Buffer;
+          try {
+            squareBuf = await sharp(source)
+              .extract({ left, top, width: d, height: d })
+              .png()
+              .toBuffer();
+          } catch (err) {
+            throw await asInputErrorIfUndecodable(inputBuffer, err);
+          }
+          const mask = shapeSvg(settings.shape, d, radiusPx, "#fff");
+          const imgShape = await sharp(squareBuf)
+            .ensureAlpha()
+            .composite([{ input: mask, blend: "dest-in" }])
             .png()
             .toBuffer();
-        } catch (err) {
-          throw await asInputErrorIfUndecodable(inputBuffer, err);
-        }
-        const mask = shapeSvg(settings.shape, d, radiusPx, "#fff");
-        const imgShape = await sharp(squareBuf)
-          .ensureAlpha()
-          .composite([{ input: mask, blend: "dest-in" }])
-          .png()
-          .toBuffer();
 
-        // Compose: background, optional border, then the masked image on top.
-        const bg =
-          settings.background === "transparent"
-            ? { r: 0, g: 0, b: 0, alpha: 0 }
-            : { ...hexToRgb(settings.background), alpha: 1 };
-        const layers: OverlayOptions[] = [];
-        if (bw > 0) {
-          // Outward offset of a rounded rect keeps straight edges and grows the
-          // corner radius by the border width; the squircle border is the same
-          // curve scaled to the outer canvas.
-          const ring = shapeSvg(settings.shape, canvas, radiusPx + bw, settings.borderColor);
-          layers.push({ input: ring, left: 0, top: 0 });
-        }
-        layers.push({ input: imgShape, left: bw, top: bw });
+          // Compose: background, optional border, then the masked image on top.
+          const bg =
+            settings.background === "transparent"
+              ? { r: 0, g: 0, b: 0, alpha: 0 }
+              : { ...hexToRgb(settings.background), alpha: 1 };
+          const layers: OverlayOptions[] = [];
+          if (bw > 0) {
+            // Outward offset of a rounded rect keeps straight edges and grows the
+            // corner radius by the border width; the squircle border is the same
+            // curve scaled to the outer canvas.
+            const ring = shapeSvg(settings.shape, canvas, radiusPx + bw, settings.borderColor);
+            layers.push({ input: ring, left: 0, top: 0 });
+          }
+          layers.push({ input: imgShape, left: bw, top: bw });
 
-        let out = await sharp({
-          create: { width: canvas, height: canvas, channels: 4, background: bg },
-        })
-          .composite(layers)
-          .png()
-          .toBuffer();
-
-        if (settings.outputSize) {
-          out = await sharp(out)
-            .resize(settings.outputSize, settings.outputSize, { fit: "fill" })
+          let out = await sharp({
+            create: { width: canvas, height: canvas, channels: 4, background: bg },
+          })
+            .composite(layers)
             .png()
             .toBuffer();
-        }
+
+          if (settings.outputSize) {
+            out = await sharp(out)
+              .resize(settings.outputSize, settings.outputSize, { fit: "fill" })
+              .png()
+              .toBuffer();
+          }
+
+          return await sharp(out).toFormat(format.format, format.encoderOptions).toBuffer();
+        };
+
+        // The composite lands on frame 1 only, so an animation is handled one
+        // frame at a time (#1182). Decode failures are classified inside `core`
+        // so an unreadable leading metadata() still surfaces as a titled bug.
+        const buffer =
+          (await runPerFrame(inputBuffer, outputFormat, core)) ?? (await core(inputBuffer));
 
         const base = filename.replace(/\.[^.]+$/, "");
-        return { buffer: out, filename: `${base}_rounded.png`, contentType: "image/png" };
+        return {
+          buffer,
+          filename: `${base}_rounded.${outputFormat.extension}`,
+          contentType: outputFormat.contentType,
+        };
       },
     ),
   });
