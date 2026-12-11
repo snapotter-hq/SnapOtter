@@ -278,7 +278,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
 | `convert-video` | Convert Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Compress Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Compress Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Trim Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, frame-accurate cut) |
 | `mute-video` | Mute Video | - |
 | `video-to-gif` | Video to GIF | `fps` (1-30), `width`, `startS`, `durationS` (max 60s) |
@@ -313,7 +313,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 to 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |

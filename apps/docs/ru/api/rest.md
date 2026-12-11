@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
 i18n_hash_version: 2
-i18n_output_hash: e4baf3807b06
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 40454a7634f2
+i18n_source_hash: 83e517e1fb84
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
 | `convert-video` | Конвертация видео | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Сжатие видео | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Сжатие видео | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Обрезка видео | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, покадрово точный срез) |
 | `mute-video` | Отключение звука видео | - |
 | `video-to-gif` | Видео в GIF | `fps` (1-30), `width`, `startS`, `durationS` (макс. 60 с) |
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Обрезка аудио | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулировка громкости | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормализация звука | - (EBU R128, -16 LUFS) |
