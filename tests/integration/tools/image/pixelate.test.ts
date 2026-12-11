@@ -304,6 +304,22 @@ describe("Pixelate", () => {
     expect(changedInside).toBeGreaterThan(0);
   });
 
+  it("keeps a region smaller than the block from collapsing to one colour", async () => {
+    // 60x50 with a 128 px block used to round to a 1x1 grid, so the selection
+    // became one flat colour and read as a no-op (#5978).
+    const region: Box = { left: 100, top: 80, width: 60, height: 50 };
+    const { pixels, width } = await pixelate(SCENE, { blockSize: 128, region });
+
+    const colors = new Set<string>();
+    for (let y = region.top; y < region.top + region.height; y++) {
+      for (let x = region.left; x < region.left + region.width; x++) {
+        const i = offset(width, x, y);
+        colors.add(`${pixels[i]},${pixels[i + 1]},${pixels[i + 2]},${pixels[i + 3]}`);
+      }
+    }
+    expect(colors.size).toBeGreaterThan(1);
+  });
+
   it("replaces a region of a transparent image instead of blending into it", async () => {
     // Compositing the mosaic with the default `over` blend lets the original
     // show through anywhere the block's averaged alpha is below 255, so a

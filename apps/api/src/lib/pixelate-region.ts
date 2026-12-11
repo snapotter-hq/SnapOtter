@@ -1,0 +1,14 @@
+/**
+ * Cap a region's block size so the mosaic keeps at least a 2x2 grid (#5978).
+ *
+ * A block wider than half the region rounds to one column and one row, which
+ * collapses the whole selection to a single colour. That reads as "nothing
+ * happened" even though the tool ran. Full-image pixelation keeps the
+ * requested size, because one giant block over the whole image is a
+ * deliberate result rather than a selection that vanished.
+ */
+export function clampRegionBlockSize(blockSize: number, width: number, height: number): number {
+  const shorterSide = Math.min(width, height);
+  const cap = Math.max(2, Math.floor(shorterSide / 2));
+  return Math.max(2, Math.min(blockSize, cap));
+}

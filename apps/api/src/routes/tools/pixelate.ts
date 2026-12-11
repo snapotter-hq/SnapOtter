@@ -4,6 +4,7 @@ import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
+import { clampRegionBlockSize } from "../../lib/pixelate-region.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -131,7 +132,12 @@ export function registerPixelate(app: FastifyInstance) {
               height: Math.min(settings.region.height, h - settings.region.top),
             };
 
-            const region = await mosaic(sharp(source).extract(r), r.width, r.height, bs);
+            const region = await mosaic(
+              sharp(source).extract(r),
+              r.width,
+              r.height,
+              clampRegionBlockSize(bs, r.width, r.height),
+            );
 
             // The mosaic has to REPLACE the region, not blend into it. Compositing
             // straight over means any block whose averaged alpha is below 255 lets
