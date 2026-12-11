@@ -559,7 +559,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python3 -m venv /opt/venv && \
     SITE_PACKAGES=$(/opt/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') && \
     /opt/venv/bin/pip install --upgrade "pip==26.1.2" && \
-    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==78.1.1" "jaraco.context==6.1.0" && \
+    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==83.0.0" "jaraco.context==6.1.0" && \
     /opt/venv/bin/pip install \
         Pillow==13.0.0 \
         numpy==1.26.4 \
@@ -585,7 +585,9 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 # Stamp the venv so the entrypoint can detect base-package upgrades.
 # If the frozen package list changes, the hash changes, and containers
-# with a stale /data/ai/venv will get a fresh copy on next start. The
+# with a stale /data/ai/venv will get a fresh copy on next start, which
+# resets /data/ai/installed.json and asks the user to reinstall every AI
+# bundle. Bundle a pin bump with another venv change when possible (#1019). The
 # interpreter's major.minor is hashed too: identical pins on a new Python
 # (arm64 went from 3.11 to 3.12) freeze the same, and a copy built for the old
 # interpreter would otherwise be kept even though it can no longer run.
