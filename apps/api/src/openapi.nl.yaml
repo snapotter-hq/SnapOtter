@@ -10954,7 +10954,7 @@ paths:
       tags:
         - Video
       summary: Video comprimeren
-      description: Verklein de bestandsgrootte van video met kwaliteitscontrole.
+      description: Verklein de bestandsgrootte van video met kwaliteitscontrole, of comprimeer naar een doelbestandsgrootte.
       security:
         - bearerAuth: []
       requestBody:
@@ -10974,8 +10974,10 @@ paths:
                   type: string
                   description: |
                     JSON-string met opties:
-                    - `quality` (string, standaard "balanced") - Een van: light, balanced, strong
+                    - `mode` (string, standaard "quality") - Een van: quality, targetSize
+                    - `quality` (string, standaard "balanced") - Een van: light, balanced, strong. Gebruikt wanneer de modus "quality" is
                     - `resolution` (string, standaard "original") - Een van: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (getal, vereist bij modus "targetSize") - Doelbestandsgrootte in KB, waarbij 1 KB = 1000 bytes. De doelmodus schrijft altijd H.264 MP4, leidt een videobitrate af uit de gemeten duur minus de audiotrack en probeert het één keer opnieuw met een lagere bitrate; de respons voegt dan `targetKb` en `targetMet` toe. Een doel dat te klein is voor een kijkbaar beeld wordt geweigerd met TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -12977,7 +12979,7 @@ paths:
       tags:
         - Audio
       summary: Audio converteren
-      description: Converteer audio tussen MP3, WAV, OGG en meer.
+      description: Converteer audio tussen MP3, WAV, OGG en meer, of comprimeer naar een doelbestandsgrootte.
       security:
         - bearerAuth: []
       requestBody:
@@ -12998,7 +13000,9 @@ paths:
                   description: |
                     JSON-string met opties:
                     - `format` (string, standaard "mp3") - Een van: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (integer 32-320, standaard 192) - Uitvoerbitrate in kbps
+                    - `mode` (string, standaard "bitrate") - Een van: bitrate, targetSize
+                    - `bitrateKbps` (integer 32-320, standaard 192) - Uitvoerbitrate in kbps. Gebruikt wanneer de modus "bitrate" is
+                    - `targetSizeKb` (getal, vereist bij modus "targetSize") - Doelbestandsgrootte in KB, waarbij 1 KB = 1000 bytes. De doelmodus vereist mp3- of m4a-uitvoer en leidt een constante bitrate af uit de gemeten duur, nooit onder 32 kbps; de respons voegt dan `targetKb`, `targetMet` en de gekozen `bitrateKbps` toe. Andere formaten worden geweigerd met AUDIO_TARGET_FORMAT_UNSUPPORTED, en een doel onder de ondergrens met AUDIO_TARGET_UNREACHABLE
             example:
               file: photo.png
               settings: '{}'
@@ -31953,9 +31957,9 @@ x-i18n:
       provenance: machine
       outputHash: 119df85dd99c
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: f5e7f4e3edd3
+      outputHash: '353208058e23'
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32193,9 +32197,9 @@ x-i18n:
       provenance: machine
       outputHash: f2109de3fff1
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 0ba4121c0814
+      outputHash: 72ef265efa2b
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -38073,9 +38077,9 @@ x-i18n:
       provenance: machine
       outputHash: 2abf8651618a
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: e8e2bfc41b45
+      outputHash: a6701d15a896
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38741,9 +38745,9 @@ x-i18n:
       provenance: machine
       outputHash: 845eaffe6cf0
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: a20b7851479b
       provenance: machine
-      outputHash: aefce8bc545e
+      outputHash: 72d1f7c91bb1
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

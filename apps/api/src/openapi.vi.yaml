@@ -10995,7 +10995,7 @@ paths:
       tags:
         - Video
       summary: Nén video
-      description: Thu nhỏ kích thước tệp video với kiểm soát chất lượng.
+      description: Thu nhỏ kích thước tệp video với kiểm soát chất lượng, hoặc nén đến kích thước tệp mục tiêu.
       security:
         - bearerAuth: []
       requestBody:
@@ -11015,8 +11015,10 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `quality` (chuỗi, mặc định "balanced") - Một trong: light, balanced, strong
+                    - `mode` (chuỗi, mặc định "quality") - Một trong: quality, targetSize
+                    - `quality` (chuỗi, mặc định "balanced") - Một trong: light, balanced, strong. Dùng khi chế độ là "quality"
                     - `resolution` (chuỗi, mặc định "original") - Một trong: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (số, bắt buộc với chế độ "targetSize") - Kích thước tệp mục tiêu tính bằng KB, trong đó 1 KB = 1000 byte. Chế độ mục tiêu luôn ghi MP4 H.264, tính tốc độ bit video từ thời lượng đã dò trừ đi bản âm thanh, và thử lại một lần với tốc độ bit thấp hơn nếu tệp vẫn vượt mục tiêu; phản hồi sau đó thêm `targetKb` và `targetMet`. Mục tiêu quá nhỏ để có hình ảnh xem được sẽ bị từ chối với TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13021,7 +13023,7 @@ paths:
       tags:
         - Audio
       summary: Chuyển đổi âm thanh
-      description: Chuyển đổi âm thanh giữa MP3, WAV, OGG và nhiều hơn nữa.
+      description: Chuyển đổi âm thanh giữa MP3, WAV, OGG và nhiều hơn nữa, hoặc nén đến kích thước tệp mục tiêu.
       security:
         - bearerAuth: []
       requestBody:
@@ -13042,7 +13044,9 @@ paths:
                   description: |
                     Chuỗi JSON với các tùy chọn:
                     - `format` (chuỗi, mặc định "mp3") - Một trong: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (số nguyên 32-320, mặc định 192) - Tốc độ bit đầu ra tính bằng kbps
+                    - `mode` (chuỗi, mặc định "bitrate") - Một trong: bitrate, targetSize
+                    - `bitrateKbps` (số nguyên 32-320, mặc định 192) - Tốc độ bit đầu ra tính bằng kbps. Dùng khi chế độ là "bitrate"
+                    - `targetSizeKb` (số, bắt buộc với chế độ "targetSize") - Kích thước tệp mục tiêu tính bằng KB, trong đó 1 KB = 1000 byte. Chế độ mục tiêu cần đầu ra mp3 hoặc m4a và tính tốc độ bit không đổi từ thời lượng đã dò, không bao giờ dưới 32 kbps; phản hồi sau đó thêm `targetKb`, `targetMet` và `bitrateKbps` đã chọn. Các định dạng khác bị từ chối với AUDIO_TARGET_FORMAT_UNSUPPORTED, và mục tiêu dưới ngưỡng tối thiểu với AUDIO_TARGET_UNREACHABLE
             example:
               file: photo.png
               settings: '{}'
@@ -32021,9 +32025,9 @@ x-i18n:
       provenance: machine
       outputHash: 10f3c0976e41
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 265a769659b3
+      outputHash: ae88d49c4f66
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32261,9 +32265,9 @@ x-i18n:
       provenance: machine
       outputHash: fc22bc95d3d0
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 2f50309c320a
+      outputHash: fb7786392863
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -38141,9 +38145,9 @@ x-i18n:
       provenance: machine
       outputHash: c0c3871143a7
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: a80a2fbad4ee
+      outputHash: 3757569ce901
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38809,9 +38813,9 @@ x-i18n:
       provenance: machine
       outputHash: c121a73616e7
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: a20b7851479b
       provenance: machine
-      outputHash: cb9b2b01c4fb
+      outputHash: 33ba52e6ee74
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

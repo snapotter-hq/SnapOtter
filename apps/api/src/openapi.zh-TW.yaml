@@ -10938,7 +10938,7 @@ paths:
       tags:
         - Video
       summary: 壓縮影片
-      description: 在可控品質下縮減影片檔案大小。
+      description: 在品質可控的前提下，或依目標檔案大小壓縮影片檔案。
       security:
         - bearerAuth: []
       requestBody:
@@ -10958,8 +10958,10 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `quality`（string，預設 "balanced"）- 可為：light、balanced、strong
+                    - `mode`（string，預設 "quality"）- 可為：quality、targetSize
+                    - `quality`（string，預設 "balanced"）- 可為：light、balanced、strong。模式為 "quality" 時使用
                     - `resolution`（string，預設 "original"）- 可為：original、1080p、720p、480p
+                    - `targetSizeKb`（數字，模式為 "targetSize" 時必填）- 目標檔案大小，單位 KB（1 KB = 1000 位元組）。目標模式一律寫入 H.264 MP4，依偵測到的長度扣除音軌計算影片位元率，若仍超過目標則以較低位元率重試一次；此時回應會附加 `targetKb` 與 `targetMet`。目標小到無法容納可觀看的畫面時，會以 TARGET_SIZE_EXCEEDED 拒絕
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -12961,7 +12963,7 @@ paths:
       tags:
         - Audio
       summary: 轉換音訊
-      description: 在 MP3、WAV、OGG 等格式之間轉換音訊。
+      description: 在 MP3、WAV、OGG 等格式之間轉換音訊，或壓縮至目標檔案大小。
       security:
         - bearerAuth: []
       requestBody:
@@ -12982,7 +12984,9 @@ paths:
                   description: |
                     選項的 JSON 字串：
                     - `format`（string，預設 "mp3"）- 可為：mp3、wav、ogg、flac、m4a
-                    - `bitrateKbps`（integer 32-320，預設 192）- 輸出位元率（kbps）
+                    - `mode`（string，預設 "bitrate"）- 可為：bitrate、targetSize
+                    - `bitrateKbps`（integer 32-320，預設 192）- 輸出位元率（kbps）。模式為 "bitrate" 時使用
+                    - `targetSizeKb`（數字，模式為 "targetSize" 時必填）- 目標檔案大小，單位 KB（1 KB = 1000 位元組）。目標模式需要 mp3 或 m4a 輸出，依偵測到的長度計算固定位元率，且不低於 32 kbps；此時回應會附加 `targetKb`、`targetMet` 以及所選的 `bitrateKbps`。其他格式會以 AUDIO_TARGET_FORMAT_UNSUPPORTED 拒絕，低於下限的目標會以 AUDIO_TARGET_UNREACHABLE 拒絕
             example:
               file: photo.png
               settings: '{}'
@@ -31935,9 +31939,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f810fa95ad6
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: f343e2f983a2
+      outputHash: dd0d246a8fe5
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32175,9 +32179,9 @@ x-i18n:
       provenance: machine
       outputHash: 796ff116d952
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 9d739a0896b4
+      outputHash: 77c9c9c5c809
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -38055,9 +38059,9 @@ x-i18n:
       provenance: machine
       outputHash: a8bd3c97ee8d
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 293fbd43d8f5
+      outputHash: d3e5e9b80bd6
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38723,9 +38727,9 @@ x-i18n:
       provenance: machine
       outputHash: d7c1ca8c15dc
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: a20b7851479b
       provenance: machine
-      outputHash: 886ae35521c1
+      outputHash: aac30a1dc8c2
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
