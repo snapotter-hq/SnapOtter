@@ -626,6 +626,7 @@ function buildBaseTheme() {
               { text: "Booklet PDF", link: "/tools/pdf/booklet-pdf" },
               { text: "Watermark PDF", link: "/tools/pdf/watermark-pdf" },
               { text: "PDF Page Numbers", link: "/tools/pdf/pdf-page-numbers" },
+              { text: "Fill PDF Form", link: "/tools/pdf/fill-pdf-form" },
               { text: "Flatten PDF", link: "/tools/pdf/flatten-pdf" },
               { text: "Redact PDF", link: "/tools/pdf/redact-pdf" },
               { text: "Sign PDF", link: "/tools/pdf/sign-pdf" },
