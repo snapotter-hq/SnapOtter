@@ -5062,6 +5062,9 @@ export const tr: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Sunucu çözümleme hatası",
+      imageTooLarge: "Bu görüntü tarayıcıda düzenlenemeyecek kadar büyük. Önce küçültün.",
+      corsBlocked:
+        "Görüntü sunucusu çapraz kaynak erişimini engelliyor. Sunucuda CORS'a izin verin ve tekrar deneyin.",
     },
     shapes: {
       shape: "Şekil",

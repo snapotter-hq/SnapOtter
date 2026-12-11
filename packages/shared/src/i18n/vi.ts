@@ -5040,6 +5040,8 @@ export const vi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Máy chủ giải mã thất bại",
+      imageTooLarge: "Ảnh này quá lớn để chỉnh sửa trong trình duyệt. Hãy thu nhỏ ảnh trước.",
+      corsBlocked: "Máy chủ ảnh chặn truy cập khác nguồn. Cho phép CORS trên máy chủ rồi thử lại.",
     },
     shapes: {
       shape: "Hình",

@@ -76,11 +76,17 @@ function useMenuDefinitions(callbacks: MenuBarCallbacks): MenuDef[] {
   const trimAction = useEditorStore((s) => s.trimCanvas);
   // These rebuild the bitmap and can fail, leaving the editor as it was; say so.
   const transformFailed = t.common.somethingWentWrong;
+  const transformMessages = {
+    tooLarge: t.editor.errors.imageTooLarge,
+    tainted: t.editor.errors.corsBlocked,
+  };
   const rotateCanvas = (degrees: 90 | 180 | 270) =>
-    runEditorAction(rotateAction(degrees), transformFailed);
-  const flipCanvasHorizontal = () => runEditorAction(flipHorizontalAction(), transformFailed);
-  const flipCanvasVertical = () => runEditorAction(flipVerticalAction(), transformFailed);
-  const trimCanvas = () => runEditorAction(trimAction(), transformFailed);
+    runEditorAction(rotateAction(degrees), transformFailed, transformMessages);
+  const flipCanvasHorizontal = () =>
+    runEditorAction(flipHorizontalAction(), transformFailed, transformMessages);
+  const flipCanvasVertical = () =>
+    runEditorAction(flipVerticalAction(), transformFailed, transformMessages);
+  const trimCanvas = () => runEditorAction(trimAction(), transformFailed, transformMessages);
   const toggleFilter = useEditorStore((s) => s.toggleFilter);
   const toggleRulers = useEditorStore((s) => s.toggleRulers);
   const toggleGrid = useEditorStore((s) => s.toggleGrid);

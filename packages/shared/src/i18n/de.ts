@@ -5088,6 +5088,10 @@ export const de: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Server-Dekodierung fehlgeschlagen",
+      imageTooLarge:
+        "Dieses Bild ist zu groß, um es im Browser zu bearbeiten. Verkleinere es zuerst.",
+      corsBlocked:
+        "Der Bildhost blockiert Zugriffe von anderen Ursprüngen. Erlaube CORS auf dem Host und versuche es erneut.",
     },
     shapes: {
       shape: "Form",

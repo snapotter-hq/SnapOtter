@@ -1,6 +1,6 @@
 // apps/web/src/stores/editor-store.ts
 
-import { ANALYTICS_EVENTS } from "@snapotter/shared";
+import { ANALYTICS_EVENTS, SafeError } from "@snapotter/shared";
 import { temporal } from "zundo";
 import { create } from "zustand";
 import {
@@ -95,6 +95,23 @@ function rejectDecode(err: unknown): Error {
   return error;
 }
 
+/**
+ * Codes for the two rebake failures the user can fix, so the toast can name the
+ * fix instead of saying "Something went wrong" (#2117). The rest fall back to
+ * the caller's message.
+ */
+export const EDITOR_TOO_LARGE = "EDITOR_TOO_LARGE";
+export const EDITOR_TAINTED = "EDITOR_TAINTED";
+
+/** A rebake refusal that keeps its cause and, when known, a stable code. */
+function editorFailure(message: string, code?: string, cause?: unknown): SafeError {
+  return new SafeError(message, {
+    kind: "operational",
+    ...(code ? { code } : {}),
+    cause,
+  });
+}
+
 function isDecodeFailure(err: unknown): boolean {
   return typeof err === "object" && err !== null && decodeFailures.has(err);
 }
@@ -144,18 +161,30 @@ function drawToCanvasDataUrl(
   // A canvas with no pixels also comes back from toDataURL as "data:,", which would
   // read as "too large" below. Say what's actually wrong.
   if (!(width >= 1) || !(height >= 1)) {
-    throw new Error("Nothing to draw: the canvas would have no pixels");
+    throw editorFailure("Nothing to draw: the canvas would have no pixels", "EDITOR_EMPTY");
   }
   const off = document.createElement("canvas");
   off.width = width;
   off.height = height;
   const ctx = off.getContext("2d");
-  if (!ctx) throw new Error("2D canvas is unavailable");
+  if (!ctx) throw editorFailure("2D canvas is unavailable", "EDITOR_CANVAS_UNAVAILABLE");
   draw(ctx);
-  const out = off.toDataURL("image/png");
+  let out: string;
+  try {
+    out = off.toDataURL("image/png");
+  } catch (err) {
+    // A cross-origin photo without CORS taints the canvas and makes toDataURL
+    // throw SecurityError. The user can fix it on the host (#2117).
+    if (err instanceof DOMException && err.name === "SecurityError") {
+      throw editorFailure("The image host blocks cross-origin access", EDITOR_TAINTED, err);
+    }
+    throw err;
+  }
   // Past the browser's canvas size limit Chromium/WebKit hand back an empty URL
   // instead of throwing, which would blank the image.
-  if (out === "data:,") throw new Error("Canvas is larger than this browser can draw");
+  if (out === "data:,") {
+    throw editorFailure("Canvas is larger than this browser can draw", EDITOR_TOO_LARGE);
+  }
   return out;
 }
 
@@ -186,7 +215,9 @@ function renderSourceBitmap(
 ): Promise<string> {
   if (!(width >= 1) || !(height >= 1)) {
     return Promise.reject(
-      rejectDecode(new Error("Nothing to draw: the canvas would have no pixels")),
+      rejectDecode(
+        editorFailure("Nothing to draw: the canvas would have no pixels", "EDITOR_EMPTY"),
+      ),
     );
   }
   decodesStarted++;
@@ -211,12 +242,20 @@ function renderSourceBitmap(
       img.onerror = null;
       // Stop the request too, or a hung fetch keeps running for a result nobody awaits.
       img.src = "";
-      reject(rejectDecode(new Error("Timed out reloading the source image")));
+      reject(
+        rejectDecode(
+          editorFailure("Timed out reloading the source image", "EDITOR_SOURCE_TIMEOUT"),
+        ),
+      );
     }, SOURCE_RELOAD_TIMEOUT_MS);
     img.onerror = () => {
       clearTimeout(timer);
       activeDecodes.delete(cancel);
-      reject(rejectDecode(new Error("Could not reload the source image")));
+      reject(
+        rejectDecode(
+          editorFailure("Could not reload the source image", "EDITOR_SOURCE_UNAVAILABLE"),
+        ),
+      );
     };
     img.onload = () => {
       clearTimeout(timer);

@@ -4971,6 +4971,8 @@ export const th: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "การถอดรหัสจากเซิร์ฟเวอร์ล้มเหลว",
+      imageTooLarge: "รูปภาพนี้ใหญ่เกินไปสำหรับแก้ไขในเบราว์เซอร์ ย่อขนาดก่อน",
+      corsBlocked: "โฮสต์รูปภาพบล็อกการเข้าถึงข้ามต้นทาง อนุญาต CORS บนโฮสต์แล้วลองอีกครั้ง",
     },
     shapes: {
       shape: "รูปทรง",

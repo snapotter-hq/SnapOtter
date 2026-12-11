@@ -4702,6 +4702,8 @@ export const zhTW: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "伺服器解碼失敗",
+      imageTooLarge: "此圖片太大，瀏覽器無法編輯。請先縮小圖片。",
+      corsBlocked: "圖片主機封鎖了跨來源存取。請在主機上允許 CORS 後再試一次。",
     },
     shapes: {
       shape: "形狀",
