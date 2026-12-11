@@ -10990,7 +10990,7 @@ paths:
       tags:
         - Video
       summary: 비디오 압축
-      description: 품질 제어로 비디오 파일 크기를 줄입니다.
+      description: 품질 제어 또는 목표 파일 크기에 맞춰 비디오 파일 크기를 줄입니다.
       security:
         - bearerAuth: []
       requestBody:
@@ -11010,8 +11010,10 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `quality` (문자열, 기본값 "balanced") - 다음 중 하나: light, balanced, strong
+                    - `mode` (문자열, 기본값 "quality") - 다음 중 하나: quality, targetSize
+                    - `quality` (문자열, 기본값 "balanced") - 다음 중 하나: light, balanced, strong. 모드가 "quality"일 때 사용
                     - `resolution` (문자열, 기본값 "original") - 다음 중 하나: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (숫자, 모드가 "targetSize"일 때 필수) - KB 단위의 목표 파일 크기(1 KB = 1000바이트). 대상 모드는 항상 H.264 MP4로 쓰고, 감지된 길이에서 오디오 트랙을 뺀 값으로 비디오 비트레이트를 계산하며, 결과가 여전히 목표를 넘으면 더 낮은 비트레이트로 한 번 더 시도합니다. 이때 응답에 `targetKb`와 `targetMet`이 추가됩니다. 시청 가능한 화질을 감당할 수 없을 만큼 작은 목표는 TARGET_SIZE_EXCEEDED로 거부됩니다
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13016,7 +13018,7 @@ paths:
       tags:
         - Audio
       summary: 오디오 변환
-      description: MP3, WAV, OGG 등의 형식 간에 오디오를 변환합니다.
+      description: MP3, WAV, OGG 등의 형식 간에 오디오를 변환하거나 목표 파일 크기로 압축합니다.
       security:
         - bearerAuth: []
       requestBody:
@@ -13037,7 +13039,9 @@ paths:
                   description: |
                     옵션이 담긴 JSON 문자열:
                     - `format` (문자열, 기본값 "mp3") - 다음 중 하나: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (정수 32-320, 기본값 192) - 출력 비트레이트(kbps)
+                    - `mode` (문자열, 기본값 "bitrate") - 다음 중 하나: bitrate, targetSize
+                    - `bitrateKbps` (정수 32-320, 기본값 192) - 출력 비트레이트(kbps). 모드가 "bitrate"일 때 사용
+                    - `targetSizeKb` (숫자, 모드가 "targetSize"일 때 필수) - KB 단위의 목표 파일 크기(1 KB = 1000바이트). 대상 모드에는 mp3 또는 m4a 출력이 필요하며, 감지된 길이에서 고정 비트레이트를 계산하고 32 kbps 아래로 내려가지 않습니다. 이때 응답에 `targetKb`, `targetMet`, 선택된 `bitrateKbps`가 추가됩니다. 다른 형식은 AUDIO_TARGET_FORMAT_UNSUPPORTED로, 하한보다 작은 목표는 AUDIO_TARGET_UNREACHABLE로 거부됩니다
             example:
               file: photo.png
               settings: '{}'
@@ -32017,9 +32021,9 @@ x-i18n:
       provenance: machine
       outputHash: 28d87a660485
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 66c43c760ae6
+      outputHash: 7f8494c63ad1
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32257,9 +32261,9 @@ x-i18n:
       provenance: machine
       outputHash: cb7da2c116c1
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 59a8adce2be2
+      outputHash: d6fb58ddb03a
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -38137,9 +38141,9 @@ x-i18n:
       provenance: machine
       outputHash: 17fd224bba8f
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 2d1103a52c9e
+      outputHash: daebcee916c1
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38805,9 +38809,9 @@ x-i18n:
       provenance: machine
       outputHash: 65f8acd50400
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: a20b7851479b
       provenance: machine
-      outputHash: bca2365aed0b
+      outputHash: 312fc12738c6
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

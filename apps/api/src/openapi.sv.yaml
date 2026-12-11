@@ -10995,7 +10995,7 @@ paths:
       tags:
         - Video
       summary: Komprimera video
-      description: Minska videofilstorleken med kvalitetskontroll.
+      description: Minska videofilstorleken med kvalitetskontroll eller komprimera till en målfilstorlek.
       security:
         - bearerAuth: []
       requestBody:
@@ -11015,8 +11015,10 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `quality` (string, standard "balanced") - Ett av: light, balanced, strong
+                    - `mode` (string, standard "quality") - Ett av: quality, targetSize
+                    - `quality` (string, standard "balanced") - Ett av: light, balanced, strong. Används när läget är "quality"
                     - `resolution` (string, standard "original") - Ett av: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (tal, krävs med läget "targetSize") - Målfilstorlek i KB, där 1 KB = 1000 byte. Målläget skriver alltid H.264 MP4, härleder en videobitrate från den avlästa längden minus ljudspåret och försöker en gång till med lägre bitrate; svaret lägger då till `targetKb` och `targetMet`. Ett mål som är för litet för en tittbar bild avvisas med TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13021,7 +13023,7 @@ paths:
       tags:
         - Audio
       summary: Konvertera ljud
-      description: Konvertera ljud mellan MP3, WAV, OGG med mera.
+      description: Konvertera ljud mellan MP3, WAV, OGG med mera eller komprimera till en målfilstorlek.
       security:
         - bearerAuth: []
       requestBody:
@@ -13042,7 +13044,9 @@ paths:
                   description: |
                     JSON-sträng med alternativ:
                     - `format` (string, standard "mp3") - Ett av: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (heltal 32-320, standard 192) - Utdatabithastighet i kbps
+                    - `mode` (string, standard "bitrate") - Ett av: bitrate, targetSize
+                    - `bitrateKbps` (heltal 32-320, standard 192) - Utdatabithastighet i kbps. Används när läget är "bitrate"
+                    - `targetSizeKb` (tal, krävs med läget "targetSize") - Målfilstorlek i KB, där 1 KB = 1000 byte. Målläget kräver mp3- eller m4a-utdata och räknar ut en konstant bitrate från den avlästa längden, aldrig under 32 kbps; svaret lägger då till `targetKb`, `targetMet` och den valda `bitrateKbps`. Andra format avvisas med AUDIO_TARGET_FORMAT_UNSUPPORTED, och ett mål under golvet med AUDIO_TARGET_UNREACHABLE
             example:
               file: photo.png
               settings: '{}'
@@ -32018,9 +32022,9 @@ x-i18n:
       provenance: machine
       outputHash: 6bb67d94df95
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 20d6a9c05a43
+      outputHash: ce5814b32648
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32258,9 +32262,9 @@ x-i18n:
       provenance: machine
       outputHash: 25f376e3ae18
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: e54d96f1cc7c
+      outputHash: be13c9b54305
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -38138,9 +38142,9 @@ x-i18n:
       provenance: machine
       outputHash: 7030d6dd00b8
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: d6223826a242
+      outputHash: 3bb45ca2f8be
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38806,9 +38810,9 @@ x-i18n:
       provenance: machine
       outputHash: 10f84db4f602
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: a20b7851479b
       provenance: machine
-      outputHash: 5edc0d1ab625
+      outputHash: f35d62a83724
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

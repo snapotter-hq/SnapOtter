@@ -1,13 +1,14 @@
 ---
-description: "Converti l'audio tra i formati MP3, WAV, OGG, FLAC e M4A."
-i18n_source_hash: 27fd2f49f472
+description: "Converti l'audio tra i formati MP3, WAV, OGG, FLAC e M4A, o a una dimensione file target."
+i18n_source_hash: 7a3c4828e209
 i18n_provenance: human
-i18n_output_hash: 6e412e45cdc2
+i18n_output_hash: 57a7686ff025
+i18n_hash_version: 2
 ---
 
 # Converti audio {#convert-audio}
 
-Converti i file audio tra i formati comuni tra cui MP3, WAV, OGG, FLAC e M4A, con bitrate di output e frequenza di campionamento configurabili.
+Converti i file audio tra i formati comuni, inclusi MP3, WAV, OGG, FLAC e M4A, con bitrate e frequenza di campionamento configurabili, oppure comprimili a una dimensione file target per rientrare in un limite di caricamento.
 
 ## Endpoint API {#api-endpoint}
 
@@ -20,16 +21,29 @@ Accetta dati di form multipart con un file audio e un campo JSON `settings`.
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
 | format | string | No | `"mp3"` | Formato di output: `mp3`, `wav`, `ogg`, `flac`, `m4a` |
-| bitrateKbps | integer | No | `192` | Bitrate di output in kbps (da 32 a 320) |
+| mode | string | No | `"bitrate"` | Modalità di conversione: `bitrate` o `targetSize` |
+| bitrateKbps | integer | No | `192` | Bitrate di output in kbps (da 32 a 320). Usato quando la modalità è `bitrate` |
+| targetSizeKb | number | No | - | Dimensione file target in KB (1 KB = 1000 byte). Obbligatoria quando la modalità è `targetSize`. Solo `mp3` e `m4a` possono rispettarla |
 | sampleRate | integer | No | frequenza originale | Frequenza di campionamento di output in Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` o `96000`. Ometti per mantenere la frequenza originale |
 
 ## Esempio di richiesta {#example-request}
+
+Converti in MP3 a 192 kbps:
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/audio/convert-audio \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@audio.mp3" \
   -F 'settings={"format": "mp3", "bitrateKbps": 192, "sampleRate": 44100}'
+```
+
+Comprimi a un target di 5 MB:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/audio/convert-audio \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@audio.wav" \
+  -F 'settings={"format": "mp3", "mode": "targetSize", "targetSizeKb": 5000}'
 ```
 
 ## Esempio di risposta {#example-response}
@@ -50,3 +64,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/convert-audio \
 - L'output MP3 supporta frequenze di campionamento fino a 48000 Hz. L'opzione 96000 Hz si applica solo a WAV, OGG, FLAC e M4A.
 - Il bitrate MP3 è limitato dalla frequenza di campionamento: al massimo 64 kbps a 8000 Hz e 160 kbps a 16000 o 22050 Hz. Le richieste superiori al limite vengono rifiutate invece di essere ridotte silenziosamente.
 - Il nome del file di output mantiene il nome originale con la nuova estensione.
+- Nella modalità `targetSize`, lo strumento calcola un bitrate costante dal target e dalla durata rilevata dell'audio, così l'output resta al target o sotto. Il risultato del job aggiunge `targetKb`, `targetMet: true` e il `bitrateKbps` scelto.
+- La modalità target richiede output `mp3` o `m4a`: sono gli encoder a bitrate costante la cui dimensione segue il bitrate. `wav`, `flac` e `ogg` vengono rifiutati con `AUDIO_TARGET_FORMAT_UNSUPPORTED`.
+- La modalità target non scende mai sotto 32 kbps. Un target troppo piccolo per il clip a quella soglia viene rifiutato con `AUDIO_TARGET_UNREACHABLE`, e il messaggio indica la dimensione più piccola raggiungibile dall'audio. Se la durata non può essere rilevata, la richiesta fallisce con `AUDIO_DURATION_UNKNOWN`.
+- Nella modalità target MP3, il bitrate calcolato viene abbassato al limite del formato per le basse frequenze di campionamento in uscita (64 kbps a 8000 Hz, 160 kbps a 16000 o 22050 Hz). Il file quindi diventa solo più piccolo.
