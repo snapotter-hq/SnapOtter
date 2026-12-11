@@ -3,6 +3,11 @@ import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
+import {
+  defaultPixelateBlockSize,
+  PIXELATE_BLOCK_SIZE_MAX,
+  PIXELATE_BLOCK_SIZE_MIN,
+} from "@/lib/pixelate-defaults";
 import { useFileStore } from "@/stores/file-store";
 
 type PixelateMode = "whole" | "selection";
@@ -21,7 +26,9 @@ export function PixelateSettings({
   const { processFiles, processAllFiles, processing, error, downloadUrl, progress } =
     useToolProcessor("pixelate");
 
-  const [blockSize, setBlockSize] = useState(12);
+  // null until the user moves the slider, so a new image picks up the size
+  // scaled to its long edge (#5734).
+  const [blockSize, setBlockSize] = useState<number | null>(null);
   const [mode, setMode] = useState<PixelateMode>("whole");
 
   // Natural image dimensions (for converting normalized box to pixel region).
@@ -53,6 +60,10 @@ export function PixelateSettings({
     entry?.originalWidth != null && entry?.originalHeight != null
       ? { w: entry.originalWidth, h: entry.originalHeight }
       : dims;
+
+  // The value the slider shows and the panel sends. Untouched, it follows the
+  // image; once the user moves the slider, their choice wins (#5734).
+  const resolvedBlockSize = blockSize ?? defaultPixelateBlockSize(effectiveDims);
 
   // Normalized selection box in 0..1 (default centered 40x40%)
   const [boxX, setBoxX] = useState(0.3);
@@ -184,7 +195,7 @@ export function PixelateSettings({
   }, [mode, boxX, boxY, boxW, boxH, handlePointerDown, handlePointerMove, handlePointerUp]);
 
   const handleProcess = () => {
-    const settings: Record<string, unknown> = { blockSize };
+    const settings: Record<string, unknown> = { blockSize: resolvedBlockSize };
     if (mode === "selection" && effectiveDims) {
       const W = effectiveDims.w;
       const H = effectiveDims.h;
@@ -248,14 +259,14 @@ export function PixelateSettings({
           <label htmlFor="pixelate-block-size" className="text-xs text-muted-foreground">
             {t.toolSettings.pixelate.blockSize}
           </label>
-          <span className="text-xs font-mono text-foreground">{blockSize}px</span>
+          <span className="text-xs font-mono text-foreground">{resolvedBlockSize}px</span>
         </div>
         <input
           id="pixelate-block-size"
           type="range"
-          min={2}
-          max={128}
-          value={blockSize}
+          min={PIXELATE_BLOCK_SIZE_MIN}
+          max={PIXELATE_BLOCK_SIZE_MAX}
+          value={resolvedBlockSize}
           onChange={(e) => setBlockSize(Number(e.target.value))}
           className="w-full mt-1"
         />
