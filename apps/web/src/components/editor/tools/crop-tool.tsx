@@ -97,7 +97,10 @@ export function useCropTool(): CropToolApi {
 
   const applyCrop = useCallback(() => {
     if (useEditorStore.getState().rebaking) return;
-    runEditorAction(applyCropAction(), t.common.somethingWentWrong);
+    runEditorAction(applyCropAction(), t.common.somethingWentWrong, {
+      tooLarge: t.editor.errors.imageTooLarge,
+      tainted: t.editor.errors.corsBlocked,
+    });
   }, [applyCropAction, t]);
 
   const cancelCrop = useCallback(() => {

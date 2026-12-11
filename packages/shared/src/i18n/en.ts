@@ -4981,6 +4981,9 @@ export const en = {
     },
     errors: {
       serverDecodeFailed: "Server decode failed",
+      imageTooLarge: "This image is too large for the browser to edit. Shrink it first.",
+      corsBlocked:
+        "The image host blocks cross-origin access. Allow CORS on the host and try again.",
     },
     shapes: {
       shape: "Shape",

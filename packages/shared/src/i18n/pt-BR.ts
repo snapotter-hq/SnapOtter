@@ -5062,6 +5062,10 @@ export const ptBR: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Falha na decodificação do servidor",
+      imageTooLarge:
+        "Esta imagem é grande demais para ser editada no navegador. Reduza-a primeiro.",
+      corsBlocked:
+        "O host da imagem bloqueia o acesso entre origens. Permita CORS no host e tente novamente.",
     },
     shapes: {
       shape: "Forma",

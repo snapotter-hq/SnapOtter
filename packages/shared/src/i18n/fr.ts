@@ -5083,6 +5083,10 @@ export const fr: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Échec du décodage serveur",
+      imageTooLarge:
+        "Cette image est trop grande pour être modifiée dans le navigateur. Réduisez-la d'abord.",
+      corsBlocked:
+        "L'hôte de l'image bloque l'accès entre origines. Autorisez CORS sur l'hôte, puis réessayez.",
     },
     shapes: {
       shape: "Forme",

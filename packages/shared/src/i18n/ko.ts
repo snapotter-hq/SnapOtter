@@ -4979,6 +4979,9 @@ export const ko: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "서버 디코딩 실패",
+      imageTooLarge: "이 이미지는 브라우저에서 편집하기에 너무 큽니다. 먼저 크기를 줄이세요.",
+      corsBlocked:
+        "이미지 호스트가 교차 출처 접근을 차단합니다. 호스트에서 CORS를 허용한 후 다시 시도하세요.",
     },
     shapes: {
       shape: "도형",

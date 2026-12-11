@@ -4702,6 +4702,8 @@ export const zhCN: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "服务器解码失败",
+      imageTooLarge: "此图片太大，浏览器无法编辑。请先缩小图片。",
+      corsBlocked: "图片主机阻止了跨源访问。请在主机上允许 CORS 后重试。",
     },
     shapes: {
       shape: "形状",

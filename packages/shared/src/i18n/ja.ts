@@ -5005,6 +5005,9 @@ export const ja: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "サーバーでのデコードに失敗しました",
+      imageTooLarge: "この画像はブラウザで編集するには大きすぎます。先に縮小してください。",
+      corsBlocked:
+        "画像のホストがクロスオリジンアクセスをブロックしています。ホストで CORS を許可してから再試行してください。",
     },
     shapes: {
       shape: "シェイプ",

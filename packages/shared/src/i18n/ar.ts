@@ -5075,6 +5075,9 @@ export const ar: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "فشل فك الترميز من الخادم",
+      imageTooLarge: "هذه الصورة كبيرة جدًا بحيث لا يستطيع المتصفح تحريرها. صغّرها أولًا.",
+      corsBlocked:
+        "يمنع مضيف الصورة الوصول من أصل مختلف. اسمح بـ CORS على المضيف ثم حاول مرة أخرى.",
     },
     shapes: {
       shape: "شكل",

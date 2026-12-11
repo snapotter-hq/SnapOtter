@@ -4787,6 +4787,9 @@ export const hi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "सर्वर डीकोड विफल",
+      imageTooLarge: "यह छवि ब्राउज़र में संपादित करने के लिए बहुत बड़ी है। पहले इसे छोटा करें।",
+      corsBlocked:
+        "छवि होस्ट क्रॉस-ओरिजिन एक्सेस को रोकता है। होस्ट पर CORS की अनुमति दें और फिर से प्रयास करें।",
     },
     shapes: {
       shape: "आकृति",

@@ -5077,6 +5077,10 @@ export const nl: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Server-decodering mislukt",
+      imageTooLarge:
+        "Deze afbeelding is te groot om in de browser te bewerken. Verklein hem eerst.",
+      corsBlocked:
+        "De imagehost blokkeert toegang van andere origins. Sta CORS toe op de host en probeer het opnieuw.",
     },
     shapes: {
       shape: "Vorm",
