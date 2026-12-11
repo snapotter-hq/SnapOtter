@@ -6284,6 +6284,7 @@ export const th: TranslationKeys = {
       goToImageInfo: "ไปที่ข้อมูลภาพ",
       processFile: "ประมวลผลไฟล์",
       downloadResult: "ดาวน์โหลดผลลัพธ์",
+      showShortcuts: "แสดงแป้นพิมพ์ลัด",
     },
     resources: {
       heading: "แหล่งข้อมูล",

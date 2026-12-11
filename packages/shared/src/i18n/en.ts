@@ -6322,6 +6322,7 @@ export const en = {
       goToImageInfo: "Go to Image Info",
       processFile: "Process file",
       downloadResult: "Download result",
+      showShortcuts: "Show keyboard shortcuts",
     },
     resources: {
       heading: "Resources",

@@ -6315,6 +6315,7 @@ export const ko: TranslationKeys = {
       goToImageInfo: "이미지 정보로 이동",
       processFile: "파일 처리",
       downloadResult: "결과 다운로드",
+      showShortcuts: "키보드 단축키 보기",
     },
     resources: {
       heading: "리소스",

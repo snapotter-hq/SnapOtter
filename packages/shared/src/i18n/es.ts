@@ -6422,6 +6422,7 @@ export const es: TranslationKeys = {
       goToImageInfo: "Ir a Info de imagen",
       processFile: "Procesar archivo",
       downloadResult: "Descargar resultado",
+      showShortcuts: "Mostrar atajos de teclado",
     },
     resources: {
       heading: "Recursos",

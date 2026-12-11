@@ -6468,6 +6468,7 @@ export const ru: TranslationKeys = {
       goToImageInfo: "Перейти к информации об изображении",
       processFile: "Обработать файл",
       downloadResult: "Скачать результат",
+      showShortcuts: "Показать сочетания клавиш",
     },
     resources: {
       heading: "Ресурсы",

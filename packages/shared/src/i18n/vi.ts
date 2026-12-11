@@ -6385,6 +6385,7 @@ export const vi: TranslationKeys = {
       goToImageInfo: "Đến Thông tin ảnh",
       processFile: "Xử lý tệp",
       downloadResult: "Tải kết quả",
+      showShortcuts: "Hiển thị phím tắt",
     },
     resources: {
       heading: "Tài nguyên",

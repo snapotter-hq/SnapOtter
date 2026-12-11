@@ -6120,6 +6120,7 @@ export const hi: TranslationKeys = {
       goToImageInfo: "इमेज जानकारी पर जाएं",
       processFile: "फ़ाइल प्रोसेस करें",
       downloadResult: "परिणाम डाउनलोड करें",
+      showShortcuts: "कीबोर्ड शॉर्टकट दिखाएँ",
     },
     resources: {
       heading: "संसाधन",

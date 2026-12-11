@@ -6464,6 +6464,7 @@ export const de: TranslationKeys = {
       goToImageInfo: "Zu Bildinformationen",
       processFile: "Datei verarbeiten",
       downloadResult: "Ergebnis herunterladen",
+      showShortcuts: "Tastenkürzel anzeigen",
     },
     resources: {
       heading: "Ressourcen",

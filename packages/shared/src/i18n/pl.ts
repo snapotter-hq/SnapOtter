@@ -6474,6 +6474,7 @@ export const pl: TranslationKeys = {
       goToImageInfo: "Przejdź do informacji o obrazie",
       processFile: "Przetwórz plik",
       downloadResult: "Pobierz wynik",
+      showShortcuts: "Pokaż skróty klawiszowe",
     },
     resources: {
       heading: "Zasoby",
