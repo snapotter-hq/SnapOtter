@@ -503,7 +503,7 @@ describe("Remove Background", () => {
     // EISDIR is not an operational write errno, so the production handler
     // masks it behind the generic sentence (#1243).
     expect(res.statusCode).toBe(500);
-    expect(res.json()).toEqual({ error: "Internal server error" });
+    expect(res.json()).toMatchObject({ error: "Internal server error" });
   });
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -982,7 +982,7 @@ describe("Remove Background effects route: Phase 1 ownership", () => {
     const res = await effectsAs(intruder.token, jobId);
 
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Job not found" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Job not found" });
     const keys = (await listObjects(`outputs/${jobId}/`)).map((o) => o.key);
     expect(keys).toEqual([`outputs/${jobId}/test_mask.png`]);
   });

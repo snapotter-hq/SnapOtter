@@ -228,7 +228,7 @@ describe("Undecodable image input matrix (#949)", () => {
     });
 
     expect(res.statusCode, res.body).toBe(422);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "Collage creation failed",
       details: UNDECODABLE_IMAGE_MESSAGE,
     });

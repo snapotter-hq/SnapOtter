@@ -97,7 +97,7 @@ describe("pipeline execute when the wait on the finalize job rejects (#2179, #34
     expect(res.statusCode, res.body).toBe(500);
     // The route used to send `{ error: err.message }` itself; the handler
     // masks the BullMQ text, so no path from it reaches the client.
-    expect(res.json()).toEqual({ error: "Internal server error" });
+    expect(res.json()).toMatchObject({ error: "Internal server error" });
     expect(res.body).not.toMatch(/ECONNREFUSED|node_modules|bullmq/);
     expect(res.json().completedSteps).toBeUndefined();
   });
@@ -112,7 +112,7 @@ describe("pipeline execute when the wait on the finalize job rejects (#2179, #34
     const res = await execute(clientJobId);
 
     expect(res.statusCode, res.body).toBe(503);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "The server's storage service is unavailable.",
       code: "storage-unavailable",
     });

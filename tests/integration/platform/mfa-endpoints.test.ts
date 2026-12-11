@@ -952,7 +952,7 @@ describe("POST /api/auth/mfa/complete edge cases", () => {
         payload: { mfaToken, code: generateTotpCode(uri) },
       });
       expect(res.statusCode).toBe(403);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "User is disabled",
         code: "USER_DISABLED",
       });

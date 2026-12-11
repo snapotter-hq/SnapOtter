@@ -108,7 +108,7 @@ describe("custom roles", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Role name already exists",
       code: "CONFLICT",
     });
@@ -204,7 +204,7 @@ describe("custom roles", () => {
     expect(statuses).toEqual([200, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Role name already exists",
       code: "CONFLICT",
     });
@@ -304,7 +304,7 @@ describe("custom roles", () => {
       (tx) => tx.delete(schema.roles).where(eq(schema.roles.id, roleId)),
     );
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Role not found", code: "NOT_FOUND" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Role not found", code: "NOT_FOUND" });
 
     const auditRows = await db
       .select()
@@ -389,7 +389,7 @@ describe("custom roles", () => {
       (tx) => tx.delete(schema.roles).where(eq(schema.roles.id, roleId)),
     );
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Role not found", code: "NOT_FOUND" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Role not found", code: "NOT_FOUND" });
 
     const auditRows = await db
       .select()

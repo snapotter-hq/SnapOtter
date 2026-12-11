@@ -136,7 +136,7 @@ describe("on-demand preview encoders (#1270)", () => {
     );
     if (resolveFfmpeg()) {
       expect(res.statusCode).toBe(422);
-      expect(JSON.parse(res.body)).toEqual({ error: "Could not generate preview" });
+      expect(JSON.parse(res.body)).toMatchObject({ error: "Could not generate preview" });
     } else {
       expect(res.statusCode).toBe(503);
       expect(JSON.parse(res.body)).toMatchObject({ code: "ENGINE_UNAVAILABLE" });

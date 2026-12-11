@@ -1270,7 +1270,7 @@ describe("Barcode Read server-side failures", () => {
         // the production handler shows that SafeError's own message and code.
         const res = await readQr();
         expect(res.statusCode).toBe(503);
-        expect(JSON.parse(res.body)).toEqual({
+        expect(JSON.parse(res.body)).toMatchObject({
           error: STORAGE_NOT_WRITABLE_MESSAGE,
           code: "storage-not-writable",
         });

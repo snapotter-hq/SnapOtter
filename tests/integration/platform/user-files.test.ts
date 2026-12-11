@@ -105,7 +105,7 @@ let app: TestApp["app"];
 let adminToken: string;
 
 beforeAll(async () => {
-  testApp = await buildTestApp({ envelope: true });
+  testApp = await buildTestApp();
   app = testApp.app;
   adminToken = await loginAsAdmin(app);
 });
