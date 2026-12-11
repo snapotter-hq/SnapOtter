@@ -9,7 +9,7 @@
  */
 
 import type { FastifyInstance } from "fastify";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { runPerFrame } from "../../../apps/api/src/lib/animated-image.js";
 import { decodeApngFrames, encodeApng, readApng } from "../../../apps/api/src/lib/apng.js";
@@ -86,7 +86,7 @@ describe("APNG compression options reach encodeApng once per frame (#5932)", () 
     const delays = info.frames.map((frame) => frame.delayMs);
     const maxOpts = { compressionLevel: 9, adaptiveFiltering: true };
 
-    const pngSpy = vi.spyOn(sharp.prototype, "png");
+    const pngSpy = vi.spyOn(sharp.prototype as Sharp, "png");
     let out: Buffer | undefined;
     let level9Count = 0;
     let totalCalls = 0;
@@ -132,7 +132,7 @@ describe("APNG compression options reach encodeApng once per frame (#5932)", () 
     const compress = getToolConfig("compress");
     if (!compress) throw new Error("compress must be registered");
 
-    const pngSpy = vi.spyOn(sharp.prototype, "png");
+    const pngSpy = vi.spyOn(sharp.prototype as Sharp, "png");
     let buffer: Buffer;
     let level9Count = 0;
     let totalCalls = 0;
