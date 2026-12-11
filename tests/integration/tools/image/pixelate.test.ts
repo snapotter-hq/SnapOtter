@@ -320,6 +320,42 @@ describe("Pixelate", () => {
     expect(colors.size).toBeGreaterThan(1);
   });
 
+  it("keeps the reported 10x10 default region from collapsing to one colour", async () => {
+    // The issue's repro: a 100x100 image, a 10x10 selection at the 10 percent
+    // floor, and no blockSize, so the 12 px server default rounded to a 1x1
+    // grid (#5978). Four quadrants meet inside the selection, so the clamped
+    // 2x2 grid cannot come back as one flat colour.
+    const size = 100;
+    const raw = Buffer.alloc(size * size * 3);
+    const quadrants = [
+      [255, 0, 0],
+      [0, 255, 0],
+      [0, 0, 255],
+      [255, 255, 255],
+    ];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const q = (y < size / 2 ? 0 : 2) + (x < size / 2 ? 0 : 1);
+        raw.set(quadrants[q], (y * size + x) * 3);
+      }
+    }
+    const image = await sharp(raw, { raw: { width: size, height: size, channels: 3 } })
+      .png()
+      .toBuffer();
+
+    const region: Box = { left: 45, top: 45, width: 10, height: 10 };
+    const { pixels, width } = await pixelate(image, { region });
+
+    const colors = new Set<string>();
+    for (let y = region.top; y < region.top + region.height; y++) {
+      for (let x = region.left; x < region.left + region.width; x++) {
+        const i = offset(width, x, y);
+        colors.add(`${pixels[i]},${pixels[i + 1]},${pixels[i + 2]},${pixels[i + 3]}`);
+      }
+    }
+    expect(colors.size).toBeGreaterThan(1);
+  });
+
   it("replaces a region of a transparent image instead of blending into it", async () => {
     // Compositing the mosaic with the default `over` blend lets the original
     // show through anywhere the block's averaged alpha is below 255, so a
