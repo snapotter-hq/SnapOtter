@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
 i18n_hash_version: 2
-i18n_output_hash: 2d2be55fedb2
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 0ae75f6305a3
+i18n_source_hash: 83e517e1fb84
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
 | `convert-video` | 비디오 변환 | `format`(mp4/mov/webm/avi/mkv), `quality`(high/balanced/small) |
-| `compress-video` | 비디오 압축 | `quality`(light/balanced/strong), `resolution`(original/1080p/720p/480p) |
+| `compress-video` | 비디오 압축 | `mode`(quality/targetSize), `quality`(light/balanced/strong), `resolution`(original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | 비디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise`(bool, 프레임 단위 정밀 컷) |
 | `mute-video` | 비디오 음소거 | - |
 | `video-to-gif` | 비디오를 GIF로 | `fps`(1-30), `width`, `startS`, `durationS`(최대 60초) |
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `bitrateKbps`(32-320) |
+| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `mode`(bitrate/targetSize), `bitrateKbps`(32-320), `targetSizeKb` |
 | `trim-audio` | 오디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 볼륨 조정 | `gainDb`(-30 ~ 30) |
 | `normalize-audio` | 오디오 정규화 | - (EBU R128, -16 LUFS) |

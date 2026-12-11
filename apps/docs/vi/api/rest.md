@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
 i18n_hash_version: 2
-i18n_output_hash: ad4468aa98ea
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 62754c0ffc2c
+i18n_source_hash: 83e517e1fb84
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
 | `convert-video` | Chuyển đổi Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Nén Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Nén Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Cắt Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, cắt chính xác từng khung hình) |
 | `mute-video` | Tắt tiếng Video | - |
 | `video-to-gif` | Video sang GIF | `fps` (1-30), `width`, `startS`, `durationS` (tối đa 60 giây) |
@@ -317,7 +317,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `convert-audio` | Chuyển đổi âm thanh | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Chuyển đổi âm thanh | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Cắt âm thanh | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Điều chỉnh âm lượng | `gainDb` (-30 đến 30) |
 | `normalize-audio` | Chuẩn hóa âm thanh | - (EBU R128, -16 LUFS) |

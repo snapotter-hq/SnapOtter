@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
 i18n_hash_version: 2
-i18n_output_hash: 7d258da231cc
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 6f9c9e1d4f89
+i18n_source_hash: 83e517e1fb84
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
 | `convert-video` | Konvertera video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Komprimera video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Komprimera video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Trimma video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, bildrutenoggrann klippning) |
 | `mute-video` | Tysta video | - |
 | `video-to-gif` | Video till GIF | `fps` (1-30), `width`, `startS`, `durationS` (max 60s) |
@@ -317,7 +317,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
-| `convert-audio` | Konvertera ljud | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Konvertera ljud | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Trimma ljud | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Justera volym | `gainDb` (-30 till 30) |
 | `normalize-audio` | Normalisera ljud | - (EBU R128, -16 LUFS) |
