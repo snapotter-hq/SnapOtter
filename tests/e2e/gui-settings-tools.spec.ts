@@ -76,7 +76,7 @@ test.describe("GUI Settings - Tools Tab (additional)", () => {
     // The Resize tool is listed with its name (toggle aria-label) and description
     await expect(dialog.getByRole("switch", { name: "Resize Image", exact: true })).toBeVisible();
     await expect(
-      dialog.getByText("Resize by pixels, percentage, or social media presets"),
+      dialog.getByText("Resize by pixels, percentage, or social media and exam photo presets"),
     ).toBeVisible();
   });
 });

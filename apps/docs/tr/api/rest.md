@@ -1,9 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: afdb5f803e63
-i18n_provenance: human
-i18n_output_hash: 6f2d6a48e2bd
 i18n_hash_version: 2
+i18n_output_hash: 3ec5ef7289da
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -168,11 +168,13 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement` ve 23 sosyal medya ön ayarı |
+| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
 | `crop` | Kırp | `left`, `top`, `width`, `height`, `unit` (px/yüzde) |
+| `document-scanner` | Belge Tara | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; yalnızca PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siyah kalır) |
 | `convert` | Dönüştür | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Sıkıştır | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Formlar için İmza | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### İyileştirme {#optimization}
 
@@ -182,6 +184,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 | `optimize-svg` | SVG Optimize Et | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Meta Verileri Kaldır | - |
 | `edit-metadata` | Meta Verileri Düzenle | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (enlem/boylam), `dateTime` |
+| `image-dpi` | Görüntü DPI ayarla | `dpi` (1-2400, ön ayarlar 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Toplu Yeniden Adlandır | `pattern` (`{n}`, `{date}`, `{original}` destekler), `startIndex`, `padding` |
 | `image-to-pdf` | Görüntüden PDF'ye | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Oluşturucu | `padding`, `backgroundColor`, `borderRadius` - tüm standart boyutları oluşturur |
@@ -291,7 +294,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Sesi Normalleştir | - (EBU R128) |
-| `aspect-pad` | En Boy Dolgusu | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | En Boy Dolgusu | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Bulanık Dolgu | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Videoya Filigran Ekle | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Videoyu Sabitle | `smoothing` (5-60, kare cinsinden) |
@@ -352,15 +355,18 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `pdfa-convert` | PDF/A Dönüştür | - (arşiv PDF/A-2) |
 | `crop-pdf` | PDF'yi Kırp | `mode` (uniform/sides/region), `margin` (0-2000 punto), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF Sayfalarını Yeniden Boyutlandır | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (varsayılan: true), `margin` (punto, 0-72, varsayılan 0) |
 | `booklet-pdf` | Kitapçık PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF'ye Filigran Ekle | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Sayfa Numaraları | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF'yi Düzleştir | - (formları ve ek açıklamaları sabitler) |
+| `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
+| `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF'den Word'e | - |
+| `extract-pdf-images` | PDF'ten Görsel Çıkar | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF'den Markdown'a | - (`.md` dosyası döndürür) |
 | `pdf-metadata` | PDF Meta Verileri | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Belge Dönüştür | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `chart-maker` | Grafik Oluşturucu | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV'den Excel'e | `sheet` (XLSX girişi için çalışma sayfası numarası) - çift yönlü |
 | `csv-json` | CSV'den JSON'a | `pretty` (bool) - çift yönlü |
+| `csv-to-sql` | CSV / Excel'den SQL'e | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX çalışma sayfası) |
 | `json-xml` | JSON'dan XML'e | `pretty` (bool) - çift yönlü |
 | `split-csv` | CSV'yi Böl | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV'leri Birleştir | - (çok dosyalı, eşleşen sütunlar) |

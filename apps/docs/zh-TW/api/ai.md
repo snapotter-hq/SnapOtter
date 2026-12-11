@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: af8747d713c1
+i18n_output_hash: 2381e5d1be95
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF
 | 參數 | 型別 | 預設值 | 說明 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 語言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。轉錄套件僅附帶 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目錄，或設定 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，並且在 CPU 上較慢 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 輸出格式 |
 
 ## 自動字幕 {#auto-subtitles}

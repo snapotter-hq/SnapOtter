@@ -402,6 +402,7 @@ Converts speech to text. Supports plain text, SRT, and VTT output formats.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Language: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper model size. Only `small` ships in the transcription bundle; the other sizes need a directory at `<MODELS_PATH>/faster-whisper-<size>` or `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, and they are slower on a CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Output format |
 
 ## Auto Subtitles {#auto-subtitles}

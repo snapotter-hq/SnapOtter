@@ -26,6 +26,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "resize",
   "compress",
   "crop",
+  "document-scanner",
   "rotate",
   "adjust-colors",
   "sharpening",
@@ -48,6 +49,8 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "image-enhancement",
   "strip-metadata",
   "vectorize",
+  "image-dpi",
+  "signature-for-forms",
 ] as const;
 
 // Non-preset image tools in TOOLS that are NOT in FACTORY_SINGLE_IMAGE_TOOLS:

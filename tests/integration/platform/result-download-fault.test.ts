@@ -279,7 +279,8 @@ describe("tool-result download fault classification (local mode)", () => {
       expect(vanishedRes.statusCode).toBe(503);
       expect(JSON.parse(vanishedRes.body)).toMatchObject({
         code: "storage-unavailable",
-        message: "The server's storage service is unavailable.",
+        // The handler shows a status-bearing SafeError's own message (#1243).
+        error: "The server's storage service is unavailable.",
       });
       expect(JSON.parse(vanishedRes.body).error).not.toMatch(/not found/i);
       expect(seenRequests).toEqual([

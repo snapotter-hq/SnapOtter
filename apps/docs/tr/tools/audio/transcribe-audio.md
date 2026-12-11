@@ -1,8 +1,8 @@
 ---
 description: "Yapay zeka destekli transkripsiyon ile konuşmayı metne dönüştürün."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 15ade8d343c4
+i18n_output_hash: 961e6e040e0f
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Bir ses dosyası ve JSON `settings` alanı içeren multipart form verisi kabul e
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Dil: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Whisper model boyutu: `tiny`, `base`, `small`, `medium`. Transkripsiyon paketinde yalnızca `small` bulunur; diğer boyutlar `<MODELS_PATH>/faster-whisper-<size>` dizinini veya `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` gerektirir ve CPU'da daha yavaştır |
 | outputFormat | string | No | `"txt"` | Çıktı formatı: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

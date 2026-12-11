@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: a39c9f874b28
-i18n_provenance: machine
-i18n_output_hash: 0937fc815c99
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: d3ef721fcf07
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `FEATURE_NOT_INSTALLED` | 409 lub 400 z trybu twarzy Smart Crop | Narzędzie lub jeden krok potoku albo przebiegu wsadowego wymaga pakietu, który nie jest zainstalowany. Treść zawiera `feature` (identyfikator pakietu) i `featureName`. | Zainstalować pakiet w Ustawieniach, a następnie spróbować ponownie. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Instalację lub import offline odrzucono, ponieważ biblioteki x86-64 pakietu wymagają AVX, a procesor tego serwera go nie ma. Nic nie zostało pobrane ani zainstalowane. Treść zawiera `feature` (identyfikator pakietu) i `reason` (`cpu-no-avx`). `GET /api/v1/features` zgłasza ten sam pakiet z `compatibility: "incompatible"` i `compatibilityReason: "cpu-no-avx"`. | Uruchomić SnapOtter na procesorze z AVX lub na arm64. Pozostałe pakiety nadal się instalują. |
 | `FEATURE_INSTALL_BUSY` | 409 | Anulowanie odrzucono, ponieważ instalator zapisuje we współdzielonym środowisku AI, a jego zatrzymanie w tym momencie zepsułoby każde zainstalowane narzędzie AI. | Poczekać na zakończenie instalacji, a następnie odinstalować pakiet, jeśli nie jest potrzebny. |
+| `install-lock-perms` | 503 | Plik blokady instalacji AI na woluminie danych należy do innego użytkownika i jest dostępny dla wszystkich, więc instalator nie przejmuje blokady. | Administrator poprawia własność woluminu danych, aby `PUID` i `PGID` odpowiadały użytkownikowi aplikacji, albo usuwa `<data>/ai/install.flock`, i ponawia próbę. |
 | `FEATURE_INCOMPATIBLE` | 501 lub 400, gdy Fast OCR dostaje język, którego nie potrafi odczytać | Zainstalowana funkcja nie obsługuje żądanej jakości ani języka. | Zmienić ustawienie lub zainstalować pakiet, który to obsługuje. |
 | `ENGINE_UNAVAILABLE` | 503 | Wymagany silnik nie mógł się uruchomić albo środowisko uruchomieniowe OCR zostało usunięte po walidacji żądania. | Ponowić próbę po naprawie lub ponownej instalacji funkcji przez administratora. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium nie jest zainstalowany, więc HTML na obraz nie może działać. | Poprosić administratora o instalację przeglądarki. |
@@ -164,12 +165,16 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `IMAGE_TOO_LARGE` | 400 | Obraz ma więcej pikseli, niż akceptuje dekoder. | Wysłać mniejszy obraz. |
 | `SVG_TOO_COMPLEX` | 400 | Rasteryzacja SVG nie zakończyła się w ciągu `JOB_TIMEOUT_FAST_S`. Zwykle przyczyną są filtry na kształtach, które powtarza `<use>`, ponieważ każda kopia ponownie rysuje filtr. | Uprościć filtry lub powtarzane kształty albo poprosić administratora o podniesienie limitu. |
 | `RESULT_TOO_LARGE` | 400 | Ustawienia dałyby obraz większy, niż dopuszcza enkoder lub limit pikseli. | Użyć mniejszego obrazu lub ustawień dających mniejszy wynik. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Ustaw DPI obrazu otrzymało plik WebP, GIF, AVIF lub JXL, a te kontenery nie przechowują rozdzielczości wydruku. | Najpierw przekonwertuj obraz na PNG, JPEG lub TIFF, a potem ustaw DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize przekroczył limit czasu silnika dla tego obrazu. | Spróbuj mniejszego obrazu lub większego docelowego rozmiaru. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice lub pandoc nie mogły otworzyć dokumentu. Może być uszkodzony, chroniony hasłem lub w innym formacie, niż wskazuje rozszerzenie. | Sprawdzić, czy plik otwiera się w aplikacji biurowej, a następnie wysłać go ponownie. |
 | `PDF_DAMAGED` | 400 | Silnik PDF wykrył uszkodzoną strukturę dokumentu. | Przepuścić plik przez Repair PDF, a następnie spróbować ponownie. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF jest zaszyfrowany i to narzędzie nie może go otworzyć. | Najpierw odblokować go za pomocą Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Plik nie ma strumienia audio, którego mogłoby użyć narzędzie audio. | Wysłać plik z dźwiękiem. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg nie mógł odczytać audio ani wideo: nie znalazł pakietów, parametrów kodeka, atomu `moov` ani danych, które potrafi sparsować. | Sprawdzić, czy plik odtwarza się w odtwarzaczu multimediów, lub wyeksportować go ponownie, a następnie spróbować ponownie. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Nie udało się odczytać długości dźwięku, więc nie można zaplanować docelowego rozmiaru pliku. | Użyj zamiast tego trybu bitrate albo wyeksportuj plik ponownie i spróbuj jeszcze raz. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Zażądano docelowego rozmiaru dla formatu wyjściowego, którego rozmiar pliku nie zależy od bitrate: Vorbis jest tutaj VBR, a FLAC i WAV są bezstratne. | Wybierz wyjście MP3 lub M4A albo przełącz na tryb bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Cel jest mniejszy niż to, co dźwięk może osiągnąć przy najniższym obsługiwanym bitrate. | Wybierz większy cel albo najpierw przytnij klip. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode otrzymało dane wejściowe, które nie są Base64. Białe znaki są ignorowane, a akceptowane są zarówno alfabet standardowy, jak i bezpieczny dla URL. | Sprawdzić tekst pod kątem zbłąkanych znaków lub ucięcia na końcu. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 jest prawidłowe, ale dekoduje się do danych binarnych, a nie tekstu UTF-8. | Zdekodować je narzędziem, które zapisuje plik zamiast pokazywać tekst. |
 | `PAGE_OUT_OF_RANGE` | 400 | Zakres stron wskazuje stronę, której PDF nie ma. | Sprawdzić liczbę stron i wysłać zakres mieszczący się w niej. |
@@ -183,6 +188,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresja lub limit rozmiaru zdjęcia paszportowego nie może zmieścić pliku poniżej żądanego rozmiaru, nawet po jego zmniejszeniu. | Zażądać większego rozmiaru docelowego lub najpierw przyciąć obraz. |
 | `TOO_MANY_PAGES` | 400 | OCR otrzymało żądanie przetworzenia większej liczby stron, niż obsługuje w jednym zadaniu. | Wybrać mniej stron za pomocą zakresu stron. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR wielostronicowego TIFF odczytał na jego stronach więcej niż 1 000 000 bajtów tekstu, co przekracza pojemność jednego wyniku. | Podzielić TIFF na mniejsze pliki i uruchomić OCR dla każdego z nich. |
+| `OCR_QUEUE_FAILED` | 503 | Serwer nie mógł dodać zadania OCR do kolejki, zwykle dlatego że Redis lub usługa kolejki jest nieosiągalna. | Spróbuj ponownie za chwilę. Jeśli problem się powtarza, sprawdź, czy Redis działa i jest osiągalny. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata stwierdziło, że istniejące dane EXIF obrazu są uszkodzone, więc nie może ich bezpiecznie przepisać. | Najpierw usunąć metadane za pomocą Remove Image Metadata, a następnie edytować. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML lub Markdown na PDF znalazło odwołanie do obrazu, arkusza stylów lub czcionki w sieci, których serwer nie pobiera. | Osadzić zasób w pliku (na przykład jako URI `data:`), a następnie spróbować ponownie. |
 
@@ -209,6 +215,12 @@ Trasa narzędzia lub przesyłania odpowiada 503, gdy serwer nie może zapisać p
 ## Potoki i przetwarzanie wsadowe {#pipeline-codes}
 
 Żądania potoków i przetwarzania wsadowego zwracają powyższe kody funkcji dla każdego kroku, który wymaga pakietu. Identyfikator zadania, który jest już używany, zwraca `CONFLICT` ze statusem 409. Należy wysłać nowy identyfikator zadania.
+
+Partia, która kończy się, ale przy pakowaniu nie znajduje jednego z przetworzonych plików, powoduje błąd zadania finalizacji i nie powstaje żaden ZIP.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Przetworzony plik zniknął przed spakowaniem partii, zwykle dlatego, że został usunięty, gdy partia jeszcze trwała. | Uruchom partię ponownie. |
 
 ## Ustawienia {#settings-codes}
 

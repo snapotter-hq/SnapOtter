@@ -1,9 +1,9 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: afdb5f803e63
-i18n_provenance: human
-i18n_output_hash: 90aa87d7aa48
 i18n_hash_version: 2
+i18n_output_hash: 5d681a687d6c
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Referensi REST API {#rest-api-reference}
@@ -168,11 +168,13 @@ Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compre
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 preset media sosial |
+| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID kanvas media sosial), `background` (warna padding hex untuk contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/persen) |
+| `document-scanner` | Pindai Dokumen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; hanya PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF tetap hitam) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Tanda Tangan untuk Formulir | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimasi {#optimization}
 
@@ -182,6 +184,7 @@ Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compre
 | `optimize-svg` | Optimasi SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Atur DPI Gambar | `dpi` (1-2400, preset 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk Rename | `pattern` (mendukung `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image to PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Generator | `padding`, `backgroundColor`, `borderRadius` - menghasilkan semua ukuran standar |
@@ -291,7 +294,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Reverse Video | - (maks 5 menit secara default; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, dalam frame) |
@@ -352,15 +355,18 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `pdfa-convert` | PDF/A Convert | - (PDF/A-2 arsip) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 poin), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ubah Ukuran Halaman PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default: true), `margin` (poin, 0-72, default 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (memanggang formulir dan anotasi) |
+| `fill-pdf-form` | Isi Formulir PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Sign PDF | Rute multipart kustom dengan PDF `file`, file tanda tangan `sig0`, `sig1`, dan array JSON `placements` |
 | `pdf-to-text` | PDF to Text | - |
+| `pdf-to-excel` | PDF ke Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Ekstrak Gambar dari PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF ke Markdown | - (mengembalikan file `.md`) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (nomor lembar kerja untuk input XLSX) - dua arah |
 | `csv-json` | CSV to JSON | `pretty` (bool) - dua arah |
+| `csv-to-sql` | CSV / Excel ke SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (lembar kerja XLSX) |
 | `json-xml` | JSON to XML | `pretty` (bool) - dua arah |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, kolom yang cocok) |

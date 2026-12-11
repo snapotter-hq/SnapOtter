@@ -53,7 +53,7 @@ export const uk: TranslationKeys = {
     pageNotFoundDescription: "Сторінка, яку ви шукаєте, не існує або була переміщена.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Укажіть ширину або висоту",
+    enterWidthOrHeight: "Укажіть ширину, висоту або пресет",
     enterPercentage: "Укажіть відсоток масштабування",
     percentageTooLarge: "Відсоток масштабування перевищує максимум",
     enterTargetSize: "Укажіть цільовий розмір",
@@ -719,11 +719,17 @@ export const uk: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Зміна розміру зображення",
-      description: "Зміна розміру в пікселях, відсотках або за шаблонами соцмереж",
+      description:
+        "Змінюйте розмір у пікселях, відсотках або за пресетами для соцмереж і екзаменаційних фото",
     },
     crop: {
       name: "Обрізка зображення",
       description: "Довільна обрізка, шаблони пропорцій, фігурна обрізка",
+    },
+    "document-scanner": {
+      name: "Сканувати документ",
+      description:
+        "Визначає край сторінки, виправляє перспективу й перетворює фото з телефона на рівний скан",
     },
     rotate: {
       name: "Обертання та відображення зображення",
@@ -732,7 +738,8 @@ export const uk: TranslationKeys = {
     convert: { name: "Конвертація зображення", description: "Конвертація між форматами зображень" },
     compress: {
       name: "Стиснення зображення",
-      description: "Зменшення розміру файлу за якістю або цільовим розміром",
+      description:
+        "Зменшуйте розмір файлу за якістю або цільовим розміром або збільшуйте до мінімуму",
     },
     "compress-image-to-20kb": {
       name: "Стиснення зображення до 20 KB",
@@ -754,6 +761,11 @@ export const uk: TranslationKeys = {
       name: "Стиснення зображення до 500 KB",
       description: "Зменшення розміру файлу зображення до 500 KB і менше",
     },
+    "signature-for-forms": {
+      name: "Підпис для форм",
+      description:
+        "Обріжте підпис за чорнилом, задайте точний розмір у пікселях і вкладіть його в ліміт KB",
+    },
     "optimize-for-web": {
       name: "Оптимізація для вебу",
       description:
@@ -770,6 +782,11 @@ export const uk: TranslationKeys = {
     "edit-metadata": {
       name: "Редагування метаданих зображення",
       description: "Редагування EXIF, IPTC, XMP, GPS, ключових слів і дат",
+    },
+    "image-dpi": {
+      name: "Задати DPI зображення",
+      description:
+        "Задайте або змініть роздільну здатність друку (DPI) і подивіться, яке DPI вже має файл",
     },
     "bulk-rename": {
       name: "Масове перейменування",
@@ -1085,7 +1102,8 @@ export const uk: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Відступи за пропорціями",
-      description: "Додати суцільні смуги для цільового співвідношення сторін",
+      description:
+        "Підгоньте відео під соціальне співвідношення сторін смугами, розмиттям або обрізанням",
     },
     "blur-pad": {
       name: "Розмиті відступи",
@@ -1343,6 +1361,10 @@ export const uk: TranslationKeys = {
       name: "Зведення PDF",
       description: "Вбудувати форми та анотації у вміст сторінок",
     },
+    "fill-pdf-form": {
+      name: "Заповнити PDF-форму",
+      description: "Введіть дані в поля PDF-форми та сплющте результат",
+    },
     "redact-pdf": {
       name: "Затирання PDF",
       description: "Назавжди видалити входження тексту (перевірене справжнє затирання)",
@@ -1351,6 +1373,10 @@ export const uk: TranslationKeys = {
       name: "PDF у текст",
       description: "Витягти простий текст з PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF в Excel",
+      description: "Витягти таблиці з PDF у книгу, один аркуш на таблицю",
+    },
     "pdf-to-markdown": {
       name: "PDF у Markdown",
       description: "Зберігає заголовки, списки й таблиці, якщо вони є в PDF",
@@ -1358,6 +1384,10 @@ export const uk: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF у Word",
       description: "Найкраще для текстових PDF; скановані сторінки потребують OCR",
+    },
+    "extract-pdf-images": {
+      name: "Витягти зображення з PDF",
+      description: "Витягує вбудовані зображення з PDF у початковій роздільності",
     },
     "pdf-metadata": {
       name: "Метадані PDF",
@@ -1401,6 +1431,10 @@ export const uk: TranslationKeys = {
     "csv-json": {
       name: "CSV у JSON",
       description: "Конвертувати між CSV та JSON в обох напрямках",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel у SQL",
+      description: "Перетворіть дані CSV, TSV або Excel на SQL-інструкції CREATE TABLE та INSERT",
     },
     "json-xml": {
       name: "JSON у XML",
@@ -1462,6 +1496,13 @@ export const uk: TranslationKeys = {
       cancelNotAllowed:
         "Не вдалося скасувати: ви вийшли із системи або вам не можна зупиняти цю обробку. Вона триває.",
       cancelFailed: "Не вдалося скасувати обробку. Вона триває, спробуйте ще раз.",
+      queuedWaiting: "У черзі, чекаємо вільного слота",
+      queuedPosition: {
+        one: "У черзі, позиція {count}",
+        few: "У черзі, позиції {count}",
+        many: "У черзі, позицій {count}",
+        other: "У черзі, позицій {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Ваш браузер не підтримує цей медіаформат.",
@@ -1623,6 +1664,12 @@ export const uk: TranslationKeys = {
       compressionMode: "Режим стиснення",
       targetSize: "Цільовий розмір",
       quality: "Якість",
+      minimumSize: "Мінімальний розмір",
+      submitMinSize: "Збільшити до {size} KB",
+      minSizeAlready: "Уже {size} KB, що не менше мінімуму {min} KB.",
+      minSizeRaised: "Збільшено до {size} KB, щоб досягти мінімуму {min} KB.",
+      minSizeUpscaled: "Збільшено до {width} × {height}, щоб досягти мінімуму {min} KB.",
+      minSizePadded: "Доповнено метаданими до {min} KB.",
       smallestFile: "Найменший файл",
       bestQuality: "Найкраща якість",
       submit: "Стиснути",
@@ -1630,10 +1677,38 @@ export const uk: TranslationKeys = {
       submitTarget: "Стиснути до {size} KB",
       resizedToFit: "Зменшено до {width} × {height}, щоб вміститися в {size} KB",
       batchResized: "Зменшено зображень: {count} з {total}, щоб уміститися в {size} KB.",
+      framesDroppedToFit: "Залишено кадрів: {kept} з {original}, щоб уміститися в {size} KB",
+      batchFramesDropped:
+        "Вилучено кадри із зображень: {count} з {total}, щоб уміститися в {size} KB.",
       progressLabel: "Стиснення",
       original: "Оригінал: {size} KB",
       processed: "Оброблено: {size} KB",
       saved: "Зекономлено: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Освітліть папір, обріжте за чорнилом і впишіть підпис у точний розмір у пікселях, який вимагає форма. Запуск відхиляється, якщо результат не вкладається в ліміт розміру.",
+      preset: "Розмір порталу",
+      presetCustom: "Власний розмір",
+      width: "Ширина (px)",
+      height: "Висота (px)",
+      background: "Фон",
+      white: "Білий",
+      transparent: "Прозорий",
+      format: "Формат",
+      transparentNeedsPng: "Прозорому фону потрібен PNG, тому файл зберігається як PNG.",
+      maxSizeKb: "Максимальний розмір (KB)",
+      capHint:
+        "Якщо підпис не вкладається в цей ліміт за точного розміру в пікселях, запуск завершується помилкою з числами, а не віддає завеликий файл.",
+      threshold: "Поріг чорнила",
+      thresholdHint:
+        "Нижче лишаються тільки темні штрихи; підніміть, щоб зберегти бліді лінії ручки.",
+      enterSize: "Спочатку вкажіть точний розмір у пікселях і ліміт розміру.",
+      submit: "Підготувати підпис",
+      submitBatch: "Підготувати підписів: {count}",
+      progressLabel: "Підготовка підпису",
+      progressLabelBatch: "Підготовка підписів: {count}",
+      resultSize: "{size} KB за {width} x {height} px",
     },
     resize: {
       auto: "Авто",
@@ -1665,6 +1740,17 @@ export const uk: TranslationKeys = {
       maxDimensionExceeded: "Використовуйте розмір від 1 до {max} px.",
       maxPercentageExceeded: "Використовуйте масштаб від 1 до {max}%.",
     },
+    examPresets: {
+      title: "Фото для іспиту та документів",
+      note: "Офіційні розміри фото й підпису для заявок, вступу та віз. Перед завантаженням стисніть до межі в КБ.",
+      photo: "Фото",
+      signature: "Підпис",
+      noPixels: "Розмір у пікселях не вказано",
+      kbRange: "{min}-{max} КБ",
+      kbMax: "До {max} КБ",
+      source: "Джерело:",
+      checked: "перевірено {date}",
+    },
     crop: {
       width: "Ширина",
       height: "Висота",
@@ -1688,6 +1774,25 @@ export const uk: TranslationKeys = {
       submitBatch: "Обрізати ({count} файлів)",
       progressLabel: "Обрізка",
       free: "Вільно",
+    },
+    "document-scanner": {
+      mode: "Вивід",
+      color: "Колір",
+      grayscale: "Відтінки сірого",
+      blackWhite: "Чорно-білий",
+      autoDetect: "Визначати краї сторінки автоматично",
+      autoDetectHint:
+        "Вимкніть це й задайте чотири кути вручну, якщо сторінка не виділяється на тлі.",
+      corners: "Кути сторінки (% ширини й висоти)",
+      topLeft: "Ліворуч угорі",
+      topRight: "Праворуч угорі",
+      bottomRight: "Праворуч унизу",
+      bottomLeft: "Ліворуч унизу",
+      x: "X",
+      y: "Y",
+      scan: "Сканувати документ",
+      scanBatch: "Сканувати документи ({count})",
+      scanning: "Сканування документа...",
     },
     rotate: {
       rotate90CounterClockwise: "Обернути на 90° проти годинникової стрілки",
@@ -1765,8 +1870,12 @@ export const uk: TranslationKeys = {
       viewOnMap: "Переглянути на карті",
       locationWarning:
         "Це зображення містить Ваше точне місцезнаходження. Рекомендуємо видалити GPS-дані перед публікацією.",
-      metadataSections: "Знайдено {count} розділ метаданих",
-      metadataSectionsPlural: "Знайдено {count} розділів метаданих",
+      metadataSections: {
+        one: "Знайдено {count} розділ метаданих",
+        few: "Знайдено {count} розділи метаданих",
+        many: "Знайдено {count} розділів метаданих",
+        other: "Знайдено {count} розділів метаданих",
+      },
       metadataRemoved: "Метадані видалено: {size} KB",
       submit: "Видалити метадані",
       progressLabel: "Видалення метаданих",
@@ -1835,6 +1944,26 @@ export const uk: TranslationKeys = {
       progressLabel: "Запис метаданих",
       inspectFailed: "Не вдалося проаналізувати файл",
     },
+    "image-dpi": {
+      targetDpi: "Цільове DPI",
+      mode: "Режим",
+      metadataOnly: "Змінити лише тег",
+      resample: "Пересемплувати пікселі",
+      currentDpi: "Поточне DPI",
+      noDensity: "DPI не знайдено",
+      noDensityHint:
+        "У цьому зображенні немає DPI, тому пікселі залишаться як є, а нове значення задасть лише розмір друку.",
+      readingDpi: "Читання DPI...",
+      dpiReadFailed: "Не вдалося прочитати DPI цього зображення. Ви все одно можете його задати.",
+      metadataOnlyOutcome:
+        "Пікселі залишаються {width} x {height}. Друк {widthIn} x {heightIn} дюйма.",
+      resampleOutcome: "Друк {widthIn} x {heightIn} дюйма. Пікселі стануть {width} x {height}.",
+      unsupportedFormat:
+        "Цей формат не зберігає роздільну здатність друку. Спершу перетворіть файл на PNG, JPEG або TIFF.",
+      submit: "Задати DPI",
+      submitBatch: "Задати DPI ({count} файлів)",
+      progressLabel: "Задання DPI",
+    },
     "bulk-rename": {
       pattern: "Шаблон",
       patternHint: "Змінні: {{index}}, {{padded}}, {{original}}",
@@ -1849,8 +1978,12 @@ export const uk: TranslationKeys = {
     "image-to-pdf": {
       preview: "Попередній перегляд",
       targetMetWithQuality: "Цільовий розмір досягнуто (якість JPEG: {quality}%)",
-      imageCount: "{count} зображення буде сконвертовано у {mode}",
-      imageCountPlural: "{count} зображень буде сконвертовано у {mode}",
+      imageCount: {
+        one: "{count} зображення буде сконвертовано у {mode}",
+        few: "{count} зображення буде сконвертовано у {mode}",
+        many: "{count} зображень буде сконвертовано у {mode}",
+        other: "{count} зображень буде сконвертовано у {mode}",
+      },
       singlePdfMode: "один PDF, одне зображення на сторінку",
       separatePdfMode: "окремі PDF, по одному на зображення",
       combineAllImages: "Об'єднати всі зображення в один PDF",
@@ -1888,17 +2021,33 @@ export const uk: TranslationKeys = {
       generatingPagePreviews: "Створення попередніх переглядів сторінок...",
       selectAll: "Вибрати все",
       deselectAll: "Скасувати вибір",
-      convertingSelected: "Конвертація {count} сторінки...",
-      convertingSelectedPlural: "Конвертація {count} сторінок...",
-      pagesConverted: "Сконвертовано {count} сторінку",
-      pagesConvertedPlural: "Сконвертовано {count} сторінок",
-      selectedOfPages: "Вибрано {selected} з {total} сторінки",
-      selectedOfPagesPlural: "Вибрано {selected} з {total} сторінок",
+      convertingSelected: {
+        one: "Конвертація {count} сторінки...",
+        few: "Конвертація {count} сторінок...",
+        many: "Конвертація {count} сторінок...",
+        other: "Конвертація {count} сторінок...",
+      },
+      pagesConverted: {
+        one: "Сконвертовано {count} сторінку",
+        few: "Сконвертовано {count} сторінки",
+        many: "Сконвертовано {count} сторінок",
+        other: "Сконвертовано {count} сторінок",
+      },
+      selectedOfPages: {
+        one: "Вибрано {selected} з {total} сторінки",
+        few: "Вибрано {selected} з {total} сторінок",
+        many: "Вибрано {selected} з {total} сторінок",
+        other: "Вибрано {selected} з {total} сторінок",
+      },
       pageAlt: "Сторінка {page}",
       dropPdf: "Перетягніть PDF сюди або натисніть для вибору",
       readingPdf: "Читання PDF...",
-      pageCount: "{count} сторінка",
-      pageCountPlural: "{count} сторінок",
+      pageCount: {
+        one: "{count} сторінка",
+        few: "{count} сторінки",
+        many: "{count} сторінок",
+        other: "{count} сторінок",
+      },
       outputFormat: "Формат виводу",
       quality: "Якість",
       resolutionDpi: "Роздільність (DPI)",
@@ -1914,9 +2063,47 @@ export const uk: TranslationKeys = {
       allPages: "Усі сторінки",
       pagesHint: "напр. 1-3, 5, 8-10 (у документі {count} сторінок)",
       converting: "Конвертація...",
-      submit: "Конвертувати {count} сторінку",
-      submitPlural: "Конвертувати {count} сторінок",
+      submit: {
+        one: "Конвертувати {count} сторінку",
+        few: "Конвертувати {count} сторінки",
+        many: "Конвертувати {count} сторінок",
+        other: "Конвертувати {count} сторінок",
+      },
       downloadAllZip: "Завантажити все (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Сторінки",
+      allPages: "Усі сторінки",
+      pagesHint: "наприклад, 1-3, 5, 8-10. Залиште порожнім, щоб прочитати всі сторінки.",
+      minSize: "Мінімальний розмір (px)",
+      minSizeHint: "Пропускає зображення вужчі або нижчі за це значення. 0 зберігає всі розміри.",
+      outputFormat: "Формат виводу",
+      formatOriginal: "Зберегти оригінал",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Зберегти оригінал використовує байти, збережені в PDF. Зображення CMYK і з маскою конвертуються в PNG, щоб відкриватися правильно.",
+      submit: "Витягти зображення",
+      submitBatch: "Витягти зображення з {count} PDF",
+      progressLabel: "Витягування зображень",
+      resultCount: {
+        one: "Витягнуто {count} зображення",
+        few: "Витягнуто {count} зображення",
+        many: "Витягнуто {count} зображень",
+        other: "Витягнуто {count} зображення",
+      },
+      skippedSmall: {
+        one: "Пропущено {count} менше зображення",
+        few: "Пропущено {count} менших зображення",
+        many: "Пропущено {count} менших зображень",
+        other: "Пропущено {count} менших зображення",
+      },
+      skippedLarge: {
+        one: "{count} зображення було завеликим для витягування",
+        few: "{count} зображення були завеликими для витягування",
+        many: "{count} зображень були завеликими для витягування",
+        other: "{count} зображення були завеликими для витягування",
+      },
     },
     favicon: {
       preview: "Попередній перегляд",
@@ -1935,16 +2122,24 @@ export const uk: TranslationKeys = {
       multipleHint: "Кожне з {count} зображень отримає власну теку у ZIP-архіві.",
       generatedSizes: "Розміри, що генеруються (на зображення)",
       plusManifest: "+ manifest.json + HTML-фрагмент",
-      submit: "Згенерувати Favicon ({count} зображення)",
-      submitPlural: "Згенерувати Favicon ({count} зображень)",
+      submit: {
+        one: "Згенерувати Favicon ({count} зображення)",
+        few: "Згенерувати Favicon ({count} зображення)",
+        many: "Згенерувати Favicon ({count} зображень)",
+        other: "Згенерувати Favicon ({count} зображень)",
+      },
       downloadZip: "Завантажити ZIP з Favicon",
       progressLabel: "Генерація Favicon",
       generationFailed: "Не вдалося згенерувати Favicon. Спробуйте інше зображення.",
       networkError: "Помилка мережі під час генерації Favicon",
       timeout: "Час очікування вичерпано: сервер може бути перевантажений",
       uploadingImages: "Завантаження зображень...",
-      processingImagesOne: "Обробка {count} зображення...",
-      processingImagesOther: "Обробка зображень: {count}...",
+      processingImages: {
+        one: "Обробка {count} зображення...",
+        few: "Обробка зображень: {count}...",
+        many: "Обробка зображень: {count}...",
+        other: "Обробка зображень: {count}...",
+      },
     },
     "adjust-colors": {
       light: "Світло",
@@ -2252,6 +2447,13 @@ export const uk: TranslationKeys = {
       pages: "Сторiнки",
       pagesPlaceholder: "всі, 1-3, 5",
       pagesHint: "Введiть номери сторiнок або дiапазони (напр. 1-3, 5, 8-10). Макс. 50 сторiнок.",
+      outputFormat: "Результат",
+      outputText: "Звичайний текст (.txt)",
+      outputPdf: "PDF із пошуком за текстом",
+      outputPdfHint:
+        "Для PDF із пошуком потрібна швидкість Швидко. Перемкніться на Швидко або виберіть звичайний текст.",
+      submitPdf: "Створити PDF із пошуком за текстом",
+      submitBatchPdf: "Створити PDF із пошуком за текстом ({count} файлів)",
       submit: "Витягнути текст",
       submitBatch: "Витягнути текст ({count} файлiв)",
       progressLabel: "Витягування тексту з PDF",
@@ -2645,6 +2847,9 @@ export const uk: TranslationKeys = {
       language: "Мова",
       autoDetect: "Автовизначення",
       outputFormat: "Формат виводу",
+      model: "Модель",
+      modelHelp:
+        "Small типово. Більші моделі точніші, але повільніші; на ЦП обробка довгого файлу може тривати в кілька разів довше за його тривалість.",
       plainText: "Звичайний текст",
       submit: "Транскрибувати",
       submitBatch: "Транскрибувати ({count} файлiв)",
@@ -2834,6 +3039,9 @@ export const uk: TranslationKeys = {
       channels: "Канали",
       colorSpace: "Колірний простір",
       density: "Щільність",
+      dpiValue: "{dpi} DPI",
+      printSize: "Розмір друку",
+      printSizeValue: "{widthIn} x {heightIn} дюйма ({widthCm} x {heightCm} см)",
       bitDepth: "Глибина кольору",
       progressive: "Прогресивний",
       pages: "Сторінки",
@@ -2875,8 +3083,12 @@ export const uk: TranslationKeys = {
       downloadGrouped: "Завантажити згруповані",
       downloadUniqueOnly: "Завантажити лише унікальні",
       reScanWithDifferentSettings: "Сканувати ще раз з іншими налаштуваннями",
-      skippedFileOne: "{count} файл не вдалося проаналізувати",
-      skippedFileOther: "{count} файлів не вдалося проаналізувати",
+      skippedFile: {
+        one: "{count} файл не вдалося проаналізувати",
+        few: "{count} файли не вдалося проаналізувати",
+        many: "{count} файлів не вдалося проаналізувати",
+        other: "{count} файлів не вдалося проаналізувати",
+      },
       uploadingPercent: "Завантаження... {percent}%",
       scanImages: "Сканувати {count} зображень",
       preset: "Шаблон",
@@ -3024,8 +3236,12 @@ export const uk: TranslationKeys = {
       copyAll: "Копіювати все",
       copyValue: "Копіювати значення",
       scanBarcodesBatch: "Сканувати штрихкоди ({count} файлів)",
-      foundBarcode: "Знайдено {count} штрихкод",
-      foundBarcodePlural: "Знайдено {count} штрихкодів",
+      foundBarcode: {
+        one: "Знайдено {count} штрихкод",
+        few: "Знайдено {count} штрихкоди",
+        many: "Знайдено {count} штрихкодів",
+        other: "Знайдено {count} штрихкодів",
+      },
       submit: "Сканувати штрихкоди",
       submitBatch: "Сканувати ({count} файлів)",
       scanning: "Сканування...",
@@ -3071,8 +3287,12 @@ export const uk: TranslationKeys = {
       creating: "Створення...",
       sizeKbIn: "{size} KB на вході",
       sizeKbOut: "{size} KB на виході",
-      imagesLoadedOne: "{count} зображення завантажено",
-      imagesLoadedOther: "{count} зображень завантажено",
+      imagesLoaded: {
+        one: "{count} зображення завантажено",
+        few: "{count} зображення завантажено",
+        many: "{count} зображень завантажено",
+        other: "{count} зображень завантажено",
+      },
       bestForImages: "Найкраще для {count} зображень",
       inputTotalKb: "Усього на вході: {size} KB",
       collageKb: "Колаж: {size} KB",
@@ -3613,6 +3833,18 @@ export const uk: TranslationKeys = {
       progressLabel: "Конвертація",
     },
     "compress-video": {
+      mode: "Режим",
+      modeQuality: "Якість",
+      modeTargetSize: "Цільовий розмір",
+      preset: "Передустановлений розмір",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Ел. пошта",
+      presetCustom: "Власний",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Підганяє зображення під вашу ціль, добираючи бітрейт. Занадто малі цілі, за яких картинка стає неглядабельною, завершуються помилкою замість слайд-шоу.",
+      targetReached: "Ціль {target} досягнуто (результат: {size}).",
       quality: "Стиснення",
       light: "Легке",
       balanced: "Збалансоване",
@@ -3722,11 +3954,23 @@ export const uk: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Цільове співвідношення",
+      presetReels: "9:16 - Reels, TikTok, Shorts (вертикально)",
+      presetFeed: "4:5 - Стрічка Instagram",
+      presetSquare: "1:1 - Квадрат Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Власне співвідношення",
+      fill: "Заповнення",
+      fillPad: "Заповнити кольором",
+      fillBlur: "Розмитий фон",
+      fillCrop: "Обрізати до заповнення",
+      ratioW: "Співвідношення ширини",
+      ratioH: "Співвідношення висоти",
+      blur: "Сила розмиття",
       color: "Колір фону",
       colorHint: "HEX-колір, напр. #000000",
-      submit: "Додати поля",
-      submitBatch: "Додати поля ({count} файлів)",
-      progressLabel: "Додавання полів",
+      submit: "Форматувати",
+      submitBatch: "Форматувати ({count} файлів)",
+      progressLabel: "Форматування",
     },
     "blur-pad": {
       target: "Цільове співвідношення",
@@ -3869,6 +4113,12 @@ export const uk: TranslationKeys = {
     },
     "convert-audio": {
       format: "Вихідний формат",
+      mode: "Режим",
+      modeBitrate: "Бітрейт",
+      modeTargetSize: "Цільовий розмір",
+      targetSize: "Цільовий розмір файлу",
+      targetSizeHint: "MP3 і M4A вибирають бітрейт, за якого файл не перевищує цей розмір.",
+      targetReached: "Ціль досягнуто: {size} з {target}",
       bitrate: "Бітрейт (kbps)",
       sampleRate: "Частота дискретизації (Hz)",
       sampleRatePreserve: "Зберегти вихідну",
@@ -4213,6 +4463,8 @@ export const uk: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Сторінок на аркуш",
+      border: "Рамки сторінок",
+      margin: "Поля (пункти)",
       submit: "Розмістити",
       submitBatch: "Розмістити ({count} файлів)",
       progressLabel: "Розміщення",
@@ -4259,6 +4511,19 @@ export const uk: TranslationKeys = {
       submit: "Звести",
       submitBatch: "Звести ({count} файлів)",
       progressLabel: "Зведення",
+    },
+    "fill-pdf-form": {
+      loading: "Читання полів форми…",
+      noFields: "У цьому PDF не знайдено полів форми, які можна заповнити.",
+      noFieldsHint: "Скани та форми XFA тут заповнити не можна.",
+      signature:
+        "У цьому PDF є лише поля підпису. Використайте «Підписати PDF», щоб додати підпис.",
+      readOnly: "лише читання",
+      readError: "Не вдалося прочитати цей PDF.",
+      flatten: "Сплющити форму після заповнення",
+      flattenHint: "Сплющені значення більше не можна буде редагувати.",
+      submit: "Заповнити PDF",
+      progressLabel: "Заповнення форми",
     },
     "sign-pdf": {
       savedSignature: "збережений підпис",
@@ -4313,6 +4578,29 @@ export const uk: TranslationKeys = {
         "На {count} з {total} сторінок немає читабельного текстового шару, тож їхня частина в .txt може бути нечитабельною. OCR може прочитати ці сторінки.",
       partlyUnreadablePages:
         "На {count} з {total} сторінок частину тексту набрано шрифтом, який не зіставляється з читабельними символами, тож ці рядки в .txt можуть бути нечитабельними. OCR може їх прочитати.",
+    },
+    "pdf-to-excel": {
+      mode: "Вилучення",
+      modeTables: "Лише таблиці",
+      modeTablesHint:
+        "Один аркуш на кожну знайдену таблицю. Знаходить таблиці, намальовані лініями; таблиця, розділена лише пробілами, може об'єднати або розділити комірки.",
+      modeText: "Увесь текст",
+      modeTextHint:
+        "Один аркуш на сторінку, один рядок на рядок тексту. Використовуйте, коли таблиці без ліній і режим «лише таблиці» нічого не знаходить.",
+      output: "Вивід",
+      outputXlsx: "Книга Excel (.xlsx)",
+      outputCsv: "Файли CSV (.zip)",
+      pages: "Сторінки",
+      pagesPlaceholder: "Усі сторінки",
+      pagesHint: "напр. 1-3, 5, 8-10",
+      submit: "Витягти в Excel",
+      submitBatch: "Витягти в Excel ({count} файлів)",
+      progressLabel: "Вилучення таблиць",
+      scannedHint:
+        "У цьому PDF немає читабельного тексту для вилучення. OCR може його прочитати, але це довше й потребує встановленого ШІ-пакета OCR.",
+      runOcr: "Запустити OCR для цього PDF",
+      scannedPages:
+        "На {count} з {total} сторінок не було тексту, їх пропущено. Спершу запустіть OCR для цих сторінок, якщо на них є таблиці.",
     },
     "pdf-to-markdown": {
       submit: "Конвертувати у Markdown",
@@ -4395,6 +4683,19 @@ export const uk: TranslationKeys = {
       submit: "Конвертувати",
       submitBatch: "Конвертувати ({count} файлів)",
       progressLabel: "Конвертація",
+    },
+    "csv-to-sql": {
+      tableName: "Назва таблиці",
+      dialect: "Діалект SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Додати CREATE TABLE",
+      rowsPerInsert: "Рядків на INSERT",
+      sheet: "Номер аркуша",
+      submit: "Перетворити на SQL",
+      submitBatch: "Перетворити на SQL ({count} файлів)",
+      progressLabel: "Перетворення",
     },
     "json-xml": {
       pretty: "Форматований вивід",
@@ -5436,8 +5737,12 @@ export const uk: TranslationKeys = {
     people: {
       heading: "Користувачі",
       description: "Керування учасниками робочого простору та їхніми правами",
-      userCount: "{count} користувач",
-      userCountPlural: "{count} користувачів",
+      userCount: {
+        one: "{count} користувач",
+        few: "{count} користувачі",
+        many: "{count} користувачів",
+        other: "{count} користувачів",
+      },
       searchPlaceholder: "Пошук учасників...",
       addMembersButton: "Додати учасників",
       newMemberHeading: "Новий учасник",
@@ -5488,8 +5793,12 @@ export const uk: TranslationKeys = {
       passwordCopied: "Скопійовано!",
       copyPasswordWarning:
         "Скопіюйте цей пароль зараз. Після створення користувача ви не зможете його побачити.",
-      memberCount: "{count} учасник",
-      memberCountPlural: "{count} учасників",
+      memberCount: {
+        one: "{count} учасник",
+        few: "{count} учасники",
+        many: "{count} учасників",
+        other: "{count} учасників",
+      },
       usernameTaken: "Це ім'я користувача вже зайняте",
       lastAdmin: "Завжди має залишатися щонайменше один адміністратор",
       cannotDeleteSelf: "Неможливо видалити власний обліковий запис",
@@ -5671,9 +5980,12 @@ export const uk: TranslationKeys = {
       loadFailedError:
         "Не вдалося завантажити налаштування інструментів. Збереження вимкнено для запобігання втраті даних.",
       saveButton: "Зберегти налаштування інструментів",
-      disabledCount: "Вимкнено {count} інструмент(ів)",
-      disabledCountOne: "Вимкнено {count} інструмент",
-      disabledCountOther: "Вимкнено {count} інструментів",
+      disabledCount: {
+        one: "Вимкнено {count} інструмент",
+        few: "Вимкнено {count} інструменти",
+        many: "Вимкнено {count} інструментів",
+        other: "Вимкнено {count} інструментів",
+      },
       offWithBase: "Вимкнено, бо інструмент «{base}» вимкнено.",
     },
     experimental: {
@@ -5815,11 +6127,19 @@ export const uk: TranslationKeys = {
     mfaPolicyUnavailable: "Не вдалося перевірити політику MFA. Повторіть спробу трохи пізніше.",
     accountDisabled: "Цей обліковий запис вимкнено. Зверніться до адміністратора.",
     ipNotAllowed: "Вашу IP-адресу не дозволено. Зверніться до адміністратора.",
-    loginThrottled: "Забагато спроб входу. Повторіть спробу через {minutes} хв.",
-    loginThrottledPlural: "Забагато спроб входу. Повторіть спробу через {minutes} хв.",
+    loginThrottled: {
+      one: "Забагато спроб входу. Повторіть спробу через {minutes} хвилину.",
+      few: "Забагато спроб входу. Повторіть спробу через {minutes} хвилини.",
+      many: "Забагато спроб входу. Повторіть спробу через {minutes} хвилин.",
+      other: "Забагато спроб входу. Повторіть спробу через {minutes} хвилин.",
+    },
     loginThrottledUnknownWait: "Забагато спроб входу. Зачекайте, перш ніж повторювати спробу.",
-    mfaThrottled: "Забагато спроб. Повторіть спробу через {minutes} хв.",
-    mfaThrottledPlural: "Забагато спроб. Повторіть спробу через {minutes} хв.",
+    mfaThrottled: {
+      one: "Забагато спроб. Повторіть спробу через {minutes} хвилину.",
+      few: "Забагато спроб. Повторіть спробу через {minutes} хвилини.",
+      many: "Забагато спроб. Повторіть спробу через {minutes} хвилин.",
+      other: "Забагато спроб. Повторіть спробу через {minutes} хвилин.",
+    },
     mfaThrottledUnknownWait: "Забагато спроб. Зачекайте, перш ніж повторювати спробу.",
     methodSaml: "SAML",
     methodSamlLocal: "Локальний + SAML",
@@ -5901,8 +6221,12 @@ export const uk: TranslationKeys = {
       "Pipeline збережено, але список збережених не оновився. Оновіть сторінку, щоб його побачити.",
     deleteListRefreshFailed:
       "Pipeline видалено, але список збережених не оновився. Оновіть сторінку, щоб побачити зміни.",
-    fileCount: "{count} файл",
-    fileCountPlural: "{count} файлів",
+    fileCount: {
+      one: "{count} файл",
+      few: "{count} файли",
+      many: "{count} файлів",
+      other: "{count} файлів",
+    },
     importFromLibrary: "Імпорт із бібліотеки",
     addButton: "+ Додати",
     libraryButton: "Бібліотека",
@@ -5921,15 +6245,23 @@ export const uk: TranslationKeys = {
     importButton: "Імпорт",
     noSavedPipelines: "Немає збережених Pipeline",
     browseTemplates: "Переглянути шаблони",
-    stepCount: "({count} крок)",
-    stepCountPlural: "({count} кроків)",
+    stepCount: {
+      one: "({count} крок)",
+      few: "({count} кроки)",
+      many: "({count} кроків)",
+      other: "({count} кроків)",
+    },
     exportPipeline: "Експортувати Pipeline",
     deletePipeline: "Видалити Pipeline",
     moreCount: "+{count} ще",
     pipelineBuilder: "Конструктор Pipeline",
     addToolsPrompt: "Додайте інструменти з палітри для початку",
-    stepsConfigured: "Налаштовано {count} крок",
-    stepsConfiguredPlural: "Налаштовано {count} кроків",
+    stepsConfigured: {
+      one: "Налаштовано {count} крок",
+      few: "Налаштовано {count} кроки",
+      many: "Налаштовано {count} кроків",
+      other: "Налаштовано {count} кроків",
+    },
     noFilesLoaded: "Файли не завантажено",
     downloadZip: "Завантажити ZIP",
     saveButton: "Зберегти",
@@ -6157,6 +6489,12 @@ export const uk: TranslationKeys = {
     resetFailed:
       "Не вдалося скинути. Спробуйте ще раз, а якщо помилка повторюється, попросіть адміністратора сервера перевірити журнали.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Не вдалося прочитати тривалість аудіо, тому цільовий розмір не обчислити. Скористайтеся режимом бітрейту.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Цільовий розмір працює з виводом MP3 і M4A. Виберіть один із них або перемкніться в режим бітрейту.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Ціль замала для такої тривалості аудіо, навіть за найнижчого підтримуваного бітрейту. Виберіть більшу ціль або коротший фрагмент.",
       MFA_ENROLLMENT_REQUIRED:
         "Адміністратор вимагає двофакторного входу. Налаштуйте його, щоб продовжити.",
       ANALYSIS_EXPIRED: "Термін дії цього аналізу минув. Почніть знову.",
@@ -6194,6 +6532,8 @@ export const uk: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Перш ніж продовжити, потрібно змінити пароль.",
       NOT_ANIMATED: "Цей файл не є анімованим GIF. Виберіть анімований GIF і спробуйте ще раз.",
       NO_PENDING_ENROLLMENT: "Налаштування двофакторного входу не розпочато. Почніть знову.",
+      NO_SIGNATURE_INK:
+        "За цього порогу чорнила підпису не знайдено. Підніміть поріг або завантажте темніший скан.",
       OIDC_DISCOVERY_FAILED: "Не вдалося зв'язатися з провайдером єдиного входу.",
       OIDC_DISCOVERY_TIMEOUT: "Провайдер єдиного входу не відповів вчасно.",
       OIDC_END_SESSION_INVALID: "Адреса виходу єдиного входу недійсна.",
@@ -6258,12 +6598,18 @@ export const uk: TranslationKeys = {
         "Цей PDF пошкоджений. Обробіть його інструментом «Відновлення PDF» і спробуйте ще раз.",
       PDF_PASSWORD_PROTECTED:
         "Цей PDF захищений паролем. Зніміть захист інструментом «Розблокування PDF» і спробуйте ще раз.",
+      NO_FORM_FIELDS:
+        "У цьому PDF немає полів форми, які можна заповнити. Скани й форми XFA тут заповнити не можна.",
+      XFA_FORM_UNSUPPORTED:
+        "У цьому PDF використано форму XFA, яку цей інструмент не може заповнити. Спершу експортуйте її у стандартний PDF AcroForm.",
       SVG_TOO_COMPLEX:
         "Цей SVG надто довго рендериться. Спростіть його фільтри або повторювані фігури й спробуйте ще раз.",
       IMAGE_TOO_LARGE:
         "Це зображення завелике для обробки. Зменште його розміри й спробуйте ще раз.",
       RESULT_TOO_LARGE:
         "Результат із цими налаштуваннями вийде завеликим. Використайте менше зображення або налаштування, що дають менший результат.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Формат цього файлу не зберігає роздільну здатність друку. Перетворіть його на PNG, JPEG або TIFF і спробуйте ще раз.",
       NO_AUDIO_TRACK:
         "У цьому файлі немає звукової доріжки. Виберіть файл зі звуком і спробуйте ще раз.",
       IMAGE_UNDECODABLE:
@@ -6275,6 +6621,8 @@ export const uk: TranslationKeys = {
       NO_FACE_DETECTED: "Обличчя не знайдено. Завантажте чітке фото анфас за хорошого освітлення.",
       TARGET_SIZE_UNREACHABLE:
         "Цей файл не можна зменшити до цільового розміру. Спробуйте більшу ціль.",
+      MIN_SIZE_UNREACHABLE:
+        "Цей файл не можна збільшити до мінімального розміру. Спробуйте менший мінімум.",
       TOO_MANY_PAGES:
         "У цьому PDF забагато сторінок, щоб обробити їх за один раз. Виберіть менше сторінок і спробуйте ще раз.",
       METADATA_DAMAGED:
@@ -6339,8 +6687,12 @@ export const uk: TranslationKeys = {
     batchFailed: "Помилка пакетної обробки",
     batchFailedWithStatus: "Не вдалося завершити пакетну обробку. Спробуйте запустити її ще раз.",
     allFilesFailed: "Не вдалося обробити всі файли",
-    filesFailedSuffix_one: " (1 файл з помилкою)",
-    filesFailedSuffix_other: " (файлів з помилкою: {count})",
+    filesFailedSuffix: {
+      one: " (1 файл з помилкою)",
+      few: " ({count} файли з помилкою)",
+      many: " ({count} файлів з помилкою)",
+      other: " ({count} файлів з помилкою)",
+    },
     uploadTimeout:
       "Час очікування завантаження минув. Перевірте з'єднання або спробуйте менший файл.",
     processingInterrupted: "Обробку було перервано. Повторіть спробу після відновлення з'єднання.",
@@ -6426,6 +6778,7 @@ export const uk: TranslationKeys = {
     zoomControls: "Керування масштабом",
     dragToReorder: "Перетягніть для зміни порядку",
     resultResizedToFit: "Зменшено, щоб уміститися в цільовий розмір",
+    resultFramesDropped: "Вилучено кадри, щоб уміститися в цільовий розмір",
     resultMissedTarget: "Цільовий розмір не досягнуто",
     reverseOrder: "Змінити порядок на зворотний",
     removeFile: "Вилучити {name}",

@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 6183bba460bb
+i18n_output_hash: 399ff4ca6a8f
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Chuyển giọng nói thành văn bản. Hỗ trợ định dạng đầu ra vă
 | Tham số | Kiểu | Mặc định | Mô tả |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Ngôn ngữ: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Kích thước mô hình Whisper: `tiny`, `base`, `small`, `medium`. Chỉ `small` có trong gói chuyển âm; các kích thước khác cần thư mục tại `<MODELS_PATH>/faster-whisper-<size>` hoặc `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, và chậm hơn trên CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Định dạng đầu ra |
 
 ## Phụ đề tự động {#auto-subtitles}

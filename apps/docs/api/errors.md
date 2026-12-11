@@ -141,6 +141,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `FEATURE_NOT_INSTALLED` | 409, or 400 from Smart Crop's face mode | The tool, or one step of a pipeline or batch, needs a bundle that is not installed. The body includes `feature` (the bundle ID) and `featureName`. | Install the bundle in Settings, then retry. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | An install or offline import was refused because the bundle's x86-64 libraries need AVX and this server's CPU doesn't have it. Nothing was downloaded or installed. The body includes `feature` (the bundle ID) and `reason` (`cpu-no-avx`). `GET /api/v1/features` reports the same bundle with `compatibility: "incompatible"` and `compatibilityReason: "cpu-no-avx"`. | Run SnapOtter on a CPU with AVX, or on arm64. Other bundles still install. |
 | `FEATURE_INSTALL_BUSY` | 409 | A cancel was refused because the installer is writing the shared AI environment, and stopping it there would break every installed AI tool. | Wait for the install to finish, then uninstall the bundle if you don't want it. |
+| `install-lock-perms` | 503 | The AI install lock file on the data volume is owned by another user and is world-accessible, so the installer will not take the lock. | An administrator fixes the data volume ownership so `PUID` and `PGID` match the app user, or deletes `<data>/ai/install.flock`, then retries. |
 | `FEATURE_INCOMPATIBLE` | 501, or 400 when Fast OCR gets a language it can't read | The installed feature cannot do the requested quality or language. | Change the setting, or install a bundle that supports it. |
 | `ENGINE_UNAVAILABLE` | 503 | A required engine could not start, or an OCR runtime was removed after the request was validated. | Retry after an administrator repairs or reinstalls the feature. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium is not installed, so HTML to image cannot run. | Ask an administrator to install the browser. |
@@ -160,12 +161,16 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `IMAGE_TOO_LARGE` | 400 | The image has more pixels than the decoder accepts. | Send a smaller image. |
 | `SVG_TOO_COMPLEX` | 400 | The SVG didn't finish rasterizing within `JOB_TIMEOUT_FAST_S`. Filters on shapes that `<use>` repeats are the usual cause, since each copy repaints the filter. | Simplify the filters or repeated shapes, or ask an administrator to raise the limit. |
 | `RESULT_TOO_LARGE` | 400 | The settings would produce an image larger than the encoder or pixel limit allows. | Use a smaller image or settings that make a smaller result. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Set Image DPI got a WebP, GIF, AVIF or JXL file, and those containers cannot store a print resolution. | Convert the image to PNG, JPEG or TIFF first, then set the DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize ran past the engine's time limit for this image. | Try a smaller image or a larger target size. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice or pandoc couldn't open the document. It may be damaged, password-protected, or not the format its extension says. | Check the file opens in an office app, then send it again. |
 | `PDF_DAMAGED` | 400 | The PDF engine found broken document structure. | Run the file through Repair PDF, then retry. |
 | `PDF_PASSWORD_PROTECTED` | 400 | The PDF is encrypted and this tool can't open it. | Unlock it with Unlock PDF first. |
 | `NO_AUDIO_TRACK` | 400 | The file has no audio stream for an audio tool to use. | Send a file that has audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg couldn't read the audio or video: it found no packets, no codec parameters, no `moov` atom, or data it can't parse. | Check the file plays in a media player, or re-export it, then retry. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | The audio's length couldn't be read, so a target file size can't be planned. | Use bitrate mode instead, or re-export the file and retry. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Target size was requested for an output format whose file size doesn't follow its bitrate: Vorbis is VBR here, and FLAC and WAV are lossless. | Choose MP3 or M4A output, or switch to bitrate mode. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | The target is smaller than the audio can reach at the lowest supported bitrate. | Choose a larger target, or trim the clip first. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode got input that isn't Base64. Whitespace is ignored and both the standard and URL-safe alphabets are accepted. | Check the text for stray characters or a cut-off end. |
 | `DECODED_DATA_NOT_TEXT` | 400 | The Base64 is valid but decodes to binary data, not UTF-8 text. | Decode it with a tool that saves a file instead of showing text. |
 | `PAGE_OUT_OF_RANGE` | 400 | The page range names a page the PDF doesn't have. | Check the page count and send a range inside it. |
@@ -180,6 +185,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `TARGET_SIZE_EXCEEDED` | 400 | Target-size compression returned a file larger than the requested target. | Ask for a larger target size, or crop the image first. |
 | `TOO_MANY_PAGES` | 400 | OCR was asked for more pages than it processes in one job. | Select fewer pages with the page range. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR on a multi-page TIFF read more than 1,000,000 bytes of text across its pages, which is more than one result can store. | Split the TIFF into smaller files and run OCR on each. |
+| `OCR_QUEUE_FAILED` | 503 | The server could not add the OCR job to its queue, usually because Redis or the queue service is unreachable. | Retry shortly. If it keeps happening, check that Redis is running and reachable. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata found the image's existing EXIF data damaged, so it can't rewrite it safely. | Strip the metadata with Remove Image Metadata first, then edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML or Markdown to PDF found a reference to an image, stylesheet, or font on the network, which the server doesn't fetch. | Embed the resource in the file (for example as a `data:` URI), then retry. |
 
@@ -206,6 +212,12 @@ A tool or upload route answers 503 when the server cannot store the upload or th
 ## Pipelines and batch {#pipeline-codes}
 
 Pipeline and batch requests return the feature codes above for each step that needs a bundle. A job ID that is already in use returns `CONFLICT` with status 409. Send a new job ID.
+
+A batch that finishes but cannot find one of its processed files at packaging time fails the finalize job, and no ZIP is produced.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | A processed file went missing before the batch could be packaged, usually because it was deleted while the batch was still running. | Run the batch again. |
 
 ## Settings {#settings-codes}
 

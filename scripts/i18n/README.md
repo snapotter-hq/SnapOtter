@@ -24,13 +24,14 @@ Translation is a three-step handoff, not a headless API call. There is no
    `.i18n-batches/<surface>.<locale>.pending.json`. Each row is `{ id, masked }`.
 2. **Translate.** A human, or a Claude Code session, translates each pending file
    into `.i18n-batches/<surface>.<locale>.done.json`, a flat
-   `{ [id]: translatedMaskedText }` map. Copy every `⸤I18N…⸥` mask token
-   verbatim, exactly once, and keep each token next to the span it labels. Import
-   restores tokens by index and enforces presence, not position: it rejects a
-   unit that drops a token, a paragraph, or another structure, but a token moved
-   past another (`⸤I18N0⸥` and `⸤I18N1⸥` swapped) keeps every count identical and
-   imports clean. A moved token is not detected, so read the restored diff for
-   swapped spans (#5885).
+   `{ [id]: translatedMaskedText }` map. Copy every `⸤I18N…⸥` (and, on docs,
+   `⟦DOCS…⟧`) mask token verbatim, exactly once, and keep each token next to the
+   span it labels. Each token embeds a short fingerprint of the literal it hides,
+   so import restores it to that literal even when the translation moves it: a
+   token moved with its sentence still restores to the literal it carries, and a
+   token dropped, duplicated, or invented is rejected. Never renumber a token or
+   edit the fingerprint, and do not reuse a token from an older batch file, which
+   has no fingerprint and is rejected.
 3. **Import.** `--import` reads the done files, restores each mask token to its
    original code/URL/placeholder, validates structure, and writes the result
    through the surface adapters (landing JSON + `.meta.json`, per-locale docs

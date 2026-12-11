@@ -1,8 +1,9 @@
 ---
 description: "Redimensione imagens por pixels, porcentagem ou com modos de ajuste."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: c6cbb0a923c7
+i18n_output_hash: ee40dd9d26d0
+i18n_hash_version: 2
 ---
 
 # Redimensionar Imagem {#resize}
@@ -24,8 +25,10 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 | fit | string | Não | `"contain"` | Como a imagem se ajusta às dimensões: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Não | `false` | Impedir o aumento de escala se a imagem for menor que o destino |
 | percentage | number | Não | - | Escalonar por porcentagem (por exemplo, 50 para metade do tamanho) |
+| preset | string | Não | - | ID de um canvas de rede social da lista abaixo. Define largura e altura e usa `cover` como padrão para `fit` |
+| background | string | Não | - | Cor hexadecimal de seis dígitos para o preenchimento com `fit: "contain"` (por exemplo, `"#ffffff"`). Sem ela, formatos com alfa permanecem transparentes e o JPEG é preenchido com preto |
 
-Pelo menos um de `width`, `height` ou `percentage` deve ser fornecido.
+Pelo menos um de `width`, `height`, `percentage` ou `preset` deve ser fornecido. Um preset define o tamanho, então não o envie junto com `width`, `height` ou `percentage`.
 
 ### Modos de Ajuste {#fit-modes}
 
@@ -34,6 +37,20 @@ Pelo menos um de `width`, `height` ou `percentage` deve ser fornecido.
 - **fill** - Estica para corresponder exatamente às dimensões (ignora a proporção)
 - **inside** - Como `contain`, mas apenas reduz a escala, nunca a aumenta
 - **outside** - Como `cover`, mas apenas reduz a escala, nunca a aumenta
+
+### Presets de Redes Sociais {#social-media-presets}
+
+Um `preset` nomeia o canvas de uma plataforma e fornece sua largura e altura exatas, então você não precisa calcular os pixels. Um preset sozinho preenche o canvas recortando (`fit: "cover"`). Defina `fit: "contain"` para ajustar com faixas em vez disso e defina `background` para escolher a cor do preenchimento. A API rejeita um ID de preset desconhecido.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Exemplo de Requisição {#example-request}
 

@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: cc6f2075ce6c
+i18n_output_hash: 10fdcf45b538
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ NVIDIA GPU가 있을 때 CUDA 가속된다.
 | 매개변수 | 타입 | 기본값 | 설명 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 언어: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 모델 크기: `tiny`, `base`, `small`, `medium`. 전사 번들에는 `small`만 포함되며, 다른 크기는 `<MODELS_PATH>/faster-whisper-<size>` 디렉터리 또는 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`이 필요하고 CPU에서 더 느립니다 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 출력 형식 |
 
 ## 자동 자막 {#auto-subtitles}

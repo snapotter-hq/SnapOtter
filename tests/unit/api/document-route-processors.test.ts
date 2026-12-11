@@ -41,6 +41,7 @@ vi.mock("../../../apps/api/src/lib/object-storage.js", async (importOriginal) =>
 }));
 
 vi.mock("@snapotter/doc-engine", () => ({
+  MAX_NUP_MARGIN_POINTS: 72,
   assertCropFits: vi.fn(),
   convertDocument: vi.fn(),
   gsCompressPdfTuned: vi.fn(),
@@ -52,6 +53,7 @@ vi.mock("@snapotter/doc-engine", () => ({
   pdfcpuNup: vi.fn(),
   pdfcpuPageSizes: vi.fn(async () => [{ width: 612, height: 792 }]),
   pdfcpuTextStamp: vi.fn(),
+  pdfFillFormPy: vi.fn(),
   pdfFlattenPy: vi.fn(),
   pdfMetadataGetPy: vi.fn(async () => ({ Title: "Updated" })),
   pdfMetadataSetPy: vi.fn(),
@@ -110,6 +112,7 @@ import {
   pdfcpuNup,
   pdfcpuPageSizes,
   pdfcpuTextStamp,
+  pdfFillFormPy,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
@@ -150,6 +153,7 @@ import { registerCropPdf } from "../../../apps/api/src/routes/tools/crop-pdf.js"
 import { registerEpubConvert } from "../../../apps/api/src/routes/tools/epub-convert.js";
 import { registerExcelToPdf } from "../../../apps/api/src/routes/tools/excel-to-pdf.js";
 import { registerExtractPages } from "../../../apps/api/src/routes/tools/extract-pages.js";
+import { registerFillPdfForm } from "../../../apps/api/src/routes/tools/fill-pdf-form.js";
 import { registerFlattenPdf } from "../../../apps/api/src/routes/tools/flatten-pdf.js";
 import { registerGrayscalePdf } from "../../../apps/api/src/routes/tools/grayscale-pdf.js";
 import { registerHtmlToPdf } from "../../../apps/api/src/routes/tools/html-to-pdf.js";
@@ -356,6 +360,58 @@ describe("document route processors", () => {
         partlyUnreadablePages: { count: 1, total: 3 },
       });
     });
+  });
+
+  it("fills AcroForm fields through pdfFillFormPy and reports the counters", async () => {
+    vi.mocked(pdfFillFormPy).mockResolvedValueOnce({
+      filled: 2,
+      unmatched: [],
+      readOnly: ["reference"],
+    });
+    registerFillPdfForm(createMockApp());
+    const config = getToolConfig("fill-pdf-form");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = {
+        ...createCtx(scratchDir, "application.pdf"),
+        settings: { fields: { full_name: "Jane Doe", subscribed: true }, flatten: false },
+      };
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfFillFormPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-application.pdf"),
+        join(scratchDir, "application_filled.pdf"),
+        { full_name: "Jane Doe", subscribed: true },
+        false,
+        { signal: ctx.signal },
+      );
+      expect(ctx.report).toHaveBeenNthCalledWith(1, 10, "Filling");
+      expect(ctx.report).toHaveBeenNthCalledWith(2, 90, "Done");
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "application_filled.pdf"),
+        filename: "application_filled.pdf",
+        contentType: "application/pdf",
+        resultPayload: { filled: 2, unmatched: [], readOnly: ["reference"] },
+      });
+    });
+  });
+
+  it("bounds the fill-pdf-form field map and accepts defaults", () => {
+    registerFillPdfForm(createMockApp());
+    const schema = getToolConfig("fill-pdf-form")?.settingsSchema;
+    if (!schema) throw new Error("fill-pdf-form is not registered");
+
+    expect(schema.safeParse({})).toEqual({ success: true, data: { fields: {}, flatten: true } });
+    expect(
+      schema.safeParse({ fields: { name: "Jane", subscribed: true, tags: ["a"] } }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ fields: { count: 3 } }).success).toBe(false);
+    expect(schema.safeParse({ flatten: "yes" }).success).toBe(false);
+
+    const tooMany = Object.fromEntries(
+      Array.from({ length: 201 }, (_, index) => [`field${index}`, "value"]),
+    );
+    expect(schema.safeParse({ fields: tooMany }).success).toBe(false);
   });
 
   it("flattens PDFs through pdfFlattenPy", async () => {
@@ -1897,7 +1953,19 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
         join(scratchDir, "in-doc.pdf"),
         4,
         join(scratchDir, "doc_nup.pdf"),
-        { signal: nupCtx.signal },
+        { signal: nupCtx.signal, border: true, margin: 0 },
+      );
+
+      const nupMarginCtx = {
+        ...createCtx(scratchDir, "doc.pdf"),
+        settings: { perSheet: 4, border: false, margin: 12 },
+      };
+      await getToolConfig("nup-pdf")?.processV2?.(nupMarginCtx);
+      expect(pdfcpuNup).toHaveBeenLastCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        4,
+        join(scratchDir, "doc_nup.pdf"),
+        { signal: nupMarginCtx.signal, border: false, margin: 12 },
       );
 
       const bookletCtx = { ...createCtx(scratchDir, "doc.pdf"), settings: { perSheet: 2 } };

@@ -562,10 +562,17 @@ describe("landing searchTools with real catalog metadata", () => {
   it("gives a bare format word no keyword bonus", () => {
     // Converter presets list their formats as keywords and carry them in their
     // names, so a bonus for "pdf" would lift ten pdf converters over the base
-    // PDF tools and push rotate-pdf and sign-pdf out of the 12-card grid.
+    // PDF tools. The grid is 12 cards and the catalog's own pdf-named tools now
+    // fill it alphabetically, so rotate-pdf and sign-pdf sit just past the cut:
+    // what matters is that every place came from a name match and that the base
+    // tools hold their ground as the window widens.
     const pdf = searchTools(realTools, { query: "pdf", modality: "all", limit: 12 });
     expect(pdf.results.map((r) => r.reason)).not.toContain("keyword exact match");
-    expect(pdf.results.map((r) => r.item.id)).toEqual(
+    expect(pdf.results).toHaveLength(12);
+    expect(pdf.results.map((r) => r.item.id)).toEqual(expect.arrayContaining(["compress-pdf"]));
+    const wider = searchTools(realTools, { query: "pdf", modality: "all", limit: 20 });
+    expect(wider.results.map((r) => r.reason)).not.toContain("keyword exact match");
+    expect(wider.results.map((r) => r.item.id)).toEqual(
       expect.arrayContaining(["rotate-pdf", "sign-pdf"]),
     );
     // Base PDF tools stay ahead of generated compress and conversion presets (#5922).

@@ -9440,9 +9440,9 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     ],
   },
   "merge-text": {
-    searchTitle: "Merge Text and Markdown Files Into One",
+    searchTitle: "Merge Text, Markdown and Email Files Into One",
     longDescription:
-      "Join 2 to 50 text, Markdown, CSV or log files into a single file, in the order you arrange them. Put a blank line, a horizontal rule, or each file's name as a heading between them. When every file is Markdown the result is Markdown too, and a file that isn't UTF-8 text is rejected by name instead of turning into garbled characters. Runs on your own SnapOtter instance, so your notes and logs never reach a third party.",
+      "Join 2 to 50 text, Markdown, CSV, log or .eml files into a single file, in the order you arrange them. Put a blank line, a horizontal rule, or each file's name as a heading between them. An email message is flattened first: a short From, To, Date and Subject block, an Attachments line with the filenames, then the plain-text body. When every file is Markdown the result is Markdown too, and a text file that isn't UTF-8 is rejected by name instead of turning into garbled characters. Runs on your own SnapOtter instance, so your notes and logs never reach a third party.",
     useCases: [
       "Stitching chapter or section drafts written as separate Markdown files into one manuscript",
       "Combining a folder of meeting notes into a single document to search or share",
@@ -9452,6 +9452,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     features: [
       "Joins files in the order shown, with drag-to-reorder before you merge",
       "Choice of separator: blank line, horizontal rule, or a filename heading for each file",
+      "Flattens .eml messages to their headers, attachment filenames and plain-text body",
       "Keeps the shared extension, so Markdown inputs come back as merged.md",
       "Rejects binary and non-UTF-8 files with the offending filename in the error",
       "Matches Windows line endings when every input uses them",
@@ -9471,7 +9472,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
       {
         q: "Does it support email files?",
-        a: "Not yet. .eml files aren't accepted, because flattening MIME email into readable text needs its own handling. Supported inputs are .txt, .md, .markdown, .csv and .log.",
+        a: "Yes. An .eml file is flattened to a short From, To, Date and Subject block, an Attachments line with the attachment filenames, and the message body. The plain-text part is used when the message has one, and an HTML-only message is converted to text. Attachment contents are not included.",
       },
     ],
   },

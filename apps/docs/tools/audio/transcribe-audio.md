@@ -17,6 +17,7 @@ Accepts multipart form data with an audio file and a JSON `settings` field.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Language: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Whisper model size: `tiny`, `base`, `small`, `medium`. Only `small` ships in the transcription bundle; the other sizes need a directory at `<MODELS_PATH>/faster-whisper-<size>` or `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, and they are slower on a CPU |
 | outputFormat | string | No | `"txt"` | Output format: `txt`, `srt`, `vtt` |
 
 ## Example Request {#example-request}

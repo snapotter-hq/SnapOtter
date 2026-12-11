@@ -1,8 +1,8 @@
 ---
 description: "सभी लोकल ML टूल के साथ AI इंजन संदर्भ। बैकग्राउंड हटाना, अपस्केलिंग, OCR, फेस डिटेक्शन, फोटो रिस्टोरेशन, और बहुत कुछ।"
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: b2c227550c8a
+i18n_output_hash: 69c13a0489af
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ NVIDIA GPU उपलब्ध होने पर CUDA-त्वरित।
 | पैरामीटर | प्रकार | डिफ़ॉल्ट | विवरण |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | भाषा: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper मॉडल आकार: `tiny`, `base`, `small`, `medium`. ट्रांसक्रिप्शन बंडल में केवल `small` शामिल है; अन्य आकारों के लिए `<MODELS_PATH>/faster-whisper-<size>` पर एक निर्देशिका या `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` चाहिए, और वे CPU पर धीमे हैं |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | आउटपुट प्रारूप |
 
 ## ऑटो सबटाइटल {#auto-subtitles}

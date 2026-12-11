@@ -13,7 +13,26 @@ import { describe, expect, it } from "vitest";
 const ROOT = path.resolve(__dirname, "../../..");
 const API_SRC = path.join(ROOT, "apps/api/src");
 const CATALOG = path.join(ROOT, "apps/docs/api/errors.md");
-const CODE_LITERAL = /code:\s*"([A-Z][A-Z_]+)"/g;
+
+// #5835 and #5896: the first scan matched only `UPPER_CASE` literals, so every
+// lowercase, dashed code (the storage faults, `batch-output-missing`,
+// `install-lock-perms`) stayed invisible. Match any literal code instead.
+const CODE_LITERAL = /code:\s*"([A-Za-z][A-Za-z0-9_-]*)"/g;
+
+/**
+ * Codes that never reach a client, so the catalog has no row for them. Zod
+ * labels its validation issues `custom`; `duotone` only groups an internal
+ * encode fault; the rest fail startup, a migration, or a role bootstrap.
+ * The allowlist test below keeps this set honest.
+ */
+const INTERNAL_ONLY_CODES = new Set([
+  "custom",
+  "duotone",
+  "database-url-unparseable",
+  "migration-role-cannot-manage-runtime-role",
+  "migration-role-not-owner",
+  "runtime-role-superuser",
+]);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true })
@@ -35,11 +54,85 @@ function collectCodes(): Set<string> {
   return codes;
 }
 
+/** The row's status, meaning, and fix cells, or undefined when absent. */
+function row(relative: string, code: string): string[] | undefined {
+  const line = readFileSync(path.join(ROOT, relative), "utf8")
+    .split("\n")
+    .find((entry) => entry.startsWith(`| \`${code}\` |`));
+  if (line === undefined) return undefined;
+  return line
+    .split("|")
+    .slice(2, 6)
+    .map((cell) => cell.trim());
+}
+
+function localeCodes(): string[] {
+  return SUPPORTED_LOCALES.filter((entry) => entry.code !== "en").map((entry) => entry.code);
+}
+
 describe("API error code catalog", () => {
   it("lists every code literal raised under apps/api/src", () => {
     const catalog = readFileSync(CATALOG, "utf8");
-    const missing = [...collectCodes()].sort().filter((code) => !catalog.includes(`\`${code}\``));
+    const missing = [...collectCodes()]
+      .sort()
+      .filter((code) => !INTERNAL_ONLY_CODES.has(code))
+      .filter((code) => !catalog.includes(`\`${code}\``));
     expect(missing).toEqual([]);
+  });
+
+  it("sees the lowercase, dashed codes the old uppercase scan skipped (#5896)", () => {
+    const codes = collectCodes();
+    expect(codes.has("batch-output-missing")).toBe(true);
+    expect(codes.has("install-lock-perms")).toBe(true);
+  });
+
+  it("keeps the internal-only allowlist honest", () => {
+    const catalog = readFileSync(CATALOG, "utf8");
+    const codes = collectCodes();
+    for (const code of INTERNAL_ONLY_CODES) {
+      expect(codes.has(code), `${code} is allowlisted but no longer raised`).toBe(true);
+      expect(
+        catalog.split("\n").some((line) => line.startsWith(`| \`${code}\` |`)),
+        `${code} now has a catalog row, so remove it from INTERNAL_ONLY_CODES`,
+      ).toBe(false);
+    }
+  });
+});
+
+/**
+ * #5896: `batch-output-missing` is a 500 a batch finalize raises, and
+ * `install-lock-perms` is a 503 from an AI install whose lock file the server
+ * cannot secure. Both carry a status, so the error handler forwards the code to
+ * the client unchanged. Document each with a meaning and a next step in English
+ * and in all 20 locale copies.
+ */
+describe("lowercase client-visible codes stay in the catalog (#5896)", () => {
+  const codes: Array<{ code: string; status: string }> = [
+    { code: "batch-output-missing", status: "500" },
+    { code: "install-lock-perms", status: "503" },
+  ];
+
+  it("gives each code a row in the English catalog", () => {
+    for (const { code, status } of codes) {
+      const cells = row("apps/docs/api/errors.md", code);
+      expect(cells, `English catalog has no row for ${code}`).toBeDefined();
+      expect(cells?.[0], `${code} row status`).toBe(status);
+      expect(cells?.[1]?.length, `${code} row meaning`).toBeGreaterThan(0);
+      expect(cells?.[2]?.length, `${code} row fix`).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives each code a row in all 20 locale copies", () => {
+    for (const locale of localeCodes()) {
+      for (const { code, status } of codes) {
+        const relative = `apps/docs/${locale}/api/errors.md`;
+        const cells = row(relative, code);
+        expect(cells, `${relative} has no row for ${code}`).toBeDefined();
+        expect(cells?.[0], `${relative} ${code} row status`).toBe(status);
+        expect(cells?.[1]?.length, `${relative} ${code} row meaning`).toBeGreaterThan(0);
+        expect(cells?.[2]?.length, `${relative} ${code} row fix`).toBeGreaterThan(0);
+      }
+    }
   });
 });
 
@@ -57,18 +150,6 @@ describe("storage fault codes stay in the catalog (#5835)", () => {
     const match = readFileSync(STORAGE_SOURCE, "utf8").match(STORAGE_SET);
     expect(match, "object-storage.ts no longer defines STORAGE_FAULT_CODES").not.toBeNull();
     return [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((entry) => entry[1]);
-  };
-
-  /** The row's code, status, meaning, and fix cells, or undefined when absent. */
-  const row = (relative: string, code: string): string[] | undefined => {
-    const line = readFileSync(path.join(ROOT, relative), "utf8")
-      .split("\n")
-      .find((entry) => entry.startsWith(`| \`${code}\` |`));
-    if (line === undefined) return undefined;
-    return line
-      .split("|")
-      .slice(2, 6)
-      .map((cell) => cell.trim());
   };
 
   it("reads the six storage codes from the source of truth", () => {
@@ -93,10 +174,9 @@ describe("storage fault codes stay in the catalog (#5835)", () => {
   });
 
   it("gives every storage code a 503 row in all 20 locale copies", () => {
-    const codes = storageFaultCodes();
-    for (const locale of SUPPORTED_LOCALES.filter((entry) => entry.code !== "en")) {
-      for (const code of codes) {
-        const relative = `apps/docs/${locale.code}/api/errors.md`;
+    for (const locale of localeCodes()) {
+      for (const code of storageFaultCodes()) {
+        const relative = `apps/docs/${locale}/api/errors.md`;
         const cells = row(relative, code);
         expect(cells, `${relative} has no row for ${code}`).toBeDefined();
         expect(cells?.[0], `${relative} ${code} row status`).toBe("503");
@@ -139,11 +219,11 @@ describe("CHART_DATA_INVALID row under a configurable cap (#5764)", () => {
   });
 
   it("states no fixed row count in any of the 20 locale copies", () => {
-    for (const locale of SUPPORTED_LOCALES.filter((entry) => entry.code !== "en")) {
-      for (const cell of chartCells(`apps/docs/${locale.code}/api/errors.md`)) {
+    for (const locale of localeCodes()) {
+      for (const cell of chartCells(`apps/docs/${locale}/api/errors.md`)) {
         expect(
           cell,
-          `locale "${locale.code}" names a numeric row limit, which MAX_CHART_DATA_POINTS can change`,
+          `locale "${locale}" names a numeric row limit, which MAX_CHART_DATA_POINTS can change`,
         ).not.toMatch(/\p{Nd}{2,}/u);
       }
     }

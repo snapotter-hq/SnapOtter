@@ -1,8 +1,9 @@
 ---
 description: "Verklein of vergroot afbeeldingen op pixels, percentage of met fit-modi."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: ddca03289601
+i18n_output_hash: 3d9aeb04a916
+i18n_hash_version: 2
 ---
 
 # Afbeelding herschalen {#resize}
@@ -24,8 +25,10 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON `settings`
 | fit | string | Nee | `"contain"` | Hoe de afbeelding in de afmetingen past: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Nee | `false` | Opschalen voorkomen als de afbeelding kleiner is dan het doel |
 | percentage | number | Nee | - | Schalen met een percentage (bijv. 50 voor de helft van de grootte) |
+| preset | string | Nee | - | ID van een social media-canvas uit de lijst hieronder. Stelt breedte en hoogte in en zet `fit` standaard op `cover` |
+| background | string | Nee | - | Zescijferige hexkleur voor de opvulling bij `fit: "contain"` (bijv. `"#ffffff"`). Zonder deze waarde blijven formaten met alfakanaal transparant en wordt JPEG met zwart opgevuld |
 
-Ten minste een van `width`, `height` of `percentage` moet worden opgegeven.
+Ten minste een van `width`, `height`, `percentage` of `preset` moet worden opgegeven. Een preset bepaalt de grootte, dus stuur die niet mee met `width`, `height` of `percentage`.
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +37,20 @@ Ten minste een van `width`, `height` of `percentage` moet worden opgegeven.
 - **fill** - Uitrekken om exact overeen te komen met de afmetingen (negeert de beeldverhouding)
 - **inside** - Zoals `contain`, maar verkleint alleen, vergroot nooit
 - **outside** - Zoals `cover`, maar verkleint alleen, vergroot nooit
+
+### Social media-presets {#social-media-presets}
+
+Een `preset` noemt het canvas van een platform en levert de exacte breedte en hoogte, zodat je de pixels niet zelf hoeft uit te rekenen. Een losse preset vult het canvas door bij te snijden (`fit: "cover"`). Zet `fit: "contain"` om in plaats daarvan met randen te passen, en stel `background` in om de kleur van de opvulling te kiezen. De API weigert een onbekende preset-ID.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Example Request {#example-request}
 

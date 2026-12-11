@@ -7,6 +7,15 @@ import { useFileStore } from "@/stores/file-store";
 
 type PerSheet = 2 | 3 | 4 | 8 | 9 | 12 | 16;
 
+/** Matches the route's cap: 72 points still fits a 16-up A4 cell. */
+const MAX_MARGIN_POINTS = 72;
+
+function clampMargin(raw: string): number {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(MAX_MARGIN_POINTS, Math.max(0, value));
+}
+
 export function NupPdfSettings() {
   const { t } = useTranslation();
   const s = t.toolSettings["nup-pdf"];
@@ -15,12 +24,14 @@ export function NupPdfSettings() {
     useToolProcessor("nup-pdf");
 
   const [perSheet, setPerSheet] = useState<PerSheet>(2);
+  const [border, setBorder] = useState(true);
+  const [margin, setMargin] = useState(0);
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { perSheet };
+    const settings = { perSheet, border, margin };
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -48,6 +59,35 @@ export function NupPdfSettings() {
           <option value={12}>12</option>
           <option value={16}>16</option>
         </select>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="nup-border"
+          type="checkbox"
+          checked={border}
+          onChange={(e) => setBorder(e.target.checked)}
+          className="rounded border-border"
+        />
+        <label htmlFor="nup-border" className="text-xs text-muted-foreground">
+          {s.border}
+        </label>
+      </div>
+
+      <div>
+        <label htmlFor="nup-margin" className="text-xs text-muted-foreground">
+          {s.margin}
+        </label>
+        <input
+          id="nup-margin"
+          type="number"
+          min={0}
+          max={MAX_MARGIN_POINTS}
+          step={1}
+          value={margin}
+          onChange={(e) => setMargin(clampMargin(e.target.value))}
+          className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground"
+        />
       </div>
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
@@ -85,12 +125,16 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
   const { t } = useTranslation();
   const s = t.toolSettings["nup-pdf"];
   const [perSheet, setPerSheet] = useState<PerSheet>(2);
+  const [border, setBorder] = useState(true);
+  const [margin, setMargin] = useState(0);
 
   const initializedRef = useRef(false);
   useEffect(() => {
     if (!initial || initializedRef.current) return;
     initializedRef.current = true;
     if (initial.perSheet != null) setPerSheet(Number(initial.perSheet) as PerSheet);
+    if (initial.border != null) setBorder(Boolean(initial.border));
+    if (initial.margin != null) setMargin(clampMargin(String(initial.margin)));
   }, [initial]);
 
   const onChangeRef = useRef(onChange);
@@ -98,8 +142,8 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
     onChangeRef.current = onChange;
   });
   useEffect(() => {
-    onChangeRef.current?.({ perSheet });
-  }, [perSheet]);
+    onChangeRef.current?.({ perSheet, border, margin });
+  }, [perSheet, border, margin]);
 
   return (
     <div className="space-y-4">
@@ -121,6 +165,35 @@ export function NupPdfControls({ settings: initial, onChange }: NupPdfControlsPr
           <option value={12}>12</option>
           <option value={16}>16</option>
         </select>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          id="nupc-border"
+          type="checkbox"
+          checked={border}
+          onChange={(e) => setBorder(e.target.checked)}
+          className="rounded border-border"
+        />
+        <label htmlFor="nupc-border" className="text-xs text-muted-foreground">
+          {s.border}
+        </label>
+      </div>
+
+      <div>
+        <label htmlFor="nupc-margin" className="text-xs text-muted-foreground">
+          {s.margin}
+        </label>
+        <input
+          id="nupc-margin"
+          type="number"
+          min={0}
+          max={MAX_MARGIN_POINTS}
+          step={1}
+          value={margin}
+          onChange={(e) => setMargin(clampMargin(e.target.value))}
+          className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground"
+        />
       </div>
     </div>
   );

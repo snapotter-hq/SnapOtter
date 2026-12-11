@@ -198,7 +198,7 @@ export function StripMetadataControls({
 }
 
 export function StripMetadataSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { entries, selectedIndex, files } = useFileStore();
   const {
     processFiles,
@@ -422,14 +422,9 @@ export function StripMetadataSettings() {
 
               {hasAnyMetadata && (
                 <p className="text-[10px] text-muted-foreground">
-                  {plural(
-                    sectionCount,
-                    format(t.toolSettings["strip-metadata"].metadataSections, {
-                      count: sectionCount,
-                    }),
-                    format(t.toolSettings["strip-metadata"].metadataSectionsPlural, {
-                      count: sectionCount,
-                    }),
+                  {format(
+                    plural(sectionCount, t.toolSettings["strip-metadata"].metadataSections, locale),
+                    { count: sectionCount },
                   )}
                 </p>
               )}

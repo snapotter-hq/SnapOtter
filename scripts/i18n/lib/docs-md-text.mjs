@@ -2,12 +2,15 @@
 // Pure docs-markdown text transforms shared by the docs adapter and the release
 // version sync. This module must not import the TypeScript locale list
 // (shared-i18n.mjs), so plain `node` can load it from scripts/sync-version.sh.
+import { fingerprint } from "./mask.mjs";
 import { slugify } from "./slugify.mjs";
 
 // Docs-dialect masking tokens (distinct delimiters from the shared mask lib so
-// the two layers never collide).
-const DTOKEN = (i) => `⟦DOCS${i}⟧`;
-const DTOKEN_RE = /⟦DOCS\d+⟧/g;
+// the two layers never collide). Like the shared tokens, each carries a short
+// fingerprint of its literal so a moved token restores to its own span (#5892).
+const DTOKEN = (i, fp) => `⟦DOCS${i}:${fp}⟧`;
+const DTOKEN_RE = /⟦DOCS\d+(?::[0-9a-f]+)?⟧/g;
+const DTOKEN_PARTS = /^⟦DOCS(\d+)(?::([0-9a-f]+))?⟧$/;
 
 /**
  * Split frontmatter from body. Returns { fm, body } where fm is the raw
@@ -103,7 +106,7 @@ export function maskDocs(body) {
   const tokens = [];
   const push = (v) => {
     tokens.push(v);
-    return DTOKEN(tokens.length - 1);
+    return DTOKEN(tokens.length - 1, fingerprint(v));
   };
   const masked = segmentFences(body)
     .map((seg) => {
@@ -126,16 +129,33 @@ export function maskDocs(body) {
 }
 
 /**
- * Restore docs-dialect tokens.
+ * Restore docs-dialect tokens. As with the shared layer, each token resolves
+ * through the fingerprint it carries, so a moved token restores to its own
+ * literal; an unanchored, invented, or over-copied token stays in place.
  * @param {string} masked
  * @param {string[]} tokens
  * @returns {string}
  */
 export function restoreDocs(masked, tokens) {
+  const byFp = new Map();
+  const budget = new Map();
+  for (const value of tokens) {
+    const fp = fingerprint(value);
+    if (!byFp.has(fp)) byFp.set(fp, value);
+    budget.set(fp, (budget.get(fp) ?? 0) + 1);
+  }
   return String(masked).replace(DTOKEN_RE, (t) => {
-    const m = t.match(/DOCS(\d+)/);
-    const i = m ? Number(m[1]) : Number.NaN;
-    return tokens[i] ?? t;
+    const m = t.match(DTOKEN_PARTS);
+    if (!m?.[2]) return t;
+    const index = Number(m[1]);
+    const fp = m[2];
+    const exact = tokens[index];
+    const literal = exact !== undefined && fingerprint(exact) === fp ? exact : byFp.get(fp);
+    if (literal === undefined) return t;
+    const left = budget.get(fp) ?? 0;
+    if (left <= 0) return t;
+    budget.set(fp, left - 1);
+    return literal;
   });
 }
 

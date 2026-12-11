@@ -137,7 +137,7 @@ function PdfPagePreview({
   );
 }
 export function ImageToPdfSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const ts = t.toolSettings["image-to-pdf"];
   const { files, selectedIndex, entries, error, setProcessing, setError } = useFileStore();
   const [pageSize, setPageSize] = useState<"A4" | "Letter" | "A3" | "A5">("A4");
@@ -451,7 +451,7 @@ export function ImageToPdfSettings() {
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        {format(plural(files.length, ts.imageCount, ts.imageCountPlural), {
+        {format(plural(files.length, ts.imageCount, locale), {
           count: files.length,
           mode: collate ? ts.singlePdfMode : ts.separatePdfMode,
         })}

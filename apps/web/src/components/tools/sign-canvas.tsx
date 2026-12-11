@@ -5,7 +5,12 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { useTranslation } from "@/contexts/i18n-context";
 import { captureHandledError } from "@/lib/analytics";
 import { pdfDocumentOptions } from "@/lib/pdfjs-options";
-import { toNormalizedRect } from "@/lib/sign-geometry";
+import {
+  eventClientPoint,
+  isTapGesture,
+  type PointPx,
+  toNormalizedRect,
+} from "@/lib/sign-geometry";
 import type { SavedSignature } from "@/lib/signature-store";
 import { safeRandomUUID } from "@/lib/uuid";
 
@@ -23,6 +28,9 @@ const ROOT_PADDING = 32; // the root's p-4, both sides
 const MAX_CANVAS_PIXELS = 16_777_216;
 const EXPORT_QUALITY = 2; // raster the baked PNG at ~2x page points for crispness
 const KONVA_CONTAINER_ID = "sign-konva-container";
+// A pointer that moves further than this between going down and lifting was a
+// pan, not a tap, even though Konva reports the gesture as a tap (#2250).
+const TAP_SLOP_PX = 10;
 
 /** Rendered size (px) and page size (points) for one page, captured at render time. */
 interface PageMeta {
@@ -75,10 +83,22 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
   const placementsRef = useRef<PlacedSig[]>([]);
   // Per-page render size (px) + page size (points), captured when each page renders.
   const pageMetaRef = useRef<Map<number, PageMeta>>(new Map());
+  // Which page the canvas currently holds, and at which scale, so a resize that
+  // doesn't change the scale (a mobile URL bar, a repeat observer callback) can
+  // skip rastering the page again.
+  const renderedPageRef = useRef(-1);
+  const renderedScaleRef = useRef(0);
+  // Where the pointer that may still end in a tap went down.
+  const tapStartRef = useRef<PointPx | null>(null);
 
   const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Width of the preview area, kept current so a resize or a rotation refits the
+  // page (#2250). It is only a render trigger; the scale math reads the live
+  // clientWidth, so the first paint, which happens before the observer's first
+  // callback, already fits.
+  const [areaWidth, setAreaWidth] = useState(0);
   // Flips true once the document is loaded. Drives the render effect to run for
   // the first page, since setPage(0) is a no-op when page is already 0 (and
   // pageCount never changes for single-page PDFs).
@@ -94,6 +114,8 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
     setLoadFailed(false);
     docRef.current = null;
     scalesRef.current.clear();
+    renderedPageRef.current = -1;
+    renderedScaleRef.current = 0;
     for (const placed of placementsRef.current) placed.node.destroy();
     placementsRef.current = [];
     pageMetaRef.current.clear();
@@ -126,6 +148,21 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
     };
   }, [fileUrl]);
 
+  // Refit the page when the preview area's width changes (a window resize, a
+  // rotation across the settings breakpoint, a panel opening). Height-only
+  // changes produce the same width and React bails out of the state update.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (loadFailed || !root || typeof ResizeObserver === "undefined") return;
+    setAreaWidth(root.clientWidth);
+    const observer = new ResizeObserver(() => {
+      const current = rootRef.current;
+      if (current) setAreaWidth(current.clientWidth);
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [loadFailed]);
+
   // Render the current page and show that page's nodes. The Konva stage is
   // created once (lazily) and reused; switching pages resizes it and swaps which
   // signature nodes are attached.
@@ -141,13 +178,39 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
       const pdfPage = await doc.getPage(page + 1);
       if (cancelled || docRef.current !== doc) return;
       const ptsViewport = pdfPage.getViewport({ scale: 1 });
-      let scale = scalesRef.current.get(page);
-      if (scale === undefined) {
-        const available = (rootRef.current?.clientWidth ?? 0) - ROOT_PADDING;
-        scale =
-          available > 0 ? Math.min(RENDER_SCALE, available / ptsViewport.width) : RENDER_SCALE;
-        scalesRef.current.set(page, scale);
+      // The page fits the area's width every time it is drawn, so a resize or a
+      // rotation refits it instead of leaving a too-wide page behind (#2250).
+      // `areaWidth` is 0 before the observer's first callback; the live
+      // clientWidth is already laid out then, which keeps the first paint fitted.
+      const measured = rootRef.current?.clientWidth ?? 0;
+      const available = (areaWidth > 0 ? areaWidth : measured) - ROOT_PADDING;
+      const scale =
+        available > 0 ? Math.min(RENDER_SCALE, available / ptsViewport.width) : RENDER_SCALE;
+      // Same page at the same scale: a height-only resize (a mobile URL bar, a
+      // repeat observer callback) has nothing to raster or re-attach.
+      if (
+        renderedPageRef.current === page &&
+        renderedScaleRef.current === scale &&
+        stageRef.current
+      ) {
+        return;
       }
+      const previousScale = scalesRef.current.get(page);
+      if (previousScale !== undefined && previousScale !== scale) {
+        // The placed nodes were positioned against the old drawing. Move them with
+        // the page so they stay where the user put them. Other pages keep their
+        // own scale until they are drawn again, which keeps each page's nodes and
+        // its recorded size in step for export.
+        const factor = scale / previousScale;
+        for (const placed of placementsRef.current) {
+          if (placed.page !== page) continue;
+          placed.node.x(placed.node.x() * factor);
+          placed.node.y(placed.node.y() * factor);
+          placed.node.scaleX(placed.node.scaleX() * factor);
+          placed.node.scaleY(placed.node.scaleY() * factor);
+        }
+      }
+      scalesRef.current.set(page, scale);
       const viewport = pdfPage.getViewport({ scale });
       // Everything else works in CSS pixels (the stage, the placement math); only
       // the bitmap gets the screen's pixel ratio, or text on a phone is a blur.
@@ -210,11 +273,17 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
         stageRef.current = stage;
         layerRef.current = layer;
         trRef.current = tr;
+        stage.on("pointerdown", (e) => {
+          tapStartRef.current = eventClientPoint(e.evt);
+        });
         stage.on("click tap", (e) => {
-          if (e.target === stage) {
-            tr.nodes([]);
-            onSelectionChange?.(false);
-          }
+          if (e.target !== stage) return;
+          // Konva reports a tap on touchend even when the finger panned the page
+          // natively underneath it (#2250). Only a gesture that stayed put
+          // clears the selection.
+          if (!isTapGesture(tapStartRef.current, eventClientPoint(e.evt), TAP_SLOP_PX)) return;
+          tr.nodes([]);
+          onSelectionChange?.(false);
         });
       } else {
         stage.width(viewport.width);
@@ -235,6 +304,8 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
       }
       layer.batchDraw();
       onSelectionChange?.(false);
+      renderedPageRef.current = page;
+      renderedScaleRef.current = scale;
     })().catch((cause: unknown) => {
       // getPage()/render() reject when the loadingTask or renderTask is
       // cancelled mid-render (page navigation, file swap, or unmount);
@@ -245,6 +316,8 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
       for (const placed of placementsRef.current) placed.node.destroy();
       placementsRef.current = [];
       pageMetaRef.current.clear();
+      renderedPageRef.current = -1;
+      renderedScaleRef.current = 0;
       stageRef.current?.destroy();
       stageRef.current = null;
       layerRef.current = null;
@@ -261,7 +334,7 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
       cancelled = true;
       renderTask?.cancel?.();
     };
-  }, [page, docReady, onSelectionChange]);
+  }, [page, docReady, areaWidth, onSelectionChange]);
 
   // Destroy the stage and all nodes on unmount.
   useEffect(() => {
@@ -426,20 +499,20 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
     // Bounded by the preview area and scrolling inside it, so a page taller or
     // wider than the area no longer spills over the settings controls. The children
     // centre with auto margins, which (unlike items-center) never push the start of
-    // an overflowing page out of reach.
+    // an overflowing page out of reach. A stable scrollbar gutter keeps the measured
+    // width the same whether or not the page is tall enough to scroll, so a refit
+    // can't oscillate between two widths (and the page can't overflow sideways by
+    // the scrollbar's width, #2250).
     <div
       ref={rootRef}
-      className="flex min-h-0 min-w-0 max-h-full flex-1 flex-col gap-3 overflow-auto p-4"
+      className="flex max-h-full min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-auto p-4 [scrollbar-gutter:stable]"
     >
-      <div className="relative mx-auto shrink-0" style={{ width: size.w, height: size.h }}>
-        <canvas
-          ref={pdfCanvasRef}
-          data-testid="sign-pdf-canvas"
-          className="rounded border border-border shadow"
-        />
-        <div id={KONVA_CONTAINER_ID} className="absolute inset-0" />
-      </div>
-      <div className="mx-auto flex shrink-0 items-center gap-3 text-sm text-muted-foreground">
+      {/* Above the page, and pinned, so a phone user sees that the PDF has more
+          pages and can reach the buttons without panning (#2250). */}
+      <div
+        data-testid="sign-pdf-pager"
+        className="sticky top-0 z-10 mx-auto flex shrink-0 items-center gap-3 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-muted-foreground"
+      >
         <button
           type="button"
           disabled={page === 0}
@@ -459,6 +532,14 @@ export const SignCanvas = forwardRef<SignCanvasRef, Props>(function SignCanvas(
         >
           {t.tools.documentView.nextPage} ›
         </button>
+      </div>
+      <div className="relative mx-auto shrink-0" style={{ width: size.w, height: size.h }}>
+        <canvas
+          ref={pdfCanvasRef}
+          data-testid="sign-pdf-canvas"
+          className="rounded border border-border shadow"
+        />
+        <div id={KONVA_CONTAINER_ID} className="absolute inset-0" />
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 ---
 description: "Sicherheitshärtungsleitfaden für SnapOtter. Container-Sicherheit, Netzwerkisolierung, Docker Secrets, Kubernetes-Bereitstellung und Compliance-Artefakte."
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: b4748e2a4cf3
+i18n_output_hash: e042b239a9c7
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-Image-SBOMs und -Scans spiegeln das exakte architekturspezifische Image wider, das für dieses Release veröffentlicht wurde. Archiv-SBOMs und -Scans beschreiben das vorgefertigte Archiv separat. KI-Modell-Bundles, die nach der Bereitstellung installiert werden, sind in diesen SBOMs nicht enthalten, da sie zur Laufzeit heruntergeladen werden.
+Image-SBOMs und -Scans spiegeln das exakte architekturspezifische Image wider, das für dieses Release veröffentlicht wurde. Archiv-SBOMs und -Scans beschreiben das vorgefertigte Archiv separat. KI-Modell-Bundles, die nach der Bereitstellung installiert werden, sind in diesen SBOMs nicht enthalten, da sie zur Laufzeit heruntergeladen werden. Das eingebettete Redis wird aus dem Quellcode gebaut und erscheint daher im Image-SBOM, aber nicht im Trivy-Bericht. Der geplante Workflow Embedded Redis Freshness vergleicht seine Versionsfixierung mit Upstream und dient als Drift-Alarm.
 :::

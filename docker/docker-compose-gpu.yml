@@ -23,23 +23,60 @@ services:
       - SnapOtter-workspace:/tmp/workspace  # Temp processing (auto-cleaned)
     environment:
       - BASE_PATH=${BASE_PATH:-}
-      - AUTH_ENABLED=true
-      - DEFAULT_USERNAME=admin
-      # Set a strong password. Default is 'admin' -- CHANGE THIS for any non-local deployment.
-      # - DEFAULT_PASSWORD=your-strong-password-here
-      - DEFAULT_PASSWORD=admin
+      # Login seeding and the auth toggle, from your shell or Compose `.env`.
+      # Default is 'admin' -- CHANGE THE PASSWORD for any non-local deployment.
+      - AUTH_ENABLED=${AUTH_ENABLED:-true}
+      - DEFAULT_USERNAME=${DEFAULT_USERNAME:-admin}
+      - DEFAULT_PASSWORD=${DEFAULT_PASSWORD:-admin}
       - SKIP_MUST_CHANGE_PASSWORD=${SKIP_MUST_CHANGE_PASSWORD:-false}
       - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-0}
       - MAX_BATCH_SIZE=${MAX_BATCH_SIZE:-0}
       - MAX_MEGAPIXELS=${MAX_MEGAPIXELS:-0}
       - MAX_WORKSPACE_SIZE_GB=${MAX_WORKSPACE_SIZE_GB:-0}
+      # Cleanup and tool limits, read from your shell or Compose `.env` like the
+      # rest of this block. The value after :- is the image or schema default,
+      # so an unset deployment behaves exactly as it did before (#1306).
+      - STORAGE_MODE=${STORAGE_MODE:-local}
+      - FILE_MAX_AGE_HOURS=${FILE_MAX_AGE_HOURS:-72}
+      - CLEANUP_INTERVAL_MINUTES=${CLEANUP_INTERVAL_MINUTES:-60}
+      - MAX_URLS_PER_REQUEST=${MAX_URLS_PER_REQUEST:-50}
+      - MAX_OCR_INPUT_PIXELS=${MAX_OCR_INPUT_PIXELS:-40000000}
+      - MAX_OCR_PDF_PAGES=${MAX_OCR_PDF_PAGES:-50}
+      - MAX_AI_JOBS_PER_USER=${MAX_AI_JOBS_PER_USER:-5}
+      - SUBPROCESS_MEMORY_LIMIT_MB=${SUBPROCESS_MEMORY_LIMIT_MB:-0}
+      - GIF_BG_MAX_FRAMES=${GIF_BG_MAX_FRAMES:-150}
+      - BATCH_RATE_LIMIT_PER_MIN=${BATCH_RATE_LIMIT_PER_MIN:-20}
+      - AI_SIDECAR_IDLE_TIMEOUT=${AI_SIDECAR_IDLE_TIMEOUT:-600}
       - CONCURRENT_JOBS=${CONCURRENT_JOBS:-0}
       - MAX_WORKER_THREADS=${MAX_WORKER_THREADS:-0}
       - PROCESSING_TIMEOUT_S=${PROCESSING_TIMEOUT_S:-0}
       - MAX_PIPELINE_STEPS=${MAX_PIPELINE_STEPS:-20}
+      - MAX_CANVAS_PIXELS=${MAX_CANVAS_PIXELS:-0}
+      - MAX_RESIZE_OUTPUT_PIXELS=${MAX_RESIZE_OUTPUT_PIXELS:-67108864}
+      - CONTENT_AWARE_MAX_PIXELS=${CONTENT_AWARE_MAX_PIXELS:-25000000}
+      - CONTENT_AWARE_TIMEOUT_S_PER_MP=${CONTENT_AWARE_TIMEOUT_S_PER_MP:-10}
+      - MAX_SETTINGS_PAYLOAD_KB=${MAX_SETTINGS_PAYLOAD_KB:-64}
+      - MAX_SUBTITLE_SIZE_MB=${MAX_SUBTITLE_SIZE_MB:-1}
+      - MAX_CONVERSION_INPUT_SIZE_MB=${MAX_CONVERSION_INPUT_SIZE_MB:-10}
+      - MAX_CHART_DATA_POINTS=${MAX_CHART_DATA_POINTS:-100}
+      - MAX_METADATA_TAG_LENGTH=${MAX_METADATA_TAG_LENGTH:-10000}
+      - MAX_SVG_SIZE_MB=${MAX_SVG_SIZE_MB:-50}
+      - MAX_LOGO_SIZE_KB=${MAX_LOGO_SIZE_KB:-2048}
+      - MAX_SPLIT_GRID=${MAX_SPLIT_GRID:-100}
+      - MAX_PDF_PAGES=${MAX_PDF_PAGES:-0}
+      - MAX_VIDEO_DURATION_S=${MAX_VIDEO_DURATION_S:-0}
+      - MAX_AUDIO_DURATION_S=${MAX_AUDIO_DURATION_S:-0}
+      - MAX_VIDEO_BITRATE_KBPS=${MAX_VIDEO_BITRATE_KBPS:-0}
+      - REVERSE_VIDEO_MAX_DURATION_S=${REVERSE_VIDEO_MAX_DURATION_S:-300}
+      - GS_TIMEOUT_S=${GS_TIMEOUT_S:-120}
+      - LIBREOFFICE_TIMEOUT_S=${LIBREOFFICE_TIMEOUT_S:-120}
+      - PREVIEW_TIMEOUT_S=${PREVIEW_TIMEOUT_S:-300}
       - RATE_LIMIT_PER_MIN=${RATE_LIMIT_PER_MIN:-1000}
       - MAX_USERS=${MAX_USERS:-0}
       - SESSION_DURATION_HOURS=${SESSION_DURATION_HOURS:-168}
+      - LOGIN_ATTEMPT_LIMIT=${LOGIN_ATTEMPT_LIMIT:-30}
+      - LOGIN_THROTTLE_MAX_FAILURES=${LOGIN_THROTTLE_MAX_FAILURES:-10}
+      - LOGIN_THROTTLE_WINDOW_S=${LOGIN_THROTTLE_WINDOW_S:-900}
       # Engine binary overrides and hardware encoding, read from your shell or
       # Compose `.env` (see .env.example). Empty keeps the image's own binaries
       # and software encoding. SNAPOTTER_HW_ACCEL needs an ffmpeg built with
@@ -56,6 +93,11 @@ services:
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}
+      # AI runtime fallback downloads (off unless set to 1) and the UI's seed
+      # theme and locale, from `.env` too.
+      - SNAPOTTER_ALLOW_MODEL_DOWNLOAD=${SNAPOTTER_ALLOW_MODEL_DOWNLOAD:-0}
+      - DEFAULT_THEME=${DEFAULT_THEME:-light}
+      - DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}
       # Believe X-Forwarded-For only from a peer on a private network. Set to
       # `true` only if a proxy you control sits in front on a public address.
       - TRUST_PROXY=${TRUST_PROXY:-loopback,linklocal,uniquelocal}
@@ -69,9 +111,19 @@ services:
       # the app may not create roles.
       - DATABASE_MIGRATION_URL=postgres://${POSTGRES_USER:-snapotter}:${POSTGRES_PASSWORD:-snapotter}@postgres:5432/${POSTGRES_DB:-snapotter}
       - REDIS_URL=redis://:${REDIS_PASSWORD:-snapotter}@redis:6379
-      # 1.x upgrade: uncomment to import the old SQLite database on first boot;
-      # re-comment after the migration succeeds.
-      # - SQLITE_MIGRATE_PATH=/data/snapotter.db
+      # Boot window, job deadlines, retention and worker scratch (#1306).
+      - DB_STARTUP_TIMEOUT_MS=${DB_STARTUP_TIMEOUT_MS:-30000}
+      - SYNC_WAIT_MS=${SYNC_WAIT_MS:-8000}
+      - JOBS_RETENTION_DAYS=${JOBS_RETENTION_DAYS:-30}
+      - AUDIT_RETENTION_DAYS=${AUDIT_RETENTION_DAYS:-0}
+      - AUDIT_LOG_MAX_LIMIT=${AUDIT_LOG_MAX_LIMIT:-100}
+      - JOB_TIMEOUT_FAST_S=${JOB_TIMEOUT_FAST_S:-120}
+      - JOB_TIMEOUT_LONG_S=${JOB_TIMEOUT_LONG_S:-7200}
+      - GDPR_EXPORT_TIMEOUT_MS=${GDPR_EXPORT_TIMEOUT_MS:-900000}
+      - SCRATCH_PATH=${SCRATCH_PATH:-}
+      # 1.x upgrade: set SQLITE_MIGRATE_PATH in `.env` to import the old SQLite
+      # database on first boot; unset it again after the migration succeeds.
+      - SQLITE_MIGRATE_PATH=${SQLITE_MIGRATE_PATH:-}
       # OIDC Authentication (optional)
       # - EXTERNAL_URL=https://photos.example.com
       # - OIDC_ENABLED=false
@@ -85,9 +137,30 @@ services:
       # - OIDC_PROVIDER_NAME=
       # - OIDC_USERNAME_CLAIM=preferred_username
       # - OIDC_CLOCK_TOLERANCE=30
-      # - OIDC_RP_LOGOUT=true
-      # - OIDC_POST_LOGOUT_URL=
+      # Sign-out behaviour is safe to forward unset; the rest of the block stays
+      # commented because enabling OIDC needs several values at once.
+      - OIDC_RP_LOGOUT=${OIDC_RP_LOGOUT:-true}
+      - OIDC_POST_LOGOUT_URL=${OIDC_POST_LOGOUT_URL:-}
       # - COOKIE_SECRET=
+      #
+      # Telemetry, analytics and tracing. An empty value keeps each code default,
+      # so nothing here switches anything on.
+      - ANALYTICS_ENABLED=${ANALYTICS_ENABLED:-}
+      - SNAPOTTER_TELEMETRY=${SNAPOTTER_TELEMETRY:-}
+      - SNAPOTTER_ANALYTICS_DEFAULT=${SNAPOTTER_ANALYTICS_DEFAULT:-on}
+      - SNAPOTTER_POSTHOG_PROXY=${SNAPOTTER_POSTHOG_PROXY:-}
+      - SNAPOTTER_ENV=${SNAPOTTER_ENV:-}
+      - SNAPOTTER_SENTRY_DIAGNOSTIC=${SNAPOTTER_SENTRY_DIAGNOSTIC:-}
+      - SNAPOTTER_SENTRY_DSN_OVERRIDE=${SNAPOTTER_SENTRY_DSN_OVERRIDE:-}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-}
+      # OpenTelemetry (enterprise). An empty endpoint keeps distributed tracing
+      # off; the rest mirror the SDK's documented defaults.
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      - OTEL_EXPORTER_OTLP_PROTOCOL=${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
+      - OTEL_EXPORTER_OTLP_HEADERS=${OTEL_EXPORTER_OTLP_HEADERS:-}
+      - OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME:-snapotter-api}
+      - OTEL_TRACES_SAMPLER=${OTEL_TRACES_SAMPLER:-parentbased_always_on}
+      - OTEL_TRACES_EXPORTER=${OTEL_TRACES_EXPORTER:-otlp}
       #
       # Docker secrets (_FILE convention): mount secrets as files instead of
       # passing them as plain-text env vars. Supported for sensitive vars only.

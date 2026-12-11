@@ -1,9 +1,9 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: afdb5f803e63
-i18n_provenance: human
-i18n_output_hash: ab27639d8561
 i18n_hash_version: 2
+i18n_output_hash: 8612d526e883
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API संदर्भ {#rest-api-reference}
@@ -168,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | टूल ID | नाम | मुख्य सेटिंग्स |
 |---------|------|-------------|
-| `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, साथ ही 23 सोशल मीडिया प्रीसेट |
+| `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 सोशल मीडिया कैनवास आईडी), `background` (contain के लिए hex पैडिंग रंग) |
 | `crop` | क्रॉप | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | दस्तावेज़ स्कैन करें | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | रोटेट और फ़्लिप | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; केवल PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF काले रहते हैं) |
 | `convert` | कन्वर्ट | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | कम्प्रेस | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | फ़ॉर्म के लिए हस्ताक्षर | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### ऑप्टिमाइज़ेशन {#optimization}
 
@@ -182,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG ऑप्टिमाइज़ | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | मेटाडेटा हटाएँ | - |
 | `edit-metadata` | मेटाडेटा संपादित करें | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | इमेज DPI सेट करें | `dpi` (1-2400, प्रीसेट 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | बल्क रीनेम | `pattern` (`{n}`, `{date}`, `{original}` का समर्थन करता है), `startIndex`, `padding` |
 | `image-to-pdf` | इमेज से PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | फ़ेविकॉन जेनरेटर | `padding`, `backgroundColor`, `borderRadius` - सभी मानक आकार जेनरेट करता है |
@@ -291,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | ऑडियो नॉर्मलाइज़ करें | - (EBU R128) |
-| `aspect-pad` | एस्पेक्ट पैड | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | एस्पेक्ट पैड | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | ब्लर पैड | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | वीडियो वॉटरमार्क करें | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | वीडियो स्थिर करें | `smoothing` (5-60, फ़्रेम में) |
@@ -352,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A कन्वर्ट | - (आर्काइवल PDF/A-2) |
 | `crop-pdf` | PDF क्रॉप करें | `mode` (uniform/sides/region), `margin` (0-2000 पॉइंट), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF पेज का आकार बदलें | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (डिफ़ॉल्ट: true), `margin` (पॉइंट्स में, 0-72, डिफ़ॉल्ट 0) |
 | `booklet-pdf` | बुकलेट PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF वॉटरमार्क करें | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF पेज नंबर | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF फ़्लैटन करें | - (फ़ॉर्म और एनोटेशन बेक करता है) |
+| `fill-pdf-form` | PDF फ़ॉर्म भरें | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF रीडैक्ट करें | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF साइन करें | PDF `file`, सिग्नेचर फ़ाइलें `sig0`, `sig1`, और `placements` JSON ऐरे के साथ कस्टम मल्टीपार्ट रूट |
 | `pdf-to-text` | PDF से टेक्स्ट | - |
+| `pdf-to-excel` | PDF से Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF से Word | - |
+| `extract-pdf-images` | PDF से इमेज निकालें | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF से Markdown | - (`.md` फ़ाइल लौटाता है) |
 | `pdf-metadata` | PDF मेटाडेटा | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | डॉक्यूमेंट कन्वर्ट करें | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | चार्ट मेकर | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV से Excel | `sheet` (XLSX इनपुट के लिए वर्कशीट संख्या) - द्विदिशात्मक |
 | `csv-json` | CSV से JSON | `pretty` (bool) - द्विदिशात्मक |
+| `csv-to-sql` | CSV / Excel से SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX वर्कशीट) |
 | `json-xml` | JSON से XML | `pretty` (bool) - द्विदिशात्मक |
 | `split-csv` | CSV स्प्लिट करें | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV मर्ज करें | - (मल्टी-फ़ाइल, मेल खाते कॉलम) |

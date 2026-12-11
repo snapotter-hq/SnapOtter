@@ -1,8 +1,9 @@
 ---
 description: "इमेज को पिक्सेल, प्रतिशत, या फ़िट मोड के साथ आकार बदलें।"
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 8d7a5fb7e21f
+i18n_output_hash: 0f3b326d61f8
+i18n_hash_version: 2
 ---
 
 # इमेज रीसाइज़ {#resize}
@@ -24,8 +25,10 @@ i18n_output_hash: 8d7a5fb7e21f
 | fit | string | No | `"contain"` | इमेज आयामों में कैसे फ़िट होती है: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | यदि इमेज लक्ष्य से छोटी है तो अपस्केलिंग रोकें |
 | percentage | number | No | - | प्रतिशत के अनुसार स्केल करें (उदा. आधे आकार के लिए 50) |
+| preset | string | No | - | नीचे दी गई सूची से सोशल मीडिया कैनवास आईडी। यह चौड़ाई और ऊँचाई सेट करता है, और `fit` को डिफ़ॉल्ट रूप से `cover` बनाता है। |
+| background | string | No | - | `fit: "contain"` के लिए छह-अंकीय hex पैडिंग रंग (उदा. `"#ffffff"`)। इसके बिना, अल्फ़ा फ़ॉर्मैट पारदर्शी रहते हैं और JPEG काले रंग से पैड होता है। |
 
-`width`, `height`, या `percentage` में से कम से कम एक प्रदान किया जाना चाहिए।
+`width`, `height`, `percentage`, या `preset` में से कम से कम एक प्रदान किया जाना चाहिए। प्रीसेट आकार तय करता है, इसलिए उसे `width`, `height`, या `percentage` के साथ नहीं भेजा जा सकता।
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +37,20 @@ i18n_output_hash: 8d7a5fb7e21f
 - **fill** - आयामों से बिल्कुल मेल खाने के लिए खींचें (आस्पेक्ट अनुपात को अनदेखा करता है)
 - **inside** - `contain` की तरह, लेकिन केवल डाउनस्केल करता है, कभी अपस्केल नहीं
 - **outside** - `cover` की तरह, लेकिन केवल डाउनस्केल करता है, कभी अपस्केल नहीं
+
+### Social Media Presets {#social-media-presets}
+
+`preset` किसी प्लेटफ़ॉर्म के कैनवास का नाम देता है और उसकी सटीक चौड़ाई और ऊँचाई उपलब्ध कराता है, इसलिए आपको पिक्सेल खुद नहीं निकालने पड़ते। अकेला प्रीसेट क्रॉप करके कैनवास भरता है (`fit: "cover"`)। इसके बजाय लेटरबॉक्स के लिए `fit: "contain"` सेट करें, और पैडिंग का रंग चुनने के लिए `background` सेट करें। अज्ञात प्रीसेट आईडी को API अस्वीकार कर देता है।
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Example Request {#example-request}
 

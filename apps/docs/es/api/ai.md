@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 88dba4f338f1
+i18n_output_hash: 6780fda0e36f
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Convierte voz en texto. Admite formatos de salida de texto plano, SRT y VTT.
 | Parámetro | Tipo | Por defecto | Descripción |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Tamaño del modelo Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` viene incluido en el paquete de transcripción; los demás tamaños necesitan un directorio en `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, y son más lentos en CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Formato de salida |
 
 ## Subtítulos automáticos {#auto-subtitles}

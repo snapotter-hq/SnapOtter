@@ -1,8 +1,8 @@
 ---
 description: "Przewodnik utwardzania bezpieczeństwa SnapOtter. Bezpieczeństwo kontenera, izolacja sieci, sekrety Docker, wdrożenie w Kubernetes i artefakty zgodności."
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 89b92f9ffadb
+i18n_output_hash: 4bfed10c5086
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-SBOM-y i skany obrazów odzwierciedlają dokładnie obraz dla konkretnej architektury opublikowany w danym wydaniu. SBOM-y i skany archiwum opisują osobno gotowe archiwum. Pakiety modeli AI instalowane po wdrożeniu nie są uwzględnione w tych SBOM-ach, ponieważ są pobierane w czasie działania.
+SBOM-y i skany obrazów odzwierciedlają dokładnie obraz dla konkretnej architektury opublikowany w danym wydaniu. SBOM-y i skany archiwum opisują osobno gotowe archiwum. Pakiety modeli AI instalowane po wdrożeniu nie są uwzględnione w tych SBOM-ach, ponieważ są pobierane w czasie działania. Wbudowany Redis jest budowany ze źródeł, więc występuje w SBOM obrazu, ale nie w raporcie Trivy. Zaplanowany workflow Embedded Redis Freshness porównuje przypiętą wersję z upstreamem i służy jako alarm o rozbieżności.
 :::

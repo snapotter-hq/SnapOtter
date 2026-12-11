@@ -3445,3 +3445,46 @@ describe("useToolProcessor entry-identity settle and stale onload guard (#944)",
     unmount();
   });
 });
+
+/**
+ * #4470: an AI job waiting behind another one holds the AI pool at zero
+ * percent until the worker picks it up. The progress stream's replay of a
+ * queued row now carries `queued` and, when the pool can place it, a
+ * 1-based `queuePosition`; the hook turns that into a stage line so the
+ * panel says why nothing is moving.
+ */
+describe("useToolProcessor queued AI job (#4470)", () => {
+  function startUpscaleRun() {
+    const file = new File([new ArrayBuffer(64)], "photo.webp", { type: "image/webp" });
+    useFileStore.getState().setFiles([file]);
+    const hook = renderHook(() => useToolProcessor("upscale"));
+    act(() => {
+      hook.result.current.processFiles([file], { scale: 2, faceEnhance: true });
+    });
+    return hook;
+  }
+
+  it("shows the queue position the server reports", () => {
+    const { result, unmount } = startUpscaleRun();
+
+    act(() => sendSingleFrame({ phase: "processing", percent: 0, queued: true, queuePosition: 2 }));
+
+    expect(result.current.progress).toMatchObject({
+      phase: "processing",
+      stage: format(en.tools.processing.queuedPosition.other, { count: 2 }),
+    });
+    unmount();
+  });
+
+  it("shows a plain queued state when the server has no position", () => {
+    const { result, unmount } = startUpscaleRun();
+
+    act(() => sendSingleFrame({ phase: "processing", percent: 0, queued: true }));
+
+    expect(result.current.progress).toMatchObject({
+      phase: "processing",
+      stage: en.tools.processing.queuedWaiting,
+    });
+    unmount();
+  });
+});

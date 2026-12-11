@@ -20,29 +20,18 @@ export interface SearchableTool {
 
 /**
  * Query words too common to require a match for ("fill and sign", "pdf for
- * print"), plus the "to", "from" and "into" of our Latin-script locales, since
- * people type "png till ico" (sv) or "jpg naar png" (nl) into the English
- * catalog. Words of one or two letters are never required, so "zu", "en" or
- * "do" don't need listing. "file" and "files" pad a query ("merge pdf files")
- * without naming a task, and few tools spell them out (#5190).
+ * print"), plus the "from" and "of" words of our Latin-script locales, since
+ * people type "png von ico" (de) or "pdf dari word" (id) into the English
+ * catalog. The "to" connectives ("nach", "till", "naar", ...) are not here: the
+ * normalizer turns them into "to", which `requiredOf` drops (#5857). Words of
+ * one or two letters are never required, so "zu", "en" or "do" don't need
+ * listing. "file" and "files" pad a query ("merge pdf files") without naming a
+ * task, and few tools spell them out (#5190).
  */
 const STOP_WORDS = new Set([
   ...["and", "or", "with", "for", "my", "of", "in", "on", "by", "at", "how"],
   ...["file", "files"],
-  ...[
-    "nach",
-    "von",
-    "aus",
-    "als",
-    "para",
-    "vers",
-    "menjadi",
-    "dari",
-    "naar",
-    "van",
-    "till",
-    "sang",
-  ],
+  ...["von", "aus", "als", "dari", "van", "sang"],
 ]);
 
 /** A word made only of Latin letters, marks and numbers, where the marks are diacritics. */
@@ -253,19 +242,21 @@ const isPresetToolId = (id: string): boolean =>
   isCompressPresetId(id) || Object.hasOwn(CONVERSION_PRESET_BY_ID, id);
 
 /**
- * A bare modality query ("image", "photo") or bare format word ("pdf", "jpg")
- * asks for general tools, not narrow size or format-conversion presets. Move
- * generated compress and conversion presets behind base tools while keeping
- * both groups in their own stable order (#1365, #5922). Directed or verb-led
- * queries ("compress image to 50kb", "convert psd", "pdf to jpg") keep their
- * presets first.
+ * A bare modality query ("image", "photo", "Bild") or bare format word ("pdf",
+ * "jpg") asks for general tools, not narrow size or format-conversion presets.
+ * Move generated compress and conversion presets behind base tools while
+ * keeping both groups in their own stable order (#1365, #5922). Directed or
+ * verb-led queries ("compress image to 50kb", "convert psd", "pdf to jpg")
+ * keep their presets first. `locale` knows the native word for the modality,
+ * so a German "Bild" gets the same rule as "image" (#5857).
  */
 export function preferGeneralToolsForBareModality<T>(
   query: string,
   results: T[],
   toolOf: (result: T) => SearchableTool,
+  locale = "en",
 ): T[] {
-  if (!isBareModalityQuery(query) && !isBareFormatQuery(query)) return results;
+  if (!isBareModalityQuery(query, locale) && !isBareFormatQuery(query)) return results;
   const general: T[] = [];
   const presets: T[] = [];
   for (const result of results) {

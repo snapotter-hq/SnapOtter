@@ -52,7 +52,7 @@ export const tr: TranslationKeys = {
     pageNotFoundDescription: "Aradığınız sayfa mevcut değil veya taşınmış.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Bir genişlik veya yükseklik girin",
+    enterWidthOrHeight: "Bir genişlik, yükseklik veya ön ayar girin",
     enterPercentage: "Bir ölçekleme yüzdesi girin",
     percentageTooLarge: "Ölçekleme yüzdesi üst sınırı aşıyor",
     enterTargetSize: "Bir hedef boyut girin",
@@ -720,11 +720,17 @@ export const tr: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Görüntü Boyutlandır",
-      description: "Piksel, yüzde veya sosyal medya şablonlarıyla boyutlandırın",
+      description:
+        "Piksel, yüzde veya sosyal medya ve sınav fotoğrafı ön ayarlarıyla yeniden boyutlandırın",
     },
     crop: {
       name: "Görüntü Kırp",
       description: "Serbest kırpma, en-boy oranı şablonları, şekil kırpma",
+    },
+    "document-scanner": {
+      name: "Belge Tara",
+      description:
+        "Sayfa kenarını bulur, perspektifi düzeltir ve telefon fotoğrafını düz bir taramaya çevirir",
     },
     rotate: {
       name: "Görüntü Döndür ve Çevir",
@@ -736,7 +742,8 @@ export const tr: TranslationKeys = {
     },
     compress: {
       name: "Görüntü Sıkıştır",
-      description: "Kalite veya hedef boyuta göre dosya boyutunu küçültün",
+      description:
+        "Dosya boyutunu kaliteye veya hedef boyuta göre küçültün ya da bir minimuma yükseltin",
     },
     "compress-image-to-20kb": {
       name: "Görüntüyü 20 KB'a Sıkıştır",
@@ -758,6 +765,11 @@ export const tr: TranslationKeys = {
       name: "Görüntüyü 500 KB'a Sıkıştır",
       description: "Görüntü dosya boyutunu 500 KB'ın altına küçültün",
     },
+    "signature-for-forms": {
+      name: "Formlar için İmza",
+      description:
+        "İmzayı mürekkebe kadar kırpın, tam piksel boyutunu ayarlayın ve KB sınırının altında tutun",
+    },
     "optimize-for-web": {
       name: "Web İçin Optimize Et",
       description:
@@ -774,6 +786,11 @@ export const tr: TranslationKeys = {
     "edit-metadata": {
       name: "Görüntü Meta Verisi Düzenle",
       description: "EXIF, IPTC, XMP, GPS, anahtar kelimeler ve tarihleri düzenleyin",
+    },
+    "image-dpi": {
+      name: "Görüntü DPI ayarla",
+      description:
+        "Baskı çözünürlüğünü (DPI) ayarlayın veya değiştirin ve dosyadaki DPI değerini gösterin",
     },
     "bulk-rename": {
       name: "Toplu Yeniden Adlandır",
@@ -1088,7 +1105,7 @@ export const tr: TranslationKeys = {
     },
     "aspect-pad": {
       name: "En-Boy Dolgusu",
-      description: "Hedef en-boy oranına uydurmak için düz renk çerçeve ekle",
+      description: "Bir videoyu çubuklar, bulanıklık veya kırpmayla sosyal en boy oranına sığdırın",
     },
     "blur-pad": {
       name: "Bulanık Dolgu",
@@ -1346,6 +1363,10 @@ export const tr: TranslationKeys = {
       name: "PDF Düzleştir",
       description: "Formları ve açıklamaları sayfa içeriğine sabitle",
     },
+    "fill-pdf-form": {
+      name: "PDF Formu Doldur",
+      description: "PDF formunun alanlarını doldurun ve sonucu düzleştirin",
+    },
     "redact-pdf": {
       name: "PDF Karala",
       description: "Metin ifadelerini kalıcı olarak kaldır (doğrulanmış gerçek karalama)",
@@ -1354,6 +1375,10 @@ export const tr: TranslationKeys = {
       name: "PDF'den Metne",
       description: "PDF'den düz metin çıkar",
     },
+    "pdf-to-excel": {
+      name: "PDF'den Excel'e",
+      description: "PDF'deki tabloları elektronik tabloya aktarır, her tablo için bir sayfa",
+    },
     "pdf-to-markdown": {
       name: "PDF'den Markdown'a",
       description: "PDF'de varsa başlıkları, listeleri ve tabloları korur",
@@ -1361,6 +1386,10 @@ export const tr: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF'den Word'e",
       description: "Metin tabanlı PDF'ler için idealdir; taranmış sayfalar OCR gerektirir",
+    },
+    "extract-pdf-images": {
+      name: "PDF'ten Görsel Çıkar",
+      description: "PDF içine gömülü görselleri özgün çözünürlüklerinde çıkarır",
     },
     "pdf-metadata": {
       name: "PDF Meta Verisi",
@@ -1404,6 +1433,11 @@ export const tr: TranslationKeys = {
     "csv-json": {
       name: "CSV - JSON",
       description: "CSV ile JSON arasında çift yönlü dönüştürme yap",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel'den SQL'e",
+      description:
+        "CSV, TSV veya Excel verilerini SQL CREATE TABLE ve INSERT ifadelerine dönüştürün",
     },
     "json-xml": {
       name: "JSON - XML",
@@ -1466,6 +1500,11 @@ export const tr: TranslationKeys = {
       cancelNotAllowed:
         "İptal edilemedi: oturumunuz kapalı ya da bu işlemi durdurma izniniz yok. İşlem sürüyor.",
       cancelFailed: "İşlem iptal edilemedi. Hâlâ sürüyor, tekrar deneyin.",
+      queuedWaiting: "Kuyrukta, boş bir yer bekleniyor",
+      queuedPosition: {
+        one: "Kuyrukta, sıra 1",
+        other: "Kuyrukta, sıra {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Tarayıcınız bu medya formatını desteklemiyor.",
@@ -1627,6 +1666,12 @@ export const tr: TranslationKeys = {
       compressionMode: "Sıkıştırma Modu",
       targetSize: "Hedef Boyut",
       quality: "Kalite",
+      minimumSize: "Minimum Boyut",
+      submitMinSize: "{size} KB'a yükselt",
+      minSizeAlready: "Zaten {size} KB, {min} KB minimumunun üzerinde.",
+      minSizeRaised: "{min} KB minimumuna ulaşmak için {size} KB'a yükseltildi.",
+      minSizeUpscaled: "{min} KB minimumuna ulaşmak için {width} × {height} boyutuna büyütüldü.",
+      minSizePadded: "{min} KB'a ulaşmak için üst veri dolgusuyla tamamlandı.",
       smallestFile: "En küçük dosya",
       bestQuality: "En iyi kalite",
       submit: "Sıkıştır",
@@ -1634,10 +1679,40 @@ export const tr: TranslationKeys = {
       submitTarget: "{size} KB'a sıkıştır",
       resizedToFit: "{size} KB sınırına sığması için {width} × {height} boyutuna küçültüldü",
       batchResized: "{total} görüntüden {count} tanesi {size} KB sınırına sığması için küçültüldü.",
+      framesDroppedToFit:
+        "{size} KB sınırına sığması için {original} kareden {kept} tanesi tutuldu",
+      batchFramesDropped:
+        "{total} görüntüden {count} tanesinde {size} KB sınırına sığması için kare atıldı.",
       progressLabel: "Sıkıştırılıyor",
       original: "Orijinal: {size} KB",
       processed: "İşlenmiş: {size} KB",
       saved: "Tasarruf: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Kağıdı beyazlatın, mürekkebe kadar kırpın ve formun istediği tam piksel boyutuna sığdırın. Sonuç boyut sınırının altına inmezse işlem büyük bir dosya döndürmek yerine reddedilir.",
+      preset: "Portal boyutu",
+      presetCustom: "Özel boyut",
+      width: "Genişlik (px)",
+      height: "Yükseklik (px)",
+      background: "Arka plan",
+      white: "Beyaz",
+      transparent: "Saydam",
+      format: "Biçim",
+      transparentNeedsPng:
+        "Saydam arka plan PNG gerektirir, bu yüzden dosya PNG olarak kaydedilir.",
+      maxSizeKb: "En büyük boyut (KB)",
+      capHint:
+        "İmza tam piksel boyutunda bu sınırın altına inmezse işlem, fazla büyük bir dosya döndürmek yerine sayılarla birlikte başarısız olur.",
+      threshold: "Mürekkep eşiği",
+      thresholdHint:
+        "Düşük değer yalnızca koyu çizgileri tutar; soluk kalem çizgilerini tutmak için yükseltin.",
+      enterSize: "Önce tam piksel boyutunu ve boyut sınırını girin.",
+      submit: "İmzayı hazırla",
+      submitBatch: "{count} imza hazırla",
+      progressLabel: "İmza hazırlanıyor",
+      progressLabelBatch: "{count} imza hazırlanıyor",
+      resultSize: "{width} x {height} px boyutunda {size} KB",
     },
     resize: {
       auto: "Otomatik",
@@ -1669,6 +1744,17 @@ export const tr: TranslationKeys = {
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       maxPercentageExceeded: "%1 ile %{max} arasında bir ölçek kullanın.",
     },
+    examPresets: {
+      title: "Sınav ve kimlik fotoğrafı",
+      note: "İş başvuruları, kabuller ve vizeler için resmi fotoğraf ve imza boyutları. Yüklemeden önce KB sınırına sıkıştırın.",
+      photo: "Fotoğraf",
+      signature: "İmza",
+      noPixels: "Piksel boyutu yok",
+      kbRange: "{min}-{max} KB",
+      kbMax: "En fazla {max} KB",
+      source: "Kaynak:",
+      checked: "{date} tarihinde doğrulandı",
+    },
     crop: {
       width: "Genişlik",
       height: "Yükseklik",
@@ -1692,6 +1778,24 @@ export const tr: TranslationKeys = {
       submitBatch: "Kırp ({count} dosya)",
       progressLabel: "Kırpılıyor",
       free: "Serbest",
+    },
+    "document-scanner": {
+      mode: "Çıktı",
+      color: "Renk",
+      grayscale: "Gri tonlama",
+      blackWhite: "Siyah beyaz",
+      autoDetect: "Sayfa kenarlarını otomatik algıla",
+      autoDetectHint: "Sayfa arka plandan ayrılmıyorsa bunu kapatıp dört köşeyi elle ayarlayın.",
+      corners: "Sayfa köşeleri (genişlik ve yüksekliğin %'si)",
+      topLeft: "Sol üst",
+      topRight: "Sağ üst",
+      bottomRight: "Sağ alt",
+      bottomLeft: "Sol alt",
+      x: "X",
+      y: "Y",
+      scan: "Belgeyi tara",
+      scanBatch: "{count} belge tara",
+      scanning: "Belge taranıyor...",
     },
     rotate: {
       rotate90CounterClockwise: "Saat yönünün tersine 90° döndür",
@@ -1770,8 +1874,10 @@ export const tr: TranslationKeys = {
       viewOnMap: "Haritada görüntüle",
       locationWarning:
         "Bu görüntü kesin konumunuzu içeriyor. Paylaşmadan önce GPS verilerini kaldırmanız önerilir.",
-      metadataSections: "{count} meta veri bölümü bulundu",
-      metadataSectionsPlural: "{count} meta veri bölümü bulundu",
+      metadataSections: {
+        one: "{count} meta veri bölümü bulundu",
+        other: "{count} meta veri bölümü bulundu",
+      },
       metadataRemoved: "Kaldırılan meta veri: {size} KB",
       submit: "Meta Verileri Kaldır",
       progressLabel: "Meta veriler kaldırılıyor",
@@ -1841,6 +1947,27 @@ export const tr: TranslationKeys = {
       progressLabel: "Meta veriler yazılıyor",
       inspectFailed: "Dosya incelenemedi",
     },
+    "image-dpi": {
+      targetDpi: "Hedef DPI",
+      mode: "Mod",
+      metadataOnly: "Yalnızca etiketi değiştir",
+      resample: "Pikselleri yeniden örnekle",
+      currentDpi: "Geçerli DPI",
+      noDensity: "DPI bulunamadı",
+      noDensityHint:
+        "Bu görüntüde DPI yok, bu yüzden pikseller aynı kalır ve yeni değer yalnızca baskı boyutunu belirler.",
+      readingDpi: "DPI okunuyor...",
+      dpiReadFailed: "Bu görüntünün DPI değeri okunamadı. Yine de bir değer ayarlayabilirsiniz.",
+      metadataOnlyOutcome:
+        "Pikseller {width} x {height} olarak kalır. {widthIn} x {heightIn} inç olarak basılır.",
+      resampleOutcome:
+        "{widthIn} x {heightIn} inç olarak basılır. Pikseller {width} x {height} olur.",
+      unsupportedFormat:
+        "Bu biçim baskı çözünürlüğü saklayamaz. Önce PNG, JPEG veya TIFF biçimine dönüştürün.",
+      submit: "DPI ayarla",
+      submitBatch: "DPI ayarla ({count} dosya)",
+      progressLabel: "DPI ayarlanıyor",
+    },
     "bulk-rename": {
       pattern: "Kalıp",
       patternHint: "Değişkenler: {{index}}, {{padded}}, {{original}}",
@@ -1855,8 +1982,10 @@ export const tr: TranslationKeys = {
     "image-to-pdf": {
       preview: "Önizleme",
       targetMetWithQuality: "Hedefe ulaşıldı (JPEG kalitesi: %{quality})",
-      imageCount: "{count} görüntü {mode} olarak dönüştürülecek",
-      imageCountPlural: "{count} görüntü {mode} olarak dönüştürülecek",
+      imageCount: {
+        one: "{count} görüntü {mode} olarak dönüştürülecek",
+        other: "{count} görüntü {mode} olarak dönüştürülecek",
+      },
       singlePdfMode: "tek bir PDF, sayfa başına bir görüntü",
       separatePdfMode: "ayrı PDF dosyaları, her görüntü için bir tane",
       combineAllImages: "Tüm görüntüleri tek PDF'de birleştir",
@@ -1892,17 +2021,25 @@ export const tr: TranslationKeys = {
       generatingPagePreviews: "Sayfa önizlemeleri oluşturuluyor...",
       selectAll: "Tümünü Seç",
       deselectAll: "Tümünün Seçimini Kaldır",
-      convertingSelected: "{count} sayfa dönüştürülüyor...",
-      convertingSelectedPlural: "{count} sayfa dönüştürülüyor...",
-      pagesConverted: "{count} sayfa dönüştürüldü",
-      pagesConvertedPlural: "{count} sayfa dönüştürüldü",
-      selectedOfPages: "{selected}/{total} sayfa seçildi",
-      selectedOfPagesPlural: "{selected}/{total} sayfa seçildi",
+      convertingSelected: {
+        one: "{count} sayfa dönüştürülüyor...",
+        other: "{count} sayfa dönüştürülüyor...",
+      },
+      pagesConverted: {
+        one: "{count} sayfa dönüştürüldü",
+        other: "{count} sayfa dönüştürüldü",
+      },
+      selectedOfPages: {
+        one: "{selected}/{total} sayfa seçildi",
+        other: "{selected}/{total} sayfa seçildi",
+      },
       pageAlt: "Sayfa {page}",
       dropPdf: "Bir PDF buraya sürükleyin veya seçmek için tıklayın",
       readingPdf: "PDF okunuyor...",
-      pageCount: "{count} sayfa",
-      pageCountPlural: "{count} sayfa",
+      pageCount: {
+        one: "{count} sayfa",
+        other: "{count} sayfa",
+      },
       outputFormat: "Çıktı Biçimi",
       quality: "Kalite",
       resolutionDpi: "Çözünürlük (DPI)",
@@ -1918,9 +2055,39 @@ export const tr: TranslationKeys = {
       allPages: "Tüm sayfalar",
       pagesHint: "ör. 1-3, 5, 8-10 (belge {count} sayfa içeriyor)",
       converting: "Dönüştürülüyor...",
-      submit: "{count} sayfayı dönüştür",
-      submitPlural: "{count} sayfayı dönüştür",
+      submit: {
+        one: "{count} sayfayı dönüştür",
+        other: "{count} sayfayı dönüştür",
+      },
       downloadAllZip: "Tümünü İndir (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Sayfalar",
+      allPages: "Tüm sayfalar",
+      pagesHint: "örn. 1-3, 5, 8-10. Her sayfayı okumak için boş bırakın.",
+      minSize: "En küçük boyut (px)",
+      minSizeHint: "Bundan dar veya kısa görselleri atlar. 0 tüm boyutları korur.",
+      outputFormat: "Çıktı biçimi",
+      formatOriginal: "Orijinali koru",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Orijinali koru, PDF içinde saklanan baytları kullanır. CMYK ve maskeli görseller doğru açılması için PNG'ye dönüştürülür.",
+      submit: "Görselleri çıkar",
+      submitBatch: "{count} PDF'ten görsel çıkar",
+      progressLabel: "Görseller çıkarılıyor",
+      resultCount: {
+        one: "{count} görsel çıkarıldı",
+        other: "{count} görsel çıkarıldı",
+      },
+      skippedSmall: {
+        one: "{count} daha küçük görsel atlandı",
+        other: "{count} daha küçük görsel atlandı",
+      },
+      skippedLarge: {
+        one: "{count} görsel çıkarmak için çok büyüktü",
+        other: "{count} görsel çıkarmak için çok büyüktü",
+      },
     },
     favicon: {
       preview: "Önizleme",
@@ -1939,16 +2106,20 @@ export const tr: TranslationKeys = {
       multipleHint: "{count} görüntünün her biri ZIP'te kendi klasörünü alır.",
       generatedSizes: "Oluşturulan Boyutlar (görüntü başına)",
       plusManifest: "+ manifest.json + HTML kod parçacığı",
-      submit: "Favicon Oluştur ({count} görüntü)",
-      submitPlural: "Favicon Oluştur ({count} görüntü)",
+      submit: {
+        one: "Favicon Oluştur ({count} görüntü)",
+        other: "Favicon Oluştur ({count} görüntü)",
+      },
       downloadZip: "Favicon ZIP'i İndir",
       progressLabel: "Faviconlar oluşturuluyor",
       generationFailed: "Favicon oluşturulamadı. Başka bir görsel deneyin.",
       networkError: "Favicon oluşturulurken ağ hatası",
       timeout: "İstek zaman aşımına uğradı, sunucu aşırı yüklü olabilir",
       uploadingImages: "Görüntüler yükleniyor...",
-      processingImagesOne: "{count} görüntü işleniyor...",
-      processingImagesOther: "{count} görüntü işleniyor...",
+      processingImages: {
+        one: "{count} görüntü işleniyor...",
+        other: "{count} görüntü işleniyor...",
+      },
     },
     "adjust-colors": {
       light: "Işık",
@@ -2253,6 +2424,13 @@ export const tr: TranslationKeys = {
       pages: "Sayfalar",
       pagesPlaceholder: "tümü, 1-3, 5",
       pagesHint: "Sayfa numaraları veya aralıklar girin (örn. 1-3, 5, 8-10). Maks. 50 sayfa.",
+      outputFormat: "Çıktı",
+      outputText: "Düz metin (.txt)",
+      outputPdf: "Aranabilir PDF",
+      outputPdfHint:
+        "Aranabilir PDF, Hızlı kalitesini gerektirir. Hızlı'ya geçin veya düz metni seçin.",
+      submitPdf: "Aranabilir PDF oluştur",
+      submitBatchPdf: "Aranabilir PDF'ler oluştur ({count} dosya)",
       submit: "Metni çıkar",
       submitBatch: "Metni çıkar ({count} dosya)",
       progressLabel: "PDF'den metin çıkarılıyor",
@@ -2645,6 +2823,9 @@ export const tr: TranslationKeys = {
       language: "Dil",
       autoDetect: "Otomatik algılama",
       outputFormat: "Çıktı Formatı",
+      model: "Model",
+      modelHelp:
+        "Varsayılan Small'dır. Daha büyük modeller daha doğru ama daha yavaştır; CPU'da uzun bir dosya süresinin birkaç katını alabilir.",
       plainText: "Düz Metin",
       submit: "Transkribe Et",
       submitBatch: "Transkribe Et ({count} dosya)",
@@ -2834,6 +3015,9 @@ export const tr: TranslationKeys = {
       channels: "Kanallar",
       colorSpace: "Renk Alanı",
       density: "Yoğunluk",
+      dpiValue: "{dpi} DPI",
+      printSize: "Baskı boyutu",
+      printSizeValue: "{widthIn} x {heightIn} inç ({widthCm} x {heightCm} cm)",
       bitDepth: "Bit Derinliği",
       progressive: "Progresif",
       pages: "Sayfalar",
@@ -2875,8 +3059,10 @@ export const tr: TranslationKeys = {
       downloadGrouped: "Gruplanmış Olarak İndir",
       downloadUniqueOnly: "Yalnızca Benzersizleri İndir",
       reScanWithDifferentSettings: "Farklı ayarlarla yeniden tara",
-      skippedFileOne: "{count} dosya analiz edilemedi",
-      skippedFileOther: "{count} dosya analiz edilemedi",
+      skippedFile: {
+        one: "{count} dosya analiz edilemedi",
+        other: "{count} dosya analiz edilemedi",
+      },
       uploadingPercent: "Yükleniyor... %{percent}",
       scanImages: "{count} Görüntüyü Tara",
       preset: "Şablon",
@@ -3025,8 +3211,10 @@ export const tr: TranslationKeys = {
       copyAll: "Tümünü kopyala",
       copyValue: "Değeri kopyala",
       scanBarcodesBatch: "Barkodları Tara ({count} dosya)",
-      foundBarcode: "{count} barkod bulundu",
-      foundBarcodePlural: "{count} barkod bulundu",
+      foundBarcode: {
+        one: "{count} barkod bulundu",
+        other: "{count} barkod bulundu",
+      },
       submit: "Barkodları Tara",
       submitBatch: "Tara ({count} dosya)",
       scanning: "Taranıyor...",
@@ -3072,8 +3260,10 @@ export const tr: TranslationKeys = {
       creating: "Oluşturuluyor...",
       sizeKbIn: "{size} KB giriş",
       sizeKbOut: "{size} KB çıkış",
-      imagesLoadedOne: "{count} görüntü yüklendi",
-      imagesLoadedOther: "{count} görüntü yüklendi",
+      imagesLoaded: {
+        one: "{count} görüntü yüklendi",
+        other: "{count} görüntü yüklendi",
+      },
       bestForImages: "{count} görüntü için en uygun",
       inputTotalKb: "Giriş toplamı: {size} KB",
       collageKb: "Kolaj: {size} KB",
@@ -3613,6 +3803,18 @@ export const tr: TranslationKeys = {
       progressLabel: "Dönüştürülüyor",
     },
     "compress-video": {
+      mode: "Mod",
+      modeQuality: "Kalite",
+      modeTargetSize: "Hedef boyut",
+      preset: "Boyut ön ayarı",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-posta",
+      presetCustom: "Özel",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Görüntüyü bir bit hızı seçerek hedefinize sığdırır. İzlenebilir bir görüntü için fazla küçük hedefler, slayt gösterisi döndürmek yerine başarısız olur.",
+      targetReached: "{target} hedefine ulaşıldı (sonuç: {size}).",
       quality: "Sıkıştırma",
       light: "Hafif",
       balanced: "Dengeli",
@@ -3722,11 +3924,23 @@ export const tr: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Hedef oran",
+      presetReels: "9:16 - Reels, TikTok, Shorts (dikey)",
+      presetFeed: "4:5 - Instagram akışı",
+      presetSquare: "1:1 - Instagram kare",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Özel oran",
+      fill: "Dolgu",
+      fillPad: "Renkle doldur",
+      fillBlur: "Bulanık arka plan",
+      fillCrop: "Doldurmak için kırp",
+      ratioW: "Genişlik oranı",
+      ratioH: "Yükseklik oranı",
+      blur: "Bulanıklık gücü",
       color: "Arka plan rengi",
       colorHint: "HEX renk kodu, ör. #000000",
-      submit: "Dolgula",
-      submitBatch: "Dolgula ({count} dosya)",
-      progressLabel: "Dolgulanıyor",
+      submit: "Biçimlendir",
+      submitBatch: "Biçimlendir ({count} dosya)",
+      progressLabel: "Biçimlendiriliyor",
     },
     "blur-pad": {
       target: "Hedef oran",
@@ -3870,6 +4084,12 @@ export const tr: TranslationKeys = {
     },
     "convert-audio": {
       format: "Çıktı formatı",
+      mode: "Mod",
+      modeBitrate: "Bit hızı",
+      modeTargetSize: "Hedef boyut",
+      targetSize: "Hedef dosya boyutu",
+      targetSizeHint: "MP3 ve M4A, bu boyutta veya altında kalan bit hızını seçer.",
+      targetReached: "Hedefe ulaşıldı: {size} / {target}",
       bitrate: "Bit hızı (kbps)",
       sampleRate: "Örnekleme hızı (Hz)",
       sampleRatePreserve: "Orijinali koru",
@@ -4213,6 +4433,8 @@ export const tr: TranslationKeys = {
     },
     "nup-pdf": {
       perSheet: "Yaprak başına sayfa",
+      border: "Sayfa kenarlıkları",
+      margin: "Kenar boşluğu (punto)",
       submit: "Yerleştir",
       submitBatch: "Yerleştir ({count} dosya)",
       progressLabel: "Yerleştiriliyor",
@@ -4259,6 +4481,19 @@ export const tr: TranslationKeys = {
       submit: "Düzleştir",
       submitBatch: "Düzleştir ({count} dosya)",
       progressLabel: "Düzleştiriliyor",
+    },
+    "fill-pdf-form": {
+      loading: "Form alanları okunuyor…",
+      noFields: "Bu PDF'de doldurulabilir form alanı bulunamadı.",
+      noFieldsHint: "Tarama dosyaları ve XFA formları burada doldurulamaz.",
+      signature:
+        "Bu PDF'de yalnızca imza alanları var. İmza eklemek için PDF İmzala aracını kullanın.",
+      readOnly: "salt okunur",
+      readError: "Bu PDF okunamadı.",
+      flatten: "Doldurduktan sonra formu düzleştir",
+      flattenHint: "Düzleştirilen değerler sonradan düzenlenemez.",
+      submit: "PDF Doldur",
+      progressLabel: "Form dolduruluyor",
     },
     "sign-pdf": {
       savedSignature: "kayıtlı imza",
@@ -4313,6 +4548,29 @@ export const tr: TranslationKeys = {
         "{total} sayfanın {count} tanesinde okunabilir bir metin katmanı yok, bu yüzden .txt dosyasındaki bu kısım bozuk çıkabilir. OCR bu sayfaları okuyabilir.",
       partlyUnreadablePages:
         "{total} sayfanın {count} tanesinde metnin bir kısmı okunabilir karakterlere eşlenmeyen bir yazı tipinde, bu yüzden bu satırlar .txt dosyasında bozuk çıkabilir. OCR bunları okuyabilir.",
+    },
+    "pdf-to-excel": {
+      mode: "Çıkarma",
+      modeTables: "Yalnızca tablolar",
+      modeTablesHint:
+        "Bulunan her tablo için bir sayfa. Çizgilerle oluşturulmuş tabloları bulur; yalnızca boşlukla ayrılan bir tabloda hücreler birleşebilir veya bölünebilir.",
+      modeText: "Tüm metin",
+      modeTextHint:
+        "Her sayfa için bir sayfa, her metin satırı için bir satır. Tablolarda çizgi yoksa ve yalnızca tablolar modu hiçbir şey bulamıyorsa bunu kullanın.",
+      output: "Çıktı",
+      outputXlsx: "Excel çalışma kitabı (.xlsx)",
+      outputCsv: "CSV dosyaları (.zip)",
+      pages: "Sayfalar",
+      pagesPlaceholder: "Tüm sayfalar",
+      pagesHint: "ör. 1-3, 5, 8-10",
+      submit: "Excel'e aktar",
+      submitBatch: "Excel'e aktar ({count} dosya)",
+      progressLabel: "Tablolar çıkarılıyor",
+      scannedHint:
+        "Bu PDF'de çıkarılacak okunabilir metin yok. OCR okuyabilir, ancak daha uzun sürer ve OCR yapay zeka paketinin kurulu olmasını gerektirir.",
+      runOcr: "Bu PDF'de OCR çalıştır",
+      scannedPages:
+        "{total} sayfanın {count} tanesinde metin yoktu ve atlandı. Bu sayfalarda tablo varsa önce OCR çalıştırın.",
     },
     "pdf-to-markdown": {
       submit: "Markdown'a Dönüştür",
@@ -4394,6 +4652,19 @@ export const tr: TranslationKeys = {
         "Sayıları ve true/false değerlerini JSON sayısı ve mantıksal değeri olarak, boş hücreleri null olarak yazar. Baştaki sıfırlar ve JavaScript için fazla büyük sayılar metin olarak kalır.",
       submit: "Dönüştür",
       submitBatch: "Dönüştür ({count} dosya)",
+      progressLabel: "Dönüştürülüyor",
+    },
+    "csv-to-sql": {
+      tableName: "Tablo adı",
+      dialect: "SQL lehçesi",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE ekle",
+      rowsPerInsert: "INSERT başına satır",
+      sheet: "Çalışma sayfası numarası",
+      submit: "SQL'e dönüştür",
+      submitBatch: "SQL'e dönüştür ({count} dosya)",
       progressLabel: "Dönüştürülüyor",
     },
     "json-xml": {
@@ -5437,8 +5708,10 @@ export const tr: TranslationKeys = {
     people: {
       heading: "Kişiler",
       description: "Çalışma alanı üyelerini ve izinlerini yönetin",
-      userCount: "{count} kullanıcı",
-      userCountPlural: "{count} kullanıcı",
+      userCount: {
+        one: "{count} kullanıcı",
+        other: "{count} kullanıcı",
+      },
       searchPlaceholder: "Üye ara...",
       addMembersButton: "Üye Ekle",
       newMemberHeading: "Yeni Üye",
@@ -5490,8 +5763,10 @@ export const tr: TranslationKeys = {
       passwordCopied: "Kopyalandı!",
       copyPasswordWarning:
         "Bu şifreyi şimdi kopyalayın. Kullanıcıyı oluşturduktan sonra göremezsiniz.",
-      memberCount: "{count} üye",
-      memberCountPlural: "{count} üye",
+      memberCount: {
+        one: "{count} üye",
+        other: "{count} üye",
+      },
       usernameTaken: "Bu kullanıcı adı zaten alınmış",
       lastAdmin: "Her zaman en az bir yönetici olmalıdır",
       cannotDeleteSelf: "Kendi hesabınızı silemezsiniz",
@@ -5673,9 +5948,10 @@ export const tr: TranslationKeys = {
       loadFailedError:
         "Araç ayarları yüklenemedi. Veri kaybını önlemek için kaydetme devre dışı bırakıldı.",
       saveButton: "Araç Ayarlarını Kaydet",
-      disabledCount: "{count} araç devre dışı",
-      disabledCountOne: "{count} araç devre dışı",
-      disabledCountOther: "{count} araç devre dışı",
+      disabledCount: {
+        one: "{count} araç devre dışı",
+        other: "{count} araç devre dışı",
+      },
       offWithBase: "{base} aracı devre dışı olduğu için kapalı.",
     },
     experimental: {
@@ -5815,11 +6091,15 @@ export const tr: TranslationKeys = {
     mfaPolicyUnavailable: "MFA politikası kontrol edilemedi. Lütfen birazdan tekrar deneyin.",
     accountDisabled: "Bu hesap devre dışı bırakıldı. Bir yönetici ile iletişime geçin.",
     ipNotAllowed: "IP adresinize izin verilmiyor. Bir yönetici ile iletişime geçin.",
-    loginThrottled: "Çok fazla giriş denemesi. {minutes} dakika sonra tekrar deneyin.",
-    loginThrottledPlural: "Çok fazla giriş denemesi. {minutes} dakika sonra tekrar deneyin.",
+    loginThrottled: {
+      one: "Çok fazla giriş denemesi. {minutes} dakika sonra tekrar deneyin.",
+      other: "Çok fazla giriş denemesi. {minutes} dakika sonra tekrar deneyin.",
+    },
     loginThrottledUnknownWait: "Çok fazla giriş denemesi. Lütfen tekrar denemeden önce bekleyin.",
-    mfaThrottled: "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin.",
-    mfaThrottledPlural: "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin.",
+    mfaThrottled: {
+      one: "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin.",
+      other: "Çok fazla deneme. {minutes} dakika sonra tekrar deneyin.",
+    },
     mfaThrottledUnknownWait: "Çok fazla deneme. Lütfen tekrar denemeden önce bekleyin.",
     methodSaml: "SAML",
     methodSamlLocal: "Yerel + SAML",
@@ -5902,8 +6182,10 @@ export const tr: TranslationKeys = {
       "Pipeline kaydedildi ancak kayıtlı liste yenilenmedi. Görmek için sayfayı yenileyin.",
     deleteListRefreshFailed:
       "Pipeline silindi ancak kayıtlı liste yenilenmedi. Değişikliği görmek için sayfayı yenileyin.",
-    fileCount: "{count} dosya",
-    fileCountPlural: "{count} dosya",
+    fileCount: {
+      one: "{count} dosya",
+      other: "{count} dosya",
+    },
     importFromLibrary: "Kitaplıktan İçe Aktar",
     addButton: "+ Ekle",
     libraryButton: "Kitaplık",
@@ -5922,15 +6204,19 @@ export const tr: TranslationKeys = {
     importButton: "İçe Aktar",
     noSavedPipelines: "Kayıtlı Pipeline yok",
     browseTemplates: "Şablonlara göz at",
-    stepCount: "({count} adım)",
-    stepCountPlural: "({count} adım)",
+    stepCount: {
+      one: "({count} adım)",
+      other: "({count} adım)",
+    },
     exportPipeline: "Pipeline'ı dışa aktar",
     deletePipeline: "Pipeline'ı sil",
     moreCount: "+{count} daha",
     pipelineBuilder: "Pipeline Oluşturucu",
     addToolsPrompt: "Başlamak için paletten araçlar ekleyin",
-    stepsConfigured: "{count} adım yapılandırıldı",
-    stepsConfiguredPlural: "{count} adım yapılandırıldı",
+    stepsConfigured: {
+      one: "{count} adım yapılandırıldı",
+      other: "{count} adım yapılandırıldı",
+    },
     noFilesLoaded: "Dosya yüklenmedi",
     downloadZip: "ZIP İndir",
     saveButton: "Kaydet",
@@ -6158,6 +6444,12 @@ export const tr: TranslationKeys = {
     resetFailed:
       "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Sesin süresi okunamadı, bu yüzden hedef boyut hesaplanamıyor. Bit hızı modunu kullanın.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Hedef boyut MP3 ve M4A çıktısıyla çalışır. Bunlardan birini seçin veya bit hızı moduna geçin.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Hedef, desteklenen en düşük bit hızında bile sesin süresine göre çok küçük. Daha büyük bir hedef veya daha kısa bir klip seçin.",
       MFA_ENROLLMENT_REQUIRED:
         "Yöneticiniz iki adımlı girişi gerektiriyor. Devam etmek için kurun.",
       ANALYSIS_EXPIRED: "Bu analizin süresi doldu. Baştan başlayın.",
@@ -6195,6 +6487,8 @@ export const tr: TranslationKeys = {
       NOT_ANIMATED:
         "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
+      NO_SIGNATURE_INK:
+        "Bu eşikte imza mürekkebi bulunamadı. Eşiği yükseltin veya daha koyu bir tarama yükleyin.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
       OIDC_DISCOVERY_TIMEOUT: "Çoklu oturum açma sağlayıcısı zamanında yanıt vermedi.",
       OIDC_END_SESSION_INVALID: "Çoklu oturum açma çıkış adresi geçerli değil.",
@@ -6258,11 +6552,17 @@ export const tr: TranslationKeys = {
       PDF_DAMAGED: "Bu PDF hasarlı. PDF Onar aracından geçirip tekrar deneyin.",
       PDF_PASSWORD_PROTECTED:
         "Bu PDF parola korumalı. PDF Kilidini Aç aracıyla kilidini açıp tekrar deneyin.",
+      NO_FORM_FIELDS:
+        "Bu PDF'de doldurulabilir form alanı yok. Taramalar ve XFA formları burada doldurulamaz.",
+      XFA_FORM_UNSUPPORTED:
+        "Bu PDF, bu aracın dolduramadığı bir XFA formu kullanıyor. Önce standart bir AcroForm PDF'sine aktarın.",
       SVG_TOO_COMPLEX:
         "Bu SVG'nin işlenmesi çok uzun sürüyor. Filtrelerini veya tekrarlanan şekillerini sadeleştirip tekrar deneyin.",
       IMAGE_TOO_LARGE: "Bu görüntü işlenemeyecek kadar büyük. Boyutlarını küçültüp tekrar deneyin.",
       RESULT_TOO_LARGE:
         "Bu ayarların üreteceği sonuç çok büyük. Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Bu dosyanın biçimi baskı çözünürlüğü saklayamaz. PNG, JPEG veya TIFF biçimine dönüştürüp yeniden deneyin.",
       NO_AUDIO_TRACK: "Bu dosyada ses parçası yok. Ses içeren bir dosya seçip tekrar deneyin.",
       IMAGE_UNDECODABLE:
         "Bu görüntü okunamıyor. Dosya bozuk olabilir veya bu aracın desteklemediği bir kodlama kullanıyor olabilir.",
@@ -6272,6 +6572,8 @@ export const tr: TranslationKeys = {
       NO_FACE_DETECTED: "Yüz bulunamadı. İyi ışıkta, önden çekilmiş net bir fotoğraf yükleyin.",
       TARGET_SIZE_UNREACHABLE:
         "Bu dosya hedef boyuta kadar küçültülemiyor. Daha büyük bir hedef deneyin.",
+      MIN_SIZE_UNREACHABLE:
+        "Bu dosya minimum boyuta ulaşacak kadar büyütülemiyor. Daha küçük bir minimum deneyin.",
       TOO_MANY_PAGES:
         "Bu PDF'de tek seferde işlenemeyecek kadar çok sayfa var. Daha az sayfa seçip tekrar deneyin.",
       METADATA_DAMAGED:
@@ -6336,8 +6638,10 @@ export const tr: TranslationKeys = {
     batchFailed: "Toplu işlem başarısız oldu",
     batchFailedWithStatus: "Bu dosyaların toplu işlemini tamamlayamadık. Lütfen tekrar deneyin.",
     allFilesFailed: "Tüm dosyalar işlenemedi",
-    filesFailedSuffix_one: " (1 dosya başarısız oldu)",
-    filesFailedSuffix_other: " ({count} dosya başarısız oldu)",
+    filesFailedSuffix: {
+      one: " (1 dosya başarısız oldu)",
+      other: " ({count} dosya başarısız oldu)",
+    },
     uploadTimeout:
       "Yükleme zaman aşımına uğradı. Bağlantınızı kontrol edin veya daha küçük bir dosya deneyin.",
     processingInterrupted: "İşlem kesintiye uğradı. Yeniden bağlandığınızda tekrar deneyin.",
@@ -6422,6 +6726,7 @@ export const tr: TranslationKeys = {
     zoomControls: "Yakınlaştırma kontrolleri",
     dragToReorder: "Sıralamak için sürükleyin",
     resultResizedToFit: "Hedef boyuta sığması için küçültüldü",
+    resultFramesDropped: "Hedef boyuta sığması için kare atıldı",
     resultMissedTarget: "Hedef boyuta ulaşılamadı",
     reverseOrder: "Sırayı tersine çevir",
     removeFile: "{name} dosyasını kaldır",

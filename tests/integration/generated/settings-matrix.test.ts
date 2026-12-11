@@ -29,6 +29,7 @@ const SVG = () => readFixture(fixtures.image.base.svg100);
 const VID = () => readFixture(fixtures.video.tiny("mp4"));
 const AUD = () => readFixture(fixtures.audio.tiny("mp3"));
 const PDF = () => readFixture(fixtures.document.pdf3);
+const PDF_IMAGES = () => readFixture(fixtures.document.pdfWithImages);
 const CSV = () => readFixture(fixtures.data.csv);
 const JSON_F = () => readFixture(fixtures.data.json);
 const DOCX = () => readFixture(fixtures.document.tiny("docx"));
@@ -47,6 +48,10 @@ const IMAGE_FIX: FixtureSpec = { buffer: IMG, filename: "test.png" };
 const VIDEO_FIX: FixtureSpec = { buffer: VID, filename: "test.mp4" };
 const AUDIO_FIX: FixtureSpec = { buffer: AUD, filename: "test.mp3" };
 const PDF_FIX: FixtureSpec = { buffer: PDF, filename: "test.pdf" };
+const PDF_IMAGES_FIX: FixtureSpec = {
+  buffer: PDF_IMAGES,
+  filename: "pdf-with-images.pdf",
+};
 const CSV_FIX: FixtureSpec = { buffer: CSV, filename: "test.csv" };
 
 const TOOL_FIXTURE: Record<string, FixtureSpec> = {
@@ -138,6 +143,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "pdf-metadata": PDF_FIX,
   "pdf-page-numbers": PDF_FIX,
   "pdf-to-image": PDF_FIX,
+  "extract-pdf-images": PDF_IMAGES_FIX,
   "watermark-pdf": PDF_FIX,
   "unlock-pdf": PDF_FIX,
   "convert-document": { buffer: DOCX, filename: "test.docx" },
@@ -194,6 +200,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "percentage 25", settings: { percentage: 25 } },
     { label: "percentage 50", settings: { percentage: 50 } },
     { label: "percentage 200", settings: { percentage: 200 } },
+    { label: "social preset cover", settings: { preset: "instagram-story" } },
+    {
+      label: "social preset contain",
+      settings: { preset: "linkedin-banner", fit: "contain", background: "#ffffff" },
+    },
+    { label: "social preset fill", settings: { preset: "youtube-thumbnail", fit: "fill" } },
   ],
 
   compress: [
@@ -813,9 +825,13 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "target 16:9", settings: { target: "16:9" } },
     { label: "target 9:16", settings: { target: "9:16" } },
     { label: "target 1:1", settings: { target: "1:1" } },
+    { label: "target 4:5", settings: { target: "4:5" } },
     { label: "target 4:3", settings: { target: "4:3" } },
     { label: "target 3:4", settings: { target: "3:4" } },
     { label: "custom color", settings: { target: "1:1", color: "#ff0000" } },
+    { label: "custom ratio", settings: { target: "custom", ratioW: 21, ratioH: 9 } },
+    { label: "blur fill", settings: { target: "9:16", fill: "blur", blur: 24 } },
+    { label: "crop fill", settings: { target: "9:16", fill: "crop" } },
   ],
 
   "blur-pad": [
@@ -1076,6 +1092,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "4 per sheet", settings: { perSheet: 4 } },
     { label: "9 per sheet", settings: { perSheet: 9 } },
     { label: "16 per sheet", settings: { perSheet: 16 } },
+    { label: "4 per sheet without borders", settings: { perSheet: 4, border: false } },
+    { label: "2 per sheet with 12pt margin", settings: { perSheet: 2, margin: 12 } },
+    {
+      label: "4 per sheet, no borders, 10pt margin",
+      settings: { perSheet: 4, border: false, margin: 10 },
+    },
   ],
 
   "booklet-pdf": [
@@ -1142,6 +1164,17 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "pages first", settings: { pages: "1" } },
   ],
 
+  "extract-pdf-images": [
+    { label: "format original", settings: { format: "original" } },
+    { label: "format png", settings: { format: "png" } },
+    { label: "format jpg", settings: { format: "jpg" } },
+    { label: "min size 0", settings: { minSize: 0 } },
+    { label: "min size 32", settings: { minSize: 32 } },
+    { label: "min size max", settings: { minSize: 16383 } },
+    { label: "pages first", settings: { pages: "1" } },
+    { label: "pages all", settings: { pages: "all" } },
+  ],
+
   "watermark-pdf": [
     { label: "position c", settings: { text: "TEST", position: "c" } },
     { label: "position tl", settings: { text: "TEST", position: "tl" } },
@@ -1189,6 +1222,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "language en", settings: { language: "en" } },
     { label: "language auto", settings: { language: "auto" } },
     { label: "pages first", settings: { pages: "1" } },
+    { label: "output pdf", settings: { quality: "fast", outputFormat: "pdf" } },
   ],
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

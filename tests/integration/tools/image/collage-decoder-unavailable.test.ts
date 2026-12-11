@@ -11,9 +11,8 @@
  *
  * The missing binary is simulated the way a misconfigured host sees it: PATH
  * points at an empty directory, so every decoder spawn fails with ENOENT. The
- * test app keeps Fastify's default error handler, which honours statusCode; in
- * production apps/api/src/plugins/error-handler.ts turns the same propagation
- * into request.log.error + reportError.
+ * test app installs the production error renderer, so the propagated 503 keeps
+ * its SafeError message and code, as in production.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

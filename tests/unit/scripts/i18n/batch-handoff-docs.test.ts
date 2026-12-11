@@ -11,28 +11,38 @@ const README = readFileSync(
   "utf8",
 ).replace(/\s+/g, " ");
 
+// Renumber tokens by order of appearance, the way the first import of #5849
+// assigned indices from the localized text instead of the English source.
+function renumber(text: string) {
+  let n = 0;
+  return text.replace(/⸤I18N\d+(:[0-9a-f]{8})⸥/g, (_m, fp) => `⸤I18N${n++}${fp}⸥`);
+}
+
 describe("batch handoff README", () => {
   // The Translate step used to promise that import "rejects a unit that drops or
-  // reorders" a mask token. Order is never checked (#5885).
+  // reorders" a mask token, which the index restore never did (#5885).
   it("does not claim the import rejects a reordered mask token", () => {
     expect(README).not.toMatch(/rejects a unit that drops or reorders/);
   });
 
-  it("tells translators to keep each token next to its span and warns a moved token is not detected", () => {
-    expect(README).toMatch(/keep (?:it|each token) next to the span it labels/i);
-    expect(README).toMatch(/does not detect|not detected|cannot detect/i);
+  it("tells translators to copy each token once next to its span and not to edit it", () => {
+    expect(README).toMatch(/keep each token next to the span it labels/i);
+    expect(README).toMatch(/fingerprint/i);
+    expect(README).toMatch(/never renumber a token/i);
   });
 
-  // The README's warning is load-bearing: restore() reinserts tokens by index,
-  // so two swapped past each other keep every structure count identical and
-  // import clean. If this starts failing, the import gained a real order check
-  // and the README warning can go.
-  it("accepts two tokens swapped past each other, which is what the README warns about", () => {
+  // Anchoring makes a moved token restore to its own literal, so the old
+  // README warning that a moved token is not detected no longer applies (#5892).
+  it("restores a renumbered token to its own span instead of remapping it", () => {
     const source = "Back up the entire `/data` volume, not just the `snapotter.db` file.";
-    const { tokens } = mask(source);
-    const translated = "सिर्फ़ ⸤I18N1⸥ फ़ाइल नहीं, पूरे ⸤I18N0⸥ वॉल्यूम का बैकअप लें।";
+    const { masked, tokens } = mask(source);
+    const [t0, t1] = masked.match(/⸤I18N\d+:[0-9a-f]{8}⸥/g) ?? [];
+    // Hindi puts the negated object first, then renumbering hands the /data
+    // token index 1. The fingerprint keeps each token attached to its span.
+    const translated = renumber(`सिर्फ़ ${t1} फ़ाइल नहीं, पूरे ${t0} वॉल्यूम का बैकअप लें।`);
     const restored = restore(translated, tokens);
     expect(restored).toContain("`snapotter.db` फ़ाइल");
+    expect(restored).toContain("`/data` वॉल्यूम");
     expect(validate(source, restored)).toEqual({ ok: true, errors: [] });
   });
 });

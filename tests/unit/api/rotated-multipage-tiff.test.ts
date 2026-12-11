@@ -219,7 +219,15 @@ describe("a rotated multi-page TIFF autoOrient can't stack (#5133)", () => {
  */
 describe("every page-keeping tool declares its output format (#5133)", () => {
   const dir = join(import.meta.dirname, "../../../apps/api/src/routes/tools");
-  const NEVER_TIFF = new Set(["gif-webp.ts", "optimize-for-web.ts"]);
+  // gif-webp and optimize-for-web can't write TIFF. circle-crop and rounded-crop
+  // use runPerFrame to carry a GIF or WebP animation, but they always encode PNG
+  // (still) or WebP (animated), so they never keep TIFF pages either (#1182).
+  const NEVER_TIFF = new Set([
+    "gif-webp.ts",
+    "optimize-for-web.ts",
+    "circle-crop.ts",
+    "rounded-crop.ts",
+  ]);
   const pageAware = readdirSync(dir)
     .filter((f) => f.endsWith(".ts") && !NEVER_TIFF.has(f))
     .filter((f) =>

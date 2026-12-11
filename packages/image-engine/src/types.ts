@@ -216,6 +216,43 @@ export interface CorrectionParams {
   backlit?: boolean;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type DocumentScanMode = "color" | "grayscale" | "black-white";
+
+export interface DocumentScanOptions {
+  /**
+   * Page corners in fractional source coordinates (0..1), in top-left,
+   * top-right, bottom-right, bottom-left order. Detected from the page edge
+   * when omitted.
+   */
+  corners?: [Point, Point, Point, Point];
+  mode?: DocumentScanMode;
+  /** Longest side of the corrected scan, in pixels. */
+  maxDimension?: number;
+  /**
+   * Ceiling on the output pixel count, mirroring the API's
+   * MAX_RESIZE_OUTPUT_PIXELS. 0 or omitted means unlimited.
+   */
+  maxPixels?: number;
+  /** Fixed black-and-white cut (0..255). Otsu picks the cut when omitted. */
+  threshold?: number;
+}
+
+export interface DocumentScanResult {
+  /** The perspective-corrected page, before the route encodes it. */
+  image: Sharp;
+  width: number;
+  height: number;
+  /** Corners used for the correction, in fractional source coordinates. */
+  corners: [Point, Point, Point, Point];
+  /** False when the page edge was not found and the full frame was used. */
+  detected: boolean;
+}
+
 export interface OptimizeForWebOptions {
   format: "webp" | "jpeg" | "avif" | "png" | "jxl";
   quality: number;

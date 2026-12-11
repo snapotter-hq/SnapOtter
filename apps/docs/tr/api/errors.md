@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: a39c9f874b28
-i18n_provenance: machine
-i18n_output_hash: 79c7d7ccda85
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: aec813ac1a86
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `FEATURE_NOT_INSTALLED` | 409, veya Smart Crop'un yüz modunda 400 | Araç ya da bir işlem hattı veya toplu çalıştırmanın bir adımı, yüklü olmayan bir paket gerektiriyor. Gövde `feature` (paket kimliği) ve `featureName` içerir. | Paketi Settings bölümünden yükleyin, ardından yeniden deneyin. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Paketin x86-64 kitaplıkları AVX gerektirdiği ve bu sunucunun CPU'sunda AVX bulunmadığı için bir kurulum veya çevrimdışı içe aktarma reddedildi. Hiçbir şey indirilmedi veya kurulmadı. Gövde `feature` (paket kimliği) ve `reason` (`cpu-no-avx`) içerir. `GET /api/v1/features` aynı paketi `compatibility: "incompatible"` ve `compatibilityReason: "cpu-no-avx"` ile bildirir. | SnapOtter'ı AVX'li bir CPU'da veya arm64 üzerinde çalıştırın. Diğer paketler yine de kurulur. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yükleyici paylaşılan AI ortamına yazdığı ve orada durdurmak yüklü her AI aracını bozacağı için bir iptal isteği reddedildi. | Kurulumun bitmesini bekleyin, ardından paketi istemiyorsanız kaldırın. |
+| `install-lock-perms` | 503 | Veri birimindeki AI kurulum kilit dosyası başka bir kullanıcıya ait ve herkesin erişimine açık, bu yüzden yükleyici kilidi almaz. | Bir yönetici, `PUID` ve `PGID` uygulama kullanıcısıyla eşleşecek şekilde veri biriminin sahipliğini düzeltir veya `<data>/ai/install.flock` dosyasını siler, sonra yeniden dener. |
 | `FEATURE_INCOMPATIBLE` | 501, veya Fast OCR okuyamadığı bir dil aldığında 400 | Yüklü özellik, istenen kaliteyi veya dili yapamıyor. | Ayarı değiştirin veya bunu destekleyen bir paket yükleyin. |
 | `ENGINE_UNAVAILABLE` | 503 | Gerekli bir motor başlatılamadı veya istek doğrulandıktan sonra bir OCR çalışma zamanı kaldırıldı. | Bir yönetici özelliği onardıktan veya yeniden kurduktan sonra yeniden deneyin. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium yüklü değil, bu yüzden HTML'den görüntüye aracı çalışamaz. | Bir yöneticiden tarayıcıyı kurmasını isteyin. |
@@ -164,12 +165,16 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `IMAGE_TOO_LARGE` | 400 | Görüntü, kod çözücünün kabul ettiğinden daha fazla piksele sahip. | Daha küçük bir görüntü gönderin. |
 | `SVG_TOO_COMPLEX` | 400 | SVG, `JOB_TIMEOUT_FAST_S` içinde rasterleştirmeyi bitiremedi. Nedeni genellikle `<use>` ile tekrarlanan şekillerdeki filtrelerdir, çünkü her kopya filtreyi yeniden boyar. | Filtreleri veya tekrarlanan şekilleri basitleştirin ya da bir yöneticiden sınırı yükseltmesini isteyin. |
 | `RESULT_TOO_LARGE` | 400 | Ayarlar, kodlayıcının veya piksel sınırının izin verdiğinden daha büyük bir görüntü üretecek. | Daha küçük bir görüntü veya daha küçük sonuç veren ayarlar kullanın. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Görüntü DPI ayarla bir WebP, GIF, AVIF veya JXL dosyası aldı ve bu kapsayıcılar baskı çözünürlüğü saklayamaz. | Önce görüntüyü PNG, JPEG veya TIFF biçimine dönüştürün, sonra DPI ayarlayın. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize bu görsel için motorun zaman sınırını aştı. | Daha küçük bir görsel veya daha büyük bir hedef boyut deneyin. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice veya pandoc belgeyi açamadı. Belge hasarlı, parola korumalı ya da uzantısının belirttiği biçimde olmayabilir. | Dosyanın bir ofis uygulamasında açıldığını kontrol edin, ardından yeniden gönderin. |
 | `PDF_DAMAGED` | 400 | PDF motoru bozuk belge yapısı buldu. | Dosyayı Repair PDF'den geçirin, ardından yeniden deneyin. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF şifreli ve bu araç onu açamıyor. | Önce Unlock PDF ile kilidini açın. |
 | `NO_AUDIO_TRACK` | 400 | Dosyada, bir ses aracının kullanabileceği ses akışı yok. | Sesli bir dosya gönderin. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg sesi veya videoyu okuyamadı: paket, codec parametresi, `moov` atomu veya ayrıştırabildiği veri bulamadı. | Dosyanın bir medya oynatıcıda çalıştığını kontrol edin veya yeniden dışa aktarın, ardından yeniden deneyin. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Sesin süresi okunamadı, bu yüzden hedef dosya boyutu planlanamıyor. | Bunun yerine bit hızı modunu kullanın veya dosyayı yeniden dışa aktarıp tekrar deneyin. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Dosya boyutu bit hızını izlemeyen bir çıktı biçimi için hedef boyut istendi: Vorbis burada VBR, FLAC ve WAV ise kayıpsız. | MP3 veya M4A çıktısı seçin ya da bit hızı moduna geçin. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Hedef, sesin desteklenen en düşük bit hızında ulaşabileceğinden küçük. | Daha büyük bir hedef seçin veya önce klibi kırpın. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode, Base64 olmayan bir girdi aldı. Boşluklar yok sayılır ve hem standart hem de URL-safe alfabeler kabul edilir. | Metinde başıboş karakter veya kesilmiş bir son olup olmadığını kontrol edin. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 geçerli ancak UTF-8 metni değil, ikili veriye çözülüyor. | Metin göstermek yerine dosya kaydeden bir araçla çözün. |
 | `PAGE_OUT_OF_RANGE` | 400 | Sayfa aralığı, PDF'de bulunmayan bir sayfayı belirtiyor. | Sayfa sayısını kontrol edin ve bunun içinde kalan bir aralık gönderin. |
@@ -183,6 +188,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `TARGET_SIZE_UNREACHABLE` | 400 | Sıkıştırma veya vesikalık fotoğrafın boyut sınırı, ölçeği küçültülse bile dosyayı istenen boyutun altına indiremiyor. | Daha büyük bir hedef boyut isteyin veya önce görüntüyü kırpın. |
 | `TOO_MANY_PAGES` | 400 | OCR'den, bir işte işlediğinden daha fazla sayfa istendi. | Sayfa aralığıyla daha az sayfa seçin. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | Çok sayfalı bir TIFF üzerindeki OCR, sayfaları boyunca 1.000.000 bayttan fazla metin okudu; bu, tek bir sonucun saklayabileceğinden fazladır. | TIFF'i daha küçük dosyalara bölün ve her birinde OCR çalıştırın. |
+| `OCR_QUEUE_FAILED` | 503 | Sunucu OCR işini kuyruğa ekleyemedi; genellikle Redis'e veya kuyruk hizmetine ulaşılamıyor. | Kısa süre sonra tekrar deneyin. Sorun sürerse Redis'in çalıştığını ve erişilebilir olduğunu kontrol edin. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata, görüntünün mevcut EXIF verisini hasarlı buldu, bu yüzden güvenli şekilde yeniden yazamıyor. | Önce Remove Image Metadata ile meta verileri temizleyin, ardından düzenleyin. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML veya Markdown'dan PDF'ye dönüştürme, ağdaki bir görüntüye, stil sayfasına veya yazı tipine başvuru buldu; sunucu bunları getirmez. | Kaynağı dosyaya gömün (örneğin `data:` URI olarak), ardından yeniden deneyin. |
 
@@ -209,6 +215,12 @@ Bir araç veya yükleme rotası, sunucu yüklemeyi veya sonucu saklayamadığın
 ## İşlem hatları ve toplu işlem {#pipeline-codes}
 
 İşlem hattı ve toplu işlem istekleri, paket gerektiren her adım için yukarıdaki özellik kodlarını döndürür. Zaten kullanımda olan bir iş kimliği, 409 durumuyla `CONFLICT` döndürür. Yeni bir iş kimliği gönderin.
+
+Bitmiş bir toplu iş, paketleme sırasında işlenmiş dosyalarından birini bulamazsa sonlandırma işi başarısız olur ve ZIP üretilmez.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | İşlenmiş bir dosya toplu iş paketlenmeden önce kayboldu, genellikle toplu iş hâlâ çalışırken silindiği için. | Toplu işi yeniden çalıştırın. |
 
 ## Ayarlar {#settings-codes}
 

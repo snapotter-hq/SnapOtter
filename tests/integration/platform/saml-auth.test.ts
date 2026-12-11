@@ -743,9 +743,8 @@ describe("SAML callback", () => {
       );
     expect(auditRows).toHaveLength(0);
     // The callback's own catch must not report it as username contention; the
-    // 500 is the global error handler's to report. buildTestApp() doesn't
-    // install that handler yet (#1243), so this only rules out the callback's
-    // report and holds whether or not the handler is there.
+    // 500 is the global error handler's to report, without the callback's
+    // subsystem tag.
     expect(reportErrorSpy).not.toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ subsystem: "external-auth" }),

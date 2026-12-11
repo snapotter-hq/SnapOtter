@@ -204,6 +204,21 @@ describe("withConverterFallback", () => {
     expect(withConverterFallback("jpg to ico", [], withKeyword)).toEqual([]);
   });
 
+  // #5857: the pair regex only knows "to", so a native connective has to reach
+  // the fallback through the normalizer.
+  it.each([
+    "mp3 nach ogg",
+    "mp3 zu ogg",
+    "mp3 till ogg",
+    "mp3 naar ogg",
+    "mp3 tot ogg",
+    "mp3 vers ogg",
+    "mp3 para ogg",
+    "mp3 a ogg",
+  ])("reads the native connective in %j", (query) => {
+    expect(withConverterFallback(query, [oggToMp3], all)).toEqual([convertAudio, oggToMp3]);
+  });
+
   it("offers nothing when no converter takes both formats", () => {
     expect(withConverterFallback("png to opus", [], all)).toEqual([]);
   });
@@ -232,6 +247,28 @@ describe("preferGeneralToolsForBareModality", () => {
       convert,
       to20,
     ]);
+  });
+
+  // #5857: the word only counts in its own locale, so "Bild" gets the rule and
+  // an English "Bild" does not.
+  it.each([
+    ["Bild", "de"],
+    ["Bilder", "de"],
+    ["Foto", "de"],
+    ["Afbeelding", "nl"],
+    ["bild", "sv"],
+    ["画像", "ja"],
+  ])("reads %j as a bare image query in %s", (query, locale) => {
+    expect(preferGeneralToolsForBareModality(query, [to20, convert], identity, locale)).toEqual([
+      convert,
+      to20,
+    ]);
+  });
+
+  it("leaves a German task query alone so its preset still leads", () => {
+    expect(
+      preferGeneralToolsForBareModality("Bild komprimieren", [to20, convert], identity, "de"),
+    ).toEqual([to20, convert]);
   });
 
   it("leaves a sized query alone so its preset still leads", () => {

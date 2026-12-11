@@ -107,6 +107,14 @@ vi.mock("../../../apps/api/src/config.js", () => ({
   env: { WORKSPACE_PATH: "/tmp/test" },
 }));
 
+const queueMocks = vi.hoisted(() => ({
+  position: null as number | null,
+}));
+
+vi.mock("../../../apps/api/src/jobs/queues.js", () => ({
+  queuePositionFor: vi.fn(async () => queueMocks.position),
+}));
+
 import type { JobProgress } from "../../../apps/api/src/routes/progress.js";
 import {
   buildPersistedSingleFileProgress,
@@ -953,6 +961,7 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
     authMocks.user = { id: "user-1", username: "admin", role: "admin" };
     authMocks.filesAll = true;
     authMocks.permissionError = null;
+    queueMocks.position = null;
   });
 
   afterEach(() => {
@@ -1012,6 +1021,97 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
     };
   }
 
+  it("replays a queued row with its queue position when the pool knows it (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-position-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = 3;
+
+    const stream = await openStream("queued-position-job");
+
+    expect(stream.writes).toEqual([
+      `data: ${JSON.stringify({
+        jobId: "queued-position-job",
+        type: "single",
+        phase: "processing",
+        percent: 0,
+        queued: true,
+        queuePosition: 3,
+      })}\n\n`,
+    ]);
+    stream.disconnect();
+  });
+
+  it("replays a queued row without a position when the queue cannot place it (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-no-position-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = null;
+
+    const stream = await openStream("queued-no-position-job");
+
+    expect(stream.writes).toEqual([
+      `data: ${JSON.stringify({
+        jobId: "queued-no-position-job",
+        type: "single",
+        phase: "processing",
+        percent: 0,
+        queued: true,
+      })}\n\n`,
+    ]);
+    stream.disconnect();
+  });
+
+  it("refreshes a queued job's position on each keepalive (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-refresh-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = 3;
+
+    const stream = await openStream("queued-refresh-job");
+    expect(stream.writes).toHaveLength(1);
+
+    // The job ahead finished while this one waited: the next keepalive has to
+    // move it up rather than leave the old spot on screen.
+    queueMocks.position = 1;
+    await vi.advanceTimersByTimeAsync(20_000);
+
+    expect(stream.writes).toHaveLength(2);
+    expect(JSON.parse(stream.writes[1].slice("data: ".length))).toEqual({
+      jobId: "queued-refresh-job",
+      type: "single",
+      phase: "processing",
+      percent: 0,
+      queued: true,
+      queuePosition: 1,
+    });
+    stream.disconnect();
+  });
+
   it("closes an idle stream after the pre-upload grace window when no job row or frame appears for an admin or non-admin caller", async () => {
     for (const filesAll of [true, false]) {
       authMocks.filesAll = filesAll;
@@ -1054,6 +1154,7 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
         phase: "processing",
         percent: 15,
         stage: "Queued",
+        queued: true,
       })}\n\n`,
     ]);
 

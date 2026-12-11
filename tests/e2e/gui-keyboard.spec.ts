@@ -67,6 +67,10 @@ test.describe("Keyboard Shortcuts", () => {
     await expect(searchInput).toHaveValue("");
   });
 
+  // /automate owns file-store state, so this shortcut is an in-app navigation
+  // the navigation guard watches. It passes only because nothing is uploaded
+  // here: add an upload and the blocker raises a dialog this test never answers,
+  // and the failure points at the shortcut rather than at the guard.
   test("Cmd/Ctrl+/ navigates to tools (home) page", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
     await expect(page).toHaveURL("/automate");
@@ -234,6 +238,11 @@ test.describe("Keyboard Shortcuts - Work From Any Page", () => {
     await expect(page).toHaveURL("/");
   });
 
+  // A tool route owns file-store state, so this shortcut is an in-app
+  // navigation the navigation guard watches. It passes only because nothing is
+  // uploaded here: add an upload and the blocker raises a dialog this test
+  // never answers, and the failure points at the shortcut rather than at the
+  // guard.
   test("Cmd/Ctrl+Alt+1 navigates to Resize from a tool page", async ({ loggedInPage: page }) => {
     await page.goto("/image/compress");
     await expect(page).toHaveURL("/image/compress");

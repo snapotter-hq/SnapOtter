@@ -84,7 +84,7 @@ const JOB_EVIDENCE_TIMEOUT_MS = 30_000;
  * result; the batch frame carries the durable ZIP's download URL).
  */
 export function usePipelineProcessor() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
   const {
@@ -1695,14 +1695,9 @@ export function usePipelineProcessor() {
                 errorMsg =
                   firstError === "Internal server error" ? t.errors.batchFailed : firstError;
                 if (errors.length > 1) {
-                  errorMsg += format(
-                    plural(
-                      errors.length,
-                      t.errors.filesFailedSuffix_one,
-                      t.errors.filesFailedSuffix_other,
-                    ),
-                    { count: errors.length },
-                  );
+                  errorMsg += format(plural(errors.length, t.errors.filesFailedSuffix, locale), {
+                    count: errors.length,
+                  });
                 }
               } else {
                 const parsed = parseApiError(
@@ -1770,6 +1765,7 @@ export function usePipelineProcessor() {
       startJobEvidenceTimer,
       storeWasReset,
       trackDegrade,
+      locale,
       t,
     ],
   );

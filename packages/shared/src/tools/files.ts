@@ -39,6 +39,17 @@ export const FILE_TOOLS: Tool[] = [
     executionHint: "fast",
   },
   {
+    id: "csv-to-sql",
+    name: "CSV / Excel to SQL",
+    description: "Convert CSV, TSV, or Excel data into SQL CREATE TABLE and INSERT statements",
+    category: "data",
+    icon: "Database",
+    route: "/csv-to-sql",
+    modality: "file",
+    acceptedInputs: [".csv", ".tsv", ".xlsx"],
+    executionHint: "fast",
+  },
+  {
     id: "json-xml",
     name: "JSON to XML",
     description: "Convert between JSON and XML, both directions",

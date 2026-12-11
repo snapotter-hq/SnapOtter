@@ -1,8 +1,8 @@
 ---
 description: "Справочник по AI-движку со всеми локальными ML-инструментами. Удаление фона, апскейлинг, OCR, распознавание лиц, реставрация фотографий и другое."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: b677a3346ef6
+i18n_output_hash: 814a2f915d9b
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ done
 | Параметр | Тип | По умолчанию | Описание |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Язык: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Размер модели Whisper: `tiny`, `base`, `small`, `medium`. В пакете транскрипции поставляется только `small`; остальным размерам нужен каталог в `<MODELS_PATH>/faster-whisper-<size>` или `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, и они работают медленнее на CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Формат вывода |
 
 ## Автоматические субтитры {#auto-subtitles}
