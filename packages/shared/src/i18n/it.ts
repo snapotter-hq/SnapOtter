@@ -52,7 +52,7 @@ export const it: TranslationKeys = {
     pageNotFoundDescription: "La pagina che stai cercando non esiste o è stata spostata.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Inserisci una larghezza o un'altezza",
+    enterWidthOrHeight: "Inserisci una larghezza, un'altezza o un preset",
     enterPercentage: "Inserisci una percentuale di ridimensionamento",
     percentageTooLarge: "La percentuale di ridimensionamento supera il massimo",
     enterTargetSize: "Inserisci una dimensione target",
@@ -721,11 +721,16 @@ export const it: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Ridimensiona Immagine",
-      description: "Ridimensiona per pixel, percentuale o preset per social media",
+      description: "Ridimensiona per pixel, percentuale o preset per social media e foto d'esame",
     },
     crop: {
       name: "Ritaglia Immagine",
       description: "Ritaglio libero, rapporti d'aspetto preimpostati, ritaglio a forma",
+    },
+    "document-scanner": {
+      name: "Scansiona documento",
+      description:
+        "Rileva il bordo della pagina, corregge la prospettiva e trasforma una foto da telefono in una scansione piatta",
     },
     rotate: {
       name: "Ruota e capovolgi immagine",
@@ -734,7 +739,8 @@ export const it: TranslationKeys = {
     convert: { name: "Converti Immagine", description: "Converti tra formati di immagine" },
     compress: {
       name: "Comprimi Immagine",
-      description: "Riduci la dimensione del file per qualità o dimensione obiettivo",
+      description:
+        "Riduci la dimensione del file per qualità o dimensione obiettivo, oppure aumentala fino a un minimo",
     },
     "compress-image-to-20kb": {
       name: "Comprimi Immagine a 20 KB",
@@ -756,6 +762,11 @@ export const it: TranslationKeys = {
       name: "Comprimi Immagine a 500 KB",
       description: "Riduci la dimensione del file immagine sotto i 500 KB",
     },
+    "signature-for-forms": {
+      name: "Firma per moduli",
+      description:
+        "Ritaglia la firma sull'inchiostro, imposta la dimensione esatta in pixel e resta sotto il limite KB",
+    },
     "optimize-for-web": {
       name: "Ottimizza per il web",
       description:
@@ -772,6 +783,11 @@ export const it: TranslationKeys = {
     "edit-metadata": {
       name: "Modifica metadati immagine",
       description: "Modifica EXIF, IPTC, XMP, GPS, parole chiave e date",
+    },
+    "image-dpi": {
+      name: "Imposta DPI immagine",
+      description:
+        "Imposta o cambia la risoluzione di stampa (DPI) e mostra la DPI che il file contiene",
     },
     "bulk-rename": {
       name: "Rinomina in blocco",
@@ -1090,8 +1106,7 @@ export const it: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Padding Proporzioni",
-      description:
-        "Aggiunge barre a tinta unita per adattare un video a un rapporto d'aspetto specifico",
+      description: "Adatta un video a un formato social con barre, sfocatura o ritaglio",
     },
     "blur-pad": {
       name: "Padding Sfocato",
@@ -1349,6 +1364,10 @@ export const it: TranslationKeys = {
       name: "Appiattisci PDF",
       description: "Incorpora moduli e annotazioni nel contenuto delle pagine",
     },
+    "fill-pdf-form": {
+      name: "Compila modulo PDF",
+      description: "Scrivi nei campi di un modulo PDF e appiattisci il risultato",
+    },
     "redact-pdf": {
       name: "Oscura PDF",
       description: "Rimuove permanentemente le occorrenze di testo (redazione verificata)",
@@ -1357,6 +1376,10 @@ export const it: TranslationKeys = {
       name: "PDF in Testo",
       description: "Estrae testo semplice da un PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF in Excel",
+      description: "Estrai le tabelle di un PDF in un foglio di calcolo, un foglio per tabella",
+    },
     "pdf-to-markdown": {
       name: "PDF in Markdown",
       description: "Mantiene titoli, elenchi e tabelle quando il PDF li contiene",
@@ -1364,6 +1387,10 @@ export const it: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF in Word",
       description: "Ideale per PDF basati su testo; le pagine scansionate richiedono OCR",
+    },
+    "extract-pdf-images": {
+      name: "Estrai immagini da PDF",
+      description: "Estrae le immagini incorporate da un PDF alla loro risoluzione originale",
     },
     "pdf-metadata": {
       name: "Metadati PDF",
@@ -1407,6 +1434,10 @@ export const it: TranslationKeys = {
     "csv-json": {
       name: "CSV in JSON",
       description: "Converte tra CSV e JSON in entrambe le direzioni",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel in SQL",
+      description: "Converti dati CSV, TSV o Excel in istruzioni SQL CREATE TABLE e INSERT",
     },
     "json-xml": {
       name: "JSON in XML",
@@ -1467,6 +1498,11 @@ export const it: TranslationKeys = {
       cancelNotAllowed:
         "Impossibile annullare: sei disconnesso o non hai il permesso di fermare questa elaborazione. È ancora in corso.",
       cancelFailed: "Impossibile annullare l'elaborazione. È ancora in corso, riprova.",
+      queuedWaiting: "In coda, in attesa di uno slot libero",
+      queuedPosition: {
+        one: "In coda, posizione 1",
+        other: "In coda, posizione {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Il tuo browser non supporta questo formato multimediale.",
@@ -1628,6 +1664,12 @@ export const it: TranslationKeys = {
       compressionMode: "Modalità di compressione",
       targetSize: "Dimensione obiettivo",
       quality: "Qualità",
+      minimumSize: "Dimensione minima",
+      submitMinSize: "Aumenta a {size} KB",
+      minSizeAlready: "Già {size} KB, sopra il minimo di {min} KB.",
+      minSizeRaised: "Aumentata a {size} KB per raggiungere il minimo di {min} KB.",
+      minSizeUpscaled: "Ingrandita a {width} × {height} per raggiungere il minimo di {min} KB.",
+      minSizePadded: "Completata con padding dei metadati per raggiungere {min} KB.",
       smallestFile: "File più piccolo",
       bestQuality: "Qualità migliore",
       submit: "Comprimi",
@@ -1635,10 +1677,39 @@ export const it: TranslationKeys = {
       submitTarget: "Comprimi a {size} KB",
       resizedToFit: "Ridimensionata a {width} × {height} per stare in {size} KB",
       batchResized: "{count} immagini su {total} sono state ridimensionate per stare in {size} KB.",
+      framesDroppedToFit: "Mantenuti {kept} fotogrammi su {original} per stare in {size} KB",
+      batchFramesDropped:
+        "Rimossi fotogrammi da {count} immagini su {total} per stare in {size} KB.",
       progressLabel: "Compressione in corso",
       original: "Originale: {size} KB",
       processed: "Elaborato: {size} KB",
       saved: "Risparmiato: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Schiarisci la carta, ritaglia fino all'inchiostro e adatta la dimensione esatta in pixel richiesta dal modulo. L'elaborazione viene rifiutata se il risultato non sta sotto il limite di dimensione.",
+      preset: "Dimensione portale",
+      presetCustom: "Dimensione personalizzata",
+      width: "Larghezza (px)",
+      height: "Altezza (px)",
+      background: "Sfondo",
+      white: "Bianco",
+      transparent: "Trasparente",
+      format: "Formato",
+      transparentNeedsPng:
+        "Uno sfondo trasparente richiede PNG, quindi il file viene salvato come PNG.",
+      maxSizeKb: "Dimensione massima (KB)",
+      capHint:
+        "Se la firma non sta sotto questo limite alla dimensione esatta in pixel, l'elaborazione fallisce con i numeri invece di restituire un file troppo grande.",
+      threshold: "Soglia inchiostro",
+      thresholdHint:
+        "Un valore basso tiene solo i tratti scuri; alzalo per tenere i tratti di penna sbiaditi.",
+      enterSize: "Inserisci prima la dimensione esatta in pixel e un limite di dimensione.",
+      submit: "Prepara firma",
+      submitBatch: "Prepara {count} firme",
+      progressLabel: "Preparazione firma",
+      progressLabelBatch: "Preparazione di {count} firme",
+      resultSize: "{size} KB a {width} x {height} px",
     },
     resize: {
       auto: "Automatico",
@@ -1670,6 +1741,17 @@ export const it: TranslationKeys = {
       maxDimensionExceeded: "Usa una dimensione da 1 a {max} px.",
       maxPercentageExceeded: "Usa una scala da 1 a {max}%.",
     },
+    examPresets: {
+      title: "Foto per esami e documenti",
+      note: "Dimensioni ufficiali di foto e firma per candidature, ammissioni e visti. Comprimi entro il limite in KB prima di caricare.",
+      photo: "Foto",
+      signature: "Firma",
+      noPixels: "Nessuna dimensione in pixel",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Fino a {max} KB",
+      source: "Fonte:",
+      checked: "verificato il {date}",
+    },
     crop: {
       width: "Larghezza",
       height: "Altezza",
@@ -1693,6 +1775,25 @@ export const it: TranslationKeys = {
       submitBatch: "Ritaglia ({count} file)",
       progressLabel: "Ritaglio in corso",
       free: "Libero",
+    },
+    "document-scanner": {
+      mode: "Uscita",
+      color: "Colore",
+      grayscale: "Scala di grigi",
+      blackWhite: "Bianco e nero",
+      autoDetect: "Rileva automaticamente i bordi della pagina",
+      autoDetectHint:
+        "Disattivalo e imposta i quattro angoli a mano quando la pagina non si distingue dallo sfondo.",
+      corners: "Angoli della pagina (% di larghezza e altezza)",
+      topLeft: "In alto a sinistra",
+      topRight: "In alto a destra",
+      bottomRight: "In basso a destra",
+      bottomLeft: "In basso a sinistra",
+      x: "X",
+      y: "Y",
+      scan: "Scansiona documento",
+      scanBatch: "Scansiona {count} documenti",
+      scanning: "Scansione del documento...",
     },
     rotate: {
       rotate90CounterClockwise: "Ruota 90° in senso antiorario",
@@ -1843,6 +1944,27 @@ export const it: TranslationKeys = {
       progressLabel: "Scrittura metadati",
       inspectFailed: "Impossibile analizzare il file",
     },
+    "image-dpi": {
+      targetDpi: "DPI di destinazione",
+      mode: "Modalità",
+      metadataOnly: "Cambia solo il tag",
+      resample: "Ricampiona i pixel",
+      currentDpi: "DPI attuale",
+      noDensity: "Nessuna DPI trovata",
+      noDensityHint:
+        "Questa immagine non contiene DPI, quindi i pixel restano invariati e il nuovo valore imposta solo il formato di stampa.",
+      readingDpi: "Lettura DPI...",
+      dpiReadFailed: "Impossibile leggere la DPI di questa immagine. Puoi comunque impostarne una.",
+      metadataOnlyOutcome:
+        "I pixel restano {width} x {height}. Stampa a {widthIn} x {heightIn} pollici.",
+      resampleOutcome:
+        "Stampa a {widthIn} x {heightIn} pollici. I pixel diventano {width} x {height}.",
+      unsupportedFormat:
+        "Questo formato non può memorizzare una risoluzione di stampa. Convertilo prima in PNG, JPEG o TIFF.",
+      submit: "Imposta DPI",
+      submitBatch: "Imposta DPI ({count} file)",
+      progressLabel: "Impostazione DPI",
+    },
     "bulk-rename": {
       pattern: "Modello",
       patternHint: "Variabili: {{index}}, {{padded}}, {{original}}",
@@ -1936,6 +2058,35 @@ export const it: TranslationKeys = {
         other: "Converti {count} pagine",
       },
       downloadAllZip: "Scarica tutto (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pagine",
+      allPages: "Tutte le pagine",
+      pagesHint: "es. 1-3, 5, 8-10. Lascia vuoto per leggere tutte le pagine.",
+      minSize: "Dimensione minima (px)",
+      minSizeHint:
+        "Salta le immagini più strette o più basse di questo valore. 0 mantiene tutte le dimensioni.",
+      outputFormat: "Formato di output",
+      formatOriginal: "Mantieni originale",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Mantieni originale usa i byte salvati nel PDF. Le immagini CMYK e con maschera vengono convertite in PNG per aprirsi correttamente.",
+      submit: "Estrai immagini",
+      submitBatch: "Estrai immagini da {count} PDF",
+      progressLabel: "Estrazione delle immagini",
+      resultCount: {
+        one: "{count} immagine estratta",
+        other: "{count} immagini estratte",
+      },
+      skippedSmall: {
+        one: "{count} immagine più piccola saltata",
+        other: "{count} immagini più piccole saltate",
+      },
+      skippedLarge: {
+        one: "{count} immagine era troppo grande per essere estratta",
+        other: "{count} immagini erano troppo grandi per essere estratte",
+      },
     },
     favicon: {
       preview: "Anteprima",
@@ -2271,6 +2422,13 @@ export const it: TranslationKeys = {
       pages: "Pagine",
       pagesPlaceholder: "tutte, 1-3, 5",
       pagesHint: "Inserisci numeri di pagina o intervalli (es. 1-3, 5, 8-10). Max 50 pagine.",
+      outputFormat: "Formato di output",
+      outputText: "Testo semplice (.txt)",
+      outputPdf: "PDF ricercabile",
+      outputPdfHint:
+        "Il PDF ricercabile richiede la qualità Veloce. Passa a Veloce o scegli il testo semplice.",
+      submitPdf: "Crea PDF ricercabile",
+      submitBatchPdf: "Crea PDF ricercabili ({count} file)",
       submit: "Estrai testo",
       submitBatch: "Estrai testo ({count} file)",
       progressLabel: "Estrazione testo dal PDF",
@@ -2858,6 +3016,9 @@ export const it: TranslationKeys = {
       channels: "Canali",
       colorSpace: "Spazio colore",
       density: "Densità",
+      dpiValue: "{dpi} DPI",
+      printSize: "Dimensione di stampa",
+      printSizeValue: "{widthIn} x {heightIn} pollici ({widthCm} x {heightCm} cm)",
       bitDepth: "Profondità di bit",
       progressive: "Progressivo",
       pages: "Pagine",
@@ -3644,6 +3805,18 @@ export const it: TranslationKeys = {
       progressLabel: "Conversione",
     },
     "compress-video": {
+      mode: "Modalità",
+      modeQuality: "Qualità",
+      modeTargetSize: "Dimensione target",
+      preset: "Dimensione preimpostata",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Personalizzata",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Adatta l'immagine al tuo obiettivo scegliendo un bitrate adeguato. Gli obiettivi troppo piccoli per un'immagine guardabile falliscono invece di restituire una presentazione.",
+      targetReached: "Obiettivo di {target} raggiunto (risultato: {size}).",
       quality: "Compressione",
       light: "Leggera",
       balanced: "Bilanciata",
@@ -3753,11 +3926,23 @@ export const it: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Rapporto target",
+      presetReels: "9:16 - Reels, TikTok, Shorts (verticale)",
+      presetFeed: "4:5 - Feed Instagram",
+      presetSquare: "1:1 - Quadrato Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Rapporto personalizzato",
+      fill: "Riempimento",
+      fillPad: "Riempi con un colore",
+      fillBlur: "Sfondo sfocato",
+      fillCrop: "Ritaglia per riempire",
+      ratioW: "Rapporto larghezza",
+      ratioH: "Rapporto altezza",
+      blur: "Intensità sfocatura",
       color: "Colore sfondo",
       colorHint: "Colore hex, es. #000000",
-      submit: "Applica padding",
-      submitBatch: "Applica padding ({count} file)",
-      progressLabel: "Applicazione padding",
+      submit: "Formatta",
+      submitBatch: "Formatta ({count} file)",
+      progressLabel: "Formattazione",
     },
     "blur-pad": {
       target: "Rapporto target",
@@ -3901,6 +4086,12 @@ export const it: TranslationKeys = {
     },
     "convert-audio": {
       format: "Formato di output",
+      mode: "Modalità",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Dimensione target",
+      targetSize: "Dimensione file target",
+      targetSizeHint: "MP3 e M4A scelgono il bitrate che resta a questa dimensione o sotto.",
+      targetReached: "Obiettivo raggiunto: {size} su {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Frequenza di campionamento (Hz)",
       sampleRatePreserve: "Mantieni originale",
@@ -4246,6 +4437,7 @@ export const it: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Pagine per foglio",
       border: "Bordi della pagina",
+      margin: "Margine (punti)",
       submit: "Disponi",
       submitBatch: "Disponi ({count} file)",
       progressLabel: "Disposizione",
@@ -4292,6 +4484,18 @@ export const it: TranslationKeys = {
       submit: "Appiattisci",
       submitBatch: "Appiattisci ({count} file)",
       progressLabel: "Appiattimento",
+    },
+    "fill-pdf-form": {
+      loading: "Lettura dei campi del modulo…",
+      noFields: "Nessun campo compilabile trovato in questo PDF.",
+      noFieldsHint: "Le scansioni e i moduli XFA non possono essere compilati qui.",
+      signature: "Questo PDF contiene solo campi firma. Usa Firma PDF per aggiungere una firma.",
+      readOnly: "sola lettura",
+      readError: "Impossibile leggere questo PDF.",
+      flatten: "Appiattisci il modulo dopo la compilazione",
+      flattenHint: "I valori appiattiti non potranno più essere modificati.",
+      submit: "Compila PDF",
+      progressLabel: "Compilazione del modulo",
     },
     "sign-pdf": {
       savedSignature: "firma salvata",
@@ -4347,6 +4551,29 @@ export const it: TranslationKeys = {
         "{count} pagine su {total} non hanno un livello di testo leggibile, quindi la loro parte del .txt potrebbe risultare illeggibile. L'OCR può leggere quelle pagine.",
       partlyUnreadablePages:
         "In {count} pagine su {total}, parte del testo usa un font che non corrisponde a caratteri leggibili, quindi quelle righe potrebbero risultare illeggibili nel .txt. L'OCR può leggerle.",
+    },
+    "pdf-to-excel": {
+      mode: "Estrazione",
+      modeTables: "Solo tabelle",
+      modeTablesHint:
+        "Un foglio per ogni tabella rilevata. Trova le tabelle disegnate con linee; una tabella divisa solo da spazi può unire o separare le celle.",
+      modeText: "Tutto il testo",
+      modeTextHint:
+        "Un foglio per pagina, una riga per ogni riga di testo. Usalo quando le tabelle non hanno linee e la modalità solo tabelle non trova nulla.",
+      output: "Output",
+      outputXlsx: "Cartella di lavoro Excel (.xlsx)",
+      outputCsv: "File CSV (.zip)",
+      pages: "Pagine",
+      pagesPlaceholder: "Tutte le pagine",
+      pagesHint: "es. 1-3, 5, 8-10",
+      submit: "Estrai in Excel",
+      submitBatch: "Estrai in Excel ({count} file)",
+      progressLabel: "Estrazione delle tabelle",
+      scannedHint:
+        "Questo PDF non contiene testo leggibile da estrarre. L'OCR può leggerlo, ma richiede più tempo e il pacchetto IA per l'OCR installato.",
+      runOcr: "Esegui l'OCR su questo PDF",
+      scannedPages:
+        "{count} pagine su {total} non contenevano testo e sono state saltate. Esegui prima l'OCR su quelle pagine se contengono tabelle.",
     },
     "pdf-to-markdown": {
       submit: "Converti in Markdown",
@@ -4428,6 +4655,19 @@ export const it: TranslationKeys = {
         "Scrive numeri e true/false come numeri e booleani JSON, e le celle vuote come null. Gli zeri iniziali e i numeri troppo grandi per JavaScript restano testo.",
       submit: "Converti",
       submitBatch: "Converti ({count} file)",
+      progressLabel: "Conversione",
+    },
+    "csv-to-sql": {
+      tableName: "Nome della tabella",
+      dialect: "Dialetto SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Includi CREATE TABLE",
+      rowsPerInsert: "Righe per INSERT",
+      sheet: "Numero di foglio",
+      submit: "Converti in SQL",
+      submitBatch: "Converti in SQL ({count} file)",
       progressLabel: "Conversione",
     },
     "json-xml": {
@@ -6216,6 +6456,12 @@ export const it: TranslationKeys = {
     resetFailed:
       "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Non è stato possibile leggere la durata dell'audio, quindi non si può calcolare una dimensione target. Usa la modalità bitrate.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "La dimensione target funziona con output MP3 e M4A. Scegli uno dei due o passa alla modalità bitrate.",
+      AUDIO_TARGET_UNREACHABLE:
+        "L'obiettivo è troppo piccolo per la durata dell'audio, anche al bitrate supportato più basso. Scegli un obiettivo più grande o un estratto più corto.",
       MFA_ENROLLMENT_REQUIRED:
         "L’amministratore richiede l’accesso a due fattori. Configuralo per continuare.",
       ANALYSIS_EXPIRED: "Questa analisi è scaduta. Ricomincia.",
@@ -6252,6 +6498,8 @@ export const it: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
       NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
+      NO_SIGNATURE_INK:
+        "Nessun inchiostro di firma trovato con questa soglia. Alza la soglia o carica una scansione più scura.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",
       OIDC_DISCOVERY_TIMEOUT: "Il provider di accesso singolo non ha risposto in tempo.",
       OIDC_END_SESSION_INVALID: "L'indirizzo di disconnessione dell'accesso singolo non è valido.",
@@ -6319,12 +6567,18 @@ export const it: TranslationKeys = {
       PDF_DAMAGED: "Questo PDF è danneggiato. Passalo nello strumento Ripara PDF, poi riprova.",
       PDF_PASSWORD_PROTECTED:
         "Questo PDF è protetto da password. Sbloccalo con lo strumento Sblocca PDF, poi riprova.",
+      NO_FORM_FIELDS:
+        "Questo PDF non ha campi modulo compilabili. Scansioni e moduli XFA non possono essere compilati qui.",
+      XFA_FORM_UNSUPPORTED:
+        "Questo PDF usa un modulo XFA, che questo strumento non può compilare. Esportalo prima come PDF AcroForm standard.",
       SVG_TOO_COMPLEX:
         "Il rendering di questo SVG richiede troppo tempo. Semplifica i suoi filtri o le forme ripetute e riprova.",
       IMAGE_TOO_LARGE:
         "Questa immagine è troppo grande da elaborare. Riduci le sue dimensioni e riprova.",
       RESULT_TOO_LARGE:
         "Il risultato di queste impostazioni sarebbe troppo grande. Usa un'immagine più piccola o impostazioni che producano un risultato più piccolo.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Il formato di questo file non può memorizzare una risoluzione di stampa. Convertilo in PNG, JPEG o TIFF e riprova.",
       NO_AUDIO_TRACK: "Questo file non ha una traccia audio. Scegli un file con audio e riprova.",
       IMAGE_UNDECODABLE:
         "Impossibile leggere questa immagine. Il file potrebbe essere danneggiato o usare una codifica che questo strumento non supporta.",
@@ -6335,6 +6589,8 @@ export const it: TranslationKeys = {
       NO_FACE_DETECTED: "Nessun volto trovato. Carica una foto nitida, frontale e ben illuminata.",
       TARGET_SIZE_UNREACHABLE:
         "Questo file non può essere ridotto abbastanza per la dimensione obiettivo. Prova un obiettivo più grande.",
+      MIN_SIZE_UNREACHABLE:
+        "Questo file non può essere ingrandito abbastanza per la dimensione minima. Prova un minimo più piccolo.",
       TOO_MANY_PAGES:
         "Questo PDF ha troppe pagine da elaborare in una volta. Scegli meno pagine e riprova.",
       METADATA_DAMAGED:
@@ -6490,6 +6746,7 @@ export const it: TranslationKeys = {
     zoomControls: "Controlli zoom",
     dragToReorder: "Trascina per riordinare",
     resultResizedToFit: "Ridimensionata per stare nella dimensione di destinazione",
+    resultFramesDropped: "Fotogrammi rimossi per stare nella dimensione di destinazione",
     resultMissedTarget: "Dimensione di destinazione non raggiunta",
     reverseOrder: "Inverti ordine",
     removeFile: "Rimuovi {name}",

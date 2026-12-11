@@ -1,9 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: 1dc7e1f1410e
 i18n_hash_version: 2
+i18n_output_hash: 982cbac0e174
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -168,11 +168,13 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 social media-presets |
+| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
 | `crop` | Bijsnijden | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Document scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; alleen PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF blijven zwart) |
 | `convert` | Converteren | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimeren | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Handtekening voor formulieren | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimalisatie {#optimization}
 
@@ -182,6 +184,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 | `optimize-svg` | SVG optimaliseren | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Metadata verwijderen | - |
 | `edit-metadata` | Metadata bewerken | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Afbeeldings-DPI instellen | `dpi` (1-2400, voorinstellingen 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk hernoemen | `pattern` (ondersteunt `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Afbeelding naar PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon-generator | `padding`, `backgroundColor`, `borderRadius` - genereert alle standaardformaten |
@@ -291,7 +294,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `video-speed` | Videosnelheid | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Video omkeren | - (standaard max 5 minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Audio normaliseren | - (EBU R128) |
-| `aspect-pad` | Aspect-opvulling | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect-opvulling | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur-opvulling | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Video van watermerk voorzien | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Video stabiliseren | `smoothing` (5-60, in frames) |
@@ -352,15 +355,18 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `pdfa-convert` | PDF/A-conversie | - (archief-PDF/A-2) |
 | `crop-pdf` | PDF bijsnijden | `mode` (uniform/sides/region), `margin` (0-2000 punten), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF-paginaformaat wijzigen | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up-PDF | `perSheet` (2/3/4/8/9/12/16), `border` (standaard: true) |
+| `nup-pdf` | N-up-PDF | `perSheet` (2/3/4/8/9/12/16), `border` (standaard: true), `margin` (punten, 0-72, standaard 0) |
 | `booklet-pdf` | Boekje-PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | PDF van watermerk voorzien | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF-paginanummers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF plat maken | - (bakt formulieren en annotaties in) |
+| `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
+| `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF naar Word | - |
+| `extract-pdf-images` | Afbeeldingen uit PDF halen | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF naar Markdown | - (levert een `.md`-bestand) |
 | `pdf-metadata` | PDF-metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Document converteren | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `chart-maker` | Grafiekmaker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV naar Excel | `sheet` (werkbladnummer voor XLSX-invoer) - bidirectioneel |
 | `csv-json` | CSV naar JSON | `pretty` (bool) - bidirectioneel |
+| `csv-to-sql` | CSV / Excel naar SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX-werkblad) |
 | `json-xml` | JSON naar XML | `pretty` (bool) - bidirectioneel |
 | `split-csv` | CSV splitsen | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | CSV's samenvoegen | - (meerdere bestanden, overeenkomende kolommen) |

@@ -17,10 +17,20 @@ vi.mock("../../../packages/ai/src/tesseract.js", () => ({
   runTesseract: vi.fn(),
 }));
 
+vi.mock("../../../packages/ai/src/tesseract-pdf.js", () => ({
+  preparePdfOcrPages: vi.fn(),
+  runTesseractPdf: vi.fn(),
+}));
+
 import sharp from "sharp";
-import { extractText } from "../../../packages/ai/src/ocr.js";
+import {
+  extractPdfText,
+  extractText,
+  SEARCHABLE_PDF_FAST_ONLY,
+} from "../../../packages/ai/src/ocr.js";
 import { runOcrRuntime } from "../../../packages/ai/src/ocr-runtime-dispatcher.js";
 import { runAdaptiveTesseract } from "../../../packages/ai/src/tesseract.js";
+import { runTesseractPdf } from "../../../packages/ai/src/tesseract-pdf.js";
 
 const INPUT = Buffer.from("image");
 
@@ -575,5 +585,51 @@ describe("extractText error and progress behavior", () => {
 
     const result = await extractText(INPUT, "/tmp/ocr", { quality: "fast" });
     expect(result.text).toBe("こんにちは\n안녕하세요\n你好");
+  });
+});
+
+describe("extractPdfText searchable PDF output", () => {
+  it("forwards the page-PDF options to the Fast Tesseract runner", async () => {
+    const pdfPages = [
+      { page: 1, path: "/tmp/out/ocr-page-1.pdf" },
+      { page: 2, path: "/tmp/out/ocr-page-2.pdf" },
+    ];
+    vi.mocked(runTesseractPdf).mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nhello",
+      pages: 2,
+      pageNumbers: [1, 2],
+      pdfPages,
+      engine: "tesseract",
+      provider: "native",
+      device: "cpu",
+    });
+
+    const result = await extractPdfText("/tmp/job/scan.pdf", {
+      quality: "fast",
+      outputFormat: "pdf",
+      pdfOutputDir: "/tmp/out",
+    });
+
+    expect(vi.mocked(runTesseractPdf).mock.calls[0][2]).toMatchObject({
+      outputFormat: "pdf",
+      pdfOutputDir: "/tmp/out",
+    });
+    expect(result).toMatchObject({ pages: 2, pdfPages, actualQuality: "fast" });
+  });
+
+  it("refuses searchable PDF output on the accurate tiers without calling the runtime", async () => {
+    await expect(
+      extractPdfText("/tmp/job/scan.pdf", {
+        quality: "balanced",
+        outputFormat: "pdf",
+        pdfOutputDir: "/tmp/out",
+      }),
+    ).rejects.toMatchObject({
+      isToolInputError: true,
+      code: "FEATURE_INCOMPATIBLE",
+      message: SEARCHABLE_PDF_FAST_ONLY,
+    });
+    expect(runOcrRuntime).not.toHaveBeenCalled();
+    expect(runTesseractPdf).not.toHaveBeenCalled();
   });
 });

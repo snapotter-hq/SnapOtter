@@ -1,8 +1,8 @@
 ---
 description: "Disponi più pagine PDF per foglio (2-up, 4-up, ecc.)."
-i18n_source_hash: 2ddbaac339de
+i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 9c19f0acd8c7
+i18n_output_hash: 1e055a2820ad
 i18n_hash_version: 2
 ---
 
@@ -22,6 +22,7 @@ Accetta dati di form multipart con un file PDF e un campo JSON `settings`.
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | Pagine per foglio: `2`, `3`, `4`, `8`, `9`, `12`, o `16` |
 | border | boolean | No | `true` | Disegna un bordo attorno a ogni pagina. Imposta su `false` per stampare senza le linee tra le pagine |
+| margin | number | No | `0` | Spazio attorno a ogni pagina disposta, in punti (0-72). `0` mantiene il layout predefinito |
 
 ## Example Request {#example-request}
 
@@ -49,3 +50,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - La dimensione della pagina di output corrisponde a quella originale; le singole pagine vengono ridimensionate per adattarsi alla griglia.
 - Un documento di 20 pagine con `perSheet: 4` produce un output di 5 pagine.
 - Imposta `"border": false` per omettere la cornice attorno a ogni pagina disposta.
+- `margin` aggiunge spazio attorno a ogni pagina sul foglio, in punti. Un punto è 1/72 di pollice, quindi `18` lascia uno spazio di un quarto di pollice. Il valore è limitato a 72 punti.

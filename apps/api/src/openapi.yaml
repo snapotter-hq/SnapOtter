@@ -476,9 +476,11 @@ paths:
                     JSON string with options:
                     - `width` (number, optional) - Target width in pixels
                     - `height` (number, optional) - Target height in pixels
-                    - `fit` (string, default "contain") - One of: contain, cover, fill, inside, outside
+                    - `fit` (string, default "contain", or "cover" with a preset) - One of: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, default false) - Prevent upscaling
                     - `percentage` (number, optional) - Scale by percentage instead of fixed dimensions
+                    - `preset` (string, optional) - Platform canvas, one of: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Sets width and height; defaults fit to cover
+                    - `background` (string, optional) - Six-digit hex padding colour for `fit: "contain"`, like #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -663,6 +665,67 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags: [Image]
+      summary: Scan Document
+      description: Detect the page edge in a phone photo, correct the perspective, and return a flat rectangular scan.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `corners` (array, optional) - Four points as `{x, y}` percentages of the frame, in top-left, top-right, bottom-right, bottom-left order. Omit to detect the page edge automatically.
+                    - `mode` (string, optional) - One of: color, grayscale, black-white. Defaults to color.
+                    - `maxDimension` (integer, optional) - Longest side of the scan in pixels, 400-6000. Defaults to 2400.
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -811,9 +874,10 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `mode` (string, default "quality") - One of: quality, targetSize
+                    - `mode` (string, default "quality") - One of: quality, targetSize, minSize
                     - `quality` (number 1-100, optional) - Compression quality level
                     - `targetSizeKb` (number, optional) - Target file size in KB, where 1 KB = 1000 bytes. The response then adds `targetKb`, plus `resizedTo` ({width, height}) when the image had to be scaled down to fit
+                    - `minSizeKb` (number, required with mode "minSize") - Floor file size in KB, where 1 KB = 1000 bytes. The tool keeps a file that already clears the floor, then raises quality, then upscales within the dimension limits, then pads a JPEG with a comment segment. The response adds `minSizeAlreadyAbove`, `minSizeUpscaledTo`, or `minSizePadded` when they apply
             example:
               file: photo.png
               settings: '{}'
@@ -831,6 +895,75 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags: [Image]
+      summary: Signature for Forms
+      description: |
+        Crop a signature to its ink, fit it into an exact pixel box, and keep the file under a size cap. A blank or inkless scan is refused with NO_SIGNATURE_INK.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Signature photo or scan to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `width` (integer, default 140) and `height` (integer, default 60) - Exact output box in pixels
+                    - `background` (string, default "white") - One of: white, transparent
+                    - `format` (string, default "png") - One of: png, jpeg. Transparent output is always PNG
+                    - `maxSizeKb` (number, default 10) - Byte cap in KB, where 1 KB = 1000 bytes
+                    - `threshold` (integer 1-254, default 180) - Grayscale ink cutoff
+                    A cap that only fits by shrinking the box fails with TARGET_SIZE_UNREACHABLE.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
         "400":
           description: Invalid input
           content:
@@ -11478,7 +11611,7 @@ paths:
       operationId: aspectPad
       tags: [Video]
       summary: Aspect Pad
-      description: Add solid-color bars to fit a target aspect ratio.
+      description: Fit a video to a social aspect ratio with bars, a blurred fill, or a crop.
       security:
         - bearerAuth: []
       requestBody:
@@ -11497,8 +11630,12 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `target` (string, default "9:16") - One of: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (string, default "#000000") - Hex color for padding bars (e.g. "#000000")
+                    - `target` (string, default "9:16") - One of: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (integer 1-100, default 1) - Custom ratio width, used when target is "custom"
+                    - `ratioH` (integer 1-100, default 1) - Custom ratio height, used when target is "custom"
+                    - `fill` (string, default "pad") - One of: pad, blur, crop
+                    - `color` (string, default "#000000") - Hex color for padding bars when fill is "pad" (e.g. "#000000")
+                    - `blur` (number 2-50, default 20) - Gaussian blur sigma for the background when fill is "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -15144,6 +15281,7 @@ paths:
                     JSON string with options:
                     - `perSheet` (integer, default 2) - One of: 2, 3, 4, 8, 9, 12, 16
                     - `border` (boolean, default true) - Draw a border around each page; set to false to leave the pages unframed
+                    - `margin` (number, default 0) - Space around each imposed page in points, from 0 to 72
             example:
               file: photo.png
               settings: '{}'
@@ -16282,6 +16420,66 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags: [PDF]
+      summary: Fill PDF Form
+      description: Type into a PDF's AcroForm fields and bake the values into the page, so the download is no longer an editable form.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file with form fields (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `fields` (object, optional) - Field name to value. A string for text and choice fields, a boolean for checkboxes, and an array of strings for a multi-select list box.
+                    - `flatten` (boolean, optional) - Bake the filled widgets into the page content. Defaults to true.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        "200":
+          description: Processed PDF
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -16429,6 +16627,125 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags: [PDF]
+      summary: PDF to Excel
+      description: Extract a PDF's tables into a spreadsheet. Each detected table becomes its own sheet, named after the page it came from. A scanned PDF with no text layer is refused with 422 and code NO_TEXT_LAYER, so run OCR on it instead.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to process (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `mode` (string, default "tables") - One of: tables, text. tables extracts detected tables only; text writes one sheet per page with one row per text line
+                    - `output` (string, default "xlsx") - One of: xlsx, csv. csv returns one file per sheet, zipped when there is more than one
+                    - `pages` (string, default "") - Page spec such as 1-3, 5, 8-10. Empty means every page
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        "200":
+          description: Excel workbook or CSV files
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ToolResponse"
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: Sheets in the workbook, or files in the CSV zip
+                      tables:
+                        type: integer
+                        description: Tables detected, in tables mode
+                      pages:
+                        type: integer
+                        description: Pages the run read
+                      scannedPages:
+                        type: object
+                        description: Present only when some selected pages had no text at all and were skipped
+                        properties:
+                          count:
+                            type: integer
+                            description: Pages with no extractable text
+                          total:
+                            type: integer
+                            description: Pages the run read
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        "202":
+          description: Accepted for async processing. Track progress via SSE at /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Status URL for the job (same value as statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -16508,6 +16825,125 @@ paths:
                 async: true
         "400":
           description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/pdf/extract-pdf-images:
+    post:
+      operationId: extractPdfImages
+      tags: [PDF]
+      summary: Extract images from PDF
+      description: Extract the image objects a PDF embeds at their native resolution. Returns the single image when one is found, otherwise a ZIP of every image. Soft masks are merged into alpha and CMYK or indexed streams are written as PNG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to process (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `pages` (string, default "all") - Pages to read, all or a list such as 1-3, 5, 8-10
+                    - `minSize` (integer, default 0) - Skip pictures narrower or shorter than this many pixels (0-16383). 0 keeps every size
+                    - `format` (string, default "original") - original keeps the bytes stored in the PDF; png or jpg re-encodes every picture
+            example:
+              file: photo.png
+              settings: '{"minSize": 64, "format": "original"}'
+      responses:
+        "200":
+          description: Extracted image, or a ZIP when more than one image is found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ToolResponse"
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Images extracted
+                      pages:
+                        type: integer
+                        description: Pages in the PDF
+                      format:
+                        type: string
+                        description: Format requested for this run
+                      images:
+                        type: array
+                        description: One entry per extracted image, in page order
+                        items:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                              description: 1-based page the image was found on
+                            name:
+                              type: string
+                              description: Entry name inside the ZIP, or the output name when a single image was found
+                            width:
+                              type: integer
+                              description: Native width in pixels
+                            height:
+                              type: integer
+                              description: Native height in pixels
+                            size:
+                              type: integer
+                              description: Output bytes
+                            ext:
+                              type: string
+                              description: Output file extension
+                      skippedSmall:
+                        type: integer
+                        description: Images left out because they were under minSize
+                      skippedLarge:
+                        type: integer
+                        description: Images left out because they exceeded the 100 megapixel cap
+                      duplicates:
+                        type: integer
+                        description: Repeat uses of an image already extracted, skipped
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 1
+                pages: 1
+                format: original
+                images:
+                  - page: 1
+                    name: page-1-img-1.jpg
+                    width: 1600
+                    height: 1200
+                    size: 420000
+                    ext: jpg
+                skippedSmall: 0
+                skippedLarge: 0
+                duplicates: 0
+        "400":
+          description: Invalid input, or a PDF with no embedded images
           content:
             application/json:
               schema:
@@ -16717,6 +17153,7 @@ paths:
                     - `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, ar. Korean and Arabic are unsupported by fast and the legacy tesseract alias
                     - `pages` (string, default "all") - Page selection, e.g. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, optional) - Improve local contrast. Fast applies it directly; accurate tiers retain the variant only when calibrated scoring improves the result. Defaults to true for Best and false for Fast/Balanced
+                    - `outputFormat` (string, default "text") - One of: text, pdf. text returns a plain-text transcript; pdf returns the selected pages as a searchable PDF with an invisible text layer. pdf works only with quality fast; balanced and best return 400 FEATURE_INCOMPATIBLE. Set quality to fast, because an omitted quality can select an accurate tier
                     - `engine` (string, deprecated) - Compatibility alias: tesseract maps to fast; the legacy paddleocr value maps to balanced but does not load PaddlePaddle
                 clientJobId:
                   type: string
@@ -16969,6 +17406,69 @@ paths:
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/files/csv-to-sql:
+    post:
+      operationId: csvToSql
+      tags: [Files]
+      summary: CSV / Excel to SQL
+      description: Convert a CSV, TSV, or Excel worksheet into SQL CREATE TABLE and INSERT statements. Identifiers and values are quoted for the selected dialect, so the output can be run as-is.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV, TSV, or XLSX file to convert
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `tableName` (string, default "data") - Name of the generated table
+                    - `dialect` (`postgres`, `mysql`, or `sqlite`, default `postgres`) - SQL dialect for identifier and string quoting
+                    - `createTable` (boolean, default true) - Emit a CREATE TABLE statement
+                    - `rowsPerInsert` (integer 1-1000, default 100) - Rows in each INSERT statement
+                    - `sheet` (integer, default 1) - Worksheet number for XLSX input
+            example:
+              file: people.csv
+              settings: '{"tableName":"people","dialect":"postgres"}'
+      responses:
+        "200":
+          description: SQL file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.sql
                 originalSize: 1
                 processedSize: 1
                 previewUrl: example
@@ -18237,6 +18737,66 @@ paths:
             example:
               file: photo.png
               settings: '{}'
+      responses:
+        "200":
+          description: Processed image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/image/image-dpi:
+    post:
+      operationId: imageDpi
+      tags: [Image]
+      summary: Set image DPI
+      description: Write a print resolution (DPI) into a PNG, JPEG, or TIFF and report the DPI the input carried. Tag-only mode keeps the pixel grid and changes the print size; resample keeps the print size and scales the pixels.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `dpi` (integer 1-2400, default 300) - Print resolution to write
+                    - `mode` (string, default "metadataOnly") - One of: metadataOnly, resample
+            example:
+              file: photo.png
+              settings: '{"dpi":300,"mode":"metadataOnly"}'
       responses:
         "200":
           description: Processed image

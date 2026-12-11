@@ -21,7 +21,7 @@ export function DocumentView({ inputOnly = false }: { inputOnly?: boolean } = {}
   const [error, setError] = useState<string | null>(null);
 
   // inputOnly keeps the original input on screen for tools whose output is not
-  // a previewable PDF (e.g. ocr-pdf, whose output is a .txt transcript).
+  // a previewable PDF (e.g. ocr-pdf's plain-text transcript).
   const hasProcessedUrl = !inputOnly && !!entry?.processedUrl;
   const src = inputOnly ? entry?.blobUrl : (entry?.processedUrl ?? entry?.blobUrl);
 

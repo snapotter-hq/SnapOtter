@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: 54a113290367
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 37b1d6b3a309
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `FEATURE_NOT_INSTALLED` | 409, hoặc 400 từ chế độ khuôn mặt của Smart Crop | Công cụ, hoặc một bước của pipeline hay lần chạy hàng loạt, cần một gói chưa được cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `featureName`. | Cài đặt gói trong Cài đặt, rồi thử lại. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Việc cài đặt hoặc nhập ngoại tuyến bị từ chối vì các thư viện x86-64 của gói cần AVX mà CPU của máy chủ này không có. Chưa có gì được tải xuống hay cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `reason` (`cpu-no-avx`). `GET /api/v1/features` báo cáo cùng gói đó với `compatibility: "incompatible"` và `compatibilityReason: "cpu-no-avx"`. | Chạy SnapOtter trên CPU có AVX, hoặc trên arm64. Các gói khác vẫn cài đặt được. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yêu cầu hủy bị từ chối vì trình cài đặt đang ghi vào môi trường AI dùng chung, và việc dừng nó ở đó sẽ làm hỏng mọi công cụ AI đã cài đặt. | Chờ việc cài đặt hoàn tất, rồi gỡ cài đặt gói nếu bạn không muốn dùng nó. |
+| `install-lock-perms` | 503 | Tệp khóa cài đặt AI trên ổ dữ liệu thuộc về người dùng khác và mọi người đều truy cập được, nên trình cài đặt không lấy khóa. | Quản trị viên sửa quyền sở hữu ổ dữ liệu để `PUID` và `PGID` khớp với người dùng ứng dụng, hoặc xóa `<data>/ai/install.flock`, rồi thử lại. |
 | `FEATURE_INCOMPATIBLE` | 501, hoặc 400 khi Fast OCR nhận một ngôn ngữ mà nó không đọc được | Tính năng đã cài đặt không thể thực hiện chất lượng hoặc ngôn ngữ được yêu cầu. | Đổi thiết lập, hoặc cài đặt một gói hỗ trợ nó. |
 | `ENGINE_UNAVAILABLE` | 503 | Một engine cần thiết không thể khởi động, hoặc runtime OCR đã bị gỡ sau khi yêu cầu được xác thực. | Thử lại sau khi quản trị viên sửa chữa hoặc cài đặt lại tính năng. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium chưa được cài đặt, nên HTML sang ảnh không thể chạy. | Nhờ quản trị viên cài đặt trình duyệt. |
@@ -164,12 +165,16 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `IMAGE_TOO_LARGE` | 400 | Ảnh có nhiều điểm ảnh hơn mức bộ giải mã chấp nhận. | Gửi ảnh nhỏ hơn. |
 | `SVG_TOO_COMPLEX` | 400 | SVG không hoàn tất việc rasterize trong vòng `JOB_TIMEOUT_FAST_S`. Nguyên nhân thường gặp là các bộ lọc trên những hình mà `<use>` lặp lại, vì mỗi bản sao vẽ lại bộ lọc. | Đơn giản hóa các bộ lọc hoặc hình lặp lại, hoặc nhờ quản trị viên nâng giới hạn. |
 | `RESULT_TOO_LARGE` | 400 | Các thiết lập sẽ tạo ra ảnh lớn hơn mức bộ mã hóa hoặc giới hạn điểm ảnh cho phép. | Dùng ảnh nhỏ hơn hoặc các thiết lập cho kết quả nhỏ hơn. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Đặt DPI cho ảnh nhận được tệp WebP, GIF, AVIF hoặc JXL, và các vùng chứa này không lưu được độ phân giải in. | Hãy chuyển ảnh sang PNG, JPEG hoặc TIFF trước, rồi đặt DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize vượt quá giới hạn thời gian của công cụ xử lý cho ảnh này. | Hãy thử ảnh nhỏ hơn hoặc kích thước đích lớn hơn. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice hoặc pandoc không mở được tài liệu. Tài liệu có thể bị hỏng, được bảo vệ bằng mật khẩu, hoặc không đúng định dạng như phần mở rộng cho biết. | Kiểm tra tệp mở được trong ứng dụng văn phòng, rồi gửi lại. |
 | `PDF_DAMAGED` | 400 | Engine PDF phát hiện cấu trúc tài liệu bị hỏng. | Chạy tệp qua Repair PDF, rồi thử lại. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Kích thước mục tiêu được yêu cầu cho định dạng đầu ra có kích thước tệp không theo bitrate: Vorbis là VBR ở đây, còn FLAC và WAV là không mất dữ liệu. | Chọn đầu ra MP3 hoặc M4A, hoặc chuyển sang chế độ bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Mục tiêu nhỏ hơn mức âm thanh có thể đạt ở bitrate thấp nhất được hỗ trợ. | Chọn mục tiêu lớn hơn, hoặc cắt đoạn trước. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode nhận đầu vào không phải Base64. Khoảng trắng bị bỏ qua và chấp nhận cả bảng chữ cái chuẩn lẫn an toàn cho URL. | Kiểm tra văn bản xem có ký tự lạ hoặc phần cuối bị cắt không. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 hợp lệ nhưng giải mã ra dữ liệu nhị phân, không phải văn bản UTF-8. | Giải mã bằng công cụ lưu thành tệp thay vì hiển thị văn bản. |
 | `PAGE_OUT_OF_RANGE` | 400 | Phạm vi trang nêu một trang mà PDF không có. | Kiểm tra số trang và gửi phạm vi nằm trong đó. |
@@ -210,6 +215,12 @@ Một route của công cụ hoặc tải lên trả về 503 khi máy chủ kh�
 ## Pipeline và hàng loạt {#pipeline-codes}
 
 Yêu cầu pipeline và hàng loạt trả về các mã tính năng ở trên cho từng bước cần một gói. Một ID tác vụ đã được dùng sẽ trả về `CONFLICT` với trạng thái 409. Hãy gửi ID tác vụ mới.
+
+Một lô chạy xong nhưng không tìm thấy một trong các tệp đã xử lý khi đóng gói sẽ làm tác vụ hoàn tất thất bại, và không có tệp ZIP nào được tạo.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Một tệp đã xử lý biến mất trước khi lô được đóng gói, thường là do bị xóa khi lô vẫn đang chạy. | Chạy lại lô. |
 
 ## Thiết lập {#settings-codes}
 

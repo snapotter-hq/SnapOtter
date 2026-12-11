@@ -1,8 +1,8 @@
 ---
 description: "Изменение размера изображений по пикселям, процентам или с режимами вписывания."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 2dbe72b9dd8b
+i18n_output_hash: e35fae67fb1c
 i18n_hash_version: 2
 ---
 
@@ -25,8 +25,10 @@ i18n_hash_version: 2
 | fit | string | Нет | `"contain"` | Как изображение вписывается в размеры: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Нет | `false` | Не увеличивать масштаб, если изображение меньше целевого |
 | percentage | number | Нет | - | Масштабирование в процентах (например, 50 для половинного размера) |
+| preset | string | Нет | - | ID холста для соцсетей из списка ниже. Задаёт ширину и высоту, а `fit` по умолчанию устанавливает в `cover` |
+| background | string | Нет | - | Шестизначный hex-цвет заливки полей для `fit: "contain"` (например, `"#ffffff"`). Без него форматы с альфа-каналом остаются прозрачными, а JPEG дополняется чёрным |
 
-Должен быть указан хотя бы один из `width`, `height` или `percentage`.
+Должен быть указан хотя бы один из `width`, `height`, `percentage` или `preset`. Пресет задаёт размер, поэтому не отправляйте его вместе с `width`, `height` или `percentage`.
 
 ### Режимы вписывания {#fit-modes}
 
@@ -35,6 +37,20 @@ i18n_hash_version: 2
 - **fill** - растянуть точно под размеры (игнорирует соотношение сторон)
 - **inside** - как `contain`, но только уменьшает, никогда не увеличивает
 - **outside** - как `cover`, но только уменьшает, никогда не увеличивает
+
+### Пресеты для соцсетей {#social-media-presets}
+
+`preset` называет холст платформы и задаёт его точные ширину и высоту, так что считать пиксели самостоятельно не нужно. Один пресет заполняет холст с обрезкой (`fit: "cover"`). Установите `fit: "contain"`, чтобы вместо этого добавить поля, а `background`, чтобы выбрать цвет заливки. API отклоняет неизвестный ID пресета.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Пример запроса {#example-request}
 

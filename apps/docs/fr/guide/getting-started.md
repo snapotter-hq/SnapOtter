@@ -1,9 +1,9 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_source_hash: ff805974340c
 i18n_provenance: machine
-i18n_output_hash: 9a0886b3ef0a
+i18n_output_hash: d00ac0fad2de
 i18n_hash_version: 2
+i18n_source_hash: c9ac54d86b4e
 ---
 
 # Prise en main {#getting-started}
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
-| **Image** | 114 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
+| **Image** | 117 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
 | **Vidéo** | 63 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 57 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
-| **PDF / Document** | 37 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
-| **Fichiers** | 32 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, préréglages de format |
+| **PDF / Document** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
+| **Fichiers** | 33 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, préréglages de format |
 
 ### Pipelines {#pipelines}
 

@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: 86b37ea1245d
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 6b4def2a86df
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `FEATURE_NOT_INSTALLED` | 409, atau 400 dari mode wajah Smart Crop | Alat, atau satu langkah dari pipeline atau batch, memerlukan bundel yang belum terpasang. Isi respons menyertakan `feature` (ID bundel) dan `featureName`. | Pasang bundel di Pengaturan, lalu coba lagi. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Pemasangan atau impor offline ditolak karena pustaka x86-64 milik bundel memerlukan AVX dan CPU server ini tidak memilikinya. Tidak ada yang diunduh atau dipasang. Isi respons menyertakan `feature` (ID bundel) dan `reason` (`cpu-no-avx`). `GET /api/v1/features` melaporkan bundel yang sama dengan `compatibility: "incompatible"` dan `compatibilityReason: "cpu-no-avx"`. | Jalankan SnapOtter di CPU dengan AVX, atau di arm64. Bundel lain tetap dapat dipasang. |
 | `FEATURE_INSTALL_BUSY` | 409 | Pembatalan ditolak karena penginstal sedang menulis ke lingkungan AI bersama, dan menghentikannya di tengah proses akan merusak semua alat AI yang terpasang. | Tunggu pemasangan selesai, lalu copot bundel jika Anda tidak menginginkannya. |
+| `install-lock-perms` | 503 | File kunci pemasangan AI pada volume data dimiliki pengguna lain dan dapat diakses semua orang, jadi pemasang tidak mengambil kunci itu. | Administrator memperbaiki kepemilikan volume data agar `PUID` dan `PGID` cocok dengan pengguna aplikasi, atau menghapus `<data>/ai/install.flock`, lalu mencoba lagi. |
 | `FEATURE_INCOMPATIBLE` | 501, atau 400 saat Fast OCR mendapat bahasa yang tidak dapat dibacanya | Fitur yang terpasang tidak dapat menangani kualitas atau bahasa yang diminta. | Ubah pengaturan, atau pasang bundel yang mendukungnya. |
 | `ENGINE_UNAVAILABLE` | 503 | Engine yang diperlukan tidak dapat dijalankan, atau runtime OCR dihapus setelah permintaan divalidasi. | Coba lagi setelah administrator memperbaiki atau memasang ulang fitur. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium belum terpasang, sehingga HTML ke gambar tidak dapat berjalan. | Minta administrator memasang browser tersebut. |
@@ -164,12 +165,16 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `IMAGE_TOO_LARGE` | 400 | Gambar memiliki lebih banyak piksel daripada yang diterima decoder. | Kirim gambar yang lebih kecil. |
 | `SVG_TOO_COMPLEX` | 400 | SVG tidak selesai dirasterisasi dalam `JOB_TIMEOUT_FAST_S`. Filter pada bentuk yang diulang oleh `<use>` biasanya penyebabnya, karena setiap salinan menggambar ulang filter tersebut. | Sederhanakan filter atau bentuk yang diulang, atau minta administrator menaikkan batasnya. |
 | `RESULT_TOO_LARGE` | 400 | Pengaturan tersebut akan menghasilkan gambar yang lebih besar daripada yang diizinkan batas encoder atau piksel. | Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Atur DPI Gambar menerima berkas WebP, GIF, AVIF, atau JXL, dan wadah tersebut tidak dapat menyimpan resolusi cetak. | Ubah gambar ke PNG, JPEG, atau TIFF terlebih dahulu, lalu atur DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize melewati batas waktu mesin untuk gambar ini. | Coba gambar yang lebih kecil atau ukuran target yang lebih besar. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |
 | `NO_AUDIO_TRACK` | 400 | File tidak memiliki aliran audio yang dapat digunakan alat audio. | Kirim file yang memiliki audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg tidak dapat membaca audio atau video: tidak menemukan paket, parameter codec, atom `moov`, atau data yang dapat diurai. | Pastikan file dapat diputar di pemutar media, atau ekspor ulang, lalu coba lagi. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Durasi audio tidak dapat dibaca, jadi ukuran file target tidak dapat direncanakan. | Gunakan mode bitrate sebagai gantinya, atau ekspor ulang file lalu coba lagi. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Ukuran target diminta untuk format keluaran yang ukuran filenya tidak mengikuti bitrate: Vorbis bersifat VBR di sini, dan FLAC serta WAV bersifat lossless. | Pilih keluaran MP3 atau M4A, atau beralih ke mode bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Target lebih kecil daripada yang dapat dicapai audio pada bitrate terendah yang didukung. | Pilih target yang lebih besar, atau pangkas klip terlebih dahulu. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode menerima input yang bukan Base64. Spasi kosong diabaikan dan alfabet standar maupun URL-safe diterima. | Periksa teks dari karakter nyasar atau ujung yang terpotong. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 valid tetapi didekode menjadi data biner, bukan teks UTF-8. | Dekode dengan alat yang menyimpan file alih-alih menampilkan teks. |
 | `PAGE_OUT_OF_RANGE` | 400 | Rentang halaman menyebut halaman yang tidak dimiliki PDF. | Periksa jumlah halaman dan kirim rentang di dalamnya. |
@@ -210,6 +215,12 @@ Rute alat atau unggahan menjawab 503 ketika server tidak dapat menyimpan unggaha
 ## Pipeline dan batch {#pipeline-codes}
 
 Permintaan pipeline dan batch mengembalikan kode fitur di atas untuk setiap langkah yang memerlukan bundel. ID job yang sudah digunakan mengembalikan `CONFLICT` dengan status 409. Kirim ID job yang baru.
+
+Batch yang selesai tetapi tidak menemukan salah satu file yang diproses saat pengemasan membuat tugas finalisasi gagal, dan tidak ada ZIP yang dihasilkan.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | File yang diproses hilang sebelum batch dikemas, biasanya karena dihapus saat batch masih berjalan. | Jalankan batch lagi. |
 
 ## Pengaturan {#settings-codes}
 

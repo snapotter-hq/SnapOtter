@@ -19,6 +19,9 @@ const POSITIVE_CONTROL_FIXTURE: Readonly<Record<string, string>> = {
 // refuses a still image, so it gets one extra input it accepts (#4930).
 const FORMAT_MATRIX_POSITIVE_CONTROL: Readonly<Record<string, string>> = {
   "remove-gif-background": join(fixtureDir.image.valid, "animated.gif"),
+  // A blank or solid fixture has no ink to trim, so the signature tool rejects
+  // it. This scan has dark text on white and exercises a real accepted run.
+  "signature-for-forms": join(fixtureDir.image.valid, "ocr-clean.png"),
 };
 
 export function formatMatrixPositiveControl(toolId: string): string | undefined {

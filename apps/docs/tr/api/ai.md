@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 2328a58b641e
+i18n_output_hash: 412510503c12
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Konuşmayı metne dönüştürür. Düz metin, SRT ve VTT çıktı biçimlerini 
 | Parametre | Tür | Varsayılan | Açıklama |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Dil: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper model boyutu: `tiny`, `base`, `small`, `medium`. Transkripsiyon paketinde yalnızca `small` bulunur; diğer boyutlar `<MODELS_PATH>/faster-whisper-<size>` dizinini veya `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` gerektirir ve CPU'da daha yavaştır |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Çıktı biçimi |
 
 ## Otomatik Altyazılar {#auto-subtitles}

@@ -478,9 +478,11 @@ paths:
                     JSON 字符串，包含以下选项：
                     - `width`（数字，可选）- 目标宽度（像素）
                     - `height`（数字，可选）- 目标高度（像素）
-                    - `fit`（字符串，默认 "contain"）- 可选值：contain、cover、fill、inside、outside
+                    - `fit` （字符串，默认 "contain"，使用预设时为 "cover"）- 可选值：contain、cover、fill、inside、outside
                     - `withoutEnlargement`（布尔值，默认 false）- 禁止放大
                     - `percentage`（数字，可选）- 按百分比缩放，而不是使用固定尺寸
+                    - `preset` （字符串，可选）- 平台画布，可选值：instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image。设置宽度和高度，fit 默认使用 cover
+                    - `background` （字符串，可选）- `fit: "contain"` 的六位十六进制填充颜色，例如 #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -666,6 +668,68 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags:
+        - Image
+      summary: 扫描文档
+      description: 检测手机照片中的页面边缘、校正透视，返回平整的矩形扫描件。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要处理的图片文件
+                settings:
+                  type: string
+                  description: |
+                    包含选项的 JSON 字符串：
+                    - `corners`（数组，可选）- 以 `{x, y}` 表示的画面百分比四个点，顺序为左上、右上、右下、左下。省略则自动检测页面边缘。
+                    - `mode`（字符串，可选）- 取值之一：color、grayscale、black-white。默认为 color。
+                    - `maxDimension`（整数，可选）- 扫描件最长边的像素值，400-6000。默认为 2400。
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: 处理后的图片
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -817,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON 字符串，包含以下选项：
-                    - `mode`（字符串，默认 "quality"）- 可选值：quality、targetSize
-                    - `quality`（数字 1-100，可选）- 压缩质量等级
-                    - `targetSizeKb`（数字，可选）- 目标文件大小（KB，1 KB = 1000 字节）。响应中随后会添加 `targetKb`，图片需要缩小以满足大小时还会添加 `resizedTo`（{width, height}）
+                    包含选项的 JSON 字符串：
+                    - `mode` (string，默认 "quality") - 可选值：quality、targetSize、minSize
+                    - `quality` (number 1-100，可选) - 压缩质量级别
+                    - `targetSizeKb` (number，可选) - 目标文件大小，单位为 KB，其中 1 KB = 1000 字节。此时响应会增加 `targetKb`；如果图片为了达标而被缩小，还会增加 `resizedTo` ({width, height})
+                    - `minSizeKb` (number，mode 为 "minSize" 时必填) - 下限文件大小，单位为 KB，其中 1 KB = 1000 字节。工具会保留已经达到下限的文件，其次提高质量，再在尺寸限制内放大，最后给 JPEG 追加注释段来补足大小。适用时，响应会增加 `minSizeAlreadyAbove`、`minSizeUpscaledTo` 或 `minSizePadded`
             example:
               file: photo.png
               settings: '{}'
@@ -838,6 +903,75 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: 表单签名
+      description: 把签名裁到墨迹，放入精确像素尺寸，并将文件控制在大小上限内。空白或无墨迹的扫描件会以 NO_SIGNATURE_INK 被拒绝。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要处理的签名照片或扫描件
+                settings:
+                  type: string
+                  description: |-
+                    包含选项的 JSON 字符串：
+                    - `width`（整数，默认 140）和 `height`（整数，默认 60）- 精确的输出框像素尺寸
+                    - `background`（字符串，默认 "white"）- 可选：white、transparent
+                    - `format`（字符串，默认 "png"）- 可选：png、jpeg。透明输出始终为 PNG
+                    - `maxSizeKb`（数字，默认 10）- 以 KB 为单位的字节上限，其中 1 KB = 1000 字节
+                    - `threshold`（整数 1-254，默认 180）- 灰度墨迹阈值
+                    若只有缩小输出框才能满足上限，会以 TARGET_SIZE_UNREACHABLE 失败。
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: 处理后的签名
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
         '400':
           description: 输入无效
           content:
@@ -11588,7 +11722,7 @@ paths:
       tags:
         - Video
       summary: 宽高比填充
-      description: 添加纯色条以适配目标宽高比。
+      description: 用色条、模糊填充或裁剪将视频适配社交媒体比例。
       security:
         - bearerAuth: []
       requestBody:
@@ -11608,8 +11742,12 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `target`（字符串，默认 "9:16"）- 可选值：16:9、9:16、1:1、4:3、3:4
-                    - `color`（字符串，默认 "#000000"）- 填充条的十六进制颜色（例如 "#000000"）
+                    - `target`（字符串，默认 "9:16"）- 可选值：16:9、9:16、1:1、4:5、4:3、3:4、custom
+                    - `ratioW`（整数 1-100，默认 1）- 自定义比例的宽度，当 target 为 "custom" 时使用
+                    - `ratioH`（整数 1-100，默认 1）- 自定义比例的高度，当 target 为 "custom" 时使用
+                    - `fill`（字符串，默认 "pad"）- 可选值：pad、blur、crop
+                    - `color`（字符串，默认 "#000000"）- fill 为 "pad" 时填充边框的 HEX 颜色（例如 "#000000"）
+                    - `blur`（数字 2-50，默认 20）- fill 为 "blur" 时背景的高斯模糊 sigma
             example:
               file: photo.png
               settings: '{}'
@@ -15296,9 +15434,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON 字符串，包含以下选项：
-                    - `perSheet`（整数，默认 2）- 可选值：2、3、4、8、9、12、16
-                    - `border`（布尔值，默认 true）- 在每一页周围绘制边框；设置为 false 可让页面不带边框
+                    包含选项的 JSON 字符串：
+                    - `perSheet` (integer，默认 2) - 可选值：2、3、4、8、9、12、16
+                    - `border` (boolean，默认 true) - 在每一页周围绘制边框；设为 false 则不加边框
+                    - `margin` (number，默认 0) - 每个已排版页面周围的间距，单位为点，范围 0 到 72
             example:
               file: photo.png
               settings: '{}'
@@ -16453,6 +16592,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags:
+        - PDF
+      summary: 填写 PDF 表单
+      description: 在 PDF 的 AcroForm 字段中输入值，并将其固化到页面内容中，下载的文件不再是可以编辑的表单。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 包含表单字段的 PDF 文件（.pdf）
+                settings:
+                  type: string
+                  description: |-
+                    JSON 字符串，包含以下选项：
+                    - `fields`（对象，可选）- 字段名到值。文本和选择字段用字符串，复选框用布尔值，多选列表用字符串数组。
+                    - `flatten`（布尔值，默认 true）- 将填写后的控件固化到页面内容中。
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        '200':
+          description: 处理后的 PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -16602,6 +16802,126 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags:
+        - PDF
+      summary: PDF 转 Excel
+      description: 将 PDF 中的表格提取到电子表格。每个检测到的表格都会成为一个单独的工作表，并以来源页面命名。没有文本层的扫描版 PDF 会被拒绝并返回 422 和代码 NO_TEXT_LAYER，请先运行 OCR。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要处理的 PDF 文件（.pdf）
+                settings:
+                  type: string
+                  description: |-
+                    包含选项的 JSON 字符串：
+                    - `mode`（字符串，默认 "tables"）- 取值：tables、text。tables 只提取检测到的表格；text 每页一个工作表，每行文本一行
+                    - `output`（字符串，默认 "xlsx"）- 取值：xlsx、csv。csv 每个工作表返回一个文件，多于一个时打包为 ZIP
+                    - `pages`（字符串，默认 ""）- 页面范围，例如 1-3, 5, 8-10。留空表示所有页面
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 客户端提供的任务 ID，用于 SSE 进度跟踪
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        '200':
+          description: Excel 工作簿或 CSV 文件
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: 工作簿中的工作表数，或 CSV ZIP 中的文件数
+                      tables:
+                        type: integer
+                        description: 检测到的表格数（tables 模式）
+                      pages:
+                        type: integer
+                        description: 读取的页数
+                      scannedPages:
+                        type: object
+                        description: 仅当所选页面中有部分没有文本并被跳过时存在
+                        properties:
+                          count:
+                            type: integer
+                            description: 没有可提取文本的页数
+                          total:
+                            type: integer
+                            description: 读取的页数
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        '202':
+          description: 已接受异步处理。可通过 SSE 在 /api/v1/jobs/{jobId}/progress 跟踪进度。
+          headers:
+            Location:
+              description: 任务的状态 URL（与 statusUrl 的值相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -16683,6 +17003,126 @@ paths:
                 async: true
         '400':
           description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/extract-pdf-images:
+    post:
+      operationId: extractPdfImages
+      tags:
+        - PDF
+      summary: 从 PDF 提取图片
+      description: 以原始分辨率提取 PDF 中嵌入的图片对象。只找到一张图片时返回该图片，否则返回包含所有图片的 ZIP。软蒙版会合并到 alpha 通道，CMYK 或索引颜色流会写成 PNG。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要处理的 PDF 文件（.pdf）
+                settings:
+                  type: string
+                  description: |-
+                    含选项的 JSON 字符串：
+                    - `pages`（string，默认 "all"）- 要读取的页面，all 或像 1-3, 5, 8-10 这样的列表
+                    - `minSize`（integer，默认 0）- 跳过比该像素数更窄或更矮的图片（0-16383）。0 保留所有尺寸
+                    - `format`（string，默认 "original"）- original 保留 PDF 中存储的字节；png 或 jpg 会重新编码每张图片
+            example:
+              file: photo.png
+              settings: '{"minSize": 64, "format": "original"}'
+      responses:
+        '200':
+          description: 提取出的图片；找到多张时为 ZIP
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: 已提取图片数
+                      pages:
+                        type: integer
+                        description: PDF 的页数
+                      format:
+                        type: string
+                        description: 本次运行请求的格式
+                      images:
+                        type: array
+                        description: 每张提取的图片一条记录，按页面顺序
+                        items:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                              description: 找到图片的页码（从 1 开始）
+                            name:
+                              type: string
+                              description: ZIP 内的条目名称，或只有一张图片时的输出名称
+                            width:
+                              type: integer
+                              description: 原始宽度（像素）
+                            height:
+                              type: integer
+                              description: 原始高度（像素）
+                            size:
+                              type: integer
+                              description: 输出字节数
+                            ext:
+                              type: string
+                              description: 输出文件扩展名
+                      skippedSmall:
+                        type: integer
+                        description: 因小于 minSize 而跳过的图片数
+                      skippedLarge:
+                        type: integer
+                        description: 因超过 1 亿像素上限而跳过的图片数
+                      duplicates:
+                        type: integer
+                        description: 已提取图片被跳过的重复次数
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 1
+                pages: 1
+                format: original
+                images:
+                  - page: 1
+                    name: page-1-img-1.jpg
+                    width: 1600
+                    height: 1200
+                    size: 420000
+                    ext: jpg
+                skippedSmall: 0
+                skippedLarge: 0
+                duplicates: 0
+        '400':
+          description: 输入无效，或 PDF 中没有嵌入的图片
           content:
             application/json:
               schema:
@@ -16894,6 +17334,7 @@ paths:
                     - `language`（字符串，默认 "auto"）- 可选值：auto、en、de、fr、es、zh、ja、ko、ar。fast 和旧版 tesseract 别名不支持韩语和阿拉伯语
                     - `pages`（字符串，默认 "all"）- 页面选择，例如 "all"、"1-3"、"1,3,5"
                     - `enhance`（布尔值，可选）- 改善局部对比度。fast 直接应用；精确档位仅在校准评分表明结果有所改善时保留该变体。best 默认为 true，fast 和 balanced 默认为 false
+                    - `outputFormat`（字符串，默认 "text"）- 可选值：text、pdf。text 返回纯文本转录；pdf 将所选页面作为带有不可见文本层的可搜索 PDF 返回。pdf 仅适用于 quality fast；balanced 和 best 返回 400 FEATURE_INCOMPATIBLE。请将 quality 设置为 fast，因为省略 quality 时可能会选择精确档位
                     - `engine`（字符串，已弃用）- 兼容别名：tesseract 映射为 fast；旧版 paddleocr 值映射为 balanced，但不会加载 PaddlePaddle
                 clientJobId:
                   type: string
@@ -17147,6 +17588,70 @@ paths:
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/csv-to-sql:
+    post:
+      operationId: csvToSql
+      tags:
+        - Files
+      summary: CSV / Excel 转 SQL
+      description: 将 CSV、TSV 或 Excel 工作表转换为 SQL 的 CREATE TABLE 和 INSERT 语句。标识符和值会按所选方言加引号，因此输出可以直接执行。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要转换的 CSV、TSV 或 XLSX 文件
+                settings:
+                  type: string
+                  description: |
+                    包含选项的 JSON 字符串：
+                    - `tableName`（字符串，默认 "data"）- 生成的表名
+                    - `dialect`（`postgres`、`mysql` 或 `sqlite`，默认 `postgres`）- 用于标识符和字符串加引号的 SQL 方言
+                    - `createTable`（布尔值，默认 true）- 输出 CREATE TABLE 语句
+                    - `rowsPerInsert`（1-1000 的整数，默认 100）- 每条 INSERT 语句的行数
+                    - `sheet`（整数，默认 1）- XLSX 输入的工作表编号
+            example:
+              file: people.csv
+              settings: '{"tableName":"people","dialect":"postgres"}'
+      responses:
+        '200':
+          description: SQL 文件
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.sql
                 originalSize: 1
                 processedSize: 1
                 previewUrl: example
@@ -18475,6 +18980,67 @@ paths:
             example:
               file: photo.png
               settings: '{}'
+      responses:
+        '200':
+          description: 处理后的图片
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/image-dpi:
+    post:
+      operationId: imageDpi
+      tags:
+        - Image
+      summary: 设置图片 DPI
+      description: 将打印分辨率（DPI）写入 PNG、JPEG 或 TIFF，并报告输入文件原有的 DPI。仅改标签模式保留像素网格并改变打印尺寸；重采样保留打印尺寸并缩放像素。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要处理的图片文件
+                settings:
+                  type: string
+                  description: |
+                    JSON 字符串，包含以下选项：
+                    - `dpi` （整数 1-2400，默认 300）- 要写入的打印分辨率
+                    - `mode` （字符串，默认 "metadataOnly"）- metadataOnly 或 resample
+            example:
+              file: photo.png
+              settings: '{"dpi":300,"mode":"metadataOnly"}'
       responses:
         '200':
           description: 处理后的图片
@@ -30289,6 +30855,14 @@ x-i18n:
       sourceHash: db6c5c89d359
       provenance: machine
       outputHash: 888caa77c0a7
+    paths./api/v1/tools/image/document-scanner.post.summary:
+      sourceHash: fb2fb5787dcd
+      provenance: machine
+      outputHash: 345ba06f04ff
+    paths./api/v1/tools/image/document-scanner.post.description:
+      sourceHash: 8951fcefc789
+      provenance: machine
+      outputHash: d1af184559b4
     paths./api/v1/tools/image/rotate.post.summary:
       sourceHash: 816edfdfe65e
       provenance: machine
@@ -30313,6 +30887,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: 3769edef6b50
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: f827e5a1ed28
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: a4b7d702581a
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -31462,9 +32044,9 @@ x-i18n:
       provenance: machine
       outputHash: a61f61841de4
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: de3fa5d8df56
+      outputHash: 8238a13dc031
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -32041,6 +32623,14 @@ x-i18n:
       sourceHash: cb0b0bdeaaa5
       provenance: machine
       outputHash: 1f97a1b75322
+    paths./api/v1/tools/pdf/fill-pdf-form.post.summary:
+      sourceHash: 5333347370f4
+      provenance: human
+      outputHash: 990b2f2fddf7
+    paths./api/v1/tools/pdf/fill-pdf-form.post.description:
+      sourceHash: 2b56aaf1ae07
+      provenance: human
+      outputHash: e6e1ebbb81e6
     paths./api/v1/tools/pdf/redact-pdf.post.summary:
       sourceHash: 1437d196213c
       provenance: machine
@@ -32057,6 +32647,14 @@ x-i18n:
       sourceHash: f107a4082454
       provenance: machine
       outputHash: 7b41bc8c77be
+    paths./api/v1/tools/pdf/pdf-to-excel.post.summary:
+      sourceHash: 401e68c7d331
+      provenance: machine
+      outputHash: 75e29da3e858
+    paths./api/v1/tools/pdf/pdf-to-excel.post.description:
+      sourceHash: f4549b1febd9
+      provenance: machine
+      outputHash: 3528ff13fb42
     paths./api/v1/tools/pdf/pdf-to-markdown.post.summary:
       sourceHash: 0fdb5364d95b
       provenance: machine
@@ -32065,6 +32663,14 @@ x-i18n:
       sourceHash: 067d922fa568
       provenance: machine
       outputHash: ecbb401211b8
+    paths./api/v1/tools/pdf/extract-pdf-images.post.summary:
+      sourceHash: 6b780c804b62
+      provenance: machine
+      outputHash: 45efbdfa6692
+    paths./api/v1/tools/pdf/extract-pdf-images.post.description:
+      sourceHash: 9eec1fcd018e
+      provenance: machine
+      outputHash: 6fd37b184729
     paths./api/v1/tools/pdf/pdf-to-word.post.summary:
       sourceHash: 283553b063ad
       provenance: machine
@@ -32113,6 +32719,14 @@ x-i18n:
       sourceHash: 6ed58f7ca5ac
       provenance: machine
       outputHash: f51f71a2a8aa
+    paths./api/v1/tools/files/csv-to-sql.post.summary:
+      sourceHash: 382ee88fb747
+      provenance: human
+      outputHash: c825631824d5
+    paths./api/v1/tools/files/csv-to-sql.post.description:
+      sourceHash: a21e4252c70d
+      provenance: human
+      outputHash: 20b8f1e44f62
     paths./api/v1/tools/files/json-xml.post.summary:
       sourceHash: 0e374572749d
       provenance: machine
@@ -32265,6 +32879,14 @@ x-i18n:
       sourceHash: f3d5b592526a
       provenance: machine
       outputHash: fca7a2cbb710
+    paths./api/v1/tools/image/image-dpi.post.summary:
+      sourceHash: d8401e99a8d3
+      provenance: machine
+      outputHash: 59a02f5b8c88
+    paths./api/v1/tools/image/image-dpi.post.description:
+      sourceHash: c429059c41c2
+      provenance: machine
+      outputHash: 210544e0e028
     paths./api/v1/tools/image/image-pad.post.summary:
       sourceHash: 7cbc7ca5de5b
       provenance: machine
@@ -34002,9 +34624,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: 4d21d9245db2
+      outputHash: 3e27739ecf2c
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34065,6 +34687,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 5f529c01624e
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3eb0b4fa9f3c
+      provenance: machine
+      outputHash: 4a2d7c303049
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: bc63cc77b7e3
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -34110,9 +34752,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: fcce23c94617
+      outputHash: 2a5303789f16
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34124,6 +34766,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: 6eb33aeeabc6
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: 9bd20bce3875
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: c86144ce46e6
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6
@@ -37658,9 +38320,9 @@ x-i18n:
       provenance: machine
       outputHash: f7a280773c4b
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 12bf668c4e15
+      outputHash: 0780711fdf20
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -38862,9 +39524,9 @@ x-i18n:
       provenance: machine
       outputHash: 3e192dbe2d77
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: 4bf56adf5c21
+      outputHash: d366587e7a23
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine
@@ -39241,6 +39903,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93d61a6c9184
+      provenance: human
+      outputHash: 23438cf38f73
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5ff3c8ff9c83
+      provenance: human
+      outputHash: 7ddb547ab5a0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: human
+      outputHash: b8da8bf15026
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine
@@ -39309,6 +39991,62 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 7062afb9380c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8a78506d40bf
+      provenance: machine
+      outputHash: 2bb0171ab612
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: a6e89c20dc2f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/description:
+      sourceHash: edd1340c01aa
+      provenance: machine
+      outputHash: 3772f96dda0c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/sheets/description:
+      sourceHash: 2fde8986d083
+      provenance: machine
+      outputHash: e7e0f65c7c33
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/tables/description:
+      sourceHash: 063bd55a9d54
+      provenance: machine
+      outputHash: cd8a12194f51
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: aa6165814943
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/description:
+      sourceHash: 1b9feead5849
+      provenance: machine
+      outputHash: e0864a9676b6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/count/description:
+      sourceHash: c3fcf2e9899a
+      provenance: machine
+      outputHash: 2b00237f47fd
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/total/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: aa6165814943
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: d6b58248c775
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 581fd6c43aa2
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7fd4d9226639
       provenance: machine
@@ -39338,6 +40076,78 @@ x-i18n:
       provenance: machine
       outputHash: 619fce373c81
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 7062afb9380c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8e0df35344f3
+      provenance: machine
+      outputHash: f1f20525ffb8
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/description:
+      sourceHash: 597adfd1171e
+      provenance: machine
+      outputHash: aa06bc2e92e9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: a9b4ae3e22e0
+      provenance: machine
+      outputHash: 9ece76d1d3ff
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: 6acab2454785
+      provenance: machine
+      outputHash: fc4627ec24e7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/format/description:
+      sourceHash: 282efab44eb4
+      provenance: machine
+      outputHash: 3577bf24746e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/description:
+      sourceHash: b7db6e34f7c0
+      provenance: machine
+      outputHash: 6d7a1fcf259f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/page/description:
+      sourceHash: 7d7881791f81
+      provenance: machine
+      outputHash: 1c74ceb3af0a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/name/description:
+      sourceHash: 6e12645f3b8b
+      provenance: machine
+      outputHash: 87182b1bb8d0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/width/description:
+      sourceHash: 1fed10bb0048
+      provenance: machine
+      outputHash: 84fb84e578f4
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/height/description:
+      sourceHash: d9f7067cd52d
+      provenance: machine
+      outputHash: 8048efb70b40
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/size/description:
+      sourceHash: 5e0e571e608b
+      provenance: machine
+      outputHash: 158a3173a050
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/ext/description:
+      sourceHash: 56151aed72d7
+      provenance: machine
+      outputHash: 2c7e51c8dbdf
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedSmall/description:
+      sourceHash: 20d7a2f4b997
+      provenance: machine
+      outputHash: 6ecee2b11c33
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedLarge/description:
+      sourceHash: bc77c275d86a
+      provenance: machine
+      outputHash: d7189ee15c69
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/duplicates/description:
+      sourceHash: 0b8f15f0f5d1
+      provenance: machine
+      outputHash: bc7c5a63ae4c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/400/description:
+      sourceHash: 4890004e099d
+      provenance: machine
+      outputHash: f65cb5ec45bd
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
@@ -39410,9 +40220,9 @@ x-i18n:
       provenance: machine
       outputHash: 7062afb9380c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 3adf26181895
+      outputHash: 7513a068a78e
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -39512,6 +40322,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: e0b78ba2123c
+      provenance: human
+      outputHash: f9385cba99b8
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 2e92db15f289
+      provenance: human
+      outputHash: 77d73bad90e5
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/200/description:
+      sourceHash: 507eb46c1c3c
+      provenance: human
+      outputHash: 6a8171121ac1
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1files~1json-xml/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 1c5b282e1a27
@@ -39958,6 +40788,26 @@ x-i18n:
       provenance: machine
       outputHash: 619fce373c81
     ptr:/paths/~1api~1v1~1tools~1image~1duotone/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 5f529c01624e
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 343fff413cee
+      provenance: machine
+      outputHash: 371daa2994e8
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: bc63cc77b7e3
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1

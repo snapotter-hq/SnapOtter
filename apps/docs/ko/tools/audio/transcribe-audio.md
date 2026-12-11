@@ -1,8 +1,8 @@
 ---
 description: "AI 기반 전사로 음성을 텍스트로 변환합니다."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 8004b08230f7
+i18n_output_hash: a529784af07a
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ AI 기반 전사(faster-whisper)를 사용하여 음성을 텍스트로 변환�
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
 | language | string | 아니요 | `"auto"` | 언어: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | 아니요 | `"small"` | Whisper 모델 크기: `tiny`, `base`, `small`, `medium`. 전사 번들에는 `small`만 포함되며, 다른 크기는 `<MODELS_PATH>/faster-whisper-<size>` 디렉터리 또는 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`이 필요하고 CPU에서 더 느립니다 |
 | outputFormat | string | 아니요 | `"txt"` | 출력 형식: `txt`, `srt`, `vtt` |
 
 ## 요청 예시 {#example-request}

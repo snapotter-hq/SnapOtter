@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: b1c5f87823ae
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: f29ee2baf256
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `FEATURE_NOT_INSTALLED` | 409, of 400 vanuit de gezichtsmodus van Smart Crop | De tool, of een stap van een pipeline of batch, heeft een bundel nodig die niet is geïnstalleerd. De body bevat `feature` (de bundel-ID) en `featureName`. | Installeer de bundel in Instellingen en probeer het opnieuw. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Een installatie of offline import is geweigerd omdat de x86-64-bibliotheken van de bundel AVX nodig hebben en de CPU van deze server dat niet heeft. Er is niets gedownload of geïnstalleerd. De body bevat `feature` (de bundel-ID) en `reason` (`cpu-no-avx`). `GET /api/v1/features` meldt dezelfde bundel met `compatibility: "incompatible"` en `compatibilityReason: "cpu-no-avx"`. | Draai SnapOtter op een CPU met AVX, of op arm64. Andere bundels worden nog steeds geïnstalleerd. |
 | `FEATURE_INSTALL_BUSY` | 409 | Een annulering is geweigerd omdat het installatieprogramma de gedeelde AI-omgeving beschrijft en stoppen op dat moment elke geïnstalleerde AI-tool zou breken. | Wacht tot de installatie klaar is en verwijder de bundel daarna als je hem niet wilt. |
+| `install-lock-perms` | 503 | Het vergrendelingsbestand van de AI-installatie op het datavolume is eigendom van een andere gebruiker en is voor iedereen toegankelijk, dus de installer neemt de vergrendeling niet over. | Een beheerder corrigeert het eigendom van het datavolume zodat `PUID` en `PGID` overeenkomen met de app-gebruiker, of verwijdert `<data>/ai/install.flock`, en probeert het daarna opnieuw. |
 | `FEATURE_INCOMPATIBLE` | 501, of 400 wanneer Fast OCR een taal krijgt die hij niet kan lezen | De geïnstalleerde functie kan de gevraagde kwaliteit of taal niet aan. | Wijzig de instelling, of installeer een bundel die dit ondersteunt. |
 | `ENGINE_UNAVAILABLE` | 503 | Een vereiste engine kon niet starten, of een OCR-runtime is verwijderd nadat het verzoek was gevalideerd. | Probeer het opnieuw nadat een beheerder de functie heeft hersteld of opnieuw geïnstalleerd. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium is niet geïnstalleerd, dus HTML naar afbeelding kan niet draaien. | Vraag een beheerder de browser te installeren. |
@@ -164,12 +165,16 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `IMAGE_TOO_LARGE` | 400 | De afbeelding heeft meer pixels dan de decoder accepteert. | Stuur een kleinere afbeelding. |
 | `SVG_TOO_COMPLEX` | 400 | De SVG is niet binnen `JOB_TIMEOUT_FAST_S` klaar met rasteriseren. Filters op vormen die `<use>` herhaalt zijn de gebruikelijke oorzaak, omdat elke kopie het filter opnieuw tekent. | Vereenvoudig de filters of herhaalde vormen, of vraag een beheerder de limiet te verhogen. |
 | `RESULT_TOO_LARGE` | 400 | De instellingen zouden een afbeelding opleveren die groter is dan de encoder- of pixellimiet toestaat. | Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Afbeeldings-DPI instellen ontving een WebP-, GIF-, AVIF- of JXL-bestand, en die containers kunnen geen afdrukresolutie opslaan. | Converteer de afbeelding eerst naar PNG, JPEG of TIFF en stel daarna de DPI in. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize overschreed de tijdslimiet van de engine voor deze afbeelding. | Probeer een kleinere afbeelding of een groter doelformaat. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |
 | `PDF_PASSWORD_PROTECTED` | 400 | De pdf is versleuteld en deze tool kan hem niet openen. | Ontgrendel hem eerst met Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Het bestand heeft geen audiostream die een audiotool kan gebruiken. | Stuur een bestand met audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kon de audio of video niet lezen: er zijn geen pakketten, geen codecparameters, geen `moov`-atom of gegevens die het niet kan parseren. | Controleer of het bestand in een mediaspeler afspeelt, of exporteer het opnieuw, en probeer het daarna opnieuw. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | De duur van de audio kon niet worden gelezen, dus een doeldossiergrootte kan niet worden gepland. | Gebruik in plaats daarvan de bitratemodus, of exporteer het bestand opnieuw en probeer het nog eens. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Er is een doelgrootte gevraagd voor een uitvoerformaat waarvan de bestandsgrootte niet zijn bitrate volgt: Vorbis is hier VBR, en FLAC en WAV zijn verliesloos. | Kies MP3- of M4A-uitvoer, of schakel over naar de bitratemodus. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Het doel is kleiner dan de audio kan bereiken bij de laagste ondersteunde bitrate. | Kies een groter doel, of knip de clip eerst bij. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode kreeg invoer die geen Base64 is. Witruimte wordt genegeerd en zowel het standaardalfabet als het URL-veilige alfabet wordt geaccepteerd. | Controleer de tekst op verdwaalde tekens of een afgekapt einde. |
 | `DECODED_DATA_NOT_TEXT` | 400 | De Base64 is geldig, maar decodeert naar binaire gegevens en niet naar UTF-8-tekst. | Decodeer het met een tool die een bestand opslaat in plaats van tekst te tonen. |
 | `PAGE_OUT_OF_RANGE` | 400 | Het paginabereik noemt een pagina die de pdf niet heeft. | Controleer het aantal pagina's en stuur een bereik binnen dat aantal. |
@@ -210,6 +215,12 @@ Een tool- of uploadroute antwoordt 503 wanneer de server de upload of het result
 ## Pipelines en batch {#pipeline-codes}
 
 Pipeline- en batchverzoeken geven de bovenstaande functiecodes terug voor elke stap die een bundel nodig heeft. Een taak-ID die al in gebruik is, geeft `CONFLICT` terug met status 409. Stuur een nieuwe taak-ID.
+
+Een batch die klaar is maar bij het verpakken een van zijn verwerkte bestanden niet vindt, laat de finalize-taak mislukken, en er wordt geen ZIP gemaakt.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Een verwerkt bestand was verdwenen voordat de batch werd verpakt, meestal omdat het is verwijderd terwijl de batch nog liep. | Voer de batch opnieuw uit. |
 
 ## Instellingen {#settings-codes}
 

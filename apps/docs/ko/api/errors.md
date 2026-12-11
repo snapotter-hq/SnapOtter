@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: aff3a0614857
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: d4cc6f9c9138
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `FEATURE_NOT_INSTALLED` | 409, 또는 스마트 크롭의 얼굴 모드에서는 400 | 도구, 또는 파이프라인이나 배치의 한 단계에 설치되지 않은 번들이 필요합니다. 본문에는 `feature`(번들 ID)와 `featureName`가 포함됩니다. | 설정에서 번들을 설치한 후 다시 시도하세요. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 번들의 x86-64 라이브러리에 AVX가 필요한데 이 서버의 CPU에는 AVX가 없어 설치 또는 오프라인 가져오기가 거부되었습니다. 다운로드되거나 설치된 것은 없습니다. 본문에는 `feature`(번들 ID)과 `reason`(`cpu-no-avx`)이 포함됩니다. `GET /api/v1/features`는 같은 번들을 `compatibility: "incompatible"` 및 `compatibilityReason: "cpu-no-avx"`와 함께 보고합니다. | AVX가 있는 CPU 또는 arm64에서 SnapOtter를 실행하세요. 다른 번들은 계속 설치할 수 있습니다. |
 | `FEATURE_INSTALL_BUSY` | 409 | 설치 프로그램이 공유 AI 환경에 쓰는 중이라 취소가 거부되었습니다. 그 시점에 중단하면 설치된 모든 AI 도구가 깨지기 때문입니다. | 설치가 끝날 때까지 기다린 뒤, 번들이 필요 없으면 제거하세요. |
+| `install-lock-perms` | 503 | 데이터 볼륨의 AI 설치 잠금 파일이 다른 사용자 소유이며 누구나 접근할 수 있어 설치 프로그램이 잠금을 잡지 않습니다. | 관리자가 데이터 볼륨 소유권을 고쳐 `PUID`와 `PGID`를 앱 사용자와 맞추거나 `<data>/ai/install.flock`을 삭제한 뒤 다시 시도하세요. |
 | `FEATURE_INCOMPATIBLE` | 501, 또는 빠른 OCR이 읽을 수 없는 언어를 받으면 400 | 설치된 기능이 요청한 품질이나 언어를 처리할 수 없습니다. | 설정을 변경하거나 해당 설정을 지원하는 번들을 설치하세요. |
 | `ENGINE_UNAVAILABLE` | 503 | 필요한 엔진을 시작하지 못했거나, 요청이 검증된 후 OCR 런타임이 제거되었습니다. | 관리자가 기능을 복구하거나 다시 설치한 후 다시 시도하세요. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium이 설치되어 있지 않아 HTML을 이미지로 변환할 수 없습니다. | 관리자에게 브라우저 설치를 요청하세요. |
@@ -164,12 +165,16 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `IMAGE_TOO_LARGE` | 400 | 이미지의 픽셀 수가 디코더가 허용하는 수를 초과합니다. | 더 작은 이미지를 보내세요. |
 | `SVG_TOO_COMPLEX` | 400 | SVG가 `JOB_TIMEOUT_FAST_S` 안에 래스터화를 마치지 못했습니다. `<use>`가 반복하는 도형에 적용된 필터가 주된 원인인데, 각 복사본이 필터를 다시 그리기 때문입니다. | 필터나 반복되는 도형을 단순화하거나, 관리자에게 한도를 늘려 달라고 요청하세요. |
 | `RESULT_TOO_LARGE` | 400 | 이 설정으로는 인코더 또는 픽셀 한도가 허용하는 것보다 큰 이미지가 만들어집니다. | 더 작은 이미지를 사용하거나 결과가 더 작아지는 설정을 사용하세요. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 이미지 DPI 설정이 WebP, GIF, AVIF 또는 JXL 파일을 받았지만 이 컨테이너는 인쇄 해상도를 저장할 수 없습니다. | 먼저 이미지를 PNG, JPEG 또는 TIFF로 변환한 다음 DPI를 설정하세요. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize가 이 이미지를 처리하다가 엔진의 시간 제한을 초과했습니다. | 더 작은 이미지나 더 큰 목표 크기를 사용해 보세요. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 또는 pandoc이 문서를 열 수 없었습니다. 문서가 손상되었거나, 암호로 보호되어 있거나, 확장자와 다른 형식일 수 있습니다. | 오피스 앱에서 파일이 열리는지 확인한 후 다시 보내세요. |
 | `PDF_DAMAGED` | 400 | PDF 엔진이 손상된 문서 구조를 발견했습니다. | 파일을 PDF 복구로 처리한 후 다시 시도하세요. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF가 암호화되어 있어 이 도구로 열 수 없습니다. | 먼저 PDF 잠금 해제로 잠금을 해제하세요. |
 | `NO_AUDIO_TRACK` | 400 | 오디오 도구가 사용할 오디오 스트림이 파일에 없습니다. | 오디오가 있는 파일을 보내세요. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg가 오디오 또는 비디오를 읽을 수 없었습니다. 패킷, 코덱 매개변수, `moov` 아톰을 찾지 못했거나 파싱할 수 없는 데이터가 있습니다. | 미디어 플레이어에서 파일이 재생되는지 확인하거나 다시 내보낸 후 다시 시도하세요. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 오디오 길이를 읽을 수 없어 대상 파일 크기를 계획할 수 없습니다. | 대신 비트레이트 모드를 사용하거나 파일을 다시 내보낸 후 다시 시도하세요. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 파일 크기가 비트레이트를 따르지 않는 출력 형식에 대상 크기가 요청되었습니다. 여기서 Vorbis는 VBR이고 FLAC과 WAV는 무손실입니다. | MP3 또는 M4A 출력을 선택하거나 비트레이트 모드로 전환하세요. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 대상 크기가 지원되는 가장 낮은 비트레이트에서 오디오가 도달할 수 있는 크기보다 작습니다. | 더 큰 대상을 선택하거나 먼저 클립을 자르세요. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 인코딩/디코딩이 Base64가 아닌 입력을 받았습니다. 공백은 무시되며 표준 알파벳과 URL 안전 알파벳을 모두 허용합니다. | 텍스트에 불필요한 문자가 있거나 끝이 잘리지 않았는지 확인하세요. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64는 유효하지만 UTF-8 텍스트가 아니라 바이너리 데이터로 디코딩됩니다. | 텍스트를 표시하는 대신 파일로 저장하는 도구로 디코딩하세요. |
 | `PAGE_OUT_OF_RANGE` | 400 | 페이지 범위가 PDF에 없는 페이지를 지정합니다. | 페이지 수를 확인하고 그 안의 범위를 보내세요. |
@@ -210,6 +215,12 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 ## 파이프라인과 배치 {#pipeline-codes}
 
 파이프라인과 배치 요청은 번들이 필요한 각 단계에 대해 위의 기능 코드를 반환합니다. 이미 사용 중인 작업 ID는 상태 409와 함께 `CONFLICT`를 반환합니다. 새 작업 ID를 보내세요.
+
+배치가 끝났지만 패키징 시점에 처리된 파일 하나를 찾을 수 없으면 finalize 작업이 실패하고 ZIP은 만들어지지 않습니다.
+
+| `code` | 상태 | 의미 | 대응 방법 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 배치를 패키징하기 전에 처리된 파일이 사라졌습니다. 보통 배치가 아직 실행 중일 때 삭제된 경우입니다. | 배치를 다시 실행하세요. |
 
 ## 설정 {#settings-codes}
 

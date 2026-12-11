@@ -50,7 +50,7 @@ export const en = {
     pageNotFoundDescription: "The page you are looking for does not exist or has been moved.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Enter a width or height",
+    enterWidthOrHeight: "Enter a width, height, or preset",
     enterPercentage: "Enter a scale percentage",
     percentageTooLarge: "The scale percentage is above the maximum",
     enterTargetSize: "Enter a target size",
@@ -720,12 +720,24 @@ export const en = {
     // END conversion-presets
     resize: {
       name: "Resize Image",
-      description: "Resize by pixels, percentage, or social media presets",
+      description: "Resize by pixels, percentage, or social media and exam photo presets",
     },
     crop: { name: "Crop Image", description: "Freeform crop, aspect ratio presets, shape crop" },
+    "document-scanner": {
+      name: "Scan Document",
+      description: "Detect the page edge, fix perspective, and turn a phone photo into a flat scan",
+    },
     rotate: { name: "Rotate & Flip Image", description: "Rotate, flip, and straighten images" },
     convert: { name: "Convert Image", description: "Convert between image formats" },
-    compress: { name: "Compress Image", description: "Reduce file size by quality or target size" },
+    compress: {
+      name: "Compress Image",
+      description: "Reduce file size by quality or target size, or raise it to a minimum",
+    },
+    "signature-for-forms": {
+      name: "Signature for Forms",
+      description:
+        "Crop a signature to its ink, set the exact pixel box, and keep it under a KB cap",
+    },
     "compress-image-to-20kb": {
       name: "Compress Image to 20 KB",
       description: "Compress image file size to under 20 KB",
@@ -762,6 +774,10 @@ export const en = {
     "edit-metadata": {
       name: "Edit Image Metadata",
       description: "Edit EXIF, IPTC, XMP, GPS, keywords, and dates",
+    },
+    "image-dpi": {
+      name: "Set Image DPI",
+      description: "Set or change the print resolution (DPI) and report the DPI a file carries",
     },
     "bulk-rename": { name: "Bulk Rename", description: "Rename multiple files with patterns" },
     "image-to-pdf": {
@@ -1043,7 +1059,7 @@ export const en = {
     },
     "aspect-pad": {
       name: "Aspect Pad",
-      description: "Add solid-color bars to fit a target aspect ratio",
+      description: "Fit a video to a social aspect ratio with bars, blur, or crop",
     },
     "blur-pad": {
       name: "Blur Pad",
@@ -1299,6 +1315,10 @@ export const en = {
       name: "Flatten PDF",
       description: "Bake forms and annotations into page content",
     },
+    "fill-pdf-form": {
+      name: "Fill PDF Form",
+      description: "Type into a PDF's form fields and flatten the result",
+    },
     "redact-pdf": {
       name: "Redact PDF",
       description: "Permanently remove text occurrences (verified true redaction)",
@@ -1307,6 +1327,10 @@ export const en = {
       name: "PDF to Text",
       description: "Extract plain text from a PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF to Excel",
+      description: "Extract a PDF's tables into a spreadsheet, one sheet per table",
+    },
     "pdf-to-markdown": {
       name: "PDF to Markdown",
       description: "Keeps headings, lists and tables where the PDF has them",
@@ -1314,6 +1338,10 @@ export const en = {
     "pdf-to-word": {
       name: "PDF to Word",
       description: "Best for text-based PDFs; scanned pages need OCR",
+    },
+    "extract-pdf-images": {
+      name: "Extract Images from PDF",
+      description: "Pull the embedded pictures out of a PDF at their native resolution",
     },
     "pdf-metadata": {
       name: "PDF Metadata",
@@ -1357,6 +1385,10 @@ export const en = {
     "csv-json": {
       name: "CSV to JSON",
       description: "Convert between CSV and JSON, both directions",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel to SQL",
+      description: "Convert CSV, TSV, or Excel data into SQL CREATE TABLE and INSERT statements",
     },
     "json-xml": {
       name: "JSON to XML",
@@ -1414,6 +1446,11 @@ export const en = {
       cancelNotAllowed:
         "Couldn't cancel: you're signed out or not allowed to stop this run. It's still going.",
       cancelFailed: "Couldn't cancel the run. It's still going, so try again.",
+      queuedWaiting: "Queued, waiting for a free slot",
+      queuedPosition: {
+        one: "Queued, position 1",
+        other: "Queued, position {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Your browser does not support this media format.",
@@ -1571,17 +1608,49 @@ export const en = {
       compressionMode: "Compression Mode",
       targetSize: "Target Size",
       quality: "Quality",
+      minimumSize: "Minimum Size",
       smallestFile: "Smallest file",
       bestQuality: "Best quality",
       submit: "Compress",
       submitBatch: "Compress ({count} files)",
       submitTarget: "Compress to {size} KB",
+      submitMinSize: "Increase to {size} KB",
       resizedToFit: "Resized to {width} × {height} to fit {size} KB",
       batchResized: "{count} of {total} images were scaled down to fit {size} KB.",
+      minSizeAlready: "Already {size} KB, at or above the {min} KB minimum.",
+      minSizeRaised: "Raised to {size} KB to meet the {min} KB minimum.",
+      minSizeUpscaled: "Upscaled to {width} × {height} to reach the {min} KB minimum.",
+      minSizePadded: "Topped up with metadata padding to reach {min} KB.",
+      framesDroppedToFit: "Kept {kept} of {original} frames to fit {size} KB",
+      batchFramesDropped: "{count} of {total} images kept fewer frames to fit {size} KB.",
       progressLabel: "Compressing",
       original: "Original: {size} KB",
       processed: "Processed: {size} KB",
       saved: "Saved: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Whiten the paper, crop to the ink, and fit the exact pixel box a portal asks for. The run is refused if the result cannot fit under the size cap.",
+      preset: "Portal size",
+      presetCustom: "Custom size",
+      width: "Width (px)",
+      height: "Height (px)",
+      background: "Background",
+      white: "White",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng: "A transparent background needs PNG, so the file is saved as PNG.",
+      maxSizeKb: "Maximum size (KB)",
+      capHint:
+        "If the signature cannot get under this cap at the exact pixel size, the run fails with the numbers instead of returning an oversized file.",
+      threshold: "Ink threshold",
+      thresholdHint: "Lower keeps only dark strokes; raise it to keep faint pen lines.",
+      enterSize: "Enter the exact pixel size and a size cap first.",
+      submit: "Prepare Signature",
+      submitBatch: "Prepare {count} signatures",
+      progressLabel: "Preparing signature",
+      progressLabelBatch: "Preparing {count} signatures",
+      resultSize: "{size} KB at {width} x {height} px",
     },
     resize: {
       auto: "Auto",
@@ -1613,6 +1682,17 @@ export const en = {
       maxDimensionExceeded: "Use a size from 1 to {max} px.",
       maxPercentageExceeded: "Use a scale from 1 to {max}%.",
     },
+    examPresets: {
+      title: "Exam & ID photo",
+      note: "Official photo and signature sizes for job applications, admissions and visas. Compress to the KB limit before uploading.",
+      photo: "Photo",
+      signature: "Signature",
+      noPixels: "No pixel size",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Up to {max} KB",
+      source: "Source:",
+      checked: "checked {date}",
+    },
     crop: {
       yOfMax: "Y (of {max})",
       y: "Y",
@@ -1636,6 +1716,25 @@ export const en = {
       submitBatch: "Crop ({count} files)",
       progressLabel: "Cropping",
       free: "Free",
+    },
+    "document-scanner": {
+      mode: "Output",
+      color: "Color",
+      grayscale: "Grayscale",
+      blackWhite: "Black & white",
+      autoDetect: "Detect page edges automatically",
+      autoDetectHint:
+        "Turn this off and set the four corners by hand when the page does not stand out from the background.",
+      corners: "Page corners (% of width and height)",
+      topLeft: "Top left",
+      topRight: "Top right",
+      bottomRight: "Bottom right",
+      bottomLeft: "Bottom left",
+      x: "X",
+      y: "Y",
+      scan: "Scan document",
+      scanBatch: "Scan {count} documents",
+      scanning: "Scanning document...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotate 90° counter-clockwise",
@@ -1785,6 +1884,25 @@ export const en = {
       progressLabel: "Writing metadata",
       inspectFailed: "Failed to inspect file",
     },
+    "image-dpi": {
+      targetDpi: "Target DPI",
+      mode: "Mode",
+      metadataOnly: "Change the tag only",
+      resample: "Resample pixels",
+      currentDpi: "Current DPI",
+      noDensity: "No DPI found",
+      noDensityHint:
+        "This image carries no DPI, so the pixels stay as they are and the new value only sets the print size.",
+      readingDpi: "Reading DPI...",
+      dpiReadFailed: "Could not read this image's DPI. You can still set one.",
+      metadataOnlyOutcome: "Pixels stay {width} x {height}. Prints at {widthIn} x {heightIn} in.",
+      resampleOutcome: "Prints at {widthIn} x {heightIn} in. Pixels become {width} x {height}.",
+      unsupportedFormat:
+        "This format cannot store a print resolution. Convert it to PNG, JPEG, or TIFF first.",
+      submit: "Set DPI",
+      submitBatch: "Set DPI ({count} files)",
+      progressLabel: "Setting DPI",
+    },
     "bulk-rename": {
       pattern: "Pattern",
       patternHint: "Variables: {{index}}, {{padded}}, {{original}}",
@@ -1877,6 +1995,34 @@ export const en = {
         other: "Convert {count} pages",
       },
       downloadAllZip: "Download All (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pages",
+      allPages: "All pages",
+      pagesHint: "e.g. 1-3, 5, 8-10. Leave empty to read every page.",
+      minSize: "Minimum size (px)",
+      minSizeHint: "Skip pictures narrower or shorter than this. 0 keeps every size.",
+      outputFormat: "Output format",
+      formatOriginal: "Keep original",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Keep original uses the bytes stored in the PDF. CMYK and masked pictures are converted to PNG so they open correctly.",
+      submit: "Extract images",
+      submitBatch: "Extract images from {count} PDFs",
+      progressLabel: "Extracting images",
+      resultCount: {
+        one: "{count} image extracted",
+        other: "{count} images extracted",
+      },
+      skippedSmall: {
+        one: "{count} smaller image skipped",
+        other: "{count} smaller images skipped",
+      },
+      skippedLarge: {
+        one: "{count} image was too large to extract",
+        other: "{count} images were too large to extract",
+      },
     },
     favicon: {
       preview: "Preview",
@@ -2208,6 +2354,12 @@ export const en = {
       pages: "Pages",
       pagesPlaceholder: "all, 1-3, 5",
       pagesHint: "Enter page numbers or ranges (e.g. 1-3, 5, 8-10). Max 50 pages.",
+      outputFormat: "Output",
+      outputText: "Plain text (.txt)",
+      outputPdf: "Searchable PDF",
+      outputPdfHint: "Searchable PDF needs Fast quality. Switch to Fast, or choose plain text.",
+      submitPdf: "Create Searchable PDF",
+      submitBatchPdf: "Create Searchable PDFs ({count} files)",
       submit: "Extract Text",
       submitBatch: "Extract Text ({count} files)",
       progressLabel: "Extracting text from PDF",
@@ -2793,6 +2945,9 @@ export const en = {
       channels: "Channels",
       colorSpace: "Color Space",
       density: "Density",
+      dpiValue: "{dpi} DPI",
+      printSize: "Print size",
+      printSizeValue: "{widthIn} x {heightIn} in ({widthCm} x {heightCm} cm)",
       bitDepth: "Bit Depth",
       progressive: "Progressive",
       pages: "Pages",
@@ -3573,12 +3728,24 @@ export const en = {
       progressLabel: "Converting",
     },
     "compress-video": {
+      mode: "Mode",
+      modeQuality: "Quality",
+      modeTargetSize: "Target size",
       quality: "Compression",
       light: "Light",
       balanced: "Balanced",
       strong: "Strong",
       resolution: "Resolution",
       original: "Original",
+      preset: "Size preset",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Custom",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Fits the picture into your target by choosing a bitrate for it. Targets too small to hold a watchable picture fail instead of returning a slideshow.",
+      targetReached: "Reached your {target} target (result: {size}).",
       submit: "Compress",
       submitBatch: "Compress ({count} files)",
       progressLabel: "Compressing",
@@ -3682,11 +3849,23 @@ export const en = {
     },
     "aspect-pad": {
       target: "Target ratio",
+      presetReels: "9:16 - Reels, TikTok, Shorts",
+      presetFeed: "4:5 - Instagram feed",
+      presetSquare: "1:1 - Instagram square",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Custom ratio",
+      fill: "Fill",
+      fillPad: "Pad with color",
+      fillBlur: "Blurred background",
+      fillCrop: "Crop to fill",
+      ratioW: "Width ratio",
+      ratioH: "Height ratio",
+      blur: "Blur strength",
       color: "Background color",
       colorHint: "Hex color, e.g. #000000",
-      submit: "Pad",
-      submitBatch: "Pad ({count} files)",
-      progressLabel: "Padding",
+      submit: "Format",
+      submitBatch: "Format ({count} files)",
+      progressLabel: "Formatting",
     },
     "blur-pad": {
       target: "Target ratio",
@@ -3829,6 +4008,12 @@ export const en = {
     },
     "convert-audio": {
       format: "Output format",
+      mode: "Mode",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Target size",
+      targetSize: "Target file size",
+      targetSizeHint: "MP3 and M4A pick the bitrate that stays at or under this size.",
+      targetReached: "Target met: {size} of {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Sample rate (Hz)",
       sampleRatePreserve: "Preserve original",
@@ -4170,6 +4355,7 @@ export const en = {
     "nup-pdf": {
       perSheet: "Pages per sheet",
       border: "Page borders",
+      margin: "Margin (points)",
       submit: "Arrange",
       submitBatch: "Arrange ({count} files)",
       progressLabel: "Arranging",
@@ -4216,6 +4402,18 @@ export const en = {
       submit: "Flatten",
       submitBatch: "Flatten ({count} files)",
       progressLabel: "Flattening",
+    },
+    "fill-pdf-form": {
+      loading: "Reading form fields…",
+      noFields: "No fillable form fields found in this PDF.",
+      noFieldsHint: "Scans and XFA forms cannot be filled here.",
+      signature: "This PDF only has signature fields. Use Sign PDF to add a signature.",
+      readOnly: "read-only",
+      readError: "Could not read this PDF.",
+      flatten: "Flatten the form after filling",
+      flattenHint: "Baked values cannot be edited afterwards.",
+      submit: "Fill PDF",
+      progressLabel: "Filling form",
     },
     "sign-pdf": {
       deleteSignature: "delete signature",
@@ -4270,6 +4468,29 @@ export const en = {
         "{count} of {total} pages have no readable text layer, so their part of the .txt may come out garbled. OCR can read those pages.",
       partlyUnreadablePages:
         "On {count} of {total} pages, some text is in a font that doesn't map to readable characters, so those lines may come out garbled in the .txt. OCR can read them.",
+    },
+    "pdf-to-excel": {
+      mode: "Extract",
+      modeTables: "Tables only",
+      modeTablesHint:
+        "One sheet per detected table. Finds tables drawn with ruling lines; a table laid out only with spacing can merge or split cells.",
+      modeText: "All text",
+      modeTextHint:
+        "One sheet per page, one row per line. Use this when the tables have no ruling lines and the tables-only mode finds nothing.",
+      output: "Output",
+      outputXlsx: "Excel workbook (.xlsx)",
+      outputCsv: "CSV files (.zip)",
+      pages: "Pages",
+      pagesPlaceholder: "All pages",
+      pagesHint: "e.g. 1-3, 5, 8-10",
+      submit: "Extract to Excel",
+      submitBatch: "Extract to Excel ({count} files)",
+      progressLabel: "Extracting tables",
+      scannedHint:
+        "This PDF has no readable text to extract. OCR can read it, but it takes longer and needs the OCR AI bundle installed.",
+      runOcr: "Run OCR on this PDF",
+      scannedPages:
+        "{count} of {total} pages had no text and were skipped. Run OCR on those pages first if they hold tables.",
     },
     "pdf-to-markdown": {
       submit: "Convert to Markdown",
@@ -4351,6 +4572,19 @@ export const en = {
         "Write numbers and true/false as JSON numbers and booleans, and empty cells as null. Leading zeros and numbers too large for JavaScript stay as text.",
       submit: "Convert",
       submitBatch: "Convert ({count} files)",
+      progressLabel: "Converting",
+    },
+    "csv-to-sql": {
+      tableName: "Table name",
+      dialect: "SQL dialect",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Include CREATE TABLE",
+      rowsPerInsert: "Rows per INSERT",
+      sheet: "Worksheet number",
+      submit: "Convert to SQL",
+      submitBatch: "Convert to SQL ({count} files)",
       progressLabel: "Converting",
     },
     "json-xml": {
@@ -6113,6 +6347,12 @@ export const en = {
       "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
+      AUDIO_DURATION_UNKNOWN:
+        "The audio's length couldn't be read, so a target size can't be computed. Use bitrate mode instead.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Target size works with MP3 and M4A output. Choose one of those, or switch to bitrate mode.",
+      AUDIO_TARGET_UNREACHABLE:
+        "The target is too small for the audio's length, even at the lowest supported bitrate. Choose a larger target or a shorter clip.",
       BACKGROUND_REMOVAL_EXPIRED: "This background removal has expired. Start again.",
       BROWSER_CRASHED: "The browser crashed while rendering. Try again.",
       BROWSER_NOT_AVAILABLE:
@@ -6146,6 +6386,8 @@ export const en = {
       MUST_CHANGE_PASSWORD: "You must change your password before continuing.",
       NOT_ANIMATED: "This file isn't an animated GIF. Choose an animated GIF and try again.",
       NO_PENDING_ENROLLMENT: "No two-factor setup is in progress. Start it again.",
+      NO_SIGNATURE_INK:
+        "No signature ink found at this threshold. Raise the threshold or upload a darker scan.",
       OIDC_DISCOVERY_FAILED: "The single sign-on provider couldn't be reached.",
       OIDC_DISCOVERY_TIMEOUT: "The single sign-on provider didn't respond in time.",
       OIDC_END_SESSION_INVALID: "The single sign-on sign-out address isn't valid.",
@@ -6207,11 +6449,17 @@ export const en = {
       PDF_DAMAGED: "This PDF is damaged. Run it through the Repair PDF tool, then try again.",
       PDF_PASSWORD_PROTECTED:
         "This PDF is password-protected. Unlock it with the Unlock PDF tool, then try again.",
+      NO_FORM_FIELDS:
+        "This PDF has no fillable form fields. Scans and XFA forms can't be filled here.",
+      XFA_FORM_UNSUPPORTED:
+        "This PDF uses an XFA form, which this tool can't fill. Export it to a standard AcroForm PDF first.",
       SVG_TOO_COMPLEX:
         "This SVG takes too long to render. Simplify its filters or repeated shapes and try again.",
       IMAGE_TOO_LARGE: "This image is too large to process. Reduce its dimensions and try again.",
       RESULT_TOO_LARGE:
         "The result these settings would produce is too large. Use a smaller image or settings that make a smaller result.",
+      DPI_UNSUPPORTED_FORMAT:
+        "This file's format can't store a print resolution. Convert it to PNG, JPEG or TIFF, then try again.",
       NO_AUDIO_TRACK: "This file has no audio track. Choose a file with audio and try again.",
       IMAGE_UNDECODABLE:
         "This image can't be read. The file may be damaged or use an encoding this tool doesn't support.",
@@ -6221,6 +6469,8 @@ export const en = {
       NO_FACE_DETECTED: "No face was found. Upload a clear, front-facing photo with good lighting.",
       TARGET_SIZE_UNREACHABLE:
         "This file can't be made small enough for the target size. Try a larger target.",
+      MIN_SIZE_UNREACHABLE:
+        "This file can't be made large enough for the minimum size. Try a smaller minimum.",
       TOO_MANY_PAGES:
         "This PDF has too many pages to process at once. Choose fewer pages and try again.",
       METADATA_DAMAGED:
@@ -6372,6 +6622,7 @@ export const en = {
     zoomControls: "Zoom controls",
     dragToReorder: "Drag to reorder",
     resultResizedToFit: "Scaled down to fit the size target",
+    resultFramesDropped: "Dropped frames to fit the size target",
     resultMissedTarget: "Didn't reach the size target",
     reverseOrder: "Reverse order",
     removeFile: "Remove {name}",

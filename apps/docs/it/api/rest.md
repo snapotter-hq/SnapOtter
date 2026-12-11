@@ -1,9 +1,9 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: 46b4a2e46888
 i18n_hash_version: 2
+i18n_output_hash: 211881e6ff33
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Riferimento dell'API REST {#rest-api-reference}
@@ -168,11 +168,13 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, più 23 preset per i social media |
+| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
 | `crop` | Ritaglia | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Scansiona documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Ruota e capovolgi | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF restano neri) |
 | `convert` | Converti | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimi | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Firma per moduli | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Ottimizzazione {#optimization}
 
@@ -182,6 +184,7 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 | `optimize-svg` | Ottimizza SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Rimuovi metadati | - |
 | `edit-metadata` | Modifica metadati | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Imposta DPI immagine | `dpi` (1-2400, preset 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Rinomina in blocco | `pattern` (supporta `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Immagine in PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Generatore di favicon | `padding`, `backgroundColor`, `borderRadius` - genera tutte le dimensioni standard |
@@ -291,7 +294,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `video-speed` | Velocità video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverti video | - (max 5 minuti per impostazione predefinita; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizza audio | - (EBU R128) |
-| `aspect-pad` | Spaziatura proporzioni | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Spaziatura proporzioni | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Spaziatura sfocata | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Filigrana video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilizza video | `smoothing` (5-60, in frame) |
@@ -352,15 +355,18 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdfa-convert` | Converti in PDF/A | - (PDF/A-2 di archiviazione) |
 | `crop-pdf` | Ritaglia PDF | `mode` (uniform/sides/region), `margin` (0-2000 punti), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ridimensiona pagine PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predefinito: true) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (predefinito: true), `margin` (punti, 0-72, predefinito 0) |
 | `booklet-pdf` | PDF opuscolo | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Filigrana PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Appiattisci PDF | - (integra moduli e annotazioni) |
+| `fill-pdf-form` | Compila modulo PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Oscura PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Firma PDF | Route multipart personalizzata con PDF `file`, file di firma `sig0`, `sig1` e array JSON `placements` |
 | `pdf-to-text` | PDF in testo | - |
+| `pdf-to-excel` | PDF in Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF in Word | - |
+| `extract-pdf-images` | Estrai immagini da PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF in Markdown | - (produce un file `.md`) |
 | `pdf-metadata` | Metadati PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Converti documento | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `chart-maker` | Creatore di grafici | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV in Excel | `sheet` (numero del foglio di lavoro per l'input XLSX) - bidirezionale |
 | `csv-json` | CSV in JSON | `pretty` (bool) - bidirezionale |
+| `csv-to-sql` | CSV / Excel in SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (foglio XLSX) |
 | `json-xml` | JSON in XML | `pretty` (bool) - bidirezionale |
 | `split-csv` | Dividi CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Unisci CSV | - (multi-file, colonne corrispondenti) |

@@ -6,6 +6,7 @@ import {
   PYTHON_SIDECAR_TOOLS,
   TOOLS,
   type ToolRunDegradedProperties,
+  type TranslationKeys,
 } from "@snapotter/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -16,7 +17,7 @@ import { asFileErrors, type BatchFileError, parseFileErrorsHeader } from "@/lib/
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
-import { format } from "@/lib/format";
+import { format, plural } from "@/lib/format";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -69,6 +70,20 @@ const IDLE_PROGRESS: ToolProgress = {
   elapsed: 0,
 };
 
+/**
+ * The stage line for a job the server reports as queued (#4470). A position,
+ * when the server has one, puts the job in line; without one the line still
+ * explains the wait.
+ */
+function queuedStageText(t: TranslationKeys, locale: string, position: number | undefined): string {
+  if (typeof position === "number" && Number.isFinite(position) && position >= 1) {
+    return format(plural(position, t.tools.processing.queuedPosition, locale), {
+      count: position,
+    });
+  }
+  return t.tools.processing.queuedWaiting;
+}
+
 // AI tools return 202 and deliver results via SSE (not XHR response).
 const AI_PYTHON_TOOLS = new Set<string>(PYTHON_SIDECAR_TOOLS);
 
@@ -118,8 +133,10 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 export function useToolProcessor(toolId: string) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const tRef = useRef(t);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   tRef.current = t;
   const {
     currentEntry,
@@ -993,6 +1010,19 @@ export function useToolProcessor(toolId: string) {
                 undefined,
                 typeof data.code === "string" && data.code.length > 0 ? data.code : undefined,
               );
+              return;
+            }
+
+            // A queued job publishes nothing until a worker picks it up, so
+            // this replay frame is the only evidence that explains the wait.
+            // Keep the upload's percent and replace the stage with the queue
+            // line; the worker's first real frame takes it from there (#4470).
+            if (data.queued === true) {
+              setProgress((prev) => ({
+                ...prev,
+                phase: "processing",
+                stage: queuedStageText(tRef.current, localeRef.current, data.queuePosition),
+              }));
               return;
             }
 

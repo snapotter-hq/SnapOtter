@@ -53,7 +53,7 @@ export const ru: TranslationKeys = {
     pageNotFoundDescription: "Запрашиваемая страница не существует или была перемещена.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Укажите ширину или высоту",
+    enterWidthOrHeight: "Укажите ширину, высоту или пресет",
     enterPercentage: "Укажите процент масштабирования",
     percentageTooLarge: "Процент масштабирования превышает максимум",
     enterTargetSize: "Укажите целевой размер",
@@ -719,11 +719,17 @@ export const ru: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Изменение размера изображения",
-      description: "Изменение размера в пикселях, процентах или по шаблонам соцсетей",
+      description:
+        "Изменяйте размер в пикселях, процентах или по профилям для соцсетей и экзаменационных фото",
     },
     crop: {
       name: "Обрезка изображения",
       description: "Произвольная обрезка, шаблоны соотношений сторон, фигурная обрезка",
+    },
+    "document-scanner": {
+      name: "Сканировать документ",
+      description:
+        "Находит край страницы, исправляет перспективу и превращает фото с телефона в ровный скан",
     },
     rotate: {
       name: "Поворот и отражение изображения",
@@ -735,7 +741,8 @@ export const ru: TranslationKeys = {
     },
     compress: {
       name: "Сжатие изображения",
-      description: "Уменьшение размера файла по качеству или целевому размеру",
+      description:
+        "Уменьшайте размер файла по качеству или целевому размеру либо увеличивайте до минимума",
     },
     "compress-image-to-20kb": {
       name: "Сжатие изображения до 20 KB",
@@ -757,6 +764,11 @@ export const ru: TranslationKeys = {
       name: "Сжатие изображения до 500 KB",
       description: "Уменьшение размера файла изображения до 500 KB и меньше",
     },
+    "signature-for-forms": {
+      name: "Подпись для форм",
+      description:
+        "Обрежьте подпись по чернилам, задайте точный размер в пикселях и уложите её в лимит KB",
+    },
     "optimize-for-web": {
       name: "Оптимизация для веба",
       description:
@@ -773,6 +785,11 @@ export const ru: TranslationKeys = {
     "edit-metadata": {
       name: "Редактирование метаданных изображения",
       description: "Редактирование EXIF, IPTC, XMP, GPS, ключевых слов и дат",
+    },
+    "image-dpi": {
+      name: "Задать DPI изображения",
+      description:
+        "Задайте или измените разрешение печати (DPI) и посмотрите, какое DPI уже есть в файле",
     },
     "bulk-rename": {
       name: "Массовое переименование",
@@ -1086,7 +1103,8 @@ export const ru: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Поля по соотношению",
-      description: "Добавление однотонных полос для целевого соотношения сторон",
+      description:
+        "Подгоните видео под социальное соотношение сторон с полосами, размытием или обрезкой",
     },
     "blur-pad": {
       name: "Размытые поля",
@@ -1343,6 +1361,10 @@ export const ru: TranslationKeys = {
       name: "Сведение PDF",
       description: "Встраивание форм и аннотаций в содержимое страниц",
     },
+    "fill-pdf-form": {
+      name: "Заполнить PDF-форму",
+      description: "Введите данные в поля PDF-формы и сплющите результат",
+    },
     "redact-pdf": {
       name: "Затирание PDF",
       description: "Безвозвратное удаление фрагментов текста (полное затирание)",
@@ -1351,6 +1373,10 @@ export const ru: TranslationKeys = {
       name: "PDF в текст",
       description: "Извлечение текста из PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF в Excel",
+      description: "Извлечение таблиц из PDF в книгу, по листу на таблицу",
+    },
     "pdf-to-markdown": {
       name: "PDF в Markdown",
       description: "Сохраняет заголовки, списки и таблицы, если они есть в PDF",
@@ -1358,6 +1384,10 @@ export const ru: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF в Word",
       description: "Подходит для текстовых PDF; для сканов требуется OCR",
+    },
+    "extract-pdf-images": {
+      name: "Извлечь изображения из PDF",
+      description: "Достаёт встроенные изображения из PDF в исходном разрешении",
     },
     "pdf-metadata": {
       name: "Метаданные PDF",
@@ -1401,6 +1431,10 @@ export const ru: TranslationKeys = {
     "csv-json": {
       name: "CSV в JSON",
       description: "Конвертация между CSV и JSON в обе стороны",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel в SQL",
+      description: "Преобразуйте данные CSV, TSV или Excel в SQL-инструкции CREATE TABLE и INSERT",
     },
     "json-xml": {
       name: "JSON в XML",
@@ -1463,6 +1497,13 @@ export const ru: TranslationKeys = {
       cancelNotAllowed:
         "Не удалось отменить: вы вышли из системы или вам нельзя останавливать эту обработку. Она продолжается.",
       cancelFailed: "Не удалось отменить обработку. Она продолжается, попробуйте снова.",
+      queuedWaiting: "В очереди, ждём свободный слот",
+      queuedPosition: {
+        one: "В очереди, позиция {count}",
+        few: "В очереди, позиции {count}",
+        many: "В очереди, позиций {count}",
+        other: "В очереди, позиций {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Ваш браузер не поддерживает этот формат медиа.",
@@ -1625,6 +1666,12 @@ export const ru: TranslationKeys = {
       compressionMode: "Режим сжатия",
       targetSize: "Целевой размер",
       quality: "Качество",
+      minimumSize: "Минимальный размер",
+      submitMinSize: "Увеличить до {size} KB",
+      minSizeAlready: "Уже {size} KB, что не меньше минимума {min} KB.",
+      minSizeRaised: "Увеличено до {size} KB, чтобы достичь минимума {min} KB.",
+      minSizeUpscaled: "Увеличено до {width} × {height}, чтобы достичь минимума {min} KB.",
+      minSizePadded: "Дополнено метаданными до {min} KB.",
       smallestFile: "Минимальный файл",
       bestQuality: "Лучшее качество",
       submit: "Сжать",
@@ -1632,10 +1679,38 @@ export const ru: TranslationKeys = {
       submitTarget: "Сжать до {size} KB",
       resizedToFit: "Уменьшено до {width} × {height}, чтобы уложиться в {size} KB",
       batchResized: "Уменьшено изображений: {count} из {total}, чтобы уложиться в {size} KB.",
+      framesDroppedToFit: "Оставлено кадров: {kept} из {original}, чтобы уложиться в {size} KB",
+      batchFramesDropped:
+        "Удалены кадры у изображений: {count} из {total}, чтобы уложиться в {size} KB.",
       progressLabel: "Сжатие",
       original: "Оригинал: {size} KB",
       processed: "Обработано: {size} KB",
       saved: "Сэкономлено: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Осветлите бумагу, обрежьте по чернилам и впишите подпись в точный размер в пикселях, который требует форма. Запуск отклоняется, если результат не укладывается в лимит размера.",
+      preset: "Размер портала",
+      presetCustom: "Свой размер",
+      width: "Ширина (px)",
+      height: "Высота (px)",
+      background: "Фон",
+      white: "Белый",
+      transparent: "Прозрачный",
+      format: "Формат",
+      transparentNeedsPng: "Прозрачному фону нужен PNG, поэтому файл сохраняется в PNG.",
+      maxSizeKb: "Максимальный размер (KB)",
+      capHint:
+        "Если подпись не укладывается в этот лимит при точном размере в пикселях, запуск завершается ошибкой с числами, а не отдаёт слишком большой файл.",
+      threshold: "Порог чернил",
+      thresholdHint:
+        "Ниже остаются только тёмные штрихи; поднимите, чтобы сохранить бледные линии ручки.",
+      enterSize: "Сначала укажите точный размер в пикселях и лимит размера.",
+      submit: "Подготовить подпись",
+      submitBatch: "Подготовить подписей: {count}",
+      progressLabel: "Подготовка подписи",
+      progressLabelBatch: "Подготовка подписей: {count}",
+      resultSize: "{size} KB при {width} x {height} px",
     },
     resize: {
       auto: "Авто",
@@ -1667,6 +1742,17 @@ export const ru: TranslationKeys = {
       maxDimensionExceeded: "Используйте размер от 1 до {max} px.",
       maxPercentageExceeded: "Используйте масштаб от 1 до {max}%.",
     },
+    examPresets: {
+      title: "Фото для экзамена и документов",
+      note: "Официальные размеры фото и подписи для заявок, поступления и виз. Перед загрузкой сожмите до предела в КБ.",
+      photo: "Фото",
+      signature: "Подпись",
+      noPixels: "Размер в пикселях не задан",
+      kbRange: "{min}-{max} КБ",
+      kbMax: "До {max} КБ",
+      source: "Источник:",
+      checked: "проверено {date}",
+    },
     crop: {
       width: "Ширина",
       height: "Высота",
@@ -1690,6 +1776,25 @@ export const ru: TranslationKeys = {
       submitBatch: "Обрезать ({count} файлов)",
       progressLabel: "Обрезка",
       free: "Свободно",
+    },
+    "document-scanner": {
+      mode: "Вывод",
+      color: "Цвет",
+      grayscale: "Оттенки серого",
+      blackWhite: "Чёрно-белый",
+      autoDetect: "Определять края страницы автоматически",
+      autoDetectHint:
+        "Отключите это и задайте четыре угла вручную, если страница не выделяется на фоне.",
+      corners: "Углы страницы (% ширины и высоты)",
+      topLeft: "Слева сверху",
+      topRight: "Справа сверху",
+      bottomRight: "Справа снизу",
+      bottomLeft: "Слева снизу",
+      x: "X",
+      y: "Y",
+      scan: "Сканировать документ",
+      scanBatch: "Сканировать документы ({count})",
+      scanning: "Сканирование документа...",
     },
     rotate: {
       rotate90CounterClockwise: "Повернуть на 90° против часовой стрелки",
@@ -1843,6 +1948,26 @@ export const ru: TranslationKeys = {
       progressLabel: "Запись метаданных",
       inspectFailed: "Не удалось проанализировать файл",
     },
+    "image-dpi": {
+      targetDpi: "Целевое DPI",
+      mode: "Режим",
+      metadataOnly: "Изменить только тег",
+      resample: "Пересчитать пиксели",
+      currentDpi: "Текущее DPI",
+      noDensity: "DPI не найдено",
+      noDensityHint:
+        "В этом изображении нет DPI, поэтому пиксели останутся прежними, а новое значение задаст только размер печати.",
+      readingDpi: "Чтение DPI...",
+      dpiReadFailed: "Не удалось прочитать DPI этого изображения. Вы всё равно можете его задать.",
+      metadataOnlyOutcome:
+        "Пиксели остаются {width} x {height}. Печать {widthIn} x {heightIn} дюйма.",
+      resampleOutcome: "Печать {widthIn} x {heightIn} дюйма. Пиксели станут {width} x {height}.",
+      unsupportedFormat:
+        "Этот формат не хранит разрешение печати. Сначала преобразуйте файл в PNG, JPEG или TIFF.",
+      submit: "Задать DPI",
+      submitBatch: "Задать DPI ({count} файлов)",
+      progressLabel: "Задание DPI",
+    },
     "bulk-rename": {
       pattern: "Шаблон",
       patternHint: "Переменные: {{index}}, {{padded}}, {{original}}",
@@ -1947,6 +2072,40 @@ export const ru: TranslationKeys = {
         other: "Конвертировать {count} страниц",
       },
       downloadAllZip: "Скачать всё (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Страницы",
+      allPages: "Все страницы",
+      pagesHint: "например, 1-3, 5, 8-10. Оставьте пустым, чтобы прочитать все страницы.",
+      minSize: "Минимальный размер (px)",
+      minSizeHint: "Пропускает изображения уже или ниже этого значения. 0 сохраняет все размеры.",
+      outputFormat: "Формат вывода",
+      formatOriginal: "Оставить оригинал",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Оставить оригинал использует байты, сохранённые в PDF. Изображения CMYK и с маской конвертируются в PNG, чтобы открываться правильно.",
+      submit: "Извлечь изображения",
+      submitBatch: "Извлечь изображения из {count} PDF",
+      progressLabel: "Извлечение изображений",
+      resultCount: {
+        one: "Извлечено {count} изображение",
+        few: "Извлечено {count} изображения",
+        many: "Извлечено {count} изображений",
+        other: "Извлечено {count} изображения",
+      },
+      skippedSmall: {
+        one: "Пропущено {count} меньшее изображение",
+        few: "Пропущено {count} меньших изображения",
+        many: "Пропущено {count} меньших изображений",
+        other: "Пропущено {count} меньших изображения",
+      },
+      skippedLarge: {
+        one: "{count} изображение было слишком большим для извлечения",
+        few: "{count} изображения были слишком большими для извлечения",
+        many: "{count} изображений были слишком большими для извлечения",
+        other: "{count} изображения были слишком большими для извлечения",
+      },
     },
     favicon: {
       preview: "Предпросмотр",
@@ -2287,6 +2446,13 @@ export const ru: TranslationKeys = {
       pages: "Страницы",
       pagesPlaceholder: "все, 1-3, 5",
       pagesHint: "Введите номера страниц или диапазоны (напр. 1-3, 5, 8-10). Макс. 50 страниц.",
+      outputFormat: "Результат",
+      outputText: "Обычный текст (.txt)",
+      outputPdf: "PDF с поиском по тексту",
+      outputPdfHint:
+        "Для PDF с поиском нужна скорость Быстро. Переключитесь на Быстро или выберите обычный текст.",
+      submitPdf: "Создать PDF с поиском по тексту",
+      submitBatchPdf: "Создать PDF с поиском по тексту ({count} файлов)",
       submit: "Извлечь текст",
       submitBatch: "Извлечь текст ({count} файлов)",
       progressLabel: "Извлечение текста из PDF",
@@ -2873,6 +3039,9 @@ export const ru: TranslationKeys = {
       channels: "Каналы",
       colorSpace: "Цветовое пространство",
       density: "Плотность",
+      dpiValue: "{dpi} DPI",
+      printSize: "Размер печати",
+      printSizeValue: "{widthIn} x {heightIn} дюйма ({widthCm} x {heightCm} см)",
       bitDepth: "Глубина цвета",
       progressive: "Прогрессивный",
       pages: "Страницы",
@@ -3665,6 +3834,18 @@ export const ru: TranslationKeys = {
       progressLabel: "Конвертация",
     },
     "compress-video": {
+      mode: "Режим",
+      modeQuality: "Качество",
+      modeTargetSize: "Целевой размер",
+      preset: "Предустановленный размер",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Эл. почта",
+      presetCustom: "Свой",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Подгоняет изображение под цель, подбирая битрейт. Слишком маленькие цели, при которых картинка перестаёт быть смотрибельной, завершаются ошибкой вместо слайд-шоу.",
+      targetReached: "Цель {target} достигнута (результат: {size}).",
       quality: "Сжатие",
       light: "Лёгкое",
       balanced: "Сбалансированное",
@@ -3774,11 +3955,23 @@ export const ru: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Целевое соотношение",
+      presetReels: "9:16 - Reels, TikTok, Shorts (вертикально)",
+      presetFeed: "4:5 - Лента Instagram",
+      presetSquare: "1:1 - Квадрат Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Своё соотношение",
+      fill: "Заполнение",
+      fillPad: "Заполнить цветом",
+      fillBlur: "Размытый фон",
+      fillCrop: "Обрезать до заполнения",
+      ratioW: "Соотношение ширины",
+      ratioH: "Соотношение высоты",
+      blur: "Сила размытия",
       color: "Цвет фона",
       colorHint: "HEX-цвет, например #000000",
-      submit: "Добавить поля",
-      submitBatch: "Добавить поля ({count} файлов)",
-      progressLabel: "Добавление полей",
+      submit: "Форматировать",
+      submitBatch: "Форматировать ({count} файлов)",
+      progressLabel: "Форматирование",
     },
     "blur-pad": {
       target: "Целевое соотношение",
@@ -3921,6 +4114,12 @@ export const ru: TranslationKeys = {
     },
     "convert-audio": {
       format: "Формат вывода",
+      mode: "Режим",
+      modeBitrate: "Битрейт",
+      modeTargetSize: "Целевой размер",
+      targetSize: "Целевой размер файла",
+      targetSizeHint: "MP3 и M4A выбирают битрейт, при котором файл не превышает этот размер.",
+      targetReached: "Цель достигнута: {size} из {target}",
       bitrate: "Битрейт (kbps)",
       sampleRate: "Частота дискретизации (Hz)",
       sampleRatePreserve: "Сохранить исходную",
@@ -4266,6 +4465,7 @@ export const ru: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Страниц на лист",
       border: "Рамки страниц",
+      margin: "Поля (пункты)",
       submit: "Скомпоновать",
       submitBatch: "Скомпоновать ({count} файлов)",
       progressLabel: "Компоновка",
@@ -4312,6 +4512,19 @@ export const ru: TranslationKeys = {
       submit: "Свести слои",
       submitBatch: "Свести слои ({count} файлов)",
       progressLabel: "Сведение слоёв",
+    },
+    "fill-pdf-form": {
+      loading: "Чтение полей формы…",
+      noFields: "В этом PDF не найдено полей формы, которые можно заполнить.",
+      noFieldsHint: "Сканы и формы XFA здесь заполнить нельзя.",
+      signature:
+        "В этом PDF есть только поля подписи. Используйте «Подписать PDF», чтобы добавить подпись.",
+      readOnly: "только чтение",
+      readError: "Не удалось прочитать этот PDF.",
+      flatten: "Сплющить форму после заполнения",
+      flattenHint: "Сплющенные значения больше нельзя будет изменить.",
+      submit: "Заполнить PDF",
+      progressLabel: "Заполнение формы",
     },
     "sign-pdf": {
       savedSignature: "сохранённая подпись",
@@ -4367,6 +4580,29 @@ export const ru: TranslationKeys = {
         "На {count} из {total} страниц нет читаемого текстового слоя, поэтому их часть в .txt может оказаться нечитаемой. OCR может прочитать эти страницы.",
       partlyUnreadablePages:
         "На {count} из {total} страниц часть текста набрана шрифтом, который не сопоставляется с читаемыми символами, поэтому эти строки в .txt могут оказаться нечитаемыми. OCR может их прочитать.",
+    },
+    "pdf-to-excel": {
+      mode: "Извлечение",
+      modeTables: "Только таблицы",
+      modeTablesHint:
+        "Один лист на каждую найденную таблицу. Находит таблицы, нарисованные линиями; таблица, разделённая только пробелами, может объединить или разделить ячейки.",
+      modeText: "Весь текст",
+      modeTextHint:
+        "Один лист на страницу, одна строка на строку текста. Используйте, когда у таблиц нет линий и режим «только таблицы» ничего не находит.",
+      output: "Вывод",
+      outputXlsx: "Книга Excel (.xlsx)",
+      outputCsv: "Файлы CSV (.zip)",
+      pages: "Страницы",
+      pagesPlaceholder: "Все страницы",
+      pagesHint: "например, 1-3, 5, 8-10",
+      submit: "Извлечь в Excel",
+      submitBatch: "Извлечь в Excel ({count} файлов)",
+      progressLabel: "Извлечение таблиц",
+      scannedHint:
+        "В этом PDF нет читаемого текста для извлечения. OCR может его прочитать, но это дольше и требует установленного ИИ-пакета OCR.",
+      runOcr: "Запустить OCR для этого PDF",
+      scannedPages:
+        "На {count} из {total} страниц не было текста, они пропущены. Сначала запустите OCR для этих страниц, если на них есть таблицы.",
     },
     "pdf-to-markdown": {
       submit: "Конвертировать в Markdown",
@@ -4449,6 +4685,19 @@ export const ru: TranslationKeys = {
       submit: "Конвертировать",
       submitBatch: "Конвертировать ({count} файлов)",
       progressLabel: "Конвертация",
+    },
+    "csv-to-sql": {
+      tableName: "Имя таблицы",
+      dialect: "Диалект SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Добавить CREATE TABLE",
+      rowsPerInsert: "Строк на INSERT",
+      sheet: "Номер листа",
+      submit: "Преобразовать в SQL",
+      submitBatch: "Преобразовать в SQL ({count} файлов)",
+      progressLabel: "Преобразование",
     },
     "json-xml": {
       pretty: "Форматированный вывод",
@@ -6243,6 +6492,12 @@ export const ru: TranslationKeys = {
     resetFailed:
       "Не удалось выполнить сброс. Попробуйте снова, а если ошибка повторяется, попросите администратора сервера проверить журналы.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Не удалось прочитать длительность аудио, поэтому целевой размер не вычислить. Используйте режим битрейта.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Целевой размер работает с выводом MP3 и M4A. Выберите один из них или переключитесь в режим битрейта.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Цель слишком мала для такой длительности аудио, даже при минимальном поддерживаемом битрейте. Выберите цель побольше или более короткий фрагмент.",
       MFA_ENROLLMENT_REQUIRED:
         "Администратор требует двухфакторный вход. Настройте его, чтобы продолжить.",
       ANALYSIS_EXPIRED: "Срок действия этого анализа истёк. Начните заново.",
@@ -6281,6 +6536,8 @@ export const ru: TranslationKeys = {
       NOT_ANIMATED:
         "Этот файл не является анимированным GIF. Выберите анимированный GIF и повторите попытку.",
       NO_PENDING_ENROLLMENT: "Настройка двухфакторного входа не выполняется. Начните её заново.",
+      NO_SIGNATURE_INK:
+        "При этом пороге чернила подписи не найдены. Поднимите порог или загрузите более тёмный скан.",
       OIDC_DISCOVERY_FAILED: "Не удалось связаться с провайдером единого входа.",
       OIDC_DISCOVERY_TIMEOUT: "Провайдер единого входа не ответил вовремя.",
       OIDC_END_SESSION_INVALID: "Недопустимый адрес выхода для единого входа.",
@@ -6345,12 +6602,18 @@ export const ru: TranslationKeys = {
         "Этот PDF повреждён. Обработайте его инструментом «Восстановление PDF» и попробуйте снова.",
       PDF_PASSWORD_PROTECTED:
         "Этот PDF защищён паролем. Снимите защиту инструментом «Снятие защиты PDF» и попробуйте снова.",
+      NO_FORM_FIELDS:
+        "В этом PDF нет заполняемых полей формы. Сканы и формы XFA здесь заполнить нельзя.",
+      XFA_FORM_UNSUPPORTED:
+        "В этом PDF используется форма XFA, которую этот инструмент не может заполнить. Сначала экспортируйте её в стандартный PDF AcroForm.",
       SVG_TOO_COMPLEX:
         "Этот SVG слишком долго отрисовывается. Упростите его фильтры или повторяющиеся фигуры и попробуйте снова.",
       IMAGE_TOO_LARGE:
         "Это изображение слишком большое для обработки. Уменьшите его размеры и попробуйте снова.",
       RESULT_TOO_LARGE:
         "Результат с этими настройками получится слишком большим. Используйте изображение поменьше или настройки, которые дают результат меньшего размера.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Формат этого файла не хранит разрешение печати. Преобразуйте его в PNG, JPEG или TIFF и повторите попытку.",
       NO_AUDIO_TRACK:
         "В этом файле нет звуковой дорожки. Выберите файл со звуком и попробуйте снова.",
       IMAGE_UNDECODABLE:
@@ -6362,6 +6625,8 @@ export const ru: TranslationKeys = {
       NO_FACE_DETECTED: "Лицо не найдено. Загрузите чёткое фото анфас при хорошем освещении.",
       TARGET_SIZE_UNREACHABLE:
         "Этот файл нельзя уменьшить до целевого размера. Попробуйте задать больший размер.",
+      MIN_SIZE_UNREACHABLE:
+        "Этот файл нельзя увеличить до минимального размера. Попробуйте меньший минимум.",
       TOO_MANY_PAGES:
         "В этом PDF слишком много страниц, чтобы обработать их за один раз. Выберите меньше страниц и попробуйте снова.",
       METADATA_DAMAGED:
@@ -6517,6 +6782,7 @@ export const ru: TranslationKeys = {
     zoomControls: "Управление масштабом",
     dragToReorder: "Перетащите для изменения порядка",
     resultResizedToFit: "Уменьшено, чтобы уложиться в целевой размер",
+    resultFramesDropped: "Удалены кадры, чтобы уложиться в целевой размер",
     resultMissedTarget: "Целевой размер не достигнут",
     reverseOrder: "Обратить порядок",
     removeFile: "Удалить {name}",

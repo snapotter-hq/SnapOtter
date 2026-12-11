@@ -1,9 +1,9 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: 66c20d5fdfa5
 i18n_hash_version: 2
+i18n_output_hash: 49a943c5bf3e
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # Référence de l'API REST {#rest-api-reference}
@@ -168,11 +168,13 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
-| `resize` | Redimensionner | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 préréglages pour les réseaux sociaux |
+| `resize` | Redimensionner | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identifiants de canevas de réseaux sociaux), `background` (couleur de remplissage hexadécimale pour contain) |
 | `crop` | Rogner | `left`, `top`, `width`, `height`, `unit` (px/pourcentage) |
+| `document-scanner` | Scanner un document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool ; PNG/WebP/AVIF/TIFF/JXL uniquement, JPEG/GIF restent noirs) |
 | `convert` | Convertir | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compresser | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature pour formulaires | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimisation {#optimization}
 
@@ -182,6 +184,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 | `optimize-svg` | Optimiser un SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Supprimer les métadonnées | - |
 | `edit-metadata` | Modifier les métadonnées | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Définir la résolution DPI | `dpi` (1-2400, préréglages 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Renommage en masse | `pattern` (prend en charge `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image vers PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Générateur de favicon | `padding`, `backgroundColor`, `borderRadius` - génère toutes les tailles standard |
@@ -291,7 +294,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `video-speed` | Vitesse de la vidéo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverser une vidéo | - (max 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normaliser l'audio | - (EBU R128) |
-| `aspect-pad` | Marges au format | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Marges au format | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Marges floutées | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Filigrane sur vidéo | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabiliser une vidéo | `smoothing` (5-60, en images) |
@@ -352,15 +355,18 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `pdfa-convert` | Convertir en PDF/A | - (PDF/A-2 d'archivage) |
 | `crop-pdf` | Rogner un PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Redimensionner les pages PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N pages par feuille | `perSheet` (2/3/4/8/9/12/16), `border` (par défaut : true) |
+| `nup-pdf` | PDF N pages par feuille | `perSheet` (2/3/4/8/9/12/16), `border` (par défaut : true), `margin` (points, 0-72, par défaut : 0) |
 | `booklet-pdf` | PDF en livret | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Filigrane sur PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Numéros de page du PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Aplatir un PDF | - (intègre les formulaires et les annotations) |
+| `fill-pdf-form` | Remplir un formulaire PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Caviarder un PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Signer un PDF | Route multipart personnalisée avec le PDF `file`, les fichiers de signature `sig0`, `sig1`, et le tableau JSON `placements` |
 | `pdf-to-text` | PDF vers texte | - |
+| `pdf-to-excel` | PDF vers Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF vers Word | - |
+| `extract-pdf-images` | Extraire les images d'un PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF vers Markdown | - (produit un fichier `.md`) |
 | `pdf-metadata` | Métadonnées du PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convertir un document | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `chart-maker` | Créateur de graphiques | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV vers Excel | `sheet` (numéro de feuille de calcul pour l'entrée XLSX) - bidirectionnel |
 | `csv-json` | CSV vers JSON | `pretty` (bool) - bidirectionnel |
+| `csv-to-sql` | CSV / Excel vers SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (feuille XLSX) |
 | `json-xml` | JSON vers XML | `pretty` (bool) - bidirectionnel |
 | `split-csv` | Diviser un CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Fusionner des CSV | - (multi-fichiers, colonnes correspondantes) |

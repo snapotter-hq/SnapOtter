@@ -52,6 +52,8 @@ import { registerCropPdf } from "./crop-pdf.js";
 import { registerCropVideo } from "./crop-video.js";
 import { registerCsvExcel } from "./csv-excel.js";
 import { registerCsvJson } from "./csv-json.js";
+import { registerCsvToSql } from "./csv-to-sql.js";
+import { registerDocumentScanner } from "./document-scanner.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
 import { registerEmbedSubtitles } from "./embed-subtitles.js";
@@ -61,10 +63,12 @@ import { registerEraseObject } from "./erase-object.js";
 import { registerExcelToPdf } from "./excel-to-pdf.js";
 import { registerExtractAudio } from "./extract-audio.js";
 import { registerExtractPages } from "./extract-pages.js";
+import { registerExtractPdfImages } from "./extract-pdf-images.js";
 import { registerExtractSubtitles } from "./extract-subtitles.js";
 import { registerExtractZip } from "./extract-zip.js";
 import { registerFadeAudio } from "./fade-audio.js";
 import { registerFavicon } from "./favicon.js";
+import { registerFillPdfForm } from "./fill-pdf-form.js";
 import { registerFindDuplicates } from "./find-duplicates.js";
 import { registerFlattenPdf } from "./flatten-pdf.js";
 import { registerGifToVideo } from "./gif-to-video.js";
@@ -74,6 +78,7 @@ import { registerGrayscalePdf } from "./grayscale-pdf.js";
 import { registerHistogram } from "./histogram.js";
 import { registerHtmlToImage } from "./html-to-image.js";
 import { registerHtmlToPdf } from "./html-to-pdf.js";
+import { registerImageDpi } from "./image-dpi.js";
 import { registerImageEnhancement } from "./image-enhancement.js";
 import { registerImagePad } from "./image-pad.js";
 import { registerImageToBase64 } from "./image-to-base64.js";
@@ -106,6 +111,7 @@ import { registerOrganizePdf } from "./organize-pdf.js";
 import { registerPassportPhoto } from "./passport-photo.js";
 import { registerPdfMetadata } from "./pdf-metadata.js";
 import { registerPdfPageNumbers } from "./pdf-page-numbers.js";
+import { registerPdfToExcel } from "./pdf-to-excel.js";
 import { registerPdfToImage } from "./pdf-to-image.js";
 import { registerPdfToMarkdown } from "./pdf-to-markdown.js";
 import { registerPdfToText } from "./pdf-to-text.js";
@@ -139,6 +145,7 @@ import { registerRotateVideo } from "./rotate-video.js";
 import { registerRoundedCrop } from "./rounded-crop.js";
 import { registerSharpening } from "./sharpening.js";
 import { registerSignPdf } from "./sign-pdf.js";
+import { registerSignatureForForms } from "./signature-for-forms.js";
 import { registerSilenceRemoval } from "./silence-removal.js";
 import { registerSmartCrop } from "./smart-crop.js";
 import { registerSplit } from "./split.js";
@@ -242,11 +249,14 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     // Essentials
     { id: "resize", register: registerResize },
     { id: "crop", register: registerCrop },
+    { id: "document-scanner", register: registerDocumentScanner },
     { id: "rotate", register: registerRotate },
     { id: "convert", register: registerConvert },
     { id: "compress", register: registerCompress },
+    { id: "signature-for-forms", register: registerSignatureForForms },
     { id: "strip-metadata", register: registerStripMetadata },
     { id: "edit-metadata", register: registerEditMetadata },
+    { id: "image-dpi", register: registerImageDpi },
     { id: "adjust-colors", register: registerColorAdjustments },
     { id: "sharpening", register: registerSharpening },
 
@@ -381,10 +391,13 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "watermark-pdf", register: registerWatermarkPdf },
     { id: "pdf-page-numbers", register: registerPdfPageNumbers },
     { id: "flatten-pdf", register: registerFlattenPdf },
+    { id: "fill-pdf-form", register: registerFillPdfForm },
     { id: "redact-pdf", register: registerRedactPdf },
+    { id: "pdf-to-excel", register: registerPdfToExcel },
     { id: "pdf-to-text", register: registerPdfToText },
     { id: "pdf-to-markdown", register: registerPdfToMarkdown },
     { id: "pdf-to-word", register: registerPdfToWord },
+    { id: "extract-pdf-images", register: registerExtractPdfImages },
     { id: "pdf-metadata", register: registerPdfMetadata },
     { id: "powerpoint-to-pdf", register: registerPowerpointToPdf },
     { id: "html-to-pdf", register: registerHtmlToPdf },
@@ -399,6 +412,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "create-zip", register: registerCreateZip },
     { id: "csv-excel", register: registerCsvExcel },
     { id: "csv-json", register: registerCsvJson },
+    { id: "csv-to-sql", register: registerCsvToSql },
     { id: "extract-zip", register: registerExtractZip },
     { id: "json-xml", register: registerJsonXml },
     { id: "merge-csvs", register: registerMergeCsvs },

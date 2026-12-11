@@ -7,6 +7,7 @@ import sharp from "sharp";
 import {
   type RunTesseractOptions,
   runAdaptiveTesseract,
+  runTesseract,
   type TesseractLanguage,
   type TesseractRuntimeMetadata,
 } from "./tesseract.js";
@@ -26,6 +27,8 @@ const MAX_RASTER_PIXELS = 25_000_000;
 const MAX_PREPARED_RASTER_BYTES = 512n * 1024n * 1024n;
 const MIN_SCRATCH_FREE_BYTES = 256n * 1024n * 1024n;
 const MAX_DIAGNOSTIC_OUTPUT = 16_384;
+/** Aggregate ceiling for the per-page searchable PDFs of one run. */
+export const MAX_SEARCHABLE_PDF_BYTES = 64 * 1024 * 1024;
 
 const PAGE_COUNT_PROGRAM = "PDFname (r) file runpdfbegin pdfpagecount = quit";
 const PAGE_BOX_PROGRAM =
@@ -50,12 +53,29 @@ export interface RunTesseractPdfOptions {
   ghostscriptPath?: string;
   /** Override for deployments where Tesseract is not on PATH. */
   tesseractPath?: string;
+  /**
+   * "pdf" also renders every selected page as a PDF whose recognized text is an
+   * invisible, selectable layer over the page image (#1044).
+   */
+  outputFormat?: "text" | "pdf";
+  /**
+   * Directory that receives the per-page searchable PDFs. Required with
+   * outputFormat "pdf"; the caller owns the files and cleans them up.
+   */
+  pdfOutputDir?: string;
 }
 
 export interface TesseractPdfResult extends TesseractRuntimeMetadata {
   text: string;
   pages: number;
   pageNumbers: number[];
+  /** One-page searchable PDFs in document order, set with outputFormat "pdf". */
+  pdfPages?: TesseractPdfPdfPage[];
+}
+
+export interface TesseractPdfPdfPage {
+  page: number;
+  path: string;
 }
 
 export interface PreparedPdfOcrPage {
@@ -545,6 +565,14 @@ export async function runTesseractPdf(
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error("PDF OCR timeout must be a positive number");
   }
+  const pdfOutputDir = options.outputFormat === "pdf" ? options.pdfOutputDir?.trim() : undefined;
+  if (options.outputFormat === "pdf" && !pdfOutputDir) {
+    throw new Error("Searchable PDF output needs a directory for its page PDFs");
+  }
+  if (options.outputFormat !== "pdf" && options.pdfOutputDir !== undefined) {
+    throw new Error("A searchable PDF output directory is only valid for PDF output");
+  }
+  if (pdfOutputDir) await mkdir(pdfOutputDir, { recursive: true });
 
   const deadline = performance.now() + timeoutMs;
   const executable = options.ghostscriptPath ?? (process.env.GS_PATH || "gs");
@@ -564,7 +592,9 @@ export async function runTesseractPdf(
     const totalPages = parsePageCount(pageCountResult.stdout);
     const pageNumbers = parsePdfPageSpec(options.pages ?? "all", totalPages, options.maxPages);
     const pageTexts: string[] = [];
+    const pdfPages: TesseractPdfPdfPage[] = [];
     let retainedOutputBytes = 0;
+    let retainedPdfBytes = 0;
 
     for (const [index, pageNumber] of pageNumbers.entries()) {
       if (options.signal?.aborted) throw abortError();
@@ -653,9 +683,31 @@ export async function runTesseractPdf(
         ocrPath = await validateRasterPage(enhancedPath, pageNumber);
         await rm(rasterPath, { force: true });
       }
-      const result = await runAdaptiveTesseract(ocrPath, tesseractOptions).finally(() =>
-        rm(ocrPath, { force: true }).catch(() => {}),
-      );
+      const result = await runAdaptiveTesseract(ocrPath, tesseractOptions);
+      if (pdfOutputDir) {
+        options.onProgress?.(pageBaseProgress, `Rendering searchable PDF page ${pageNumber}`);
+        const pagePdfPath = join(pdfOutputDir, `ocr-page-${pageNumber}.pdf`);
+        // Re-render with the layout and language set the adaptive pass chose,
+        // so the invisible text layer carries the transcript's own text (#1044).
+        await runTesseract(ocrPath, {
+          language: options.language ?? "auto",
+          timeoutMs: remainingTimeout(deadline, timeoutMs),
+          signal: options.signal,
+          tesseractPath: options.tesseractPath,
+          outputFormat: "pdf",
+          pdfOutputPath: pagePdfPath,
+          pageSegmentationMode: result.layout?.pageSegmentationMode,
+          tesseractLanguages: result.layout?.languages,
+        });
+        retainedPdfBytes += (await stat(pagePdfPath)).size;
+        if (retainedPdfBytes > MAX_SEARCHABLE_PDF_BYTES) {
+          throw new Error(
+            `Searchable PDF exceeded the ${MAX_SEARCHABLE_PDF_BYTES} byte aggregate output limit`,
+          );
+        }
+        pdfPages.push({ page: pageNumber, path: pagePdfPath });
+      }
+      await rm(ocrPath, { force: true }).catch(() => {});
       const pageText = `${pageHeading}${result.text.trim()}`;
       const addedBytes = Buffer.byteLength(separator) + Buffer.byteLength(pageText);
       if (retainedOutputBytes + addedBytes > MAX_PDF_OCR_OUTPUT_BYTES) {
@@ -672,6 +724,7 @@ export async function runTesseractPdf(
       text: pageTexts.join("\n\n"),
       pages: pageNumbers.length,
       pageNumbers,
+      ...(pdfOutputDir && { pdfPages }),
       engine: "tesseract",
       provider: "native",
       device: "cpu",

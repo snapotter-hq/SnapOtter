@@ -478,9 +478,11 @@ paths:
                     Seçenekleri içeren JSON dizgesi:
                     - `width` (sayı, isteğe bağlı) - Hedef genişlik (piksel)
                     - `height` (sayı, isteğe bağlı) - Hedef yükseklik (piksel)
-                    - `fit` (dizgi, varsayılan "contain") - Şunlardan biri: contain, cover, fill, inside, outside
+                    - `fit` (dizgi, varsayılan "contain" veya ön ayarla "cover") - Şunlardan biri: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, varsayılan false) - Büyütmeyi engelle
                     - `percentage` (sayı, isteğe bağlı) - Sabit boyut yerine yüzdeyle ölçekle
+                    - `preset` (dizgi, isteğe bağlı) - Platform tuvali, şunlardan biri: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Genişliği ve yüksekliği ayarlar; fit varsayılan olarak cover'dır
+                    - `background` (dizgi, isteğe bağlı) - `fit: "contain"` için altı haneli hex dolgu rengi, örneğin #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -666,6 +668,68 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags:
+        - Image
+      summary: Belge Tara
+      description: Telefon fotoğrafındaki sayfa kenarını bulur, perspektifi düzeltir ve düz dikdörtgen bir tarama döndürür.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek görüntü dosyası
+                settings:
+                  type: string
+                  description: |
+                    Seçenekler içeren JSON dizesi:
+                    - `corners` (dizi, isteğe bağlı) - Karenin `{x, y}` yüzdeleri olarak dört nokta; sol üst, sağ üst, sağ alt, sol alt sırasıyla. Sayfa kenarını otomatik algılamak için bunu atlayın.
+                    - `mode` (dize, isteğe bağlı) - Şunlardan biri: color, grayscale, black-white. Varsayılan: color.
+                    - `maxDimension` (tam sayı, isteğe bağlı) - Taramanın piksel cinsinden en uzun kenarı, 400-6000. Varsayılan: 2400.
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: İşlenmiş görüntü
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -817,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `mode` (dizgi, varsayılan "quality") - Şunlardan biri: quality, targetSize
+                    Seçeneklerle JSON dizesi:
+                    - `mode` (string, varsayılan "quality") - Şunlardan biri: quality, targetSize, minSize
                     - `quality` (sayı 1-100, isteğe bağlı) - Sıkıştırma kalite düzeyi
-                    - `targetSizeKb` (sayı, isteğe bağlı) - KB cinsinden hedef dosya boyutu (1 KB = 1000 bayt). Yanıt bunlara ek olarak `targetKb` alanını ekler; görüntünün küçültülmesi gerektiğinde `resizedTo` ({width, height}) alanını da ekler
+                    - `targetSizeKb` (sayı, isteğe bağlı) - KB cinsinden hedef dosya boyutu, 1 KB = 1000 bayt. Yanıt bu durumda `targetKb` ekler; görüntünün sığması için küçültülmesi gerekmişse ayrıca `resizedTo` ({width, height}) ekler
+                    - `minSizeKb` (sayı, "minSize" modunda zorunlu) - KB cinsinden alt dosya boyutu sınırı, 1 KB = 1000 bayt. Araç, alt sınırı zaten aşan bir dosyayı korur; sonra kaliteyi yükseltir, ardından boyut sınırları içinde büyütür, en son da bir JPEG'i yorum bölümüyle doldurur. Yanıt, uygulandığında `minSizeAlreadyAbove`, `minSizeUpscaledTo` veya `minSizePadded` ekler
             example:
               file: photo.png
               settings: '{}'
@@ -838,6 +903,75 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: Formlar için İmza
+      description: İmzayı mürekkebe kadar kırpın, tam piksel boyutuna yerleştirin ve dosyayı bir boyut sınırının altında tutun. Boş veya mürekkepsiz bir tarama NO_SIGNATURE_INK ile reddedilir.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek imza fotoğrafı veya taraması
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekleri içeren JSON dizesi:
+                    - `width` (tam sayı, varsayılan 140) ve `height` (tam sayı, varsayılan 60) - Piksel cinsinden tam çıktı kutusu
+                    - `background` (dize, varsayılan "white") - Şunlardan biri: white, transparent
+                    - `format` (dize, varsayılan "png") - Şunlardan biri: png, jpeg. Saydam çıktı her zaman PNG olur
+                    - `maxSizeKb` (sayı, varsayılan 10) - KB cinsinden bayt sınırı, burada 1 KB = 1000 bayt
+                    - `threshold` (tam sayı 1-254, varsayılan 180) - Gri tonlamalı mürekkep eşiği
+                    Yalnızca kutuyu küçülterek sığan bir sınır TARGET_SIZE_UNREACHABLE ile başarısız olur.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: İşlenmiş imza
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
         '400':
           description: Geçersiz giriş
           content:
@@ -11633,7 +11767,7 @@ paths:
       tags:
         - Video
       summary: En Boy Doldurma
-      description: Hedef en boy oranına uydurmak için düz renkli çubuklar ekleyin.
+      description: Bir videoyu çubuklar, bulanık dolgu veya kırpmayla sosyal en boy oranına sığdırın.
       security:
         - bearerAuth: []
       requestBody:
@@ -11652,9 +11786,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `target` (dizgi, varsayılan "9:16") - Şunlardan biri: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (dizgi, varsayılan "#000000") - Dolgu çubukları için onaltılık renk (ör. "#000000")
+                    Seçenekler içeren JSON dizesi:
+                    - `target` (dize, varsayılan "9:16") - Şunlardan biri: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (tam sayı 1-100, varsayılan 1) - Özel oranın genişliği, target "custom" olduğunda kullanılır
+                    - `ratioH` (tam sayı 1-100, varsayılan 1) - Özel oranın yüksekliği, target "custom" olduğunda kullanılır
+                    - `fill` (dize, varsayılan "pad") - Şunlardan biri: pad, blur, crop
+                    - `color` (dize, varsayılan "#000000") - fill "pad" olduğunda dolgu çubuklarının HEX rengi (ör. "#000000")
+                    - `blur` (sayı 2-50, varsayılan 20) - fill "blur" olduğunda arka plan için Gauss bulanıklık sigması
             example:
               file: photo.png
               settings: '{}'
@@ -15354,9 +15492,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Seçenekleri içeren JSON dizgesi:
-                    - `perSheet` (tam sayı, varsayılan 2) - Şunlardan biri: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (boolean, varsayılan true) - Her sayfanın çevresine kenarlık çizer; sayfaları çerçevesiz bırakmak için false olarak ayarlayın
+                    Seçeneklerle JSON dizesi:
+                    - `perSheet` (integer, varsayılan 2) - Şunlardan biri: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, varsayılan true) - Her sayfanın çevresine kenarlık çizer; sayfaları çerçevesiz bırakmak için false yapın
+                    - `margin` (number, varsayılan 0) - Yerleştirilen her sayfanın çevresindeki boşluk, punto cinsinden, 0 ile 72 arasında
             example:
               file: photo.png
               settings: '{}'
@@ -16511,6 +16650,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags:
+        - PDF
+      summary: PDF Formu Doldur
+      description: Bir PDF'nin AcroForm alanlarına değer girin ve değerleri sayfaya işleyin; indirilen dosya artık düzenlenebilir bir form olmasın.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Form alanları içeren PDF dosyası (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekleri içeren JSON dizgesi:
+                    - `fields` (nesne, isteğe bağlı) - Alan adından değere. Metin ve seçim alanları için dizge, onay kutuları için boolean ve çoklu seçim listesi için dizge dizisi.
+                    - `flatten` (boolean, varsayılan true) - Doldurulan pencere öğelerini sayfa içeriğine işle.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        '200':
+          description: İşlenmiş PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -16660,6 +16860,126 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags:
+        - PDF
+      summary: PDF'den Excel'e
+      description: PDF'deki tabloları elektronik tabloya aktarır. Bulunan her tablo, geldiği sayfanın adını taşıyan ayrı bir sayfa olur. Metin katmanı olmayan taranmış bir PDF, 422 ve NO_TEXT_LAYER koduyla reddedilir; önce OCR çalıştırın.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek PDF dosyası (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekleri içeren JSON dizesi:
+                    - `mode` (dize, varsayılan "tables") - Şunlardan biri: tables, text. tables yalnızca bulunan tabloları çıkarır; text sayfa başına bir sayfa ve metin satırı başına bir satır yazar
+                    - `output` (dize, varsayılan "xlsx") - Şunlardan biri: xlsx, csv. csv sayfa başına bir dosya döndürür, birden fazlaysa sıkıştırılmış olarak
+                    - `pages` (dize, varsayılan "") - 1-3, 5, 8-10 gibi sayfa aralığı. Boş, tüm sayfalar demektir
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE ilerleme takibi için istemci tarafından verilen işlem kimliği
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        '200':
+          description: Excel çalışma kitabı veya CSV dosyaları
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: Çalışma kitabındaki sayfalar veya CSV ZIP'indeki dosyalar
+                      tables:
+                        type: integer
+                        description: Bulunan tablolar, tables modunda
+                      pages:
+                        type: integer
+                        description: Okunan sayfalar
+                      scannedPages:
+                        type: object
+                        description: Yalnızca seçilen bazı sayfalarda metin yoksa ve atlandıysa bulunur
+                        properties:
+                          count:
+                            type: integer
+                            description: Çıkarılabilir metni olmayan sayfalar
+                          total:
+                            type: integer
+                            description: Okunan sayfalar
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        '202':
+          description: Eşzamansız işlem için kabul edildi. İlerlemeyi /api/v1/jobs/{jobId}/progress adresindeki SSE üzerinden izleyin.
+          headers:
+            Location:
+              description: İş için durum URL'si (statusUrl ile aynı değer).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -16741,6 +17061,126 @@ paths:
                 async: true
         '400':
           description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/extract-pdf-images:
+    post:
+      operationId: extractPdfImages
+      tags:
+        - PDF
+      summary: PDF'ten görsel çıkar
+      description: Bir PDF'nin gömdüğü görsel nesnelerini özgün çözünürlüklerinde çıkarır. Bir tane bulursa o görseli, aksi halde tüm görsellerin ZIP dosyasını döndürür. Yumuşak maskeler alfaya birleştirilir, CMYK veya indeksli akışlar PNG olarak yazılır.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek PDF dosyası (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Seçenekler içeren JSON dizesi:
+                    - `pages` (string, varsayılan "all") - Okunacak sayfalar, all veya 1-3, 5, 8-10 gibi bir liste
+                    - `minSize` (integer, varsayılan 0) - Bu piksel sayısından dar veya kısa görselleri atlar (0-16383). 0 her boyutu korur
+                    - `format` (string, varsayılan "original") - original PDF içinde saklanan baytları korur; png veya jpg her görseli yeniden kodlar
+            example:
+              file: photo.png
+              settings: '{"minSize": 64, "format": "original"}'
+      responses:
+        '200':
+          description: Çıkarılan görsel veya birden fazla bulunduğunda ZIP dosyası
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Çıkarılan görseller
+                      pages:
+                        type: integer
+                        description: PDF'teki sayfalar
+                      format:
+                        type: string
+                        description: Bu çalıştırma için istenen biçim
+                      images:
+                        type: array
+                        description: Çıkarılan görsel başına bir kayıt, sayfa sırasıyla
+                        items:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                              description: Görselin bulunduğu sayfa (1 tabanlı)
+                            name:
+                              type: string
+                              description: ZIP içindeki giriş adı veya tek görsel bulunduğunda çıktı adı
+                            width:
+                              type: integer
+                              description: Piksel cinsinden özgün genişlik
+                            height:
+                              type: integer
+                              description: Piksel cinsinden özgün yükseklik
+                            size:
+                              type: integer
+                              description: Çıktı baytı
+                            ext:
+                              type: string
+                              description: Çıktı dosya uzantısı
+                      skippedSmall:
+                        type: integer
+                        description: minSize altında olduğu için atlanan görseller
+                      skippedLarge:
+                        type: integer
+                        description: 100 megapiksel sınırını aştığı için atlanan görseller
+                      duplicates:
+                        type: integer
+                        description: Zaten çıkarılmış bir görselin atlanan tekrarları
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 1
+                pages: 1
+                format: original
+                images:
+                  - page: 1
+                    name: page-1-img-1.jpg
+                    width: 1600
+                    height: 1200
+                    size: 420000
+                    ext: jpg
+                skippedSmall: 0
+                skippedLarge: 0
+                duplicates: 0
+        '400':
+          description: Geçersiz girdi veya gömülü görseli olmayan bir PDF
           content:
             application/json:
               schema:
@@ -16952,6 +17392,7 @@ paths:
                     - `language` (dizgi, varsayılan "auto") - Şunlardan biri: auto, en, de, fr, es, zh, ja, ko, ar. Korece ve Arapça, fast ve eski tesseract takma adı tarafından desteklenmez
                     - `pages` (dizgi, varsayılan "all") - Sayfa seçimi, ör. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, isteğe bağlı) - Yerel kontrastı iyileştir. Fast bunu doğrudan uygular; accurate seviyeler varyantı yalnızca kalibre edilmiş puanlama sonucu iyileştirirse korur. Best için varsayılan true, Fast/Balanced için false
+                    - `outputFormat` (dizgi, varsayılan "text") - Şunlardan biri: text, pdf. text düz metin bir döküm döndürür; pdf seçilen sayfaları görünmez bir metin katmanına sahip aranabilir bir PDF olarak döndürür. pdf yalnızca quality fast ile çalışır; balanced ve best 400 FEATURE_INCOMPATIBLE döndürür. quality değerini fast olarak ayarlayın, çünkü quality belirtilmezse hassas bir katman seçilebilir
                     - `engine` (dizgi, kullanımdan kaldırıldı) - Uyumluluk takma adı: tesseract, fast'e eşlenir; eski paddleocr değeri balanced'a eşlenir ancak PaddlePaddle yüklemez
                 clientJobId:
                   type: string
@@ -17205,6 +17646,70 @@ paths:
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/csv-to-sql:
+    post:
+      operationId: csvToSql
+      tags:
+        - Files
+      summary: CSV / Excel'den SQL'e
+      description: Bir CSV, TSV veya Excel çalışma sayfasını SQL CREATE TABLE ve INSERT ifadelerine dönüştürür. Tanımlayıcılar ve değerler seçilen lehçeye göre tırnaklanır, böylece çıktı olduğu gibi çalıştırılabilir.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Dönüştürülecek CSV, TSV veya XLSX dosyası
+                settings:
+                  type: string
+                  description: |
+                    Seçenekleri içeren JSON dizesi:
+                    - `tableName` (dize, varsayılan "data") - Oluşturulacak tablonun adı
+                    - `dialect` (`postgres`, `mysql` veya `sqlite`, varsayılan `postgres`) - Tanımlayıcı ve dize tırnaklama için SQL lehçesi
+                    - `createTable` (mantıksal değer, varsayılan true) - CREATE TABLE ifadesi üret
+                    - `rowsPerInsert` (1-1000 arası tam sayı, varsayılan 100) - INSERT ifadesi başına satır
+                    - `sheet` (tam sayı, varsayılan 1) - XLSX girişi için çalışma sayfası numarası
+            example:
+              file: people.csv
+              settings: '{"tableName":"people","dialect":"postgres"}'
+      responses:
+        '200':
+          description: SQL dosyası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.sql
                 originalSize: 1
                 processedSize: 1
                 previewUrl: example
@@ -18537,6 +19042,67 @@ paths:
             example:
               file: photo.png
               settings: '{}'
+      responses:
+        '200':
+          description: İşlenmiş görüntü
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Geçersiz giriş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/image-dpi:
+    post:
+      operationId: imageDpi
+      tags:
+        - Image
+      summary: Görüntü DPI ayarla
+      description: PNG, JPEG veya TIFF dosyasına baskı çözünürlüğü (DPI) yazar ve girdinin taşıdığı DPI değerini bildirir. Yalnızca etiket modu piksel ızgarasını korur ve baskı boyutunu değiştirir; yeniden örnekleme baskı boyutunu korur ve pikselleri ölçekler.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: İşlenecek görüntü dosyası
+                settings:
+                  type: string
+                  description: |
+                    Seçenekleri içeren JSON dizgesi:
+                    - `dpi` (1-2400 arası tam sayı, varsayılan 300) - Yazılacak baskı çözünürlüğü
+                    - `mode` (dizge, varsayılan "metadataOnly") - Şunlardan biri: metadataOnly, resample
+            example:
+              file: photo.png
+              settings: '{"dpi":300,"mode":"metadataOnly"}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -30363,6 +30929,14 @@ x-i18n:
       sourceHash: db6c5c89d359
       provenance: machine
       outputHash: 5c520e9bc601
+    paths./api/v1/tools/image/document-scanner.post.summary:
+      sourceHash: fb2fb5787dcd
+      provenance: machine
+      outputHash: bd9d039f37ae
+    paths./api/v1/tools/image/document-scanner.post.description:
+      sourceHash: 8951fcefc789
+      provenance: machine
+      outputHash: 027231a76147
     paths./api/v1/tools/image/rotate.post.summary:
       sourceHash: 816edfdfe65e
       provenance: machine
@@ -30387,6 +30961,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: 480c391511d1
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: 59e03e9f0160
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: 0cb3d4dbe14b
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -31536,9 +32118,9 @@ x-i18n:
       provenance: machine
       outputHash: dd7c6fc8209c
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 4f88a3016dfb
+      outputHash: bee49c435051
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -32115,6 +32697,14 @@ x-i18n:
       sourceHash: cb0b0bdeaaa5
       provenance: machine
       outputHash: 8165986d59cf
+    paths./api/v1/tools/pdf/fill-pdf-form.post.summary:
+      sourceHash: 5333347370f4
+      provenance: human
+      outputHash: 9bbf33bf42c6
+    paths./api/v1/tools/pdf/fill-pdf-form.post.description:
+      sourceHash: 2b56aaf1ae07
+      provenance: human
+      outputHash: 432b20da8b75
     paths./api/v1/tools/pdf/redact-pdf.post.summary:
       sourceHash: 1437d196213c
       provenance: machine
@@ -32131,6 +32721,14 @@ x-i18n:
       sourceHash: f107a4082454
       provenance: machine
       outputHash: 9075e1062a69
+    paths./api/v1/tools/pdf/pdf-to-excel.post.summary:
+      sourceHash: 401e68c7d331
+      provenance: machine
+      outputHash: f460bbd9afcc
+    paths./api/v1/tools/pdf/pdf-to-excel.post.description:
+      sourceHash: f4549b1febd9
+      provenance: machine
+      outputHash: 0270d0dacbb3
     paths./api/v1/tools/pdf/pdf-to-markdown.post.summary:
       sourceHash: 0fdb5364d95b
       provenance: machine
@@ -32139,6 +32737,14 @@ x-i18n:
       sourceHash: 067d922fa568
       provenance: machine
       outputHash: 0b2db80f119b
+    paths./api/v1/tools/pdf/extract-pdf-images.post.summary:
+      sourceHash: 6b780c804b62
+      provenance: machine
+      outputHash: df5937463d9f
+    paths./api/v1/tools/pdf/extract-pdf-images.post.description:
+      sourceHash: 9eec1fcd018e
+      provenance: machine
+      outputHash: b14143c1a14d
     paths./api/v1/tools/pdf/pdf-to-word.post.summary:
       sourceHash: 283553b063ad
       provenance: machine
@@ -32187,6 +32793,14 @@ x-i18n:
       sourceHash: 6ed58f7ca5ac
       provenance: machine
       outputHash: 9eb375d6feac
+    paths./api/v1/tools/files/csv-to-sql.post.summary:
+      sourceHash: 382ee88fb747
+      provenance: human
+      outputHash: dc5903a125a6
+    paths./api/v1/tools/files/csv-to-sql.post.description:
+      sourceHash: a21e4252c70d
+      provenance: human
+      outputHash: ca747ca9e490
     paths./api/v1/tools/files/json-xml.post.summary:
       sourceHash: 0e374572749d
       provenance: machine
@@ -32339,6 +32953,14 @@ x-i18n:
       sourceHash: f3d5b592526a
       provenance: machine
       outputHash: 63f9f5940d2f
+    paths./api/v1/tools/image/image-dpi.post.summary:
+      sourceHash: d8401e99a8d3
+      provenance: machine
+      outputHash: ef1544e560aa
+    paths./api/v1/tools/image/image-dpi.post.description:
+      sourceHash: c429059c41c2
+      provenance: machine
+      outputHash: 6d85a4ffade6
     paths./api/v1/tools/image/image-pad.post.summary:
       sourceHash: 7cbc7ca5de5b
       provenance: machine
@@ -34076,9 +34698,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: 71ffa18cdb65
+      outputHash: 619e9c71523f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34139,6 +34761,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 64e84aeca3c3
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3eb0b4fa9f3c
+      provenance: machine
+      outputHash: 9a00a6092de3
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: 5989301df5ab
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -34184,9 +34826,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: bf9bdb282b52
+      outputHash: 8955998750aa
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34198,6 +34840,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: a4de04645270
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: 22bc7cb7b999
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: d8c64c0d4f61
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6
@@ -37732,9 +38394,9 @@ x-i18n:
       provenance: machine
       outputHash: 068e57a87830
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 4ded7793d5de
+      outputHash: 7484cc263bb2
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -38936,9 +39598,9 @@ x-i18n:
       provenance: machine
       outputHash: c52640d27c25
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: e5d8770eeadf
+      outputHash: ff81852ca408
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine
@@ -39315,6 +39977,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93d61a6c9184
+      provenance: human
+      outputHash: 605f18a7464e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5ff3c8ff9c83
+      provenance: human
+      outputHash: 787e615def3c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: human
+      outputHash: e78e5c59da33
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine
@@ -39383,6 +40065,62 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 3790c9de06ca
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8a78506d40bf
+      provenance: machine
+      outputHash: 8399f956327f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: b32286bacaf9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/description:
+      sourceHash: edd1340c01aa
+      provenance: machine
+      outputHash: 526b5fcfbc85
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/sheets/description:
+      sourceHash: 2fde8986d083
+      provenance: machine
+      outputHash: 93f3fd3e3869
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/tables/description:
+      sourceHash: 063bd55a9d54
+      provenance: machine
+      outputHash: 05e2ac211615
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: e5659680d00a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/description:
+      sourceHash: 1b9feead5849
+      provenance: machine
+      outputHash: 99d0746e52d1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/count/description:
+      sourceHash: c3fcf2e9899a
+      provenance: machine
+      outputHash: 99f30cfcc734
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/total/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: e5659680d00a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: c289e3a71a45
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: a7a5ead9001c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7fd4d9226639
       provenance: machine
@@ -39412,6 +40150,78 @@ x-i18n:
       provenance: machine
       outputHash: b5c825dbe620
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 3790c9de06ca
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8e0df35344f3
+      provenance: machine
+      outputHash: c3569e13306c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/description:
+      sourceHash: 597adfd1171e
+      provenance: machine
+      outputHash: 406d157eb0f3
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: a9b4ae3e22e0
+      provenance: machine
+      outputHash: 862ba521eb36
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: 6acab2454785
+      provenance: machine
+      outputHash: ba66ca32672c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/format/description:
+      sourceHash: 282efab44eb4
+      provenance: machine
+      outputHash: 1eefe28a2be1
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/description:
+      sourceHash: b7db6e34f7c0
+      provenance: machine
+      outputHash: 1fb1a4378509
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/page/description:
+      sourceHash: 7d7881791f81
+      provenance: machine
+      outputHash: 3080fc7d6d7c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/name/description:
+      sourceHash: 6e12645f3b8b
+      provenance: machine
+      outputHash: aab28ed48f41
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/width/description:
+      sourceHash: 1fed10bb0048
+      provenance: machine
+      outputHash: 33feda20790a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/height/description:
+      sourceHash: d9f7067cd52d
+      provenance: machine
+      outputHash: 6b38702b0141
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/size/description:
+      sourceHash: 5e0e571e608b
+      provenance: machine
+      outputHash: bcbe579cfd9b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/ext/description:
+      sourceHash: 56151aed72d7
+      provenance: machine
+      outputHash: 6f2aa25671e7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedSmall/description:
+      sourceHash: 20d7a2f4b997
+      provenance: machine
+      outputHash: 17e23bbdc598
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedLarge/description:
+      sourceHash: bc77c275d86a
+      provenance: machine
+      outputHash: 16af6ba6b06e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/duplicates/description:
+      sourceHash: 0b8f15f0f5d1
+      provenance: machine
+      outputHash: c32ce48f7800
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/400/description:
+      sourceHash: 4890004e099d
+      provenance: machine
+      outputHash: 8e1a68c8992a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
@@ -39484,9 +40294,9 @@ x-i18n:
       provenance: machine
       outputHash: 3790c9de06ca
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 1f7d078fbdbb
+      outputHash: 5fbe797be65a
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -39586,6 +40396,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: e0b78ba2123c
+      provenance: human
+      outputHash: 5abb8b47969e
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 2e92db15f289
+      provenance: human
+      outputHash: 5385a3ff153b
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/200/description:
+      sourceHash: 507eb46c1c3c
+      provenance: human
+      outputHash: '410143534021'
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1files~1json-xml/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 1c5b282e1a27
@@ -40032,6 +40862,26 @@ x-i18n:
       provenance: machine
       outputHash: b5c825dbe620
     ptr:/paths/~1api~1v1~1tools~1image~1duotone/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 64e84aeca3c3
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 343fff413cee
+      provenance: machine
+      outputHash: 52cb4c1b8321
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: 5989301df5ab
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: b5c825dbe620
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646

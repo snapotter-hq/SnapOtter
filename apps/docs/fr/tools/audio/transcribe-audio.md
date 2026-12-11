@@ -1,8 +1,8 @@
 ---
 description: "Convertit la parole en texte grâce à une transcription assistée par IA."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: f1dfc7ce2c1d
+i18n_output_hash: 38c4b5a08369
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Accepte des données de formulaire multipart avec un fichier audio et un champ J
 | Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | Non | `"auto"` | Langue : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Non | `"small"` | Taille du modèle Whisper : `tiny`, `base`, `small`, `medium`. Seul `small` est fourni dans le bundle de transcription ; les autres tailles nécessitent un répertoire dans `<MODELS_PATH>/faster-whisper-<size>` ou `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, et sont plus lentes sur un CPU |
 | outputFormat | string | Non | `"txt"` | Format de sortie : `txt`, `srt`, `vtt` |
 
 ## Exemple de requête {#example-request}

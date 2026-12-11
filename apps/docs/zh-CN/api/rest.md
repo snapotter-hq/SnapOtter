@@ -1,9 +1,9 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: 40b29daaeae8
 i18n_hash_version: 2
+i18n_output_hash: d9fc1b832e17
+i18n_source_hash: 5b7df0eec66f
+i18n_provenance: human
 ---
 
 # REST API 参考 {#rest-api-reference}
@@ -168,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
-| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`，另加 23 个社交媒体预设 |
+| `resize` | 调整尺寸 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 个社交媒体画布 ID）、`background`（contain 用的十六进制填充颜色） |
 | `crop` | 裁剪 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
+| `document-scanner` | 扫描文档 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 旋转与翻转 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；仅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
 | `convert` | 转换 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）、`quality` |
 | `compress` | 压缩 | `mode`（quality/targetSize）、`quality`（1–100）、`targetSizeKb` |
+| `signature-for-forms` | 表单签名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 优化 {#optimization}
 
@@ -182,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 优化 | `precision`（0-8）、`multipass`（bool）、`removeMetadata`（bool）、`pretty`（bool） |
 | `strip-metadata` | 去除元数据 | - |
 | `edit-metadata` | 编辑元数据 | `title`、`description`、`author`、`copyright`、`keywords`、`gps`（lat/lon）、`dateTime` |
+| `image-dpi` | 设置图片 DPI | `dpi`（1-2400，预设 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 批量重命名 | `pattern`（支持 `{n}`、`{date}`、`{original}`）、`startIndex`、`padding` |
 | `image-to-pdf` | 图片转 PDF | `pageSize`（A4/Letter/...）、`orientation`、`margin`、`targetSize`（{value, unit}） |
 | `favicon` | 网站图标生成器 | `padding`、`backgroundColor`、`borderRadius` - 生成所有标准尺寸 |
@@ -291,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | 视频速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒放视频 | -（默认最长 5 分钟，`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 音频归一化 | -（EBU R128） |
-| `aspect-pad` | 比例留白 | `target`（16:9/9:16/1:1/4:3/3:4）、`color`（hex） |
+| `aspect-pad` | 比例留白 | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）、`ratioW`、`ratioH`、`fill`（pad/blur/crop）、`color`（hex）、`blur`（2-50） |
 | `blur-pad` | 模糊留白 | `target`（16:9/9:16/1:1/4:3/3:4）、`blur`（2-50） |
 | `watermark-video` | 视频加水印 | `text`、`position`、`fontSize`、`opacity`、`color` |
 | `stabilize-video` | 视频防抖 | `smoothing`（5-60，以帧计） |
@@ -352,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 转换 | -（归档级 PDF/A-2） |
 | `crop-pdf` | 裁剪 PDF | `mode`（uniform/sides/region）, `margin`（0-2000 点）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | 调整 PDF 页面尺寸 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（默认: true）, `margin`（点，0-72，默认 0） |
 | `booklet-pdf` | 小册子 PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF 加水印 | `text`、`position`、`fontSize`、`opacity`、`rotation` |
 | `pdf-page-numbers` | PDF 页码 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |
 | `flatten-pdf` | 展平 PDF | -（将表单和批注固化） |
+| `fill-pdf-form` | 填写 PDF 表单 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 涂黑 | `terms`（string[]）、`caseSensitive`（bool） |
 | `sign-pdf` | PDF 签名 | 自定义 multipart 路由，带 PDF `file`、签名文件 `sig0`、`sig1` 和 `placements` JSON 数组 |
 | `pdf-to-text` | PDF 转文本 | - |
+| `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF 转 Word | - |
+| `extract-pdf-images` | 从 PDF 提取图片 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF 转 Markdown | -（输出 `.md` 文件） |
 | `pdf-metadata` | PDF 元数据 | `title`、`author`、`subject`、`keywords`、`stripAll` |
 | `convert-document` | 转换文档 | `format`（docx/odt/rtf/txt） |
@@ -388,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 图表制作 | `kind`（bar/line/pie）、`title`、`width`、`height` |
 | `csv-excel` | CSV 转 Excel | `sheet`（XLSX 输入的工作表编号）- 双向 |
 | `csv-json` | CSV 转 JSON | `pretty`（bool）- 双向 |
+| `csv-to-sql` | CSV / Excel 转 SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX 工作表) |
 | `json-xml` | JSON 转 XML | `pretty`（bool）- 双向 |
 | `split-csv` | 拆分 CSV | `rowsPerFile`（1-1000000）、`keepHeader`（bool） |
 | `merge-csvs` | 合并 CSV | -（多文件，列匹配） |

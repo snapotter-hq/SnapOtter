@@ -85,8 +85,11 @@ jobs:
       # Audit the page a visitor receives and fail the run if it loads anything
       # else from an origin we did not choose. PostHog loads at runtime from
       # inline script, so it never shows up as a tag here.
+      # Cloudflare Email Obfuscation injects email-decode.min.js under /cdn-cgi/
+      # in this zone. It is a known, deliberate exception while the feature stays
+      # on; turning it off in Scrape Shield is the stronger fix (#1017).
       - name: Verify the live site loads nothing third-party
-        run: node scripts/check-live-egress.mjs https://snapotter.com/ --allow https://static.cloudflareinsights.com
+        run: node scripts/check-live-egress.mjs https://snapotter.com/ --allow https://static.cloudflareinsights.com --allow-edge /cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
 
       # The build emits PostHog only when PUBLIC_POSTHOG_KEY reaches it, and
       # that gate once failed silently for months (the secret was missing from

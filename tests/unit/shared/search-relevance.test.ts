@@ -206,12 +206,18 @@ describe("withConverterFallback", () => {
 
   // #5857: the pair regex only knows "to", so a native connective has to reach
   // the fallback through the normalizer.
-  it.each(["mp3 nach ogg", "mp3 till ogg", "mp3 naar ogg", "mp3 vers ogg", "mp3 para ogg"])(
-    "reads the native connective in %j",
-    (query) => {
-      expect(withConverterFallback(query, [oggToMp3], all)).toEqual([convertAudio, oggToMp3]);
-    },
-  );
+  it.each([
+    "mp3 nach ogg",
+    "mp3 zu ogg",
+    "mp3 till ogg",
+    "mp3 naar ogg",
+    "mp3 tot ogg",
+    "mp3 vers ogg",
+    "mp3 para ogg",
+    "mp3 a ogg",
+  ])("reads the native connective in %j", (query) => {
+    expect(withConverterFallback(query, [oggToMp3], all)).toEqual([convertAudio, oggToMp3]);
+  });
 
   it("offers nothing when no converter takes both formats", () => {
     expect(withConverterFallback("png to opus", [], all)).toEqual([]);

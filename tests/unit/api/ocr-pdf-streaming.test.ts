@@ -98,6 +98,7 @@ import {
   INVALID_SAVE_MODE_ERROR,
   type ToolJobData,
 } from "../../../apps/api/src/jobs/types.js";
+import { NO_TEXT_DETECTED_PDF_WARNING } from "../../../apps/api/src/lib/empty-result-warnings.js";
 import { DecoderOutOfMemoryError } from "../../../apps/api/src/lib/format-decoders.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { resolveOcrEncodedInputLimit } from "../../../apps/api/src/lib/ocr-limits.js";
@@ -190,6 +191,39 @@ describe("OCR PDF path-backed processing", () => {
       filename: "scan_ocr.txt",
       contentType: "text/plain",
     });
+  });
+
+  // #4705: a valid PDF with no text layer still succeeds with an empty
+  // transcript, so the payload has to say why the file is empty.
+  it("warns when the document carries no text", async () => {
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      provider: "tesseract",
+      degraded: false,
+      warnings: [],
+    });
+    const controller = new AbortController();
+    const ctx: ToolProcessCtx = {
+      scratchDir: "/tmp/ocr-pdf-job",
+      signal: controller.signal,
+      report: vi.fn(),
+      log: { warn: vi.fn() } as unknown as FastifyBaseLogger,
+    };
+    const input: AiPathJobInput = { path: "/tmp/ocr-pdf-job/input.pdf", size: 42 };
+
+    const result = await runAiPathToolJob(job(), input, ctx);
+
+    expect(result).toMatchObject({
+      buffer: Buffer.alloc(0),
+      filename: "scan_ocr.txt",
+      contentType: "text/plain",
+    });
+    expect(result.resultPayload).toMatchObject({ warning: NO_TEXT_DETECTED_PDF_WARNING });
   });
 
   it("streams route validation to scratch with a hard cap and removes its scratch directory", async () => {

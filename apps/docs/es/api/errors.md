@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: dcbfe591fbd5
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 5310a9b87852
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `FEATURE_NOT_INSTALLED` | 409, o 400 desde el modo de rostros de Smart Crop | La herramienta, o un paso de un pipeline o lote, necesita un paquete que no está instalado. El cuerpo incluye `feature` (el ID del paquete) y `featureName`. | Instale el paquete en Configuración y reintente. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Se rechazó una instalación o importación sin conexión porque las bibliotecas x86-64 del paquete necesitan AVX y la CPU de este servidor no lo tiene. No se descargó ni se instaló nada. El cuerpo incluye `feature` (el ID del paquete) y `reason` (`cpu-no-avx`). `GET /api/v1/features` informa del mismo paquete con `compatibility: "incompatible"` y `compatibilityReason: "cpu-no-avx"`. | Ejecute SnapOtter en una CPU con AVX, o en arm64. Los demás paquetes se siguen instalando. |
 | `FEATURE_INSTALL_BUSY` | 409 | Se rechazó una cancelación porque el instalador está escribiendo en el entorno de IA compartido, y detenerlo en ese punto dejaría inservibles todas las herramientas de IA instaladas. | Espere a que termine la instalación y luego desinstale el paquete si no lo quiere. |
+| `install-lock-perms` | 503 | El archivo de bloqueo de la instalación de IA en el volumen de datos pertenece a otro usuario y es accesible para todos, así que el instalador no toma el bloqueo. | Un administrador corrige la propiedad del volumen de datos para que `PUID` y `PGID` coincidan con el usuario de la aplicación, o elimina `<data>/ai/install.flock`, y luego reintenta. |
 | `FEATURE_INCOMPATIBLE` | 501, o 400 cuando Fast OCR recibe un idioma que no puede leer | La función instalada no puede ofrecer la calidad o el idioma solicitados. | Cambie la configuración o instale un paquete que lo admita. |
 | `ENGINE_UNAVAILABLE` | 503 | Un motor necesario no pudo iniciarse, o se eliminó un runtime de OCR después de validar la solicitud. | Reintente cuando un administrador repare o reinstale la función. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium no está instalado, por lo que HTML a imagen no puede ejecutarse. | Pida a un administrador que instale el navegador. |
@@ -164,12 +165,16 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `IMAGE_TOO_LARGE` | 400 | La imagen tiene más píxeles de los que acepta el decodificador. | Envíe una imagen más pequeña. |
 | `SVG_TOO_COMPLEX` | 400 | El SVG no terminó de rasterizarse dentro de `JOB_TIMEOUT_FAST_S`. Lo habitual es que la causa sean filtros sobre formas que `<use>` repite, ya que cada copia vuelve a pintar el filtro. | Simplifique los filtros o las formas repetidas, o pida a un administrador que aumente el límite. |
 | `RESULT_TOO_LARGE` | 400 | La configuración produciría una imagen mayor de lo que permite el codificador o el límite de píxeles. | Use una imagen más pequeña o una configuración que genere un resultado menor. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Definir DPI de la imagen recibió un archivo WebP, GIF, AVIF o JXL, y esos contenedores no pueden guardar una resolución de impresión. | Convierte primero la imagen a PNG, JPEG o TIFF y luego define la DPI. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize superó el límite de tiempo del motor para esta imagen. | Pruebe con una imagen más pequeña o un tamaño objetivo mayor. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc no pudo abrir el documento. Puede estar dañado, protegido con contraseña o no ser del formato que indica su extensión. | Compruebe que el archivo se abre en una aplicación ofimática y envíelo de nuevo. |
 | `PDF_DAMAGED` | 400 | El motor de PDF encontró una estructura de documento rota. | Pase el archivo por Repair PDF y reintente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | El PDF está cifrado y esta herramienta no puede abrirlo. | Desbloquéelo primero con Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | El archivo no tiene flujo de audio que pueda usar una herramienta de audio. | Envíe un archivo que tenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg no pudo leer el audio o el video: no encontró paquetes, ni parámetros del códec, ni el átomo `moov`, o encontró datos que no puede analizar. | Compruebe que el archivo se reproduce en un reproductor multimedia, o expórtelo de nuevo, y reintente. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | No se pudo leer la duración del audio, así que no se puede planificar un tamaño de archivo objetivo. | Use el modo de tasa de bits, o vuelva a exportar el archivo y reintente. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Se pidió un tamaño objetivo para un formato de salida cuyo tamaño de archivo no sigue su tasa de bits: Vorbis es VBR aquí, y FLAC y WAV no tienen pérdida. | Elija salida MP3 o M4A, o cambie al modo de tasa de bits. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | El objetivo es más pequeño de lo que el audio puede alcanzar con la tasa de bits más baja compatible. | Elija un objetivo mayor, o recorte el clip primero. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode recibió una entrada que no es Base64. Se ignoran los espacios en blanco y se aceptan tanto el alfabeto estándar como el seguro para URL. | Revise el texto en busca de caracteres sueltos o de un final cortado. |
 | `DECODED_DATA_NOT_TEXT` | 400 | El Base64 es válido, pero se decodifica a datos binarios, no a texto UTF-8. | Decodifíquelo con una herramienta que guarde un archivo en lugar de mostrar texto. |
 | `PAGE_OUT_OF_RANGE` | 400 | El rango de páginas nombra una página que el PDF no tiene. | Revise el número de páginas y envíe un rango que esté dentro de él. |
@@ -210,6 +215,12 @@ Una ruta de herramienta o de subida responde 503 cuando el servidor no puede alm
 ## Pipelines y lotes {#pipeline-codes}
 
 Las solicitudes de pipeline y de lote devuelven los códigos de función anteriores para cada paso que necesita un paquete. Un ID de trabajo que ya está en uso devuelve `CONFLICT` con estado 409. Envíe un ID de trabajo nuevo.
+
+Un lote que termina pero no encuentra uno de sus archivos procesados al empaquetar hace fallar el trabajo final, y no se produce ningún ZIP.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Un archivo procesado desapareció antes de empaquetar el lote, normalmente porque se eliminó mientras el lote seguía en ejecución. | Vuelve a ejecutar el lote. |
 
 ## Configuración {#settings-codes}
 

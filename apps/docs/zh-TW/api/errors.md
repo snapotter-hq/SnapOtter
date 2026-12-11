@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: 4c4c81b37dbe
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 6663eb6afd31
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `FEATURE_NOT_INSTALLED` | 409，或智慧裁切的人臉模式為 400 | 工具，或管線或批次中的某個步驟，需要尚未安裝的套件。內容包含 `feature`（套件 ID）與 `featureName`。 | 請在設定中安裝該套件，然後重試。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 安裝或離線匯入遭到拒絕，因為該套件的 x86-64 函式庫需要 AVX，而此伺服器的 CPU 不支援。沒有下載或安裝任何內容。內容包含 `feature`（套件 ID）與 `reason`（`cpu-no-avx`）。`GET /api/v1/features` 會以 `compatibility: "incompatible"` 與 `compatibilityReason: "cpu-no-avx"` 回報同一個套件。 | 請在支援 AVX 的 CPU 或 arm64 上執行 SnapOtter。其他套件仍可安裝。 |
 | `FEATURE_INSTALL_BUSY` | 409 | 取消遭到拒絕，因為安裝程式正在寫入共用的 AI 環境，在此時停止它會破壞所有已安裝的 AI 工具。 | 請等待安裝完成，若不想保留該套件，再將其解除安裝。 |
+| `install-lock-perms` | 503 | 資料磁碟區上的 AI 安裝鎖定檔案屬於其他使用者，且任何人都能存取，因此安裝程式不會取得鎖定。 | 由管理員調整資料磁碟區的擁有權，讓 `PUID` 和 `PGID` 與應用程式使用者一致，或刪除 `<data>/ai/install.flock`，然後重試。 |
 | `FEATURE_INCOMPATIBLE` | 501，或快速 OCR 收到它無法讀取的語言時為 400 | 已安裝的功能無法提供所要求的品質或語言。 | 請變更設定，或安裝支援該項目的套件。 |
 | `ENGINE_UNAVAILABLE` | 503 | 必要的引擎無法啟動，或在請求通過驗證後 OCR 執行環境被移除。 | 請在管理員修復或重新安裝該功能後重試。 |
 | `BROWSER_NOT_AVAILABLE` | 503 | 未安裝 Chromium，因此 HTML 轉圖片無法執行。 | 請管理員安裝該瀏覽器。 |
@@ -164,12 +165,16 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `IMAGE_TOO_LARGE` | 400 | 圖片的像素數超過解碼器可接受的範圍。 | 請傳送較小的圖片。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG 未能在 `JOB_TIMEOUT_FAST_S` 內完成點陣化。常見原因是 `<use>` 重複的圖形上套用了濾鏡，因為每一份複本都會重新繪製濾鏡。 | 請簡化濾鏡或重複的圖形，或請管理員調高上限。 |
 | `RESULT_TOO_LARGE` | 400 | 這些設定會產生超出編碼器或像素上限所允許大小的圖片。 | 請使用較小的圖片，或能產生較小結果的設定。 |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 設定圖片 DPI 收到 WebP、GIF、AVIF 或 JXL 檔案，而這些容器無法儲存列印解析度。 | 請先將圖片轉換為 PNG、JPEG 或 TIFF，再設定 DPI。 |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize 處理此圖片時超過引擎的時間限制。 | 嘗試使用更小的圖片或更大的目標尺寸。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 無法開啟該文件。文件可能已損毀、受密碼保護，或實際格式與副檔名不符。 | 請確認檔案能在辦公室軟體中開啟，然後重新傳送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎發現文件結構損毀。 | 請先以修復 PDF 處理該檔案，然後重試。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 此 PDF 已加密，這個工具無法開啟。 | 請先以解鎖 PDF 解鎖。 |
 | `NO_AUDIO_TRACK` | 400 | 檔案沒有音訊工具可使用的音訊串流。 | 請傳送含有音訊的檔案。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 無法讀取該音訊或影片：找不到封包、找不到編碼參數、找不到 `moov` atom，或資料無法解析。 | 請確認檔案能在媒體播放器中播放，或重新匯出，然後重試。 |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 無法讀取音訊長度，因此無法規劃目標檔案大小。 | 請改用位元率模式，或重新匯出檔案後再試。 |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 為檔案大小不隨位元率變化的輸出格式請求了目標大小：此處 Vorbis 為 VBR，FLAC 和 WAV 為無損。 | 請選擇 MP3 或 M4A 輸出，或切換到位元率模式。 |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 目標小於音訊在支援的最低位元率下能達到的大小。 | 請選擇更大的目標，或先裁剪片段。 |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 編碼 / 解碼收到不是 Base64 的輸入。空白字元會被忽略，標準與 URL 安全字母表皆可接受。 | 請檢查文字中是否有多餘字元，或結尾被截斷。 |
 | `DECODED_DATA_NOT_TEXT` | 400 | 該 Base64 有效，但解碼後是二進位資料，而非 UTF-8 文字。 | 請改用會儲存為檔案而非顯示文字的工具解碼。 |
 | `PAGE_OUT_OF_RANGE` | 400 | 頁面範圍指定了 PDF 沒有的頁面。 | 請確認頁數，並傳送在頁數範圍內的區間。 |
@@ -210,6 +215,12 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 ## 管線與批次 {#pipeline-codes}
 
 管線與批次請求，對於每個需要套件的步驟，會回傳上述的功能代碼。已在使用中的工作 ID 會回傳 `CONFLICT`，狀態碼為 409。請傳送新的工作 ID。
+
+批次作業完成後，若在封裝時找不到某個已處理的檔案，finalize 作業就會失敗，且不會產生 ZIP。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 封裝批次作業之前，某個已處理的檔案不見了，通常是因為它在批次作業仍在執行時被刪除。 | 重新執行該批次作業。 |
 
 ## 設定 {#settings-codes}
 

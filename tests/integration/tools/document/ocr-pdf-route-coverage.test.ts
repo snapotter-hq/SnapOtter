@@ -303,7 +303,7 @@ describe("ocr-pdf route coverage", () => {
         toolId: "ocr-pdf",
         pool: "ai",
         filename: "scan.pdf",
-        settings: { quality: "fast", language: "en", pages: "1-2" },
+        settings: { quality: "fast", language: "en", pages: "1-2", outputFormat: "text" },
         clientJobId,
         fileId: "file_123",
         kind: "ai-tool",
@@ -359,7 +359,7 @@ describe("ocr-pdf route coverage", () => {
     expect(res.statusCode).toBe(202);
     expect(mocks.enqueueToolJob).toHaveBeenCalledWith(
       expect.objectContaining({
-        settings: { quality: "balanced", language: "en", pages: "1" },
+        settings: { quality: "balanced", language: "en", pages: "1", outputFormat: "text" },
       }),
     );
   });

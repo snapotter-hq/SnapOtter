@@ -5,6 +5,7 @@ import {
   decodeApngFrames,
   encodeApng,
   readApng,
+  sampleApngFrames,
 } from "../../../apps/api/src/lib/apng.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 
@@ -116,5 +117,35 @@ describe("encodeApng", () => {
     // Round-tripping the first frame is byte-comparable in colour, not bytes:
     // the encoder re-deflates it.
     expect(await centrePixel(decoded[0])).toBe(await centrePixel(source[0]));
+  });
+});
+
+describe("sampleApngFrames", () => {
+  const frames = [Buffer.from("a"), Buffer.from("b"), Buffer.from("c"), Buffer.from("d")];
+
+  it("keeps the input untouched when no frame is dropped", () => {
+    expect(sampleApngFrames(frames, [1, 2, 3, 4], 4)).toEqual({
+      frames,
+      delays: [1, 2, 3, 4],
+    });
+  });
+
+  it("keeps evenly spaced frames and folds dropped delays into the kept one", () => {
+    const sample = sampleApngFrames(frames, [100, 100, 100, 100], 2);
+
+    expect(sample.frames).toEqual([frames[0], frames[2]]);
+    // Total duration is unchanged and split evenly: 2 x 100 ms each.
+    expect(sample.delays).toEqual([200, 200]);
+  });
+
+  it("reduces to a single representative frame", () => {
+    const sample = sampleApngFrames(frames, [1, 2, 3, 4], 1);
+
+    expect(sample.frames).toEqual([frames[0]]);
+    expect(sample.delays).toEqual([10]);
+  });
+
+  it("rejects a zero frame count", () => {
+    expect(() => sampleApngFrames(frames, [], 0)).toThrow(RangeError);
   });
 });

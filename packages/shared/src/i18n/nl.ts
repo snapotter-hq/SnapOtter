@@ -53,7 +53,7 @@ export const nl: TranslationKeys = {
     pageNotFoundDescription: "De pagina die je zoekt bestaat niet of is verplaatst.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Voer een breedte of hoogte in",
+    enterWidthOrHeight: "Voer een breedte, hoogte of voorinstelling in",
     enterPercentage: "Voer een schaalpercentage in",
     percentageTooLarge: "Het schaalpercentage is hoger dan het maximum",
     enterTargetSize: "Voer een doelgrootte in",
@@ -720,11 +720,17 @@ export const nl: TranslationKeys = {
     // END conversion-presets
     resize: {
       name: "Afbeelding herschalen",
-      description: "Formaat wijzigen op pixels, percentage of social media-presets",
+      description:
+        "Formaat wijzigen op pixels, percentage of presets voor social media en examenpasfoto's",
     },
     crop: {
       name: "Afbeelding bijsnijden",
       description: "Vrij bijsnijden, beeldverhouding-presets, vormsnit",
+    },
+    "document-scanner": {
+      name: "Document scannen",
+      description:
+        "Detecteer de paginarand, corrigeer de perspectief en maak van een telefoonfoto een platte scan",
     },
     rotate: {
       name: "Afbeelding draaien & spiegelen",
@@ -736,7 +742,8 @@ export const nl: TranslationKeys = {
     },
     compress: {
       name: "Afbeelding comprimeren",
-      description: "Bestandsgrootte verkleinen op kwaliteit of doelgrootte",
+      description:
+        "Verklein de bestandsgrootte op kwaliteit of doelgrootte, of verhoog tot een minimum",
     },
     "compress-image-to-20kb": {
       name: "Afbeelding comprimeren tot 20 KB",
@@ -758,6 +765,11 @@ export const nl: TranslationKeys = {
       name: "Afbeelding comprimeren tot 500 KB",
       description: "Bestandsgrootte van een afbeelding verkleinen tot onder 500 KB",
     },
+    "signature-for-forms": {
+      name: "Handtekening voor formulieren",
+      description:
+        "Snijd de handtekening tot de inkt bij, zet de exacte pixelmaat en blijf onder de KB-limiet",
+    },
     "optimize-for-web": {
       name: "Optimaliseren voor web",
       description:
@@ -774,6 +786,10 @@ export const nl: TranslationKeys = {
     "edit-metadata": {
       name: "Afbeeldingsmetadata bewerken",
       description: "EXIF, IPTC, XMP, GPS, trefwoorden en datums bewerken",
+    },
+    "image-dpi": {
+      name: "Afbeeldings-DPI instellen",
+      description: "Stel de afdrukresolutie (DPI) in of wijzig deze en toon de DPI van het bestand",
     },
     "bulk-rename": {
       name: "Bulk hernoemen",
@@ -1088,7 +1104,8 @@ export const nl: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Beeldverhouding opvullen",
-      description: "Voeg effen kleurbalken toe voor een gewenste beeldverhouding",
+      description:
+        "Pas een video aan op een social beeldverhouding met balken, vervaging of bijsnijden",
     },
     "blur-pad": {
       name: "Wazige opvulling",
@@ -1346,6 +1363,10 @@ export const nl: TranslationKeys = {
       name: "PDF afvlakken",
       description: "Verwerk formulieren en annotaties in de pagina-inhoud",
     },
+    "fill-pdf-form": {
+      name: "PDF-formulier invullen",
+      description: "Typ in de velden van een PDF-formulier en flatten het resultaat",
+    },
     "redact-pdf": {
       name: "PDF zwartlakken",
       description: "Verwijder tekst permanent (geverifieerde echte redactie)",
@@ -1354,6 +1375,10 @@ export const nl: TranslationKeys = {
       name: "PDF naar tekst",
       description: "Extraheer platte tekst uit een PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF naar Excel",
+      description: "Tabellen uit een pdf naar een werkmap exporteren, een blad per tabel",
+    },
     "pdf-to-markdown": {
       name: "PDF naar Markdown",
       description: "Behoudt koppen, lijsten en tabellen waar de PDF ze heeft",
@@ -1361,6 +1386,10 @@ export const nl: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF naar Word",
       description: "Ideaal voor tekst-PDF's; gescande pagina's vereisen OCR",
+    },
+    "extract-pdf-images": {
+      name: "Afbeeldingen uit PDF halen",
+      description: "Haalt de ingesloten afbeeldingen uit een PDF op hun oorspronkelijke resolutie",
     },
     "pdf-metadata": {
       name: "PDF-metadata",
@@ -1405,6 +1434,10 @@ export const nl: TranslationKeys = {
     "csv-json": {
       name: "CSV naar JSON",
       description: "Converteer tussen CSV en JSON, beide richtingen",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel naar SQL",
+      description: "Zet CSV-, TSV- of Excel-gegevens om in SQL CREATE TABLE- en INSERT-opdrachten",
     },
     "json-xml": {
       name: "JSON naar XML",
@@ -1467,6 +1500,11 @@ export const nl: TranslationKeys = {
       cancelNotAllowed:
         "Annuleren lukt niet: je bent afgemeld of mag deze verwerking niet stoppen. Hij loopt nog.",
       cancelFailed: "Annuleren is mislukt. De verwerking loopt nog, probeer het opnieuw.",
+      queuedWaiting: "In de wachtrij, wacht op een vrije plek",
+      queuedPosition: {
+        one: "In de wachtrij, positie 1",
+        other: "In de wachtrij, positie {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Je browser ondersteunt dit mediaformaat niet.",
@@ -1629,6 +1667,12 @@ export const nl: TranslationKeys = {
       compressionMode: "Compressiemodus",
       targetSize: "Doelgrootte",
       quality: "Kwaliteit",
+      minimumSize: "Minimale grootte",
+      submitMinSize: "Verhogen tot {size} KB",
+      minSizeAlready: "Al {size} KB, boven het minimum van {min} KB.",
+      minSizeRaised: "Verhoogd tot {size} KB om het minimum van {min} KB te halen.",
+      minSizeUpscaled: "Opgeschaald naar {width} × {height} om {min} KB te halen.",
+      minSizePadded: "Aangevuld met metadata-opvulling om {min} KB te halen.",
       smallestFile: "Kleinste bestand",
       bestQuality: "Beste kwaliteit",
       submit: "Comprimeren",
@@ -1637,10 +1681,38 @@ export const nl: TranslationKeys = {
       resizedToFit: "Verkleind tot {width} × {height} om binnen {size} KB te passen",
       batchResized:
         "{count} van {total} afbeeldingen zijn verkleind om binnen {size} KB te passen.",
+      framesDroppedToFit: "{kept} van {original} frames behouden om binnen {size} KB te passen",
+      batchFramesDropped:
+        "Bij {count} van {total} afbeeldingen zijn frames weggelaten om binnen {size} KB te passen.",
       progressLabel: "Comprimeren",
       original: "Origineel: {size} KB",
       processed: "Verwerkt: {size} KB",
       saved: "Bespaard: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Maak het papier wit, snijd tot de inkt bij en zet de handtekening op de exacte pixelmaat die het formulier vraagt. De run wordt geweigerd als het resultaat niet onder de groottelimiet past.",
+      preset: "Portaalformaat",
+      presetCustom: "Aangepast formaat",
+      width: "Breedte (px)",
+      height: "Hoogte (px)",
+      background: "Achtergrond",
+      white: "Wit",
+      transparent: "Transparant",
+      format: "Formaat",
+      transparentNeedsPng:
+        "Een transparante achtergrond vereist PNG, dus het bestand wordt als PNG opgeslagen.",
+      maxSizeKb: "Maximale grootte (KB)",
+      capHint:
+        "Past de handtekening op de exacte pixelmaat niet onder deze limiet, dan mislukt de run met de getallen in plaats van een te groot bestand terug te geven.",
+      threshold: "Inktdrempel",
+      thresholdHint: "Lager houdt alleen donkere streken; hoger houdt ook vage penstreken.",
+      enterSize: "Voer eerst de exacte pixelmaat en een groottelimiet in.",
+      submit: "Handtekening voorbereiden",
+      submitBatch: "{count} handtekeningen voorbereiden",
+      progressLabel: "Handtekening voorbereiden",
+      progressLabelBatch: "{count} handtekeningen voorbereiden",
+      resultSize: "{size} KB op {width} x {height} px",
     },
     resize: {
       auto: "Automatisch",
@@ -1673,6 +1745,17 @@ export const nl: TranslationKeys = {
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       maxPercentageExceeded: "Gebruik een schaal van 1 tot {max}%.",
     },
+    examPresets: {
+      title: "Examen- en identiteitsfoto",
+      note: "Officiële foto- en handtekeningformaten voor sollicitaties, toelatingen en visa. Comprimeer tot de KB-limiet voordat je uploadt.",
+      photo: "Foto",
+      signature: "Handtekening",
+      noPixels: "Geen pixelformaat",
+      kbRange: "{min}-{max} KB",
+      kbMax: "Tot {max} KB",
+      source: "Bron:",
+      checked: "gecontroleerd op {date}",
+    },
     crop: {
       width: "Breedte",
       height: "Hoogte",
@@ -1696,6 +1779,25 @@ export const nl: TranslationKeys = {
       submitBatch: "Bijsnijden ({count} bestanden)",
       progressLabel: "Bijsnijden",
       free: "Vrij",
+    },
+    "document-scanner": {
+      mode: "Uitvoer",
+      color: "Kleur",
+      grayscale: "Grijstinten",
+      blackWhite: "Zwart-wit",
+      autoDetect: "Paginaranden automatisch detecteren",
+      autoDetectHint:
+        "Zet dit uit en stel de vier hoeken handmatig in als de pagina niet afsteekt tegen de achtergrond.",
+      corners: "Paginahoeken (% van breedte en hoogte)",
+      topLeft: "Linksboven",
+      topRight: "Rechtsboven",
+      bottomRight: "Rechtsonder",
+      bottomLeft: "Linksonder",
+      x: "X",
+      y: "Y",
+      scan: "Document scannen",
+      scanBatch: "{count} documenten scannen",
+      scanning: "Document wordt gescand...",
     },
     rotate: {
       rotate90CounterClockwise: "90° linksom draaien",
@@ -1845,6 +1947,28 @@ export const nl: TranslationKeys = {
       progressLabel: "Metadata schrijven",
       inspectFailed: "Bestand inspecteren mislukt",
     },
+    "image-dpi": {
+      targetDpi: "Doel-DPI",
+      mode: "Modus",
+      metadataOnly: "Alleen de tag wijzigen",
+      resample: "Pixels opnieuw bemonsteren",
+      currentDpi: "Huidige DPI",
+      noDensity: "Geen DPI gevonden",
+      noDensityHint:
+        "Deze afbeelding heeft geen DPI, dus de pixels blijven gelijk en de nieuwe waarde bepaalt alleen de afdrukgrootte.",
+      readingDpi: "DPI lezen...",
+      dpiReadFailed:
+        "De DPI van deze afbeelding kon niet worden gelezen. Je kunt er alsnog een instellen.",
+      metadataOnlyOutcome:
+        "De pixels blijven {width} x {height}. Afdruk op {widthIn} x {heightIn} inch.",
+      resampleOutcome:
+        "Afdruk op {widthIn} x {heightIn} inch. De pixels worden {width} x {height}.",
+      unsupportedFormat:
+        "Dit formaat kan geen afdrukresolutie opslaan. Converteer het eerst naar PNG, JPEG of TIFF.",
+      submit: "DPI instellen",
+      submitBatch: "DPI instellen ({count} bestanden)",
+      progressLabel: "DPI instellen",
+    },
     "bulk-rename": {
       pattern: "Patroon",
       patternHint: "Variabelen: {{index}}, {{padded}}, {{original}}",
@@ -1938,6 +2062,35 @@ export const nl: TranslationKeys = {
         other: "{count} pagina's converteren",
       },
       downloadAllZip: "Alles downloaden (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Pagina's",
+      allPages: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10. Laat leeg om elke pagina te lezen.",
+      minSize: "Minimale grootte (px)",
+      minSizeHint:
+        "Slaat afbeeldingen over die smaller of lager zijn dan dit. 0 behoudt elke grootte.",
+      outputFormat: "Uitvoerformaat",
+      formatOriginal: "Origineel behouden",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Origineel behouden gebruikt de bytes die in de PDF zijn opgeslagen. CMYK- en gemaskeerde afbeeldingen worden naar PNG geconverteerd zodat ze goed openen.",
+      submit: "Afbeeldingen extraheren",
+      submitBatch: "Afbeeldingen uit {count} PDF's halen",
+      progressLabel: "Afbeeldingen worden geëxtraheerd",
+      resultCount: {
+        one: "{count} afbeelding geëxtraheerd",
+        other: "{count} afbeeldingen geëxtraheerd",
+      },
+      skippedSmall: {
+        one: "{count} kleinere afbeelding overgeslagen",
+        other: "{count} kleinere afbeeldingen overgeslagen",
+      },
+      skippedLarge: {
+        one: "{count} afbeelding was te groot om te extraheren",
+        other: "{count} afbeeldingen waren te groot om te extraheren",
+      },
     },
     favicon: {
       preview: "Voorbeeld",
@@ -2274,6 +2427,13 @@ export const nl: TranslationKeys = {
       pages: "Pagina's",
       pagesPlaceholder: "alles, 1-3, 5",
       pagesHint: "Voer paginanummers of bereiken in (bijv. 1-3, 5, 8-10). Max 50 pagina's.",
+      outputFormat: "Uitvoer",
+      outputText: "Platte tekst (.txt)",
+      outputPdf: "Doorzoekbare pdf",
+      outputPdfHint:
+        "Een doorzoekbare pdf vereist de kwaliteit Snel. Schakel over naar Snel of kies platte tekst.",
+      submitPdf: "Doorzoekbare pdf maken",
+      submitBatchPdf: "Doorzoekbare pdf's maken ({count} bestanden)",
       submit: "Tekst extraheren",
       submitBatch: "Tekst extraheren ({count} bestanden)",
       progressLabel: "Tekst uit PDF extraheren",
@@ -2864,6 +3024,9 @@ export const nl: TranslationKeys = {
       channels: "Kanalen",
       colorSpace: "Kleurruimte",
       density: "Dichtheid",
+      dpiValue: "{dpi} DPI",
+      printSize: "Afdrukformaat",
+      printSizeValue: "{widthIn} x {heightIn} inch ({widthCm} x {heightCm} cm)",
       bitDepth: "Bitdiepte",
       progressive: "Progressief",
       pages: "Pagina's",
@@ -3651,6 +3814,18 @@ export const nl: TranslationKeys = {
       progressLabel: "Converteren",
     },
     "compress-video": {
+      mode: "Modus",
+      modeQuality: "Kwaliteit",
+      modeTargetSize: "Doelgrootte",
+      preset: "Groottevoorinstelling",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-mail",
+      presetCustom: "Aangepast",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Past het beeld in je doel door een bitrate te kiezen. Doelen die te klein zijn voor een kijkbaar beeld mislukken in plaats van een diashow op te leveren.",
+      targetReached: "Doel van {target} gehaald (resultaat: {size}).",
       quality: "Compressie",
       light: "Licht",
       balanced: "Gebalanceerd",
@@ -3760,11 +3935,23 @@ export const nl: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Doelverhouding",
+      presetReels: "9:16 - Reels, TikTok, Shorts (staand)",
+      presetFeed: "4:5 - Instagram-feed",
+      presetSquare: "1:1 - Instagram-vierkant",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Aangepaste verhouding",
+      fill: "Vulling",
+      fillPad: "Vullen met kleur",
+      fillBlur: "Vervagde achtergrond",
+      fillCrop: "Bijsnijden om te vullen",
+      ratioW: "Breedteverhouding",
+      ratioH: "Hoogteverhouding",
+      blur: "Vervagingssterkte",
       color: "Achtergrondkleur",
       colorHint: "HEX-kleur, bijv. #000000",
-      submit: "Opvullen",
-      submitBatch: "Opvullen ({count} bestanden)",
-      progressLabel: "Opvullen",
+      submit: "Formatteren",
+      submitBatch: "Formatteren ({count} bestanden)",
+      progressLabel: "Formatteren",
     },
     "blur-pad": {
       target: "Doelverhouding",
@@ -3908,6 +4095,12 @@ export const nl: TranslationKeys = {
     },
     "convert-audio": {
       format: "Uitvoerformaat",
+      mode: "Modus",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Doelgrootte",
+      targetSize: "Doelbestandsgrootte",
+      targetSizeHint: "MP3 en M4A kiezen de bitrate die op of onder deze grootte blijft.",
+      targetReached: "Doel gehaald: {size} van {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Samplefrequentie (Hz)",
       sampleRatePreserve: "Origineel behouden",
@@ -4253,6 +4446,7 @@ export const nl: TranslationKeys = {
     "nup-pdf": {
       perSheet: "Pagina's per vel",
       border: "Paginakaders",
+      margin: "Marge (punten)",
       submit: "Rangschikken",
       submitBatch: "Rangschikken ({count} bestanden)",
       progressLabel: "Rangschikken",
@@ -4299,6 +4493,19 @@ export const nl: TranslationKeys = {
       submit: "Afvlakken",
       submitBatch: "Afvlakken ({count} bestanden)",
       progressLabel: "Afvlakken",
+    },
+    "fill-pdf-form": {
+      loading: "Formuliervelden lezen…",
+      noFields: "Geen invulbare formuliervelden gevonden in deze PDF.",
+      noFieldsHint: "Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      signature:
+        "Deze PDF heeft alleen handtekeningvelden. Gebruik PDF ondertekenen om een handtekening toe te voegen.",
+      readOnly: "alleen-lezen",
+      readError: "Deze PDF kon niet worden gelezen.",
+      flatten: "Formulier flatten na invullen",
+      flattenHint: "Geflatten waarden kunnen daarna niet meer worden bewerkt.",
+      submit: "PDF invullen",
+      progressLabel: "Formulier invullen",
     },
     "sign-pdf": {
       savedSignature: "opgeslagen handtekening",
@@ -4354,6 +4561,29 @@ export const nl: TranslationKeys = {
         "{count} van de {total} pagina's hebben geen leesbare tekstlaag, dus hun deel van de .txt kan onleesbaar zijn. OCR kan die pagina's lezen.",
       partlyUnreadablePages:
         "Op {count} van de {total} pagina's staat een deel van de tekst in een lettertype dat niet naar leesbare tekens verwijst, dus die regels kunnen onleesbaar zijn in de .txt. OCR kan ze lezen.",
+    },
+    "pdf-to-excel": {
+      mode: "Extractie",
+      modeTables: "Alleen tabellen",
+      modeTablesHint:
+        "Een blad per gevonden tabel. Vindt tabellen die met lijnen zijn getekend; een tabel die alleen met witruimte is opgebouwd kan cellen samenvoegen of splitsen.",
+      modeText: "Alle tekst",
+      modeTextHint:
+        "Een blad per pagina, een rij per tekstregel. Gebruik dit als de tabellen geen lijnen hebben en de modus alleen tabellen niets vindt.",
+      output: "Uitvoer",
+      outputXlsx: "Excel-werkmap (.xlsx)",
+      outputCsv: "CSV-bestanden (.zip)",
+      pages: "Pagina's",
+      pagesPlaceholder: "Alle pagina's",
+      pagesHint: "bijv. 1-3, 5, 8-10",
+      submit: "Naar Excel exporteren",
+      submitBatch: "Naar Excel exporteren ({count} bestanden)",
+      progressLabel: "Tabellen extraheren",
+      scannedHint:
+        "Deze pdf bevat geen leesbare tekst om te extraheren. OCR kan hem lezen, maar dat duurt langer en vereist dat het OCR-AI-pakket is geïnstalleerd.",
+      runOcr: "OCR uitvoeren op deze pdf",
+      scannedPages:
+        "{count} van de {total} pagina's bevatte geen tekst en is overgeslagen. Voer eerst OCR uit op die pagina's als ze tabellen bevatten.",
     },
     "pdf-to-markdown": {
       submit: "Converteren naar Markdown",
@@ -4436,6 +4666,19 @@ export const nl: TranslationKeys = {
       submit: "Converteren",
       submitBatch: "Converteren ({count} bestanden)",
       progressLabel: "Converteren",
+    },
+    "csv-to-sql": {
+      tableName: "Tabelnaam",
+      dialect: "SQL-dialect",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE opnemen",
+      rowsPerInsert: "Rijen per INSERT",
+      sheet: "Werkbladnummer",
+      submit: "Naar SQL omzetten",
+      submitBatch: "Naar SQL omzetten ({count} bestanden)",
+      progressLabel: "Omzetten",
     },
     "json-xml": {
       pretty: "Opgemaakte uitvoer",
@@ -6218,6 +6461,12 @@ export const nl: TranslationKeys = {
     resetFailed:
       "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "De lengte van de audio kon niet worden gelezen, dus een doelgrootte kan niet worden berekend. Gebruik de bitratemodus.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Doelgrootte werkt met MP3- en M4A-uitvoer. Kies een van deze of schakel over naar de bitratemodus.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Het doel is te klein voor de lengte van de audio, zelfs bij de laagste ondersteunde bitrate. Kies een groter doel of een korter fragment.",
       MFA_ENROLLMENT_REQUIRED:
         "Uw beheerder vereist tweefactorauthenticatie. Stel dit in om door te gaan.",
       ANALYSIS_EXPIRED: "Deze analyse is verlopen. Begin opnieuw.",
@@ -6256,6 +6505,8 @@ export const nl: TranslationKeys = {
       NOT_ANIMATED:
         "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
+      NO_SIGNATURE_INK:
+        "Bij deze drempel is geen handtekeninginkt gevonden. Verhoog de drempel of upload een donkerdere scan.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",
       OIDC_DISCOVERY_TIMEOUT: "De single sign-on-provider reageerde niet op tijd.",
       OIDC_END_SESSION_INVALID: "Het uitlogadres van de single sign-on is niet geldig.",
@@ -6320,12 +6571,18 @@ export const nl: TranslationKeys = {
         "Deze PDF is beschadigd. Haal hem door de tool PDF repareren en probeer het opnieuw.",
       PDF_PASSWORD_PROTECTED:
         "Deze PDF is met een wachtwoord beveiligd. Ontgrendel hem met de tool PDF ontgrendelen en probeer het opnieuw.",
+      NO_FORM_FIELDS:
+        "Deze PDF heeft geen invulbare formuliervelden. Scans en XFA-formulieren kunnen hier niet worden ingevuld.",
+      XFA_FORM_UNSUPPORTED:
+        "Deze PDF gebruikt een XFA-formulier, dat deze tool niet kan invullen. Exporteer het eerst naar een standaard AcroForm-PDF.",
       SVG_TOO_COMPLEX:
         "Deze SVG doet te lang over het renderen. Vereenvoudig de filters of herhaalde vormen en probeer het opnieuw.",
       IMAGE_TOO_LARGE:
         "Deze afbeelding is te groot om te verwerken. Verklein de afmetingen en probeer het opnieuw.",
       RESULT_TOO_LARGE:
         "Het resultaat van deze instellingen zou te groot worden. Gebruik een kleinere afbeelding of instellingen die een kleiner resultaat geven.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Het formaat van dit bestand kan geen afdrukresolutie opslaan. Converteer het naar PNG, JPEG of TIFF en probeer het opnieuw.",
       NO_AUDIO_TRACK:
         "Dit bestand heeft geen audiospoor. Kies een bestand met audio en probeer het opnieuw.",
       IMAGE_UNDECODABLE:
@@ -6338,6 +6595,8 @@ export const nl: TranslationKeys = {
         "Er is geen gezicht gevonden. Upload een scherpe foto van voren met goede belichting.",
       TARGET_SIZE_UNREACHABLE:
         "Dit bestand kan niet klein genoeg worden gemaakt voor de doelgrootte. Probeer een groter doel.",
+      MIN_SIZE_UNREACHABLE:
+        "Dit bestand kan niet groot genoeg worden gemaakt voor de minimale grootte. Probeer een kleinere minimale grootte.",
       TOO_MANY_PAGES:
         "Deze pdf heeft te veel pagina's om in één keer te verwerken. Kies minder pagina's en probeer het opnieuw.",
       METADATA_DAMAGED:
@@ -6494,6 +6753,7 @@ export const nl: TranslationKeys = {
     zoomControls: "Zoombediening",
     dragToReorder: "Sleep om te herordenen",
     resultResizedToFit: "Verkleind om binnen de doelgrootte te passen",
+    resultFramesDropped: "Frames weggelaten om binnen de doelgrootte te passen",
     resultMissedTarget: "Doelgrootte niet gehaald",
     reverseOrder: "Volgorde omkeren",
     removeFile: "{name} verwijderen",

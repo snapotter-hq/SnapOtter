@@ -221,7 +221,9 @@ def test_idle_eviction_never_runs_during_a_request(monkeypatch):
     assert entry.last_used > started - 1_000
     assert session_cache.evict_idle(entry.last_used + 59) == 0
     assert session_cache._entries
-    assert session_cache.evict_idle(entry.last_used + 60) == 1
+    # `(last_used + 60) - last_used` can round to 59.999... in float, so step a
+    # hair past the timeout instead of asserting on an unrepresentable boundary.
+    assert session_cache.evict_idle(entry.last_used + 60.001) == 1
 
 
 def test_failed_create_leaves_no_entry():

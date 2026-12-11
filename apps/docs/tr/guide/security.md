@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter için güvenlik sıkılaştırma rehberi. Kapsayıcı güvenliği, ağ yalıtımı, Docker secrets, Kubernetes dağıtımı ve uyumluluk çıktıları."
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 07b687d18fad
+i18n_output_hash: 6171346c95fb
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-İmaj SBOM'ları ve taramaları, o sürüm için yayımlanan mimariye özgü imajı birebir yansıtır. Arşiv SBOM'ları ve taramaları, önceden derlenmiş arşivi ayrı olarak tanımlar. Dağıtımdan sonra kurulan yapay zeka model paketleri çalışma zamanında indirildikleri için bu SBOM'lara dahil değildir.
+İmaj SBOM'ları ve taramaları, o sürüm için yayımlanan mimariye özgü imajı birebir yansıtır. Arşiv SBOM'ları ve taramaları, önceden derlenmiş arşivi ayrı olarak tanımlar. Dağıtımdan sonra kurulan yapay zeka model paketleri çalışma zamanında indirildikleri için bu SBOM'lara dahil değildir. Yerleşik Redis kaynaktan derlendiği için imaj SBOM'unda yer alır ancak Trivy raporunda yer almaz. Zamanlanmış Embedded Redis Freshness workflow'u sabitlenen sürümü upstream ile karşılaştırır ve sapma alarmı olarak görev yapar.
 :::

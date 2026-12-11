@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 安全加固指南。容器安全、网络隔离、Docker 密钥、Kubernetes 部署以及合规产物。"
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 270f33d84cf8
+i18n_output_hash: 3f6c77315dfb
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-镜像 SBOM 和扫描结果反映的是该发布所发布的、特定于架构的确切镜像。归档 SBOM 和扫描结果则单独描述预构建归档。部署后安装的 AI 模型捆绑包不包含在这些 SBOM 中，因为它们是在运行时下载的。
+镜像 SBOM 和扫描结果反映的是该发布所发布的、特定于架构的确切镜像。归档 SBOM 和扫描结果则单独描述预构建归档。部署后安装的 AI 模型捆绑包不包含在这些 SBOM 中，因为它们是在运行时下载的。内置 Redis 从源码构建，因此会出现在镜像 SBOM 中，但不会出现在 Trivy 报告中。定时运行的 Embedded Redis Freshness workflow 会将固定的版本与上游比较，作为版本漂移警报。
 :::
