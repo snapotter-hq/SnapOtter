@@ -182,21 +182,21 @@ describe("settings nav filtering", () => {
 
   describe("Roles tab and section permission alignment (#1549)", () => {
     it("hides Roles tab when a custom role has users:manage without audit:read", async () => {
-      mockAuth(["users:manage"], true);
+      mockAuth(["settings:read", "users:manage"], true);
       const visible = await renderedNavLabels();
       expect(visible).toContain(nav.people);
       expect(visible).not.toContain(nav.roles);
     });
 
     it("shows Roles tab when a custom role has audit:read without users:manage", async () => {
-      mockAuth(["audit:read"], true);
+      mockAuth(["settings:read", "audit:read"], true);
       const visible = await renderedNavLabels();
       expect(visible).toContain(nav.roles);
       expect(visible).not.toContain(nav.people);
     });
 
     it("hides role create, edit, and delete controls when the user lacks security:manage", async () => {
-      mockAuth(["audit:read"], true);
+      mockAuth(["settings:read", "audit:read"], true);
       render(createElement(RolesSection));
 
       expect(await screen.findByText("reviewer")).toBeInTheDocument();
@@ -228,7 +228,7 @@ describe("settings nav filtering", () => {
       expect(screen.getByText(en.settings.roles.newRoleHeading)).toBeInTheDocument();
       expect(screen.getAllByPlaceholderText(en.settings.roles.roleNamePlaceholder)).toHaveLength(2);
 
-      mockAuth(["audit:read"], true);
+      mockAuth(["settings:read", "audit:read"], true);
       view.rerender(createElement(RolesSection));
 
       expect(screen.queryByText(en.settings.roles.newRoleHeading)).toBeNull();
@@ -244,13 +244,13 @@ describe("settings nav filtering", () => {
     });
 
     it("shows API Keys tab when a custom role has apikeys:own", async () => {
-      mockAuth(["apikeys:own"], true);
+      mockAuth(["settings:read", "apikeys:own"], true);
       const visible = await renderedNavLabels();
       expect(visible).toContain(nav.apiKeys);
     });
 
     it("shows API Keys tab when a custom role has only apikeys:all", async () => {
-      mockAuth(["apikeys:all"], true);
+      mockAuth(["settings:read", "apikeys:all"], true);
       const visible = await renderedNavLabels();
       expect(visible).toContain(nav.apiKeys);
     });
@@ -280,11 +280,10 @@ describe("settings nav filtering", () => {
   });
 
   describe("System and Tools tab and section permission alignment (#3999)", () => {
-    it("hides System Settings and Tools tabs when a custom role has settings:write without settings:read", async () => {
+    it("renders no Settings dialog when the role has settings:write without settings:read", async () => {
       mockAuth(["settings:write"], true);
-      const visible = await renderedNavLabels();
-      expect(visible).not.toContain(nav.systemSettings);
-      expect(visible).not.toContain(nav.tools);
+      render(createElement(SettingsDialog, { open: true, onClose: () => {} }));
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("hides System Settings and Tools tabs when a custom role has settings:read without settings:write", async () => {

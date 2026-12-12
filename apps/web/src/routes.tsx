@@ -94,6 +94,17 @@ function PageLoader() {
 }
 
 /**
+ * A restricted no-login instance has no shared file library (#778), so the page
+ * itself is unreachable even from a bookmark.
+ */
+function LibraryGuard({ children }: { children: ReactNode }) {
+  const { loading, libraryEnabled } = useAuth();
+  if (loading) return <PageLoader />;
+  if (!libraryEnabled) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+/**
  * Everything that wraps every page. A layout route rather than JSX nesting
  * because useBlocker (the navigation guard) requires a data router.
  */
@@ -147,7 +158,14 @@ export const routes: RouteObject[] = [
       { path: "/login", element: <LoginPage /> },
       { path: "/change-password", element: <ChangePasswordPage /> },
       { path: "/automate", element: <AutomatePage /> },
-      { path: "/files", element: <FilesPage /> },
+      {
+        path: "/files",
+        element: (
+          <LibraryGuard>
+            <FilesPage />
+          </LibraryGuard>
+        ),
+      },
       { path: "/privacy", element: <PrivacyPolicyPage /> },
       { path: "/editor", element: <EditorPage /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but

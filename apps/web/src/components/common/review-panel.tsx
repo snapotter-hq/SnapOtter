@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ariaKeyShortcuts,
   DOWNLOAD_SHORTCUT,
@@ -131,6 +132,7 @@ export function ReviewPanel({
   warnings,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
   const navigate = useNavigate();
   const settingsLoaded = useSettingsStore((s) => s.loaded);
   const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
@@ -491,7 +493,7 @@ export function ReviewPanel({
 
       {/* Result already auto-saved to the library: show where it went
           instead of the manual save link (avoids duplicate saves). */}
-      {!isDataOutput && savedLibraryFileId && (
+      {libraryEnabled && !isDataOutput && savedLibraryFileId && (
         <div className="flex items-center justify-center gap-1.5 text-xs text-success-ink">
           <CheckCircle2 className="h-3 w-3" />
           {t.toolPage.savedToFiles}
@@ -502,49 +504,54 @@ export function ReviewPanel({
       )}
 
       {/* Save to Files -- subtle text link */}
-      {!isDataOutput && !settingsOwnsDownload && !savedLibraryFileId && downloadUrl != null && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={handleSaveToFiles}
-            disabled={
-              saveStatus === "saving" ||
-              saveStatus === "saved" ||
-              (saveStatus === "error" && (saveFailure === "expired" || saveFailure === "tooLarge"))
-            }
-            className={cn(
-              "text-xs flex items-center gap-1.5 transition-colors",
-              saveStatus === "saved"
-                ? "text-success-ink"
-                : saveStatus === "error"
-                  ? "text-destructive-ink"
-                  : "text-muted-foreground hover:text-foreground disabled:opacity-50",
-            )}
-          >
-            {saveStatus === "saved" ? (
-              <CheckCircle2 className="h-3 w-3" />
-            ) : saveStatus === "error" ? (
-              <AlertCircle className="h-3 w-3" />
-            ) : saveStatus === "saving" ? (
-              <div className="h-3 w-3 border-1.5 border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <FolderPlus className="h-3 w-3" />
-            )}
-            {saveStatus === "saving"
-              ? t.common.saving
-              : saveStatus === "saved"
-                ? t.toolPage.savedToFiles
-                : saveStatus === "error"
-                  ? {
-                      expired: t.toolPage.resultExpired,
-                      quota: t.toolPage.libraryFull,
-                      tooLarge: t.errors.fileTooLarge,
-                      generic: t.common.error,
-                    }[saveFailure]
-                  : t.toolPage.saveToFiles}
-          </button>
-        </div>
-      )}
+      {libraryEnabled &&
+        !isDataOutput &&
+        !settingsOwnsDownload &&
+        !savedLibraryFileId &&
+        downloadUrl != null && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={handleSaveToFiles}
+              disabled={
+                saveStatus === "saving" ||
+                saveStatus === "saved" ||
+                (saveStatus === "error" &&
+                  (saveFailure === "expired" || saveFailure === "tooLarge"))
+              }
+              className={cn(
+                "text-xs flex items-center gap-1.5 transition-colors",
+                saveStatus === "saved"
+                  ? "text-success-ink"
+                  : saveStatus === "error"
+                    ? "text-destructive-ink"
+                    : "text-muted-foreground hover:text-foreground disabled:opacity-50",
+              )}
+            >
+              {saveStatus === "saved" ? (
+                <CheckCircle2 className="h-3 w-3" />
+              ) : saveStatus === "error" ? (
+                <AlertCircle className="h-3 w-3" />
+              ) : saveStatus === "saving" ? (
+                <div className="h-3 w-3 border-1.5 border-current border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <FolderPlus className="h-3 w-3" />
+              )}
+              {saveStatus === "saving"
+                ? t.common.saving
+                : saveStatus === "saved"
+                  ? t.toolPage.savedToFiles
+                  : saveStatus === "error"
+                    ? {
+                        expired: t.toolPage.resultExpired,
+                        quota: t.toolPage.libraryFull,
+                        tooLarge: t.errors.fileTooLarge,
+                        generic: t.common.error,
+                      }[saveFailure]
+                    : t.toolPage.saveToFiles}
+            </button>
+          </div>
+        )}
 
       {/* Next tools -- continue with the result the panel is showing */}
       {!processing && nextTools.length > 0 && (

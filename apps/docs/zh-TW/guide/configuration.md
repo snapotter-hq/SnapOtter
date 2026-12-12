@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 67b6a86cf791
 i18n_provenance: machine
-i18n_output_hash: c14e49de8a11
+i18n_output_hash: dfdd37cc05b7
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ i18n_hash_version: 2
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 是否要求登入。設為 `false` 時完全不使用帳號，每個請求都擁有管理員權限，因此請僅在受信任的網路中使用。 |
+| `AUTH_ENABLED` | `true` | 是否要求登入。設為 `false` 時完全不使用帳號執行。訪客隨後以設定的匿名角色執行，預設為 admin，因此請僅在受信任的網路中使用此預設值。 |
+| `ANONYMOUS_ROLE` | `admin` | 關閉驗證時授予合成匿名使用者的角色。預設值 `admin` 保留對每個要求的完整存取權，即原有行為。像 `user` 這樣的受限角色可以執行工具，但無法變更執行個體設定或管理使用者，共用檔案庫也會關閉，訪客永遠看不到彼此的檔案。該角色必須存在並保留 `tools:use` 與 `files:own`，否則訪客無法執行任何內容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理員帳號的使用者名稱。僅在首次執行時使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理員帳號的密碼。首次登入後請立即變更。 |
 | `MAX_USERS` | `0`（無限制） | 已註冊使用者帳號的數量上限。設為 0 表示無限制。 |

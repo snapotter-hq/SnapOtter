@@ -127,7 +127,8 @@ Common environment variables (set on the `snapotter` service). Use `0` for unlim
 | `DATABASE_URL` | (unset) | PostgreSQL connection string, and the connection every request is served on. Required for the Compose stack. Leave it and `REDIS_URL` unset and the container runs its own PostgreSQL and Redis. |
 | `DATABASE_MIGRATION_URL` | (unset) | Privileged connection for migrations and grants, opened at boot and closed before the first request. Set it and `DATABASE_URL` becomes a role that can only read and write rows. Leave it unset to run single-role. |
 | `REDIS_URL` | (unset) | Redis connection string. Same rule as `DATABASE_URL`. |
-| `AUTH_ENABLED` | `true` | Set `false` to run without login (creates a synthetic anonymous admin). |
+| `AUTH_ENABLED` | `true` | Set `false` to run without login. Visitors then run as the `ANONYMOUS_ROLE` user, admin by default. |
+| `ANONYMOUS_ROLE` | `admin` | Role for the no-login anonymous user. A restricted role such as `user` runs tools without instance settings or the shared file library. |
 | `DEFAULT_USERNAME` | `admin` | Initial admin username. |
 | `DEFAULT_PASSWORD` | `admin` | Initial admin password. Change this for any non-local deployment. |
 | `MAX_UPLOAD_SIZE_MB` | `0` | Max upload size in MB. `0` is unlimited. |

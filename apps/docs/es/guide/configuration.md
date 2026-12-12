@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 67b6a86cf791
 i18n_provenance: machine
-i18n_output_hash: ca3301300d96
+i18n_output_hash: a0221276d10d
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Los dos valores booleanos de abajo solo aceptan `true` y `false`. Cualquier otra
 
 | Variable | Predeterminado | Descripción |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige un inicio de sesión. Ponlo a `false` para funcionar sin ninguna cuenta, lo que concede permisos de administrador a todas las solicitudes, así que resérvalo para una red de confianza. |
+| `AUTH_ENABLED` | `true` | Exige un inicio de sesión. Ponlo a `false` para funcionar sin ninguna cuenta. El visitante pasa a ejecutarse con el rol anónimo configurado, que por defecto es admin, así que reserva ese valor para una red de confianza. |
+| `ANONYMOUS_ROLE` | `admin` | Rol que recibe el usuario anónimo sintético mientras la autenticación está desactivada. El valor predeterminado `admin` conserva el acceso total en cada solicitud, el comportamiento histórico. Un rol restringido como `user` puede ejecutar herramientas, pero no cambiar la configuración de la instancia ni gestionar usuarios, y la biblioteca de archivos compartida se desactiva para que los visitantes nunca vean los archivos de otros. El rol debe existir y conservar `tools:use` y `files:own`, o los visitantes no podrán ejecutar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nombre de usuario de la cuenta de administrador inicial. Solo se usa en la primera ejecución. |
 | `DEFAULT_PASSWORD` | `admin` | Contraseña de la cuenta de administrador inicial. Cámbiala tras el primer inicio de sesión. |
 | `MAX_USERS` | `0` (ilimitado) | Número máximo de cuentas de usuario registradas. Ponlo a 0 para ilimitado. |

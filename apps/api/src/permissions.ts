@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { db, schema } from "./db/index.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
+import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabled } from "./lib/file-library.js";
 import { resolveCanonicalToolId } from "./lib/pool.js";
 import { type AuthUser, getAuthUser } from "./plugins/auth.js";
 
@@ -468,6 +469,30 @@ export async function requireFileAccess(
     !(await hasEffectivePermission(user, "files:all"))
   ) {
     reply.status(403).send({ error: "Insufficient permissions", code: "FORBIDDEN" });
+    return null;
+  }
+
+  return user;
+}
+
+/**
+ * Gate the library routes on the library being available at all. A no-login
+ * instance with a restricted anonymous role has no library because every
+ * visitor is the same synthetic user (#778). The check runs before the resource
+ * is resolved, so a caller never learns whether an id exists.
+ */
+export async function requireLibraryAccess(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<AuthUser | null> {
+  const user = await requireFileAccess(request, reply);
+  if (!user) return null;
+
+  if (!isFileLibraryEnabled()) {
+    reply.status(403).send({
+      error: "The file library is disabled on this instance",
+      code: FILE_LIBRARY_DISABLED_CODE,
+    });
     return null;
   }
 

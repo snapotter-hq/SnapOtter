@@ -77,7 +77,7 @@ import {
   pdfFirstPagePreview,
   videoPosterPreview,
 } from "../modality/preview.js";
-import { hasEffectivePermission, requireFileAccess } from "../permissions.js";
+import { hasEffectivePermission, requireLibraryAccess } from "../permissions.js";
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -234,7 +234,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       }>,
       reply: FastifyReply,
     ) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const limit = parseInt(request.query.limit ?? "50", 10) || 50;
@@ -297,7 +297,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
     "/api/v1/files/upload",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
       const userId = user.id;
 
@@ -581,7 +581,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     "/api/v1/files/:id",
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
@@ -672,7 +672,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     "/api/v1/files/:id/download",
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
@@ -726,7 +726,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
     "/api/v1/files/download",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const parsed = downloadFilesSchema.safeParse(request.body);
@@ -871,7 +871,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     "/api/v1/files/:id/thumbnail",
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
@@ -1055,7 +1055,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
     "/api/v1/files",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const parsed = deleteFilesSchema.safeParse(request.body);
@@ -1177,7 +1177,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    *   toolId: the tool that produced this result
    */
   app.post("/api/v1/files/save-result", async (request: FastifyRequest, reply: FastifyReply) => {
-    const user = await requireFileAccess(request, reply);
+    const user = await requireLibraryAccess(request, reply);
     if (!user) return reply;
     const userId = user.id;
 

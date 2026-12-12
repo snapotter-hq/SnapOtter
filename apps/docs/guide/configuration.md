@@ -29,7 +29,8 @@ The two booleans below accept only `true` and `false`. Anything else, `1` or `ye
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all, which grants every request admin rights, so keep that to a trusted network. |
+| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all. The visitor then runs as the configured anonymous role, which defaults to admin, so keep the default only on a trusted network. |
+| `ANONYMOUS_ROLE` | `admin` | Role the synthetic anonymous user gets while authentication is off. The default `admin` keeps full access for every request, the historical behavior. A restricted role such as `user` can run tools but cannot change instance settings or manage users, and the shared file library is turned off so visitors never see each other's files. The role must exist and keep `tools:use` and `files:own`, or visitors cannot run anything. |
 | `DEFAULT_USERNAME` | `admin` | Username for the initial admin account. Only used on first run. |
 | `DEFAULT_PASSWORD` | `admin` | Password for the initial admin account. Change this after first login. |
 | `MAX_USERS` | `0` (unlimited) | Maximum number of registered user accounts. Set to 0 for unlimited. |

@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理用户、内置角色与自定义角色、权限、API 密钥、团队、会话以及审计日志。"
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 274d7b178c24
+i18n_output_hash: 1bd4c5be8140
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ SnapOtter 提供三个内置角色、17 项细粒度权限，并支持带可选�
 
 ### 禁用身份验证 {#disabling-authentication}
 
-设置 `AUTH_ENABLED=false` 以完全禁用身份验证。在此模式下，所有请求都会使用一个带 `admin` 角色的合成匿名用户。无需登录。
+设置 `AUTH_ENABLED=false` 可完全禁用身份验证。在此模式下，每个请求都以合成匿名用户运行，其角色来自 `ANONYMOUS_ROLE`（默认 `admin`）。对于公开实例，请设置像 `user` 这样的受限角色：访客可以运行工具，但共享文件库会关闭，实例设置遵循该角色的权限。两种情况下都无需登录。
 
 ::: warning 
-禁用身份验证会向任何能访问该实例的人授予完整的管理员权限。仅在受信任的环境中使用。
+将 `ANONYMOUS_ROLE` 保留为 `admin` 会向任何能访问该实例的人授予完整的管理员权限。请仅在受信任的网络中使用。受限角色仍共享同一身份，无法区分访客；因此文件库保持关闭。
 :::
 
 ## 内置角色 {#built-in-roles}

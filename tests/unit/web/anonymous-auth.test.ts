@@ -172,6 +172,81 @@ describe("useAuth anonymous happy path", () => {
   });
 });
 
+describe("useAuth with a restricted anonymous role (#778)", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.resetModules();
+  });
+
+  it("adopts the server's role, permissions, and library flag", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        authEnabled: false,
+        anonymousRole: "user",
+        anonymousPermissions: ["tools:use", "files:own", "settings:read"],
+        libraryEnabled: false,
+      }),
+    });
+
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useAuth } = await import("@/hooks/use-auth");
+
+    const { result } = renderHook(() => useAuth());
+    await act(async () => {});
+
+    expect(result.current.role).toBe("user");
+    expect(result.current.hasPermission("tools:use")).toBe(true);
+    expect(result.current.hasPermission("settings:read")).toBe(true);
+    expect(result.current.hasPermission("settings:write")).toBe(false);
+    expect(result.current.hasPermission("users:manage")).toBe(false);
+    expect(result.current.libraryEnabled).toBe(false);
+  });
+
+  it("keeps the library flag on when the server omits it, matching older behavior", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ authEnabled: false }),
+    });
+
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useAuth } = await import("@/hooks/use-auth");
+
+    const { result } = renderHook(() => useAuth());
+    await act(async () => {});
+
+    expect(result.current.libraryEnabled).toBe(true);
+  });
+
+  it("hides the Settings entry when the role has no settings:read", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        authEnabled: false,
+        anonymousRole: "guest",
+        anonymousPermissions: ["tools:use", "files:own"],
+        libraryEnabled: false,
+      }),
+    });
+
+    const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react");
+    const { AvatarDropdown } = await import("@/components/layout/avatar-dropdown");
+
+    try {
+      await act(async () => {
+        render(createElement(AvatarDropdown, { onSettingsClick: () => {} }));
+      });
+      fireEvent.click(screen.getByTestId("user-menu"));
+      expect(screen.queryByTestId("open-settings")).toBeNull();
+    } finally {
+      cleanup();
+    }
+  });
+});
+
 describe("useAuth totpEnabled", () => {
   beforeEach(() => {
     fetchMock.mockReset();

@@ -1,8 +1,8 @@
 ---
 description: "Gestiona usuarios, roles integrados y personalizados, permisos, claves de API, equipos, sesiones y el registro de auditoría en SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: d67b4402ed02
+i18n_output_hash: 9797f6f3520c
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Los usuarios pueden autenticarse mediante varios métodos:
 
 ### Desactivar la autenticación {#disabling-authentication}
 
-Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo se usa un usuario anónimo sintético con el rol `admin` para todas las solicitudes. No se requiere inicio de sesión.
+Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo cada solicitud se ejecuta como un usuario anónimo sintético cuyo rol procede de `ANONYMOUS_ROLE` (por defecto `admin`). Para una instancia pública, usa un rol restringido como `user`: los visitantes pueden ejecutar herramientas, pero la biblioteca de archivos compartida queda desactivada y la configuración de la instancia sigue los permisos del rol. En ambos casos no se requiere iniciar sesión.
 
 ::: warning 
-Desactivar la autenticación otorga acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en entornos de confianza.
+Dejar `ANONYMOUS_ROLE` en `admin` concede acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en una red de confianza. Un rol restringido sigue compartiendo una única identidad, así que no puede distinguir entre visitantes; por eso la biblioteca permanece desactivada.
 :::
 
 ## Roles integrados {#built-in-roles}

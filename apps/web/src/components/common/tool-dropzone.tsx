@@ -3,6 +3,7 @@ import { FileImage, FolderOpen } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { toolAcceptsCameraPhotos } from "@/lib/camera-capture";
 import { format } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
@@ -58,6 +59,7 @@ export function ToolDropzone({
   justInstalled = false,
 }: ToolDropzoneProps) {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
 
   const IconComponent =
     (ICON_MAP[tool.icon] as React.ComponentType<{ className?: string }>) ?? FileImage;
@@ -123,14 +125,16 @@ export function ToolDropzone({
       />
 
       {/* Import from library */}
-      <Link
-        to="/files"
-        state={{ selectForTool: tool.id, filterModality: tool.modality }}
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <FolderOpen className="h-4 w-4" />
-        {t.toolPage.importFromFiles}
-      </Link>
+      {libraryEnabled && (
+        <Link
+          to="/files"
+          state={{ selectForTool: tool.id, filterModality: tool.modality }}
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <FolderOpen className="h-4 w-4" />
+          {t.toolPage.importFromFiles}
+        </Link>
+      )}
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useMobile } from "@/hooks/use-mobile";
 import { useTheme } from "@/hooks/use-theme";
 import { withAnalytics } from "@/lib/lazy-analytics";
@@ -43,11 +44,13 @@ interface NavLinkItem {
 
 function useNavLinks(): NavLinkItem[] {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
   return [
     { label: t.sidebar.tools, href: "/", icon: LayoutGrid },
     { label: t.sidebar.automate, href: "/automate", icon: Workflow },
     { label: t.sidebar.editor, href: "/editor", icon: ImageEditIcon, badge: t.sidebar.editorBadge },
-    { label: t.sidebar.files, href: "/files", icon: FolderOpen },
+    // A restricted no-login instance has no shared file library (#778).
+    ...(libraryEnabled ? [{ label: t.sidebar.files, href: "/files", icon: FolderOpen }] : []),
   ];
 }
 

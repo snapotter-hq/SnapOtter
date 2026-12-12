@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 67b6a86cf791
 i18n_provenance: machine
-i18n_output_hash: a12ec5ff5c89
+i18n_output_hash: a91ef93240d5
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bấ
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào, điều này cấp quyền quản trị cho mọi yêu cầu, vì vậy chỉ nên dùng trong một mạng đáng tin cậy. |
+| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào. Khách truy cập sau đó chạy với vai trò ẩn danh đã cấu hình, mặc định là admin, vì vậy chỉ giữ mặc định này trên một mạng đáng tin cậy. |
+| `ANONYMOUS_ROLE` | `admin` | Vai trò mà người dùng ẩn danh giả lập nhận được khi xác thực đang tắt. Giá trị mặc định `admin` giữ toàn quyền cho mọi yêu cầu, hành vi trước đây. Một vai trò hạn chế như `user` có thể chạy công cụ nhưng không thể thay đổi cài đặt phiên bản hay quản lý người dùng, và thư viện tệp dùng chung bị tắt để khách truy cập không bao giờ thấy tệp của nhau. Vai trò phải tồn tại và giữ `tools:use` cùng `files:own`, nếu không khách truy cập sẽ không chạy được gì. |
 | `DEFAULT_USERNAME` | `admin` | Tên người dùng cho tài khoản quản trị ban đầu. Chỉ dùng ở lần chạy đầu tiên. |
 | `DEFAULT_PASSWORD` | `admin` | Mật khẩu cho tài khoản quản trị ban đầu. Hãy đổi nó sau lần đăng nhập đầu tiên. |
 | `MAX_USERS` | `0` (không giới hạn) | Số tài khoản người dùng đã đăng ký tối đa. Đặt là 0 để không giới hạn. |

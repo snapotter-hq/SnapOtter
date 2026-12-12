@@ -446,15 +446,25 @@ async function defaultTeamId(): Promise<string> {
 }
 
 export async function ensureAnonymousUser(): Promise<void> {
+  const role = env.ANONYMOUS_ROLE;
   const [existing] = await db.select().from(schema.users).where(eq(schema.users.id, "anonymous"));
-  if (existing) return;
+  if (existing) {
+    // The env is the source of truth for this synthetic row, so flipping
+    // ANONYMOUS_ROLE and restarting takes effect instead of being ignored by
+    // the early return this used to have (#778).
+    if (existing.role !== role) {
+      await db.update(schema.users).set({ role }).where(eq(schema.users.id, "anonymous"));
+      logger.info(`Anonymous user role changed to '${role}'`);
+    }
+    return;
+  }
 
   await db
     .insert(schema.users)
     .values({
       id: "anonymous",
       username: "anonymous",
-      role: "admin",
+      role,
       team: await defaultTeamId(),
       mustChangePassword: false,
       authProvider: "local",
@@ -1166,9 +1176,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         user: {
           id: "anonymous",
           username: "anonymous",
-          role: "admin",
+          role: env.ANONYMOUS_ROLE,
           mustChangePassword: false,
-          permissions: await getPermissions("admin"),
+          permissions: await getPermissions(env.ANONYMOUS_ROLE),
         },
         expiresAt: null,
       });
@@ -2197,7 +2207,7 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
       (request as FastifyRequest & { user?: AuthUser }).user = {
         id: "anonymous",
         username: "anonymous",
-        role: "admin",
+        role: env.ANONYMOUS_ROLE,
       };
       return;
     }

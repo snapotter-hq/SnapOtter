@@ -1,8 +1,8 @@
 ---
 description: "Gestisci utenti, ruoli integrati e personalizzati, permessi, chiavi API, team, sessioni e il log di audit in SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 9316c5dba2e7
+i18n_output_hash: 3d477ac6306d
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Gli utenti possono autenticarsi tramite diversi metodi:
 
 ### Disabilitare l'autenticazione {#disabling-authentication}
 
-Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità viene usato un utente anonimo sintetico con ruolo `admin` per tutte le richieste. Non è richiesto alcun accesso.
+Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità ogni richiesta viene eseguita come utente anonimo sintetico il cui ruolo proviene da `ANONYMOUS_ROLE` (predefinito `admin`). Per un'istanza pubblica usa un ruolo limitato come `user`: i visitatori possono eseguire i tool, ma la libreria di file condivisa è disattivata e le impostazioni dell'istanza seguono i permessi del ruolo. In entrambi i casi non è richiesto alcun login.
 
 ::: warning 
-Disabilitare l'autenticazione concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo in ambienti fidati.
+Lasciare `ANONYMOUS_ROLE` su `admin` concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo su una rete attendibile. Un ruolo limitato condivide comunque una sola identità, quindi non può distinguere i visitatori; per questo la libreria resta disattivata.
 :::
 
 ## Ruoli integrati {#built-in-roles}
