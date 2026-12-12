@@ -50,8 +50,8 @@ describe("merge-csvs (pure JS, no skipIf)", () => {
       method: "GET",
       url: JSON.parse(res.body).downloadUrl,
     });
-    expect(dl.payload).toContain("'=1+1,-3");
-    expect(dl.payload).toContain("'@SUM(A1),4");
+    expect(dl.payload).toContain(`"'=1+1",-3`);
+    expect(dl.payload).toContain(`"'@SUM(A1)",4`);
   }, 30_000);
 
   it("merges tiny-a.csv and tiny-b.csv into one file with both rows", async () => {

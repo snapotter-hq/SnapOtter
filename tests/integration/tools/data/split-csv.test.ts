@@ -60,8 +60,8 @@ describe("split-csv (pure JS, no skipIf)", () => {
     });
     const zip = new AdmZip(Buffer.from(dl.rawPayload));
     const parts = zip.getEntries().map((e) => e.getData().toString("utf8"));
-    expect(parts.join("\n")).toContain("'=1+1,-3");
-    expect(parts.join("\n")).toContain("'@SUM(A1),4");
+    expect(parts.join("\n")).toContain(`"'=1+1",-3`);
+    expect(parts.join("\n")).toContain(`"'@SUM(A1)",4`);
   }, 30_000);
 
   it("splits with rowsPerFile 1 into a zip with 3 entries each containing the header", async () => {
