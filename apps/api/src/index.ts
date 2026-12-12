@@ -113,6 +113,7 @@ import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { registerSignPdfHandoff } from "./routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "./routes/teams.js";
 import { registerToolRoutes } from "./routes/tools/index.js";
 import { userFileRoutes } from "./routes/user-files.js";
@@ -527,6 +528,10 @@ await registerMemeTemplates(app);
 
 // Tool routes (generic factory-based)
 await registerToolRoutes(app);
+
+// QR signature handoff for sign-pdf: the phone's public pair plus the
+// desktop's authenticated poll, which is gated with the tool's own route.
+registerSignPdfHandoff(app);
 
 // Batch processing routes (must be after tool routes so the registry is populated)
 await registerBatchRoutes(app);

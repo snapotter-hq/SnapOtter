@@ -33,6 +33,9 @@ const ToolPage = lazy(() => import("./pages/tool-page").then((m) => ({ default: 
 const NotFoundPage = lazy(() =>
   import("./pages/not-found-page").then((m) => ({ default: m.NotFoundPage })),
 );
+const SignOnPhonePage = lazy(() =>
+  import("./pages/sign-on-phone-page").then((m) => ({ default: m.SignOnPhonePage })),
+);
 
 function AuthGuard({ children }: { children: ReactNode }) {
   const { loading, authEnabled, isAuthenticated, mustChangePassword } = useAuth();
@@ -141,6 +144,17 @@ function RootLayout() {
  * test can import the same array the router uses instead of scraping App.tsx.
  */
 export const routes: RouteObject[] = [
+  // The phone's half of the sign-pdf QR handoff (#1102). Deliberately outside
+  // RootLayout so AuthGuard does not require a session it cannot have: the
+  // token in the URL is the whole capability the API accepts.
+  {
+    path: "/sign/:token",
+    element: (
+      <Suspense fallback={<PageLoader />}>
+        <SignOnPhonePage />
+      </Suspense>
+    ),
+  },
   {
     element: <RootLayout />,
     children: [
