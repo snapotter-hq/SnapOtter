@@ -18,7 +18,7 @@ import {
   type LibrarySaveMode,
   SafeError,
 } from "@snapotter/shared";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { db, schema } from "../db/index.js";
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
@@ -30,6 +30,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
 } from "../lib/format-decoders.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 import { normalizeOperationalWriteError, putObject } from "../lib/object-storage.js";
 import { engineUnavailable } from "../modality/image-input.js";
@@ -415,7 +416,7 @@ export async function stageAutoSaveToLibrary(opts: AutoSaveOpts): Promise<Staged
     const [parent] = await db
       .select()
       .from(schema.userFiles)
-      .where(eq(schema.userFiles.id, opts.fileId));
+      .where(and(eq(schema.userFiles.id, opts.fileId), liveFile()));
     // Nothing is written yet, so a cancel that landed by now just stops here.
     if (opts.userCancel?.aborted) throw new AutoSaveCanceledError();
     if (!parent) return {};
@@ -506,7 +507,7 @@ export async function stageAutoSaveToLibrary(opts: AutoSaveOpts): Promise<Staged
           const [currentParent] = await tx
             .select({ id: schema.userFiles.id })
             .from(schema.userFiles)
-            .where(eq(schema.userFiles.id, fileId))
+            .where(and(eq(schema.userFiles.id, fileId), liveFile()))
             .limit(1)
             .for("no key update");
           if (!currentParent) {

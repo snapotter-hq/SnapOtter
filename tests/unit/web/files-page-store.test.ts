@@ -37,8 +37,13 @@ vi.stubGlobal(
   }),
 );
 
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
+// By path: a bare "sonner" resolves differently here than in apps/web and mocks nothing (#1235).
+vi.mock("../../../apps/web/node_modules/sonner/dist/index.mjs", () => ({ toast: toastMock }));
+
 // Mock the api module
 vi.mock("@/lib/api", () => ({
+  apiRestoreUserFiles: vi.fn(),
   apiListFiles: vi.fn(),
   apiUploadUserFiles: vi.fn(),
   apiDeleteUserFiles: vi.fn(),
@@ -51,12 +56,18 @@ vi.mock("@/lib/api", () => ({
   formatHeaders: vi.fn(() => new Headers()),
 }));
 
-import { apiDeleteUserFiles, apiListFiles, apiUploadUserFiles } from "@/lib/api";
+import {
+  apiDeleteUserFiles,
+  apiListFiles,
+  apiRestoreUserFiles,
+  apiUploadUserFiles,
+} from "@/lib/api";
 import { useFilesPageStore } from "@/stores/files-page-store";
 
 const mockApiListFiles = vi.mocked(apiListFiles);
 const mockApiUploadUserFiles = vi.mocked(apiUploadUserFiles);
 const mockApiDeleteUserFiles = vi.mocked(apiDeleteUserFiles);
+const mockApiRestoreUserFiles = vi.mocked(apiRestoreUserFiles);
 
 // ==========================================================================
 // FilesPageStore
@@ -66,6 +77,9 @@ describe("useFilesPageStore", () => {
     mockApiListFiles.mockReset();
     mockApiUploadUserFiles.mockReset();
     mockApiDeleteUserFiles.mockReset();
+    mockApiRestoreUserFiles.mockReset();
+    toastMock.mockReset();
+    toastMock.error.mockReset();
     useFilesPageStore.setState({
       files: [],
       knownFiles: new Map(),
@@ -710,6 +724,59 @@ describe("useFilesPageStore", () => {
     expect(mockApiDeleteUserFiles).toHaveBeenCalledWith(expect.arrayContaining(["f1", "f2"]));
     expect(useFilesPageStore.getState().checkedIds.size).toBe(0);
     expect(useFilesPageStore.getState().selectedFileId).toBeNull();
+  });
+
+  it("deleteChecked offers a 10 second Undo that restores the same ids and refetches (#5436)", async () => {
+    useFilesPageStore.setState({ checkedIds: new Set(["f1", "f2"]) });
+    mockApiDeleteUserFiles.mockResolvedValueOnce({ deleted: 5 });
+    mockApiListFiles.mockResolvedValue({ files: [], total: 0 });
+
+    await useFilesPageStore.getState().deleteChecked();
+
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    const [message, options] = toastMock.mock.calls[0] as [
+      string,
+      { duration: number; action: { label: string; onClick: () => void } },
+    ];
+    // The toast counts what the user ticked, not the version rows behind them.
+    expect(message).toBe("2 files deleted");
+    expect(options.duration).toBe(10_000);
+    expect(options.action.label).toBe("Undo");
+
+    mockApiRestoreUserFiles.mockResolvedValueOnce({ restored: 5 });
+    mockApiListFiles.mockClear();
+    options.action.onClick();
+    await vi.waitFor(() => expect(mockApiListFiles).toHaveBeenCalled());
+    expect(mockApiRestoreUserFiles).toHaveBeenCalledWith(["f1", "f2"]);
+  });
+
+  it("deleteChecked says '1 file deleted' for a single id and skips the toast when nothing was deleted", async () => {
+    useFilesPageStore.setState({ checkedIds: new Set(["f1"]) });
+    mockApiDeleteUserFiles.mockResolvedValueOnce({ deleted: 1 });
+    mockApiListFiles.mockResolvedValue({ files: [], total: 0 });
+    await useFilesPageStore.getState().deleteChecked();
+    expect(toastMock.mock.calls[0]?.[0]).toBe("1 file deleted");
+
+    toastMock.mockClear();
+    useFilesPageStore.setState({ checkedIds: new Set(["gone"]) });
+    mockApiDeleteUserFiles.mockResolvedValueOnce({ deleted: 0 });
+    await useFilesPageStore.getState().deleteChecked();
+    expect(toastMock).not.toHaveBeenCalled();
+  });
+
+  it("a failed Undo shows an error toast and does not refetch", async () => {
+    useFilesPageStore.setState({ checkedIds: new Set(["f1"]) });
+    mockApiDeleteUserFiles.mockResolvedValueOnce({ deleted: 1 });
+    mockApiListFiles.mockResolvedValue({ files: [], total: 0 });
+    await useFilesPageStore.getState().deleteChecked();
+    const options = toastMock.mock.calls[0]?.[1] as { action: { onClick: () => void } };
+
+    mockApiRestoreUserFiles.mockRejectedValueOnce(new Error("413"));
+    mockApiListFiles.mockClear();
+    options.action.onClick();
+    await vi.waitFor(() => expect(toastMock.error).toHaveBeenCalledTimes(1));
+    expect(toastMock.error).toHaveBeenCalledWith(en.files.restoreFailed);
+    expect(mockApiListFiles).not.toHaveBeenCalled();
   });
 
   it("deleteChecked is a no-op when no IDs are checked", async () => {

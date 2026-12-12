@@ -1112,16 +1112,17 @@ describe("Bulk delete", () => {
     expect(delRes.statusCode).toBe(200);
     expect(JSON.parse(delRes.body)).toEqual({ deleted: 2 });
 
-    const remaining = await db
-      .select()
+    // Both survivors are trashed (restorable for the grace period), not removed.
+    const [trashedV2] = await db
+      .select({ deletedAt: schema.userFiles.deletedAt })
       .from(schema.userFiles)
       .where(eq(schema.userFiles.id, v2.id));
-    expect(remaining).toEqual([]);
-    const remainingLeaf = await db
-      .select()
+    expect(trashedV2?.deletedAt).toBeInstanceOf(Date);
+    const [trashedLeaf] = await db
+      .select({ deletedAt: schema.userFiles.deletedAt })
       .from(schema.userFiles)
       .where(eq(schema.userFiles.id, v3.id));
-    expect(remainingLeaf).toEqual([]);
+    expect(trashedLeaf?.deletedAt).toBeInstanceOf(Date);
 
     const [userAfter] = await db
       .select({ storageUsed: schema.users.storageUsed })

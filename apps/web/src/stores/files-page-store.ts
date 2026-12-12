@@ -1,13 +1,17 @@
 import type { TranslationKeys } from "@snapotter/shared";
+import { toast } from "sonner";
 import { create } from "zustand";
 import {
   apiDeleteUserFiles,
   apiListFiles,
+  apiRestoreUserFiles,
   apiUploadUserFiles,
   type UserFile,
   userErrorMessage,
 } from "@/lib/api";
 import { currentTranslations } from "@/lib/current-translations";
+import { format } from "@/lib/format";
+import { UNDO_TOAST_MS } from "@/lib/undo-toast";
 
 interface FilesPageState {
   files: UserFile[];
@@ -37,6 +41,17 @@ let uploadRequestId = 0;
 let deleteRequestId = 0;
 let uploadInFlight = 0;
 let deleteInFlight = 0;
+
+async function undoDelete(ids: string[], refetch: () => Promise<void>): Promise<void> {
+  const t = currentTranslations();
+  try {
+    await apiRestoreUserFiles(ids);
+  } catch {
+    toast.error(t.files.restoreFailed);
+    return;
+  }
+  await refetch();
+}
 
 export const useFilesPageStore = create<FilesPageState>((set, get) => ({
   files: [],
@@ -158,10 +173,26 @@ export const useFilesPageStore = create<FilesPageState>((set, get) => ({
     set({ loading: true, error: null });
     const idsToDelete = Array.from(checkedIds);
     try {
+      let deletedCount = 0;
       try {
-        await apiDeleteUserFiles(idsToDelete);
+        ({ deleted: deletedCount } = await apiDeleteUserFiles(idsToDelete));
       } finally {
         --deleteInFlight;
+      }
+      if (deletedCount > 0) {
+        const t = currentTranslations();
+        toast(
+          format(idsToDelete.length === 1 ? t.files.deletedCountSingular : t.files.deletedCount, {
+            count: idsToDelete.length,
+          }),
+          {
+            duration: UNDO_TOAST_MS,
+            action: {
+              label: t.common.undo,
+              onClick: () => void undoDelete(idsToDelete, () => get().fetchFiles()),
+            },
+          },
+        );
       }
       const deletedSet = new Set(idsToDelete);
       const nextKnownFiles = new Map(get().knownFiles);

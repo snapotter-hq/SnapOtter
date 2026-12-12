@@ -232,22 +232,32 @@ export const roles = pgTable("roles", {
     .$defaultFn(() => new Date()),
 });
 
-export const userFiles = pgTable("user_files", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
-  originalName: text("original_name").notNull(),
-  storedName: text("stored_name").notNull(),
-  mimeType: text("mime_type").notNull(),
-  size: integer("size").notNull(),
-  width: integer("width"),
-  height: integer("height"),
-  version: integer("version").notNull().default(1),
-  parentId: text("parent_id"),
-  toolChain: jsonb("tool_chain").$type<string[]>(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
+export const userFiles = pgTable(
+  "user_files",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    originalName: text("original_name").notNull(),
+    storedName: text("stored_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    version: integer("version").notNull().default(1),
+    parentId: text("parent_id"),
+    toolChain: jsonb("tool_chain").$type<string[]>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    /**
+     * Set when the user deletes the file; the row and blob stay until the
+     * trash sweep purges them after the grace period so Undo can bring the
+     * whole version chain back (#5436). Every library read filters on null.
+     */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [index("user_files_deleted_at_idx").on(table.deletedAt)],
+);
 
 export const userPreferences = pgTable(
   "user_preferences",

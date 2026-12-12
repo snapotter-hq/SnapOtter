@@ -14,6 +14,7 @@ export const pl: TranslationKeys = {
     upload: "Prześlij z komputera",
     process: "Przetwórz",
     download: "Pobierz",
+    undo: "Cofnij",
     cancel: "Anuluj",
     typeToConfirm: 'Wpisz "{text}", aby potwierdzić',
     save: "Zapisz",
@@ -6340,6 +6341,8 @@ export const pl: TranslationKeys = {
     importListRefreshFailed:
       "Zaimportowano Pipeline, ale lista zapisanych się nie odświeżyła. Odśwież stronę, aby go zobaczyć.",
     saveFailed: "Nie udało się zapisać Pipeline",
+    pipelineDeleted: "Usunięto Pipeline: {name}",
+    restoreFailed: "Nie udało się przywrócić Pipeline.",
     deleteFailed: "Nie udało się usunąć Pipeline",
     loadFailed: "Nie udało się wczytać zapisanych Pipeline.",
     saveListRefreshFailed:
@@ -6463,6 +6466,9 @@ export const pl: TranslationKeys = {
     delete: "Usuń",
     pipeline: "Pipeline",
     download: "Pobierz",
+    deletedCount: "Usunięto {count} plików",
+    deletedCountSingular: "Usunięto {count} plik",
+    restoreFailed: "Nie udało się przywrócić plików. Mogły już zostać usunięte.",
     downloadFailed: "Nie udało się pobrać wybranych plików.",
     details: {
       previewFailedRetry: "Generowanie podglądu nie powiodło się. Spróbuj ponownie.",
