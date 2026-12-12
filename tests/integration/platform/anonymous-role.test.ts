@@ -165,7 +165,7 @@ describe("file library is off on a restricted anonymous role", () => {
     expect(JSON.parse(saveRes.body).code).toBe("FILE_LIBRARY_DISABLED");
   });
 
-  it("still stages tool input through /api/v1/upload and runs the tool", async () => {
+  it("still runs a tool and records it against the anonymous row", async () => {
     await becomeAnonymous("user");
 
     const { body, contentType } = createMultipartPayload([
