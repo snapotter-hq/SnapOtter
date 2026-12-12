@@ -1291,6 +1291,7 @@ export const zhCN: TranslationKeys = {
       copied: "已复制",
       loadingExtractedText: "正在加载提取的文字...",
       noTextFound: "（未找到文字）",
+      noTextLayer: "此文档中未检测到文字。",
       extractingText: "正在提取文字...",
       theExtractedTextWillAppear: "运行 OCR 后，提取的文字将显示在此处。",
     },

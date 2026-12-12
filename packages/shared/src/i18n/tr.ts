@@ -1585,6 +1585,7 @@ export const tr: TranslationKeys = {
       copied: "Kopyalandı",
       loadingExtractedText: "Çıkarılan metin yükleniyor...",
       noTextFound: "(metin bulunamadı)",
+      noTextLayer: "Bu belgede metin algılanmadı.",
       extractingText: "Metin çıkarılıyor...",
       theExtractedTextWillAppear: "OCR'yi çalıştırdıktan sonra çıkarılan metin burada görünecek.",
     },

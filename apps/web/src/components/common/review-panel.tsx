@@ -2,7 +2,9 @@ import {
   ANALYTICS_EVENTS,
   getRequiredBundlesForTool,
   isToolDisabled,
+  NO_TEXT_DETECTED_PDF_WARNING,
   type Tool,
+  type TranslationKeys,
 } from "@snapotter/shared";
 import {
   AlertCircle,
@@ -82,6 +84,18 @@ const MULTI_OUTPUT_TOOLS = new Set([
   "split-audio",
   "split-csv",
 ]);
+
+/**
+ * The server's empty-result notice is an English protocol string, kept verbatim
+ * in the payload for API consumers (#4923). Show the reader's language instead,
+ * the way the auto-subtitles and transcribe-audio panels do with the same kind
+ * of notice (#5997).
+ */
+function warningCopy(warning: string, t: TranslationKeys): string {
+  return warning === NO_TEXT_DETECTED_PDF_WARNING
+    ? t.toolSettings["ocr-pdf-view"].noTextLayer
+    : warning;
+}
 
 interface ReviewPanelProps {
   filename: string;
@@ -384,7 +398,7 @@ export function ReviewPanel({
           </div>
           <ul className="mt-1.5 list-disc space-y-1 ps-5 text-amber-800 dark:text-amber-300">
             {warnings.map((warning, index) => (
-              <li key={`${index}-${warning}`}>{warning}</li>
+              <li key={`${index}-${warning}`}>{warningCopy(warning, t)}</li>
             ))}
           </ul>
         </div>

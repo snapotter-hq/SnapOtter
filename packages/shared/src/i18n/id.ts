@@ -1577,6 +1577,7 @@ export const id: TranslationKeys = {
       copied: "Disalin",
       loadingExtractedText: "Memuat teks hasil ekstraksi...",
       noTextFound: "(tidak ada teks ditemukan)",
+      noTextLayer: "Tidak ada teks yang terdeteksi dalam dokumen ini.",
       extractingText: "Mengekstrak teks...",
       theExtractedTextWillAppear:
         "Teks hasil ekstraksi akan muncul di sini setelah Anda menjalankan OCR.",

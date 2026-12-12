@@ -1582,6 +1582,7 @@ export const uk: TranslationKeys = {
       copied: "Скопійовано",
       loadingExtractedText: "Завантаження витягнутого тексту...",
       noTextFound: "(текст не знайдено)",
+      noTextLayer: "У цьому документі не виявлено тексту.",
       extractingText: "Витягування тексту...",
       theExtractedTextWillAppear: "Витягнутий текст з'явиться тут після запуску OCR.",
     },

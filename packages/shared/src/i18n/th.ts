@@ -1555,6 +1555,7 @@ export const th: TranslationKeys = {
       copied: "คัดลอกแล้ว",
       loadingExtractedText: "กำลังโหลดข้อความที่แยกได้...",
       noTextFound: "(ไม่พบข้อความ)",
+      noTextLayer: "ไม่พบข้อความในเอกสารนี้",
       extractingText: "กำลังแยกข้อความ...",
       theExtractedTextWillAppear: "ข้อความที่แยกได้จะปรากฏที่นี่หลังจากคุณทำ OCR",
     },

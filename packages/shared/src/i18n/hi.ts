@@ -1344,6 +1344,7 @@ export const hi: TranslationKeys = {
       copied: "कॉपी किया गया",
       loadingExtractedText: "निकाला गया टेक्स्ट लोड हो रहा है...",
       noTextFound: "(कोई टेक्स्ट नहीं मिला)",
+      noTextLayer: "इस दस्तावेज़ में कोई टेक्स्ट नहीं मिला।",
       extractingText: "टेक्स्ट निकाला जा रहा है...",
       theExtractedTextWillAppear: "OCR चलाने के बाद निकाला गया टेक्स्ट यहां दिखाई देगा।",
     },

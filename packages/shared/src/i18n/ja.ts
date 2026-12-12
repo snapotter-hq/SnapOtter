@@ -1539,6 +1539,7 @@ export const ja: TranslationKeys = {
       copied: "コピーしました",
       loadingExtractedText: "抽出テキストを読み込み中...",
       noTextFound: "（テキストが見つかりません）",
+      noTextLayer: "このドキュメントにテキストは検出されませんでした。",
       extractingText: "テキストを抽出中...",
       theExtractedTextWillAppear: "OCRを実行すると、抽出されたテキストがここに表示されます。",
     },

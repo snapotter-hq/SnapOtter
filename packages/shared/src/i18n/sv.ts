@@ -1579,6 +1579,7 @@ export const sv: TranslationKeys = {
       copied: "Kopierat",
       loadingExtractedText: "Laddar extraherad text...",
       noTextFound: "(ingen text hittades)",
+      noTextLayer: "Ingen text hittades i det här dokumentet.",
       extractingText: "Extraherar text...",
       theExtractedTextWillAppear: "Den extraherade texten visas här när du har kört OCR.",
     },

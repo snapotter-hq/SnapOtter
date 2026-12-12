@@ -1585,6 +1585,7 @@ export const nl: TranslationKeys = {
       copied: "Gekopieerd",
       loadingExtractedText: "Geëxtraheerde tekst laden...",
       noTextFound: "(geen tekst gevonden)",
+      noTextLayer: "Er is geen tekst gedetecteerd in dit document.",
       extractingText: "Tekst extraheren...",
       theExtractedTextWillAppear:
         "De geëxtraheerde tekst verschijnt hier nadat je OCR hebt uitgevoerd.",

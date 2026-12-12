@@ -1584,6 +1584,7 @@ export const ru: TranslationKeys = {
       copied: "Скопировано",
       loadingExtractedText: "Загрузка извлечённого текста...",
       noTextFound: "(текст не найден)",
+      noTextLayer: "В этом документе не обнаружен текст.",
       extractingText: "Извлечение текста...",
       theExtractedTextWillAppear: "Извлечённый текст появится здесь после запуска OCR.",
     },

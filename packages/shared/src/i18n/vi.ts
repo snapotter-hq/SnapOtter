@@ -1577,6 +1577,7 @@ export const vi: TranslationKeys = {
       copied: "Đã sao chép",
       loadingExtractedText: "Đang tải văn bản trích xuất...",
       noTextFound: "(không tìm thấy văn bản)",
+      noTextLayer: "Không phát hiện văn bản trong tài liệu này.",
       extractingText: "Đang trích xuất văn bản...",
       theExtractedTextWillAppear: "Văn bản trích xuất sẽ hiển thị tại đây sau khi bạn chạy OCR.",
     },
