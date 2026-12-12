@@ -4844,6 +4844,13 @@ export const zhCN: TranslationKeys = {
         switchToAreaText: "切换为段落文字",
         area: "段落",
         point: "点",
+        curve: "曲线",
+        curveRadius: "曲线半径",
+        curveAngle: "弧线角度",
+        curveTop: "文字在弧线上方",
+        curveBottom: "文字在弧线下方",
+        curveStartOffset: "曲线起始偏移",
+        curveHint: "曲线文字仅适用于从左到右书写的文字。其他文字可能无法正确连写。",
       },
       transform: {
         unlockAspectRatio: "解锁宽高比",
@@ -4993,6 +5000,7 @@ export const zhCN: TranslationKeys = {
           nudge: "微移",
           brushStroke: "画笔笔触",
           eraserStroke: "橡皮擦笔触",
+          editText: "编辑文字",
         },
         objectTypes: {
           line: "直线",

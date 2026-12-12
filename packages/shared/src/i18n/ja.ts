@@ -5148,6 +5148,14 @@ export const ja: TranslationKeys = {
         switchToAreaText: "段落テキストに切り替え",
         area: "段落",
         point: "ポイント",
+        curve: "カーブ",
+        curveRadius: "カーブ半径",
+        curveAngle: "円弧の角度",
+        curveTop: "円弧の上側にテキスト",
+        curveBottom: "円弧の下側にテキスト",
+        curveStartOffset: "カーブ開始オフセット",
+        curveHint:
+          "カーブテキストは左から右へ書く文字だけに対応しています。他の文字では正しく結合されない場合があります。",
       },
       transform: {
         unlockAspectRatio: "縦横比のロックを解除",
@@ -5297,6 +5305,7 @@ export const ja: TranslationKeys = {
           nudge: "少し移動",
           brushStroke: "ブラシストローク",
           eraserStroke: "消しゴムストローク",
+          editText: "テキストを編集",
         },
         objectTypes: {
           line: "直線",

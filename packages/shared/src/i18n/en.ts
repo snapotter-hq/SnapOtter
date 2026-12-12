@@ -5124,6 +5124,14 @@ export const en = {
         switchToAreaText: "Switch to Area Text",
         area: "Area",
         point: "Point",
+        curve: "Curve",
+        curveRadius: "Curve radius",
+        curveAngle: "Arc angle",
+        curveTop: "Text on top of the arc",
+        curveBottom: "Text on the bottom of the arc",
+        curveStartOffset: "Curve start offset",
+        curveHint:
+          "Curved text shapes left-to-right scripts only. Other scripts may not join correctly.",
       },
       transform: {
         unlockAspectRatio: "Unlock aspect ratio",
@@ -5273,6 +5281,7 @@ export const en = {
           nudge: "Nudge",
           brushStroke: "Brush Stroke",
           eraserStroke: "Eraser Stroke",
+          editText: "Edit Text",
         },
         objectTypes: {
           line: "Line",

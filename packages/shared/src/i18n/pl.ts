@@ -5238,6 +5238,14 @@ export const pl: TranslationKeys = {
         switchToAreaText: "Przełącz na tekst akapitowy",
         area: "Akapit",
         point: "Punkt",
+        curve: "Łuk",
+        curveRadius: "Promień łuku",
+        curveAngle: "Kąt łuku",
+        curveTop: "Tekst u góry łuku",
+        curveBottom: "Tekst u dołu łuku",
+        curveStartOffset: "Przesunięcie początku łuku",
+        curveHint:
+          "Tekst na łuku obsługuje tylko pisma pisane od lewej do prawej. Inne pisma mogą się nie łączyć poprawnie.",
       },
       transform: {
         unlockAspectRatio: "Odblokuj proporcje",
@@ -5388,6 +5396,7 @@ export const pl: TranslationKeys = {
           nudge: "Przesuń nieznacznie",
           brushStroke: "Pociągnięcie pędzlem",
           eraserStroke: "Pociągnięcie gumką",
+          editText: "Edytuj tekst",
         },
         objectTypes: {
           line: "linię",

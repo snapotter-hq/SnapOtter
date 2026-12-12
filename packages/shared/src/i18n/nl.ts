@@ -5223,6 +5223,14 @@ export const nl: TranslationKeys = {
         switchToAreaText: "Overschakelen naar alineatekst",
         area: "Alinea",
         point: "Punt",
+        curve: "Boog",
+        curveRadius: "Boogstraal",
+        curveAngle: "Booghoek",
+        curveTop: "Tekst boven op de boog",
+        curveBottom: "Tekst onder op de boog",
+        curveStartOffset: "Startverschuiving van de boog",
+        curveHint:
+          "Gebogen tekst vormt alleen schriften van links naar rechts. Andere schriften worden mogelijk niet goed verbonden.",
       },
       transform: {
         unlockAspectRatio: "Beeldverhouding ontgrendelen",
@@ -5373,6 +5381,7 @@ export const nl: TranslationKeys = {
           nudge: "Verschuiven",
           brushStroke: "Penseelstreek",
           eraserStroke: "Gumstreek",
+          editText: "Tekst bewerken",
         },
         objectTypes: {
           line: "Lijn",

@@ -5229,6 +5229,14 @@ export const fr: TranslationKeys = {
         switchToAreaText: "Passer en texte de zone",
         area: "Zone",
         point: "Point",
+        curve: "Courbe",
+        curveRadius: "Rayon de courbure",
+        curveAngle: "Angle de l'arc",
+        curveTop: "Texte en haut de l'arc",
+        curveBottom: "Texte en bas de l'arc",
+        curveStartOffset: "Décalage de départ de la courbe",
+        curveHint:
+          "Le texte courbé ne met en forme que les écritures de gauche à droite. Les autres écritures risquent de ne pas se lier correctement.",
       },
       transform: {
         unlockAspectRatio: "Déverrouiller le ratio d'aspect",
@@ -5379,6 +5387,7 @@ export const fr: TranslationKeys = {
           nudge: "Décaler",
           brushStroke: "Coup de pinceau",
           eraserStroke: "Coup de gomme",
+          editText: "Modifier le texte",
         },
         objectTypes: {
           line: "Ligne",

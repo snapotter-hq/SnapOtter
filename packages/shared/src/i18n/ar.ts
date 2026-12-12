@@ -5218,6 +5218,14 @@ export const ar: TranslationKeys = {
         switchToAreaText: "التبديل إلى نص منطقة",
         area: "منطقة",
         point: "نقطي",
+        curve: "انحناء",
+        curveRadius: "نصف قطر الانحناء",
+        curveAngle: "زاوية القوس",
+        curveTop: "النص أعلى القوس",
+        curveBottom: "النص أسفل القوس",
+        curveStartOffset: "إزاحة بداية الانحناء",
+        curveHint:
+          "النص المنحني يدعم الكتابة من اليسار إلى اليمين فقط. قد لا تتصل الحروف في اللغات الأخرى بشكل صحيح.",
       },
       transform: {
         unlockAspectRatio: "إلغاء قفل نسبة الأبعاد",
@@ -5367,6 +5375,7 @@ export const ar: TranslationKeys = {
           nudge: "تحريك طفيف",
           brushStroke: "ضربة فرشاة",
           eraserStroke: "ضربة ممحاة",
+          editText: "تعديل النص",
         },
         objectTypes: {
           line: "خط",

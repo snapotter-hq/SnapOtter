@@ -5113,6 +5113,13 @@ export const th: TranslationKeys = {
         switchToAreaText: "สลับเป็นข้อความแบบพื้นที่",
         area: "พื้นที่",
         point: "จุด",
+        curve: "เส้นโค้ง",
+        curveRadius: "รัศมีเส้นโค้ง",
+        curveAngle: "มุมส่วนโค้ง",
+        curveTop: "ข้อความบนส่วนโค้ง",
+        curveBottom: "ข้อความล่างส่วนโค้ง",
+        curveStartOffset: "ระยะเริ่มต้นเส้นโค้ง",
+        curveHint: "ข้อความโค้งรองรับเฉพาะภาษาที่เขียนจากซ้ายไปขวา ภาษาอื่นอาจเชื่อมตัวอักษรไม่ถูกต้อง",
       },
       transform: {
         unlockAspectRatio: "ปลดล็อกอัตราส่วน",
@@ -5262,6 +5269,7 @@ export const th: TranslationKeys = {
           nudge: "ขยับทีละน้อย",
           brushStroke: "ลากพู่กัน",
           eraserStroke: "ลากยางลบ",
+          editText: "แก้ไขข้อความ",
         },
         objectTypes: {
           line: "เส้นตรง",

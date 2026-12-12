@@ -17,6 +17,7 @@ import {
   Stage,
   Star,
   Text,
+  TextPath,
 } from "react-konva";
 import { toast } from "sonner";
 import useImage from "use-image";
@@ -42,6 +43,7 @@ import { ContextMenu, useContextMenu } from "./common/context-menu";
 import { BrushCursorOverlay, useEditorCursor } from "./common/custom-cursor";
 import { LoadingOverlay } from "./common/loading-overlay";
 import { SmartGuidesOverlay } from "./common/smart-guides";
+import { textCurvePath } from "./common/text-curve";
 import {
   createChannelLutFilter,
   createExposureFilter,
@@ -573,6 +575,39 @@ function CanvasObjectRenderer({
     }
     case "text": {
       const a = obj.attrs;
+      if (a.curve) {
+        const path = textCurvePath(a.curve);
+        // `data` carries the arc in local coordinates with its bounding box at
+        // 0,0, so x/y stay the object's top-left like every other shape.
+        return (
+          <TextPath
+            id={obj.id}
+            x={a.x}
+            y={a.y}
+            text={a.text}
+            data={path.data}
+            fontFamily={a.fontFamily}
+            fontSize={a.fontSize}
+            fontStyle={a.fontStyle}
+            fontVariant={a.fontVariant}
+            textDecoration={a.textDecoration}
+            align={a.align}
+            fill={a.fill}
+            letterSpacing={a.letterSpacing}
+            scaleX={a.scaleX ?? 1}
+            scaleY={a.scaleY ?? 1}
+            rotation={a.rotation}
+            opacity={a.opacity}
+            draggable={draggable}
+            onClick={onSelect}
+            onDragStart={onDragStart}
+            onDragMove={onDragMove}
+            onDragEnd={onDragEnd}
+            onTransformEnd={onTransformEnd}
+            {...fx}
+          />
+        );
+      }
       return (
         <Text
           id={obj.id}

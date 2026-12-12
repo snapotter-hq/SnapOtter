@@ -5238,6 +5238,14 @@ export const uk: TranslationKeys = {
         switchToAreaText: "Перемкнути на текст в області",
         area: "Область",
         point: "Точка",
+        curve: "Дуга",
+        curveRadius: "Радіус дуги",
+        curveAngle: "Кут дуги",
+        curveTop: "Текст по верхній дузі",
+        curveBottom: "Текст по нижній дузі",
+        curveStartOffset: "Зсув початку дуги",
+        curveHint:
+          "Вигнутий текст підтримує лише письмо зліва направо. В інших писемностях літери можуть не з'єднуватися.",
       },
       transform: {
         unlockAspectRatio: "Розблокувати пропорції",
@@ -5388,6 +5396,7 @@ export const uk: TranslationKeys = {
           nudge: "Зсув",
           brushStroke: "Мазок пензля",
           eraserStroke: "Мазок гумки",
+          editText: "Редагувати текст",
         },
         objectTypes: {
           line: "Лінія",

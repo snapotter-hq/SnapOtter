@@ -5122,6 +5122,14 @@ export const ko: TranslationKeys = {
         switchToAreaText: "영역 텍스트로 전환",
         area: "영역",
         point: "포인트",
+        curve: "곡선",
+        curveRadius: "곡선 반경",
+        curveAngle: "호 각도",
+        curveTop: "호 위쪽에 텍스트",
+        curveBottom: "호 아래쪽에 텍스트",
+        curveStartOffset: "곡선 시작 오프셋",
+        curveHint:
+          "곡선 텍스트는 왼쪽에서 오른쪽으로 쓰는 문자만 지원합니다. 다른 문자는 올바르게 이어지지 않을 수 있습니다.",
       },
       transform: {
         unlockAspectRatio: "비율 고정 해제",
@@ -5271,6 +5279,7 @@ export const ko: TranslationKeys = {
           nudge: "미세 이동",
           brushStroke: "브러시 획",
           eraserStroke: "지우개 획",
+          editText: "텍스트 편집",
         },
         objectTypes: {
           line: "선",

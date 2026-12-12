@@ -5208,6 +5208,14 @@ export const ptBR: TranslationKeys = {
         switchToAreaText: "Mudar para texto de área",
         area: "Área",
         point: "Ponto",
+        curve: "Curva",
+        curveRadius: "Raio da curva",
+        curveAngle: "Ângulo do arco",
+        curveTop: "Texto na parte superior do arco",
+        curveBottom: "Texto na parte inferior do arco",
+        curveStartOffset: "Deslocamento inicial da curva",
+        curveHint:
+          "O texto curvo molda apenas escritas da esquerda para a direita. Outros sistemas de escrita podem não se unir corretamente.",
       },
       transform: {
         unlockAspectRatio: "Desbloquear proporção",
@@ -5358,6 +5366,7 @@ export const ptBR: TranslationKeys = {
           nudge: "Deslocar levemente",
           brushStroke: "Pincelada",
           eraserStroke: "Traço da borracha",
+          editText: "Editar texto",
         },
         objectTypes: {
           line: "linha",

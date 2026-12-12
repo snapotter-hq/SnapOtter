@@ -5241,6 +5241,14 @@ export const ru: TranslationKeys = {
         switchToAreaText: "Переключить на блочный текст",
         area: "Блок",
         point: "Строка",
+        curve: "Дуга",
+        curveRadius: "Радиус дуги",
+        curveAngle: "Угол дуги",
+        curveTop: "Текст по верхней дуге",
+        curveBottom: "Текст по нижней дуге",
+        curveStartOffset: "Смещение начала дуги",
+        curveHint:
+          "Изогнутый текст поддерживает только письменности слева направо. В других письменностях буквы могут не соединяться.",
       },
       transform: {
         unlockAspectRatio: "Разблокировать соотношение сторон",
@@ -5390,6 +5398,7 @@ export const ru: TranslationKeys = {
           nudge: "Сдвинуть",
           brushStroke: "Штрих кисти",
           eraserStroke: "Штрих ластика",
+          editText: "Изменить текст",
         },
         objectTypes: {
           line: "линию",

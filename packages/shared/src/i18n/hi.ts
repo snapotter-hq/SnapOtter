@@ -4930,6 +4930,14 @@ export const hi: TranslationKeys = {
         switchToAreaText: "एरिया टेक्स्ट पर स्विच करें",
         area: "एरिया",
         point: "पॉइंट",
+        curve: "वक्र",
+        curveRadius: "वक्र त्रिज्या",
+        curveAngle: "चाप कोण",
+        curveTop: "चाप के ऊपर पाठ",
+        curveBottom: "चाप के नीचे पाठ",
+        curveStartOffset: "वक्र प्रारंभ ऑफ़सेट",
+        curveHint:
+          "वक्र पाठ केवल बाएं-से-दाएं लिपियों को आकार देता है। अन्य लिपियों के अक्षर ठीक से नहीं जुड़ सकते।",
       },
       transform: {
         unlockAspectRatio: "आस्पेक्ट रेशियो अनलॉक करें",
@@ -5079,6 +5087,7 @@ export const hi: TranslationKeys = {
           nudge: "थोड़ा खिसकाएं",
           brushStroke: "ब्रश स्ट्रोक",
           eraserStroke: "इरेज़र स्ट्रोक",
+          editText: "पाठ संपादित करें",
         },
         objectTypes: {
           line: "रेखा",
