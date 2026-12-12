@@ -107,7 +107,9 @@ async function loadGdprExport() {
   written.length = 0;
 
   vi.doMock("drizzle-orm", () => ({
+    and: vi.fn(() => "and"),
     eq: vi.fn(() => "eq"),
+    isNull: vi.fn(() => "isNull"),
   }));
 
   vi.doMock("../../../../apps/api/src/db/index.js", () => ({
@@ -136,7 +138,7 @@ async function loadGdprExport() {
         totpSecret: "users.totp_secret",
         recoveryCodesHash: "users.recovery_codes_hash",
       },
-      userFiles: { userId: "userFiles.userId" },
+      userFiles: { userId: "userFiles.userId", deletedAt: "userFiles.deletedAt" },
       jobs: { id: "jobs.id", userId: "jobs.userId", status: "jobs.status" },
       auditLog: { actorId: "auditLog.actorId" },
     },
@@ -1293,7 +1295,9 @@ describe("GDPR export job behavior", () => {
       written.length = 0;
 
       vi.doMock("drizzle-orm", () => ({
+        and: vi.fn(() => "and"),
         eq: vi.fn(() => "eq"),
+        isNull: vi.fn(() => "isNull"),
       }));
 
       vi.doMock("../../../../apps/api/src/db/index.js", () => ({
@@ -1316,7 +1320,7 @@ describe("GDPR export job behavior", () => {
             createdAt: "users.created_at",
             updatedAt: "users.updated_at",
           },
-          userFiles: { userId: "userFiles.userId" },
+          userFiles: { userId: "userFiles.userId", deletedAt: "userFiles.deletedAt" },
           jobs: { id: "jobs.id", userId: "jobs.userId", status: "jobs.status" },
           auditLog: { actorId: "auditLog.actorId" },
         },

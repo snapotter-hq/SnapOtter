@@ -349,6 +349,21 @@ describe("demo mock API", () => {
     };
     expect(list.files.some((f) => f.id === "file_assets")).toBe(false);
   });
+
+  it("restores what the last delete removed so the Undo toast works (#5436)", async () => {
+    matchDemoRoute("/api/v1/files", "DELETE", JSON.stringify({ ids: ["file_mockup"] }));
+    const restored = matchDemoRoute(
+      "/api/v1/files/restore",
+      "POST",
+      JSON.stringify({ ids: ["file_mockup"] }),
+    );
+    expect(restored?.status).toBe(200);
+    expect(((await readJson(restored as Response)) as { restored: number }).restored).toBe(1);
+    const list = (await readJson(matchDemoRoute("/api/v1/files", "GET") as Response)) as {
+      files: Array<{ id: string }>;
+    };
+    expect(list.files.some((f) => f.id === "file_mockup")).toBe(true);
+  });
 });
 
 /**
