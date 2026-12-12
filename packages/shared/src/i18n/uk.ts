@@ -1740,6 +1740,12 @@ export const uk: TranslationKeys = {
       progressLabel: "Зміна розміру",
       maxDimensionExceeded: "Використовуйте розмір від 1 до {max} px.",
       maxPercentageExceeded: "Використовуйте масштаб від 1 до {max}%.",
+      unit: "Одиниці",
+      dpi: "DPI",
+      widthUnit: "Ширина ({unit})",
+      heightUnit: "Висота ({unit})",
+      physicalOutput: "Результат: {width} x {height} px за {dpi} DPI",
+      maxDpiExceeded: "Вкажіть DPI від 1 до {max}.",
     },
     examPresets: {
       title: "Фото для іспиту та документів",

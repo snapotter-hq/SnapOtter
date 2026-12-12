@@ -1706,6 +1706,12 @@ export const th: TranslationKeys = {
       progressLabel: "กำลังปรับขนาด",
       maxDimensionExceeded: "ใช้ขนาดตั้งแต่ 1 ถึง {max} px",
       maxPercentageExceeded: "ใช้มาตราส่วนตั้งแต่ 1 ถึง {max}%",
+      unit: "หน่วย",
+      dpi: "DPI",
+      widthUnit: "ความกว้าง ({unit})",
+      heightUnit: "ความสูง ({unit})",
+      physicalOutput: "ผลลัพธ์: {width} x {height} px ที่ {dpi} DPI",
+      maxDpiExceeded: "ใช้ DPI ตั้งแต่ 1 ถึง {max}",
     },
     examPresets: {
       title: "รูปถ่ายสอบและบัตรประชาชน",

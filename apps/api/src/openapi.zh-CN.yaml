@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `width`（数字，可选）- 目标宽度（像素）
-                    - `height`（数字，可选）- 目标高度（像素）
+                    - `width`（数字，可选）- 目标宽度。`unit` 为 `px` 时为像素（整数）；否则为所选单位的物理尺寸
+                    - `height`（数字，可选）- 目标高度。`unit` 为 `px` 时为像素（整数）；否则为所选单位的物理尺寸
+                    - `unit`（字符串，默认 "px"）- 可选值：px、cm、mm、in。cm、mm 和 in 会按 `dpi` 将宽度和高度转换为像素；不能与 `percentage` 或 `preset` 同时使用
+                    - `dpi`（整数，默认 300，最大 2400）- 用于转换物理单位并写入输出的打印分辨率。动画 APNG、多页 TIFF 以及无法保存密度的格式（WebP、GIF、AVIF、JXL）会拒绝物理模式
                     - `fit` （字符串，默认 "contain"，使用预设时为 "cover"）- 可选值：contain、cover、fill、inside、outside
                     - `withoutEnlargement`（布尔值，默认 false）- 禁止放大
                     - `percentage`（数字，可选）- 按百分比缩放，而不是使用固定尺寸
@@ -34629,9 +34631,9 @@ x-i18n:
       provenance: machine
       outputHash: 5f529c01624e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 3e27739ecf2c
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 9e5ba80b7ce9
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

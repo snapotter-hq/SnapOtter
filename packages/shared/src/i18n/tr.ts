@@ -1744,6 +1744,12 @@ export const tr: TranslationKeys = {
       progressLabel: "Boyutlandırılıyor",
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       maxPercentageExceeded: "%1 ile %{max} arasında bir ölçek kullanın.",
+      unit: "Birimler",
+      dpi: "DPI",
+      widthUnit: "Genişlik ({unit})",
+      heightUnit: "Yükseklik ({unit})",
+      physicalOutput: "Çıktı: {width} x {height} px, {dpi} DPI",
+      maxDpiExceeded: "1 ile {max} arasında bir DPI kullanın.",
     },
     examPresets: {
       title: "Sınav ve kimlik fotoğrafı",

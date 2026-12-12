@@ -1742,6 +1742,12 @@ export const ru: TranslationKeys = {
       progressLabel: "Изменение размера",
       maxDimensionExceeded: "Используйте размер от 1 до {max} px.",
       maxPercentageExceeded: "Используйте масштаб от 1 до {max}%.",
+      unit: "Единицы",
+      dpi: "DPI",
+      widthUnit: "Ширина ({unit})",
+      heightUnit: "Высота ({unit})",
+      physicalOutput: "Результат: {width} x {height} px при {dpi} DPI",
+      maxDpiExceeded: "Укажите DPI от 1 до {max}.",
     },
     examPresets: {
       title: "Фото для экзамена и документов",

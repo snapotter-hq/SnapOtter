@@ -1745,6 +1745,12 @@ export const nl: TranslationKeys = {
       progressLabel: "Formaat wijzigen",
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       maxPercentageExceeded: "Gebruik een schaal van 1 tot {max}%.",
+      unit: "Eenheden",
+      dpi: "DPI",
+      widthUnit: "Breedte ({unit})",
+      heightUnit: "Hoogte ({unit})",
+      physicalOutput: "Uitvoer: {width} x {height} px bij {dpi} DPI",
+      maxDpiExceeded: "Gebruik een DPI van 1 tot {max}.",
     },
     examPresets: {
       title: "Examen- en identiteitsfoto",

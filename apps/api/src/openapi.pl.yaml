@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Ciąg JSON z opcjami:
-                    - `width` (liczba, opcjonalna) - Docelowa szerokość w pikselach
-                    - `height` (liczba, opcjonalna) - Docelowa wysokość w pikselach
+                    - `width` (liczba, opcjonalna) - Docelowa szerokość. Piksele, gdy `unit` to `px` (liczba całkowita); w przeciwnym razie rozmiar fizyczny w wybranej jednostce
+                    - `height` (liczba, opcjonalna) - Docelowa wysokość. Piksele, gdy `unit` to `px` (liczba całkowita); w przeciwnym razie rozmiar fizyczny w wybranej jednostce
+                    - `unit` (ciąg, domyślnie "px") - Jedna z wartości: px, cm, mm, in. cm, mm i in przeliczają szerokość i wysokość na piksele przy `dpi`; nie można ich łączyć z `percentage` ani `preset`
+                    - `dpi` (liczba całkowita, domyślnie 300, maks. 2400) - Rozdzielczość druku używana do przeliczania jednostek fizycznych, zapisywana w wyniku. Tryb fizyczny jest odrzucany dla animowanych APNG, wielostronicowych TIFF i formatów, które nie przechowują gęstości (WebP, GIF, AVIF, JXL)
                     - `fit` (ciąg, domyślnie "contain" lub "cover" z ustawieniem wstępnym) - Jedna z wartości: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (wartość logiczna, domyślnie false) - Zablokuj powiększanie
                     - `percentage` (liczba, opcjonalna) - Skalowanie procentowe zamiast stałych wymiarów
@@ -34704,9 +34706,9 @@ x-i18n:
       provenance: machine
       outputHash: e638d58ef1e4
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: f777ae8e1c31
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: ec0fd3ecd7f8
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

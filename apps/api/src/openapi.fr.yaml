@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Chaîne JSON avec les options :
-                    - `width` (nombre, facultatif) - Largeur cible en pixels
-                    - `height` (nombre, facultatif) - Hauteur cible en pixels
+                    - `width` (nombre, facultatif) - Largeur cible. En pixels quand `unit` vaut `px` (nombre entier) ; sinon une taille physique dans l'unité choisie
+                    - `height` (nombre, facultatif) - Hauteur cible. En pixels quand `unit` vaut `px` (nombre entier) ; sinon une taille physique dans l'unité choisie
+                    - `unit` (chaîne, par défaut "px") - Une valeur parmi : px, cm, mm, in. cm, mm et in convertissent la largeur et la hauteur en pixels avec `dpi` ; ils ne peuvent pas être combinés avec `percentage` ou `preset`
+                    - `dpi` (nombre entier, par défaut 300, max 2400) - Résolution d'impression utilisée pour convertir les unités physiques et écrite dans la sortie. Le mode physique est refusé pour les APNG animés, les TIFF multipages et les formats qui ne peuvent pas stocker de densité (WebP, GIF, AVIF, JXL)
                     - `fit` (chaîne, par défaut "contain", ou "cover" avec un préréglage) - Une valeur parmi : contain, cover, fill, inside, outside
                     - `withoutEnlargement` (booléen, par défaut false) - Empêcher l'agrandissement
                     - `percentage` (nombre, facultatif) - Mise à l'échelle en pourcentage au lieu de dimensions fixes
@@ -34678,9 +34680,9 @@ x-i18n:
       provenance: machine
       outputHash: 72f551330212
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: a0ad7784a597
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 42be8a737fd5
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

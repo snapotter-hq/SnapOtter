@@ -1734,6 +1734,12 @@ export const id: TranslationKeys = {
       progressLabel: "Mengubah ukuran",
       maxDimensionExceeded: "Gunakan ukuran 1 hingga {max} px.",
       maxPercentageExceeded: "Gunakan skala dari 1 hingga {max}%.",
+      unit: "Satuan",
+      dpi: "DPI",
+      widthUnit: "Lebar ({unit})",
+      heightUnit: "Tinggi ({unit})",
+      physicalOutput: "Hasil: {width} x {height} px pada {dpi} DPI",
+      maxDpiExceeded: "Gunakan DPI 1 hingga {max}.",
     },
     examPresets: {
       title: "Foto ujian dan identitas",

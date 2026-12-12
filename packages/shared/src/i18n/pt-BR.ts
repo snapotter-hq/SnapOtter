@@ -1737,6 +1737,12 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Redimensionando",
       maxDimensionExceeded: "Use um tamanho de 1 a {max} px.",
       maxPercentageExceeded: "Use uma escala de 1 a {max}%.",
+      unit: "Unidades",
+      dpi: "DPI",
+      widthUnit: "Largura ({unit})",
+      heightUnit: "Altura ({unit})",
+      physicalOutput: "Saída: {width} x {height} px a {dpi} DPI",
+      maxDpiExceeded: "Use um DPI de 1 a {max}.",
     },
     examPresets: {
       title: "Foto de exame e identidade",

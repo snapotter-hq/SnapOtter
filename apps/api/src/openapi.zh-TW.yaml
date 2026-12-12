@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `width`（number，選填）- 目標寬度（像素）
-                    - `height`（number，選填）- 目標高度（像素）
+                    - `width`（number，選填）- 目標寬度。`unit` 為 `px` 時為像素（整數）；否則為所選單位的實際尺寸
+                    - `height`（number，選填）- 目標高度。`unit` 為 `px` 時為像素（整數）；否則為所選單位的實際尺寸
+                    - `unit`（string，預設 "px"）- 可為：px、cm、mm、in。cm、mm 與 in 會依 `dpi` 將寬度與高度轉為像素；不能與 `percentage` 或 `preset` 一起使用
+                    - `dpi`（整數，預設 300，最大 2400）- 用於轉換實際單位並寫入輸出的列印解析度。動畫 APNG、多頁 TIFF 以及無法儲存密度的格式（WebP、GIF、AVIF、JXL）會拒絕實際模式
                     - `fit` （string，預設 "contain"，使用預設時為 "cover"）- 可為：contain、cover、fill、inside、outside
                     - `withoutEnlargement`（boolean，預設 false）- 禁止放大
                     - `percentage`（number，選填）- 依百分比縮放，而非固定尺寸
@@ -34616,9 +34618,9 @@ x-i18n:
       provenance: machine
       outputHash: 1107e6bbb0c1
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 7d11b213d1ab
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 800da3060686
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -474,8 +474,10 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `width` (number, optional) - Target width in pixels
-                    - `height` (number, optional) - Target height in pixels
+                    - `width` (number, optional) - Target width. Pixels when `unit` is `px` (whole number); a physical size in the chosen unit otherwise
+                    - `height` (number, optional) - Target height. Pixels when `unit` is `px` (whole number); a physical size in the chosen unit otherwise
+                    - `unit` (string, default "px") - One of: px, cm, mm, in. cm, mm and in convert width and height to pixels at `dpi`; they cannot be combined with `percentage` or `preset`
+                    - `dpi` (whole number, default 300, max 2400) - Print resolution used to convert physical units and written into the output. Physical mode is refused for animated APNGs, multi-page TIFFs, and formats that cannot store a density (WebP, GIF, AVIF, JXL)
                     - `fit` (string, default "contain", or "cover" with a preset) - One of: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, default false) - Prevent upscaling
                     - `percentage` (number, optional) - Scale by percentage instead of fixed dimensions

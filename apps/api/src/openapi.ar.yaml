@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
-                    - `width` (رقم، اختياري) - العرض المستهدف بالبكسل
-                    - `height` (رقم، اختياري) - الارتفاع المستهدف بالبكسل
+                    - `width` (رقم، اختياري) - العرض المستهدف. بالبكسل عندما تكون `unit` هي `px` (عدد صحيح)؛ وإلا فحجم فعلي بالوحدة المختارة
+                    - `height` (رقم، اختياري) - الارتفاع المستهدف. بالبكسل عندما تكون `unit` هي `px` (عدد صحيح)؛ وإلا فحجم فعلي بالوحدة المختارة
+                    - `unit` (نص، الافتراضي "px") - واحد من: px، cm، mm، in. تحوّل cm وmm وin العرض والارتفاع إلى بكسل عند `dpi`؛ ولا يمكن دمجها مع `percentage` أو `preset`
+                    - `dpi` (عدد صحيح، الافتراضي 300، الحد الأقصى 2400) - دقة الطباعة المستخدمة لتحويل الوحدات الفعلية، وتُكتب في الناتج. يُرفض الوضع الفعلي لملفات APNG المتحركة وTIFF متعددة الصفحات والصيغ التي لا تحفظ الكثافة (WebP، GIF، AVIF، JXL)
                     - `fit` (نص، الافتراضي "contain"، أو "cover" مع إعداد مسبق) - واحد من: contain، cover، fill، inside، outside
                     - `withoutEnlargement` (منطقي، الافتراضي false) - منع التكبير
                     - `percentage` (رقم، اختياري) - التحجيم بنسبة مئوية بدلًا من الأبعاد الثابتة
@@ -34706,9 +34708,9 @@ x-i18n:
       provenance: machine
       outputHash: abaabab8c67f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 6e821fd1bab1
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 8a5ef8c53267
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

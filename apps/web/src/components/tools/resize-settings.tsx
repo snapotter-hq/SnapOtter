@@ -3,8 +3,12 @@ import {
   type ExamPreset,
   examPresetPixels,
   MAX_CONTENT_AWARE_RESIZE_PIXELS,
+  MAX_IMAGE_DPI,
   MAX_RESIZE_OUTPUT_DIMENSION,
   MAX_RESIZE_PERCENTAGE,
+  physicalToPixels,
+  RESIZE_UNITS,
+  type ResizeUnit,
   SOCIAL_MEDIA_PRESETS,
 } from "@snapotter/shared";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -49,6 +53,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const [presetBackground, setPresetBackground] = useState("#ffffff");
   const [width, setWidth] = useState<string>("");
   const [height, setHeight] = useState<string>("");
+  // px keeps the original behaviour; cm, mm and in convert at the chosen DPI.
+  const [unit, setUnit] = useState<ResizeUnit>("px");
+  const [dpi, setDpi] = useState<string>("300");
   const [percentage, setPercentage] = useState<string>("50");
   // Matches the API default. Cover crops off-ratio sizes, so it's opt-in here (#4824).
   const [fit, setFit] = useState<FitMode>("contain");
@@ -101,6 +108,10 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     initializedRef.current = true;
     if (initialSettings.width != null) setWidth(String(initialSettings.width));
     if (initialSettings.height != null) setHeight(String(initialSettings.height));
+    if (initialSettings.unit != null && RESIZE_UNITS.includes(initialSettings.unit as ResizeUnit)) {
+      setUnit(initialSettings.unit as ResizeUnit);
+    }
+    if (initialSettings.dpi != null) setDpi(String(initialSettings.dpi));
     if (initialSettings.percentage != null) setPercentage(String(initialSettings.percentage));
     if (initialSettings.fit != null) setFit(initialSettings.fit as FitMode);
     if (initialSettings.withoutEnlargement != null)
@@ -165,6 +176,12 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     } else {
       if (width) settings.width = Number(width);
       if (height) settings.height = Number(height);
+      // Only physical mode adds these, so a pixel request keeps its exact
+      // payload and output metadata.
+      if (unit !== "px") {
+        settings.unit = unit;
+        settings.dpi = Number(dpi);
+      }
       settings.fit = fit;
       settings.withoutEnlargement = withoutEnlargement;
     }
@@ -176,6 +193,8 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     presetBackground,
     width,
     height,
+    unit,
+    dpi,
     percentage,
     fit,
     withoutEnlargement,
@@ -304,12 +323,26 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   // content-aware tabs; presets send their id instead. A leftover over-limit
   // value on another tab must not keep flagging the form.
   const dimensionsInPayload = contentAware ? !squareMode : tab === "custom";
+  // Content-aware always works in pixels; the physical unit only applies to the
+  // plain resize tool's custom tab.
+  const physical = !contentAware && unit !== "px";
   const widthValue = width === "" ? undefined : Number(width);
   const heightValue = height === "" ? undefined : Number(height);
+  const dpiValue = dpi === "" ? undefined : Number(dpi);
+  const dpiInvalid =
+    physical &&
+    (dpiValue === undefined ||
+      !Number.isInteger(dpiValue) ||
+      dpiValue < 1 ||
+      dpiValue > MAX_IMAGE_DPI);
+  const toPixelSize = (value: number) =>
+    physical && dpiValue !== undefined ? physicalToPixels(value, unit, dpiValue) : value;
+  const widthPixels = widthValue === undefined ? undefined : toPixelSize(widthValue);
+  const heightPixels = heightValue === undefined ? undefined : toPixelSize(heightValue);
   const widthOverLimit =
-    dimensionsInPayload && widthValue !== undefined && !isDimensionWithinLimit(widthValue);
+    dimensionsInPayload && widthPixels !== undefined && !isDimensionWithinLimit(widthPixels);
   const heightOverLimit =
-    dimensionsInPayload && heightValue !== undefined && !isDimensionWithinLimit(heightValue);
+    dimensionsInPayload && heightPixels !== undefined && !isDimensionWithinLimit(heightPixels);
   // Seam carving caps the product at 25 MP, far below the plain resize budget.
   const contentAwareAreaOverLimit =
     contentAware &&
@@ -320,6 +353,18 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     isDimensionWithinLimit(heightValue) &&
     !isContentAwareAreaWithinLimit(widthValue, heightValue);
   const dimensionsOverLimit = widthOverLimit || heightOverLimit || contentAwareAreaOverLimit;
+  const physicalHint =
+    dimensionsInPayload &&
+    physical &&
+    !dpiInvalid &&
+    widthPixels !== undefined &&
+    heightPixels !== undefined
+      ? format(t.toolSettings.resize.physicalOutput, {
+          width: widthPixels,
+          height: heightPixels,
+          dpi: dpiValue ?? 300,
+        })
+      : null;
   const dimensionError = dimensionsOverLimit ? (
     <p id="resize-dimension-error" className="mt-1 text-xs text-destructive-ink">
       {widthOverLimit || heightOverLimit
@@ -349,7 +394,11 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
         })
       : null;
   const dimensionDescriptions =
-    [originalSize && originalSizeId, dimensionsOverLimit && "resize-dimension-error"]
+    [
+      originalSize && originalSizeId,
+      dimensionsOverLimit && "resize-dimension-error",
+      dpiInvalid && "resize-dpi-error",
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
 
@@ -369,7 +418,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label htmlFor="resize-width" className="text-xs text-muted-foreground">
-            {t.toolSettings.resize.widthPx}
+            {physical
+              ? format(t.toolSettings.resize.widthUnit, { unit })
+              : t.toolSettings.resize.widthPx}
           </label>
           <input
             id="resize-width"
@@ -377,13 +428,14 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             value={width}
             onChange={(e) => handleWidthChange(e.target.value)}
             placeholder={
-              tab === "custom" && showSourcePlaceholders && sourceWidth !== undefined
+              tab === "custom" && !physical && showSourcePlaceholders && sourceWidth !== undefined
                 ? String(sourceWidth)
                 : t.toolSettings.resize.auto
             }
             disabled={squareMode && contentAware}
-            min={1}
-            max={MAX_RESIZE_OUTPUT_DIMENSION}
+            min={physical ? 0.01 : 1}
+            max={physical ? undefined : MAX_RESIZE_OUTPUT_DIMENSION}
+            step={physical ? "any" : 1}
             aria-invalid={widthOverLimit || undefined}
             aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
@@ -391,7 +443,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
         </div>
         <div className="flex-1">
           <label htmlFor="resize-height" className="text-xs text-muted-foreground">
-            {t.toolSettings.resize.heightPx}
+            {physical
+              ? format(t.toolSettings.resize.heightUnit, { unit })
+              : t.toolSettings.resize.heightPx}
           </label>
           <input
             id="resize-height"
@@ -399,13 +453,14 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
             value={height}
             onChange={(e) => handleHeightChange(e.target.value)}
             placeholder={
-              tab === "custom" && showSourcePlaceholders && sourceHeight !== undefined
+              tab === "custom" && !physical && showSourcePlaceholders && sourceHeight !== undefined
                 ? String(sourceHeight)
                 : t.toolSettings.resize.auto
             }
             disabled={squareMode && contentAware}
-            min={1}
-            max={MAX_RESIZE_OUTPUT_DIMENSION}
+            min={physical ? 0.01 : 1}
+            max={physical ? undefined : MAX_RESIZE_OUTPUT_DIMENSION}
+            step={physical ? "any" : 1}
             aria-invalid={heightOverLimit || undefined}
             aria-describedby={dimensionDescriptions}
             className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground disabled:opacity-50"
@@ -609,7 +664,52 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       {/* Custom Size tab */}
       {tab === "custom" && (
         <div className="space-y-3">
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <label htmlFor="resize-unit" className="text-xs text-muted-foreground">
+                {t.toolSettings.resize.unit}
+              </label>
+              <select
+                id="resize-unit"
+                value={unit}
+                onChange={(e) => setUnit(e.target.value as ResizeUnit)}
+                className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground"
+              >
+                {RESIZE_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {unit !== "px" && (
+              <div className="flex-1">
+                <label htmlFor="resize-dpi" className="text-xs text-muted-foreground">
+                  {t.toolSettings.resize.dpi}
+                </label>
+                <input
+                  id="resize-dpi"
+                  type="number"
+                  value={dpi}
+                  onChange={(e) => setDpi(e.target.value)}
+                  min={1}
+                  max={MAX_IMAGE_DPI}
+                  step={1}
+                  aria-invalid={dpiInvalid || undefined}
+                  aria-describedby={dpiInvalid ? "resize-dpi-error" : undefined}
+                  className="w-full mt-0.5 px-2 py-1.5 rounded border border-border bg-background text-sm text-foreground"
+                />
+              </div>
+            )}
+          </div>
+          {dpiInvalid && (
+            <p id="resize-dpi-error" className="text-xs text-destructive-ink">
+              {format(t.toolSettings.resize.maxDpiExceeded, { max: MAX_IMAGE_DPI })}
+            </p>
+          )}
+
           {dimensionInputs}
+          {physicalHint && <p className="text-xs text-muted-foreground">{physicalHint}</p>}
 
           {/* Aspect ratio */}
           <div>
@@ -802,9 +902,22 @@ export function ResizeSettings() {
   const hasFile = files.length > 0;
   const tab = settings.percentage !== undefined ? "scale" : "other";
   const hasPreset = typeof settings.preset === "string" && settings.preset.length > 0;
+  const settingsUnit: ResizeUnit =
+    settings.unit === "cm" || settings.unit === "mm" || settings.unit === "in"
+      ? settings.unit
+      : "px";
+  const settingsDpi = typeof settings.dpi === "number" ? settings.dpi : 300;
+  const toSettingsPixels = (value: number) =>
+    settingsUnit === "px" ? value : physicalToPixels(value, settingsUnit, settingsDpi);
   const dimensionInvalid = [settings.width, settings.height].some(
-    (value) => typeof value === "number" && !isDimensionWithinLimit(value),
+    (value) => typeof value === "number" && !isDimensionWithinLimit(toSettingsPixels(value)),
   );
+  const dpiInvalid =
+    settingsUnit !== "px" &&
+    (typeof settings.dpi !== "number" ||
+      !Number.isInteger(settings.dpi) ||
+      settings.dpi < 1 ||
+      settings.dpi > MAX_IMAGE_DPI);
   const areaInvalid =
     isContentAware &&
     typeof settings.width === "number" &&
@@ -820,6 +933,7 @@ export function ResizeSettings() {
   const canProcess =
     hasFile &&
     !processing &&
+    !dpiInvalid &&
     !dimensionInvalid &&
     !areaInvalid &&
     !percentageInvalid &&
@@ -833,23 +947,25 @@ export function ResizeSettings() {
   // obvious next step and a second instruction is noise.
   const disabledReason = !hasFile
     ? undefined
-    : dimensionInvalid
-      ? t.toolSubmit.invalidDimensions
-      : areaInvalid
-        ? t.toolSubmit.areaTooLarge
-        : percentageInvalid
-          ? typeof settings.percentage === "number" && settings.percentage > MAX_RESIZE_PERCENTAGE
-            ? t.toolSubmit.percentageTooLarge
-            : t.toolSubmit.enterPercentage
-          : isContentAware && !settings.square && !settings.width && !settings.height
-            ? t.toolSubmit.enterContentAwareSize
-            : tab !== "scale" &&
-                !isContentAware &&
-                !settings.width &&
-                !settings.height &&
-                !hasPreset
-              ? t.toolSubmit.enterWidthOrHeight
-              : undefined;
+    : dpiInvalid
+      ? format(t.toolSettings.resize.maxDpiExceeded, { max: MAX_IMAGE_DPI })
+      : dimensionInvalid
+        ? t.toolSubmit.invalidDimensions
+        : areaInvalid
+          ? t.toolSubmit.areaTooLarge
+          : percentageInvalid
+            ? typeof settings.percentage === "number" && settings.percentage > MAX_RESIZE_PERCENTAGE
+              ? t.toolSubmit.percentageTooLarge
+              : t.toolSubmit.enterPercentage
+            : isContentAware && !settings.square && !settings.width && !settings.height
+              ? t.toolSubmit.enterContentAwareSize
+              : tab !== "scale" &&
+                  !isContentAware &&
+                  !settings.width &&
+                  !settings.height &&
+                  !hasPreset
+                ? t.toolSubmit.enterWidthOrHeight
+                : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

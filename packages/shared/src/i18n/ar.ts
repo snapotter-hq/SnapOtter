@@ -1721,6 +1721,12 @@ export const ar: TranslationKeys = {
       progressLabel: "جاري تغيير الحجم",
       maxDimensionExceeded: "استخدم مقاسًا من 1 إلى {max} بكسل.",
       maxPercentageExceeded: "استخدم نسبة تكبير من 1 إلى {max}%.",
+      unit: "الوحدات",
+      dpi: "DPI",
+      widthUnit: "العرض ({unit})",
+      heightUnit: "الارتفاع ({unit})",
+      physicalOutput: "الناتج: {width} x {height} بكسل عند {dpi} DPI",
+      maxDpiExceeded: "استخدم DPI من 1 إلى {max}.",
     },
     examPresets: {
       title: "صورة الاختبار والهوية",

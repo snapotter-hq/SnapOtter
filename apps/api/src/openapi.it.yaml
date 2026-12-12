@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Stringa JSON con le opzioni:
-                    - `width` (numero, facoltativo) - Larghezza di destinazione in pixel
-                    - `height` (numero, facoltativo) - Altezza di destinazione in pixel
+                    - `width` (numero, facoltativo) - Larghezza di destinazione. Pixel quando `unit` è `px` (numero intero); altrimenti una dimensione fisica nell'unità scelta
+                    - `height` (numero, facoltativo) - Altezza di destinazione. Pixel quando `unit` è `px` (numero intero); altrimenti una dimensione fisica nell'unità scelta
+                    - `unit` (stringa, predefinito "px") - Uno tra: px, cm, mm, in. cm, mm e in convertono larghezza e altezza in pixel con `dpi`; non si possono combinare con `percentage` o `preset`
+                    - `dpi` (numero intero, predefinito 300, max 2400) - Risoluzione di stampa usata per convertire le unità fisiche e scritta nell'output. La modalità fisica viene rifiutata per APNG animati, TIFF multipagina e formati che non possono memorizzare una densità (WebP, GIF, AVIF, JXL)
                     - `fit` (stringa, predefinito "contain", o "cover" con un preset) - Uno tra: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (booleano, predefinito false) - Impedisce l'ingrandimento
                     - `percentage` (numero, facoltativo) - Scala in percentuale invece delle dimensioni fisse
@@ -34704,9 +34706,9 @@ x-i18n:
       provenance: machine
       outputHash: a2513322bdb8
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 8252a52dde3e
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: c3875d2ccd06
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     String JSON com as opções:
-                    - `width` (número, opcional) - Largura de destino em pixels
-                    - `height` (número, opcional) - Altura de destino em pixels
+                    - `width` (número, opcional) - Largura de destino. Pixels quando `unit` é `px` (número inteiro); caso contrário, um tamanho físico na unidade escolhida
+                    - `height` (número, opcional) - Altura de destino. Pixels quando `unit` é `px` (número inteiro); caso contrário, um tamanho físico na unidade escolhida
+                    - `unit` (string, padrão "px") - Um de: px, cm, mm, in. cm, mm e in convertem largura e altura em pixels com `dpi`; não podem ser combinados com `percentage` ou `preset`
+                    - `dpi` (número inteiro, padrão 300, máx. 2400) - Resolução de impressão usada para converter unidades físicas e gravada na saída. O modo físico é recusado para APNG animados, TIFF de várias páginas e formatos que não armazenam densidade (WebP, GIF, AVIF, JXL)
                     - `fit` (string, padrão "contain", ou "cover" com uma predefinição) - Um de: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (booleano, padrão false) - Impedir ampliação
                     - `percentage` (número, opcional) - Redimensionar por porcentagem em vez de dimensões fixas
@@ -34704,9 +34706,9 @@ x-i18n:
       provenance: machine
       outputHash: 1aee1a832f6f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 343f0a107939
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: be2935093f0c
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

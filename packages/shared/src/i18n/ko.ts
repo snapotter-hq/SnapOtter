@@ -1675,6 +1675,12 @@ export const ko: TranslationKeys = {
       progressLabel: "리사이즈 중",
       maxDimensionExceeded: "1~{max} px 사이의 크기를 사용하세요.",
       maxPercentageExceeded: "1~{max}% 사이의 배율을 사용하세요.",
+      unit: "단위",
+      dpi: "DPI",
+      widthUnit: "너비({unit})",
+      heightUnit: "높이({unit})",
+      physicalOutput: "출력: {width} x {height} px ({dpi} DPI)",
+      maxDpiExceeded: "DPI는 1~{max} 범위로 지정하세요.",
     },
     examPresets: {
       title: "시험·증명사진",

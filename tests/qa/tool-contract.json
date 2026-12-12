@@ -83,6 +83,14 @@
       {
         "key": "percentage",
         "values": [1, 500.5, 1000, null]
+      },
+      {
+        "key": "unit",
+        "values": ["px", "cm", "mm", "in", null]
+      },
+      {
+        "key": "dpi",
+        "values": [1, 1201, 2400, null]
       }
     ],
     "invalidProbes": [
@@ -143,6 +151,31 @@
       },
       {
         "key": "percentage",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "unit",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "unit",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "dpi",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "dpi",
+        "value": 2401,
+        "why": "above declared max"
+      },
+      {
+        "key": "dpi",
         "value": "not-a-number",
         "why": "wrong type"
       }

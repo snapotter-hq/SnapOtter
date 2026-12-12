@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     विकल्पों वाली JSON स्ट्रिंग:
-                    - `width` (number, optional) - लक्ष्य चौड़ाई पिक्सल में
-                    - `height` (number, optional) - लक्ष्य ऊंचाई पिक्सल में
+                    - `width` (number, optional) - लक्ष्य चौड़ाई। `unit` के `px` होने पर पिक्सल (पूर्ण संख्या); अन्यथा चुनी गई इकाई में भौतिक आकार
+                    - `height` (number, optional) - लक्ष्य ऊंचाई। `unit` के `px` होने पर पिक्सल (पूर्ण संख्या); अन्यथा चुनी गई इकाई में भौतिक आकार
+                    - `unit` (string, default "px") - इनमें से एक: px, cm, mm, in. cm, mm और in चौड़ाई और ऊंचाई को `dpi` पर पिक्सल में बदलते हैं; इन्हें `percentage` या `preset` के साथ नहीं जोड़ा जा सकता
+                    - `dpi` (पूर्ण संख्या, default 300, अधिकतम 2400) - भौतिक इकाइयों को बदलने के लिए प्रिंट रिज़ॉल्यूशन, जो आउटपुट में लिखा जाता है। एनिमेटेड APNG, बहु-पृष्ठ TIFF और घनत्व संग्रहीत न कर सकने वाले फ़ॉर्मैट (WebP, GIF, AVIF, JXL) के लिए भौतिक मोड अस्वीकार किया जाता है
                     - `fit` (string, default "contain", या प्रीसेट के साथ "cover") - इनमें से एक: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, default false) - अपस्केलिंग रोकें
                     - `percentage` (number, optional) - निश्चित आयाम की बजाय प्रतिशत से स्केल करें
@@ -34700,9 +34702,9 @@ x-i18n:
       provenance: machine
       outputHash: 0ccdbf3a2dac
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 61f8a5bdc4c1
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 8b012abf63ac
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
