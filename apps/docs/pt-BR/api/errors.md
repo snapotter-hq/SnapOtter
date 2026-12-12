@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: 618cc38a88e1
+i18n_output_hash: e701865d5dbf
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Antes desta mudança, um worker que falhava com um erro 4xx mantinha apenas a me
 | `MFA_EXPIRED` | 401 | O desafio de MFA ou de cadastro expirou ou não corresponde. | Inicie o login novamente. |
 | `MFA_NOT_CONFIGURED` | 401 | A conta não tem segredo TOTP, então não é possível verificar um código. | Cadastre a MFA antes de fazer login com um código. |
 | `MFA_ALREADY_ENABLED` | 409 | A MFA já está ativa na conta. | Não faça o cadastro novamente. |
+| `NO_PHOTOS_FOUND` | 400 | Nenhuma foto separada foi detectada na página. | Diminua o limite do fundo ou o tamanho mínimo da foto e tente de novo. |
 | `NO_PENDING_ENROLLMENT` | 400 | Uma confirmação de cadastro chegou sem nenhum cadastro pendente. | Chame primeiro o endpoint de cadastro. |
 | `MFA_NOT_ENABLED` | 400 | A ação exige que a MFA esteja ativada, e ela está desativada para este usuário. | Ignore a ação ou ative a MFA primeiro. |
 | `MFA_DECRYPTION_FAILED` | 500 | O segredo TOTP armazenado não pode ser descriptografado. | Ação do operador. Isso geralmente significa que a chave de criptografia mudou. Verifique `DATA_ENCRYPTION_KEY` e `DATA_ENCRYPTION_KEY_PREVIOUS`. |

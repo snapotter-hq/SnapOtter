@@ -4382,6 +4382,109 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags:
+        - Image
+      summary: Wyodrębnij zdjęcia
+      description: Wykrywa osobne zdjęcia na zeskanowanej stronie albumu za pomocą progu tła i połączonych obszarów, przycina każde i zwraca archiwum ZIP z jednym plikiem na zdjęcie. Najlepiej działa w przypadku zdjęć z wyraźnymi marginesami na jasnym, równym tle.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Zeskanowana strona albumu do przetworzenia
+                settings:
+                  type: string
+                  description: |
+                    Ciąg JSON z opcjami:
+                    - `backgroundTolerance` (liczba całkowita 1-255, domyślnie 28) - Jak bardzo piksel musi różnić się od tła strony, aby należeć do zdjęcia. Zwiększ przy ciemnych lub zaszumionych skanach, zmniejsz, jeśli jasne zdjęcie zostanie pominięte
+                    - `minArea` (liczba 0.1-50, domyślnie 1) - Najmniejsza ramka zdjęcia jako procent powierzchni strony
+                    - `maxPhotos` (liczba całkowita 1-50, domyślnie 20) - Maksymalna liczba zwracanych zdjęć
+                    - `padding` (liczba całkowita 0-200, domyślnie 0) - Piksele dodawane wokół każdego przycięcia
+                    - `outputFormat` (ciąg, domyślnie "png") - Jedno z: png, jpg, webp
+                    - `quality` (liczba całkowita 1-100, domyślnie 90) - Jakość wyjściowa dla jpg i webp
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        '200':
+          description: Archiwum ZIP z jednym przyciętym plikiem na każde wykryte zdjęcie
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Wykryte i przycięte zdjęcia
+                      width:
+                        type: integer
+                        description: Szerokość zorientowanego źródła w pikselach
+                      height:
+                        type: integer
+                        description: Wysokość zorientowanego źródła w pikselach
+                      photos:
+                        type: array
+                        description: Wykryte ramki we współrzędnych pikseli źródła, w kolejności czytania
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        '400':
+          description: Nieprawidłowe dane wejściowe lub strona bez wykrytych zdjęć
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Wymagane uwierzytelnienie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/bulk-rename:
     post:
       operationId: bulkRename
@@ -32871,6 +32974,14 @@ x-i18n:
       sourceHash: d7d4988765b3
       provenance: machine
       outputHash: fa4548c39a55
+    paths./api/v1/tools/image/multi-photo-extract.post.summary:
+      sourceHash: 7b5c29f419d2
+      provenance: human
+      outputHash: dcbbbfd693e6
+    paths./api/v1/tools/image/multi-photo-extract.post.description:
+      sourceHash: cfda23db3123
+      provenance: human
+      outputHash: 52399b1b284d
     paths./api/v1/tools/image/bulk-rename.post.summary:
       sourceHash: 5489fe2b69b0
       provenance: machine
@@ -37562,6 +37673,42 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1split/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 11561c48ce8b
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4c0ab1177453
+      provenance: human
+      outputHash: 3abe7268a2fd
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 849742cf3077
+      provenance: human
+      outputHash: 5f4dbc98331f
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/description:
+      sourceHash: 578e99c55548
+      provenance: human
+      outputHash: e1a8a9eee646
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: afacb4d5c54d
+      provenance: human
+      outputHash: 3ddb7701b3df
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/width/description:
+      sourceHash: 2ca58d4f1bf9
+      provenance: human
+      outputHash: a592f37b32dc
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/height/description:
+      sourceHash: a6c67cf9295d
+      provenance: human
+      outputHash: 28885adfbe8e
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/photos/description:
+      sourceHash: 11d27fd82ca2
+      provenance: human
+      outputHash: 3f3125582b72
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/400/description:
+      sourceHash: 033f2ba8cfdd
+      provenance: human
+      outputHash: 84f38aa7f1de
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 11561c48ce8b
     ptr:/paths/~1api~1v1~1tools~1image~1bulk-rename/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 20c6e680bcae

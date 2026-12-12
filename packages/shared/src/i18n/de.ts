@@ -969,6 +969,11 @@ export const de: TranslationKeys = {
       name: "Bild aufteilen",
       description: "Bilder in Rasterkacheln oder nach Pixelgröße aufteilen mit Vorschau",
     },
+    "multi-photo-extract": {
+      name: "Fotos extrahieren",
+      description:
+        "Erkennt einzelne Fotos auf einer gescannten Albumseite und schneidet jedes in eine eigene Datei",
+    },
     border: {
       name: "Rahmen & Rand",
       description: "Rahmen, abgerundete Ecken und Schatten hinzufügen",
@@ -3386,6 +3391,20 @@ export const de: TranslationKeys = {
       auto: "Automatisch",
       splitFailed: "Aufteilen fehlgeschlagen",
       failedToSplit: "{name} konnte nicht aufgeteilt werden: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Ausgabeformat",
+      quality: "Qualität",
+      backgroundTolerance: "Hintergrundschwelle",
+      backgroundToleranceHint:
+        "Wie stark sich ein Pixel vom Seitenhintergrund unterscheiden muss, um zu einem Foto zu zählen. Bei dunklen oder verrauschten Scans erhöhen, bei übersehenen hellen Fotos verringern.",
+      minArea: "Mindestgröße eines Fotos (% der Seite)",
+      maxPhotos: "Maximale Anzahl Fotos",
+      padding: "Rand (px)",
+      hint: "Funktioniert am besten bei Fotos mit klaren Rändern auf einem hellen, gleichmäßigen Hintergrund.",
+      extract: "Fotos extrahieren",
+      extractBatch: "Aus {count} Seiten extrahieren",
+      extracting: "Fotos werden gesucht...",
     },
     border: {
       blur: "Weichzeichnen",
@@ -6592,6 +6611,8 @@ export const de: TranslationKeys = {
       NOT_ANIMATED:
         "Diese Datei ist kein animiertes GIF. Wählen Sie ein animiertes GIF, und versuchen Sie es erneut.",
       NO_PENDING_ENROLLMENT: "Es läuft keine Zwei-Faktor-Einrichtung. Starten Sie sie erneut.",
+      NO_PHOTOS_FOUND:
+        "Auf dieser Seite wurden keine einzelnen Fotos gefunden. Verringern Sie die Hintergrundschwelle oder die Mindestgröße der Fotos und versuchen Sie es erneut.",
       NO_SIGNATURE_INK:
         "Bei dieser Schwelle wurde keine Unterschriftentinte gefunden. Erhöhen Sie die Schwelle oder laden Sie einen dunkleren Scan hoch.",
       OIDC_DISCOVERY_FAILED: "Der Single-Sign-on-Anbieter konnte nicht erreicht werden.",

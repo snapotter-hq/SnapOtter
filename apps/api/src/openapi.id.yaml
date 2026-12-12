@@ -4382,6 +4382,109 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags:
+        - Image
+      summary: Ekstrak foto
+      description: Mendeteksi foto terpisah pada halaman album hasil pindai dengan ambang latar dan wilayah terhubung, memotong setiap foto, dan mengembalikan ZIP dengan satu berkas per foto. Paling cocok untuk foto dengan margin jelas pada latar terang dan rata.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Halaman album hasil pindai untuk diproses
+                settings:
+                  type: string
+                  description: |
+                    String JSON dengan opsi:
+                    - `backgroundTolerance` (bilangan bulat 1-255, default 28) - Seberapa berbeda piksel dari latar halaman agar dihitung sebagai bagian foto. Naikkan untuk pindaian gelap atau berderau, turunkan jika foto terang terlewat
+                    - `minArea` (angka 0.1-50, default 1) - Kotak foto terkecil sebagai persentase luas halaman
+                    - `maxPhotos` (bilangan bulat 1-50, default 20) - Jumlah maksimum foto yang dikembalikan
+                    - `padding` (bilangan bulat 0-200, default 0) - Piksel yang ditambahkan di sekitar setiap potongan
+                    - `outputFormat` (string, default "png") - Salah satu dari: png, jpg, webp
+                    - `quality` (bilangan bulat 1-100, default 90) - Kualitas keluaran untuk jpg dan webp
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        '200':
+          description: Arsip ZIP dengan satu berkas terpotong untuk setiap foto yang terdeteksi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Foto terdeteksi dan terpotong
+                      width:
+                        type: integer
+                        description: Lebar sumber yang telah diorientasikan dalam piksel
+                      height:
+                        type: integer
+                        description: Tinggi sumber yang telah diorientasikan dalam piksel
+                      photos:
+                        type: array
+                        description: Kotak terdeteksi dalam koordinat piksel sumber, dalam urutan baca
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        '400':
+          description: Masukan tidak valid, atau halaman tanpa foto terdeteksi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/bulk-rename:
     post:
       operationId: bulkRename
@@ -32871,6 +32974,14 @@ x-i18n:
       sourceHash: d7d4988765b3
       provenance: machine
       outputHash: 4250fc327b55
+    paths./api/v1/tools/image/multi-photo-extract.post.summary:
+      sourceHash: 7b5c29f419d2
+      provenance: human
+      outputHash: 3f5b7d44eb7a
+    paths./api/v1/tools/image/multi-photo-extract.post.description:
+      sourceHash: cfda23db3123
+      provenance: human
+      outputHash: a11f508f83ca
     paths./api/v1/tools/image/bulk-rename.post.summary:
       sourceHash: 5489fe2b69b0
       provenance: machine
@@ -37562,6 +37673,42 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1split/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4c0ab1177453
+      provenance: human
+      outputHash: 6da4f3befc4f
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 849742cf3077
+      provenance: human
+      outputHash: 463b35de3b8e
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/description:
+      sourceHash: 578e99c55548
+      provenance: human
+      outputHash: c4544d90a1c1
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: afacb4d5c54d
+      provenance: human
+      outputHash: a982b2f38fbe
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/width/description:
+      sourceHash: 2ca58d4f1bf9
+      provenance: human
+      outputHash: c757d86fbe80
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/height/description:
+      sourceHash: a6c67cf9295d
+      provenance: human
+      outputHash: bc3b1f48b1db
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/photos/description:
+      sourceHash: 11d27fd82ca2
+      provenance: human
+      outputHash: d253cac58b4a
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/400/description:
+      sourceHash: 033f2ba8cfdd
+      provenance: human
+      outputHash: 3b65f4bd40ef
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1image~1bulk-rename/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 20c6e680bcae

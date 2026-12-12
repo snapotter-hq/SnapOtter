@@ -1,9 +1,9 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
+i18n_source_hash: 8d09a64c6a06
 i18n_provenance: machine
-i18n_output_hash: 849b9becef4a
+i18n_output_hash: 0f2e5e40d2b5
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Memulai {#getting-started}
@@ -143,7 +143,7 @@ pnpm dev
 
 | Modalitas | Jumlah | Contoh Alat |
 |----------|-------|---------------|
-| **Gambar** | 117 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
+| **Gambar** | 118 | Ekstrak foto, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
 | **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, preset format |
 | **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, preset format |
 | **PDF / Dokumen** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |

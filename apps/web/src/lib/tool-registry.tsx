@@ -256,6 +256,11 @@ const SplitSettings = lazy(() =>
 const SplitCanvas = lazy(() =>
   import("@/components/tools/split-canvas").then((m) => ({ default: m.SplitCanvas })),
 );
+const MultiPhotoExtractSettings = lazy(() =>
+  import("@/components/tools/multi-photo-extract-settings").then((m) => ({
+    default: m.MultiPhotoExtractSettings,
+  })),
+);
 const BorderSettings = lazy(() =>
   import("@/components/tools/border-settings").then((m) => ({ default: m.BorderSettings })),
 );
@@ -1107,6 +1112,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["collage", { Settings: CollageSettings, ResultsPanel: CollagePreview }],
   ["stitch", { Settings: StitchSettings }],
   ["split", { Settings: SplitSettings, ResultsPanel: SplitCanvas }],
+  ["multi-photo-extract", { Settings: MultiPhotoExtractSettings }],
   ["border", { livePreview: true, Settings: BorderSettings as never }],
   ["beautify", { livePreview: true, Settings: BeautifySettings as never }],
   ["circle-crop", { livePreview: true, Settings: CircleCropSettings }],

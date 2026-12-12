@@ -936,6 +936,11 @@ export const ja: TranslationKeys = {
       name: "画像分割",
       description: "グリッドまたはピクセルサイズで画像を分割（ライブプレビュー付き）",
     },
+    "multi-photo-extract": {
+      name: "写真を抽出",
+      description:
+        "スキャンしたアルバムページ上の個々の写真を検出し、それぞれを別々のファイルに切り出します",
+    },
     border: {
       name: "ボーダーとフレーム",
       description: "枠線、角丸、影を追加",
@@ -3314,6 +3319,20 @@ export const ja: TranslationKeys = {
       auto: "自動",
       splitFailed: "分割に失敗しました",
       failedToSplit: "{name} の分割に失敗しました：{detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "出力形式",
+      quality: "品質",
+      backgroundTolerance: "背景しきい値",
+      backgroundToleranceHint:
+        "ページの背景からどれだけ離れたピクセルを写真の一部とみなすか。暗いスキャンやノイズの多いスキャンでは上げ、明るい写真が見逃される場合は下げます。",
+      minArea: "写真の最小サイズ（ページの%）",
+      maxPhotos: "写真の最大数",
+      padding: "余白（px）",
+      hint: "明るく均一な背景で余白がはっきりした写真に最も適しています。",
+      extract: "写真を抽出",
+      extractBatch: "{count} ページから抽出",
+      extracting: "写真を検索中...",
     },
     border: {
       blur: "ぼかし",
@@ -6477,6 +6496,8 @@ export const ja: TranslationKeys = {
         "このファイルはアニメーションGIFではありません。アニメーションGIFを選んで、もう一度試してください。",
       NO_PENDING_ENROLLMENT:
         "進行中の2要素認証の設定はありません。もう一度最初から設定してください。",
+      NO_PHOTOS_FOUND:
+        "このページには個別の写真が見つかりませんでした。背景しきい値か写真の最小サイズを下げて、もう一度お試しください。",
       NO_SIGNATURE_INK:
         "このしきい値では署名のインクが見つかりません。しきい値を上げるか、より濃いスキャンをアップロードしてください。",
       OIDC_DISCOVERY_FAILED: "シングルサインオンのプロバイダーに接続できませんでした。",

@@ -923,6 +923,10 @@ export const ko: TranslationKeys = {
       name: "이미지 분할",
       description: "그리드 또는 픽셀 크기로 이미지 분할(실시간 미리보기 지원)",
     },
+    "multi-photo-extract": {
+      name: "사진 추출",
+      description: "스캔한 앨범 페이지에서 개별 사진을 찾아 각각을 별도 파일로 잘라냅니다",
+    },
     border: {
       name: "테두리 및 프레임",
       description: "테두리, 둥근 모서리, 그림자 추가",
@@ -3290,6 +3294,20 @@ export const ko: TranslationKeys = {
       auto: "자동",
       splitFailed: "분할에 실패했습니다",
       failedToSplit: "{name} 분할에 실패했습니다: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "출력 형식",
+      quality: "품질",
+      backgroundTolerance: "배경 임계값",
+      backgroundToleranceHint:
+        "픽셀이 페이지 배경과 얼마나 달라야 사진의 일부로 볼지 정합니다. 어둡거나 노이즈가 많은 스캔에서는 높이고, 밝은 사진을 놓치면 낮추세요.",
+      minArea: "최소 사진 크기(페이지 대비 %)",
+      maxPhotos: "최대 사진 수",
+      padding: "여백(px)",
+      hint: "밝고 고른 배경에서 여백이 뚜렷한 사진에 가장 잘 맞습니다.",
+      extract: "사진 추출",
+      extractBatch: "{count}페이지에서 추출",
+      extracting: "사진을 찾는 중...",
     },
     border: {
       blur: "블러",
@@ -6433,6 +6451,8 @@ export const ko: TranslationKeys = {
       NOT_ANIMATED:
         "이 파일은 애니메이션 GIF가 아닙니다. 애니메이션 GIF를 선택한 후 다시 시도하세요.",
       NO_PENDING_ENROLLMENT: "진행 중인 2단계 인증 설정이 없습니다. 처음부터 다시 시작하세요.",
+      NO_PHOTOS_FOUND:
+        "이 페이지에서 개별 사진을 찾지 못했습니다. 배경 임계값이나 최소 사진 크기를 낮춘 뒤 다시 시도하세요.",
       NO_SIGNATURE_INK:
         "이 임계값에서 서명 잉크를 찾지 못했습니다. 임계값을 높이거나 더 진한 스캔을 업로드하세요.",
       OIDC_DISCOVERY_FAILED: "싱글 사인온 제공자에 연결할 수 없습니다.",

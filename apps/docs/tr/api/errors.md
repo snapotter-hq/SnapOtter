@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: aec813ac1a86
+i18n_output_hash: 3fa0aab53531
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Bu değişiklikten önce, 4xx hatasıyla başarısız olan bir worker yalnızca 
 | `MFA_EXPIRED` | 401 | MFA veya kayıt sınamasının süresi doldu ya da eşleşmiyor. | Oturum açmayı baştan başlatın. |
 | `MFA_NOT_CONFIGURED` | 401 | Hesabın TOTP sırrı yok, bu yüzden kod doğrulanamaz. | Kodla oturum açmadan önce MFA'ya kaydolun. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA hesapta zaten etkin. | Yeniden kaydolmayın. |
+| `NO_PHOTOS_FOUND` | 400 | Sayfada ayrı fotoğraf algılanmadı. | Arka plan eşiğini veya en küçük fotoğraf boyutunu düşürüp tekrar deneyin. |
 | `NO_PENDING_ENROLLMENT` | 400 | Bekleyen bir kayıt olmadan kayıt onayı geldi. | Önce kayıt uç noktasını çağırın. |
 | `MFA_NOT_ENABLED` | 400 | İşlem için MFA'nın açık olması gerekiyor, ancak bu kullanıcı için kapalı. | İşlemi atlayın veya önce MFA'yı etkinleştirin. |
 | `MFA_DECRYPTION_FAILED` | 500 | Saklanan TOTP sırrının şifresi çözülemiyor. | Operatör müdahalesi gerekir. Bu genellikle şifreleme anahtarının değiştiği anlamına gelir. `DATA_ENCRYPTION_KEY` ve `DATA_ENCRYPTION_KEY_PREVIOUS` değerlerini kontrol edin. |

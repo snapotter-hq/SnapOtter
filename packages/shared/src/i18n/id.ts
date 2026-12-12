@@ -966,6 +966,11 @@ export const id: TranslationKeys = {
       description:
         "Bagi gambar menjadi ubin grid atau berdasarkan ukuran piksel dengan pratinjau langsung",
     },
+    "multi-photo-extract": {
+      name: "Ekstrak foto",
+      description:
+        "Mendeteksi foto terpisah pada halaman album hasil pindai dan memotong setiap foto menjadi berkas sendiri",
+    },
     border: {
       name: "Border & Bingkai",
       description: "Tambahkan bingkai, sudut membulat, dan bayangan",
@@ -3361,6 +3366,20 @@ export const id: TranslationKeys = {
       auto: "Otomatis",
       splitFailed: "Pembagian gagal",
       failedToSplit: "Gagal membagi {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Format keluaran",
+      quality: "Kualitas",
+      backgroundTolerance: "Ambang latar belakang",
+      backgroundToleranceHint:
+        "Seberapa berbeda piksel dari latar halaman agar dihitung sebagai bagian foto. Naikkan untuk pindaian gelap atau berderau, turunkan jika foto terang terlewat.",
+      minArea: "Ukuran foto minimum (% halaman)",
+      maxPhotos: "Maksimum foto",
+      padding: "Margin (px)",
+      hint: "Paling cocok untuk foto dengan margin jelas pada latar terang dan rata.",
+      extract: "Ekstrak foto",
+      extractBatch: "Ekstrak dari {count} halaman",
+      extracting: "Mencari foto...",
     },
     border: {
       blur: "Blur",
@@ -6530,6 +6549,8 @@ export const id: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
       NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
+      NO_PHOTOS_FOUND:
+        "Tidak ada foto terpisah yang ditemukan di halaman ini. Turunkan ambang latar atau ukuran foto minimum lalu coba lagi.",
       NO_SIGNATURE_INK:
         "Tinta tanda tangan tidak ditemukan pada ambang ini. Naikkan ambang atau unggah pindaian yang lebih gelap.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",

@@ -964,6 +964,11 @@ export const pl: TranslationKeys = {
       description:
         "Dzielenie obrazów na kafelki siatki lub według rozmiaru w pikselach z podglądem na żywo",
     },
+    "multi-photo-extract": {
+      name: "Wyodrębnij zdjęcia",
+      description:
+        "Wykrywa osobne zdjęcia na zeskanowanej stronie albumu i przycina każde do osobnego pliku",
+    },
     border: {
       name: "Ramka i obramowanie",
       description: "Dodaj ramki, zaokrąglone rogi i cienie",
@@ -3396,6 +3401,20 @@ export const pl: TranslationKeys = {
       auto: "Auto",
       splitFailed: "Podział nie powiódł się",
       failedToSplit: "Nie udało się podzielić {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Format wyjściowy",
+      quality: "Jakość",
+      backgroundTolerance: "Próg tła",
+      backgroundToleranceHint:
+        "Jak bardzo piksel musi różnić się od tła strony, aby należeć do zdjęcia. Zwiększ przy ciemnych lub zaszumionych skanach, zmniejsz, jeśli jasne zdjęcie zostanie pominięte.",
+      minArea: "Minimalny rozmiar zdjęcia (% strony)",
+      maxPhotos: "Maksymalna liczba zdjęć",
+      padding: "Margines (px)",
+      hint: "Najlepiej działa w przypadku zdjęć z wyraźnymi marginesami na jasnym, równym tle.",
+      extract: "Wyodrębnij zdjęcia",
+      extractBatch: "Wyodrębnij ze stron: {count}",
+      extracting: "Wyszukiwanie zdjęć...",
     },
     border: {
       blur: "Rozmycie",
@@ -6597,6 +6616,8 @@ export const pl: TranslationKeys = {
         "Ten plik nie jest animowanym GIF-em. Wybierz animowany GIF i spróbuj ponownie.",
       NO_PENDING_ENROLLMENT:
         "Konfiguracja logowania dwuskładnikowego nie jest w toku. Zacznij ją od nowa.",
+      NO_PHOTOS_FOUND:
+        "Na tej stronie nie znaleziono osobnych zdjęć. Zmniejsz próg tła lub minimalny rozmiar zdjęcia i spróbuj ponownie.",
       NO_SIGNATURE_INK:
         "Przy tym progu nie znaleziono tuszu podpisu. Podnieś próg lub prześlij ciemniejszy skan.",
       OIDC_DISCOVERY_FAILED: "Nie udało się połączyć z dostawcą logowania jednokrotnego.",

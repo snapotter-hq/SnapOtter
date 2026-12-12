@@ -139,7 +139,7 @@ pnpm dev
 
 | Modality | Count | Example Tools |
 |----------|-------|---------------|
-| **Image** | 117 | Resize, Crop, Scan Document, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
+| **Image** | 118 | Resize, Crop, Scan Document, Extract Photos, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
 | **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF / Document** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Word to PDF, Excel to PDF, Rotate, Protect, Repair |

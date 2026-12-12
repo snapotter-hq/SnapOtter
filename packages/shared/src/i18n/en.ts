@@ -926,6 +926,11 @@ export const en = {
       name: "Split Image",
       description: "Split images into grid tiles or by pixel size with live preview",
     },
+    "multi-photo-extract": {
+      name: "Extract Photos",
+      description:
+        "Detect separate photos on a scanned album page and crop each one into its own file",
+    },
     border: {
       name: "Border & Frame",
       description: "Add borders, rounded corners, and shadows",
@@ -3295,6 +3300,20 @@ export const en = {
       auto: "Auto",
       splitFailed: "Split failed",
       failedToSplit: "Failed to split {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Output format",
+      quality: "Quality",
+      backgroundTolerance: "Background threshold",
+      backgroundToleranceHint:
+        "How far a pixel must differ from the page background to count as part of a photo. Raise it for dark or noisy scans, lower it if a pale photo is missed.",
+      minArea: "Minimum photo size (% of page)",
+      maxPhotos: "Maximum photos",
+      padding: "Padding (px)",
+      hint: "Works best on photos with clear margins on a light, even background.",
+      extract: "Extract photos",
+      extractBatch: "Extract from {count} pages",
+      extracting: "Finding photos...",
     },
     border: {
       applyBorderBatch: "Apply Border ({count} files)",
@@ -6438,6 +6457,8 @@ export const en = {
       MUST_CHANGE_PASSWORD: "You must change your password before continuing.",
       NOT_ANIMATED: "This file isn't an animated GIF. Choose an animated GIF and try again.",
       NO_PENDING_ENROLLMENT: "No two-factor setup is in progress. Start it again.",
+      NO_PHOTOS_FOUND:
+        "No separate photos were found on this page. Lower the background threshold or the minimum photo size, and try again.",
       NO_SIGNATURE_INK:
         "No signature ink found at this threshold. Raise the threshold or upload a darker scan.",
       OIDC_DISCOVERY_FAILED: "The single sign-on provider couldn't be reached.",

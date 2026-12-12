@@ -97,6 +97,7 @@ import { registerMergeCsvs } from "./merge-csvs.js";
 import { registerMergePdf } from "./merge-pdf.js";
 import { registerMergeText } from "./merge-text.js";
 import { registerMergeVideos } from "./merge-videos.js";
+import { registerMultiPhotoExtract } from "./multi-photo-extract.js";
 import { registerMultiToolPdf } from "./multi-tool-pdf.js";
 import { registerMuteVideo } from "./mute-video.js";
 import { registerNoiseReduction } from "./noise-reduction.js";
@@ -283,6 +284,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "collage", register: registerCollage },
     { id: "stitch", register: registerStitch },
     { id: "split", register: registerSplit },
+    { id: "multi-photo-extract", register: registerMultiPhotoExtract },
     { id: "border", register: registerBorder },
     { id: "beautify", register: registerBeautify },
     { id: "circle-crop", register: registerCircleCrop },

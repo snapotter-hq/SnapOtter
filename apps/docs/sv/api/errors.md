@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: b354cf3e55d3
+i18n_output_hash: 905a8a3b4c09
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Före den här ändringen behöll en worker som misslyckades med ett 4xx-fel bar
 | `MFA_EXPIRED` | 401 | MFA-utmaningen eller registreringsutmaningen har gått ut eller stämmer inte. | Starta inloggningen på nytt. |
 | `MFA_NOT_CONFIGURED` | 401 | Kontot har ingen TOTP-hemlighet, så en kod kan inte kontrolleras. | Registrera MFA innan du loggar in med en kod. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA är redan aktivt på kontot. | Registrera inte igen. |
+| `NO_PHOTOS_FOUND` | 400 | Inga separata foton hittades på sidan. | Sänk bakgrundströskeln eller minsta fotostorlek och försök igen. |
 | `NO_PENDING_ENROLLMENT` | 400 | En bekräftelse av registrering kom in utan någon väntande registrering. | Anropa registreringsslutpunkten först. |
 | `MFA_NOT_ENABLED` | 400 | Åtgärden kräver att MFA är på, och det är av för den här användaren. | Hoppa över åtgärden eller aktivera MFA först. |
 | `MFA_DECRYPTION_FAILED` | 500 | Den lagrade TOTP-hemligheten kan inte dekrypteras. | Åtgärd av driftansvarig. Det betyder oftast att krypteringsnyckeln har ändrats. Kontrollera `DATA_ENCRYPTION_KEY` och `DATA_ENCRYPTION_KEY_PREVIOUS`. |

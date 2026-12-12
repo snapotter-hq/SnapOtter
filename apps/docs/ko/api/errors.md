@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: d4cc6f9c9138
+i18n_output_hash: d7d790489490
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ worker가 실패를 생성한 경우 실패한 작업은 `error.code`와 `error.
 | `MFA_EXPIRED` | 401 | MFA 또는 등록 챌린지가 만료되었거나 일치하지 않습니다. | 로그인을 다시 시작하세요. |
 | `MFA_NOT_CONFIGURED` | 401 | 계정에 TOTP 비밀 키가 없어 코드를 확인할 수 없습니다. | 코드로 로그인하기 전에 MFA를 등록하세요. |
 | `MFA_ALREADY_ENABLED` | 409 | 계정에서 MFA가 이미 활성화되어 있습니다. | 다시 등록하지 마세요. |
+| `NO_PHOTOS_FOUND` | 400 | 페이지에서 개별 사진이 감지되지 않았습니다. | 배경 임계값이나 최소 사진 크기를 낮춘 뒤 다시 시도하세요. |
 | `NO_PENDING_ENROLLMENT` | 400 | 대기 중인 등록이 없는데 등록 확인 요청이 도착했습니다. | 먼저 등록 엔드포인트를 호출하세요. |
 | `MFA_NOT_ENABLED` | 400 | 이 작업은 MFA가 켜져 있어야 하는데, 이 사용자는 꺼져 있습니다. | 작업을 건너뛰거나 먼저 MFA를 활성화하세요. |
 | `MFA_DECRYPTION_FAILED` | 500 | 저장된 TOTP 비밀 키를 복호화할 수 없습니다. | 운영자 조치가 필요합니다. 대개 암호화 키가 변경되었다는 뜻입니다. `DATA_ENCRYPTION_KEY`와 `DATA_ENCRYPTION_KEY_PREVIOUS`를 확인하세요. |

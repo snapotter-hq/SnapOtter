@@ -698,6 +698,10 @@ export const zhCN: TranslationKeys = {
       name: "分割图片",
       description: "按网格或像素大小分割图片，支持实时预览",
     },
+    "multi-photo-extract": {
+      name: "提取照片",
+      description: "检测扫描相册页上的独立照片，并将每张照片裁剪为单独的文件",
+    },
     border: {
       name: "边框与相框",
       description: "添加边框、圆角和阴影",
@@ -3027,6 +3031,20 @@ export const zhCN: TranslationKeys = {
       auto: "自动",
       splitFailed: "分割失败",
       failedToSplit: "分割 {name} 失败：{detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "输出格式",
+      quality: "质量",
+      backgroundTolerance: "背景阈值",
+      backgroundToleranceHint:
+        "像素与页面背景的差异达到多少才视为照片的一部分。扫描偏暗或噪点多时调高，漏掉浅色照片时调低。",
+      minArea: "照片最小尺寸（页面百分比）",
+      maxPhotos: "最多照片数",
+      padding: "边距（px）",
+      hint: "最适合在明亮均匀的背景上、边缘清晰的照片。",
+      extract: "提取照片",
+      extractBatch: "从 {count} 页提取",
+      extracting: "正在查找照片...",
     },
     border: {
       blur: "模糊",
@@ -6121,6 +6139,7 @@ export const zhCN: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "继续之前，你必须先修改密码。",
       NOT_ANIMATED: "此文件不是动态 GIF。请选择动态 GIF，然后重试。",
       NO_PENDING_ENROLLMENT: "当前没有进行中的两步验证设置。请重新开始设置。",
+      NO_PHOTOS_FOUND: "此页面未检测到独立照片。请降低背景阈值或照片最小尺寸，然后重试。",
       NO_SIGNATURE_INK: "在此阈值下未找到签名墨迹。请提高阈值或上传更深的扫描件。",
       OIDC_DISCOVERY_FAILED: "无法连接到单点登录提供方。",
       OIDC_DISCOVERY_TIMEOUT: "单点登录提供方未及时响应。",

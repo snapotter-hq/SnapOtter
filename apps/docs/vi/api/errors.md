@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: 37b1d6b3a309
+i18n_output_hash: 428e6d12a3ae
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Trước thay đổi này, worker thất bại với lỗi 4xx chỉ giữ lại
 | `MFA_EXPIRED` | 401 | Thử thách MFA hoặc đăng ký đã hết hạn hoặc không khớp. | Bắt đầu đăng nhập lại. |
 | `MFA_NOT_CONFIGURED` | 401 | Tài khoản không có khóa bí mật TOTP, nên không thể kiểm tra mã. | Đăng ký MFA trước khi đăng nhập bằng mã. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA đã được kích hoạt trên tài khoản. | Không đăng ký lại. |
+| `NO_PHOTOS_FOUND` | 400 | Không phát hiện ảnh riêng nào trên trang. | Giảm ngưỡng nền hoặc kích thước ảnh tối thiểu rồi thử lại. |
 | `NO_PENDING_ENROLLMENT` | 400 | Một xác nhận đăng ký đến mà không có đăng ký nào đang chờ. | Hãy gọi endpoint đăng ký trước. |
 | `MFA_NOT_ENABLED` | 400 | Thao tác cần MFA đang bật, nhưng người dùng này đang tắt. | Bỏ qua thao tác, hoặc bật MFA trước. |
 | `MFA_DECRYPTION_FAILED` | 500 | Không thể giải mã khóa bí mật TOTP đã lưu. | Cần nhà vận hành xử lý. Thường điều này có nghĩa là khóa mã hóa đã thay đổi. Kiểm tra `DATA_ENCRYPTION_KEY` và `DATA_ENCRYPTION_KEY_PREVIOUS`. |

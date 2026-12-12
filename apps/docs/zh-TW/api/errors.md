@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: 6663eb6afd31
+i18n_output_hash: 968919e48d09
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ i18n_hash_version: 2
 | `MFA_EXPIRED` | 401 | MFA 或註冊的驗證挑戰已過期或不相符。 | 請重新開始登入。 |
 | `MFA_NOT_CONFIGURED` | 401 | 此帳號沒有 TOTP 密鑰，因此無法檢查代碼。 | 請先註冊 MFA，再以代碼登入。 |
 | `MFA_ALREADY_ENABLED` | 409 | 此帳號已啟用 MFA。 | 請勿再次註冊。 |
+| `NO_PHOTOS_FOUND` | 400 | 頁面中未偵測到獨立照片。 | 請降低背景閾值或照片最小尺寸，然後重試。 |
 | `NO_PENDING_ENROLLMENT` | 400 | 收到註冊確認，但沒有待處理的註冊。 | 請先呼叫註冊端點。 |
 | `MFA_NOT_ENABLED` | 400 | 此動作需要啟用 MFA，但此使用者尚未啟用。 | 請略過此動作，或先啟用 MFA。 |
 | `MFA_DECRYPTION_FAILED` | 500 | 儲存的 TOTP 密鑰無法解密。 | 需由營運人員處理。這通常表示加密金鑰已變更。請檢查 `DATA_ENCRYPTION_KEY` 與 `DATA_ENCRYPTION_KEY_PREVIOUS`。 |

@@ -752,6 +752,28 @@ export const IMAGE_TOOLS: Tool[] = [
     executionHint: "fast",
   },
   {
+    id: "multi-photo-extract",
+    name: "Extract Photos",
+    description:
+      "Detect separate photos on a scanned album page and crop each one into its own file",
+    category: "layout",
+    icon: "ScanEye",
+    route: "/multi-photo-extract",
+    modality: "image",
+    acceptedInputs: IMAGE_INPUTS,
+    executionHint: "fast",
+    keywords: [
+      "extract photos",
+      "multi photo",
+      "album scan",
+      "photo scanner",
+      "scan album",
+      "split scanned photos",
+      "crop photos from scan",
+      "detect photos",
+    ],
+  },
+  {
     id: "border",
     name: "Border & Frame",
     description: "Add borders, rounded corners, and shadows",

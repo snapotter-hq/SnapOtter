@@ -969,6 +969,11 @@ export const tr: TranslationKeys = {
       description:
         "Canlı önizleme ile görüntüleri ızgara karelerine veya piksel boyutuna göre bölün",
     },
+    "multi-photo-extract": {
+      name: "Fotoğrafları çıkar",
+      description:
+        "Taranmış bir albüm sayfasındaki ayrı fotoğrafları bulur ve her birini kendi dosyasına kırpar",
+    },
     border: {
       name: "Kenarlık ve Çerçeve",
       description: "Kenarlık, yuvarlatılmış köşe ve gölge ekleyin",
@@ -3369,6 +3374,20 @@ export const tr: TranslationKeys = {
       auto: "Otomatik",
       splitFailed: "Bölme başarısız oldu",
       failedToSplit: "{name} bölünemedi: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Çıktı biçimi",
+      quality: "Kalite",
+      backgroundTolerance: "Arka plan eşiği",
+      backgroundToleranceHint:
+        "Bir pikselin fotoğrafın parçası sayılması için sayfa arka planından ne kadar farklı olması gerektiği. Koyu veya gürültülü taramalarda artırın, soluk bir fotoğraf atlanırsa azaltın.",
+      minArea: "En küçük fotoğraf boyutu (sayfanın %'si)",
+      maxPhotos: "En fazla fotoğraf",
+      padding: "Kenar boşluğu (px)",
+      hint: "Açık ve düzgün bir arka plan üzerinde net kenar boşlukları olan fotoğraflarda en iyi sonucu verir.",
+      extract: "Fotoğrafları çıkar",
+      extractBatch: "{count} sayfadan çıkar",
+      extracting: "Fotoğraflar aranıyor...",
     },
     border: {
       blur: "Bulanıklık",
@@ -6540,6 +6559,8 @@ export const tr: TranslationKeys = {
       NOT_ANIMATED:
         "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
+      NO_PHOTOS_FOUND:
+        "Bu sayfada ayrı fotoğraf bulunamadı. Arka plan eşiğini veya en küçük fotoğraf boyutunu düşürüp tekrar deneyin.",
       NO_SIGNATURE_INK:
         "Bu eşikte imza mürekkebi bulunamadı. Eşiği yükseltin veya daha koyu bir tarama yükleyin.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
