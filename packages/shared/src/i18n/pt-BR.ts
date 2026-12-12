@@ -2441,6 +2441,8 @@ export const ptBR: TranslationKeys = {
       fewerFaces: "Menos rostos",
       submit: "Desfocar rostos",
       progressLabel: "Desfocando rostos",
+      noFacesDetected:
+        "Nenhum rosto detectado nesta imagem. Tente aumentar a sensibilidade de detecção.",
     },
     "enhance-faces": {
       subtle: "Sutil",

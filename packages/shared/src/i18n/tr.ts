@@ -2447,6 +2447,7 @@ export const tr: TranslationKeys = {
       fewerFaces: "Daha az yüz",
       submit: "Yüzleri Bulanıklaştır",
       progressLabel: "Yüzler bulanıklaştırılıyor",
+      noFacesDetected: "Bu görüntüde yüz algılanmadı. Algılama hassasiyetini artırmayı deneyin.",
     },
     "enhance-faces": {
       subtle: "Hafif",

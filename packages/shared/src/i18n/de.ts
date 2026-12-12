@@ -2455,6 +2455,8 @@ export const de: TranslationKeys = {
       fewerFaces: "Weniger Gesichter",
       submit: "Gesichter weichzeichnen",
       progressLabel: "Gesichter werden weichgezeichnet",
+      noFacesDetected:
+        "In diesem Bild wurden keine Gesichter erkannt. Versuchen Sie, die Erkennungsempfindlichkeit zu erhöhen.",
     },
     "enhance-faces": {
       subtle: "Dezent",

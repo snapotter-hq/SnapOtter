@@ -2469,6 +2469,8 @@ export const ru: TranslationKeys = {
       fewerFaces: "Меньше лиц",
       submit: "Размыть лица",
       progressLabel: "Размытие лиц",
+      noFacesDetected:
+        "На этом изображении не обнаружено лиц. Попробуйте повысить чувствительность обнаружения.",
     },
     "enhance-faces": {
       subtle: "Лёгкая",

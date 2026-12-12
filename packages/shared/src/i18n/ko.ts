@@ -2373,6 +2373,7 @@ export const ko: TranslationKeys = {
       fewerFaces: "더 적은 얼굴",
       submit: "얼굴 블러",
       progressLabel: "얼굴 블러 중",
+      noFacesDetected: "이 이미지에서 얼굴을 찾지 못했습니다. 감지 민감도를 높여 보세요.",
     },
     "enhance-faces": {
       subtle: "약하게",

@@ -2434,6 +2434,8 @@ export const sv: TranslationKeys = {
       fewerFaces: "Färre ansikten",
       submit: "Gör ansikten oskarpa",
       progressLabel: "Gör ansikten oskarpa",
+      noFacesDetected:
+        "Inga ansikten hittades i den här bilden. Prova att öka detekteringskänsligheten.",
     },
     "enhance-faces": {
       subtle: "Diskret",

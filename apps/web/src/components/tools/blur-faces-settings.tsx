@@ -117,8 +117,11 @@ export function BlurFacesSettings() {
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 
+      {/* The server's English warning means no faces were found; show it translated. */}
       {downloadUrl && warning && (
-        <p className="text-xs text-amber-700 dark:text-amber-400">{warning}</p>
+        <p className="text-xs text-amber-700 dark:text-amber-400">
+          {t.toolSettings["blur-faces"].noFacesDetected}
+        </p>
       )}
 
       {/* Size info */}

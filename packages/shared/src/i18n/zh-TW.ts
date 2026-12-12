@@ -2125,6 +2125,7 @@ export const zhTW: TranslationKeys = {
       fewerFaces: "偵測更少臉部",
       submit: "模糊臉部",
       progressLabel: "正在模糊臉部",
+      noFacesDetected: "此影像中未偵測到人臉。請嘗試提高偵測靈敏度。",
     },
     "enhance-faces": {
       subtle: "輕微",

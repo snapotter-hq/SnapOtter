@@ -2186,6 +2186,7 @@ export const hi: TranslationKeys = {
       fewerFaces: "कम चेहरे",
       submit: "चेहरे ब्लर करें",
       progressLabel: "चेहरे ब्लर हो रहे हैं",
+      noFacesDetected: "इस छवि में कोई चेहरा नहीं मिला। पहचान संवेदनशीलता बढ़ाकर देखें।",
     },
     "enhance-faces": {
       subtle: "हल्का",

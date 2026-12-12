@@ -2393,6 +2393,7 @@ export const ja: TranslationKeys = {
       fewerFaces: "少なく検出",
       submit: "顔をぼかす",
       progressLabel: "顔をぼかし中",
+      noFacesDetected: "この画像には顔が検出されませんでした。検出感度を上げてお試しください。",
     },
     "enhance-faces": {
       subtle: "弱",
