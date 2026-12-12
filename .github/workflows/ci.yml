@@ -55,7 +55,7 @@ jobs:
       aipython: ${{ steps.filter.outputs.aipython }}
       i18n: ${{ steps.filter.outputs.i18n }}
       docker: ${{ steps.filter.outputs.docker }}
-      # Whether a PR touched a surface that can move a screenshot (#1873).
+      # Whether a PR touched a surface that can move a screenshot (#6011).
       visual: ${{ steps.filter.outputs.visual }}
       # Whether the routed jobs may use the self-hosted `snapotter-fleet`
       # runners (#4965). This repo is public: only a push to main or a PR from
@@ -156,10 +156,15 @@ jobs:
                   docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|scripts/install-image-codecs.sh|packages/ai/python/*) docker=true; break ;;
                 esac
               done
+              # `visual`: the UI and the copy it renders changed, so the
+              # committed screenshots may be stale (#6011). apps/web and the
+              # reference locale are what the home page and tool pages draw;
+              # tests/e2e and the config decide what the visual lane renders.
+              # packages/shared is left out because most of it is server-only.
               visual=false
               for f in $changed; do
                 case "$f" in
-                  apps/web/*|packages/shared/*|tests/e2e/*|playwright.config.ts) visual=true; break ;;
+                  apps/web/*|packages/shared/src/i18n/en.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
                 esac
               done
             else
@@ -683,15 +688,17 @@ jobs:
           path: test-results/e2e-runs/e2e-docs/docs/playwright-report/
           retention-days: 7
 
-  # Non-required visual comparison on a PR that can move a screenshot (#1873).
+  # Non-required visual comparison on a PR that can move a screenshot (#6011).
   # It runs on ubuntu-24.04 because that is where the committed linux baselines
   # were rendered; another Ubuntu release draws fonts differently and fails
   # every shot. ubuntu-latest is now 26.04, where playwright install-deps also
-  # fails (#5958). Same two lanes as nightly.yml's e2e-visual.
+  # fails (#5958). Desktop only, unlike nightly.yml's e2e-visual: the desktop
+  # lane is what went stale on PRs (#6011) and it keeps this check short enough
+  # to sit in a PR's wait. The device lanes stay nightly-only.
   e2e-visual-pr:
     name: E2E Visual Comparison (PR)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 40
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'
     env:
@@ -741,30 +748,20 @@ jobs:
         env:
           PW_WORKERS: "2"
           PLAYWRIGHT_RUN_ID: visual-desktop
-      - name: Compare device screenshots
-        id: device
-        if: ${{ !cancelled() }}
-        run: pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests
-        env:
-          PW_WORKERS: "2"
-          PLAYWRIGHT_RUN_ID: visual-device
       - name: Upload diff report on failure
-        if: ${{ !cancelled() && (steps.desktop.outcome == 'failure' || steps.device.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.desktop.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: |
             test-results/e2e-runs/visual-desktop/playwright-report/
-            test-results/e2e-runs/visual-device/playwright-report/
             test-results/e2e-runs/visual-desktop/playwright-output/
-            test-results/e2e-runs/visual-device/playwright-output/
           if-no-files-found: error
           retention-days: 14
       - name: Summarize
         if: ${{ !cancelled() }}
         env:
           DESKTOP: ${{ steps.desktop.outcome }}
-          DEVICE: ${{ steps.device.outcome }}
           REPO: ${{ github.repository }}
           REF: ${{ github.head_ref }}
         run: |
@@ -774,9 +771,8 @@ jobs:
             echo "| Lane | Result |"
             echo "| --- | --- |"
             echo "| Desktop (chromium-visual) | $DESKTOP |"
-            echo "| Devices (mobile-chromium, tablet-chromium @visual) | $DEVICE |"
             echo
-            if [ "$DESKTOP" != success ] || [ "$DEVICE" != success ]; then
+            if [ "$DESKTOP" != success ]; then
               echo "A screenshot no longer matches its committed linux baseline, or has none. The \`$ARTIFACT_NAME\` artifact holds the Playwright report with the expected, actual and diff image for each failing shot (open it with \`pnpm exec playwright show-report <dir>\`)."
               echo
             fi
@@ -784,6 +780,11 @@ jobs:
             echo
             echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). See the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`)."
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DESKTOP" != success ]; then
+            # An annotation rides along with the failed check run, so the fix
+            # shows up on the PR itself and not only on the run's summary tab.
+            echo "::error title=Visual baselines are stale::A screenshot differs from its linux baseline. If the change is intended, run: gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all, then commit the regenerated PNGs to this branch. Otherwise the diff is the regression."
+          fi
 
   pip-audit:
     name: Python Dependency Audit
