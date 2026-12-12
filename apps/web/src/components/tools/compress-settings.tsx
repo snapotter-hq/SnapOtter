@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -329,6 +330,7 @@ export function CompressSettings() {
     progress,
   } = useToolProcessor("compress");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("compress", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -359,7 +361,7 @@ export function CompressSettings() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <CompressControls onChange={setSettings} allowMinSize />
+      <CompressControls key={applyKey} settings={settings} onChange={setSettings} allowMinSize />
 
       {/* Error */}
       {error && <p className="text-xs text-destructive-ink">{error}</p>}

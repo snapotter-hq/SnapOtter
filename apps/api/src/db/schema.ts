@@ -264,3 +264,28 @@ export const userPreferences = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.key] })],
 );
+
+export const toolPresets = pgTable(
+  "tool_presets",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toolId: text("tool_id").notNull(),
+    name: text("name").notNull(),
+    settings: jsonb("settings").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  // One name per tool per user keeps the dropdown readable and the default
+  // "Preset N" naming unambiguous.
+  (table) => [
+    uniqueIndex("tool_presets_user_tool_name_idx").on(table.userId, table.toolId, table.name),
+  ],
+);
