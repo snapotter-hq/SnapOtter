@@ -2,7 +2,7 @@
 description: "Usuń ochronę arkusza i skoroszytu z plików Office lub odszyfruj plik znanym hasłem."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: b8b436cfb16a
+i18n_output_hash: 0eb9b775234e
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Usuń ochronę arkusza i skoroszytu z pliku Excel albo odszyfruj plik .xlsx, .do
 
 `POST /api/v1/tools/files/unlock-office`
 
-Przyjmuje dane formularza multipart z plikiem Office i polem JSON `settings` .
+Przyjmuje dane formularza multipart z plikiem Office i polem JSON `settings`.
 
 ## Parameters {#parameters}
 

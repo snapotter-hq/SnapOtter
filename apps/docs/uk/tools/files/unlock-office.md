@@ -2,7 +2,7 @@
 description: "Зніміть захист аркуша й книги з файлів Office або розшифруйте файл відомим паролем."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: c36d20944ee7
+i18n_output_hash: c9dade9cdea0
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 `POST /api/v1/tools/files/unlock-office`
 
-Приймає дані multipart-форми з файлом Office і полем JSON `settings` .
+Приймає дані multipart-форми з файлом Office і полем JSON `settings`.
 
 ## Parameters {#parameters}
 

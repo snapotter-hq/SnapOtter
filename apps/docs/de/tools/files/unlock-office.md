@@ -2,7 +2,7 @@
 description: "Arbeitsblatt- und Arbeitsmappenschutz aus Office-Dateien entfernen oder eine Datei mit einem bekannten Passwort entschlüsseln."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 92505bca9436
+i18n_output_hash: 054fb66591af
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Entfernen Sie den Arbeitsblatt- und Arbeitsmappenschutz aus einer Excel-Datei od
 
 `POST /api/v1/tools/files/unlock-office`
 
-Akzeptiert Multipart-Formulardaten mit einer Office-Datei und einem JSON-Feld `settings` .
+Akzeptiert Multipart-Formulardaten mit einer Office-Datei und einem JSON-Feld `settings`.
 
 ## Parameters {#parameters}
 

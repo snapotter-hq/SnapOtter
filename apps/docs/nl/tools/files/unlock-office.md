@@ -2,7 +2,7 @@
 description: "Werkblad- en werkmapbeveiliging uit Office-bestanden verwijderen, of een bestand ontsleutelen met een bekend wachtwoord."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: c91ea23879f3
+i18n_output_hash: f5557d588e53
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Verwijder werkblad- en werkmapbeveiliging uit een Excel-bestand, of ontsleutel e
 
 `POST /api/v1/tools/files/unlock-office`
 
-Accepteert multipart-formuliergegevens met een Office-bestand en een JSON-veld `settings` .
+Accepteert multipart-formuliergegevens met een Office-bestand en een JSON-veld `settings`.
 
 ## Parameters {#parameters}
 

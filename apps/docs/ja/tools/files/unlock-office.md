@@ -2,7 +2,7 @@
 description: "Office ファイルからシートとブックの保護を解除するか、既知のパスワードでファイルを復号します。"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 52b89a1a7735
+i18n_output_hash: 8944ebf840a2
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Excel ファイルからシートとブックの保護を解除するか、パ�
 
 `POST /api/v1/tools/files/unlock-office`
 
-Office ファイルと JSON フィールドを含む multipart フォームデータを受け付けます `settings` 。
+Office ファイルと JSON フィールドを含む multipart フォームデータを受け付けます `settings`。
 
 ## Parameters {#parameters}
 
