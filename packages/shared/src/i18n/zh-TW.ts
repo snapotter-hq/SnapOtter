@@ -1124,6 +1124,10 @@ export const zhTW: TranslationKeys = {
       name: "HTML 轉 PDF",
       description: "將 HTML 檔案轉換為 PDF。為保護隱私，已停用遠端資源載入。",
     },
+    "docx-to-markdown": {
+      name: "Word 轉 Markdown",
+      description: "將 Word 文件轉換為 Markdown。含圖片的文件會以帶 media 資料夾的 ZIP 回傳",
+    },
     "markdown-to-docx": {
       name: "Markdown 轉 Word",
       description: "將 Markdown 檔案轉換為 Word 文件 (DOCX)",
@@ -4263,6 +4267,12 @@ export const zhTW: TranslationKeys = {
       hint: "為保護隱私，已停用遠端資源。",
       submit: "轉換為 PDF",
       submitBatch: "轉換為 PDF（{count} 個檔案）",
+      progressLabel: "正在轉換",
+    },
+    "docx-to-markdown": {
+      hint: "含圖片的文件會以 ZIP 回傳，內含 Markdown 檔案和 media 資料夾。純文字文件則以單一 .md 檔案回傳。",
+      submit: "轉換為 Markdown",
+      submitBatch: "轉換為 Markdown（{count} 個檔案）",
       progressLabel: "正在轉換",
     },
     "markdown-to-docx": {

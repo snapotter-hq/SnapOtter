@@ -16178,6 +16178,59 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/files/docx-to-markdown:
+    post:
+      operationId: docxToMarkdown
+      tags: [Files]
+      summary: Word to Markdown
+      description: Convert a Word document (.docx) to Markdown. A document with images comes back as a ZIP holding the Markdown file and a media folder; a document without images comes back as a single .md file. A corrupt DOCX is refused with 400 and code DOCUMENT_UNREADABLE.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Word document to convert (.docx)
+            example:
+              file: photo.png
+      responses:
+        "200":
+          description: Markdown file, or a ZIP when the document has images
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/files/markdown-to-docx:
     post:
       operationId: markdownToDocx

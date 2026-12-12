@@ -1355,6 +1355,11 @@ export const en = {
       name: "HTML to PDF",
       description: "Convert an HTML file to PDF. Remote resources are disabled for privacy.",
     },
+    "docx-to-markdown": {
+      name: "Word to Markdown",
+      description:
+        "Turn a Word document into Markdown. Documents with images come back as a ZIP with a media folder",
+    },
     "markdown-to-docx": {
       name: "Markdown to Word",
       description: "Convert a Markdown file to a Word document (DOCX)",
@@ -4537,6 +4542,12 @@ export const en = {
       hint: "Remote resources are disabled for privacy.",
       submit: "Convert to PDF",
       submitBatch: "Convert to PDF ({count} files)",
+      progressLabel: "Converting",
+    },
+    "docx-to-markdown": {
+      hint: "Documents with images come back as a ZIP with the Markdown file and a media folder. Text-only documents come back as a single .md file.",
+      submit: "Convert to Markdown",
+      submitBatch: "Convert to Markdown ({count} files)",
       progressLabel: "Converting",
     },
     "markdown-to-docx": {

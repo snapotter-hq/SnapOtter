@@ -1400,6 +1400,11 @@ export const vi: TranslationKeys = {
       name: "HTML sang PDF",
       description: "Chuyển đổi tệp HTML sang PDF. Tài nguyên từ xa bị tắt vì quyền riêng tư.",
     },
+    "docx-to-markdown": {
+      name: "Word sang Markdown",
+      description:
+        "Chuyển tài liệu Word sang Markdown. Tài liệu có hình ảnh trả về dưới dạng ZIP kèm thư mục media",
+    },
     "markdown-to-docx": {
       name: "Markdown sang Word",
       description: "Chuyển đổi tệp Markdown sang tài liệu Word (DOCX)",
@@ -4597,6 +4602,12 @@ export const vi: TranslationKeys = {
       hint: "Tài nguyên từ xa bị tắt để bảo vệ quyền riêng tư.",
       submit: "Chuyển sang PDF",
       submitBatch: "Chuyển sang PDF ({count} tệp)",
+      progressLabel: "Đang chuyển đổi",
+    },
+    "docx-to-markdown": {
+      hint: "Tài liệu có hình ảnh trả về dưới dạng ZIP gồm tệp Markdown và thư mục media. Tài liệu chỉ có văn bản trả về một tệp .md duy nhất.",
+      submit: "Chuyển sang Markdown",
+      submitBatch: "Chuyển sang Markdown ({count} tệp)",
       progressLabel: "Đang chuyển đổi",
     },
     "markdown-to-docx": {

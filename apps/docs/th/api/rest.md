@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 5f8523433b1b
+i18n_output_hash: bc268c55d5cb
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `word-to-pdf` | Word เป็น PDF | - |
 | `powerpoint-to-pdf` | PowerPoint เป็น PDF | - |
 | `html-to-pdf` | HTML เป็น PDF | - (ปิดใช้งานทรัพยากรระยะไกล) |
+| `docx-to-markdown` | Word เป็น Markdown | - (ZIP เมื่อเอกสารมีรูปภาพ) |
 | `markdown-to-docx` | Markdown เป็น Word | - |
 | `markdown-to-html` | Markdown เป็น HTML | - |
 | `markdown-to-pdf` | Markdown เป็น PDF | - (ปิดใช้งานทรัพยากรระยะไกล) |

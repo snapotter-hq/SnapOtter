@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: a49976250d88
+i18n_output_hash: 2be8192a3f5d
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `word-to-pdf` | Word to PDF | - |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (sumber daya jarak jauh dinonaktifkan) |
+| `docx-to-markdown` | Word ke Markdown | - (ZIP jika dokumen berisi gambar) |
 | `markdown-to-docx` | Markdown to Word | - |
 | `markdown-to-html` | Markdown to HTML | - |
 | `markdown-to-pdf` | Markdown to PDF | - (sumber daya jarak jauh dinonaktifkan) |

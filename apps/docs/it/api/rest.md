@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 9884c62800b7
+i18n_output_hash: 5dc6bee8e3e1
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `word-to-pdf` | Word in PDF | - |
 | `powerpoint-to-pdf` | PowerPoint in PDF | - |
 | `html-to-pdf` | HTML in PDF | - (risorse remote disabilitate) |
+| `docx-to-markdown` | Word in Markdown | - (ZIP se il documento contiene immagini) |
 | `markdown-to-docx` | Markdown in Word | - |
 | `markdown-to-html` | Markdown in HTML | - |
 | `markdown-to-pdf` | Markdown in PDF | - (risorse remote disabilitate) |

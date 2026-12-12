@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 8d7b6cb9c20d
+i18n_output_hash: be3222373335
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `word-to-pdf` | Word в PDF | - |
 | `powerpoint-to-pdf` | PowerPoint в PDF | - |
 | `html-to-pdf` | HTML в PDF | - (удалённые ресурсы отключены) |
+| `docx-to-markdown` | Word в Markdown | - (ZIP, если в документе есть изображения) |
 | `markdown-to-docx` | Markdown в Word | - |
 | `markdown-to-html` | Markdown в HTML | - |
 | `markdown-to-pdf` | Markdown в PDF | - (удалённые ресурсы отключены) |

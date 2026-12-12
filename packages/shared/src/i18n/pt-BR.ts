@@ -1400,6 +1400,11 @@ export const ptBR: TranslationKeys = {
       description:
         "Converta um arquivo HTML para PDF. Recursos remotos são desativados por privacidade.",
     },
+    "docx-to-markdown": {
+      name: "Word para Markdown",
+      description:
+        "Converta um documento Word em Markdown. Documentos com imagens voltam como um ZIP com uma pasta media",
+    },
     "markdown-to-docx": {
       name: "Markdown para Word",
       description: "Converta um arquivo Markdown para um documento Word (DOCX)",
@@ -4617,6 +4622,12 @@ export const ptBR: TranslationKeys = {
       hint: "Recursos remotos estão desativados por privacidade.",
       submit: "Converter para PDF",
       submitBatch: "Converter para PDF ({count} arquivos)",
+      progressLabel: "Convertendo",
+    },
+    "docx-to-markdown": {
+      hint: "Documentos com imagens voltam como um ZIP com o arquivo Markdown e uma pasta media. Documentos só com texto voltam como um único arquivo .md.",
+      submit: "Converter para Markdown",
+      submitBatch: "Converter para Markdown ({count} arquivos)",
       progressLabel: "Convertendo",
     },
     "markdown-to-docx": {

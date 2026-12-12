@@ -885,6 +885,11 @@ const MarkdownToDocxSettings = lazy(() =>
     default: m.MarkdownToDocxSettings,
   })),
 );
+const DocxToMarkdownSettings = lazy(() =>
+  import("@/components/tools/docx-to-markdown-settings").then((m) => ({
+    default: m.DocxToMarkdownSettings,
+  })),
+);
 const EpubConvertSettings = lazy(() =>
   import("@/components/tools/epub-convert-settings").then((m) => ({
     default: m.EpubConvertSettings,
@@ -1253,6 +1258,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["convert-spreadsheet", { accept: ".xlsx,.xls,.ods,.csv", Settings: ConvertSpreadsheetSettings }],
   ["convert-presentation", { accept: ".pptx,.ppt,.odp", Settings: ConvertPresentationSettings }],
   ["markdown-to-html", { accept: ".md,.markdown", Settings: MarkdownToHtmlSettings }],
+  ["docx-to-markdown", { accept: ".docx", Settings: DocxToMarkdownSettings }],
   ["markdown-to-docx", { accept: ".md,.markdown", Settings: MarkdownToDocxSettings }],
   ["epub-convert", { accept: ".epub", Settings: EpubConvertSettings }],
   ["to-epub", { accept: ".docx,.md,.html,.txt", Settings: ToEpubSettings }],

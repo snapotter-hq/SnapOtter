@@ -16351,6 +16351,60 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/docx-to-markdown:
+    post:
+      operationId: docxToMarkdown
+      tags:
+        - Files
+      summary: Word 轉 Markdown
+      description: 將 Word 文件（.docx）轉換為 Markdown。含圖片的文件會以 ZIP 回傳，內含 Markdown 檔案和 media 資料夾；不含圖片的文件則以單一 .md 檔案回傳。損毀的 DOCX 會以 400 和錯誤碼 DOCUMENT_UNREADABLE 拒絕。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要轉換的 Word 文件（.docx）
+            example:
+              file: photo.png
+      responses:
+        '200':
+          description: Markdown 檔案；文件含圖片時為 ZIP 檔案
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/files/markdown-to-docx:
     post:
       operationId: markdownToDocx
@@ -34335,6 +34389,14 @@ x-i18n:
       sourceHash: e189b21c7bed
       provenance: machine
       outputHash: 212b266a5027
+    paths./api/v1/tools/files/docx-to-markdown.post.summary:
+      sourceHash: a8b0feb4c51c
+      provenance: human
+      outputHash: 7b59eb234117
+    paths./api/v1/tools/files/docx-to-markdown.post.description:
+      sourceHash: 9e01847129eb
+      provenance: human
+      outputHash: b0d6ba6fce66
     paths./api/v1/tools/files/markdown-to-docx.post.summary:
       sourceHash: 1162393274fa
       provenance: machine
@@ -41538,6 +41600,22 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1html-to-pdf/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: bfa1d9209182
+      provenance: human
+      outputHash: 9df246c68515
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/200/description:
+      sourceHash: acb126a3177c
+      provenance: human
+      outputHash: 86079c5e8cfa
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 6a06a757cbea
     ptr:/paths/~1api~1v1~1tools~1files~1markdown-to-docx/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 03f22c374358

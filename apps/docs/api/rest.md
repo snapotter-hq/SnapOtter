@@ -372,6 +372,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `word-to-pdf` | Word to PDF | - |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (remote resources disabled) |
+| `docx-to-markdown` | Word to Markdown | - (ZIP when the document has images) |
 | `markdown-to-docx` | Markdown to Word | - |
 | `markdown-to-html` | Markdown to HTML | - |
 | `markdown-to-pdf` | Markdown to PDF | - (remote resources disabled) |

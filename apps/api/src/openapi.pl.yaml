@@ -16422,6 +16422,60 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/docx-to-markdown:
+    post:
+      operationId: docxToMarkdown
+      tags:
+        - Files
+      summary: Word na Markdown
+      description: Konwertuje dokument Word (.docx) na Markdown. Dokument z obrazami wraca jako ZIP z plikiem Markdown i folderem media; dokument bez obrazów wraca jako jeden plik .md. Uszkodzony DOCX jest odrzucany z kodem 400 i DOCUMENT_UNREADABLE.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Dokument Word do konwersji (.docx)
+            example:
+              file: photo.png
+      responses:
+        '200':
+          description: Plik Markdown lub ZIP, gdy dokument zawiera obrazy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Nieprawidłowe dane wejściowe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Wymagane uwierzytelnienie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/files/markdown-to-docx:
     post:
       operationId: markdownToDocx
@@ -34423,6 +34477,14 @@ x-i18n:
       sourceHash: e189b21c7bed
       provenance: machine
       outputHash: d12a4d928f49
+    paths./api/v1/tools/files/docx-to-markdown.post.summary:
+      sourceHash: a8b0feb4c51c
+      provenance: human
+      outputHash: b8d1dc55c4dd
+    paths./api/v1/tools/files/docx-to-markdown.post.description:
+      sourceHash: 9e01847129eb
+      provenance: human
+      outputHash: 4c0c5fa2f6e5
     paths./api/v1/tools/files/markdown-to-docx.post.summary:
       sourceHash: 1162393274fa
       provenance: machine
@@ -41626,6 +41688,22 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1html-to-pdf/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 11561c48ce8b
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: bfa1d9209182
+      provenance: human
+      outputHash: d4dfd450f90c
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/200/description:
+      sourceHash: acb126a3177c
+      provenance: human
+      outputHash: 46f2de5757c2
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 97d99b5cfe7f
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 11561c48ce8b
     ptr:/paths/~1api~1v1~1tools~1files~1markdown-to-docx/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 03f22c374358

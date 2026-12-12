@@ -1408,6 +1408,11 @@ export const fr: TranslationKeys = {
       description:
         "Convertissez un fichier HTML en PDF. Les ressources distantes sont désactivées pour la confidentialité.",
     },
+    "docx-to-markdown": {
+      name: "Word vers Markdown",
+      description:
+        "Convertissez un document Word en Markdown. Les documents avec images reviennent dans un ZIP avec un dossier media",
+    },
     "markdown-to-docx": {
       name: "Markdown vers Word",
       description: "Convertissez un fichier Markdown en document Word (DOCX)",
@@ -4638,6 +4643,12 @@ export const fr: TranslationKeys = {
       hint: "Les ressources distantes sont désactivées pour la confidentialité.",
       submit: "Convertir en PDF",
       submitBatch: "Convertir en PDF ({count} fichiers)",
+      progressLabel: "Conversion",
+    },
+    "docx-to-markdown": {
+      hint: "Les documents avec images reviennent dans un ZIP contenant le fichier Markdown et un dossier media. Les documents sans image reviennent en un seul fichier .md.",
+      submit: "Convertir en Markdown",
+      submitBatch: "Convertir en Markdown ({count} fichiers)",
       progressLabel: "Conversion",
     },
     "markdown-to-docx": {

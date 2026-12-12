@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: eb1f2ad07854
+i18n_output_hash: 8adfee981b99
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `word-to-pdf` | Word 轉 PDF | - |
 | `powerpoint-to-pdf` | PowerPoint 轉 PDF | - |
 | `html-to-pdf` | HTML 轉 PDF | - （已停用遠端資源） |
+| `docx-to-markdown` | Word 轉 Markdown | -（文件含圖片時為 ZIP） |
 | `markdown-to-docx` | Markdown 轉 Word | - |
 | `markdown-to-html` | Markdown 轉 HTML | - |
 | `markdown-to-pdf` | Markdown 轉 PDF | - （已停用遠端資源） |

@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: d9e8d01b225a
+i18n_output_hash: 086d7cefcf7d
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `word-to-pdf` | Word से PDF | - |
 | `powerpoint-to-pdf` | PowerPoint से PDF | - |
 | `html-to-pdf` | HTML से PDF | - (रिमोट संसाधन अक्षम) |
+| `docx-to-markdown` | Word से Markdown | - (ZIP जब डॉक्यूमेंट में छवियाँ हों) |
 | `markdown-to-docx` | Markdown से Word | - |
 | `markdown-to-html` | Markdown से HTML | - |
 | `markdown-to-pdf` | Markdown से PDF | - (रिमोट संसाधन अक्षम) |

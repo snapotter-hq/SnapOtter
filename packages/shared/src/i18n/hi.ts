@@ -1169,6 +1169,10 @@ export const hi: TranslationKeys = {
       name: "HTML से PDF",
       description: "HTML फ़ाइल को PDF में कन्वर्ट करें। गोपनीयता के लिए रिमोट रिसोर्स अक्षम हैं।",
     },
+    "docx-to-markdown": {
+      name: "Word से Markdown",
+      description: "Word डॉक्यूमेंट को Markdown में बदलें। छवियों वाले डॉक्यूमेंट media फ़ोल्डर के साथ ZIP में मिलते हैं",
+    },
     "markdown-to-docx": {
       name: "Markdown से Word",
       description: "Markdown फ़ाइल को Word डॉक्यूमेंट (DOCX) में कन्वर्ट करें",
@@ -4343,6 +4347,12 @@ export const hi: TranslationKeys = {
       hint: "गोपनीयता के लिए बाहरी संसाधन अक्षम हैं।",
       submit: "PDF में रूपांतरित करें",
       submitBatch: "PDF में रूपांतरित करें ({count} फ़ाइलें)",
+      progressLabel: "रूपांतरित हो रहा है",
+    },
+    "docx-to-markdown": {
+      hint: "छवियों वाले डॉक्यूमेंट Markdown फ़ाइल और media फ़ोल्डर के साथ ZIP में मिलते हैं। केवल टेक्स्ट वाले डॉक्यूमेंट एक ही .md फ़ाइल में मिलते हैं।",
+      submit: "Markdown में रूपांतरित करें",
+      submitBatch: "Markdown में रूपांतरित करें ({count} फ़ाइलें)",
       progressLabel: "रूपांतरित हो रहा है",
     },
     "markdown-to-docx": {

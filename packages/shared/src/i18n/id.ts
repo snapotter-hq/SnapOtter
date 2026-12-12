@@ -1397,6 +1397,11 @@ export const id: TranslationKeys = {
       name: "HTML ke PDF",
       description: "Konversi file HTML ke PDF. Sumber daya jarak jauh dinonaktifkan demi privasi.",
     },
+    "docx-to-markdown": {
+      name: "Word ke Markdown",
+      description:
+        "Ubah dokumen Word menjadi Markdown. Dokumen dengan gambar kembali sebagai ZIP berisi folder media",
+    },
     "markdown-to-docx": {
       name: "Markdown ke Word",
       description: "Konversi file Markdown menjadi dokumen Word (DOCX)",
@@ -4612,6 +4617,12 @@ export const id: TranslationKeys = {
       hint: "Sumber daya eksternal dinonaktifkan demi privasi.",
       submit: "Konversi ke PDF",
       submitBatch: "Konversi ke PDF ({count} file)",
+      progressLabel: "Mengonversi",
+    },
+    "docx-to-markdown": {
+      hint: "Dokumen dengan gambar kembali sebagai ZIP berisi file Markdown dan folder media. Dokumen yang hanya berisi teks kembali sebagai satu file .md.",
+      submit: "Konversi ke Markdown",
+      submitBatch: "Konversi ke Markdown ({count} file)",
       progressLabel: "Mengonversi",
     },
     "markdown-to-docx": {

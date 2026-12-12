@@ -472,6 +472,20 @@ export const DOCUMENT_TOOLS: Tool[] = [
     executionHint: "long",
   },
   {
+    id: "docx-to-markdown",
+    name: "Word to Markdown",
+    description:
+      "Turn a Word document into Markdown. Documents with images come back as a ZIP with a media folder",
+    category: "doc-convert",
+    icon: "FileCode",
+    route: "/docx-to-markdown",
+    modality: "document",
+    acceptedInputs: [".docx"],
+    outputModality: "file",
+    executionHint: "fast",
+    keywords: ["docx to md", "word to markdown", "docx2md", "markdown", "md", "llm"],
+  },
+  {
     id: "markdown-to-docx",
     name: "Markdown to Word",
     description: "Convert a Markdown file to a Word document (DOCX)",
