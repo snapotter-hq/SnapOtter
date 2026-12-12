@@ -146,7 +146,13 @@ export interface ToolRouteConfig<T> {
    * statusCode (default 400) before any job is enqueued (vs a worker 422).
    */
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
+    inputs: {
+      filename: string;
+      buffer: Buffer;
+      durationS?: number | null;
+      width?: number | null;
+      height?: number | null;
+    }[];
     settings: T;
   }) => Promise<void> | void;
   /**
@@ -223,7 +229,13 @@ export interface AnyToolRouteConfig {
   maxInputs?: number;
   minInputs?: number;
   preValidate?: (ctx: {
-    inputs: { filename: string; buffer: Buffer; durationS?: number | null }[];
+    inputs: {
+      filename: string;
+      buffer: Buffer;
+      durationS?: number | null;
+      width?: number | null;
+      height?: number | null;
+    }[];
     settings: unknown;
   }) => Promise<void> | void;
   inputKinds?: ("video" | "audio" | "image" | "subtitle")[];
@@ -586,6 +598,8 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           filename: string;
           buffer: Buffer;
           durationS?: number | null;
+          width?: number | null;
+          height?: number | null;
         }[] = [];
         for (let i = 0; i < received.length; i++) {
           const upload = received[i];
@@ -599,6 +613,8 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
           const originalBuffer = fileBuffer;
           let fname = upload.filename;
           let preparedDurationS: number | null | undefined;
+          let preparedWidth: number | null | undefined;
+          let preparedHeight: number | null | undefined;
 
           try {
             const prepared = await inputHandlerForInput(modality, config.inputKinds, i).prepare(
@@ -633,6 +649,8 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
             fileBuffer = prepared.buffer;
             fname = prepared.filename;
             preparedDurationS = prepared.durationS;
+            preparedWidth = prepared.width;
+            preparedHeight = prepared.height;
           } catch (err) {
             if (err instanceof InputValidationError) {
               reportEngineUnavailable(err, config.toolId, request.log);
@@ -671,6 +689,8 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
               filename: fname,
               buffer: fileBuffer,
               durationS: preparedDurationS,
+              width: preparedWidth,
+              height: preparedHeight,
             });
           }
         }
