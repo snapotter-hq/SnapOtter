@@ -31,6 +31,7 @@ const nav = en.settings.nav;
 const ALL_NAV_LABELS = [
   nav.general,
   nav.systemSettings,
+  nav.systemHealth,
   nav.security,
   nav.people,
   nav.teams,
@@ -145,12 +146,13 @@ describe("settings nav filtering", () => {
       expect(visible).not.toContain(nav.roles);
     });
 
-    it("shows general, system, audit-log, usage, api-keys, ai-features, tools, about", async () => {
+    it("shows general, system, system health, audit-log, usage, api-keys, ai-features, tools, about", async () => {
       mockAuth(ADMIN_PERMISSIONS, false);
       const visible = await renderedNavLabels();
       expect(visible).toEqual([
         nav.general,
         nav.systemSettings,
+        nav.systemHealth,
         nav.auditLog,
         nav.usage,
         nav.apiKeys,
@@ -162,11 +164,11 @@ describe("settings nav filtering", () => {
   });
 
   describe("auth enabled + admin", () => {
-    it("shows all 12 items for authenticated admin", async () => {
+    it("shows all 13 items for authenticated admin", async () => {
       mockAuth(ADMIN_PERMISSIONS, true);
       const visible = await renderedNavLabels();
       expect(visible).toEqual(ALL_NAV_LABELS);
-      expect(visible).toHaveLength(12);
+      expect(visible).toHaveLength(13);
     });
   });
 

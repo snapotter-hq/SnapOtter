@@ -17,6 +17,7 @@ import {
   type TranslationKeys,
 } from "@snapotter/shared";
 import {
+  Activity,
   BarChart3,
   Check,
   Copy,
@@ -83,6 +84,7 @@ import { OtterLogo } from "../common/otter-logo";
 import { AdminInstallFeedbackCard } from "../feedback/admin-install-feedback-card";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { AiFeaturesSection } from "./ai-features-section";
+import { SystemHealthSection } from "./system-health-section";
 import { TwoFactorSettings } from "./two-factor-settings";
 import { UsageSection } from "./usage-section";
 
@@ -106,6 +108,7 @@ interface DraftSectionProps {
 type Section =
   | "general"
   | "system"
+  | "system-health"
   | "security"
   | "people"
   | "teams"
@@ -137,6 +140,12 @@ function useNavItems() {
         label: t.settings.nav.systemSettings,
         icon: Monitor,
         requiredPermissions: ["settings:read", "settings:write"],
+      },
+      {
+        id: "system-health",
+        label: t.settings.nav.systemHealth,
+        icon: Activity,
+        requiredPermission: "system:health",
       },
       { id: "security", label: t.settings.nav.security, icon: Shield, authRequired: true },
       {
@@ -412,6 +421,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "system" && (
             <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
           )}
+          {activeSection === "system-health" && <SystemHealthSection />}
           {activeSection === "security" && (
             <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
           )}
@@ -492,6 +502,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "system" && (
             <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
           )}
+          {activeSection === "system-health" && <SystemHealthSection />}
           {activeSection === "security" && (
             <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
           )}
