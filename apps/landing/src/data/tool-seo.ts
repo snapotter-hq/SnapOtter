@@ -6797,34 +6797,35 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     ],
   },
   "aspect-pad": {
-    searchTitle: "Add Letterbox Padding to Video",
+    searchTitle: "Pad or Crop Video to a Social Aspect Ratio",
     longDescription:
-      "Add solid-color bars (letterbox or pillarbox) to a video so it fits a target aspect ratio without cropping or stretching. Choose any background color to match your brand or platform requirements. Processing runs entirely on your self-hosted instance.",
+      "Fit a video to a target aspect ratio with solid-color bars, a blurred background, or a center crop. Presets cover the four common social formats: 9:16 for Reels, TikTok, and Shorts, 4:5 for Instagram feed posts, 1:1 for square posts, and 16:9 for YouTube. Pick any hex color for the bars or set a custom ratio. Processing runs entirely on your self-hosted instance.",
     useCases: [
       "Convert vertical phone recordings to 16:9 for YouTube upload with black bars",
-      "Prepare widescreen footage for square Instagram feed posts with branded color padding",
+      "Crop widescreen footage to 4:5 for an Instagram feed post without letterboxing",
+      "Fill the sides of a vertical clip with a blurred copy instead of solid black",
       "Reformat old 4:3 archive footage to 16:9 for a modern presentation",
       "Add consistent white padding to product demo videos before embedding on a website",
     ],
     features: [
-      "Supports any target aspect ratio including 16:9, 9:16, 1:1, and 4:3",
+      "Social presets for 9:16, 4:5, 1:1, and 16:9, plus 4:3, 3:4, and custom ratios",
+      "Three fill modes: solid-color bars, a blurred background, or a crop that never upscales",
       "Custom background color picker for padding bars in any hex value",
-      "Preserves original video quality and audio without re-encoding the audio stream",
-      "Handles portrait-to-landscape and landscape-to-portrait conversions",
+      "Preserves the original audio track without re-encoding it",
       "Processes on your own server with no cloud dependency",
     ],
     faqs: [
       {
         q: "Does padding reduce the video resolution?",
-        a: "No. The original video frame is embedded at its full resolution inside the new canvas. The output resolution increases to accommodate the padding. All processing runs locally on your server.",
+        a: "No. In pad and blur modes the original frame stays at its full size inside a larger canvas, so the output resolution grows to make room. Crop mode instead scales the video to cover the target and trims the overflow, never past the source resolution. All processing runs locally on your server.",
       },
       {
         q: "Can I use a custom color for the bars?",
-        a: "Yes, you can set any hex color for the padding bars. This is useful for matching brand guidelines or creating a clean look. The color is applied during local processing without uploading your file anywhere.",
+        a: "Yes, when the fill mode is pad you can set any hex color for the bars. This is useful for matching brand guidelines or creating a clean look. With blur, the bars become a blurred copy of the video instead of a flat color. The fill is applied during local processing without uploading your file anywhere.",
       },
       {
         q: "What aspect ratios are supported?",
-        a: "You can target any aspect ratio. Common presets include 16:9, 9:16, 1:1, 4:3, and 21:9, but custom ratios are also accepted. SnapOtter calculates the padding automatically on your own server.",
+        a: "The presets cover 9:16, 4:5, 1:1, 16:9, 4:3, and 3:4. Set the target to custom and pass a width and height ratio for anything else, such as 21:9 for ultrawide. SnapOtter calculates the padding or crop automatically on your own server.",
       },
     ],
   },
