@@ -229,6 +229,7 @@ describe("credential content guard", () => {
 describe("protected config guard from the shell", () => {
   const asks = [
     "sed -i 's/a/b/' biome.json",
+    "sed -i 's/a/b/' biome.jsonc",
     "sed -i.bak s/a/b/ tsconfig.base.json",
     "echo {} > tsconfig.json",
     "echo {} >tsconfig.json",

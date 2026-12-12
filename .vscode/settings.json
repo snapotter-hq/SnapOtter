@@ -155,7 +155,7 @@
     "package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, turbo.json",
     "tsconfig.json": "tsconfig.*.json",
     "tsconfig.base.json": "tsconfig.*.json",
-    "biome.json": ".editorconfig",
+    "biome.jsonc": ".editorconfig",
     "vite.config.*": "postcss.config.*, tailwind.config.*",
     ".gitignore": ".gitattributes, .dockerignore",
     "Dockerfile": "docker-compose.yml, docker-compose.*.yml, .dockerignore",

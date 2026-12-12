@@ -107,14 +107,22 @@ over the exact file set the gate checks. A rule above its recorded count fails,
 and so does a stale count, so the list only shrinks.
 
 - See the live numbers with `pnpm lint:warnings`.
-- Fix the warning instead of editing `biome.json`.
+- Fix the warning instead of editing `biome.jsonc`.
 - When a PR fixes some of a rule's warnings, lower that rule in
   `tests/unit/infra/lint-warning-baseline.json` in the same PR.
 
+Some findings are wrong for the surface they fire on, so the config handles them
+instead of the baseline:
+
+- `.vue` files in `apps/docs` use `<script setup>` bindings inside their
+  `<template>` blocks and call `useData()` at module scope, which VitePress
+  allows. Biome models neither, so an `overrides` block in `biome.jsonc` turns
+  off `noUnusedVariables`, `noUnusedImports` and `useHookAtTopLevel` for
+  `apps/docs/**/*.vue` only. Those rules stay on everywhere else because they
+  still find real dead code in `src/` and `tests/`.
+
 Some counts are accepted and stay in the baseline:
 
-- `.vue` files in `apps/docs` report unused variables and imports that their
-  templates do use, because Biome does not read `<template>`.
 - `tests/baseline/*.json` exceeds Biome's 1 MiB limit, so the `lint` entry is a
   file-size notice, not a rule finding.
 - The review panel builds its `noArrayIndexKey` key from index plus text because
