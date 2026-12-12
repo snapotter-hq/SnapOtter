@@ -4,13 +4,15 @@ import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
 /**
- * #1507 added the visual comparison to nightly only, so a stale baseline was
- * caught the morning after it landed, not on the PR that made it stale (#1873).
- * Every PR that adds a tool moves the home-page shots. This check runs the same
- * two lanes on a PR, path-filtered to what can move a screenshot and left out
- * of branch protection. It stays on ubuntu-24.04 because that is where the
- * committed linux baselines were rendered (and ubuntu-latest is 26.04, where
- * playwright install-deps fails, #5958).
+ * Nightly's `e2e-visual` was the only place the committed screenshots were
+ * compared, so a web PR that moved a pixel merged green and the lane went red
+ * the next morning (#6011). This check compares the desktop lane on a PR that
+ * can move a screenshot, path-filtered and left out of branch protection
+ * (#1873). The device lanes stay nightly-only: desktop is where the stale
+ * baselines bite, and the desktop lane alone keeps the check inside the PR's
+ * wait. It stays on ubuntu-24.04 because that is where the committed linux
+ * baselines were rendered (and ubuntu-latest is 26.04, where playwright
+ * install-deps fails, #5958).
  */
 
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -40,12 +42,12 @@ function step(name: string): Step {
   return found ?? {};
 }
 
-describe("visual comparison on pull requests (#1873)", () => {
+describe("visual comparison on pull requests (#6011)", () => {
   it("exists and is not required on main", () => {
     expect(job).toBeDefined();
     expect(job["continue-on-error"]).toBeUndefined();
     expect(job.name).toBe("E2E Visual Comparison (PR)");
-    expect(job["timeout-minutes"]).toBe(60);
+    expect(job["timeout-minutes"]).toBe(40);
   });
 
   it("only runs for a PR that can move a screenshot", () => {
@@ -63,38 +65,53 @@ describe("visual comparison on pull requests (#1873)", () => {
 
   it("path-filters on the surfaces that change a screenshot", () => {
     const filter = String(ci.jobs.changes.steps?.[1]?.run ?? "");
+    const start = filter.indexOf("visual=false");
+    const visualBlock = filter.slice(start, filter.indexOf("esac", start));
     for (const surface of [
       "apps/web/*",
-      "packages/shared/*",
       "tests/e2e/*",
       "playwright.config.ts",
+      "packages/shared/src/i18n/en.ts",
     ]) {
-      expect(filter, `changes filter is missing ${surface}`).toContain(surface);
+      expect(visualBlock, `changes filter is missing ${surface}`).toContain(surface);
     }
+    // packages/shared carries server-only code too, and a change there costs a
+    // full visual run without touching a screenshot. The reference locale is
+    // the one shared input the home page and tool pages actually render.
+    expect(visualBlock).not.toContain("packages/shared/*");
   });
 
-  it("compares both lanes with no snapshot writes and no flaky pass", () => {
+  it("compares the desktop lane with no snapshot writes and no flaky pass", () => {
     const desktop = step("Compare desktop screenshots");
-    const device = step("Compare device screenshots");
     expect(desktop.run).toBe(
       "pnpm playwright test --project=chromium-visual --update-snapshots=none --fail-on-flaky-tests",
     );
-    expect(device.run).toBe(
-      "pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests",
-    );
     expect(desktop["continue-on-error"]).toBeUndefined();
-    expect(device["continue-on-error"]).toBeUndefined();
     expect(desktop.env?.PLAYWRIGHT_RUN_ID).toBe("visual-desktop");
-    expect(device.env?.PLAYWRIGHT_RUN_ID).toBe("visual-device");
+    // The device lanes stay in nightly; this one only has a desktop step.
+    expect(job.steps?.filter((entry) => entry.run?.includes("playwright test"))).toHaveLength(1);
   });
 
-  it("uploads the diff report, tied to the run ids, when a lane fails", () => {
+  it("uploads the diff report, tied to the run id, when the lane fails", () => {
     const upload = step("Upload diff report on failure");
     expect(upload.if).toContain("steps.desktop.outcome == 'failure'");
-    expect(upload.if).toContain("steps.device.outcome == 'failure'");
     expect(upload.with?.["if-no-files-found"]).toBe("error");
     const paths = String(upload.with?.path ?? "");
     expect(paths).toContain("e2e-runs/visual-desktop/playwright-report/");
-    expect(paths).toContain("e2e-runs/visual-device/playwright-report/");
+    expect(paths).not.toContain("visual-device");
+  });
+
+  it("tells the author to refresh the baselines for their own branch", () => {
+    const summary = step("Summarize");
+    expect(summary.if).toContain("!cancelled()");
+    expect(summary.env?.REF).toContain("github.head_ref");
+    const script = String(summary.run);
+    // The exact dispatch an author needs, on the branch they can push to, not
+    // main. The annotation puts it on the failing check as well.
+    expect(script).toContain(
+      "gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all",
+    );
+    expect(script).toContain("GITHUB_STEP_SUMMARY");
+    expect(script).toContain("::error title=");
   });
 });
