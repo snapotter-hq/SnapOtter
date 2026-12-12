@@ -78,7 +78,32 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-eng tesseract-ocr-deu tesseract-ocr-fra \
     tesseract-ocr-spa tesseract-ocr-chi-sim tesseract-ocr-jpn \
+    # WeasyPrint's runtime libraries. Its Python package is only in the venv
+    # below, but importing it dlopens these, and the html-to-pdf,
+    # markdown-to-pdf and epub-to-PDF suites all start there. Same set as
+    # docker/Dockerfile.
+    libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
+    fonts-dejavu-core \
+    curl ca-certificates \
     && install-image-codecs.sh all \
+    # epub-convert runs every non-PDF format through pandoc, and its PDF case
+    # adds WeasyPrint on top. Same 3.10 .deb and hashes as docker/Dockerfile
+    # and .github/actions/doc-binaries.
+    && PANDOC_ARCH=$(dpkg --print-architecture) \
+    && case "$PANDOC_ARCH" in \
+         amd64) PANDOC_SHA256=d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf ;; \
+         arm64) PANDOC_SHA256=b651c8bfd5a0a2f6650d6c0830131747ef67a1d9c0475b1399626611419e2205 ;; \
+         *) echo "unsupported architecture $PANDOC_ARCH" >&2; exit 1 ;; \
+       esac \
+    && curl --fail --location --silent --show-error --retry 3 \
+       --proto '=https' --tlsv1.2 \
+       --output /tmp/pandoc.deb \
+       "https://github.com/jgm/pandoc/releases/download/3.10/pandoc-3.10-1-${PANDOC_ARCH}.deb" \
+    && printf '%s  %s\n' "$PANDOC_SHA256" /tmp/pandoc.deb \
+       | sha256sum --check --strict - \
+    && apt-get install -y --no-install-recommends /tmp/pandoc.deb \
+    && rm -f /tmp/pandoc.deb \
+    && pandoc --version \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=libheif-builder /opt/libheif/bin/ /usr/local/bin/
@@ -101,12 +126,13 @@ RUN POLICY_FILE=$(find /etc/ImageMagick* -name policy.xml 2>/dev/null | head -1)
 
 # The production Python modules the doc suites gate on: PyMuPDF (pdf-to-text,
 # sign/redact/flatten-pdf, the fitz block of docs-dispatcher), pikepdf
-# (pdf-metadata, the pikepdf block of docs-dispatcher) and pdf2docx
-# (pdf-to-word), plus the generated format and settings matrices for those
-# tools. PR CI shards install none of them, so before #1610 and #1612 they
-# skipped in every lane; this lane and the nightly extended-matrix job are the
-# ones that run them. Every pin, numpy and opencv (pdf2docx's heavy deps)
-# included, matches the production image's, and
+# (pdf-metadata, the pikepdf block of docs-dispatcher), pdf2docx
+# (pdf-to-word), weasyprint (html-to-pdf, markdown-to-pdf, epub-to-PDF) and
+# markdown (markdown-to-pdf), plus the generated format and settings matrices
+# for those tools. PR CI shards install none of them, so before #1610, #1612
+# and #1174 they skipped in every lane; this lane and the nightly
+# extended-matrix job are the ones that run them. Every pin, numpy and opencv
+# (pdf2docx's heavy deps) included, matches the production image's, and
 # tests/unit/infra/test-image-python-modules.test.ts keeps it that way. It
 # lives at /app/.venv, the repo-root venv tests/helpers/python-gate.ts and the
 # sidecar bridge try first, rather than /opt/venv plus PYTHON_VENV_PATH: the API
@@ -122,8 +148,10 @@ RUN python3 -m venv /app/.venv && \
         opencv-python-headless==4.10.0.84 \
         pikepdf==10.8.0 \
         PyMuPDF==1.27.2.3 \
-        pdf2docx==0.5.13 && \
-    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx"
+        weasyprint==70.0 \
+        pdf2docx==0.5.13 \
+        markdown==3.10.2 && \
+    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown"
 
 WORKDIR /app
 
