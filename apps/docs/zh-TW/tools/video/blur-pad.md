@@ -1,8 +1,9 @@
 ---
 description: "以影片的模糊副本填充橫條。"
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 794aee3ed44b
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 32b2714d688f
+i18n_hash_version: 2
 ---
 
 # 模糊填充 {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## 注意事項 {#notes}
 
 - 模糊值越高，背景越柔和、越抽象。數值越低則保留越多細節。
-- 若影片已符合目標長寬比，則會原封不動地回傳檔案。
+- 若來源已符合目標比例，就沒有需要填滿的橫條，輸出會保留來源尺寸。
 - 若想使用純色填充，請改用「長寬比填充」工具。

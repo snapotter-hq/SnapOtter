@@ -1,8 +1,9 @@
 ---
 description: "비디오의 흐린 복사본으로 막대를 채웁니다."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: dad9b1548476
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 3f45b6bddc1d
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - 흐림 값이 높을수록 더 부드럽고 추상적인 배경을 생성합니다. 값이 낮을수록 더 많은 디테일이 보입니다.
-- 비디오가 이미 목표 화면비와 일치하면 파일이 변경 없이 반환됩니다.
+- 원본이 이미 목표 비율과 일치하면 채울 막대가 없으며 출력은 원본 크기를 유지합니다.
 - 단색 패딩을 원하면 Aspect Pad 도구를 대신 사용하세요.

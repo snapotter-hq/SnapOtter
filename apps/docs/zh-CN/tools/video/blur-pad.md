@@ -1,8 +1,9 @@
 ---
 description: "用视频的模糊副本填充条框。"
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 6ecab728c928
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 7f95b0bc59c5
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - 模糊值越高，背景越柔和、越抽象。值越低，保留的细节越多。
-- 如果视频已经匹配目标宽高比，则文件将原样返回。
+- 如果源已经符合目标比例，就没有需要填充的条，输出保持源的尺寸。
 - 若要使用纯色填充，请改用 Aspect Pad 工具。

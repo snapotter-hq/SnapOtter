@@ -42,5 +42,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Higher blur values produce a softer, more abstract background. Lower values keep more detail visible.
-- If the video already matches the target aspect ratio, the file is returned unchanged.
+- If the source already matches the target ratio, there are no bars to fill and the output keeps the source dimensions.
 - For solid-color padding, use the Aspect Pad tool instead.
