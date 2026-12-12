@@ -587,7 +587,8 @@ describe("Unauthenticated requests return 401", () => {
       if (!existsSync(fixturePath)) return context.skip(`${tool.id}: missing fixture sample.png`);
 
       const buffer = readFileSync(fixturePath);
-      const fmt = FORMAT_SAMPLES.find((f) => f.file === "sample.png")!;
+      const fmt = FORMAT_SAMPLES.find((f) => f.file === "sample.png");
+      if (!fmt) throw new Error("FORMAT_SAMPLES has no sample.png entry");
       const { body: payload, contentType } = buildAiPayload(
         fmt,
         tool,

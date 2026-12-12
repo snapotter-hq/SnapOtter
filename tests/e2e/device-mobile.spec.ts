@@ -228,16 +228,15 @@ test.describe("@mobile A result taller than the preview area", () => {
     const sliderBox = await slider.boundingBox();
     const beforeBox = await beforeImg.boundingBox();
     const afterBox = await afterImg.boundingBox();
-
-    expect(sliderBox).not.toBeNull();
-    expect(beforeBox).not.toBeNull();
-    expect(afterBox).not.toBeNull();
+    if (!sliderBox || !beforeBox || !afterBox) {
+      throw new Error("image slider boxes were not measurable");
+    }
 
     // The images should match the container's box exactly (since they use absolute positioning + inset-0 + w-full h-full)
-    expect(beforeBox!.width).toBeCloseTo(sliderBox!.width - 2, 1);
-    expect(beforeBox!.height).toBeCloseTo(sliderBox!.height - 2, 1);
-    expect(afterBox!.width).toBeCloseTo(sliderBox!.width - 2, 1);
-    expect(afterBox!.height).toBeCloseTo(sliderBox!.height - 2, 1);
+    expect(beforeBox.width).toBeCloseTo(sliderBox.width - 2, 1);
+    expect(beforeBox.height).toBeCloseTo(sliderBox.height - 2, 1);
+    expect(afterBox.width).toBeCloseTo(sliderBox.width - 2, 1);
+    expect(afterBox.height).toBeCloseTo(sliderBox.height - 2, 1);
   });
 });
 

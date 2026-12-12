@@ -1788,8 +1788,9 @@ describe("batchNudge", () => {
     act((s) => s.addObject(makeRect({ id: "r1", x: 10, y: 20 })));
     act((s) => s.addObject(makeRect({ id: "r2", x: 50, y: 60 })));
     act((s) => s.batchNudge(["r1", "r2"], 5, -3));
-    const r1 = state().objects.find((o) => o.id === "r1")!;
-    const r2 = state().objects.find((o) => o.id === "r2")!;
+    const r1 = state().objects.find((o) => o.id === "r1");
+    const r2 = state().objects.find((o) => o.id === "r2");
+    if (!r1 || !r2) throw new Error("both rects should still be in the store");
     if (r1.type === "rect") {
       expect(r1.attrs.x).toBe(15); // 10 + 5
       expect(r1.attrs.y).toBe(17); // 20 - 3

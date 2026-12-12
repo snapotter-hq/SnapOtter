@@ -16,7 +16,9 @@ import { mkdirSync } from "node:fs";
 // 1. Ensure the workspace directory exists. The Postgres database is already
 //    created by per-fork-env.ts (cloned from the migrated template).
 // ---------------------------------------------------------------------------
-mkdirSync(process.env.WORKSPACE_PATH!, { recursive: true });
+const workspacePath = process.env.WORKSPACE_PATH;
+if (!workspacePath) throw new Error("WORKSPACE_PATH is unset; per-fork-env.ts must run first");
+mkdirSync(workspacePath, { recursive: true });
 
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";

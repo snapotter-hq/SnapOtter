@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import type { Sharp } from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 // sharp is only installed in the image-engine package, so resolve it from there
 const require = createRequire(
@@ -1792,7 +1793,7 @@ describe("parseExif", () => {
   it("parses EXIF buffer from test fixture", async () => {
     const metadata = await sharp(jpgWithExif).metadata();
     expect(metadata.exif).toBeTruthy();
-    const result = parseExif(metadata.exif!);
+    const result = parseExif(required(metadata.exif, "EXIF metadata"));
     expect(result.image.Artist).toBe("Test Artist");
     expect(result.image.Copyright).toBe("2026 Test Copyright");
     expect(result.image.Software).toBe("SnapOtter Test");
@@ -1885,7 +1886,7 @@ describe("editMetadata", () => {
     const buf = await result.jpeg().toBuffer();
     const meta = await sharp(buf).metadata();
     expect(meta.exif).toBeTruthy();
-    const parsed = exifReader(meta.exif!);
+    const parsed = exifReader(required(meta.exif, "EXIF metadata"));
     expect(parsed.Image?.Artist).toBe("New Artist");
     expect(parsed.Image?.Copyright).toBe("New Copyright");
     // Original fields should be preserved via withExifMerge
@@ -1904,7 +1905,7 @@ describe("editMetadata", () => {
     const result = await editMetadata(image, { clearGps: true });
     const buf = await result.jpeg().toBuffer();
     const meta = await sharp(buf).metadata();
-    const parsed = exifReader(meta.exif!);
+    const parsed = exifReader(required(meta.exif, "EXIF metadata"));
     // GPS should be gone
     expect(parsed.GPSInfo).toBeUndefined();
     // Other EXIF should still be present
@@ -1918,7 +1919,7 @@ describe("editMetadata", () => {
     });
     const buf = await result.jpeg().toBuffer();
     const meta = await sharp(buf).metadata();
-    const parsed = exifReader(meta.exif!);
+    const parsed = exifReader(required(meta.exif, "EXIF metadata"));
     expect(parsed.Image?.Software).toBeUndefined();
     // Other fields preserved
     expect(parsed.Image?.Artist).toBe("Test Artist");
@@ -1930,7 +1931,7 @@ describe("editMetadata", () => {
     const buf = await result.jpeg().toBuffer();
     const meta = await sharp(buf).metadata();
     expect(meta.exif).toBeTruthy();
-    const parsed = exifReader(meta.exif!);
+    const parsed = exifReader(required(meta.exif, "EXIF metadata"));
     expect(parsed.Image?.Artist).toBe("Test Artist");
   });
 
@@ -1942,7 +1943,7 @@ describe("editMetadata", () => {
     });
     const buf = await result.jpeg().toBuffer();
     const meta = await sharp(buf).metadata();
-    const parsed = exifReader(meta.exif!);
+    const parsed = exifReader(required(meta.exif, "EXIF metadata"));
     expect(parsed.Image?.Artist).toBe("Override Artist");
   });
 

@@ -32,6 +32,13 @@ import { noiseRemoval } from "../../../packages/ai/src/noise-removal.js";
 const FAKE_INPUT = Buffer.from("fake-noisy-image");
 const FAKE_OUTPUT_DIR = "/tmp/test-denoise";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readFile).mockResolvedValue(Buffer.from("mock-output-data"));
@@ -257,7 +264,7 @@ describe("noiseRemoval", () => {
     it("omits onProgress when not provided", async () => {
       await noiseRemoval(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 
@@ -279,7 +286,7 @@ describe("noiseRemoval", () => {
       await noiseRemoval(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
       // 800x600 = 0.48 MP, 0.48 * 120000 = 57600 < 300000
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBe(300000);
     });
 
@@ -296,7 +303,7 @@ describe("noiseRemoval", () => {
       await noiseRemoval(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
       // 4000x3000 = 12 MP, 12 * 120000 = 1440000 > 300000
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBe(1440000);
     });
 
@@ -319,7 +326,7 @@ describe("noiseRemoval", () => {
       await noiseRemoval(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
       // Timeout is based on the metadata call, which returns dimensions
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBeGreaterThanOrEqual(300000);
     });
   });
@@ -377,7 +384,7 @@ describe("noiseRemoval", () => {
       await noiseRemoval(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
       // Should not throw; dimensions default to 0
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBe(300000); // min timeout since megapixels = 0
     });
 

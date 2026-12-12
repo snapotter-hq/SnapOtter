@@ -29,9 +29,10 @@ test.describe("Editor Autosave", () => {
     });
 
     expect(autosaveData).not.toBeNull();
+    if (!autosaveData) throw new Error("editor autosave data is missing");
 
     // Parse and verify the structure
-    const parsed = JSON.parse(autosaveData!);
+    const parsed = JSON.parse(autosaveData);
     expect(parsed.version).toBe(1);
     expect(parsed.timestamp).toBeGreaterThan(0);
     expect(parsed.state).toBeDefined();
@@ -84,10 +85,11 @@ test.describe("Editor Autosave", () => {
       return localStorage.getItem("snapotter-editor-autosave");
     });
     expect(dataAfter).not.toBeNull();
+    if (!dataBefore || !dataAfter) throw new Error("editor autosave data is missing after reload");
 
     // The data should contain the same canvas dimensions and drawn objects
-    const parsedBefore = JSON.parse(dataBefore!);
-    const parsedAfter = JSON.parse(dataAfter!);
+    const parsedBefore = JSON.parse(dataBefore);
+    const parsedAfter = JSON.parse(dataAfter);
     expect(parsedAfter.state.canvasSize.width).toBe(parsedBefore.state.canvasSize.width);
     expect(parsedAfter.state.canvasSize.height).toBe(parsedBefore.state.canvasSize.height);
     expect(parsedAfter.state.objects.length).toBeGreaterThan(0);
