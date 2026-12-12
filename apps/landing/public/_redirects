@@ -117,6 +117,8 @@
 /tools/stitch /tools/image/stitch/ 301
 /tools/split/ /tools/image/split/ 301
 /tools/split /tools/image/split/ 301
+/tools/multi-photo-extract/ /tools/image/multi-photo-extract/ 301
+/tools/multi-photo-extract /tools/image/multi-photo-extract/ 301
 /tools/border/ /tools/image/border/ 301
 /tools/border /tools/image/border/ 301
 /tools/beautify/ /tools/image/beautify/ 301

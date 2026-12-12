@@ -968,6 +968,11 @@ export const vi: TranslationKeys = {
       description:
         "Tách hình ảnh thành các ô lưới hoặc theo kích thước pixel với xem trước trực tiếp",
     },
+    "multi-photo-extract": {
+      name: "Tách ảnh",
+      description:
+        "Phát hiện từng bức ảnh riêng trên trang album đã quét và cắt mỗi ảnh thành một tệp riêng",
+    },
     border: {
       name: "Viền & Khung",
       description: "Thêm viền, bo góc và đổ bóng",
@@ -3351,6 +3356,20 @@ export const vi: TranslationKeys = {
       auto: "Tự động",
       splitFailed: "Tách thất bại",
       failedToSplit: "Không thể tách {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Định dạng đầu ra",
+      quality: "Chất lượng",
+      backgroundTolerance: "Ngưỡng nền",
+      backgroundToleranceHint:
+        "Mức độ khác biệt của một điểm ảnh so với nền trang để được tính là thuộc về một bức ảnh. Tăng lên với bản quét tối hoặc nhiễu, giảm xuống nếu bỏ sót ảnh sáng màu.",
+      minArea: "Kích thước ảnh tối thiểu (% trang)",
+      maxPhotos: "Số ảnh tối đa",
+      padding: "Lề (px)",
+      hint: "Hoạt động tốt nhất với ảnh có lề rõ ràng trên nền sáng và đều.",
+      extract: "Tách ảnh",
+      extractBatch: "Tách từ {count} trang",
+      extracting: "Đang tìm ảnh...",
     },
     border: {
       blur: "Làm mờ",
@@ -6501,6 +6520,8 @@ export const vi: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Bạn phải đổi mật khẩu trước khi tiếp tục.",
       NOT_ANIMATED: "Tệp này không phải ảnh GIF động. Hãy chọn một ảnh GIF động, rồi thử lại.",
       NO_PENDING_ENROLLMENT: "Không có thiết lập hai lớp nào đang diễn ra. Hãy bắt đầu lại.",
+      NO_PHOTOS_FOUND:
+        "Không tìm thấy ảnh riêng nào trên trang này. Giảm ngưỡng nền hoặc kích thước ảnh tối thiểu rồi thử lại.",
       NO_SIGNATURE_INK:
         "Không tìm thấy mực chữ ký ở ngưỡng này. Tăng ngưỡng hoặc tải lên bản quét đậm hơn.",
       OIDC_DISCOVERY_FAILED: "Không thể kết nối tới nhà cung cấp đăng nhập một lần.",

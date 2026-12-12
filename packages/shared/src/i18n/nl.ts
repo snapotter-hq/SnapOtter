@@ -968,6 +968,11 @@ export const nl: TranslationKeys = {
       name: "Afbeelding splitsen",
       description: "Afbeeldingen opsplitsen in rastertegels of op pixelgrootte met live preview",
     },
+    "multi-photo-extract": {
+      name: "Foto's extraheren",
+      description:
+        "Detecteert losse foto's op een gescande albumpagina en snijdt elke foto in een eigen bestand",
+    },
     border: {
       name: "Rand & Kader",
       description: "Randen, afgeronde hoeken en schaduwen toevoegen",
@@ -3379,6 +3384,20 @@ export const nl: TranslationKeys = {
       auto: "Automatisch",
       splitFailed: "Splitsen mislukt",
       failedToSplit: "Splitsen van {name} mislukt: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Uitvoerformaat",
+      quality: "Kwaliteit",
+      backgroundTolerance: "Achtergronddrempel",
+      backgroundToleranceHint:
+        "Hoeveel een pixel van de pagina-achtergrond moet afwijken om bij een foto te horen. Verhoog bij donkere of ruisige scans, verlaag als een lichte foto wordt gemist.",
+      minArea: "Minimale fotogrootte (% van pagina)",
+      maxPhotos: "Maximaal aantal foto's",
+      padding: "Marge (px)",
+      hint: "Werkt het best bij foto's met duidelijke marges op een lichte, egale achtergrond.",
+      extract: "Foto's extraheren",
+      extractBatch: "Uit {count} pagina's extraheren",
+      extracting: "Foto's zoeken...",
     },
     border: {
       blur: "Vervaging",
@@ -6560,6 +6579,8 @@ export const nl: TranslationKeys = {
       NOT_ANIMATED:
         "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
+      NO_PHOTOS_FOUND:
+        "Er zijn geen losse foto's op deze pagina gevonden. Verlaag de achtergronddrempel of de minimale fotogrootte en probeer het opnieuw.",
       NO_SIGNATURE_INK:
         "Bij deze drempel is geen handtekeninginkt gevonden. Verhoog de drempel of upload een donkerdere scan.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",

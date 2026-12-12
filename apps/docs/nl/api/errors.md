@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: f29ee2baf256
+i18n_output_hash: 6c4320487142
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Vóór deze wijziging bewaarde een worker die op een 4xx-fout mislukte alleen he
 | `MFA_EXPIRED` | 401 | De MFA- of inschrijvingsuitdaging is verlopen of komt niet overeen. | Begin het inloggen opnieuw. |
 | `MFA_NOT_CONFIGURED` | 401 | Het account heeft geen TOTP-geheim, dus een code kan niet worden gecontroleerd. | Schrijf MFA in voordat u met een code inlogt. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA is al actief op het account. | Schrijf niet opnieuw in. |
+| `NO_PHOTOS_FOUND` | 400 | Er zijn geen losse foto's op de pagina gedetecteerd. | Verlaag de achtergronddrempel of de minimale fotogrootte en probeer het opnieuw. |
 | `NO_PENDING_ENROLLMENT` | 400 | Er kwam een inschrijvingsbevestiging binnen zonder lopende inschrijving. | Roep eerst het inschrijvings-endpoint aan. |
 | `MFA_NOT_ENABLED` | 400 | De actie vereist dat MFA aan staat, en voor deze gebruiker staat het uit. | Sla de actie over, of schakel eerst MFA in. |
 | `MFA_DECRYPTION_FAILED` | 500 | Het opgeslagen TOTP-geheim kan niet worden ontsleuteld. | Actie voor de beheerder. Meestal betekent dit dat de versleutelingssleutel is gewijzigd. Controleer `DATA_ENCRYPTION_KEY` en `DATA_ENCRYPTION_KEY_PREVIOUS`. |

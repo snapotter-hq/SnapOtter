@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: 389ed6e89e99
+i18n_output_hash: 9e182bb588f8
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Prima di questa modifica, un worker che falliva con un errore 4xx conservava sol
 | `MFA_EXPIRED` | 401 | La sfida MFA o di registrazione è scaduta oppure non corrisponde. | Avvii di nuovo l'accesso. |
 | `MFA_NOT_CONFIGURED` | 401 | L'account non ha un segreto TOTP, quindi non è possibile verificare un codice. | Registri l'MFA prima di accedere con un codice. |
 | `MFA_ALREADY_ENABLED` | 409 | L'MFA è già attiva sull'account. | Non effettui di nuovo la registrazione. |
+| `NO_PHOTOS_FOUND` | 400 | Nessuna foto separata rilevata nella pagina. | Riduci la soglia dello sfondo o la dimensione minima della foto e riprova. |
 | `NO_PENDING_ENROLLMENT` | 400 | È arrivata una conferma di registrazione senza alcuna registrazione in sospeso. | Chiami prima l'endpoint di registrazione. |
 | `MFA_NOT_ENABLED` | 400 | L'azione richiede che l'MFA sia attiva, e per questo utente è disattivata. | Salti l'azione, oppure attivi prima l'MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Il segreto TOTP memorizzato non può essere decifrato. | Intervento dell'operatore. Di solito significa che la chiave di crittografia è cambiata. Controlli `DATA_ENCRYPTION_KEY` e `DATA_ENCRYPTION_KEY_PREVIOUS`. |

@@ -4320,6 +4320,108 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags: [Image]
+      summary: Extract Photos
+      description: Detect separate photos on a scanned album page with a background threshold and connected regions, crop each one, and return a ZIP with one file per photo. Best on photos with clear margins on a light, even background.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Scanned album page to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `backgroundTolerance` (integer 1-255, default 28) - How far a pixel must differ from the page background to count as part of a photo. Raise for dark or noisy scans, lower when a pale photo is missed
+                    - `minArea` (number 0.1-50, default 1) - Smallest photo box as a percentage of the page area
+                    - `maxPhotos` (integer 1-50, default 20) - Maximum number of photos to return
+                    - `padding` (integer 0-200, default 0) - Pixels to add around each crop
+                    - `outputFormat` (string, default "png") - One of: png, jpg, webp
+                    - `quality` (integer 1-100, default 90) - Output quality for jpg and webp
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        "200":
+          description: ZIP archive with one cropped file per detected photo
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ToolResponse"
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Photos detected and cropped
+                      width:
+                        type: integer
+                        description: Oriented source width in pixels
+                      height:
+                        type: integer
+                        description: Oriented source height in pixels
+                      photos:
+                        type: array
+                        description: Detected boxes in source pixel coordinates, in reading order
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        "400":
+          description: Invalid input, or a page with no detected photos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/image/bulk-rename:
     post:
       operationId: bulkRename

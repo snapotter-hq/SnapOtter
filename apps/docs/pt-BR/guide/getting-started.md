@@ -1,9 +1,9 @@
 ---
 description: "Instale o SnapOtter com Docker em um único comando, entre e abra sua primeira ferramenta. Inclui aceleração por GPU, máquinas pequenas, Docker Compose e compilação a partir do código-fonte."
+i18n_source_hash: 8d09a64c6a06
 i18n_provenance: machine
-i18n_output_hash: dc50ba58e20a
+i18n_output_hash: d54a2d15ec38
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeiros passos {#getting-started}
@@ -143,7 +143,7 @@ pnpm dev
 
 | Modalidade | Quantidade | Exemplos de ferramentas |
 |----------|-------|---------------|
-| **Imagem** | 117 | Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
+| **Imagem** | 118 | Extrair fotos, Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
 | **Vídeo** | 63 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
 | **Áudio** | 57 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
 | **PDF / Documento** | 40 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |

@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: 13362b3fee96
 i18n_provenance: human
-i18n_output_hash: 1f15bd8a20e0
+i18n_output_hash: ce9513d63fea
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ worker が失敗を生成した場合、失敗したジョブは `error.code` �
 | `MFA_EXPIRED` | 401 | MFA または登録のチャレンジが期限切れか、一致しません。 | サインインをやり直してください。 |
 | `MFA_NOT_CONFIGURED` | 401 | アカウントに TOTP シークレットがないため、コードを確認できません。 | コードでサインインする前に MFA を登録してください。 |
 | `MFA_ALREADY_ENABLED` | 409 | アカウントではすでに MFA が有効です。 | 再度登録しないでください。 |
+| `NO_PHOTOS_FOUND` | 400 | ページに個別の写真が検出されませんでした。 | 背景しきい値か写真の最小サイズを下げて、もう一度お試しください。 |
 | `NO_PENDING_ENROLLMENT` | 400 | 保留中の登録がないまま、登録の確認が届きました。 | 先に登録エンドポイントを呼び出してください。 |
 | `MFA_NOT_ENABLED` | 400 | この操作には MFA が有効である必要がありますが、このユーザーでは無効です。 | 操作をスキップするか、先に MFA を有効にしてください。 |
 | `MFA_DECRYPTION_FAILED` | 500 | 保存されている TOTP シークレットを復号できません。 | 運用者の対応が必要です。通常は暗号化キーが変更されたことを意味します。`DATA_ENCRYPTION_KEY` と `DATA_ENCRYPTION_KEY_PREVIOUS` を確認してください。 |

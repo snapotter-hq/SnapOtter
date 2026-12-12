@@ -63,6 +63,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "meme-generator",
   "beautify",
   "split",
+  "multi-photo-extract",
   // executionHint "long": answers 202, so it has its own queued block below
   "content-aware-resize",
   // Input-agnostic / metadata-only / generator / custom-contract routes

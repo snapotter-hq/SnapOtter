@@ -6571,6 +6571,184 @@
     ]
   },
   {
+    "id": "multi-photo-extract",
+    "name": "Extract Photos",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "backgroundTolerance",
+        "values": [1, 128, 255, null]
+      },
+      {
+        "key": "minArea",
+        "values": [0.1, 25.05, 50, null]
+      },
+      {
+        "key": "maxPhotos",
+        "values": [1, 26, 50, null]
+      },
+      {
+        "key": "padding",
+        "values": [0, 100, 200, null]
+      },
+      {
+        "key": "outputFormat",
+        "values": ["png", "jpg", "webp", null]
+      },
+      {
+        "key": "quality",
+        "values": [1, 51, 100, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "backgroundTolerance",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "backgroundTolerance",
+        "value": 256,
+        "why": "above declared max"
+      },
+      {
+        "key": "backgroundTolerance",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "minArea",
+        "value": -0.9,
+        "why": "below declared min"
+      },
+      {
+        "key": "minArea",
+        "value": 51,
+        "why": "above declared max"
+      },
+      {
+        "key": "minArea",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "maxPhotos",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "maxPhotos",
+        "value": 51,
+        "why": "above declared max"
+      },
+      {
+        "key": "maxPhotos",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "padding",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "padding",
+        "value": 201,
+        "why": "above declared max"
+      },
+      {
+        "key": "padding",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "quality",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "quality",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "quality",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "border",
     "name": "Border & Frame",
     "modality": "image",

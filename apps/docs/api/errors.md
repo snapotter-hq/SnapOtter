@@ -89,6 +89,7 @@ Before this change, a worker that failed on a 4xx error kept only its message, s
 | `MFA_EXPIRED` | 401 | The MFA or enrollment challenge expired or does not match. | Start the sign-in again. |
 | `MFA_NOT_CONFIGURED` | 401 | The account has no TOTP secret, so a code cannot be checked. | Enroll MFA before signing in with a code. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA is already active on the account. | Do not enroll again. |
+| `NO_PHOTOS_FOUND` | 400 | No separate photos were detected on the page. | Lower the background threshold or the minimum photo size and try again. |
 | `NO_PENDING_ENROLLMENT` | 400 | An enrollment confirmation arrived with no pending enrollment. | Call the enroll endpoint first. |
 | `MFA_NOT_ENABLED` | 400 | The action needs MFA to be on, and it is off for this user. | Skip the action, or enable MFA first. |
 | `MFA_DECRYPTION_FAILED` | 500 | The stored TOTP secret cannot be decrypted. | Operator action. This usually means the encryption key changed. Check `DATA_ENCRYPTION_KEY` and `DATA_ENCRYPTION_KEY_PREVIOUS`. |

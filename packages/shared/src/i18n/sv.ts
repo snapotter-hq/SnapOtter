@@ -967,6 +967,11 @@ export const sv: TranslationKeys = {
       name: "Dela bild",
       description: "Dela bilder i rutnätsplattor eller efter pixelstorlek med förhandsvisning",
     },
+    "multi-photo-extract": {
+      name: "Extrahera foton",
+      description:
+        "Hittar separata foton på en skannad albumsida och beskär varje foto till en egen fil",
+    },
     border: {
       name: "Ram & Kant",
       description: "Lägg till ramar, rundade hörn och skuggor",
@@ -3356,6 +3361,20 @@ export const sv: TranslationKeys = {
       auto: "Automatisk",
       splitFailed: "Delningen misslyckades",
       failedToSplit: "Kunde inte dela {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Utdataformat",
+      quality: "Kvalitet",
+      backgroundTolerance: "Bakgrundströskel",
+      backgroundToleranceHint:
+        "Hur mycket en pixel måste skilja sig från sidans bakgrund för att räknas till ett foto. Höj vid mörka eller brusiga skanningar, sänk om ett ljust foto missas.",
+      minArea: "Minsta fotostorlek (% av sidan)",
+      maxPhotos: "Max antal foton",
+      padding: "Marginal (px)",
+      hint: "Fungerar bäst för foton med tydliga marginaler på en ljus, jämn bakgrund.",
+      extract: "Extrahera foton",
+      extractBatch: "Extrahera från {count} sidor",
+      extracting: "Söker efter foton...",
     },
     border: {
       blur: "Oskärpa",
@@ -6525,6 +6544,8 @@ export const sv: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
       NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
+      NO_PHOTOS_FOUND:
+        "Inga separata foton hittades på den här sidan. Sänk bakgrundströskeln eller minsta fotostorlek och försök igen.",
       NO_SIGNATURE_INK:
         "Inget signaturbläck hittades vid denna tröskel. Höj tröskeln eller ladda upp en mörkare skanning.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",

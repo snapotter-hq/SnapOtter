@@ -968,6 +968,11 @@ export const it: TranslationKeys = {
       description:
         "Dividi immagini in griglia o per dimensione in pixel con anteprima in tempo reale",
     },
+    "multi-photo-extract": {
+      name: "Estrai foto",
+      description:
+        "Rileva le foto separate su una pagina di album scansionata e ritaglia ciascuna in un file separato",
+    },
     border: {
       name: "Bordo e cornice",
       description: "Aggiungi bordi, angoli arrotondati e ombre",
@@ -3371,6 +3376,20 @@ export const it: TranslationKeys = {
       auto: "Automatico",
       splitFailed: "Divisione non riuscita",
       failedToSplit: "Impossibile dividere {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Formato di output",
+      quality: "Qualità",
+      backgroundTolerance: "Soglia dello sfondo",
+      backgroundToleranceHint:
+        "Quanto un pixel deve differire dallo sfondo della pagina per essere considerato parte di una foto. Aumentala per scansioni scure o rumorose, riducila se una foto chiara non viene rilevata.",
+      minArea: "Dimensione minima foto (% della pagina)",
+      maxPhotos: "Numero massimo di foto",
+      padding: "Margine (px)",
+      hint: "Funziona meglio con foto dai margini netti su uno sfondo chiaro e uniforme.",
+      extract: "Estrai foto",
+      extractBatch: "Estrai da {count} pagine",
+      extracting: "Ricerca delle foto...",
     },
     border: {
       blur: "Sfocatura",
@@ -6553,6 +6572,8 @@ export const it: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Devi cambiare la password prima di continuare.",
       NOT_ANIMATED: "Questo file non è una GIF animata. Scegli una GIF animata e riprova.",
       NO_PENDING_ENROLLMENT: "Nessuna configurazione a due fattori in corso. Ricominciala.",
+      NO_PHOTOS_FOUND:
+        "Nessuna foto separata trovata in questa pagina. Riduci la soglia dello sfondo o la dimensione minima della foto e riprova.",
       NO_SIGNATURE_INK:
         "Nessun inchiostro di firma trovato con questa soglia. Alza la soglia o carica una scansione più scura.",
       OIDC_DISCOVERY_FAILED: "Impossibile raggiungere il provider di accesso singolo.",

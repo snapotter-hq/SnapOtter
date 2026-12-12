@@ -4382,6 +4382,109 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags:
+        - Image
+      summary: Tách ảnh
+      description: Phát hiện từng bức ảnh riêng trên trang album đã quét bằng ngưỡng nền và các vùng liên thông, cắt mỗi ảnh và trả về ZIP với một tệp cho mỗi ảnh. Hoạt động tốt nhất với ảnh có lề rõ ràng trên nền sáng và đều.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Trang album đã quét cần xử lý
+                settings:
+                  type: string
+                  description: |
+                    Chuỗi JSON với các tùy chọn:
+                    - `backgroundTolerance` (số nguyên 1-255, mặc định 28) - Mức độ khác biệt của một điểm ảnh so với nền trang để được tính là thuộc về một bức ảnh. Tăng lên với bản quét tối hoặc nhiễu, giảm xuống nếu bỏ sót ảnh sáng màu
+                    - `minArea` (số 0.1-50, mặc định 1) - Khung ảnh nhỏ nhất theo phần trăm diện tích trang
+                    - `maxPhotos` (số nguyên 1-50, mặc định 20) - Số ảnh tối đa trả về
+                    - `padding` (số nguyên 0-200, mặc định 0) - Số điểm ảnh thêm quanh mỗi phần cắt
+                    - `outputFormat` (chuỗi, mặc định "png") - Một trong: png, jpg, webp
+                    - `quality` (số nguyên 1-100, mặc định 90) - Chất lượng đầu ra cho jpg và webp
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        '200':
+          description: Tệp ZIP với một tệp đã cắt cho mỗi ảnh được phát hiện
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Số ảnh được phát hiện và cắt
+                      width:
+                        type: integer
+                        description: Chiều rộng nguồn đã định hướng tính bằng điểm ảnh
+                      height:
+                        type: integer
+                        description: Chiều cao nguồn đã định hướng tính bằng điểm ảnh
+                      photos:
+                        type: array
+                        description: Các khung được phát hiện theo tọa độ điểm ảnh của nguồn, theo thứ tự đọc
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        '400':
+          description: Đầu vào không hợp lệ, hoặc trang không có ảnh nào được phát hiện
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/bulk-rename:
     post:
       operationId: bulkRename
@@ -32869,6 +32972,14 @@ x-i18n:
       sourceHash: d7d4988765b3
       provenance: machine
       outputHash: b42938a1ba2b
+    paths./api/v1/tools/image/multi-photo-extract.post.summary:
+      sourceHash: 7b5c29f419d2
+      provenance: human
+      outputHash: 5a0dd39454b9
+    paths./api/v1/tools/image/multi-photo-extract.post.description:
+      sourceHash: cfda23db3123
+      provenance: human
+      outputHash: cb207862cff2
     paths./api/v1/tools/image/bulk-rename.post.summary:
       sourceHash: 5489fe2b69b0
       provenance: machine
@@ -37560,6 +37671,42 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1split/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4c0ab1177453
+      provenance: human
+      outputHash: 7cfe4af1ce50
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 849742cf3077
+      provenance: human
+      outputHash: 763bdb03b712
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/description:
+      sourceHash: 578e99c55548
+      provenance: human
+      outputHash: b01768ad398e
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: afacb4d5c54d
+      provenance: human
+      outputHash: 24ec6f9ff3cd
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/width/description:
+      sourceHash: 2ca58d4f1bf9
+      provenance: human
+      outputHash: 5e72f2618832
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/height/description:
+      sourceHash: a6c67cf9295d
+      provenance: human
+      outputHash: 67c0b3ac6f83
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/photos/description:
+      sourceHash: 11d27fd82ca2
+      provenance: human
+      outputHash: 0a9747927dc4
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/400/description:
+      sourceHash: 033f2ba8cfdd
+      provenance: human
+      outputHash: cd93714e7db8
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1tools~1image~1bulk-rename/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 20c6e680bcae

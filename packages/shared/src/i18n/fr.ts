@@ -969,6 +969,11 @@ export const fr: TranslationKeys = {
       name: "Découper une image",
       description: "Découpez des images en grille ou par taille en pixels avec aperçu en direct",
     },
+    "multi-photo-extract": {
+      name: "Extraire les photos",
+      description:
+        "Détecte les photos séparées sur une page d'album numérisée et recadre chacune dans son propre fichier",
+    },
     border: {
       name: "Bordure et cadre",
       description: "Ajouter des bordures, des coins arrondis et des ombres",
@@ -3385,6 +3390,20 @@ export const fr: TranslationKeys = {
       auto: "Automatique",
       splitFailed: "Échec du découpage",
       failedToSplit: "Impossible de découper {name} : {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Format de sortie",
+      quality: "Qualité",
+      backgroundTolerance: "Seuil du fond",
+      backgroundToleranceHint:
+        "Écart minimal entre un pixel et le fond de la page pour compter comme faisant partie d'une photo. Augmentez-le pour les scans sombres ou bruités, baissez-le si une photo claire est manquée.",
+      minArea: "Taille minimale d'une photo (% de la page)",
+      maxPhotos: "Nombre maximal de photos",
+      padding: "Marge (px)",
+      hint: "Fonctionne mieux avec des photos aux marges nettes sur un fond clair et uniforme.",
+      extract: "Extraire les photos",
+      extractBatch: "Extraire de {count} pages",
+      extracting: "Recherche des photos...",
     },
     border: {
       blur: "Flou",
@@ -6578,6 +6597,8 @@ export const fr: TranslationKeys = {
       NOT_ANIMATED: "Ce fichier n'est pas un GIF animé. Choisissez un GIF animé, puis réessayez.",
       NO_PENDING_ENROLLMENT:
         "Aucune configuration de l'authentification en deux étapes n'est en cours. Recommencez.",
+      NO_PHOTOS_FOUND:
+        "Aucune photo séparée n'a été trouvée sur cette page. Baissez le seuil du fond ou la taille minimale d'une photo, puis réessayez.",
       NO_SIGNATURE_INK:
         "Aucune encre de signature n'a été trouvée à ce seuil. Augmentez le seuil ou importez un scan plus sombre.",
       OIDC_DISCOVERY_FAILED: "Le fournisseur d'authentification unique est injoignable.",

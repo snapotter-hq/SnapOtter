@@ -699,6 +699,10 @@ export const zhTW: TranslationKeys = {
       name: "分割影像",
       description: "依格線或像素尺寸分割影像，支援即時預覽",
     },
+    "multi-photo-extract": {
+      name: "擷取照片",
+      description: "偵測掃描相簿頁上的獨立照片，並將每張照片裁切成個別檔案",
+    },
     border: {
       name: "邊框與相框",
       description: "新增邊框、圓角和陰影",
@@ -3027,6 +3031,20 @@ export const zhTW: TranslationKeys = {
       auto: "自動",
       splitFailed: "分割失敗",
       failedToSplit: "無法分割 {name}：{detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "輸出格式",
+      quality: "品質",
+      backgroundTolerance: "背景閾值",
+      backgroundToleranceHint:
+        "像素與頁面背景的差異達到多少才視為照片的一部分。掃描偏暗或雜訊多時調高，漏掉淺色照片時調低。",
+      minArea: "照片最小尺寸（頁面百分比）",
+      maxPhotos: "最多照片數",
+      padding: "邊距（px）",
+      hint: "最適合在明亮均勻的背景上、邊緣清晰的照片。",
+      extract: "擷取照片",
+      extractBatch: "從 {count} 頁擷取",
+      extracting: "正在尋找照片...",
     },
     border: {
       blur: "模糊",
@@ -6125,6 +6143,7 @@ export const zhTW: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "您必須先變更密碼才能繼續。",
       NOT_ANIMATED: "此檔案不是動態 GIF。請選擇動態 GIF，然後重試。",
       NO_PENDING_ENROLLMENT: "目前沒有進行中的雙重驗證設定。請重新開始設定。",
+      NO_PHOTOS_FOUND: "此頁面未偵測到獨立照片。請降低背景閾值或照片最小尺寸，然後重試。",
       NO_SIGNATURE_INK: "在此閾值下未找到簽名墨跡。請提高閾值或上傳更深的掃描檔。",
       OIDC_DISCOVERY_FAILED: "無法連線到單一登入提供者。",
       OIDC_DISCOVERY_TIMEOUT: "單一登入提供者未在時限內回應。",

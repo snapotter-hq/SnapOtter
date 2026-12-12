@@ -952,6 +952,11 @@ export const es: TranslationKeys = {
       name: "Dividir imagen",
       description: "Divide imágenes en cuadrícula o por tamaño en píxeles con vista previa en vivo",
     },
+    "multi-photo-extract": {
+      name: "Extraer fotos",
+      description:
+        "Detecta fotos separadas en una página de álbum escaneada y recorta cada una en su propio archivo",
+    },
     border: {
       name: "Borde y marco",
       description: "Añade bordes, esquinas redondeadas y sombras",
@@ -3358,6 +3363,20 @@ export const es: TranslationKeys = {
       auto: "Automático",
       splitFailed: "Error al dividir",
       failedToSplit: "No se pudo dividir {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Formato de salida",
+      quality: "Calidad",
+      backgroundTolerance: "Umbral de fondo",
+      backgroundToleranceHint:
+        "Cuánto debe diferir un píxel del fondo de la página para contar como parte de una foto. Súbelo en escaneos oscuros o con ruido, bájalo si no detecta una foto clara.",
+      minArea: "Tamaño mínimo de foto (% de la página)",
+      maxPhotos: "Máximo de fotos",
+      padding: "Margen (px)",
+      hint: "Funciona mejor con fotos que tienen márgenes claros sobre un fondo claro y uniforme.",
+      extract: "Extraer fotos",
+      extractBatch: "Extraer de {count} páginas",
+      extracting: "Buscando fotos...",
     },
     border: {
       blur: "Desenfoque",
@@ -6548,6 +6567,8 @@ export const es: TranslationKeys = {
         "Este archivo no es un GIF animado. Elige un GIF animado y vuelve a intentarlo.",
       NO_PENDING_ENROLLMENT:
         "No hay ninguna configuración de dos pasos en curso. Empieza de nuevo.",
+      NO_PHOTOS_FOUND:
+        "No se encontraron fotos separadas en esta página. Baja el umbral de fondo o el tamaño mínimo de foto e inténtalo de nuevo.",
       NO_SIGNATURE_INK:
         "No se encontró tinta de firma con este umbral. Sube el umbral o sube un escaneo más oscuro.",
       OIDC_DISCOVERY_FAILED: "No se pudo contactar con el proveedor de inicio de sesión único.",
