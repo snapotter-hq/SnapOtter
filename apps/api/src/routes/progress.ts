@@ -1011,7 +1011,7 @@ function isFeatureInstallRow(settings: unknown): boolean {
 export async function reserveFeatureInstallStream(args: {
   jobId: string;
   bundleId: string;
-  userId: string;
+  userId: string | null;
 }): Promise<void> {
   await db
     .insert(schema.jobs)

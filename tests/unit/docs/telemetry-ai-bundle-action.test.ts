@@ -40,7 +40,8 @@ function aiBundleActionLine(file: string): string {
 describe("ai_bundle_action telemetry docs", () => {
   it("sends every action through the typed helper", () => {
     // A raw trackEvent call would skip tsc's check against AI_BUNDLE_ACTIONS.
-    const source = readFileSync(path.join(ROOT, "apps/api/src/routes/features.ts"), "utf8");
+    // The emit helper lives with the installer machinery (#1048).
+    const source = readFileSync(path.join(ROOT, "apps/api/src/lib/feature-install.ts"), "utf8");
     expect(source.split("ANALYTICS_EVENTS.AI_BUNDLE_ACTION").length - 1).toBe(1);
   });
 

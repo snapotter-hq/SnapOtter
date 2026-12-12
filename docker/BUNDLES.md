@@ -59,6 +59,54 @@ docker/verify-bundle-compatibility.sh amd64-gpu /tmp/bundles
 docker/verify-bundle-compatibility.sh amd64-gpu /tmp/bundles 4
 ```
 
+## Install bundles without an admin session (#1048)
+
+The Settings button and the admin install routes both need a signed-in admin
+and a running server. For an unattended host there are two paths that skip
+both, and both use the same installer, the same checksums and signatures, and
+the same OCR runtime handshake as the route.
+
+**At boot**, set `AI_PRELOAD_BUNDLES` to `all` or a comma-separated list of ids:
+
+```bash
+# docker/docker-compose.yml reads it from your shell or Compose `.env`
+AI_PRELOAD_BUNDLES=all docker compose -f docker/docker-compose.yml up -d
+```
+
+The queue starts after the server is listening, so the health endpoint answers
+while the downloads run. An already-installed bundle is a no-op on the next
+restart. An unknown id stops the boot at config parse rather than installing
+nothing. `all` includes `ocr`, which is skipped with a log line when the host
+fails its signed runtime preflight (no AVX, too little memory) instead of
+failing the boot. The reset route answers 409 while any install is running,
+including a preload; unset the variable and restart to stop future ones.
+
+**One-off**, with the server stopped or with an idle one:
+
+```bash
+docker exec snapotter snapotter-features preload --bundles all
+docker exec snapotter snapotter-features preload --bundles background-removal,ocr
+docker exec snapotter snapotter-features preload --dry-run --bundles all
+```
+
+The command queues through the same in-process FIFO queue and waits for every
+installer child it started. It exits non-zero when an install failed and prints
+the error. `--dry-run` reads the same preflight checks and prints what would be
+queued without downloading.
+
+Native builds call the same entrypoint:
+
+```bash
+pnpm --filter @snapotter/api features:preload --bundles all
+```
+
+These are long downloads: the manifest sizes add up to tens of gigabytes. The
+boot path logs the projected byte total the manifest reports before it starts.
+On a bare-metal or LXC install the bundles are a delta over an existing
+`/opt/venv` (see #796), so preload behaves differently there than in the
+container, where the venv is baked into the image.
+
+
 `verify-bundle.sh` and `verify-bundle-compatibility.sh` take the revision as an
 optional final argument. Revision 1 reads the unsuffixed name. Without an
 argument, the compatibility verifier accepts either form and fails when one
