@@ -39,7 +39,7 @@ export async function compressDetailed(
   image: Sharp,
   options: CompressOptions,
 ): Promise<CompressResult> {
-  const { quality, targetSizeBytes, format, animated = false } = options;
+  const { quality, targetSizeBytes, format, animated = false, allowResize = true } = options;
 
   const explicitFormat = FORMAT_MAP[format ?? ""];
   if (format !== undefined && explicitFormat === undefined) {
@@ -91,7 +91,7 @@ export async function compressDetailed(
             : image.png({ palette: false })
           : image
     ).toBuffer();
-    return compressToTargetSize(inputBuffer, outputFormat, targetSizeBytes, animated);
+    return compressToTargetSize(inputBuffer, outputFormat, targetSizeBytes, animated, allowResize);
   }
 
   const pipeline =
@@ -158,6 +158,7 @@ async function compressToTargetSize(
   format: SharpFormat,
   targetBytes: number,
   animated: boolean,
+  allowResize: boolean,
 ): Promise<CompressResult> {
   const fullSizeCandidate = await findBestQuality(inputBuffer, null, format, targetBytes, animated);
   if (fullSizeCandidate !== null) {
@@ -168,6 +169,12 @@ async function compressToTargetSize(
       ),
       buffer: fullSizeCandidate.buffer,
     };
+  }
+  if (!allowResize) {
+    throw new ToolInputError(
+      `Couldn't get this image under ${formatTargetKb(targetBytes)} at its full size.`,
+      { code: "TARGET_SIZE_UNREACHABLE" },
+    );
   }
 
   const metadata = await sharp(inputBuffer).metadata();
