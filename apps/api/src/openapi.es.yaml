@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Servicio de navegador no disponible
+          description: Servicio de navegador no disponible (`BROWSER_NOT_AVAILABLE` cuando Chromium no está instalado), o el servidor no puede almacenar la entrada o el resultado de la captura (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable`). Reinténtelo tras una breve espera; un fallo de almacenamiento se resuelve cuando se libera espacio o se recupera el servicio de almacenamiento.
           content:
             application/json:
               schema:
@@ -18165,8 +18169,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18319,8 +18321,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18396,8 +18396,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18783,6 +18781,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -36698,9 +36698,9 @@ x-i18n:
       provenance: machine
       outputHash: 36908be02d35
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: 4ccf871336d0
+      outputHash: 7d0623bcd6c0
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

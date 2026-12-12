@@ -2721,6 +2721,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/colorize:
     post:
@@ -6325,6 +6327,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/html-to-image:
     post:
@@ -6447,7 +6451,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "503":
-          description: Browser service unavailable
+          description: >-
+            Browser service unavailable (`BROWSER_NOT_AVAILABLE` when Chromium is
+            not installed), or the server cannot store the capture input or
+            result (`workspace-cap`, `disk-free-floor`, `storage-full`,
+            `storage-not-writable`, `storage-write-failed`, or
+            `storage-unavailable`). Retry after a short wait; a storage fault
+            clears when space is freed or the storage service recovers.
           content:
             application/json:
               schema:
@@ -17909,8 +17919,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/convert-font:
     post:
@@ -18041,8 +18049,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/base64:
     post:
@@ -18116,8 +18122,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/create-zip:
     post:
@@ -18491,6 +18495,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
