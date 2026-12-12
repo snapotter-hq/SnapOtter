@@ -6246,6 +6246,13 @@ export const zhTW: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "單一登入的登出網址必須使用 HTTPS。",
       OIDC_ISSUER_SCHEME_MISMATCH: "單一登入的簽發者網址與其通訊協定不相符。",
       OIDC_NO_PASSWORD: "此帳號使用單一登入，因此沒有密碼。",
+      PASSWORD_REQUIRED: "此 Office 檔案已加密。輸入用於開啟檔案的密碼，然後重試。",
+      NOT_OFFICE_PACKAGE:
+        "此檔案不是有效的 Office 套件。請上傳保留原始副檔名的 .xlsx、.docx 或 .pptx 檔案。",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "此 Office 套件解壓縮後超過 512 MB 的限制。傳送較小的檔案或移除內嵌媒體，然後重試。",
+      ENCRYPTION_UNSUPPORTED:
+        "不支援此 Office 檔案的加密配置。請在 Office 應用程式中另存為現代的 .xlsx、.docx 或 .pptx，然後重試。",
       PASSWORD_CHANGED: "您的密碼已變更。請重新登入。",
       READONLY_SETTING: "此設定由伺服器管理，因此無法在此變更。如需變更，請聯絡伺服器管理員。",
       SELF_DELETE: "您無法刪除自己的帳號。",

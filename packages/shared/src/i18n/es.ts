@@ -6679,6 +6679,14 @@ export const es: TranslationKeys = {
         "La dirección del emisor del inicio de sesión único no coincide con su esquema.",
       OIDC_NO_PASSWORD:
         "Esta cuenta inicia sesión con inicio de sesión único, por lo que no tiene contraseña.",
+      PASSWORD_REQUIRED:
+        "Este archivo de Office está cifrado. Introduce la contraseña con la que se abre y vuelve a intentarlo.",
+      NOT_OFFICE_PACKAGE:
+        "Este archivo no es un paquete de Office válido. Sube un archivo .xlsx, .docx o .pptx con su extensión original.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Este paquete de Office supera el límite de 512 MB sin comprimir. Envía un archivo más pequeño o elimina los medios incrustados y vuelve a intentarlo.",
+      ENCRYPTION_UNSUPPORTED:
+        "El cifrado de este archivo de Office no es compatible. Vuelve a guardarlo como .xlsx, .docx o .pptx moderno en una aplicación de Office y reinténtalo.",
       PASSWORD_CHANGED: "Se cambió tu contraseña. Vuelve a iniciar sesión.",
       READONLY_SETTING:
         "El servidor gestiona este ajuste, así que no se puede cambiar aquí. Pide a tu administrador del servidor que lo cambie si lo necesitas.",

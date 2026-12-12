@@ -6604,6 +6604,14 @@ export const ja: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "シングルサインオンの発行者アドレスがスキームと一致しません。",
       OIDC_NO_PASSWORD:
         "このアカウントはシングルサインオンでサインインするため、パスワードはありません。",
+      PASSWORD_REQUIRED:
+        "この Office ファイルは暗号化されています。開くときのパスワードを入力して、もう一度お試しください。",
+      NOT_OFFICE_PACKAGE:
+        "このファイルは有効な Office パッケージではありません。元の拡張子のまま .xlsx、.docx、.pptx ファイルをアップロードしてください。",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "この Office パッケージは展開後の上限 512 MB を超えています。より小さいファイルを送るか、埋め込みメディアを削除してから再試行してください。",
+      ENCRYPTION_UNSUPPORTED:
+        "この Office ファイルの暗号化方式はサポートされていません。Office アプリで最新の .xlsx、.docx、.pptx として保存し直してから再試行してください。",
       PASSWORD_CHANGED: "パスワードが変更されました。もう一度サインインしてください。",
       READONLY_SETTING:
         "この設定はサーバーが管理しているため、ここでは変更できません。変更が必要な場合は、サーバー管理者に依頼してください。",

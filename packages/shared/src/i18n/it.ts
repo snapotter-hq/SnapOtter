@@ -6683,6 +6683,14 @@ export const it: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "L'indirizzo dell'emittente dell'accesso singolo non corrisponde al suo schema.",
       OIDC_NO_PASSWORD: "Questo account accede con l'accesso singolo, quindi non ha una password.",
+      PASSWORD_REQUIRED:
+        "Questo file Office è crittografato. Inserisci la password usata per aprirlo, poi riprova.",
+      NOT_OFFICE_PACKAGE:
+        "Questo file non è un pacchetto Office valido. Carica un file .xlsx, .docx o .pptx con la sua estensione originale.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Questo pacchetto Office supera il limite di 512 MB non compressi. Invia un file più piccolo o rimuovi i contenuti multimediali incorporati, poi riprova.",
+      ENCRYPTION_UNSUPPORTED:
+        "La crittografia di questo file Office non è supportata. Salvalo di nuovo come .xlsx, .docx o .pptx moderno in un'app Office, poi riprova.",
       PASSWORD_CHANGED: "La tua password è stata cambiata. Accedi di nuovo.",
       READONLY_SETTING:
         "Questa impostazione è gestita dal server e non può essere modificata qui. Chiedi al tuo amministratore del server di modificarla se ti serve.",

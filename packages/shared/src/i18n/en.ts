@@ -6563,6 +6563,14 @@ export const en = {
       OIDC_END_SESSION_SCHEME: "The single sign-on sign-out address must use HTTPS.",
       OIDC_ISSUER_SCHEME_MISMATCH: "The single sign-on issuer address doesn't match its scheme.",
       OIDC_NO_PASSWORD: "This account signs in with single sign-on, so it has no password.",
+      PASSWORD_REQUIRED:
+        "This Office file is encrypted. Enter the password used to open it, then try again.",
+      NOT_OFFICE_PACKAGE:
+        "This file isn't a valid Office package. Upload a .xlsx, .docx, or .pptx file with its original extension.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "This Office package expands past the 512 MB limit. Send a smaller file or remove embedded media, then try again.",
+      ENCRYPTION_UNSUPPORTED:
+        "This Office file's encryption isn't supported. Re-save it as a modern .xlsx, .docx, or .pptx in an Office app, then try again.",
       PASSWORD_CHANGED: "Your password was changed. Sign in again.",
       READONLY_SETTING:
         "The server manages this setting, so it can't be changed here. Ask your server admin if you need it changed.",

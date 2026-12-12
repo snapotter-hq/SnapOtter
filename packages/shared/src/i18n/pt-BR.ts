@@ -6677,6 +6677,14 @@ export const ptBR: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "O endereço do emissor do login único não corresponde ao seu esquema.",
       OIDC_NO_PASSWORD: "Esta conta entra com login único, por isso não tem senha.",
+      PASSWORD_REQUIRED:
+        "Este arquivo do Office está criptografado. Informe a senha usada para abri-lo e tente novamente.",
+      NOT_OFFICE_PACKAGE:
+        "Este arquivo não é um pacote do Office válido. Envie um arquivo .xlsx, .docx ou .pptx com a extensão original.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Este pacote do Office ultrapassa o limite de 512 MB descompactado. Envie um arquivo menor ou remova mídias incorporadas e tente novamente.",
+      ENCRYPTION_UNSUPPORTED:
+        "A criptografia deste arquivo do Office não é compatível. Salve novamente como .xlsx, .docx ou .pptx moderno em um aplicativo do Office e tente de novo.",
       PASSWORD_CHANGED: "Sua senha foi alterada. Entre novamente.",
       READONLY_SETTING:
         "Esta configuração é gerenciada pelo servidor e não pode ser alterada aqui. Peça ao administrador do servidor para alterá-la se precisar.",

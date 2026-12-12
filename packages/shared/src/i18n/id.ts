@@ -6657,6 +6657,14 @@ export const id: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "Alamat keluar single sign-on harus menggunakan HTTPS.",
       OIDC_ISSUER_SCHEME_MISMATCH: "Alamat penerbit single sign-on tidak cocok dengan skemanya.",
       OIDC_NO_PASSWORD: "Akun ini masuk dengan single sign-on, jadi tidak memiliki kata sandi.",
+      PASSWORD_REQUIRED:
+        "File Office ini terenkripsi. Masukkan kata sandi yang dipakai untuk membukanya, lalu coba lagi.",
+      NOT_OFFICE_PACKAGE:
+        "File ini bukan paket Office yang valid. Unggah file .xlsx, .docx, atau .pptx dengan ekstensi aslinya.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Paket Office ini melebihi batas 512 MB tanpa kompresi. Kirim file yang lebih kecil atau hapus media tersemat, lalu coba lagi.",
+      ENCRYPTION_UNSUPPORTED:
+        "Enkripsi file Office ini tidak didukung. Simpan ulang sebagai .xlsx, .docx, atau .pptx modern di aplikasi Office, lalu coba lagi.",
       PASSWORD_CHANGED: "Kata sandi Anda telah diubah. Masuk lagi.",
       READONLY_SETTING:
         "Setelan ini dikelola server, jadi tidak dapat diubah di sini. Minta admin server mengubahnya jika perlu.",

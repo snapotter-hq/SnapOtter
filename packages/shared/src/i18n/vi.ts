@@ -6626,6 +6626,13 @@ export const vi: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "Địa chỉ nhà phát hành của đăng nhập một lần không khớp với giao thức của nó.",
       OIDC_NO_PASSWORD: "Tài khoản này đăng nhập bằng đăng nhập một lần nên không có mật khẩu.",
+      PASSWORD_REQUIRED: "Tệp Office này được mã hóa. Nhập mật khẩu dùng để mở tệp rồi thử lại.",
+      NOT_OFFICE_PACKAGE:
+        "Tệp này không phải là gói Office hợp lệ. Tải lên tệp .xlsx, .docx hoặc .pptx với phần mở rộng gốc.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Gói Office này vượt quá giới hạn 512 MB khi giải nén. Gửi tệp nhỏ hơn hoặc xóa phương tiện nhúng rồi thử lại.",
+      ENCRYPTION_UNSUPPORTED:
+        "Lược đồ mã hóa của tệp Office này không được hỗ trợ. Lưu lại dưới dạng .xlsx, .docx hoặc .pptx hiện đại trong ứng dụng Office rồi thử lại.",
       PASSWORD_CHANGED: "Mật khẩu của bạn đã được đổi. Hãy đăng nhập lại.",
       READONLY_SETTING:
         "Cài đặt này do máy chủ quản lý nên không thể thay đổi tại đây. Hãy nhờ quản trị viên máy chủ thay đổi nếu bạn cần.",

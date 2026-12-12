@@ -6515,6 +6515,13 @@ export const th: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "ที่อยู่ออกจากระบบของ single sign-on ต้องใช้ HTTPS",
       OIDC_ISSUER_SCHEME_MISMATCH: "ที่อยู่ผู้ออกของ single sign-on ไม่ตรงกับรูปแบบ URL ที่ใช้",
       OIDC_NO_PASSWORD: "บัญชีนี้ลงชื่อเข้าใช้ด้วย single sign-on จึงไม่มีรหัสผ่าน",
+      PASSWORD_REQUIRED: "ไฟล์ Office นี้ถูกเข้ารหัส ใส่รหัสผ่านที่ใช้เปิดไฟล์ แล้วลองอีกครั้ง",
+      NOT_OFFICE_PACKAGE:
+        "ไฟล์นี้ไม่ใช่แพ็กเกจ Office ที่ถูกต้อง อัปโหลดไฟล์ .xlsx, .docx หรือ .pptx พร้อมนามสกุลเดิม",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "แพ็กเกจ Office นี้มีขนาดเกินขีดจำกัด 512 MB เมื่อแตกไฟล์ ส่งไฟล์ที่เล็กลงหรือลบสื่อที่ฝังอยู่ออก แล้วลองอีกครั้ง",
+      ENCRYPTION_UNSUPPORTED:
+        "ไม่รองรับการเข้ารหัสของไฟล์ Office นี้ บันทึกใหม่เป็น .xlsx, .docx หรือ .pptx สมัยใหม่ในแอป Office แล้วลองอีกครั้ง",
       PASSWORD_CHANGED: "รหัสผ่านของคุณถูกเปลี่ยนแล้ว ลงชื่อเข้าใช้อีกครั้ง",
       READONLY_SETTING:
         "การตั้งค่านี้ได้รับการจัดการโดยเซิร์ฟเวอร์ จึงไม่สามารถเปลี่ยนแปลงได้ที่นี่ หากต้องการเปลี่ยน ให้ขอให้ผู้ดูแลเซิร์ฟเวอร์ดำเนินการ",

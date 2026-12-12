@@ -1,5 +1,5 @@
+import { unzipSync, zipSync } from "@test/fflate";
 import { eq } from "drizzle-orm";
-import { unzipSync, zipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
 import { fixtures, readFixture } from "../../../fixtures/index.js";

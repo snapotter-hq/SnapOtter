@@ -6557,6 +6557,14 @@ export const ko: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "싱글 사인온 로그아웃 주소는 HTTPS를 사용해야 합니다.",
       OIDC_ISSUER_SCHEME_MISMATCH: "싱글 사인온 발급자 주소가 해당 스킴과 일치하지 않습니다.",
       OIDC_NO_PASSWORD: "이 계정은 싱글 사인온으로 로그인하므로 비밀번호가 없습니다.",
+      PASSWORD_REQUIRED:
+        "이 Office 파일은 암호화되어 있습니다. 파일을 열 때 사용한 암호를 입력한 후 다시 시도하세요.",
+      NOT_OFFICE_PACKAGE:
+        "이 파일은 유효한 Office 패키지가 아닙니다. 원래 확장자를 유지한 채 .xlsx, .docx, .pptx 파일을 업로드하세요.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "이 Office 패키지가 압축 해제 기준 512MB 한도를 초과합니다. 더 작은 파일을 보내거나 포함된 미디어를 제거한 후 다시 시도하세요.",
+      ENCRYPTION_UNSUPPORTED:
+        "이 Office 파일의 암호화 방식은 지원되지 않습니다. Office 앱에서 최신 .xlsx, .docx, .pptx로 다시 저장한 후 재시도하세요.",
       PASSWORD_CHANGED: "비밀번호가 변경되었습니다. 다시 로그인하세요.",
       READONLY_SETTING:
         "이 설정은 서버에서 관리하므로 여기서 변경할 수 없습니다. 변경이 필요하면 서버 관리자에게 요청하세요.",

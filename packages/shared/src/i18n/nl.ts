@@ -6689,6 +6689,14 @@ export const nl: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "Het issuer-adres van de single sign-on komt niet overeen met het schema.",
       OIDC_NO_PASSWORD: "Dit account logt in met single sign-on en heeft dus geen wachtwoord.",
+      PASSWORD_REQUIRED:
+        "Dit Office-bestand is versleuteld. Voer het wachtwoord in waarmee het opent en probeer het opnieuw.",
+      NOT_OFFICE_PACKAGE:
+        "Dit bestand is geen geldig Office-pakket. Upload een .xlsx-, .docx- of .pptx-bestand met de oorspronkelijke extensie.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Dit Office-pakket komt boven de limiet van 512 MB uitgepakt uit. Stuur een kleiner bestand of verwijder ingesloten media en probeer het opnieuw.",
+      ENCRYPTION_UNSUPPORTED:
+        "De versleuteling van dit Office-bestand wordt niet ondersteund. Sla het opnieuw op als modern .xlsx, .docx of .pptx in een Office-app en probeer het opnieuw.",
       PASSWORD_CHANGED: "Je wachtwoord is gewijzigd. Log opnieuw in.",
       READONLY_SETTING:
         "Deze instelling wordt door de server beheerd en kan hier niet worden gewijzigd. Vraag je serverbeheerder hem te wijzigen als dat nodig is.",

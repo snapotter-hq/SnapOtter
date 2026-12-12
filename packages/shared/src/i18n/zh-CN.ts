@@ -6242,6 +6242,13 @@ export const zhCN: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "单点登录的退出地址必须使用 HTTPS。",
       OIDC_ISSUER_SCHEME_MISMATCH: "单点登录的颁发者地址与其协议不匹配。",
       OIDC_NO_PASSWORD: "此账户通过单点登录登录，因此没有密码。",
+      PASSWORD_REQUIRED: "此 Office 文件已加密。输入用于打开文件的密码，然后重试。",
+      NOT_OFFICE_PACKAGE:
+        "此文件不是有效的 Office 包。请上传保留原始扩展名的 .xlsx、.docx 或 .pptx 文件。",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "此 Office 包解压后超过 512 MB 的限制。发送更小的文件或删除嵌入的媒体，然后重试。",
+      ENCRYPTION_UNSUPPORTED:
+        "不支持此 Office 文件的加密方案。请在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。",
       PASSWORD_CHANGED: "你的密码已被修改。请重新登录。",
       READONLY_SETTING: "此设置由服务器管理，因此无法在此更改。如需更改，请联系服务器管理员。",
       SELF_DELETE: "你不能删除自己的账户。",

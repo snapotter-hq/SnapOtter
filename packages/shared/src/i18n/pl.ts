@@ -6723,6 +6723,14 @@ export const pl: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "Adres wystawcy logowania jednokrotnego nie pasuje do swojego protokołu.",
       OIDC_NO_PASSWORD: "To konto loguje się przez logowanie jednokrotne, więc nie ma hasła.",
+      PASSWORD_REQUIRED:
+        "Ten plik Office jest zaszyfrowany. Wpisz hasło używane do jego otwarcia i spróbuj ponownie.",
+      NOT_OFFICE_PACKAGE:
+        "Ten plik nie jest prawidłowym pakietem Office. Wyślij plik .xlsx, .docx lub .pptx z oryginalnym rozszerzeniem.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Ten pakiet Office przekracza limit 512 MB po rozpakowaniu. Wyślij mniejszy plik lub usuń osadzone multimedia i spróbuj ponownie.",
+      ENCRYPTION_UNSUPPORTED:
+        "Szyfrowanie tego pliku Office nie jest obsługiwane. Zapisz go ponownie jako nowoczesny .xlsx, .docx lub .pptx w aplikacji Office, a następnie spróbuj ponownie.",
       PASSWORD_CHANGED: "Twoje hasło zostało zmienione. Zaloguj się ponownie.",
       READONLY_SETTING:
         "To ustawienie jest zarządzane przez serwer i nie można go tu zmienić. Jeśli chcesz je zmienić, poproś administratora serwera.",

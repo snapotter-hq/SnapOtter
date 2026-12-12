@@ -6667,6 +6667,14 @@ export const tr: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "Çoklu oturum açma yayımcı adresi, kullandığı şemayla uyuşmuyor.",
       OIDC_NO_PASSWORD: "Bu hesap çoklu oturum açmayla giriş yapıyor, bu yüzden parolası yok.",
+      PASSWORD_REQUIRED:
+        "Bu Office dosyası şifreli. Açmak için kullanılan parolayı girin ve yeniden deneyin.",
+      NOT_OFFICE_PACKAGE:
+        "Bu dosya geçerli bir Office paketi değil. Özgün uzantısıyla bir .xlsx, .docx veya .pptx dosyası yükleyin.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Bu Office paketi açıldığında 512 MB sınırını aşıyor. Daha küçük bir dosya gönderin veya gömülü medyayı kaldırıp yeniden deneyin.",
+      ENCRYPTION_UNSUPPORTED:
+        "Bu Office dosyasının şifrelemesi desteklenmiyor. Bir Office uygulamasında modern .xlsx, .docx veya .pptx olarak yeniden kaydedin ve tekrar deneyin.",
       PASSWORD_CHANGED: "Parolanız değiştirildi. Yeniden giriş yapın.",
       READONLY_SETTING:
         "Bu ayar sunucu tarafından yönetiliyor, bu yüzden burada değiştirilemez. Değiştirilmesi gerekiyorsa sunucu yöneticinizden isteyin.",
