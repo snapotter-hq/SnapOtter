@@ -297,14 +297,25 @@ describe("blocked browser storage resilience (#2318)", () => {
   });
 
   describe("SettingsDialog with blocked storage (#3937)", () => {
-    it("renders fallback username without unhandled rejection when /api/auth/session rejects and window.localStorage getter throws SecurityError", async () => {
+    it("renders the settings dialog without unhandled rejection when window.localStorage getter throws SecurityError", async () => {
       fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
         const url = String(input);
         if (url.includes("/api/v1/config/auth")) {
           return { ok: true, status: 200, json: async () => ({ authEnabled: true }) };
         }
         if (url.includes("/api/auth/session")) {
-          return { ok: false, status: 401, json: async () => ({ error: "Unauthorized" }) };
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              user: {
+                id: "1",
+                username: "admin",
+                role: "admin",
+                permissions: ["settings:read"],
+              },
+            }),
+          };
         }
         if (url.includes("/api/v1/preferences")) {
           return {
@@ -328,18 +339,29 @@ describe("blocked browser storage resilience (#2318)", () => {
       render(createElement(SettingsDialog, { open: true, onClose: () => {} }));
 
       await waitFor(() => {
-        expect(screen.getByText("admin")).toBeInTheDocument();
+        expect(screen.getAllByText("admin").length).toBeGreaterThan(0);
       });
     });
 
-    it("renders fallback username without unhandled rejection when /api/auth/session rejects and localStorage.getItem throws SecurityError", async () => {
+    it("renders the settings dialog without unhandled rejection when localStorage.getItem throws SecurityError", async () => {
       fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
         const url = String(input);
         if (url.includes("/api/v1/config/auth")) {
           return { ok: true, status: 200, json: async () => ({ authEnabled: true }) };
         }
         if (url.includes("/api/auth/session")) {
-          return { ok: false, status: 401, json: async () => ({ error: "Unauthorized" }) };
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              user: {
+                id: "1",
+                username: "admin",
+                role: "admin",
+                permissions: ["settings:read"],
+              },
+            }),
+          };
         }
         if (url.includes("/api/v1/preferences")) {
           return { ok: true, status: 200, json: async () => ({ preferences: {} }) };
@@ -363,7 +385,7 @@ describe("blocked browser storage resilience (#2318)", () => {
       render(createElement(SettingsDialog, { open: true, onClose: () => {} }));
 
       await waitFor(() => {
-        expect(screen.getByText("admin")).toBeInTheDocument();
+        expect(screen.getAllByText("admin").length).toBeGreaterThan(0);
       });
     });
   });

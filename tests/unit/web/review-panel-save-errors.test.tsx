@@ -11,6 +11,10 @@ const analyticsMock = vi.hoisted(() => ({
   captureHandledError: vi.fn(() => Promise.resolve(null)),
 }));
 
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ libraryEnabled: true }),
+}));
+
 vi.mock("@/lib/analytics", () => analyticsMock);
 
 vi.mock("@/components/feedback/tool-feedback-prompt", () => ({
