@@ -1,0 +1,137 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { load } from "js-yaml";
+import { describe, expect, it } from "vitest";
+
+/**
+ * #4444: the pre-merge Integration shards skipped every suite that needs ffmpeg
+ * (62 files) or caire (content-aware resize) and still reported green, because
+ * nothing on the runner installed either one. ffmpeg is an apt package now and
+ * caire is built from the same checksummed module graph docker/Dockerfile
+ * builds it from. These assertions keep both installs, the build's provenance
+ * and the presence check that runs before the shard from disappearing quietly.
+ */
+
+interface Step {
+  name?: string;
+  run?: string;
+  uses?: string;
+  if?: string;
+  with?: Record<string, unknown>;
+}
+
+interface Workflow {
+  jobs: Record<string, { steps?: Step[] }>;
+}
+
+const root = join(import.meta.dirname, "../../..");
+
+function read(path: string): string {
+  return readFileSync(join(root, path), "utf8");
+}
+
+const ci = load(read(".github/workflows/ci.yml")) as Workflow;
+
+function steps(): Step[] {
+  return ci.jobs["test-integration"]?.steps ?? [];
+}
+
+function script(step: Step | undefined): string {
+  return step?.run ?? "";
+}
+
+function aptPackages(): string[] {
+  return steps()
+    .filter((step) => step.uses === "./.github/actions/apt-install")
+    .flatMap((step) => String(step.with?.packages ?? "").split(/\s+/))
+    .filter(Boolean);
+}
+
+const CAIRE_BUILD = /go build\b[^\n]*github\.com\/esimov\/caire\/cmd\/caire/;
+
+describe("PR integration shard optional engines", () => {
+  it("installs ffmpeg and WeasyPrint's runtime libraries from apt", () => {
+    const packages = aptPackages();
+    for (const pkg of [
+      "ffmpeg",
+      // WeasyPrint imports fine without these and then fails every conversion,
+      // so the Python package alone is not enough (docker/Dockerfile lists the
+      // same set).
+      "libpango-1.0-0",
+      "libpangocairo-1.0-0",
+      "libcairo2",
+      "libgdk-pixbuf-2.0-0",
+      "fonts-dejavu-core",
+    ]) {
+      expect(packages, `test-integration should apt install ${pkg}`).toContain(pkg);
+    }
+  });
+
+  it("builds caire from the checksummed module graph docker/Dockerfile uses", () => {
+    const build = steps().find((step) => CAIRE_BUILD.test(script(step)));
+    expect(build, "test-integration should build caire").toBeDefined();
+    const run = script(build);
+    // Building from the repository's go.mod/go.sum is what keeps the binary the
+    // tests run identical to the one users get, patched transitive versions
+    // included; `go install caire@latest` would not.
+    expect(run).toContain("docker/go-tools/caire/go.mod");
+    expect(run).toContain("docker/go-tools/caire/go.sum");
+    expect(run).toContain("go mod verify");
+
+    const golang = read("docker/Dockerfile").match(/^FROM\b[^\n]*golang:([0-9][0-9.]*)-/m)?.[1];
+    expect(golang, "docker/Dockerfile should build caire in a golang image").toBeDefined();
+    const setup = steps().find((step) => step.uses?.startsWith("actions/setup-go@"));
+    expect(setup?.with?.["go-version"], "ci.yml vs docker/Dockerfile").toBe(golang);
+  });
+
+  it("caches the caire build so only a module-graph change pays the CGO build", () => {
+    const key = "hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum')";
+    const restore = steps().find(
+      (step) =>
+        step.uses?.startsWith("actions/cache/restore@") &&
+        String(step.with?.path).includes("caire"),
+    );
+    const save = steps().find(
+      (step) =>
+        step.uses?.startsWith("actions/cache/save@") && String(step.with?.path).includes("caire"),
+    );
+    expect(restore, "test-integration should restore a caire cache").toBeDefined();
+    expect(save, "test-integration should save a caire cache").toBeDefined();
+    expect(String(restore?.with?.key)).toContain(key);
+    expect(String(save?.with?.key)).toBe(restore?.with?.key);
+
+    const build = steps().find((step) => CAIRE_BUILD.test(script(step)));
+    expect(build?.if).toContain("cache-hit != 'true'");
+  });
+
+  it("installs caire's graphics libraries even when the build is cached", () => {
+    // #6105 shipped the opposite first: the libraries sat behind the cache-hit
+    // test, so the five shards that restored the binary had no libEGL to load
+    // it with and died on "error while loading shared libraries". The binary
+    // links against them at build time, so the install cannot depend on the
+    // build running.
+    const libraries = steps().find((step) =>
+      String(step.with?.packages ?? "").includes("libegl1-mesa-dev"),
+    );
+    expect(libraries, "the caire libraries should come from an apt-install step").toBeDefined();
+    expect(libraries?.uses).toBe("./.github/actions/apt-install");
+    expect(libraries?.if).not.toContain("cache-hit");
+  });
+
+  it("checks every engine on the runner, not only where it installed it", () => {
+    const verify = steps().find((step) => /ffmpeg -version/.test(script(step)));
+    expect(verify, "test-integration should check ffmpeg before the shard").toBeDefined();
+    // ffmpegAvailable() needs both binaries; caire is the third engine no
+    // installed apt package provides.
+    expect(script(verify)).toContain("ffprobe -version");
+    expect(script(verify)).toContain("caire -help");
+    // The fleet host carries these without the workflow installing them. An
+    // unconditional check is what turns that assumption into a failed job
+    // instead of a silently skipped suite.
+    expect(verify?.if).toBeUndefined();
+    const integration = steps().findIndex((step) =>
+      /vitest run tests\/integration\//.test(script(step)),
+    );
+    expect(steps().indexOf(verify as Step)).toBeLessThan(integration);
+  });
+});

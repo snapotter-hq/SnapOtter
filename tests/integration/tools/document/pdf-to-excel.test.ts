@@ -1,5 +1,6 @@
-// PDF to Excel (#1067). Table detection needs PyMuPDF, so this suite skips on
-// CI shards and runs on the fleet. The tool has executionHint "long", so a
+// PDF to Excel (#1067). Table detection needs PyMuPDF, which the PR
+// Integration shards, the Docker test image and the fleet all install. The
+// tool has executionHint "long", so a
 // single file returns 202 and the result is read off the durable job row.
 
 import { spawnSync } from "node:child_process";

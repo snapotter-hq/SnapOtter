@@ -53,7 +53,7 @@ export function isEngineUnavailableResponse(statusCode: number, body: string): b
  * spawned. Match each engine's own "not found" wording, which it raises before
  * spawning anything. The lean docker test image ships without pdfcpu,
  * LibreOffice (soffice), and pandoc as well as ffmpeg, so all four gate the
- * same way. CI shards have no caire, so content-aware-resize gates here too.
+ * same way, and so does caire on a host that did not build it.
  * A real crash carries an exit code and stderr and has to stay a failure.
  */
 export function isEngineUnavailableFailure(error: unknown): boolean {

@@ -13,8 +13,8 @@
 //
 // What it cannot see, because weasyprint is stubbed, is whether WeasyPrint
 // really routes everything through the fetcher. That end of the contract lives
-// in the weasyprint-gated integration suites, which the Docker test lane runs
-// (#1174); PR CI shards still skip them (#4444).
+// in the weasyprint-gated integration suites, which the Docker test lane and
+// the PR Integration shards run (#1174, #4444).
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";

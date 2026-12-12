@@ -10,8 +10,8 @@ const SIG = readFixture(fixtures.image.base.png200);
 const ENCRYPTED_PDF = readFixture(fixtures.document.encrypted);
 
 // The stamping test invokes the docs profile's doc_sign script (PyMuPDF) and is
-// gated on fitz so it skips where PyMuPDF is not installed (e.g. CI integration
-// shards). The validation test returns 400 before any Python call, so it always
+// gated on fitz so it skips where PyMuPDF is not installed, which a local run
+// may be. The validation test returns 400 before any Python call, so it always
 // runs (it needs only Postgres/Redis, which CI provides).
 describe("sign-pdf", () => {
   let testApp: TestApp;

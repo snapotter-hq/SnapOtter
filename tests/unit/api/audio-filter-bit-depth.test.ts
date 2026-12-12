@@ -10,8 +10,9 @@ import type { MediaStreamInfo } from "../../../packages/media-engine/src/index.j
  * came back 16-bit (#5123). They now pick the PCM codec from the probed stream.
  *
  * Same harness as wav-bit-depth.test.ts: the factory records each route's
- * config, and probeMedia and runFfmpeg are replaced since CI has no ffmpeg
- * (volume-adjust's integration test covers the real binary).
+ * config, and probeMedia and runFfmpeg are replaced since the Unit Tests
+ * shards have no ffmpeg (volume-adjust's integration test covers the real
+ * binary).
  */
 
 type RouteConfig = {

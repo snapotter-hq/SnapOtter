@@ -1403,8 +1403,8 @@ describe("settings variation matrix", () => {
           }
 
           // A host without ffmpeg cannot run media tools at all. That is the
-          // operator's container, not a product failure, and CI shards ship
-          // without ffmpeg by design, so record it and move on.
+          // operator's container, not a product failure, and a local run need
+          // not have one, so record it and move on.
           if (isEngineUnavailableResponse(res.statusCode, res.body)) {
             accounting.skip("missing-host-binary", `engine unavailable for ${label}`);
             return;
