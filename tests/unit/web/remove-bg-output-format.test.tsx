@@ -693,6 +693,24 @@ describe("remove-background refinements changed after the first run (#2112)", ()
 });
 
 describe("remove-background output format routing (#720)", () => {
+  // Cmd/Ctrl+S clicks the first [data-download-button]; the settings panel owns
+  // the download, so both of its buttons have to answer it (#5712).
+  it("marks the plain download as the shortcut target", async () => {
+    render(<RemoveBgSettings />);
+    expect(await screen.findByTestId("remove-background-download")).toHaveAttribute(
+      "data-download-button",
+    );
+  });
+
+  it("marks the effects download as the shortcut target", async () => {
+    render(<RemoveBgSettings />);
+    await screen.findByTestId("remove-background-download");
+    fireEvent.click(screen.getByTestId("remove-background-format-webp"));
+    expect(await screen.findByTestId("remove-background-download-effects")).toHaveAttribute(
+      "data-download-button",
+    );
+  });
+
   it("uses the plain (Phase 1) download for the default PNG output", async () => {
     render(<RemoveBgSettings />);
 

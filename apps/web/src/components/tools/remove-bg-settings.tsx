@@ -1610,6 +1610,7 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
             <button
               type="button"
               data-testid="remove-background-download-effects"
+              data-download-button
               onClick={handleDownloadWithEffects}
               disabled={applyingEffects || !isInputValid}
               className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -1621,6 +1622,7 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
             <ResultDownloadLink
               href={downloadUrl || ""}
               testId="remove-background-download"
+              shortcutTarget
               className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center justify-center gap-2 hover:bg-primary/90"
             />
           )}

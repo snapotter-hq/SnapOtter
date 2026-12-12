@@ -39,6 +39,8 @@ interface ResultDownloadLinkProps {
   downloadName?: string;
   /** Entry id to claim on click; defaults to the currently selected entry. */
   claimEntryId?: string;
+  /** Answers the download shortcut; for panels whose link replaces ReviewPanel's button. */
+  shortcutTarget?: boolean;
 }
 
 /**
@@ -55,6 +57,7 @@ export function ResultDownloadLink({
   children,
   downloadName,
   claimEntryId,
+  shortcutTarget,
 }: ResultDownloadLinkProps) {
   const { t } = useTranslation();
   const params = useParams<{ toolId?: string }>();
@@ -65,6 +68,7 @@ export function ResultDownloadLink({
       href={href}
       download={downloadName ?? true}
       data-testid={testId}
+      data-download-button={shortcutTarget ? "" : undefined}
       className={className ?? DEFAULT_CLASS_NAME}
       // The result is being taken, so the navigation guard has nothing left to
       // warn about for this entry.
