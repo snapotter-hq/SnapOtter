@@ -343,17 +343,25 @@ describe("verify-bundle-compatibility.sh exit codes", () => {
     expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
   });
 
-  it("sees only the fixture venv, not packages the host Python has (#6009)", () => {
+  it("sees only the fixture venv, not packages the host Python has (#6009)", (ctx) => {
     // Stand in for a runner whose system Python carries its own protobuf
     // (Debian's python3-protobuf): a user site the host python3 would load.
     const userBase = mkdtempSync(join(tmpdir(), "verify-bundle-host-"));
-    const env = { PYTHONUSERBASE: userBase };
-    const userSite = execFileSync(
-      "python3",
-      ["-c", "import site; print(site.getusersitepackages())"],
-      { encoding: "utf8", env: { ...process.env, ...env } },
-    ).trim();
-    writeRecordedDist(userSite, ["protobuf", "4.21.12", {}, false]);
+    const env = { ...process.env, PYTHONUSERBASE: userBase };
+    const hostPython = (code: string) =>
+      execFileSync("python3", ["-c", code], { encoding: "utf8", env }).trim();
+    writeRecordedDist(hostPython("import site; print(site.getusersitepackages())"), [
+      "protobuf",
+      "4.21.12",
+      {},
+      false,
+    ]);
+    // A python3 that is itself a venv has no user site, so nothing leaks and
+    // the run below would prove nothing.
+    const hostSees = hostPython(
+      "import importlib.metadata as m; print([d.version for d in m.distributions() if d.metadata['Name'] == 'protobuf'])",
+    );
+    if (!hostSees.includes("4.21.12")) ctx.skip();
 
     const run = runVerify(
       { installed: [["protobuf", "7.36.2"]], constraints: ["protobuf==7.36.2"] },
