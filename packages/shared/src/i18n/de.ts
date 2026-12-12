@@ -1752,7 +1752,7 @@ export const de: TranslationKeys = {
       widthUnit: "Breite ({unit})",
       heightUnit: "Höhe ({unit})",
       physicalOutput: "Ausgabe: {width} x {height} px bei {dpi} DPI",
-      maxDpiExceeded: "Verwende einen DPI-Wert von 1 bis {max}.",
+      maxDpiExceeded: "Verwenden Sie einen DPI-Wert von 1 bis {max}.",
     },
     examPresets: {
       title: "Prüfungs- und Ausweisfoto",
