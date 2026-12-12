@@ -246,8 +246,9 @@ describe("media validation when the engine is unavailable", () => {
     }
   });
 
-  // Needs a working ffprobe to reach the parse failure at all. CI shards ship
-  // without ffmpeg, where every media input is an engine gap instead.
+  // Needs a working ffprobe to reach the parse failure at all, so it runs only
+  // where the engines are installed. Without one, every media input is an
+  // engine gap instead.
   it.skipIf(!ffmpegAvailable())(
     "still rejects a genuinely corrupt upload as a client error",
     async () => {

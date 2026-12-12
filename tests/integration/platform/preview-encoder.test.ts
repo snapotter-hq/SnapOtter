@@ -11,7 +11,7 @@ import {
 
 /**
  * #1270, file-preview side. The encoder list is pinned in-process rather than
- * read from a binary, so these run on the CI shards, which have no ffmpeg.
+ * read from a binary, so these run wherever ffmpeg is absent.
  *
  * Previews pass libx264's own options (`-preset ultrafast`), which NVENC
  * rejects, so they must resolve through softwareEncoder and never pick up a

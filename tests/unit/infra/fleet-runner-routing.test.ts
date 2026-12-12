@@ -391,7 +391,9 @@ describe("self-hosted fleet runner routing (#4965)", () => {
 
   it.each(routedJobs(ci))("%s skips every sudo step on a self-hosted runner", (_id, job) => {
     // The fleet runner user has no passwordless sudo; the host carries CI's
-    // packages instead.
+    // packages instead. The condition has to be the env guard itself, or a
+    // conjunction that starts with it: a suffix like the caire cache-hit test
+    // can only narrow when the step runs, never reach the fleet (#4444).
     const sudoSteps = (job.steps ?? []).filter(
       (step) =>
         /\bsudo\b/.test(step.run ?? "") ||
@@ -402,7 +404,12 @@ describe("self-hosted fleet runner routing (#4965)", () => {
         ),
     );
     for (const step of sudoSteps) {
-      expect(step.if, step.name ?? step.uses).toBe("runner.environment == 'github-hosted'");
+      const condition = step.if ?? "";
+      expect(
+        condition === "runner.environment == 'github-hosted'" ||
+          condition.startsWith("runner.environment == 'github-hosted' && "),
+        `${step.name ?? step.uses}: ${condition}`,
+      ).toBe(true);
     }
   });
 

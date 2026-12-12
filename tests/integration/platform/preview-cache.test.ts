@@ -29,7 +29,7 @@ import {
  * there, and every later request served it with `immutable`, so the browser
  * never asked again.
  *
- * The ffmpeg here is a stand-in, so this runs on CI shards without ffmpeg.
+ * The ffmpeg here is a stand-in, so this runs wherever ffmpeg is absent.
  * By default it dies mid-encode: writes some bytes to its output path and
  * exits 1. With PREVIEW_STUB_MODE=ok it writes a complete "preview" and exits
  * 0, which covers the rename path. Every write is logged to a sentinel file,
