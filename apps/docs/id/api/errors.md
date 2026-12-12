@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: ca5c32e658d2
 i18n_provenance: machine
-i18n_output_hash: eb569b0a1fd5
+i18n_output_hash: aec6ce86ff93
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Sebelum perubahan ini, worker yang gagal karena error 4xx hanya menyimpan pesan,
 | `MFA_EXPIRED` | 401 | Tantangan MFA atau pendaftaran sudah kedaluwarsa atau tidak cocok. | Mulai proses masuk lagi. |
 | `MFA_NOT_CONFIGURED` | 401 | Akun tidak memiliki secret TOTP, sehingga kode tidak dapat diperiksa. | Daftarkan MFA sebelum masuk dengan kode. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA sudah aktif pada akun. | Jangan mendaftar lagi. |
+| `NO_PHOTOS_FOUND` | 400 | Tidak ada foto terpisah yang terdeteksi di halaman. | Turunkan ambang latar atau ukuran foto minimum lalu coba lagi. |
 | `NO_PENDING_ENROLLMENT` | 400 | Konfirmasi pendaftaran diterima tanpa pendaftaran yang tertunda. | Panggil endpoint pendaftaran terlebih dahulu. |
 | `MFA_NOT_ENABLED` | 400 | Tindakan ini memerlukan MFA aktif, dan MFA nonaktif untuk pengguna ini. | Lewati tindakan tersebut, atau aktifkan MFA terlebih dahulu. |
 | `MFA_DECRYPTION_FAILED` | 500 | Secret TOTP yang tersimpan tidak dapat didekripsi. | Tindakan operator. Ini biasanya berarti kunci enkripsi berubah. Periksa `DATA_ENCRYPTION_KEY` dan `DATA_ENCRYPTION_KEY_PREVIOUS`. |

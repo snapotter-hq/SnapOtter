@@ -424,6 +424,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "multi-photo-extract",
+    name: "Extract Photos",
+    section: "image",
+    modality: "image",
+    executionHint: "fast",
+  },
+  {
     id: "border",
     name: "Border & Frame",
     section: "image",

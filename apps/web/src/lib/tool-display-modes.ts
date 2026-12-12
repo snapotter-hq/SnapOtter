@@ -64,6 +64,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   collage: "no-dropzone",
   stitch: "no-comparison",
   split: "interactive-split",
+  "multi-photo-extract": "no-comparison",
   border: "live-preview",
   beautify: "live-preview",
   "circle-crop": "live-preview",
