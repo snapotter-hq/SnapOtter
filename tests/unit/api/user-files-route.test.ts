@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   ),
   deleteWhereSpy: vi.fn(() => Promise.resolve()),
   parentRows: [] as unknown[],
+  trashedRows: [] as unknown[],
   txParentRows: null as unknown[] | null,
   txParentWhereSpy: vi.fn(),
   txParentForSpy: vi.fn(),
@@ -73,6 +74,9 @@ vi.mock("drizzle-orm", () => ({
   desc: (col: unknown) => ({ op: "desc", col }),
   eq: (col: unknown, val: unknown) => ({ op: "eq", col, val }),
   inArray: (col: unknown, vals: unknown) => ({ op: "inArray", col, vals }),
+  isNull: (col: unknown) => ({ op: "isNull", col }),
+  isNotNull: (col: unknown) => ({ op: "isNotNull", col }),
+  gte: (col: unknown, val: unknown) => ({ op: "gte", col, val }),
   like: (col: unknown, pattern: string) => {
     mocks.likeSpy(col, pattern);
     return { op: "like", col, pattern };
@@ -151,7 +155,10 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
         }),
         update: () => ({
           set: () => ({
-            where: () => Promise.resolve(),
+            where: () =>
+              Object.assign(Promise.resolve(), {
+                returning: () => Promise.resolve(mocks.trashedRows),
+              }),
           }),
         }),
       };
@@ -167,6 +174,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
       parentId: "parent_id",
       createdAt: "created_at",
       originalName: "original_name",
+      deletedAt: "deleted_at",
     },
     users: { id: "id", storageUsed: "storage_used" },
   },
@@ -430,6 +438,7 @@ describe("user files route logic", () => {
   describe("serializeFile", () => {
     it("serializes a complete file row and omits internal storage columns", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-1",
         userId: "user-1",
         originalName: "photo.jpg",
@@ -463,6 +472,7 @@ describe("user files route logic", () => {
 
     it("preserves toolChain string array from jsonb column when present", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-2",
         userId: "user-1",
         originalName: "edited.png",
@@ -485,6 +495,7 @@ describe("user files route logic", () => {
 
     it("returns empty array for null toolChain", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-3",
         userId: "user-1",
         originalName: "upload.gif",
@@ -505,6 +516,7 @@ describe("user files route logic", () => {
 
     it("preserves null width and height", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-4",
         userId: null,
         originalName: "unknown.bin",
@@ -595,6 +607,7 @@ describe("user files route logic", () => {
       mocks.parentRows = [];
       mocks.txParentRows = null;
       mocks.deleteParentDuringSave = false;
+      mocks.trashedRows = [];
       mocks.insertedValues = undefined;
       mocks.requireFileAccess.mockResolvedValue({
         id: "user-1",
@@ -744,6 +757,7 @@ describe("user files route logic", () => {
 
       it("seeds the delete CTE from ancestors whose parent row is NULL or missing (#2927)", async () => {
         mocks.parentRows = [{ id: "orphan-v2", userId: "user-1" }];
+        mocks.trashedRows = [{ size: 256, userId: "user-1" }];
         mocks.executeSpy.mockResolvedValueOnce({
           rows: [{ id: "orphan-v2", stored_name: "stored-v2.png", size: 256, user_id: "user-1" }],
         });
@@ -785,6 +799,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id version chain query (#2939)", () => {
       it("seeds the version chain CTE from the top surviving ancestor when the root parent row is missing (#2939)", async () => {
         const orphanRow: UserFileRow = {
+          deletedAt: null,
           id: "orphan-v2",
           userId: "user-1",
           originalName: "photo.png",
@@ -848,6 +863,7 @@ describe("user files route logic", () => {
     describe("POST /api/v1/files/save-result version chain and filename preservation", () => {
       function makeParent(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "parent-1",
           userId: "user-1",
           originalName: "vacation-photo.jpg",
@@ -1046,9 +1062,11 @@ describe("user files route logic", () => {
         expect(reply.statusCode).toBe(404);
         expect(reply.payload).toEqual({ error: "Parent file not found" });
         expect(mocks.txParentWhereSpy).toHaveBeenCalledWith({
-          op: "eq",
-          col: "id",
-          val: "parent-1",
+          op: "and",
+          conds: [
+            { op: "eq", col: "id", val: "parent-1" },
+            { op: "isNull", col: "deleted_at" },
+          ],
         });
         expect(mocks.txParentForSpy).toHaveBeenCalledWith("no key update");
         expect(mocks.insertedValues).toBeUndefined();
@@ -1743,6 +1761,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id/thumbnail cache write failure logging (#1633)", () => {
       function makeFileRow(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "file-thumb-1",
           userId: "user-1",
           originalName: "photo.png",

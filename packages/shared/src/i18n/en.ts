@@ -11,6 +11,7 @@ export const en = {
     upload: "Upload from computer",
     process: "Process",
     download: "Download",
+    undo: "Undo",
     cancel: "Cancel",
     typeToConfirm: 'Type "{text}" to confirm',
     save: "Save",
@@ -6083,6 +6084,8 @@ export const en = {
     importListRefreshFailed:
       "Pipeline imported, but the saved list didn't refresh. Reload the page to see it.",
     saveFailed: "Failed to save pipeline",
+    pipelineDeleted: "Deleted pipeline: {name}",
+    restoreFailed: "Couldn't restore the pipeline.",
     deleteFailed: "Failed to delete pipeline",
     loadFailed: "Couldn't load saved pipelines.",
     saveListRefreshFailed:
@@ -6200,6 +6203,9 @@ export const en = {
     delete: "Delete",
     pipeline: "Pipeline",
     download: "Download",
+    deletedCount: "{count} files deleted",
+    deletedCountSingular: "{count} file deleted",
+    restoreFailed: "Couldn't restore the files. They may already be gone.",
     downloadFailed: "Couldn't download the selected files.",
     details: {
       previewFailedRetry: "Preview generation failed. Try again.",

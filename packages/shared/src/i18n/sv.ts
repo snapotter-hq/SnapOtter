@@ -13,6 +13,7 @@ export const sv: TranslationKeys = {
     upload: "Ladda upp från dator",
     process: "Bearbeta",
     download: "Ladda ner",
+    undo: "Ångra",
     cancel: "Avbryt",
     typeToConfirm: 'Skriv "{text}" för att bekräfta',
     save: "Spara",
@@ -6165,6 +6166,8 @@ export const sv: TranslationKeys = {
     importListRefreshFailed:
       "Pipelinen importerades, men den sparade listan uppdaterades inte. Ladda om sidan för att se den.",
     saveFailed: "Kunde inte spara pipeline",
+    pipelineDeleted: "Raderade pipeline: {name}",
+    restoreFailed: "Det gick inte att återställa pipelinen.",
     deleteFailed: "Kunde inte radera pipeline",
     loadFailed: "Kunde inte läsa in sparade pipelines.",
     saveListRefreshFailed:
@@ -6282,6 +6285,9 @@ export const sv: TranslationKeys = {
     delete: "Ta bort",
     pipeline: "Pipeline",
     download: "Ladda ner",
+    deletedCount: "{count} filer raderade",
+    deletedCountSingular: "{count} fil raderad",
+    restoreFailed: "Det gick inte att återställa filerna. De kan redan vara borttagna.",
     downloadFailed: "Kunde inte ladda ned de valda filerna.",
     details: {
       previewFailedRetry: "Förhandsvisningen kunde inte skapas. Försök igen.",

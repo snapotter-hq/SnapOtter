@@ -14,6 +14,7 @@ export const de: TranslationKeys = {
     upload: "Vom Computer hochladen",
     process: "Verarbeiten",
     download: "Herunterladen",
+    undo: "Rückgängig",
     cancel: "Abbrechen",
     typeToConfirm: 'Geben Sie "{text}" zur Bestätigung ein',
     save: "Speichern",
@@ -6222,6 +6223,8 @@ export const de: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline importiert, aber die gespeicherte Liste wurde nicht aktualisiert. Laden Sie die Seite neu, um sie zu sehen.",
     saveFailed: "Speichern der Pipeline fehlgeschlagen",
+    pipelineDeleted: "Pipeline gelöscht: {name}",
+    restoreFailed: "Die Pipeline konnte nicht wiederhergestellt werden.",
     deleteFailed: "Löschen der Pipeline fehlgeschlagen",
     loadFailed: "Gespeicherte Pipelines konnten nicht geladen werden.",
     saveListRefreshFailed:
@@ -6339,6 +6342,10 @@ export const de: TranslationKeys = {
     delete: "Löschen",
     pipeline: "Pipeline",
     download: "Herunterladen",
+    deletedCount: "{count} Dateien gelöscht",
+    deletedCountSingular: "{count} Datei gelöscht",
+    restoreFailed:
+      "Die Dateien konnten nicht wiederhergestellt werden. Möglicherweise wurden sie bereits entfernt.",
     downloadFailed: "Die ausgewählten Dateien konnten nicht heruntergeladen werden.",
     details: {
       previewFailedRetry: "Vorschauerzeugung fehlgeschlagen. Erneut versuchen.",

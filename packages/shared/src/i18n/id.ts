@@ -13,6 +13,7 @@ export const id: TranslationKeys = {
     upload: "Unggah dari komputer",
     process: "Proses",
     download: "Unduh",
+    undo: "Urungkan",
     cancel: "Batal",
     typeToConfirm: 'Ketik "{text}" untuk mengonfirmasi',
     save: "Simpan",
@@ -6169,6 +6170,8 @@ export const id: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline berhasil diimpor, tetapi daftar tersimpan tidak diperbarui. Muat ulang halaman untuk melihatnya.",
     saveFailed: "Gagal menyimpan Pipeline",
+    pipelineDeleted: "Pipeline dihapus: {name}",
+    restoreFailed: "Gagal memulihkan Pipeline.",
     deleteFailed: "Gagal menghapus Pipeline",
     loadFailed: "Gagal memuat Pipeline tersimpan.",
     saveListRefreshFailed:
@@ -6286,6 +6289,9 @@ export const id: TranslationKeys = {
     delete: "Hapus",
     pipeline: "Pipeline",
     download: "Unduh",
+    deletedCount: "{count} file dihapus",
+    deletedCountSingular: "{count} file dihapus",
+    restoreFailed: "Tidak dapat memulihkan file. File mungkin sudah terhapus permanen.",
     downloadFailed: "Gagal mengunduh file yang dipilih.",
     details: {
       previewFailedRetry: "Pembuatan pratinjau gagal. Coba lagi.",

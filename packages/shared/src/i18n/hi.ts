@@ -13,6 +13,7 @@ export const hi: TranslationKeys = {
     upload: "कंप्यूटर से अपलोड करें",
     process: "प्रोसेस करें",
     download: "डाउनलोड",
+    undo: "पूर्ववत करें",
     cancel: "रद्द करें",
     typeToConfirm: 'पुष्टि करने के लिए "{text}" टाइप करें',
     save: "सहेजें",
@@ -5882,6 +5883,8 @@ export const hi: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline इम्पोर्ट हो गया, लेकिन सहेजी गई सूची रीफ्रेश नहीं हुई। देखने के लिए पेज रीलोड करें।",
     saveFailed: "Pipeline सहेजने में विफल",
+    pipelineDeleted: "Pipeline हटाया गया: {name}",
+    restoreFailed: "Pipeline पुनर्स्थापित नहीं हो सका।",
     deleteFailed: "Pipeline हटाने में विफल",
     loadFailed: "सहेजे गए Pipeline लोड नहीं हो सके।",
     saveListRefreshFailed:
@@ -5999,6 +6002,9 @@ export const hi: TranslationKeys = {
     delete: "हटाएं",
     pipeline: "पाइपलाइन",
     download: "डाउनलोड",
+    deletedCount: "{count} फ़ाइलें हटाई गईं",
+    deletedCountSingular: "{count} फ़ाइल हटाई गई",
+    restoreFailed: "फ़ाइलें पुनर्स्थापित नहीं हो सकीं। हो सकता है वे पहले ही हटा दी गई हों।",
     downloadFailed: "चुनी गई फ़ाइलें डाउनलोड नहीं हो सकीं।",
     details: {
       previewFailedRetry: "प्रीव्यू बनाना विफल रहा। पुनः प्रयास करें।",

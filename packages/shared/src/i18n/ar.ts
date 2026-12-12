@@ -13,6 +13,7 @@ export const ar: TranslationKeys = {
     upload: "رفع من الجهاز",
     process: "معالجة",
     download: "تحميل",
+    undo: "تراجع",
     cancel: "إلغاء",
     typeToConfirm: 'اكتب "{text}" للتأكيد',
     save: "حفظ",
@@ -6187,6 +6188,8 @@ export const ar: TranslationKeys = {
     importListRefreshFailed:
       "تم استيراد Pipeline، لكن القائمة المحفوظة لم تتحدّث. أعد تحميل الصفحة لرؤيته.",
     saveFailed: "فشل حفظ Pipeline",
+    pipelineDeleted: "تم حذف Pipeline: {name}",
+    restoreFailed: "تعذّرت استعادة Pipeline.",
     deleteFailed: "فشل حذف Pipeline",
     loadFailed: "تعذّر تحميل Pipeline المحفوظة.",
     saveListRefreshFailed:
@@ -6316,6 +6319,9 @@ export const ar: TranslationKeys = {
     delete: "حذف",
     pipeline: "سلسلة المعالجة",
     download: "تنزيل",
+    deletedCount: "تم حذف {count} ملفات",
+    deletedCountSingular: "تم حذف {count} ملف",
+    restoreFailed: "تعذّرت استعادة الملفات. ربما حُذفت نهائيًا.",
     downloadFailed: "تعذّر تنزيل الملفات المحددة.",
     details: {
       previewFailedRetry: "فشل إنشاء المعاينة. حاول مرة أخرى.",

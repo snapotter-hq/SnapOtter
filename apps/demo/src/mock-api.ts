@@ -166,6 +166,9 @@ interface DemoUserFile {
   createdAt: string;
 }
 
+/** Files the last delete removed, so the Undo toast has something to restore. */
+let trashedFiles: DemoUserFile[] = [];
+
 const db: {
   users: DemoUser[];
   teams: DemoTeam[];
@@ -1190,8 +1193,19 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
     const b = parseBody(body);
     const ids = Array.isArray(b.ids) ? (b.ids as string[]) : [];
     const before = db.files.length;
+    trashedFiles = db.files.filter((f) => ids.includes(f.id));
     db.files = db.files.filter((f) => !ids.includes(f.id));
     return json({ deleted: before - db.files.length });
+  }
+
+  // The Undo toast after a delete (#5436).
+  if (path === "/api/v1/files/restore" && method === "POST") {
+    const b = parseBody(body);
+    const ids = Array.isArray(b.ids) ? (b.ids as string[]) : [];
+    const back = trashedFiles.filter((f) => ids.includes(f.id));
+    db.files = [...back, ...db.files];
+    trashedFiles = trashedFiles.filter((f) => !ids.includes(f.id));
+    return json({ restored: back.length });
   }
 
   // Thumbnails/previews are fetched into a blob, so answer with a generated SVG.

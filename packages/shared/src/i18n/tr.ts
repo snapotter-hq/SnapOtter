@@ -13,6 +13,7 @@ export const tr: TranslationKeys = {
     upload: "Bilgisayardan yükle",
     process: "İşle",
     download: "İndir",
+    undo: "Geri al",
     cancel: "İptal",
     typeToConfirm: 'Onaylamak için "{text}" yazın',
     save: "Kaydet",
@@ -6179,6 +6180,8 @@ export const tr: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline içe aktarıldı ancak kayıtlı liste yenilenmedi. Görmek için sayfayı yenileyin.",
     saveFailed: "Pipeline kaydedilemedi",
+    pipelineDeleted: "Pipeline silindi: {name}",
+    restoreFailed: "Pipeline geri yüklenemedi.",
     deleteFailed: "Pipeline silinemedi",
     loadFailed: "Kayıtlı Pipeline'lar yüklenemedi.",
     saveListRefreshFailed:
@@ -6296,6 +6299,9 @@ export const tr: TranslationKeys = {
     delete: "Sil",
     pipeline: "Pipeline",
     download: "İndir",
+    deletedCount: "{count} dosya silindi",
+    deletedCountSingular: "{count} dosya silindi",
+    restoreFailed: "Dosyalar geri yüklenemedi. Zaten kaldırılmış olabilirler.",
     downloadFailed: "Seçilen dosyalar indirilemedi.",
     details: {
       previewFailedRetry: "Önizleme oluşturulamadı. Tekrar deneyin.",

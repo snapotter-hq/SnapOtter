@@ -14,6 +14,7 @@ export const uk: TranslationKeys = {
     upload: "Завантажити з комп'ютера",
     process: "Обробити",
     download: "Завантажити",
+    undo: "Скасувати",
     cancel: "Скасувати",
     typeToConfirm: 'Введіть "{text}" для підтвердження',
     save: "Зберегти",
@@ -6218,6 +6219,8 @@ export const uk: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline імпортовано, але список збережених не оновився. Оновіть сторінку, щоб його побачити.",
     saveFailed: "Не вдалося зберегти Pipeline",
+    pipelineDeleted: "Pipeline видалено: {name}",
+    restoreFailed: "Не вдалося відновити Pipeline.",
     deleteFailed: "Не вдалося видалити Pipeline",
     loadFailed: "Не вдалося завантажити збережені Pipeline.",
     saveListRefreshFailed:
@@ -6341,6 +6344,9 @@ export const uk: TranslationKeys = {
     delete: "Видалити",
     pipeline: "Конвеєр",
     download: "Завантажити",
+    deletedCount: "Видалено файлів: {count}",
+    deletedCountSingular: "Видалено файлів: {count}",
+    restoreFailed: "Не вдалося відновити файли. Можливо, їх уже видалено.",
     downloadFailed: "Не вдалося завантажити вибрані файли.",
     details: {
       previewFailedRetry: "Не вдалося створити попередній перегляд. Спробуйте ще раз.",

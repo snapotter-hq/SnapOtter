@@ -14,6 +14,7 @@ export const nl: TranslationKeys = {
     upload: "Upload van computer",
     process: "Verwerken",
     download: "Downloaden",
+    undo: "Ongedaan maken",
     cancel: "Annuleren",
     typeToConfirm: 'Typ "{text}" om te bevestigen',
     save: "Opslaan",
@@ -6197,6 +6198,8 @@ export const nl: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline geïmporteerd, maar de opgeslagen lijst is niet vernieuwd. Laad de pagina opnieuw om hem te zien.",
     saveFailed: "Pipeline opslaan mislukt",
+    pipelineDeleted: "Pipeline verwijderd: {name}",
+    restoreFailed: "De pipeline kon niet worden hersteld.",
     deleteFailed: "Pipeline verwijderen mislukt",
     loadFailed: "Opgeslagen pipelines laden mislukt.",
     saveListRefreshFailed:
@@ -6314,6 +6317,9 @@ export const nl: TranslationKeys = {
     delete: "Verwijderen",
     pipeline: "Pipeline",
     download: "Downloaden",
+    deletedCount: "{count} bestanden verwijderd",
+    deletedCountSingular: "{count} bestand verwijderd",
+    restoreFailed: "De bestanden konden niet worden hersteld. Mogelijk zijn ze al verwijderd.",
     downloadFailed: "De geselecteerde bestanden downloaden mislukt.",
     details: {
       previewFailedRetry: "Voorbeeld genereren mislukt. Probeer het opnieuw.",
