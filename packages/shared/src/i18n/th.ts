@@ -2386,6 +2386,7 @@ export const th: TranslationKeys = {
       fewerFaces: "ใบหน้าน้อยลง",
       submit: "เบลอใบหน้า",
       progressLabel: "กำลังเบลอใบหน้า",
+      noFacesDetected: "ไม่พบใบหน้าในภาพนี้ ลองเพิ่มความไวในการตรวจจับ",
     },
     "enhance-faces": {
       subtle: "เบาๆ",

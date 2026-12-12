@@ -2450,6 +2450,8 @@ export const nl: TranslationKeys = {
       fewerFaces: "Minder gezichten",
       submit: "Gezichten vervagen",
       progressLabel: "Gezichten vervagen",
+      noFacesDetected:
+        "Geen gezichten gedetecteerd in deze afbeelding. Probeer de detectiegevoeligheid te verhogen.",
     },
     "enhance-faces": {
       subtle: "Subtiel",

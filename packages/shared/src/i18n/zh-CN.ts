@@ -2123,6 +2123,7 @@ export const zhCN: TranslationKeys = {
       fewerFaces: "更少人脸",
       submit: "模糊人脸",
       progressLabel: "正在模糊人脸",
+      noFacesDetected: "此图像中未检测到人脸。请尝试提高检测灵敏度。",
     },
     "enhance-faces": {
       subtle: "轻微",

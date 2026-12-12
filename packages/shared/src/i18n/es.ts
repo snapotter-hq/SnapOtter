@@ -2433,6 +2433,8 @@ export const es: TranslationKeys = {
       fewerFaces: "Menos rostros",
       submit: "Desenfocar rostros",
       progressLabel: "Desenfocando rostros",
+      noFacesDetected:
+        "No se detectaron rostros en esta imagen. Prueba a aumentar la sensibilidad de detección.",
     },
     "enhance-faces": {
       subtle: "Sutil",

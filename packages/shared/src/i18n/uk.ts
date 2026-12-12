@@ -2470,6 +2470,8 @@ export const uk: TranslationKeys = {
       fewerFaces: "Менше облич",
       submit: "Розмити обличчя",
       progressLabel: "Розмиття облич",
+      noFacesDetected:
+        "На цьому зображенні не виявлено облич. Спробуйте підвищити чутливість виявлення.",
     },
     "enhance-faces": {
       subtle: "Легка",

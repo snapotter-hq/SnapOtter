@@ -2430,6 +2430,8 @@ export const vi: TranslationKeys = {
       fewerFaces: "Ít khuôn mặt hơn",
       submit: "Làm mờ khuôn mặt",
       progressLabel: "Đang làm mờ khuôn mặt",
+      noFacesDetected:
+        "Không phát hiện khuôn mặt nào trong ảnh này. Hãy thử tăng độ nhạy phát hiện.",
     },
     "enhance-faces": {
       subtle: "Nhẹ nhàng",

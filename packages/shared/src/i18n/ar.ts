@@ -2462,6 +2462,7 @@ export const ar: TranslationKeys = {
       fewerFaces: "وجوه أقل",
       submit: "تمويه الوجوه",
       progressLabel: "جاري تمويه الوجوه",
+      noFacesDetected: "لم يتم اكتشاف أي وجوه في هذه الصورة. جرّب زيادة حساسية الاكتشاف.",
     },
     "enhance-faces": {
       subtle: "خفيف",

@@ -2376,6 +2376,7 @@ export const en = {
       fewerFaces: "Fewer faces",
       submit: "Blur Faces",
       progressLabel: "Blurring faces",
+      noFacesDetected: "No faces detected in this image. Try increasing detection sensitivity.",
     },
     "enhance-faces": {
       progressLabelBatch: "Enhancing {count} images",

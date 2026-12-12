@@ -2457,6 +2457,8 @@ export const fr: TranslationKeys = {
       fewerFaces: "Moins de visages",
       submit: "Flouter les visages",
       progressLabel: "Floutage des visages",
+      noFacesDetected:
+        "Aucun visage détecté dans cette image. Essayez d'augmenter la sensibilité de détection.",
     },
     "enhance-faces": {
       subtle: "Subtil",

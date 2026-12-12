@@ -2445,6 +2445,8 @@ export const it: TranslationKeys = {
       fewerFaces: "Meno volti",
       submit: "Sfoca volti",
       progressLabel: "Sfocatura volti",
+      noFacesDetected:
+        "Nessun volto rilevato in questa immagine. Prova ad aumentare la sensibilità di rilevamento.",
     },
     "enhance-faces": {
       subtle: "Sottile",

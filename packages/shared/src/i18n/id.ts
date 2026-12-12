@@ -2436,6 +2436,8 @@ export const id: TranslationKeys = {
       fewerFaces: "Lebih sedikit wajah",
       submit: "Blur Wajah",
       progressLabel: "Memblur wajah",
+      noFacesDetected:
+        "Tidak ada wajah yang terdeteksi dalam gambar ini. Coba tingkatkan sensitivitas deteksi.",
     },
     "enhance-faces": {
       subtle: "Halus",
