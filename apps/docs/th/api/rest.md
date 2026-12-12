@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
 i18n_hash_version: 2
-i18n_output_hash: a3afffc50c61
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 6f64577fcff0
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `convert-audio` | แปลงเสียง | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | แปลงเสียง | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | ตัดเสียง | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | ปรับระดับเสียง | `gainDb` (-30 ถึง 30) |
 | `normalize-audio` | ปรับระดับเสียงให้เท่ากัน | - (EBU R128, -16 LUFS) |

@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
 i18n_hash_version: 2
-i18n_output_hash: 7042f6807060
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 8c739fd37e00
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 
 | Tool-ID | Name | Wichtige Einstellungen |
 |---------|------|-------------|
-| `convert-audio` | Audio konvertieren | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Audio konvertieren | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Audio zuschneiden | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Lautstärke anpassen | `gainDb` (-30 bis 30) |
 | `normalize-audio` | Audio normalisieren | - (EBU R128, -16 LUFS) |

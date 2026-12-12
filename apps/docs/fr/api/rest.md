@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
 i18n_hash_version: 2
-i18n_output_hash: f1d51404fceb
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 220486cb7b8a
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
-| `convert-audio` | Convertir l'audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Convertir l'audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Découper l'audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajuster le volume | `gainDb` (-30 à 30) |
 | `normalize-audio` | Normaliser l'audio | - (EBU R128, -16 LUFS) |

@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
 i18n_hash_version: 2
-i18n_output_hash: f62518617a21
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 169a8aad4929
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 工具 ID | 名称 | 主要设置 |
 |---------|------|-------------|
-| `convert-audio` | 转换音频 | `format`（mp3/wav/ogg/flac/m4a）、`mode`（bitrate/targetSize）、`bitrateKbps`（32-320）、`targetSizeKb` |
+| `convert-audio` | 转换音频 | `format`（mp3/wav/ogg/flac/m4a）、`mode`（bitrate/targetSize）、`bitrateKbps`（32-320）、`targetSizeKb`、`sampleRate` |
 | `trim-audio` | 裁剪音频 | `mode`（range/ends）、`startS`、`endS`、`cutStartS`、`cutEndS` |
 | `volume-adjust` | 调整音量 | `gainDb`（-30 至 30） |
 | `normalize-audio` | 音频归一化 | -（EBU R128，-16 LUFS） |

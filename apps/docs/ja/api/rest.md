@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
 i18n_hash_version: 2
-i18n_output_hash: 0071152e8dd8
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 62e7b9af635b
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `mode`（bitrate/targetSize）, `bitrateKbps`（32-320）, `targetSizeKb` |
+| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `mode`（bitrate/targetSize）, `bitrateKbps`（32-320）, `targetSizeKb`, `sampleRate` |
 | `trim-audio` | 音声のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 から 30） |
 | `normalize-audio` | 音声のノーマライズ | -（EBU R128、-16 LUFS） |
