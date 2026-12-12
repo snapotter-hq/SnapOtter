@@ -6517,7 +6517,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: บริการเบราว์เซอร์ไม่พร้อมใช้งาน (`BROWSER_NOT_AVAILABLE` เมื่อไม่ได้ติดตั้ง Chromium) หรือเซิร์ฟเวอร์ไม่สามารถจัดเก็บข้อมูลนำเข้าหรือผลลัพธ์ของการจับภาพได้ (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` หรือ `storage-unavailable`) ลองอีกครั้งหลังจากรอสักครู่ ความผิดพลาดด้านพื้นที่จัดเก็บจะหายไปเมื่อมีพื้นที่ว่างหรือบริการพื้นที่จัดเก็บกลับมาทำงาน
+          description: บริการเบราว์เซอร์ไม่พร้อมใช้งาน (`BROWSER_NOT_AVAILABLE` เมื่อไม่ได้ติดตั้ง Chromium, `BROWSER_CRASHED` เมื่อเบราว์เซอร์ถูกปิดใช้งานอย่างถาวรหรือไม่พร้อมใช้งานชั่วคราวหลังการขัดข้องของการเรนเดอร์ซ้ำ ๆ) หรือเซิร์ฟเวอร์ไม่สามารถจัดเก็บข้อมูลนำเข้าหรือผลลัพธ์ของการจับภาพได้ (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` หรือ `storage-unavailable`) ลองอีกครั้งหลังจากรอสักครู่ ความผิดพลาดด้านพื้นที่จัดเก็บจะหายไปเมื่อมีพื้นที่ว่างหรือบริการพื้นที่จัดเก็บกลับมาทำงาน
           content:
             application/json:
               schema:
@@ -36625,9 +36625,9 @@ x-i18n:
       provenance: machine
       outputHash: bcf955e0b1c9
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 255470fe5574
+      outputHash: 6fdf8cde7b9d
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

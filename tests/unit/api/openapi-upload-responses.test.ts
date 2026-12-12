@@ -275,6 +275,7 @@ describe("storage and engine 503 in the API reference (#1655)", () => {
       const resp = byId.get(id)?.responses?.["503"] as { description?: string } | undefined;
       expect(resp, id).toBeDefined();
       expect(resp?.description, id).toContain("BROWSER_NOT_AVAILABLE");
+      expect(resp?.description, `${id} missing BROWSER_CRASHED`).toContain("BROWSER_CRASHED");
       for (const code of STORAGE_503_CODES) {
         expect(resp?.description, `${id} missing ${code}`).toContain(code);
       }

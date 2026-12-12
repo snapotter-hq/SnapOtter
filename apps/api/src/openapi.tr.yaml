@@ -6549,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Tarayıcı servisi kullanılamıyor (Chromium kurulu değilse `BROWSER_NOT_AVAILABLE`) ya da sunucu yakalama girdisini veya sonucunu saklayamıyor (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` veya `storage-unavailable`). Kısa bir süre sonra yeniden deneyin; depolama hatası alan açıldığında veya depolama hizmeti düzeldiğinde ortadan kalkar.
+          description: Tarayıcı servisi kullanılamıyor (Chromium kurulu değilse `BROWSER_NOT_AVAILABLE`, tarayıcı kalıcı olarak devre dışı bırakıldıysa veya tekrarlanan işleme çökmelerinden sonra geçici olarak kullanılamıyorsa `BROWSER_CRASHED`) ya da sunucu yakalama girdisini veya sonucunu saklayamıyor (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` veya `storage-unavailable`). Kısa bir süre sonra yeniden deneyin; depolama hatası alan açıldığında veya depolama hizmeti düzeldiğinde ortadan kalkar.
           content:
             application/json:
               schema:
@@ -36695,9 +36695,9 @@ x-i18n:
       provenance: machine
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: f7089a11dbfc
+      outputHash: dab62001acfa
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

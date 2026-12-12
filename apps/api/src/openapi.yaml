@@ -6453,11 +6453,13 @@ paths:
         "503":
           description: >-
             Browser service unavailable (`BROWSER_NOT_AVAILABLE` when Chromium is
-            not installed), or the server cannot store the capture input or
-            result (`workspace-cap`, `disk-free-floor`, `storage-full`,
-            `storage-not-writable`, `storage-write-failed`, or
-            `storage-unavailable`). Retry after a short wait; a storage fault
-            clears when space is freed or the storage service recovers.
+            not installed, `BROWSER_CRASHED` when the browser was disabled or
+            became unavailable after repeated render crashes), or the server
+            cannot store the capture input or result (`workspace-cap`,
+            `disk-free-floor`, `storage-full`, `storage-not-writable`,
+            `storage-write-failed`, or `storage-unavailable`). Retry after a
+            short wait; a storage fault clears when space is freed or the
+            storage service recovers.
           content:
             application/json:
               schema:

@@ -6548,7 +6548,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: ब्राउज़र सेवा उपलब्ध नहीं है (Chromium इंस्टॉल न होने पर `BROWSER_NOT_AVAILABLE`), या सर्वर कैप्चर इनपुट या परिणाम संग्रहीत नहीं कर सकता (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` या `storage-unavailable`)। थोड़ी देर बाद पुनः प्रयास करें; संग्रहण गड़बड़ी स्थान खाली होने या संग्रहण सेवा ठीक होने पर हट जाती है।
+          description: ब्राउज़र सेवा उपलब्ध नहीं है (Chromium इंस्टॉल न होने पर `BROWSER_NOT_AVAILABLE`, बार-बार रेंडर क्रैश के बाद ब्राउज़र के स्थायी रूप से अक्षम होने या अस्थायी रूप से अनुपलब्ध होने पर `BROWSER_CRASHED`), या सर्वर कैप्चर इनपुट या परिणाम संग्रहीत नहीं कर सकता (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` या `storage-unavailable`)। थोड़ी देर बाद पुनः प्रयास करें; संग्रहण गड़बड़ी स्थान खाली होने या संग्रहण सेवा ठीक होने पर हट जाती है।
           content:
             application/json:
               schema:
@@ -36692,9 +36692,9 @@ x-i18n:
       provenance: machine
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: bec1b6fe5d0e
+      outputHash: 8877c650cfa4
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

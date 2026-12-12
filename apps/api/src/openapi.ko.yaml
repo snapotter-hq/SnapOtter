@@ -6548,7 +6548,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: 브라우저 서비스를 사용할 수 없거나(Chromium이 설치되지 않은 경우 `BROWSER_NOT_AVAILABLE`), 서버가 캡처 입력이나 결과를 저장할 수 없습니다(`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` 또는 `storage-unavailable`). 잠시 후 다시 시도하세요. 저장소 오류는 공간이 확보되거나 저장소 서비스가 복구되면 사라집니다.
+          description: 브라우저 서비스를 사용할 수 없거나(Chromium이 설치되지 않은 경우 `BROWSER_NOT_AVAILABLE`, 렌더링 충돌이 반복되어 브라우저가 영구적으로 비활성화되었거나 일시적으로 사용할 수 없게 된 경우 `BROWSER_CRASHED`), 서버가 캡처 입력이나 결과를 저장할 수 없습니다(`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` 또는 `storage-unavailable`). 잠시 후 다시 시도하세요. 저장소 오류는 공간이 확보되거나 저장소 서비스가 복구되면 사라집니다.
           content:
             application/json:
               schema:
@@ -36690,9 +36690,9 @@ x-i18n:
       provenance: machine
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: d7d33199931c
+      outputHash: 6e083d365525
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

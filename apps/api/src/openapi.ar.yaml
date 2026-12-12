@@ -6548,7 +6548,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: خدمة المتصفح غير متاحة (`BROWSER_NOT_AVAILABLE` عندما لا يكون Chromium مثبتاً)، أو لا يمكن للخادم تخزين مدخلات الالتقاط أو نتيجته (`workspace-cap` أو `disk-free-floor` أو `storage-full` أو `storage-not-writable` أو `storage-write-failed` أو `storage-unavailable`). أعد المحاولة بعد انتظار قصير؛ يزول عطل التخزين عند تحرير مساحة أو تعافي خدمة التخزين.
+          description: خدمة المتصفح غير متاحة (`BROWSER_NOT_AVAILABLE` عندما لا يكون Chromium مثبتاً، `BROWSER_CRASHED` عند تعطُّل المتصفح نهائياً أو عدم توفره مؤقتاً بعد تعطلات عرض متكررة)، أو لا يمكن للخادم تخزين مدخلات الالتقاط أو نتيجته (`workspace-cap` أو `disk-free-floor` أو `storage-full` أو `storage-not-writable` أو `storage-write-failed` أو `storage-unavailable`). أعد المحاولة بعد انتظار قصير؛ يزول عطل التخزين عند تحرير مساحة أو تعافي خدمة التخزين.
           content:
             application/json:
               schema:
@@ -36698,9 +36698,9 @@ x-i18n:
       provenance: machine
       outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: a907c2f3b728
+      outputHash: 0a848e373a2d
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

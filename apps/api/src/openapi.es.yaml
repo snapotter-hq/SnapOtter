@@ -6549,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Servicio de navegador no disponible (`BROWSER_NOT_AVAILABLE` cuando Chromium no está instalado), o el servidor no puede almacenar la entrada o el resultado de la captura (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable`). Reinténtelo tras una breve espera; un fallo de almacenamiento se resuelve cuando se libera espacio o se recupera el servicio de almacenamiento.
+          description: Servicio de navegador no disponible (`BROWSER_NOT_AVAILABLE` cuando Chromium no está instalado, `BROWSER_CRASHED` cuando el navegador se deshabilitó permanentemente o quedó temporalmente no disponible tras repetidos fallos de renderizado), o el servidor no puede almacenar la entrada o el resultado de la captura (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` o `storage-unavailable`). Reinténtelo tras una breve espera; un fallo de almacenamiento se resuelve cuando se libera espacio o se recupera el servicio de almacenamiento.
           content:
             application/json:
               schema:
@@ -36698,9 +36698,9 @@ x-i18n:
       provenance: machine
       outputHash: 36908be02d35
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 7d0623bcd6c0
+      outputHash: dd064355118c
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
