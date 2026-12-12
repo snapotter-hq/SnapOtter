@@ -1,8 +1,9 @@
 ---
 description: "単色、透明、またはぼかし背景で、画像を目標のアスペクト比までパディングします。"
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: a2f14a3c006b
+i18n_output_hash: 5709d3dbcd02
+i18n_hash_version: 2
 ---
 
 # 画像パディング {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## 注記 {#notes}
 
 - `blur` 背景モードは、元画像のぼかしコピーをパディングの塗りつぶしとして作成し、視覚的にまとまりのある結果を生成します。
-- `transparent` 背景を使用する場合、アルファを保持するために出力は PNG に変換されます。
+- `transparent` 背景を使用する場合、静止画は PNG に、アニメーション入力（GIF やアニメーション WebP など）はアニメーション WebP に変換され、8 ビットアルファとアニメーションフレームの両方が保持されます（APNG と複数ページ TIFF は元の形式を維持します）。
 - 透明度が関係しない限り、出力形式は入力形式と一致します。HEIC、RAW、PSD、SVG 入力は、処理前に自動的にデコードされます。
 - 任意のアスペクト比（例: 3:2 の場合は `ratioW: 3, ratioH: 2`）には、`target` を `custom` に設定し、`ratioW` と `ratioH` を指定します。

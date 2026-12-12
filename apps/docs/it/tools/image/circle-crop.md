@@ -1,8 +1,9 @@
 ---
 description: "Ritaglia un'immagine in un cerchio centrato con angoli trasparenti."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: cd71d5db62cd
+i18n_output_hash: 72ed9a66f527
+i18n_hash_version: 2
 ---
 
 # Ritaglio circolare {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Note {#notes}
 
-- L'output è sempre PNG per preservare gli angoli trasparenti (a meno che `background` non sia impostato su un colore pieno).
+- L'output è PNG (`_circle.png`) per le immagini fisse e WebP animato (`_circle.webp`) per gli input multi-fotogramma: entrambi preservano il canale alfa a 8 bit per gli angoli trasparenti, mentre WebP mantiene anche tutti i fotogrammi dell'animazione (l'estensione del file segue il numero di fotogrammi dell'input).
 - Il cerchio è inscritto nella dimensione più corta dell'immagine. Usa `zoom` per ritagliare più stretto e `offsetX`/`offsetY` per spostare l'area visibile.
 - Quando viene fornito `outputSize`, il risultato viene ridimensionato a quella dimensione quadrata dopo il ritaglio.
 - Gli input HEIC, RAW, PSD e SVG vengono decodificati automaticamente prima dell'elaborazione.

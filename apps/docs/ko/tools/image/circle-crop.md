@@ -1,8 +1,9 @@
 ---
 description: "이미지를 투명한 모서리를 가진 중앙 정렬된 원으로 자릅니다."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 0ce2b2232702
+i18n_output_hash: 8e92e7f5a83c
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## 참고 사항 {#notes}
 
-- 투명한 모서리를 유지하기 위해 출력은 항상 PNG입니다(`background`이(가) 단색으로 설정된 경우 제외).
+- 정지 이미지 출력은 PNG(`_circle.png`), 다중 프레임 입력은 애니메이션 WebP(`_circle.webp`)입니다. 둘 다 투명한 모서리를 위해 8비트 알파를 보존하며, WebP는 애니메이션의 모든 프레임도 함께 유지합니다(파일 확장자는 입력의 프레임 수에 따라 결정됩니다).
 - 원은 이미지의 짧은 쪽 안에 내접합니다. 더 좁게 자르려면 `zoom`을(를) 사용하고, 보이는 영역을 이동하려면 `offsetX`/`offsetY`을(를) 사용하세요.
 - `outputSize`이(가) 제공되면, 자르기 후 결과가 해당 정사각형 크기로 조정됩니다.
 - HEIC, RAW, PSD, SVG 입력은 처리 전에 자동으로 디코딩됩니다.

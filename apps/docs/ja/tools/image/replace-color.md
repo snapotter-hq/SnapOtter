@@ -1,8 +1,9 @@
 ---
 description: "画像内の特定の色を別の色に置き換える、または透明にします。"
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 3cee4fe81477
+i18n_output_hash: 0afbaa018588
+i18n_hash_version: 2
 ---
 
 # 色の置換・反転 {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - 色の一致には RGB 空間でのユークリッド距離を使用し、`tolerance * sqrt(3)` でスケーリングします。
 - 置換のブレンドは色距離に比例します。ソース色に近いピクセルほどターゲット色を多く受け取り、滑らかな遷移を作り出します。
-- `makeTransparent` が `true` の場合、入力フォーマットがアルファチャンネルをサポートしない（例: JPEG）ときは、出力が PNG（または WebP/AVIF）に強制されます。
+- `makeTransparent` が `true` で、入力フォーマットがフルアルファをサポートしない場合（例: JPEG や GIF）、静止画は PNG に、アニメーション入力はアニメーション WebP に変換され、8 ビットアルファとアニメーションフレームの両方が保持されます。すでにアルファをサポートする形式（PNG、WebP、AVIF、複数ページ TIFF）は元の形式を維持します。
 - 許容値 0 は、完全に一致するソース色のみに一致します。値を高くする（50 以上）と、より広い範囲の類似した色相に一致します。
 - 透明化が必要で入力フォーマットがアルファをサポートしない場合を除き、出力フォーマットは入力フォーマットに一致します。

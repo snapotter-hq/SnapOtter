@@ -1,8 +1,9 @@
 ---
 description: "Ganti warna tertentu dalam gambar dengan warna lain atau jadikan transparan."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 878c14435dbc
+i18n_output_hash: 170b2fb4dc7e
+i18n_hash_version: 2
 ---
 
 # Replace & Invert Color {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Pencocokan warna menggunakan jarak Euclidean dalam ruang RGB, diskalakan oleh `tolerance * sqrt(3)`.
 - Pemaduan penggantian proporsional terhadap jarak warna: piksel yang lebih dekat ke warna sumber menerima lebih banyak warna target, menciptakan transisi mulus.
-- Saat `makeTransparent` bernilai `true`, output dipaksa ke PNG (atau WebP/AVIF) jika format input tidak mendukung kanal alfa (mis., JPEG).
+- Saat `makeTransparent` bernilai `true` dan format input tidak mendukung alfa penuh (mis., JPEG atau GIF), gambar diam dikonversi ke PNG dan input animasi dikonversi ke WebP animasi agar alfa 8-bit maupun frame animasi tetap terjaga. Format yang sudah mendukung alfa (PNG, WebP, AVIF, dan TIFF multi-halaman) tetap menggunakan format aslinya.
 - Toleransi 0 hanya mencocokkan warna sumber yang persis. Nilai lebih tinggi (50+) akan mencocokkan rentang rona serupa yang lebih luas.
 - Format output mengikuti format input kecuali transparansi diperlukan dan format input tidak mendukung alfa.

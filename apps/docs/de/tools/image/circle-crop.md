@@ -1,8 +1,9 @@
 ---
 description: "Ein Bild auf einen zentrierten Kreis mit transparenten Ecken zuschneiden."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 55ade771d4d8
+i18n_output_hash: 646e72cad576
+i18n_hash_version: 2
 ---
 
 # Kreiszuschnitt {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Hinweise {#notes}
 
-- Die Ausgabe ist immer PNG, um die transparenten Ecken zu erhalten (sofern `background` nicht auf eine Volltonfarbe gesetzt ist).
+- Die Ausgabe erfolgt als PNG (`_circle.png`) für Standbilder und als animiertes WebP (`_circle.webp`) für mehrbildige Eingaben: Beide bewahren 8-Bit-Alpha für die transparenten Ecken, während WebP zusätzlich alle Animationsframes erhält (die Dateiendung richtet sich nach der Frame-Anzahl der Eingabe).
 - Der Kreis wird in die kürzere Abmessung des Bildes eingeschrieben. Verwenden Sie `zoom`, um enger zuzuschneiden, und `offsetX`/`offsetY`, um den sichtbaren Bereich zu verschieben.
 - Wenn `outputSize` angegeben ist, wird das Ergebnis nach dem Zuschneiden auf diese quadratische Abmessung skaliert.
 - Eingaben in HEIC, RAW, PSD und SVG werden vor der Verarbeitung automatisch dekodiert.

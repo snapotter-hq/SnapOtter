@@ -1,8 +1,9 @@
 ---
 description: "画像を中央揃えの円形に切り抜き、四隅を透明にします。"
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: fc42eb0f3f5b
+i18n_output_hash: 44f229d44ad4
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- 透明な四隅を保持するため、出力は常に PNG です (`background` が単色に設定されている場合を除く)。
+- 静止画の出力は PNG（`_circle.png`）、複数フレームの入力はアニメーション WebP（`_circle.webp`）になります。どちらも透明な四隅のための 8 ビットアルファを保持しつつ、WebP はアニメーションの全フレームも維持します（ファイル拡張子は入力のフレーム数に応じて決まります）。
 - 円は画像の短い辺の内側に収まります。より狭く切り抜くには `zoom` を、表示領域をずらすには `offsetX`/`offsetY` を使用してください。
 - `outputSize` を指定すると、切り抜き後にその正方形のサイズにリサイズされます。
 - HEIC、RAW、PSD、SVG の入力は処理前に自動的にデコードされます。

@@ -1,8 +1,9 @@
 ---
 description: "Bir görseldeki belirli bir rengi başka bir renkle değiştirin veya saydam yapın."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 56726ab0952d
+i18n_output_hash: fa6a8f1728e1
+i18n_hash_version: 2
 ---
 
 # Rengi Değiştir ve Tersine Çevir {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Renk eşleştirme, `tolerance * sqrt(3)` ile ölçeklenen RGB uzayında Öklid mesafesini kullanır.
 - Değiştirme geçişi renk mesafesiyle orantılıdır: kaynak renge daha yakın pikseller hedef rengin daha fazlasını alır ve düzgün geçişler oluşturur.
-- `makeTransparent` değeri `true` olduğunda, girdi biçimi alfa kanallarını desteklemiyorsa (örn. JPEG) çıktı PNG'ye (veya WebP/AVIF) zorlanır.
+- `makeTransparent` değeri `true` olduğunda ve girdi biçimi tam alfa desteği sunmadığında (örn. JPEG veya GIF), hem 8 bit alfayı hem de animasyon karelerini korumak için durağan görüntüler PNG'ye, animasyonlu girdiler ise animasyonlu WebP'ye dönüştürülür. Alfayı zaten destekleyen biçimler (PNG, WebP, AVIF ve çok sayfalı TIFF) özgün biçimini korur.
 - 0 toleransı yalnızca tam kaynak rengiyle eşleşir. Daha yüksek değerler (50+) daha geniş bir benzer ton aralığıyla eşleşir.
 - Saydamlık gerekmedikçe ve girdi biçiminde alfa desteği bulunmadıkça çıktı biçimi girdi biçimiyle eşleşir.

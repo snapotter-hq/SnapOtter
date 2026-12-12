@@ -1,8 +1,9 @@
 ---
 description: "Обрезка изображения по центрированному кругу с прозрачными углами."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 80e33d07f23d
+i18n_output_hash: e5d602a6d618
+i18n_hash_version: 2
 ---
 
 # Круглая обрезка {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Примечания {#notes}
 
-- Вывод всегда в формате PNG для сохранения прозрачных углов (если только `background` не установлен на сплошной цвет).
+- Для статичных изображений вывод сохраняется в PNG (`_circle.png`), а для многокадровых входов в анимированный WebP (`_circle.webp`): оба формата сохраняют 8-битный альфа-канал для прозрачных углов, при этом WebP также сохраняет все кадры анимации (расширение файла зависит от числа кадров во входном файле).
 - Круг вписывается в меньшее измерение изображения. Используйте `zoom` для более плотной обрезки и `offsetX`/`offsetY` для сдвига видимой области.
 - Когда указан `outputSize`, результат изменяется до этого квадратного размера после обрезки.
 - Входные данные HEIC, RAW, PSD и SVG автоматически декодируются перед обработкой.

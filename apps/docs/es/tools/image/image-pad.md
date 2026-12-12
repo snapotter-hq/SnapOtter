@@ -1,8 +1,9 @@
 ---
 description: "Rellena una imagen hasta una relación de aspecto objetivo con un fondo de color sólido, transparente o difuminado."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: da3d8c4f9c0a
+i18n_output_hash: a73cb00be017
+i18n_hash_version: 2
 ---
 
 # Relleno de imagen {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Notas {#notes}
 
 - El modo de fondo `blur` crea una copia difuminada de la imagen original como relleno del padding, produciendo un resultado visualmente cohesivo.
-- Al usar el fondo `transparent`, la salida se convierte a PNG para conservar la transparencia.
+- Al usar el fondo `transparent`, las imágenes fijas se convierten a PNG y las entradas animadas (como GIF o WebP animado) se convierten a WebP animado para preservar tanto el canal alfa de 8 bits como los fotogramas de la animación (APNG y TIFF multipágina mantienen su formato original).
 - El formato de salida coincide con el formato de entrada salvo que intervenga la transparencia. Las entradas HEIC, RAW, PSD y SVG se decodifican automáticamente antes del procesamiento.
 - Establece `target` en `custom` y proporciona `ratioW` y `ratioH` para relaciones de aspecto arbitrarias (p. ej., `ratioW: 3, ratioH: 2` para 3:2).
