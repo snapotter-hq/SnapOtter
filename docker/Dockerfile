@@ -132,6 +132,7 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
 
 # pnpm patchedDependencies (package.json) needs the patch files present before
 # install, or `pnpm install` aborts with ENOENT on the patch.
@@ -655,6 +656,7 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
 # packages/enterprise is required for ALL commercial features (license validation,
 # SAML/SCIM/MFA gates, S3 storage, OTel tracing gate, GDPR/audit/SIEM routes).
 # Without it, apps/api's `@snapotter/enterprise: workspace:*` link dangles and every

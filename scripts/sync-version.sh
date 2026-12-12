@@ -27,6 +27,7 @@ PACKAGES=(
   "packages/image-engine/package.json"
   "packages/media-engine/package.json"
   "packages/ai/package.json"
+  "packages/cli/package.json"
 )
 
 for pkg in "${PACKAGES[@]}"; do

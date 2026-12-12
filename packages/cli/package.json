@@ -1,0 +1,30 @@
+{
+  "name": "@snapotter/cli",
+  "version": "2.4.0",
+  "private": true,
+  "description": "Command-line client for the SnapOtter API: run a tool, follow the job, save the result.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "bin": {
+    "snapotter": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "../../apps/api/node_modules/.bin/tsx src/main.ts",
+    "generate:catalog": "../../apps/api/node_modules/.bin/tsx scripts/generate-catalog.ts",
+    "lint": "biome check src/ scripts/",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.7.0"
+  },
+  "license": "AGPL-3.0"
+}

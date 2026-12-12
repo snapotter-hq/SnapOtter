@@ -627,6 +627,15 @@ importers:
         specifier: ^5.7.0
         version: 5.9.3
 
+  packages/cli:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.5
+        version: 22.20.5
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+
   packages/doc-engine:
     dependencies:
       '@snapotter/ai':
