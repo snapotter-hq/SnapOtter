@@ -1521,6 +1521,7 @@ export const ko: TranslationKeys = {
       copied: "복사되었습니다",
       loadingExtractedText: "추출된 텍스트 로딩 중...",
       noTextFound: "(텍스트를 찾을 수 없음)",
+      noTextLayer: "이 문서에서 텍스트를 찾지 못했습니다.",
       extractingText: "텍스트 추출 중...",
       theExtractedTextWillAppear: "OCR을 실행하면 추출된 텍스트가 여기에 표시됩니다.",
     },

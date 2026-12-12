@@ -1567,6 +1567,7 @@ export const ar: TranslationKeys = {
       copied: "تم النسخ",
       loadingExtractedText: "جاري تحميل النص المستخرج...",
       noTextFound: "(لم يتم العثور على نص)",
+      noTextLayer: "لم يتم العثور على نص في هذا المستند.",
       extractingText: "جاري استخراج النص...",
       theExtractedTextWillAppear: "سيظهر النص المستخرج هنا بعد تشغيل OCR.",
     },

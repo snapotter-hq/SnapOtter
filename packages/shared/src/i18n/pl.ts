@@ -1579,6 +1579,7 @@ export const pl: TranslationKeys = {
       copied: "Skopiowano",
       loadingExtractedText: "Ładowanie wyodrębnionego tekstu...",
       noTextFound: "(nie znaleziono tekstu)",
+      noTextLayer: "W tym dokumencie nie wykryto tekstu.",
       extractingText: "Wyodrębnianie tekstu...",
       theExtractedTextWillAppear: "Wyodrębniony tekst pojawi się tutaj po uruchomieniu OCR.",
     },

@@ -1497,6 +1497,7 @@ export const en = {
       copied: "Copied",
       loadingExtractedText: "Loading extracted text...",
       noTextFound: "(no text found)",
+      noTextLayer: "No text was detected in this document.",
       extractingText: "Extracting text...",
       theExtractedTextWillAppear: "The extracted text will appear here after you run OCR.",
     },

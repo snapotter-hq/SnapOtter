@@ -1581,6 +1581,7 @@ export const ptBR: TranslationKeys = {
       copied: "Copiado",
       loadingExtractedText: "Carregando texto extraído...",
       noTextFound: "(nenhum texto encontrado)",
+      noTextLayer: "Nenhum texto foi detectado neste documento.",
       extractingText: "Extraindo texto...",
       theExtractedTextWillAppear: "O texto extraído aparecerá aqui depois que você executar o OCR.",
     },

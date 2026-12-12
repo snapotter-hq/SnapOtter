@@ -1583,6 +1583,7 @@ export const it: TranslationKeys = {
       copied: "Copiati",
       loadingExtractedText: "Caricamento del testo estratto...",
       noTextFound: "(nessun testo trovato)",
+      noTextLayer: "Nessun testo è stato rilevato in questo documento.",
       extractingText: "Estrazione del testo...",
       theExtractedTextWillAppear: "Il testo estratto apparirà qui dopo aver eseguito l'OCR.",
     },

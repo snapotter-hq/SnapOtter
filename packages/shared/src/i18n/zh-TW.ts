@@ -1292,6 +1292,7 @@ export const zhTW: TranslationKeys = {
       copied: "已複製",
       loadingExtractedText: "正在載入擷取的文字...",
       noTextFound: "（找不到文字）",
+      noTextLayer: "此文件中未偵測到文字。",
       extractingText: "正在擷取文字...",
       theExtractedTextWillAppear: "執行OCR後，擷取的文字會顯示在這裡。",
     },
