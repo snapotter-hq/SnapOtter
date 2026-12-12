@@ -1,8 +1,8 @@
 ---
 description: "将 PDF 中的表格提取到 Excel 工作簿或 CSV 文件。"
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 034b38f5c30f
+i18n_output_hash: 4c21bdf43abd
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - 这是长时间运行的工具：单个文件返回 `202` 和 `jobId`，进度从 `/api/v1/jobs/{jobId}/progress` 推送。
 - 表格检测会读取 PDF 在单元格周围绘制的线条。仅靠间距分隔的表格可能返回合并或拆分的单元格，也可能完全找不到；`text` 模式是这类页面的诚实退路。OCR 不属于此工具，扫描页面需要先经过 [PDF OCR](./ocr-pdf)。
 - 单元格以文本写入，因此前导零和较长的账号不会丢失。打开文件后，Excel 可能会提示转换看似数值的单元格。
+- 使用 `csv` 输出时，以 `=`、`+`、`-` 或 `@` 开头的单元格会在前面加一个撇号，这样 Excel 和 LibreOffice 会把它显示为文本，而不是当作公式运行。`-3` 这样的普通数字保持原样。`xlsx` 输出本来就把每个单元格存为文本。
 - 只有带文本层且检测到表格的页面才会成为工作表。当每一页都是扫描件时，请求会失败并返回提供 OCR 的 `NO_TEXT_LAYER` 422；当页面有文本但没有带线条的表格时，会失败并返回指出 `text` 模式的 422。混合文档中被跳过的页面会计入 `scannedPages` 字段。
 - 响应中的 `sheets`、`tables` 和 `pages` 字段说明提取了多少内容。

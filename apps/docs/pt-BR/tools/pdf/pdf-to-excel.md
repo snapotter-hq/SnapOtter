@@ -1,8 +1,8 @@
 ---
 description: "Extraia as tabelas de um PDF para uma pasta de trabalho do Excel ou arquivos CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 861f3f2cca83
+i18n_output_hash: ff4633fe9fb1
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - É uma ferramenta de longa duração: um único arquivo retorna `202` com um `jobId`, e o progresso vem de `/api/v1/jobs/{jobId}/progress`.
 - A detecção de tabelas lê as linhas que o PDF desenha ao redor das células. Uma tabela separada apenas por espaços pode voltar com células unidas ou divididas, ou não voltar; o modo `text` é a alternativa honesta para essas páginas. O OCR não faz parte desta ferramenta, então uma página digitalizada precisa passar antes pelo [PDF OCR](./ocr-pdf).
 - As células são gravadas como texto, para que zeros à esquerda e números de conta longos sobrevivam. O Excel pode oferecer converter células que parecem números depois de abrir o arquivo.
+- Na saída `csv`, uma célula que começa com `=`, `+`, `-` ou `@` é escrita com um apóstrofo na frente, para que o Excel e o LibreOffice a mostrem como texto em vez de executá-la como fórmula. Números simples como `-3` ficam como estão. A saída `xlsx` já guarda cada célula como texto.
 - Só viram abas as páginas com camada de texto e tabelas detectadas. Quando toda página é digitalizada, a requisição falha com um 422 `NO_TEXT_LAYER` que oferece OCR; quando as páginas têm texto mas nenhuma tabela com linhas, falha com um 422 que cita o modo `text`. Páginas ignoradas em um documento misto são contadas no campo `scannedPages`.
 - Os campos `sheets`, `tables` e `pages` da resposta dizem quanto foi extraído.
