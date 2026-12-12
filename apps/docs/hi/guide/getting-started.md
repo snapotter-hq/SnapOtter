@@ -1,9 +1,9 @@
 ---
 description: "SnapOtter को Docker के साथ एक ही कमांड में इंस्टॉल करें, साइन इन करें और अपना पहला tool खोलें। इसमें GPU acceleration, छोटी मशीनें, Docker Compose और source से build शामिल हैं।"
-i18n_source_hash: 7e981acf3788
-i18n_provenance: machine
-i18n_output_hash: 1825900c2315
 i18n_hash_version: 2
+i18n_source_hash: 7e981acf3788
+i18n_provenance: human
+i18n_output_hash: 1825900c2315
 ---
 
 # शुरू करें {#getting-started}

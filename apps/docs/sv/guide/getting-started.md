@@ -1,9 +1,9 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_source_hash: 7e981acf3788
-i18n_provenance: machine
-i18n_output_hash: d541d3600682
 i18n_hash_version: 2
+i18n_source_hash: 7e981acf3788
+i18n_provenance: human
+i18n_output_hash: d541d3600682
 ---
 
 # Kom igång {#getting-started}

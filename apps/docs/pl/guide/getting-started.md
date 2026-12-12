@@ -1,9 +1,9 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: 7e981acf3788
-i18n_provenance: machine
-i18n_output_hash: c4857aefb724
 i18n_hash_version: 2
+i18n_source_hash: 7e981acf3788
+i18n_provenance: human
+i18n_output_hash: c4857aefb724
 ---
 
 # Pierwsze kroki {#getting-started}

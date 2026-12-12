@@ -1,9 +1,9 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
-i18n_source_hash: 7e981acf3788
-i18n_provenance: machine
-i18n_output_hash: fb55627ffe7b
 i18n_hash_version: 2
+i18n_source_hash: 7e981acf3788
+i18n_provenance: human
+i18n_output_hash: fb55627ffe7b
 ---
 
 # Bắt đầu {#getting-started}

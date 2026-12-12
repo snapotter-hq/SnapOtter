@@ -1,9 +1,9 @@
 ---
 description: "ثبّت SnapOtter باستخدام Docker بأمر واحد، وسجّل الدخول، وافتح أول أداة. يشمل تسريع GPU والأجهزة الصغيرة وDocker Compose والبناء من المصدر."
-i18n_source_hash: 7e981acf3788
-i18n_provenance: machine
-i18n_output_hash: 482b6a16a55a
 i18n_hash_version: 2
+i18n_source_hash: 7e981acf3788
+i18n_provenance: human
+i18n_output_hash: 482b6a16a55a
 ---
 
 # البدء {#getting-started}
