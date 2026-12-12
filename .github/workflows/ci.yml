@@ -648,9 +648,9 @@ jobs:
       # and still fits the fleet runners' 7 GB cgroup cap (#4965).
       NODE_OPTIONS: --max-old-space-size=6144
     # vitepress build renders ~3,800 pages and then runs Pagefind over them,
-    # which the config allows up to 10 minutes for on a loaded machine. The
-    # extra 10 is degraded-apt-mirror headroom (#876).
-    timeout-minutes: 40
+    # which the config allows up to 30 minutes for on a loaded machine. The
+    # extra 20 is suite runtime and degraded-apt-mirror headroom (#876).
+    timeout-minutes: 50
     needs: changes
     if: needs.changes.outputs.docs == 'true'
     steps:
