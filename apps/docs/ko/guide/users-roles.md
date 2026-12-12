@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter에서 사용자, 기본 및 커스텀 역할, 권한, API 키, 팀, 세션, 감사 로그를 관리합니다."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 495b567eb4ff
+i18n_output_hash: a1fbeecb1b5d
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ SnapOtter는 기본 역할 3개, 세분화된 권한 17개, 그리고 선택적 
 
 ### 인증 비활성화 {#disabling-authentication}
 
-인증을 완전히 비활성화하려면 `AUTH_ENABLED=false`을 설정하세요. 이 모드에서는 `admin` 역할을 가진 가상의 익명 사용자가 모든 요청에 사용됩니다. 로그인이 필요하지 않습니다.
+인증을 완전히 비활성화하려면 `AUTH_ENABLED=false`을 설정하세요. 이 모드에서는 모든 요청이 `ANONYMOUS_ROLE`(기본값 `admin`)에서 가져온 역할을 가진 가상의 익명 사용자로 실행됩니다. 공개 인스턴스에는 `user` 같은 제한된 역할을 설정하세요. 방문자는 도구를 실행할 수 있지만 공유 파일 라이브러리는 꺼지고 인스턴스 설정은 역할의 권한을 따릅니다. 두 경우 모두 로그인이 필요하지 않습니다.
 
 ::: warning 
-인증을 비활성화하면 인스턴스에 접근할 수 있는 누구에게나 전체 관리자 권한이 부여됩니다. 신뢰할 수 있는 환경에서만 사용하세요.
+`ANONYMOUS_ROLE`을 `admin`으로 두면 인스턴스에 접근할 수 있는 누구에게나 전체 관리자 권한이 부여됩니다. 신뢰할 수 있는 네트워크에서만 사용하세요. 제한된 역할도 하나의 ID를 공유하므로 방문자를 구분할 수 없습니다. 그래서 라이브러리는 꺼진 상태로 유지됩니다.
 :::
 
 ## 기본 역할 {#built-in-roles}

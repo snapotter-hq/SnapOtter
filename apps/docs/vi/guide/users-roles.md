@@ -1,8 +1,8 @@
 ---
 description: "Quản lý người dùng, vai trò tích hợp sẵn và tùy chỉnh, quyền, khóa API, nhóm, phiên và nhật ký kiểm toán trong SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 7b0304fe928a
+i18n_output_hash: a87d8fccaeae
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Người dùng có thể xác thực qua nhiều phương thức:
 
 ### Tắt xác thực {#disabling-authentication}
 
-Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, một người dùng ẩn danh giả lập với vai trò `admin` được dùng cho mọi yêu cầu. Không cần đăng nhập.
+Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, mọi yêu cầu chạy dưới một người dùng ẩn danh giả lập có vai trò lấy từ `ANONYMOUS_ROLE` (mặc định `admin`). Với một phiên bản công khai, hãy đặt vai trò hạn chế như `user`: khách truy cập có thể chạy công cụ, nhưng thư viện tệp dùng chung bị tắt và cài đặt phiên bản tuân theo quyền của vai trò. Cả hai trường hợp đều không cần đăng nhập.
 
 ::: warning 
-Tắt xác thực cấp quyền truy cập admin đầy đủ cho bất kỳ ai có thể tiếp cận phiên bản. Chỉ dùng điều này trong các môi trường tin cậy.
+Để `ANONYMOUS_ROLE` là `admin` sẽ cấp toàn quyền quản trị cho bất kỳ ai tiếp cận được phiên bản. Chỉ dùng điều đó trên một mạng đáng tin cậy. Vai trò hạn chế vẫn dùng chung một danh tính nên không thể phân biệt khách truy cập; vì vậy thư viện vẫn tắt.
 :::
 
 ## Vai trò tích hợp sẵn {#built-in-roles}

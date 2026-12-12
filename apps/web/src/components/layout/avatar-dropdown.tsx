@@ -21,7 +21,7 @@ function readStoredUsername(): string {
 
 export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDropdownProps) {
   const { t } = useTranslation();
-  const { authEnabled, loading, username: sessionUsername } = useAuth();
+  const { authEnabled, loading, username: sessionUsername, hasPermission } = useAuth();
   const [open, setOpen] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -92,23 +92,25 @@ export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDro
           <div className={cn("border-t", variant === "dark" ? "border-[#444]" : "border-border")} />
 
           {/* Settings */}
-          <button
-            type="button"
-            data-testid="open-settings"
-            onClick={() => {
-              setOpen(false);
-              onSettingsClick();
-            }}
-            className={cn(
-              "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
-              variant === "dark"
-                ? "hover:bg-[#333] text-[#e0e0e0]"
-                : "hover:bg-muted text-foreground",
-            )}
-          >
-            <Settings className="h-4 w-4" />
-            {t.common.settings}
-          </button>
+          {hasPermission("settings:read") && (
+            <button
+              type="button"
+              data-testid="open-settings"
+              onClick={() => {
+                setOpen(false);
+                onSettingsClick();
+              }}
+              className={cn(
+                "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
+                variant === "dark"
+                  ? "hover:bg-[#333] text-[#e0e0e0]"
+                  : "hover:bg-muted text-foreground",
+              )}
+            >
+              <Settings className="h-4 w-4" />
+              {t.common.settings}
+            </button>
+          )}
 
           {/* Docs */}
           <a

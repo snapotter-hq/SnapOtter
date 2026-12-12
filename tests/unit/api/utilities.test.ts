@@ -791,6 +791,7 @@ describe("loadEnv", () => {
     const keysToClean = [
       "PORT",
       "AUTH_ENABLED",
+      "ANONYMOUS_ROLE",
       "DEFAULT_USERNAME",
       "DEFAULT_PASSWORD",
       "STORAGE_MODE",
@@ -873,6 +874,35 @@ describe("loadEnv", () => {
     process.env.AUTH_ENABLED = "yes";
     const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
     expect(() => loadEnv()).toThrow();
+  });
+
+  it("defaults ANONYMOUS_ROLE to admin so existing no-login installs keep full access", async () => {
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("admin");
+  });
+
+  it("normalizes ANONYMOUS_ROLE casing and surrounding whitespace", async () => {
+    process.env.ANONYMOUS_ROLE = "  User ";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("user");
+  });
+
+  it("treats a blank ANONYMOUS_ROLE as unset", async () => {
+    process.env.ANONYMOUS_ROLE = "   ";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("admin");
+  });
+
+  it("rejects ANONYMOUS_ROLE with characters a role name cannot hold", async () => {
+    process.env.ANONYMOUS_ROLE = "guest role";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/ANONYMOUS_ROLE/);
+  });
+
+  it("rejects a disabled ANONYMOUS_ROLE", async () => {
+    process.env.ANONYMOUS_ROLE = "disabled:admin";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/disabled/);
   });
 
   it("rejects STORAGE_MODE with an invalid enum value", async () => {

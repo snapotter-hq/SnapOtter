@@ -1,8 +1,8 @@
 ---
 description: "Kelola pengguna, peran bawaan dan kustom, izin, kunci API, tim, sesi, dan log audit di SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 9d75c99b5acb
+i18n_output_hash: 6dfd5162a413
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Pengguna dapat terautentikasi melalui beberapa metode:
 
 ### Menonaktifkan autentikasi {#disabling-authentication}
 
-Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, pengguna anonim sintetis dengan peran `admin` digunakan untuk semua permintaan. Tidak ada login yang diperlukan.
+Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, setiap permintaan berjalan sebagai pengguna anonim sintetis yang perannya berasal dari `ANONYMOUS_ROLE` (default `admin`). Untuk instans publik, setel peran terbatas seperti `user`: pengunjung dapat menjalankan alat, tetapi pustaka file bersama dimatikan dan pengaturan instans mengikuti izin peran. Tidak ada login yang diperlukan dalam kedua kasus.
 
 ::: warning 
-Menonaktifkan autentikasi memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Hanya gunakan ini di lingkungan tepercaya.
+Membiarkan `ANONYMOUS_ROLE` pada `admin` memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Gunakan itu hanya di jaringan tepercaya. Peran terbatas tetap berbagi satu identitas, sehingga tidak dapat membedakan pengunjung; karena itu pustaka tetap mati.
 :::
 
 ## Peran bawaan {#built-in-roles}

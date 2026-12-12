@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 80c1a913d858
+i18n_source_hash: d11401e9c526
 i18n_provenance: machine
-i18n_output_hash: 2aced6857753
+i18n_output_hash: 52b275eebae9
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Aşağıdaki iki boolean değişken yalnızca `true` ve `false` değerlerini kab
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Oturum açmayı zorunlu kılar. Hiç hesap olmadan çalıştırmak için `false` yapın; bu durumda her isteğe yönetici hakları verilir, bu yüzden yalnızca güvenilir bir ağda kullanın. |
+| `AUTH_ENABLED` | `true` | Oturum açmayı zorunlu kılar. Hiç hesap olmadan çalıştırmak için `false` yapın. Ziyaretçi ardından yapılandırılmış anonim rolle çalışır, varsayılanı admin'dir; bu varsayılanı yalnızca güvenilir bir ağda kullanın. |
+| `ANONYMOUS_ROLE` | `admin` | Kimlik doğrulama kapalıyken yapay anonim kullanıcının alacağı rol. Varsayılan `admin` her istek için tam erişimi korur, önceki davranış budur. `user` gibi kısıtlı bir rol araçları çalıştırabilir, ancak örnek ayarlarını değiştiremez veya kullanıcıları yönetemez; paylaşılan dosya kitaplığı da ziyaretçilerin birbirinin dosyalarını görmemesi için kapatılır. Rolün var olması ve `tools:use` ile `files:own` izinlerini koruması gerekir, aksi halde ziyaretçiler hiçbir şey çalıştıramaz. |
 | `DEFAULT_USERNAME` | `admin` | İlk yönetici hesabının kullanıcı adı. Yalnızca ilk çalıştırmada kullanılır. |
 | `DEFAULT_PASSWORD` | `admin` | İlk yönetici hesabının parolası. İlk oturum açmadan sonra değiştirin. |
 | `MAX_USERS` | `0` (sınırsız) | Kayıtlı kullanıcı hesaplarının en fazla sayısı. Sınırsız için 0 yapın. |

@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 1a0160436110
+i18n_output_hash: 6ca2d5a92455
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Användare kan autentisera sig via flera metoder:
 
 ### Inaktivera autentisering {#disabling-authentication}
 
-Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget används en syntetisk anonym användare med rollen `admin` för alla förfrågningar. Ingen inloggning krävs.
+Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget körs varje förfrågan som en syntetisk anonym användare vars roll kommer från `ANONYMOUS_ROLE` (standard `admin`). Använd en begränsad roll som `user` för en offentlig instans: besökare kan köra verktyg, men det delade filbiblioteket är avstängt och instansens inställningar följer rollens behörigheter. Ingen inloggning krävs i något av fallen.
 
 ::: warning 
-Att inaktivera autentisering ger full administratörsåtkomst till alla som kan nå instansen. Använd endast detta i betrodda miljöer.
+Om `ANONYMOUS_ROLE` lämnas på `admin` får alla som kan nå instansen full administratörsåtkomst. Använd det bara i ett betrott nätverk. En begränsad roll delar fortfarande en identitet och kan därför inte skilja besökare åt; därför förblir biblioteket avstängt.
 :::
 
 ## Inbyggda roller {#built-in-roles}

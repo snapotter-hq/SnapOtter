@@ -22,6 +22,7 @@ import { analyticsEnabled } from "../lib/analytics-gate.js";
 import { isBinarySpawnFailure } from "../lib/binary-overrides.js";
 import { classifyError, reportError, safeFormatTag } from "../lib/error-report.js";
 import { friendlyError } from "../lib/errors.js";
+import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { logger } from "../lib/logger.js";
 import { jobDuration, jobsTotal } from "../lib/metrics.js";
 import { deletePrefix, putObject, putObjectStream } from "../lib/object-storage.js";
@@ -524,7 +525,7 @@ export async function processToolJob(
       // completion-commit fault rolls back the version row and storage charge
       // with the job (#2350).
       let stagedSave: StagedAutoSave = {};
-      if (resultBuffer) {
+      if (resultBuffer && isFileLibraryEnabled()) {
         // Re-check just before the library overwrite, the one write a cancel is
         // most costly to lose to (#2092). The save checks again up to its
         // finalize claim (#2143, #2349).
@@ -543,6 +544,11 @@ export async function processToolJob(
         if (stagedSave.finalizeClaimed) {
           finalizeClaimed = true;
         }
+      } else if (data.fileId && !isFileLibraryEnabled()) {
+        logger.info(
+          { jobId, toolId: data.toolId },
+          "file library is disabled; skipping library auto-save",
+        );
       } else if (data.fileId) {
         logger.info(
           { jobId, toolId: data.toolId, bytes: resultSize },

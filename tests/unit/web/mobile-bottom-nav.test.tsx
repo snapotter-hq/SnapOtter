@@ -1,8 +1,25 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+
+const authState = vi.hoisted(() => ({
+  permissions: ["settings:read"] as string[],
+  libraryEnabled: true,
+}));
+
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    hasPermission: (permission: string) => authState.permissions.includes(permission),
+    libraryEnabled: authState.libraryEnabled,
+  }),
+}));
+
+beforeEach(() => {
+  authState.permissions = ["settings:read"];
+  authState.libraryEnabled = true;
+});
 
 afterEach(() => {
   cleanup();
@@ -69,7 +86,6 @@ describe("MobileBottomNav", () => {
 
   it("renders an svg icon for each navigation item", () => {
     renderNav(() => {});
-
     // All five items (Tools, Automate, Editor, Files, Settings) render inline
     // SVG icons. The Editor icon used to be a CSS-masked <span> that rendered
     // as nothing when its mask asset failed to load; it is now an inline SVG
@@ -81,6 +97,16 @@ describe("MobileBottomNav", () => {
       (a) => a.getAttribute("href") === "/editor",
     );
     expect(editorLink?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("hides Files and Settings on a restricted no-login role (#778)", () => {
+    authState.permissions = ["tools:use", "files:own"];
+    authState.libraryEnabled = false;
+    renderNav(() => {});
+
+    expect(screen.queryByText("Files")).toBeNull();
+    expect(screen.queryByText("Settings")).toBeNull();
+    expect(screen.getByText("Tools")).toBeDefined();
   });
 
   it("nav has backdrop blur and border-top styling", () => {
