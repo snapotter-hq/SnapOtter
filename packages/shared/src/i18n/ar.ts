@@ -6407,6 +6407,8 @@ export const ar: TranslationKeys = {
     downloadFilesZipSize: "تحميل {count} ملفات (ZIP، {size})",
     downloadTypeSize: "تحميل {type} ({size})",
     copyImage: "نسخ الصورة",
+    useAsInput: "استخدام النتيجة كمدخل",
+    useAsInputActive: "المدخل هو النتيجة السابقة",
     nextSteps: "التالي",
     nextStepsHint: "تابع بالملف نفسه",
     automationPromptTitle: "هل تريد حفظ هذا التسلسل؟",

@@ -6254,6 +6254,8 @@ export const th: TranslationKeys = {
     downloadFilesZipSize: "ดาวน์โหลด {count} ไฟล์ (ZIP, {size})",
     downloadTypeSize: "ดาวน์โหลด {type} ({size})",
     copyImage: "คัดลอกรูปภาพ",
+    useAsInput: "ใช้ผลลัพธ์เป็นข้อมูลนำเข้า",
+    useAsInputActive: "ข้อมูลนำเข้าคือผลลัพธ์ก่อนหน้า",
     nextSteps: "ถัดไป",
     nextStepsHint: "ทำต่อกับไฟล์เดิม",
     automationPromptTitle: "บันทึกลำดับนี้ไหม",

@@ -173,6 +173,20 @@ function revokeEntries(entries: FileEntry[]): void {
   }
 }
 
+/**
+ * One step of the "use result as input" history: the entry exactly as it was
+ * before its result became the source. Undo restores it wholesale, so the
+ * previous source bytes and its result come back together (#5411).
+ */
+export interface PromotionStep {
+  entryId: string;
+  entry: FileEntry;
+}
+
+function revokePromotionSteps(steps: PromotionStep[]): void {
+  for (const step of steps) revokeEntries([step.entry]);
+}
+
 // ---------------------------------------------------------------------------
 // Derived state helpers
 // ---------------------------------------------------------------------------
@@ -206,6 +220,41 @@ function deriveFiles(entries: FileEntry[]): File[] {
   }
   prevFiles = entries.map((e) => e.file);
   return prevFiles;
+}
+
+type StoreGet = () => FileState;
+type StoreSet = (patch: Partial<FileState>) => void;
+
+/**
+ * Formats the browser cannot decode get a renderable preview and true pixel
+ * dimensions from the server. Runs after the entry lands so the raw file is
+ * usable immediately; a result that no longer matches its entry is dropped
+ * and its object URL released.
+ */
+function loadServerPreview(entryId: string, file: File, get: StoreGet, set: StoreSet): void {
+  fetchDecodedPreview(file).then((result) => {
+    const state = get();
+    const index = state.entries.findIndex((entry) => entry.id === entryId && entry.file === file);
+    if (index === -1) {
+      if (result?.url) revokePreviewUrl(result.url);
+      return;
+    }
+    const updated = [...state.entries];
+    const oldBlobUrl = updated[index].blobUrl;
+    updated[index] = {
+      ...updated[index],
+      previewLoading: false,
+      ...(result
+        ? {
+            blobUrl: result.url,
+            originalWidth: result.originalWidth,
+            originalHeight: result.originalHeight,
+          }
+        : {}),
+    };
+    if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
+    set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +293,8 @@ interface FileState {
    * user leaves the tool, even if the next route keeps the files (#1994).
    */
   stopCount: number;
+  /** Every promotion still undoable, oldest first; see `promoteResult`. */
+  promotionStack: PromotionStep[];
 
   // Derived from entries (selected entry fields)
   readonly files: File[];
@@ -286,6 +337,10 @@ interface FileState {
   setJobId: (id: string) => void;
   setProcessedUrl: (url: string | null, previewUrl?: string | null) => void;
   setSizes: (original: number, processed: number) => void;
+  /** Swap the result for the source so the same tool can run again on it. */
+  promoteResult: (entryId: string, file: File, opts?: { serverFileId?: string }) => void;
+  /** Restore the entry as it was before its latest promotion. */
+  undoPromotion: (entryId?: string) => void;
   undoProcessing: () => void;
   stopRuns: () => void;
   reset: () => void;
@@ -305,6 +360,7 @@ export const useFileStore = create<FileState>((set, get) => ({
   librarySaveMode: "new",
   lastSavedLibraryFileId: null,
   stopCount: 0,
+  promotionStack: [],
 
   // Initial derived values (empty state)
   files: [],
@@ -319,6 +375,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       file_count: files.length,
     });
     revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
     const entries = files.map(createEntry);
     set({
       entries,
@@ -327,6 +384,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       error: null,
       activeJobId: null,
       cancelCurrentJob: null,
+      promotionStack: [],
       // The previous run's zip describes files that are no longer loaded.
       batchZipBlob: null,
       batchZipFilename: null,
@@ -339,34 +397,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       ...deriveSelected(entries, 0),
     });
     // Async: decode HEIC/HEIF files for browser preview
-    for (let i = 0; i < entries.length; i++) {
-      if (needsServerPreview(entries[i].file)) {
-        const entryId = entries[i].id;
-        const file = entries[i].file;
-        fetchDecodedPreview(file).then((result) => {
-          const state = get();
-          const idx = state.entries.findIndex((e) => e.id === entryId && e.file === file);
-          if (idx === -1) {
-            if (result?.url) revokePreviewUrl(result.url);
-            return;
-          }
-          const updated = [...state.entries];
-          const oldBlobUrl = updated[idx].blobUrl;
-          updated[idx] = {
-            ...updated[idx],
-            previewLoading: false,
-            ...(result
-              ? {
-                  blobUrl: result.url,
-                  originalWidth: result.originalWidth,
-                  originalHeight: result.originalHeight,
-                }
-              : {}),
-          };
-          if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
-          set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
-        });
-      }
+    for (const entry of entries) {
+      if (needsServerPreview(entry.file)) loadServerPreview(entry.id, entry.file, get, set);
     }
   },
 
@@ -393,34 +425,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       ...deriveSelected(entries, idx),
     });
     // Async: decode HEIC/HEIF files for browser preview
-    for (let j = 0; j < newEntries.length; j++) {
-      if (needsServerPreview(newEntries[j].file)) {
-        const entryId = newEntries[j].id;
-        const file = newEntries[j].file;
-        fetchDecodedPreview(file).then((result) => {
-          const state = get();
-          const foundIdx = state.entries.findIndex((e) => e.id === entryId && e.file === file);
-          if (foundIdx === -1) {
-            if (result?.url) revokePreviewUrl(result.url);
-            return;
-          }
-          const updated = [...state.entries];
-          const oldBlobUrl = updated[foundIdx].blobUrl;
-          updated[foundIdx] = {
-            ...updated[foundIdx],
-            previewLoading: false,
-            ...(result
-              ? {
-                  blobUrl: result.url,
-                  originalWidth: result.originalWidth,
-                  originalHeight: result.originalHeight,
-                }
-              : {}),
-          };
-          if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
-          set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
-        });
-      }
+    for (const entry of newEntries) {
+      if (needsServerPreview(entry.file)) loadServerPreview(entry.id, entry.file, get, set);
     }
   },
 
@@ -432,6 +438,8 @@ export const useFileStore = create<FileState>((set, get) => ({
     URL.revokeObjectURL(removed.blobUrl);
     if (removed.processedUrl) URL.revokeObjectURL(removed.processedUrl);
     if (removed.processedPreviewUrl) URL.revokeObjectURL(removed.processedPreviewUrl);
+    const removedSteps = get().promotionStack.filter((step) => step.entryId === removed.id);
+    revokePromotionSteps(removedSteps);
 
     const newEntries = entries.filter((_, i) => i !== index);
     let newIndex = selectedIndex;
@@ -445,6 +453,7 @@ export const useFileStore = create<FileState>((set, get) => ({
     set({
       entries: newEntries,
       selectedIndex: newIndex,
+      promotionStack: get().promotionStack.filter((step) => step.entryId !== removed.id),
       // Removing a file means the previous batch zip no longer matches the file set (#1806).
       batchZipBlob: null,
       batchZipFilename: null,
@@ -635,6 +644,85 @@ export const useFileStore = create<FileState>((set, get) => ({
 
   setLastSavedLibraryFileId: (id) => set({ lastSavedLibraryFileId: id }),
 
+  promoteResult: (entryId, file, opts) => {
+    const { entries, selectedIndex, promotionStack } = get();
+    const index = entries.findIndex((entry) => entry.id === entryId);
+    if (index === -1) return;
+    const previous = entries[index];
+    const modality = detectModalityFromMime(file.type);
+    const updated = [...entries];
+    updated[index] = {
+      ...previous,
+      file,
+      blobUrl: URL.createObjectURL(file),
+      previewLoading: needsServerPreview(file),
+      processedUrl: null,
+      processedPreviewUrl: null,
+      processedFilename: null,
+      processedSize: null,
+      resultNotes: null,
+      originalSize: file.size,
+      originalWidth: null,
+      originalHeight: null,
+      status: "pending",
+      claimed: false,
+      error: null,
+      errorCategory: null,
+      errorCode: null,
+      // A saved result becomes the file the next auto-save derives from; an
+      // unsaved one must not keep the old source's library id.
+      serverFileId: opts?.serverFileId,
+      modality,
+      previewKind: previewKindFor(modality),
+    };
+    set({
+      entries: updated,
+      promotionStack: [...promotionStack, { entryId, entry: previous }],
+      // The previous batch zip describes results that are no longer the output.
+      batchZipBlob: null,
+      batchZipFilename: null,
+      batchZipClaimed: false,
+      processing: false,
+      lastSavedLibraryFileId: null,
+      files: deriveFiles(updated),
+      ...deriveSelected(updated, selectedIndex),
+    });
+    // A result in a browser-undecodable format (HEIC, TIFF, ...) still needs a
+    // renderable preview and its true pixel dimensions for the next tool.
+    if (needsServerPreview(file)) loadServerPreview(entryId, file, get, set);
+  },
+
+  undoPromotion: (entryId) => {
+    const { entries, selectedIndex, promotionStack } = get();
+    const targetId = entryId ?? entries[selectedIndex]?.id;
+    if (!targetId) return;
+    let latest = -1;
+    for (let i = 0; i < promotionStack.length; i++) {
+      if (promotionStack[i].entryId === targetId) latest = i;
+    }
+    if (latest === -1) return;
+    const step = promotionStack[latest];
+    const nextStack = promotionStack.filter((_, i) => i !== latest);
+    const index = entries.findIndex((entry) => entry.id === step.entryId);
+    if (index === -1) {
+      revokePromotionSteps([step]);
+      set({ promotionStack: nextStack });
+      return;
+    }
+    const current = entries[index];
+    URL.revokeObjectURL(current.blobUrl);
+    if (current.processedUrl) URL.revokeObjectURL(current.processedUrl);
+    if (current.processedPreviewUrl) URL.revokeObjectURL(current.processedPreviewUrl);
+    const updated = [...entries];
+    updated[index] = step.entry;
+    set({
+      entries: updated,
+      promotionStack: nextStack,
+      files: deriveFiles(updated),
+      ...deriveSelected(updated, selectedIndex),
+    });
+  },
+
   undoProcessing: () => {
     const { entries, selectedIndex } = get();
     for (const entry of entries) {
@@ -674,6 +762,7 @@ export const useFileStore = create<FileState>((set, get) => ({
 
   reset: () => {
     revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
     prevFiles = [];
     set({
       entries: [],
@@ -687,6 +776,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       cancelCurrentJob: null,
       librarySaveMode: "new",
       lastSavedLibraryFileId: null,
+      promotionStack: [],
       files: [],
       ...deriveSelected([], 0),
     });

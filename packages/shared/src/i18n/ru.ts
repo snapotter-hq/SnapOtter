@@ -6439,6 +6439,8 @@ export const ru: TranslationKeys = {
     downloadFilesZipSize: "Скачать {count} файлов (ZIP, {size})",
     downloadTypeSize: "Скачать {type} ({size})",
     copyImage: "Копировать изображение",
+    useAsInput: "Использовать результат как входные данные",
+    useAsInputActive: "Входные данные: предыдущий результат",
     nextSteps: "Далее",
     nextStepsHint: "Продолжить с тем же файлом",
     automationPromptTitle: "Сохранить эту цепочку?",

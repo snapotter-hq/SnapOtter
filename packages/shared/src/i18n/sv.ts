@@ -6375,6 +6375,8 @@ export const sv: TranslationKeys = {
     downloadFilesZipSize: "Ladda ner {count} filer (ZIP, {size})",
     downloadTypeSize: "Ladda ner {type} ({size})",
     copyImage: "Kopiera bild",
+    useAsInput: "Använd resultatet som indata",
+    useAsInputActive: "Indata är föregående resultat",
     nextSteps: "Nästa",
     nextStepsHint: "Fortsätt med samma fil",
     automationPromptTitle: "Spara den här sekvensen?",

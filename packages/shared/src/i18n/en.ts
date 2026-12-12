@@ -6291,6 +6291,8 @@ export const en = {
     downloadFilesZipSize: "Download {count} files (ZIP, {size})",
     downloadTypeSize: "Download {type} ({size})",
     copyImage: "Copy image",
+    useAsInput: "Use result as input",
+    useAsInputActive: "Input is the previous result",
     nextSteps: "Next",
     nextStepsHint: "Continue with the same file",
     automationPromptTitle: "Keep this sequence?",
