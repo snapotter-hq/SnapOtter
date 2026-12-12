@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: d64ae756a23a
+i18n_output_hash: b00db173fc65
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 같은 값이 `DEFAULT_PASSWORD`로 `/opt/snapotter_data/.env`에도 들어 있습니다. 이 변수는 처음 실행할 때 계정을 만드는 데만 쓰이므로, 앱에서 비밀번호를 이미 바꿨다면 이 파일은 더 이상 실제 비밀번호와 일치하지 않습니다.
+
+## 관리형 PostgreSQL과 컨테이너 내 Redis {#managed-postgres-embedded-redis}
+
+일부 플랫폼은 내장 PostgreSQL을 호스팅할 수 없습니다. 데이터 디렉터리에 로컬 POSIX 파일 시스템이 필요하고, SMB 또는 NFS 볼륨에서는 실패하거나 손상됩니다. Azure Container Apps가 그중 하나입니다. 그런 환경에서는 단일 컨테이너를 `DATABASE_URL`이 관리형 PostgreSQL을 가리키도록 하고 `REDIS_URL`을 설정하지 않은 채로 실행하세요. 그러면 컨테이너는 Redis와 앱만 시작하고 `initdb`를 건너뛰며 `/data/postgres`를 쓰지 않습니다.
 
 ## 하드웨어 요구 사항 {#hardware-requirements}
 

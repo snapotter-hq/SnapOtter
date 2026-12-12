@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: bfc059d6d026
+i18n_output_hash: 2aced6857753
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ Aşağıdaki iki boolean değişken yalnızca `true` ve `false` değerlerini kab
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` veya `s3`. S3 ve MinIO, s3_storage özelliğini içeren bir lisansın yanı sıra aşağıdaki `S3_*` değişkenlerini gerektirir. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL bağlantı dizesi ve her isteğin sunulduğu bağlantı. 2.3.0 ve sonrasında `DATABASE_MIGRATION_URL` değerini de ayarlayın; bu durumda bu bağlantı, uygulamanın tabloları üzerinde yalnızca DML yetkisine sahip olan en düşük yetkili çalışma zamanı rolü olur. Compose yığını bunu `postgres` servisine yönlendirir; gömülü modu kullanmak için bunu (`REDIS_URL` ile birlikte) ayarlamadan bırakın. Bir unix soketi üzerinden bağlanmak için soket dizinini `host` içinde, `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` örneğindeki gibi belirtin ve o dizini konteynere bağlayın. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL bağlantı dizesi ve her isteğin sunulduğu bağlantı. 2.3.0 ve sonrasında `DATABASE_MIGRATION_URL` değerini de ayarlayın; bu durumda bu bağlantı, uygulamanın tabloları üzerinde yalnızca DML yetkisine sahip olan en düşük yetkili çalışma zamanı rolü olur. Compose yığını bunu `postgres` servisine yönlendirir; ayarlamadan bırakın; konteynerdeki PostgreSQL başlar ve `REDIS_URL` Redis'i ayrıca belirler. Bir unix soketi üzerinden bağlanmak için soket dizinini `host` içinde, `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` örneğindeki gibi belirtin ve o dizini konteynere bağlayın. |
 | `DATABASE_MIGRATION_URL` | (boş) | Yalnızca açılış sırasında, migrasyonları çalıştırmak ve çalışma zamanı rolüne yetki vermek için kullanılan, ilk istekten önce kapatılan yetkili bağlantı. Boş bırakırsanız SnapOtter tek rolle çalışır ve her iki işi de `DATABASE_URL` yapar. Bkz. [En düşük yetkili roller](/tr/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis bağlantı dizesi (BullMQ iş kuyrukları için kullanılır). Compose bunu `redis` servisine yönlendirir. Bir unix soketi için `unix:///run/redis/redis.sock?db=5` kullanın (Redis parola istiyorsa `&password=...` ekleyin) ve soketi konteynere bağlayın. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | İşleme sırasında geçici dosyalar için dizin. Otomatik olarak temizlenir. İmaj `/tmp/workspace` değerini ayarlar. |
@@ -78,11 +78,11 @@ Yalnızca `STORAGE_MODE=s3` olduğunda okunur. Zorunlu üç değişkenden biri e
 
 ### Gömülü mod {#embedded-mode}
 
-İmajı `DATABASE_URL` ve `REDIS_URL` olmadan çalıştırırsanız imaj, konteynerin içinde kendi PostgreSQL 17 ve Redis'ini başlatır; ikisi de loopback'e bağlıdır ve tüm veriler `/data` biriminde durur. Bu, hızlı başlangıç, homelab ve 1.x'ten yükseltmeler için tek komutluk `docker run` deneyimini geri getirir. Bu bir kolaylık yoludur, üretim dağıtımı değildir: üretimde ayrı PostgreSQL ve Redis içeren 3 konteynerli Compose yığınını çalıştırın. Gömülü mod konteynerin root olarak çalışmasını gerektirir ve keyfi UID kullanan çalışma zamanlarıyla (OpenShift, Kubernetes `runAsNonRoot`) uyumsuzdur; orada Compose kullanın.
+İmajı `DATABASE_URL` ve `REDIS_URL` olmadan çalıştırırsanız imaj, konteynerin içinde kendi PostgreSQL 17 ve Redis'ini başlatır; ikisi de loopback'e bağlıdır ve tüm veriler `/data` biriminde durur. Her hizmet kendi değişkenini izler: `DATABASE_URL`'i yönetilen bir PostgreSQL'e yönlendirin ve `REDIS_URL`'i ayarlamadan bırakın; böylece konteynerde yalnızca Redis kalır, tersi de geçerlidir. Azure Container Apps gibi kalıcı birimleri SMB olan platformların ihtiyaç duyduğu biçim budur: PostgreSQL veri dizinini oraya koyamaz, Redis'in ise böyle bir sınırı yoktur; önyükleme SMB/CIFS üzerindeki veri dizinini `DATABASE_URL`'i adlandıran bir hatayla reddeder. Bu, hızlı başlangıç, homelab ve 1.x'ten yükseltmeler için tek komutluk `docker run` deneyimini geri getirir. Bu bir kolaylık yoludur, üretim dağıtımı değildir: üretimde ayrı PostgreSQL ve Redis içeren 3 konteynerli Compose yığınını çalıştırın. Gömülü mod konteynerin root olarak çalışmasını gerektirir ve keyfi UID kullanan çalışma zamanlarıyla (OpenShift, Kubernetes `runAsNonRoot`) uyumsuzdur; orada Compose kullanın.
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `EMBEDDED` | `auto` | `DATABASE_URL` ve `REDIS_URL` ikisi de ayarlı değilse otomatik olarak etkinleşir. Kapatmak için `0` yapın (bu durumda harici bir `DATABASE_URL`/`REDIS_URL` ayarlı değilse uygulama, konteyner içinde sessizce bir veritabanı başlatmak yerine hemen hata verir). |
+| `EMBEDDED` | `auto` | URL'si ayarlı olmayan veritabanını konteynerde başlatır: ikisi de ayarlı değilse ikisi de çalışır, biri ayarlıysa diğer hizmet burada kalır. Kapatmak için `0` yapın (bu durumda harici bir `DATABASE_URL`/`REDIS_URL` ayarlı değilse uygulama, konteyner içinde sessizce bir veritabanı başlatmak yerine hemen hata verir). |
 | `REDIS_MAXMEMORY` | `512mb` | Gömülü Redis için bellek sınırı (yalnızca gömülü mod). Raspberry Pi gibi belleği kısıtlı ana makinelerde düşürün. |
 | `EMBEDDED_PG_PORT` | `5432` | Gömülü PostgreSQL için loopback portu (yalnızca gömülü mod). Bunu yalnızca konteyner, 5432 portunun dolu olduğu bir ağı paylaşıyorsa değiştirin; örneğin `--network host`. `EMBEDDED_REDIS_PORT` değerinden farklı ve 1023'ten büyük olmalıdır, çünkü PostgreSQL, ana makine ağında ayrıcalıklı bir porta bağlanamayan ayrıcalıksız bir kullanıcı olarak çalışır. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Gömülü Redis için aynısı; o da ayrıcalıksız bir kullanıcı olarak çalışır. |

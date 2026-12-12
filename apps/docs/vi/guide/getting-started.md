@@ -1,9 +1,9 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: e7bcbb4aa509
+i18n_output_hash: 8e8674d428a1
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Bắt đầu {#getting-started}
@@ -24,7 +24,7 @@ Sau đó mở [http://localhost:1349](http://localhost:1349) và đăng nhập b
 
 Giờ hãy mở một công cụ. Chọn một công cụ từ thanh bên, hoặc vào thẳng [Resize](http://localhost:1349/image/resize), thả một ảnh vào và tải kết quả về.
 
-Vậy là xong phần cài đặt. Container duy nhất này chạy mọi thứ cần thiết: khi không đặt [`DATABASE_URL`](/vi/guide/configuration#env-database-url), nó tự khởi động PostgreSQL và Redis riêng trên giao diện loopback (chế độ nhúng) và lưu toàn bộ dữ liệu trong volume `SnapOtter-data`. Đây là cách nhanh nhất để thử SnapOtter hoặc tự lưu trữ trên homelab. Chế độ nhúng chạy với quyền root (mặc định) và tự động tắt ngay khi bạn đặt `DATABASE_URL`. Với môi trường production, hãy dùng [stack Docker Compose](#docker-compose), nơi PostgreSQL và Redis chạy trong các container riêng.
+Vậy là xong phần cài đặt. Container duy nhất này chạy mọi thứ cần thiết: khi không đặt [`DATABASE_URL`](/vi/guide/configuration#env-database-url), nó tự khởi động PostgreSQL và Redis riêng trên giao diện loopback (chế độ nhúng) và lưu toàn bộ dữ liệu trong volume `SnapOtter-data`. Đây là cách nhanh nhất để thử SnapOtter hoặc tự lưu trữ trên homelab. Chế độ nhúng chạy với quyền root (mặc định) và tắt theo từng dịch vụ khi bạn đặt `DATABASE_URL` hoặc `REDIS_URL`, nên PostgreSQL được quản lý có thể ở bên ngoài trong khi Redis vẫn ở đây. Với môi trường production, hãy dùng [stack Docker Compose](#docker-compose), nơi PostgreSQL và Redis chạy trong các container riêng.
 
 Kết quả của các job không được lưu trong volume dữ liệu, nên chúng biến mất khi container được thay thế (ví dụ khi nâng cấp image) và liên kết tải xuống của chúng ngừng hoạt động. Mục [Giữ lại kết quả job](/vi/guide/deployment#keeping-job-output) trong hướng dẫn Triển khai giải thích cách giữ lại chúng.
 

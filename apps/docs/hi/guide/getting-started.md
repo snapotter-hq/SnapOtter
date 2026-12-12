@@ -1,9 +1,9 @@
 ---
 description: "SnapOtter को Docker के साथ एक ही कमांड में इंस्टॉल करें, साइन इन करें और अपना पहला tool खोलें। इसमें GPU acceleration, छोटी मशीनें, Docker Compose और source से build शामिल हैं।"
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: bcd889a99dc5
+i18n_output_hash: 7f174cad87b2
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # शुरू करें {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 अब कोई tool खोलें। Sidebar से एक चुनें, या सीधे [Resize](http://localhost:1349/image/resize) पर जाएँ, कोई image डालें और नतीजा डाउनलोड करें।
 
-बस, इंस्टॉल पूरा। यह एक container वह सब कुछ चलाता है जिसकी उसे ज़रूरत है: [`DATABASE_URL`](/hi/guide/configuration#env-database-url) सेट न होने पर यह loopback interface पर अपना PostgreSQL और Redis शुरू करता है (embedded मोड) और सारा डेटा `SnapOtter-data` volume में रखता है। SnapOtter को आज़माने या homelab पर self-host करने का यह सबसे तेज़ तरीका है। Embedded मोड root के रूप में चलता है (डिफ़ॉल्ट) और `DATABASE_URL` सेट करते ही अपने आप बंद हो जाता है। Production के लिए [Docker Compose stack](#docker-compose) का उपयोग करें, जिसमें PostgreSQL और Redis अपने अलग containers में रहते हैं।
+बस, इंस्टॉल पूरा। यह एक container वह सब कुछ चलाता है जिसकी उसे ज़रूरत है: [`DATABASE_URL`](/hi/guide/configuration#env-database-url) सेट न होने पर यह loopback interface पर अपना PostgreSQL और Redis शुरू करता है (embedded मोड) और सारा डेटा `SnapOtter-data` volume में रखता है। SnapOtter को आज़माने या homelab पर self-host करने का यह सबसे तेज़ तरीका है। Embedded मोड root के रूप में चलता है (डिफ़ॉल्ट) और `DATABASE_URL` या `REDIS_URL` सेट करने पर प्रति सेवा बंद होता है, इसलिए प्रबंधित PostgreSQL बाहर रह सकता है जबकि Redis यहीं रहता है। Production के लिए [Docker Compose stack](#docker-compose) का उपयोग करें, जिसमें PostgreSQL और Redis अपने अलग containers में रहते हैं।
 
 जॉब के नतीजे डेटा वॉल्यूम में नहीं रखे जाते, इसलिए कंटेनर बदलने पर (जैसे इमेज अपग्रेड के समय) वे गायब हो जाते हैं और उनके डाउनलोड लिंक काम करना बंद कर देते हैं। डिप्लॉयमेंट गाइड का [जॉब आउटपुट सुरक्षित रखना](/hi/guide/deployment#keeping-job-output) सेक्शन बताता है कि उन्हें कैसे सुरक्षित रखें।
 

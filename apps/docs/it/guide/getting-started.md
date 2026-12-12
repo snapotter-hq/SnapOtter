@@ -1,9 +1,9 @@
 ---
 description: "Installa SnapOtter con Docker in un solo comando, accedi e apri il tuo primo strumento. Copre accelerazione GPU, macchine piccole, Docker Compose e compilazione dai sorgenti."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: ab27bc362b6e
+i18n_output_hash: 40010959dcd4
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Per iniziare {#getting-started}
@@ -24,7 +24,7 @@ Poi apri [http://localhost:1349](http://localhost:1349) e accedi con `admin` / `
 
 Ora apri uno strumento. Sceglilo dalla barra laterale, oppure vai direttamente a [Ridimensiona](http://localhost:1349/image/resize), trascina un'immagine e scarica il risultato.
 
-Questa è l'intera installazione. Questo singolo container esegue tutto ciò che serve: se non è impostato [`DATABASE_URL`](/it/guide/configuration#env-database-url), avvia PostgreSQL e Redis in proprio sull'interfaccia di loopback (modalità incorporata) e conserva tutti i dati nel volume `SnapOtter-data`. È il modo più rapido per provare SnapOtter o per ospitarlo in un homelab. La modalità incorporata viene eseguita come root (impostazione predefinita) e si disattiva automaticamente non appena imposti `DATABASE_URL`. Per la produzione, usa lo [stack Docker Compose](#docker-compose), che mantiene PostgreSQL e Redis in container separati.
+Questa è l'intera installazione. Questo singolo container esegue tutto ciò che serve: se non è impostato [`DATABASE_URL`](/it/guide/configuration#env-database-url), avvia PostgreSQL e Redis in proprio sull'interfaccia di loopback (modalità incorporata) e conserva tutti i dati nel volume `SnapOtter-data`. È il modo più rapido per provare SnapOtter o per ospitarlo in un homelab. La modalità incorporata viene eseguita come root (impostazione predefinita) e si disattiva per singolo servizio non appena imposti `DATABASE_URL` o `REDIS_URL`, così un PostgreSQL gestito può restare fuori mentre Redis resta qui. Per la produzione, usa lo [stack Docker Compose](#docker-compose), che mantiene PostgreSQL e Redis in container separati.
 
 I risultati dei job non vengono conservati nel volume dei dati, quindi scompaiono quando il container viene sostituito (per esempio con l'aggiornamento dell'immagine) e i relativi link di download smettono di funzionare. [Conservare l'output dei job](/it/guide/deployment#keeping-job-output) nella guida alla distribuzione spiega come mantenerli.
 

@@ -1,8 +1,8 @@
 ---
 description: "جميع متغيرات البيئة في SnapOtter مع قيمها الافتراضية. اضبط المصادقة والتخزين ونماذج الذكاء الاصطناعي والتحليلات وغيرها."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 385a77431f2f
+i18n_output_hash: 1a0c0b3e04b4
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ i18n_hash_version: 2
 | المتغير | القيمة الافتراضية | الوصف |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` أو `s3`. يحتاج S3 وMinIO إلى ترخيص يتضمن الميزة s3_storage إضافةً إلى متغيرات `S3_*` أدناه. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | سلسلة اتصال PostgreSQL، وهي الاتصال الذي تُخدَّم عليه كل الطلبات. في الإصدار 2.3.0 وما بعده، اضبط `DATABASE_MIGRATION_URL` أيضًا فيصبح هذا دور وقت التشغيل ذا الحد الأدنى من الصلاحيات، ويملك DML على جداول التطبيق ولا شيء غير ذلك. تشير حزمة Compose به إلى خدمتها `postgres`؛ اتركه غير مضبوط (مع `REDIS_URL`) للحصول على الوضع المدمج. للاتصال عبر unix socket، اذكر دليل المقبس في `host`، كما في `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`، وركّب ذلك الدليل داخل الحاوية. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | سلسلة اتصال PostgreSQL، وهي الاتصال الذي تُخدَّم عليه كل الطلبات. في الإصدار 2.3.0 وما بعده، اضبط `DATABASE_MIGRATION_URL` أيضًا فيصبح هذا دور وقت التشغيل ذا الحد الأدنى من الصلاحيات، ويملك DML على جداول التطبيق ولا شيء غير ذلك. تشير حزمة Compose به إلى خدمتها `postgres`؛ اتركه غير مضبوط لتبدأ PostgreSQL داخل الحاوية، و`REDIS_URL` يحدد Redis بشكل مستقل. للاتصال عبر unix socket، اذكر دليل المقبس في `host`، كما في `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`، وركّب ذلك الدليل داخل الحاوية. |
 | `DATABASE_MIGRATION_URL` | (فارغ) | اتصال مميز يُستخدم أثناء الإقلاع فقط لتشغيل الترحيلات ومنح الصلاحيات لدور وقت التشغيل، ثم يُغلق قبل أول طلب. اتركه فارغًا ليعمل SnapOtter بدور واحد، ويؤدي `DATABASE_URL` المهمتين معًا. راجع [الأدوار ذات الحد الأدنى من الصلاحيات](/ar/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | سلسلة اتصال Redis (تُستخدم لطوابير مهام BullMQ). يشير Compose بها إلى خدمته `redis`. للاتصال عبر unix socket، استخدم `unix:///run/redis/redis.sock?db=5` (وأضف `&password=...` إن احتاج Redis إليها) وركّب المقبس داخل الحاوية. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | دليل للملفات المؤقتة أثناء المعالجة. يُنظَّف تلقائيًا. تضبط الصورة `/tmp/workspace`. |
@@ -78,11 +78,11 @@ i18n_hash_version: 2
 
 ### الوضع المدمج {#embedded-mode}
 
-شغّل الصورة دون `DATABASE_URL` ودون `REDIS_URL` فتبدأ PostgreSQL 17 وRedis الخاصين بها داخل الحاوية، مرتبطين بواجهة loopback، وتكون كل البيانات على وحدة `/data`. وهذا يعيد تجربة الأمر الواحد `docker run` للبدء السريع والمختبر المنزلي والترقية من 1.x. إنه مسار للراحة وليس نشرًا للإنتاج: في الإنتاج شغّل حزمة Compose المكوّنة من 3 حاويات مع PostgreSQL وRedis منفصلين. يتطلب الوضع المدمج تشغيل الحاوية بصلاحية root ولا يتوافق مع بيئات التشغيل ذات UID العشوائي (OpenShift وKubernetes `runAsNonRoot`)؛ استخدم Compose هناك.
+شغّل الصورة دون `DATABASE_URL` ودون `REDIS_URL` فتبدأ PostgreSQL 17 وRedis الخاصين بها داخل الحاوية، مرتبطين بواجهة loopback، وتكون كل البيانات على وحدة `/data`. تتبع كل خدمة متغيّرها: اضبط `DATABASE_URL` على PostgreSQL مُدار واترك `REDIS_URL` غير مضبوط لتبقى Redis فقط في الحاوية، أو العكس. هذا هو الشكل الذي تحتاجه منصة بأقراص SMB، مثل Azure Container Apps، حيث لا تستطيع PostgreSQL وضع دليل بياناتها بينما لا يملك Redis هذا القيد؛ ويرفض الإقلاع دليل بيانات على SMB/CIFS بخطأ يذكر `DATABASE_URL`. وهذا يعيد تجربة الأمر الواحد `docker run` للبدء السريع والمختبر المنزلي والترقية من 1.x. إنه مسار للراحة وليس نشرًا للإنتاج: في الإنتاج شغّل حزمة Compose المكوّنة من 3 حاويات مع PostgreSQL وRedis منفصلين. يتطلب الوضع المدمج تشغيل الحاوية بصلاحية root ولا يتوافق مع بيئات التشغيل ذات UID العشوائي (OpenShift وKubernetes `runAsNonRoot`)؛ استخدم Compose هناك.
 
 | المتغير | القيمة الافتراضية | الوصف |
 |---|---|---|
-| `EMBEDDED` | `auto` | يُفعَّل تلقائيًا عندما يكون `DATABASE_URL` و`REDIS_URL` غير مضبوطين. اضبطه على `0` لتعطيله (عندها يفشل التطبيق سريعًا إن لم يُضبط `DATABASE_URL`/`REDIS_URL` خارجي، بدل أن يبدأ بصمت قاعدة بيانات داخل الحاوية). |
+| `EMBEDDED` | `auto` | يبدأ قاعدة البيانات داخل الحاوية التي لم يُضبط عنوان URL الخاص بها، لذا ترك الاثنين غير مضبوطين يشغّل الاثنتين، وضبط أحد العنوانين يترك الخدمة الأخرى هنا. اضبطه على `0` لتعطيله (عندها يفشل التطبيق سريعًا إن لم يُضبط `DATABASE_URL`/`REDIS_URL` خارجي، بدل أن يبدأ بصمت قاعدة بيانات داخل الحاوية). |
 | `REDIS_MAXMEMORY` | `512mb` | حد الذاكرة لـ Redis المدمج (في الوضع المدمج فقط). اخفضه على المضيفات محدودة الذاكرة مثل Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | منفذ loopback لـ PostgreSQL المدمج (في الوضع المدمج فقط). غيّره فقط عندما تتشارك الحاوية شبكة يكون فيها المنفذ 5432 مشغولًا، كما في `--network host`. يجب أن يختلف عن `EMBEDDED_REDIS_PORT` وأن يكون أكبر من 1023، لأن PostgreSQL يعمل بمستخدم غير مميز لا يمكنه الربط بمنفذ مميز على شبكة المضيف. |
 | `EMBEDDED_REDIS_PORT` | `6379` | الأمر نفسه لـ Redis المدمج، الذي يعمل هو أيضًا بمستخدم غير مميز. |

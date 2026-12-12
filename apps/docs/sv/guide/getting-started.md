@@ -1,9 +1,9 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: ed22cb0d1626
+i18n_output_hash: dd53e113b0b1
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Kom igång {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Öppna nu ett verktyg. Välj ett i sidofältet, eller gå direkt till [Ändra storlek](http://localhost:1349/image/resize), släpp in en bild och ladda ner resultatet.
 
-Det är hela installationen. Den här enda containern kör allt den behöver: utan [`DATABASE_URL`](/sv/guide/configuration#env-database-url) startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av automatiskt så snart du anger `DATABASE_URL`. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
+Det är hela installationen. Den här enda containern kör allt den behöver: utan [`DATABASE_URL`](/sv/guide/configuration#env-database-url) startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av per tjänst så snart du anger `DATABASE_URL` eller `REDIS_URL`, så en hanterad PostgreSQL kan ligga utanför medan Redis stannar här. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
 
 Jobbresultat sparas inte i datavolymen, så de försvinner när containern byts ut (vid en avbildsuppgradering, till exempel) och deras nedladdningslänkar slutar fungera. [Behålla jobbresultat](/sv/guide/deployment#keeping-job-output) i driftsättningsguiden visar hur du behåller dem.
 

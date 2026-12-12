@@ -1,9 +1,9 @@
 ---
 description: "ثبّت SnapOtter باستخدام Docker بأمر واحد، وسجّل الدخول، وافتح أول أداة. يشمل تسريع GPU والأجهزة الصغيرة وDocker Compose والبناء من المصدر."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 9fd92dd82211
+i18n_output_hash: 796c44055bb3
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # البدء {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 الآن افتح أداة. اختر واحدة من الشريط الجانبي، أو انتقل مباشرة إلى [تغيير الحجم](http://localhost:1349/image/resize)، وأفلت صورة، ونزّل النتيجة.
 
-هذا هو التثبيت كله. تشغّل هذه الحاوية الواحدة كل ما تحتاج إليه: عند عدم ضبط [`DATABASE_URL`](/ar/guide/configuration#env-database-url)، تبدأ PostgreSQL وRedis الخاصتين بها على واجهة loopback (الوضع المضمَّن) وتحفظ جميع البيانات في وحدة التخزين `SnapOtter-data`. وهي أسرع طريقة لتجربة SnapOtter أو استضافته ذاتياً على خادم منزلي. يعمل الوضع المضمَّن بصلاحيات root (الافتراضي) ويتوقف تلقائياً بمجرد ضبط `DATABASE_URL`. للإنتاج، استخدم [حزمة Docker Compose](#docker-compose) التي تُبقي PostgreSQL وRedis في حاويتيهما الخاصتين.
+هذا هو التثبيت كله. تشغّل هذه الحاوية الواحدة كل ما تحتاج إليه: عند عدم ضبط [`DATABASE_URL`](/ar/guide/configuration#env-database-url)، تبدأ PostgreSQL وRedis الخاصتين بها على واجهة loopback (الوضع المضمَّن) وتحفظ جميع البيانات في وحدة التخزين `SnapOtter-data`. وهي أسرع طريقة لتجربة SnapOtter أو استضافته ذاتياً على خادم منزلي. يعمل الوضع المضمَّن بصلاحيات root (الافتراضي) ويتوقف لكل خدمة على حدة عند ضبط `DATABASE_URL` أو `REDIS_URL`، لذا يمكن أن تكون PostgreSQL المُدارة خارج الحاوية بينما تبقى Redis هنا. للإنتاج، استخدم [حزمة Docker Compose](#docker-compose) التي تُبقي PostgreSQL وRedis في حاويتيهما الخاصتين.
 
 لا تُحفظ نتائج المهام في وحدة تخزين البيانات، لذا تختفي عند استبدال الحاوية (عند ترقية الصورة مثلًا) وتتوقف روابط تنزيلها عن العمل. يشرح قسم [الاحتفاظ بمخرجات المهام](/ar/guide/deployment#keeping-job-output) في دليل النشر كيفية الاحتفاظ بها.
 

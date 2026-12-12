@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: d711606ea9f7
+i18n_output_hash: bf96f8ec1ad9
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ i18n_hash_version: 2
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 或 `s3`。S3 和 MinIO 需要包含 s3_storage 功能的许可证，以及下面的 `S3_*` 变量。 |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 连接字符串，也是处理每个请求所用的连接。在 2.3.0 及更高版本中，同时设置 `DATABASE_MIGRATION_URL` 后，它会成为最小权限的运行时角色，只拥有应用数据表上的 DML 权限，别无其他。Compose 栈将它指向其 `postgres` 服务；将它（连同 `REDIS_URL`）保持未设置即可进入内置模式。要通过 unix 套接字连接，请在 `host` 中指明套接字目录，如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，并将该目录挂载到容器中。 |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 连接字符串，也是处理每个请求所用的连接。在 2.3.0 及更高版本中，同时设置 `DATABASE_MIGRATION_URL` 后，它会成为最小权限的运行时角色，只拥有应用数据表上的 DML 权限，别无其他。Compose 栈将它指向其 `postgres` 服务；保持未设置即可启动容器内的 PostgreSQL；`REDIS_URL` 单独决定 Redis。要通过 unix 套接字连接，请在 `host` 中指明套接字目录，如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，并将该目录挂载到容器中。 |
 | `DATABASE_MIGRATION_URL` | （空） | 特权连接，仅在启动期间用于运行迁移并授权给运行时角色，然后在第一个请求之前关闭。留空时，SnapOtter 以单一角色运行，由 `DATABASE_URL` 承担这两项工作。参见[最小权限角色](/zh-CN/guide/database#least-privilege-roles)。 |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 连接字符串（用于 BullMQ 作业队列）。Compose 将其指向其 `redis` 服务。对于 unix 套接字，请使用 `unix:///run/redis/redis.sock?db=5`（如果 Redis 需要密码，请添加 `&password=...`），并将套接字挂载到容器中。 |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 处理期间用于存放临时文件的目录。会自动清理。镜像将其设置为 `/tmp/workspace`。 |
@@ -78,11 +78,11 @@ i18n_hash_version: 2
 
 ### 内置模式 {#embedded-mode}
 
-在不设置 `DATABASE_URL` 和 `REDIS_URL` 的情况下运行镜像，它会在容器内启动自己的 PostgreSQL 17 和 Redis，绑定到回环地址，所有数据都放在 `/data` 卷上。这恢复了用于快速开始、家庭实验室以及从 1.x 升级的单命令 `docker run` 体验。它是一条便利路径，而不是生产部署：生产环境请运行带有独立 PostgreSQL 和 Redis 的 3 容器 Compose 栈。内置模式要求以 root 身份运行容器，与任意 UID 运行时（OpenShift、Kubernetes `runAsNonRoot`）不兼容；在这些环境请使用 Compose。
+在不设置 `DATABASE_URL` 和 `REDIS_URL` 的情况下运行镜像，它会在容器内启动自己的 PostgreSQL 17 和 Redis，绑定到回环地址，所有数据都放在 `/data` 卷上。每项服务各自遵循对应的变量：将 `DATABASE_URL` 指向托管 PostgreSQL 并保持 `REDIS_URL` 未设置，就只让 Redis 留在容器内，反之亦然。这正是持久卷使用 SMB 挂载的平台所需要的形态，例如 Azure Container Apps：PostgreSQL 无法把数据目录放在那里，而 Redis 没有这个限制。启动时会拒绝位于 SMB/CIFS 上的数据目录，并在错误中点名 `DATABASE_URL`。这恢复了用于快速开始、家庭实验室以及从 1.x 升级的单命令 `docker run` 体验。它是一条便利路径，而不是生产部署：生产环境请运行带有独立 PostgreSQL 和 Redis 的 3 容器 Compose 栈。内置模式要求以 root 身份运行容器，与任意 UID 运行时（OpenShift、Kubernetes `runAsNonRoot`）不兼容；在这些环境请使用 Compose。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `EMBEDDED` | `auto` | 当 `DATABASE_URL` 和 `REDIS_URL` 都未设置时自动启用。设为 `0` 可禁用它（此时如果没有设置外部的 `DATABASE_URL`/`REDIS_URL`，应用会快速失败，而不是悄悄启动容器内的数据库）。 |
+| `EMBEDDED` | `auto` | 启动 URL 未设置的那个容器内数据库：两个都不设置就都启动，只设置一个则另一个服务仍在这里运行。设为 `0` 可禁用它（此时如果没有设置外部的 `DATABASE_URL`/`REDIS_URL`，应用会快速失败，而不是悄悄启动容器内的数据库）。 |
 | `REDIS_MAXMEMORY` | `512mb` | 内置 Redis 的内存上限（仅限内置模式）。在 Raspberry Pi 等内存受限的主机上请调低它。 |
 | `EMBEDDED_PG_PORT` | `5432` | 内置 PostgreSQL 的回环端口（仅限内置模式）。仅当容器共享的网络中 5432 已被占用时才需要更改，例如 `--network host`。它必须不同于 `EMBEDDED_REDIS_PORT` 且大于 1023，因为 PostgreSQL 以非特权用户身份运行，无法在主机网络上绑定特权端口。 |
 | `EMBEDDED_REDIS_PORT` | `6379` | 同上，针对内置 Redis，它同样以非特权用户身份运行。 |

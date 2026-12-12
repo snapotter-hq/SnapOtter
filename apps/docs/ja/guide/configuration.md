@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 4a87e69e456e
+i18n_output_hash: 17d5f974ca9b
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ i18n_hash_version: 2
 | 変数 | デフォルト | 説明 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` または `s3`。S3 と MinIO には s3_storage 機能を含むライセンスに加えて、以下の `S3_*` 変数が必要です。 |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 接続文字列であり、すべてのリクエストが処理される接続です。2.3.0 以降では `DATABASE_MIGRATION_URL` も設定すると、こちらはアプリのテーブルに対する DML のみを持つ最小権限のランタイムロールになります。Compose スタックではこれを自身の `postgres` サービスに向けます。組み込みモードにするには、（`REDIS_URL` と併せて）未設定のままにします。unix ソケットで接続するには、`host` にソケットのディレクトリを `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` のように指定し、そのディレクトリをコンテナにマウントします。 |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 接続文字列であり、すべてのリクエストが処理される接続です。2.3.0 以降では `DATABASE_MIGRATION_URL` も設定すると、こちらはアプリのテーブルに対する DML のみを持つ最小権限のランタイムロールになります。Compose スタックではこれを自身の `postgres` サービスに向けます。未設定のままにするとコンテナ内の PostgreSQL が起動します。`REDIS_URL` は Redis を別個に決めます。unix ソケットで接続するには、`host` にソケットのディレクトリを `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` のように指定し、そのディレクトリをコンテナにマウントします。 |
 | `DATABASE_MIGRATION_URL` | (空) | 特権接続で、起動時にのみマイグレーションの実行とランタイムロールへの権限付与に使用され、最初のリクエストの前に切断されます。空のままにすると SnapOtter は単一ロールで動作し、`DATABASE_URL` が両方の役割を担います。[最小権限ロール](/ja/guide/database#least-privilege-roles)を参照してください。 |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 接続文字列（BullMQ ジョブキューに使用）。Compose ではこれを自身の `redis` サービスに向けます。unix ソケットの場合は `unix:///run/redis/redis.sock?db=5` を使い（Redis にパスワードが必要なら `&password=...` を追加）、ソケットをコンテナにマウントします。 |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 処理中の一時ファイル用ディレクトリ。自動的にクリーンアップされます。イメージでは `/tmp/workspace` が設定されます。 |
@@ -78,11 +78,11 @@ i18n_hash_version: 2
 
 ### 組み込みモード {#embedded-mode}
 
-`DATABASE_URL` も `REDIS_URL` も指定せずにイメージを実行すると、コンテナ内で独自の PostgreSQL 17 と Redis を起動し、ループバックにバインドして、すべてのデータを `/data` ボリューム上に置きます。これにより、クイックスタート、ホームラボ、1.x からのアップグレード向けに、ワンコマンドの `docker run` 体験が復活します。これは利便性のための手段であり、本番デプロイではありません。本番環境では、PostgreSQL と Redis を分離した 3 コンテナの Compose スタックを実行してください。組み込みモードはコンテナを root として実行する必要があり、任意 UID のランタイム（OpenShift、Kubernetes `runAsNonRoot`）とは互換性がありません。その場合は Compose を使用してください。
+`DATABASE_URL` も `REDIS_URL` も指定せずにイメージを実行すると、コンテナ内で独自の PostgreSQL 17 と Redis を起動し、ループバックにバインドして、すべてのデータを `/data` ボリューム上に置きます。各サービスはそれぞれの変数に従います。`DATABASE_URL` をマネージド PostgreSQL に向けて `REDIS_URL` を未設定のままにすると、Redis だけがコンテナ内で動きます（逆も同様です）。Azure Container Apps のように永続ボリュームが SMB マウントのプラットフォームでは、PostgreSQL はデータディレクトリを置けませんが Redis にはその制限がないため、この形が必要です。SMB/CIFS 上のデータディレクトリは、`DATABASE_URL` を示すエラーで起動時に拒否されます。これにより、クイックスタート、ホームラボ、1.x からのアップグレード向けに、ワンコマンドの `docker run` 体験が復活します。これは利便性のための手段であり、本番デプロイではありません。本番環境では、PostgreSQL と Redis を分離した 3 コンテナの Compose スタックを実行してください。組み込みモードはコンテナを root として実行する必要があり、任意 UID のランタイム（OpenShift、Kubernetes `runAsNonRoot`）とは互換性がありません。その場合は Compose を使用してください。
 
 | 変数 | デフォルト | 説明 |
 |---|---|---|
-| `EMBEDDED` | `auto` | `DATABASE_URL` と `REDIS_URL` の両方が未設定の場合に自動で有効になります。無効にするには `0` に設定します（その場合、外部の `DATABASE_URL`/`REDIS_URL` が設定されていなければ、アプリはコンテナ内データベースを黙って起動する代わりに即座に失敗します）。 |
+| `EMBEDDED` | `auto` | URL が未設定のデータベースをコンテナ内で起動します。両方とも未設定なら両方が起動し、片方だけ設定すると、もう一方のサービスはここで動きます。無効にするには `0` に設定します（その場合、外部の `DATABASE_URL`/`REDIS_URL` が設定されていなければ、アプリはコンテナ内データベースを黙って起動する代わりに即座に失敗します）。 |
 | `REDIS_MAXMEMORY` | `512mb` | 組み込み Redis のメモリ上限（組み込みモードのみ）。Raspberry Pi のようなメモリ制約のあるホストでは下げてください。 |
 | `EMBEDDED_PG_PORT` | `5432` | 組み込みの PostgreSQL が使うループバックポートです（組み込みモードのみ）。`--network host` のように、5432 がすでに使われているネットワークをコンテナが共有している場合にのみ変更してください。PostgreSQL はホストネットワーク上で特権ポートにバインドできない非特権ユーザーとして動作するため、この値は `EMBEDDED_REDIS_PORT` と異なり、かつ 1023 より大きくなければなりません。 |
 | `EMBEDDED_REDIS_PORT` | `6379` | 同上で、組み込みの Redis 用です。Redis も非特権ユーザーとして動作します。 |

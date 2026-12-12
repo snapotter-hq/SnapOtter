@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: ca9ef70e0570
+i18n_output_hash: a7b1cd7aafb8
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 Samma värde finns i `DEFAULT_PASSWORD` i `/opt/snapotter_data/.env`. Den variabeln skapar bara kontot vid första körningen, så om du sedan har ändrat lösenordet i appen stämmer filen inte längre med det.
+
+## Hanterad PostgreSQL med Redis i containern {#managed-postgres-embedded-redis}
+
+Vissa plattformar kan inte vara värd för den inbäddade PostgreSQL: dess datakatalog kräver ett lokalt POSIX-filsystem, och en SMB- eller NFS-volym misslyckas eller förstör den. Azure Container Apps är en av dem. Kör där den enda containern med `DATABASE_URL` mot en hanterad PostgreSQL och lämna `REDIS_URL` osatt: containern startar då bara Redis och appen, hoppar över `initdb` och skriver aldrig `/data/postgres`.
 
 ## Maskinvarukrav {#hardware-requirements}
 

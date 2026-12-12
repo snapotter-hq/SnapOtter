@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 4b32cc2d848e
+i18n_output_hash: f6419d490517
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bấ
 | Biến | Mặc định | Mô tả |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` hoặc `s3`. S3 và MinIO cần giấy phép có tính năng s3_storage cùng các biến `S3_*` bên dưới. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó (cùng với `REDIS_URL`) để dùng chế độ nhúng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó để PostgreSQL trong container khởi động; `REDIS_URL` quyết định Redis riêng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
 | `DATABASE_MIGRATION_URL` | (trống) | Kết nối có đặc quyền, chỉ dùng trong lúc khởi động để chạy migration và cấp quyền cho vai trò runtime, sau đó đóng trước yêu cầu đầu tiên. Để trống thì SnapOtter chạy với một vai trò duy nhất, với `DATABASE_URL` đảm nhiệm cả hai việc. Xem [Vai trò đặc quyền tối thiểu](/vi/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Chuỗi kết nối Redis (dùng cho hàng đợi công việc BullMQ). Compose trỏ biến này đến dịch vụ `redis` của nó. Với unix socket, dùng `unix:///run/redis/redis.sock?db=5` (thêm `&password=...` nếu Redis cần) và mount socket vào container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Thư mục cho các tệp tạm trong lúc xử lý. Được dọn dẹp tự động. Image đặt `/tmp/workspace`. |
@@ -78,11 +78,11 @@ Chỉ được đọc khi `STORAGE_MODE=s3`. Thiếu bất kỳ biến nào tron
 
 ### Chế độ nhúng {#embedded-mode}
 
-Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
+Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Mỗi dịch vụ theo biến riêng của nó: trỏ `DATABASE_URL` đến PostgreSQL được quản lý và để trống `REDIS_URL` để chỉ giữ Redis trong container, hoặc ngược lại. Đây là hình dạng mà nền tảng có volume SMB cần, như Azure Container Apps, nơi PostgreSQL không thể đặt thư mục dữ liệu nhưng Redis không có giới hạn đó; quá trình khởi động từ chối thư mục dữ liệu trên SMB/CIFS bằng lỗi nêu tên `DATABASE_URL`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `EMBEDDED` | `auto` | Tự động bật khi cả `DATABASE_URL` và `REDIS_URL` đều chưa được đặt. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
+| `EMBEDDED` | `auto` | Khởi động cơ sở dữ liệu trong container mà URL của nó chưa được đặt: nếu không đặt cả hai, cả hai sẽ chạy; nếu đặt một cái, dịch vụ còn lại vẫn chạy tại đây. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
 | `REDIS_MAXMEMORY` | `512mb` | Giới hạn bộ nhớ cho Redis nhúng (chỉ ở chế độ nhúng). Hạ thấp nó trên các máy chủ bị hạn chế bộ nhớ như Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Cổng loopback cho PostgreSQL nhúng (chỉ ở chế độ nhúng). Chỉ đổi nó khi container dùng chung một mạng mà cổng 5432 đã bị chiếm, chẳng hạn `--network host`. Nó phải khác `EMBEDDED_REDIS_PORT` và lớn hơn 1023, vì PostgreSQL chạy dưới một người dùng không có đặc quyền, không thể bind vào cổng đặc quyền trên mạng host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Tương tự, cho Redis nhúng, vốn cũng chạy dưới một người dùng không có đặc quyền. |

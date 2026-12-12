@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 9b738cd3482a
+i18n_output_hash: 42f5a43354c1
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 Aynı değer, `DEFAULT_PASSWORD` olarak `/opt/snapotter_data/.env` içinde de bulunur. Bu değişken hesabı yalnızca ilk çalıştırmada oluşturur; dolayısıyla parolayı sonradan uygulamada değiştirdiyseniz dosya artık onunla eşleşmez.
+
+## Konteynerde Redis ile yönetilen PostgreSQL {#managed-postgres-embedded-redis}
+
+Bazı platformlar gömülü PostgreSQL'i barındıramaz: veri dizini yerel bir POSIX dosya sistemi gerektirir ve SMB veya NFS birimi başarısız olur ya da veriyi bozar. Azure Container Apps bunlardan biridir. Oralarda tek konteyneri `DATABASE_URL` yönetilen bir PostgreSQL'e işaret edecek şekilde ve `REDIS_URL` ayarlanmadan çalıştırın: konteyner yalnızca Redis'i ve uygulamayı başlatır, `initdb`'yi atlar ve `/data/postgres` dizinine hiç yazmaz.
 
 ## Donanım Gereksinimleri {#hardware-requirements}
 

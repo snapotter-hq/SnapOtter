@@ -4,9 +4,10 @@
 //
 // Unlike the Playwright e2e-docker specs (which talk to an already-running
 // container), these drive `docker run`/`stop` directly to exercise the container
-// lifecycle: bare-run boot, restart persistence, clean shutdown, the non-root and
-// partial-config fail-fast guards, the 1.x SQLite auto-detect upgrade, the
-// Postgres major-version refusal, and a read-only root with tmpfs on /run and /tmp.
+// lifecycle: bare-run boot, restart persistence, clean shutdown, the non-root
+// guard, the per-database external/in-container split, the 1.x SQLite auto-detect
+// upgrade, the Postgres major-version refusal, and a read-only root with tmpfs
+// on /run and /tmp.
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -173,6 +174,29 @@ async function waitExited(timeoutMs) {
 
 const countMatches = (haystack, re) => (haystack.match(re) || []).length;
 
+// Poll for a line in the container log. Used by the mixed-mode section, where
+// the process to wait for is the entrypoint, not the app.
+async function waitForLog(re, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (re.test(dockerLogs(NAME))) return true;
+    await sleep(2000);
+  }
+  return false;
+}
+
+const execOk = (args) =>
+  spawnSync("docker", ["exec", NAME, ...args], { encoding: "utf-8" }).status === 0;
+
+async function waitForExec(args, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (execOk(args)) return true;
+    await sleep(2000);
+  }
+  return false;
+}
+
 const SAMPLE_PNG = fileURLToPath(new URL("../fixtures/image/formats/sample.png", import.meta.url));
 
 // Resizes the sample PNG and returns the size of the file the API hands back,
@@ -323,19 +347,57 @@ async function main() {
     ? ok("non-root rejected with guidance")
     : bad("non-root not rejected");
 
-  // 5. Partial config fails fast.
-  console.log("\n[5] partial-config fail-fast");
-  combined([
-    "run",
-    "--rm",
+  // 5. One database external, the other in the container. This is the shape
+  //    Azure Container Apps needs (#1104, #730): DATABASE_URL points at managed
+  //    Postgres while Redis still runs here, because Postgres cannot use the
+  //    SMB volume that platform mounts. The reverse falls out of the same rule.
+  console.log("\n[5] mixed mode: one database external");
+  cleanup();
+  createVolume();
+  // An unreachable URL keeps the boot in the entrypoint's wait loop after it
+  // has already pruned the service tree, which is what this section inspects.
+  // No real Postgres is needed to prove Postgres is not started here.
+  runEmbeddedContainer([
     "-e",
-    "REDIS_URL=redis://x:6379",
-    "-e",
-    "SNAPOTTER_TELEMETRY=0",
-    IMAGE,
-  ]).includes("set BOTH DATABASE_URL and REDIS_URL")
-    ? ok("partial config rejected")
-    : bad("partial config not rejected");
+    "DATABASE_URL=postgres://snapotter:snapotter@127.0.0.1:59999/snapotter",
+  ]);
+  (await waitForLog(/In-container services: Redis\./, 60000))
+    ? ok("external Postgres reported, in-container Redis kept")
+    : bad(`mixed-mode banner missing:\n${dockerLogs(NAME).slice(-2000)}`);
+  !dockerLogs(NAME).includes("set BOTH DATABASE_URL and REDIS_URL")
+    ? ok("one URL no longer rejected")
+    : bad("partial config still rejected");
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/postgres"]) &&
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/postgres-ready"])
+    ? ok("in-container Postgres detached from the s6 tree")
+    : bad("in-container Postgres still in the s6 tree");
+  execOk(["test", "-e", "/etc/s6-overlay/s6-rc.d/redis"])
+    ? ok("in-container Redis still in the s6 tree")
+    : bad("in-container Redis missing from the s6 tree");
+  execOk(["test", "!", "-e", "/data/postgres"])
+    ? ok("no Postgres data directory was created")
+    : bad("initdb ran for an external Postgres");
+  dockerLogs(NAME).includes("Waiting for Postgres...")
+    ? ok("entrypoint waited on the operator's Postgres")
+    : bad("entrypoint skipped the external Postgres wait");
+  quiet(["exec", NAME, "cat", "/run/snapotter-embedded-services"]).trim() === "redis"
+    ? ok("the boot recorded which service runs here")
+    : bad("service record does not name redis");
+
+  // The reverse: external Redis, in-container Postgres. Nothing waits on the
+  // Redis URL, so Postgres has to come up from its own s6 gate.
+  replaceEmbeddedContainer(["-e", "REDIS_URL=redis://127.0.0.1:59999"]);
+  (await waitForExec(["pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", "snapotter"], 180000))
+    ? ok("in-container Postgres answers while Redis is external")
+    : bad(`in-container Postgres never answered:\n${dockerLogs(NAME).slice(-2000)}`);
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/redis"]) &&
+  execOk(["test", "!", "-e", "/data/redis"])
+    ? ok("in-container Redis detached and its directory absent")
+    : bad("in-container Redis still present");
+  quiet(["exec", NAME, "cat", "/run/snapotter-embedded-services"]).trim() === "postgres"
+    ? ok("the boot recorded the reverse split")
+    : bad("service record does not name postgres");
+  cleanup();
 
   // 6. 1.x SQLite auto-detect upgrade: a /data/snapotter.db present with no
   //    SQLITE_MIGRATE_PATH set is auto-imported on first boot. Seed all 10 tables

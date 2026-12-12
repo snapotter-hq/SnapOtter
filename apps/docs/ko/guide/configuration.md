@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 0b032def4282
+i18n_output_hash: 1b07bc0d7f1e
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ i18n_hash_version: 2
 | 변수 | 기본값 | 설명 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 또는 `s3`입니다. S3와 MinIO를 쓰려면 s3_storage 기능이 포함된 라이선스와 아래의 `S3_*` 변수가 필요합니다. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 연결 문자열이며, 모든 요청이 처리되는 연결입니다. 2.3.0 이상에서는 `DATABASE_MIGRATION_URL`도 함께 설정하면 이 변수가 최소 권한 런타임 역할이 되어, 앱 테이블에 대한 DML 권한만 가집니다. Compose 스택은 이 변수를 `postgres` 서비스로 연결합니다. 임베디드 모드를 쓰려면 이 변수를 (`REDIS_URL`과 함께) 설정하지 않은 채로 두세요. 유닉스 소켓으로 연결하려면 `host`에 소켓 디렉터리를 지정하고(예: `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`) 그 디렉터리를 컨테이너에 마운트하세요. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 연결 문자열이며, 모든 요청이 처리되는 연결입니다. 2.3.0 이상에서는 `DATABASE_MIGRATION_URL`도 함께 설정하면 이 변수가 최소 권한 런타임 역할이 되어, 앱 테이블에 대한 DML 권한만 가집니다. Compose 스택은 이 변수를 `postgres` 서비스로 연결합니다. 설정하지 않은 채로 두면 컨테이너 안의 PostgreSQL이 시작됩니다. `REDIS_URL`은 Redis를 따로 결정합니다. 유닉스 소켓으로 연결하려면 `host`에 소켓 디렉터리를 지정하고(예: `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`) 그 디렉터리를 컨테이너에 마운트하세요. |
 | `DATABASE_MIGRATION_URL` | (비어 있음) | 부팅 중에만 마이그레이션을 실행하고 런타임 역할에 권한을 부여하는 데 쓰는 권한 있는 연결이며, 첫 요청 전에 닫힙니다. 비워 두면 SnapOtter는 단일 역할로 실행되며 `DATABASE_URL`이 두 작업을 모두 맡습니다. [최소 권한 역할](/ko/guide/database#least-privilege-roles)을 참고하세요. |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 연결 문자열입니다(BullMQ 작업 큐에 사용). Compose는 이 변수를 `redis` 서비스로 연결합니다. 유닉스 소켓에는 `unix:///run/redis/redis.sock?db=5`을 사용하고(Redis에 필요하면 `&password=...` 추가) 소켓을 컨테이너에 마운트하세요. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 처리 중 임시 파일을 두는 디렉터리입니다. 자동으로 정리됩니다. 이미지는 `/tmp/workspace`을 설정합니다. |
@@ -78,11 +78,11 @@ i18n_hash_version: 2
 
 ### 임베디드 모드 {#embedded-mode}
 
-`DATABASE_URL`과 `REDIS_URL` 없이 이미지를 실행하면 컨테이너 안에서 PostgreSQL 17과 Redis를 직접 시작합니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 이렇게 하면 빠른 시작, 홈랩, 1.x에서의 업그레이드를 위한 한 줄 `docker run` 환경이 되살아납니다. 이것은 편의를 위한 경로이며 프로덕션 배포용이 아닙니다. 프로덕션에서는 PostgreSQL과 Redis를 분리한 3컨테이너 Compose 스택을 실행하세요. 임베디드 모드는 컨테이너를 root로 실행해야 하며, 임의 UID 런타임(OpenShift, Kubernetes `runAsNonRoot`)과는 호환되지 않으므로 그런 환경에서는 Compose를 사용하세요.
+`DATABASE_URL`과 `REDIS_URL` 없이 이미지를 실행하면 컨테이너 안에서 PostgreSQL 17과 Redis를 직접 시작합니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 각 서비스는 자신의 변수를 따릅니다. `DATABASE_URL`을 관리형 PostgreSQL로 지정하고 `REDIS_URL`을 설정하지 않으면 Redis만 컨테이너에서 실행되며, 그 반대도 같습니다. Azure Container Apps처럼 영구 볼륨이 SMB 마운트인 플랫폼에서는 PostgreSQL이 데이터 디렉터리를 둘 수 없지만 Redis에는 그런 제한이 없어 이 형태가 필요합니다. SMB/CIFS에 있는 데이터 디렉터리는 `DATABASE_URL`을 안내하는 오류와 함께 부팅 시 거부됩니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 이렇게 하면 빠른 시작, 홈랩, 1.x에서의 업그레이드를 위한 한 줄 `docker run` 환경이 되살아납니다. 이것은 편의를 위한 경로이며 프로덕션 배포용이 아닙니다. 프로덕션에서는 PostgreSQL과 Redis를 분리한 3컨테이너 Compose 스택을 실행하세요. 임베디드 모드는 컨테이너를 root로 실행해야 하며, 임의 UID 런타임(OpenShift, Kubernetes `runAsNonRoot`)과는 호환되지 않으므로 그런 환경에서는 Compose를 사용하세요.
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `EMBEDDED` | `auto` | `DATABASE_URL`와 `REDIS_URL`가 둘 다 설정되지 않았을 때 자동으로 켜집니다. `0`로 설정하면 끌 수 있으며, 이 경우 외부 `DATABASE_URL`/`REDIS_URL`가 없으면 앱이 컨테이너 내부 데이터베이스를 조용히 시작하는 대신 즉시 실패합니다. |
+| `EMBEDDED` | `auto` | URL이 설정되지 않은 데이터베이스를 컨테이너 안에서 시작합니다. 둘 다 설정하지 않으면 둘 다 실행되고, 한쪽만 설정하면 다른 서비스는 여기서 실행됩니다. `0`로 설정하면 끌 수 있으며, 이 경우 외부 `DATABASE_URL`/`REDIS_URL`가 없으면 앱이 컨테이너 내부 데이터베이스를 조용히 시작하는 대신 즉시 실패합니다. |
 | `REDIS_MAXMEMORY` | `512mb` | 임베디드 Redis의 메모리 상한입니다(임베디드 모드 전용). Raspberry Pi처럼 메모리가 제한된 호스트에서는 값을 낮추세요. |
 | `EMBEDDED_PG_PORT` | `5432` | 임베디드 PostgreSQL의 루프백 포트입니다(임베디드 모드 전용). `--network host`처럼 5432번 포트가 이미 사용 중인 네트워크를 컨테이너가 공유할 때만 변경하세요. PostgreSQL은 호스트 네트워크에서 특권 포트에 바인딩할 수 없는 비특권 사용자로 실행되므로, 이 값은 `EMBEDDED_REDIS_PORT`와 달라야 하며 1023보다 커야 합니다. |
 | `EMBEDDED_REDIS_PORT` | `6379` | 임베디드 Redis에 대한 같은 설정입니다. Redis도 비특권 사용자로 실행됩니다. |

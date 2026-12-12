@@ -1,9 +1,9 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 88b27bfa0af7
+i18n_output_hash: 6516fb970e22
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Pierwsze kroki {#getting-started}
@@ -24,7 +24,7 @@ Następnie należy otworzyć [http://localhost:1349](http://localhost:1349) i za
 
 Teraz można otworzyć narzędzie. Wystarczy wybrać jedno z paska bocznego albo przejść od razu do [Zmiany rozmiaru](http://localhost:1349/image/resize), upuścić obraz i pobrać wynik.
 
-To cała instalacja. Ten pojedynczy kontener uruchamia wszystko, czego potrzebuje: bez ustawionego [`DATABASE_URL`](/pl/guide/configuration#env-database-url) startuje własne PostgreSQL i Redis na interfejsie loopback (tryb wbudowany) i przechowuje wszystkie dane w woluminie `SnapOtter-data`. To najszybszy sposób na wypróbowanie SnapOtter lub samodzielne hostowanie w domowym laboratorium. Tryb wbudowany działa jako root (domyślnie) i wyłącza się automatycznie, gdy tylko zostanie ustawione `DATABASE_URL`. W środowisku produkcyjnym należy użyć [stosu Docker Compose](#docker-compose), który trzyma PostgreSQL i Redis w osobnych kontenerach.
+To cała instalacja. Ten pojedynczy kontener uruchamia wszystko, czego potrzebuje: bez ustawionego [`DATABASE_URL`](/pl/guide/configuration#env-database-url) startuje własne PostgreSQL i Redis na interfejsie loopback (tryb wbudowany) i przechowuje wszystkie dane w woluminie `SnapOtter-data`. To najszybszy sposób na wypróbowanie SnapOtter lub samodzielne hostowanie w domowym laboratorium. Tryb wbudowany działa jako root (domyślnie) i wyłącza się dla każdej usługi osobno, gdy ustawisz `DATABASE_URL` lub `REDIS_URL`, więc zarządzany PostgreSQL może działać na zewnątrz, a Redis pozostaje tutaj. W środowisku produkcyjnym należy użyć [stosu Docker Compose](#docker-compose), który trzyma PostgreSQL i Redis w osobnych kontenerach.
 
 Wyniki zadań nie są przechowywane w wolumenie danych, więc znikają po wymianie kontenera (na przykład przy aktualizacji obrazu), a ich linki do pobrania przestają działać. [Zachowywanie wyników zadań](/pl/guide/deployment#keeping-job-output) w przewodniku wdrożenia wyjaśnia, jak je zachować.
 

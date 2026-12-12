@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 895d05644da5
+i18n_output_hash: 0338172de14d
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ i18n_hash_version: 2
 | Variable | डिफ़ॉल्ट | विवरण |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` या `s3`। S3 और MinIO के लिए s3_storage फ़ीचर वाला लाइसेंस और नीचे दिए गए `S3_*` variables चाहिए। |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL कनेक्शन स्ट्रिंग, और वह कनेक्शन जिस पर हर अनुरोध सर्व होता है। 2.3.0 और बाद के संस्करणों में `DATABASE_MIGRATION_URL` भी सेट करें और यह सबसे कम विशेषाधिकार वाली रनटाइम भूमिका बन जाती है, जिसके पास ऐप की तालिकाओं पर केवल DML होता है और कुछ नहीं। Compose स्टैक इसे अपनी `postgres` सेवा की ओर इंगित करता है; embedded मोड पाने के लिए इसे (`REDIS_URL` के साथ) अनसेट छोड़ दें। unix socket पर कनेक्ट करने के लिए socket डायरेक्टरी का नाम `host` में दें, जैसे `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, और उस डायरेक्टरी को कंटेनर में माउंट करें। |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL कनेक्शन स्ट्रिंग, और वह कनेक्शन जिस पर हर अनुरोध सर्व होता है। 2.3.0 और बाद के संस्करणों में `DATABASE_MIGRATION_URL` भी सेट करें और यह सबसे कम विशेषाधिकार वाली रनटाइम भूमिका बन जाती है, जिसके पास ऐप की तालिकाओं पर केवल DML होता है और कुछ नहीं। Compose स्टैक इसे अपनी `postgres` सेवा की ओर इंगित करता है; इसे अनसेट छोड़ दें ताकि कंटेनर का PostgreSQL शुरू हो; `REDIS_URL` Redis के बारे में अलग से तय करता है। unix socket पर कनेक्ट करने के लिए socket डायरेक्टरी का नाम `host` में दें, जैसे `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, और उस डायरेक्टरी को कंटेनर में माउंट करें। |
 | `DATABASE_MIGRATION_URL` | (खाली) | विशेषाधिकार प्राप्त कनेक्शन, जो केवल boot के दौरान migrations चलाने और रनटाइम भूमिका को अनुमतियाँ देने के लिए उपयोग होता है, फिर पहले अनुरोध से पहले बंद हो जाता है। इसे खाली छोड़ें तो SnapOtter एकल-भूमिका में चलता है, जहाँ `DATABASE_URL` दोनों काम करता है। देखें [सबसे कम विशेषाधिकार वाली भूमिकाएँ](/hi/guide/database#least-privilege-roles)। |
 | `REDIS_URL` | `redis://localhost:6379` | Redis कनेक्शन स्ट्रिंग (BullMQ जॉब कतारों के लिए उपयोग होती है)। Compose इसे अपनी `redis` सेवा की ओर इंगित करता है। unix socket के लिए `unix:///run/redis/redis.sock?db=5` का उपयोग करें (Redis को पासवर्ड चाहिए तो `&password=...` जोड़ें) और socket को कंटेनर में माउंट करें। |
 | `WORKSPACE_PATH` | `./tmp/workspace` | प्रोसेसिंग के दौरान अस्थायी फ़ाइलों की डायरेक्टरी। अपने आप साफ़ हो जाती है। इमेज `/tmp/workspace` सेट करती है। |
@@ -78,11 +78,11 @@ i18n_hash_version: 2
 
 ### Embedded मोड {#embedded-mode}
 
-इमेज को `DATABASE_URL` और `REDIS_URL` के बिना चलाएँ और यह कंटेनर के अंदर अपना PostgreSQL 17 और Redis शुरू कर लेता है, जो loopback से बंधे होते हैं और सारा डेटा `/data` वॉल्यूम पर रहता है। यह quick start, homelab और 1.x से अपग्रेड के लिए एक-कमांड वाला `docker run` अनुभव लौटाता है। यह सुविधा का रास्ता है, प्रोडक्शन डिप्लॉयमेंट नहीं: प्रोडक्शन के लिए अलग PostgreSQL और Redis के साथ 3-कंटेनर Compose स्टैक चलाएँ। Embedded मोड के लिए कंटेनर को root के रूप में चलाना ज़रूरी है और यह मनमाने-UID वाले रनटाइम (OpenShift, Kubernetes `runAsNonRoot`) के साथ असंगत है; वहाँ Compose का उपयोग करें।
+इमेज को `DATABASE_URL` और `REDIS_URL` के बिना चलाएँ और यह कंटेनर के अंदर अपना PostgreSQL 17 और Redis शुरू कर लेता है, जो loopback से बंधे होते हैं और सारा डेटा `/data` वॉल्यूम पर रहता है। हर सेवा अपने स्वयं के वेरिएबल का पालन करती है: `DATABASE_URL` को प्रबंधित PostgreSQL पर सेट करें और `REDIS_URL` अनसेट छोड़ें ताकि केवल Redis कंटेनर में रहे, या इसका उल्टा। यह SMB वॉल्यूम वाले प्लेटफ़ॉर्म के लिए आवश्यक रूप है, जैसे Azure Container Apps, जहाँ PostgreSQL अपनी डेटा डायरेक्टरी नहीं रख सकता पर Redis पर यह सीमा नहीं है; बूट SMB/CIFS पर डेटा डायरेक्टरी को `DATABASE_URL` का नाम लेने वाली त्रुटि के साथ अस्वीकार करता है। यह quick start, homelab और 1.x से अपग्रेड के लिए एक-कमांड वाला `docker run` अनुभव लौटाता है। यह सुविधा का रास्ता है, प्रोडक्शन डिप्लॉयमेंट नहीं: प्रोडक्शन के लिए अलग PostgreSQL और Redis के साथ 3-कंटेनर Compose स्टैक चलाएँ। Embedded मोड के लिए कंटेनर को root के रूप में चलाना ज़रूरी है और यह मनमाने-UID वाले रनटाइम (OpenShift, Kubernetes `runAsNonRoot`) के साथ असंगत है; वहाँ Compose का उपयोग करें।
 
 | Variable | डिफ़ॉल्ट | विवरण |
 |---|---|---|
-| `EMBEDDED` | `auto` | जब `DATABASE_URL` और `REDIS_URL` दोनों अनसेट हों तो अपने आप चालू हो जाता है। इसे बंद करने के लिए `0` पर सेट करें (तब ऐप चुपचाप कंटेनर के अंदर डेटाबेस शुरू करने की जगह तुरंत विफल हो जाता है यदि कोई बाहरी `DATABASE_URL`/`REDIS_URL` सेट नहीं है)। |
+| `EMBEDDED` | `auto` | उस कंटेनर-आधारित डेटाबेस को शुरू करता है जिसका URL सेट नहीं है: दोनों सेट न हों तो दोनों चलते हैं, और एक सेट हो तो दूसरी सेवा यहीं रहती है। इसे बंद करने के लिए `0` पर सेट करें (तब ऐप चुपचाप कंटेनर के अंदर डेटाबेस शुरू करने की जगह तुरंत विफल हो जाता है यदि कोई बाहरी `DATABASE_URL`/`REDIS_URL` सेट नहीं है)। |
 | `REDIS_MAXMEMORY` | `512mb` | Embedded Redis की मेमोरी सीमा (केवल embedded मोड में)। Raspberry Pi जैसे कम मेमोरी वाले होस्ट पर इसे घटाएँ। |
 | `EMBEDDED_PG_PORT` | `5432` | Embedded PostgreSQL के लिए loopback पोर्ट (केवल embedded मोड में)। इसे तभी बदलें जब कंटेनर ऐसा नेटवर्क साझा करता हो जहाँ 5432 पहले से उपयोग में है, जैसे `--network host`। यह `EMBEDDED_REDIS_PORT` से अलग और 1023 से ऊपर होना चाहिए, क्योंकि PostgreSQL एक बिना विशेषाधिकार वाले उपयोगकर्ता के रूप में चलता है जो होस्ट नेटवर्क पर किसी विशेषाधिकार प्राप्त पोर्ट से bind नहीं कर सकता। |
 | `EMBEDDED_REDIS_PORT` | `6379` | वही, embedded Redis के लिए, जो भी बिना विशेषाधिकार वाले उपयोगकर्ता के रूप में चलता है। |

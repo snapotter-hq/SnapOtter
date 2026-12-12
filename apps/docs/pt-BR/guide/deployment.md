@@ -1,8 +1,8 @@
 ---
 description: "Implante o SnapOtter em produção com Docker. Requisitos de hardware, configuração de GPU e configurações de proxy reverso para Nginx, Traefik e Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 5e67f6be20c3
+i18n_output_hash: 0ca7402c941c
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 O mesmo valor está em `DEFAULT_PASSWORD` em `/opt/snapotter_data/.env`. Essa variável apenas cria a conta na primeira execução, então, se você já alterou a senha no app, o arquivo deixa de corresponder a ela.
+
+## PostgreSQL gerenciado com Redis no contêiner {#managed-postgres-embedded-redis}
+
+Algumas plataformas não conseguem hospedar o PostgreSQL embutido: seu diretório de dados exige um sistema de arquivos POSIX local, e um volume SMB ou NFS falha ou o corrompe. O Azure Container Apps é uma delas. Nelas, execute o contêiner único com `DATABASE_URL` apontando para um PostgreSQL gerenciado e deixe `REDIS_URL` sem definir: o contêiner inicia apenas o Redis e o app, pula o `initdb` e nunca grava `/data/postgres`.
 
 ## Requisitos de hardware {#hardware-requirements}
 

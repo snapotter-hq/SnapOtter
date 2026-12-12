@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: 8824e41d3549
+i18n_output_hash: fe4e7b4ab869
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ Los dos valores booleanos de abajo solo aceptan `true` y `false`. Cualquier otra
 | Variable | Predeterminado | Descripción |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` o `s3`. S3 y MinIO necesitan una licencia con la función s3_storage, además de las variables `S3_*` de abajo. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Cadena de conexión de PostgreSQL. Es también la conexión con la que se atiende cada solicitud; a partir de la 2.3.0, si estableces también `DATABASE_MIGRATION_URL`, esta pasa a ser el rol de ejecución con privilegios mínimos, con DML sobre las tablas de la app y nada más. La pila de Compose la apunta a su servicio `postgres`; déjala sin establecer (junto con `REDIS_URL`) para obtener el modo embebido. Para conectar por un socket unix, indica el directorio del socket en `host`, como en `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, y monta ese directorio en el contenedor. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Cadena de conexión de PostgreSQL. Es también la conexión con la que se atiende cada solicitud; a partir de la 2.3.0, si estableces también `DATABASE_MIGRATION_URL`, esta pasa a ser el rol de ejecución con privilegios mínimos, con DML sobre las tablas de la app y nada más. La pila de Compose la apunta a su servicio `postgres`; déjala sin establecer para que se inicie el PostgreSQL del contenedor; `REDIS_URL` decide Redis por separado. Para conectar por un socket unix, indica el directorio del socket en `host`, como en `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, y monta ese directorio en el contenedor. |
 | `DATABASE_MIGRATION_URL` | (vacío) | Conexión privilegiada, usada solo durante el arranque para ejecutar las migraciones y conceder los permisos al rol de ejecución, y luego se cierra antes de la primera solicitud. Déjala vacía y SnapOtter funciona con un solo rol, con `DATABASE_URL` haciendo ambas tareas. Consulta [Roles de privilegio mínimo](/es/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Cadena de conexión de Redis (usada para las colas de tareas de BullMQ). Compose la apunta a su servicio `redis`. Para un socket unix, usa `unix:///run/redis/redis.sock?db=5` (añade `&password=...` si Redis lo necesita) y monta el socket en el contenedor. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Directorio para archivos temporales durante el procesamiento. Se limpia automáticamente. La imagen establece `/tmp/workspace`. |
@@ -78,11 +78,11 @@ Solo se leen cuando `STORAGE_MODE=s3`. Si falta alguna de las tres obligatorias,
 
 ### Modo embebido {#embedded-mode}
 
-Ejecuta la imagen sin `DATABASE_URL` ni `REDIS_URL` y arrancará sus propios PostgreSQL 17 y Redis dentro del contenedor, enlazados a loopback, con todos los datos en el volumen `/data`. Esto restaura la experiencia de un solo comando `docker run` para el inicio rápido, el homelab y las actualizaciones desde la 1.x. Es una vía de conveniencia, no un despliegue de producción: para producción, ejecuta la pila de Compose de 3 contenedores con PostgreSQL y Redis separados. El modo embebido requiere ejecutar el contenedor como root y es incompatible con los tiempos de ejecución de UID arbitrario (OpenShift, Kubernetes `runAsNonRoot`); usa Compose en esos casos.
+Ejecuta la imagen sin `DATABASE_URL` ni `REDIS_URL` y arrancará sus propios PostgreSQL 17 y Redis dentro del contenedor, enlazados a loopback, con todos los datos en el volumen `/data`. Cada servicio sigue su propia variable: apunta `DATABASE_URL` a un PostgreSQL gestionado y deja `REDIS_URL` sin establecer para que solo Redis quede en el contenedor, o al revés. Es la forma que necesita una plataforma con volúmenes SMB, como Azure Container Apps, donde PostgreSQL no puede poner su directorio de datos pero Redis no tiene ese límite; el arranque rechaza un directorio de datos en SMB/CIFS con un error que nombra `DATABASE_URL`. Esto restaura la experiencia de un solo comando `docker run` para el inicio rápido, el homelab y las actualizaciones desde la 1.x. Es una vía de conveniencia, no un despliegue de producción: para producción, ejecuta la pila de Compose de 3 contenedores con PostgreSQL y Redis separados. El modo embebido requiere ejecutar el contenedor como root y es incompatible con los tiempos de ejecución de UID arbitrario (OpenShift, Kubernetes `runAsNonRoot`); usa Compose en esos casos.
 
 | Variable | Predeterminado | Descripción |
 |---|---|---|
-| `EMBEDDED` | `auto` | Se activa automáticamente cuando tanto `DATABASE_URL` como `REDIS_URL` están sin establecer. Ponlo a `0` para desactivarlo (la app entonces falla rápido si no hay `DATABASE_URL`/`REDIS_URL` externo establecido, en lugar de arrancar silenciosamente una base de datos dentro del contenedor). |
+| `EMBEDDED` | `auto` | Inicia la base de datos del contenedor cuyo URL no está establecido: sin ninguno de los dos, arrancan ambos, y con uno establecido el otro servicio se queda aquí. Ponlo a `0` para desactivarlo (la app entonces falla rápido si no hay `DATABASE_URL`/`REDIS_URL` externo establecido, en lugar de arrancar silenciosamente una base de datos dentro del contenedor). |
 | `REDIS_MAXMEMORY` | `512mb` | Límite de memoria para el Redis embebido (solo en modo embebido). Redúcelo en hosts con memoria limitada, como una Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Puerto de loopback para el PostgreSQL embebido (solo en modo embebido). Cámbialo solo cuando el contenedor comparta una red en la que el 5432 esté ocupado, como con `--network host`. Debe ser distinto de `EMBEDDED_REDIS_PORT` y mayor que 1023, porque PostgreSQL se ejecuta como un usuario sin privilegios que no puede enlazar un puerto privilegiado en la red del host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Lo mismo, para el Redis embebido, que también se ejecuta como un usuario sin privilegios. |
