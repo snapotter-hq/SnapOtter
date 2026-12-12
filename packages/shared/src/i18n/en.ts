@@ -1186,6 +1186,10 @@ export const en = {
       name: "Waveform Image",
       description: "Generate a waveform visualization as a PNG image",
     },
+    "waveform-to-audio": {
+      name: "Waveform to Audio",
+      description: "Turn a waveform image back into an audio envelope",
+    },
     "audio-metadata": {
       name: "Audio Metadata",
       description: "View, edit, or strip audio tags (ID3)",
@@ -4155,6 +4159,22 @@ export const en = {
       submit: "Generate Waveform",
       submitBatch: "Generate Waveform ({count} files)",
       progressLabel: "Generating waveform",
+    },
+    "waveform-to-audio": {
+      note: "This rebuilds the envelope, not the original recording. A waveform image keeps amplitude over time and loses the original phase and frequency content.",
+      duration: "Duration (seconds)",
+      carrier: "Carrier",
+      carrierTone: "Pitched tone",
+      carrierNoise: "Noise",
+      frequency: "Tone frequency (Hz)",
+      gain: "Gain (dB)",
+      channelMode: "Channels",
+      channelModeMono: "Mono (one waveform)",
+      channelModeStereo: "Stereo (two stacked waveforms)",
+      channelModeHint: "Stereo reads the top waveform as left and the bottom as right.",
+      submit: "Create Audio",
+      submitBatch: "Create Audio ({count} files)",
+      progressLabel: "Creating audio",
     },
     "audio-metadata": {
       strip: "Strip all metadata",

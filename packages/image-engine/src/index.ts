@@ -48,6 +48,12 @@ export {
   signatureForForms,
 } from "./operations/signature-for-forms.js";
 export { stripMetadata } from "./operations/strip-metadata.js";
+export {
+  type ExtractWaveformOptions,
+  extractWaveformEnvelope,
+  type WaveformBounds,
+  type WaveformEnvelope,
+} from "./operations/waveform-envelope.js";
 export * from "./types.js";
 export * from "./utils/metadata.js";
 export * from "./utils/mime.js";

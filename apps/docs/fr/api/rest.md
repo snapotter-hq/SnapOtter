@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: 6c5a5ffdf1d2
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: caae23b69454
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `split-audio` | Diviser l'audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Créateur de sonnerie | `startS`, `durationS` (1-30) |
 | `waveform-image` | Image de forme d'onde | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Forme d'onde vers audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Métadonnées audio | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcrire l'audio (IA) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 

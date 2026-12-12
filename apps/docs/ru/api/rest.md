@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: 20d06a2c6c72
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: 1d26c857bcd4
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | Разделение аудио | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Создание рингтона | `startS`, `durationS` (1-30) |
 | `waveform-image` | Изображение осциллограммы | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Волновая форма в аудио | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Метаданные аудио | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Транскрибация аудио (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 

@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: 2d80ee04688d
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: 5f3328c9bb7b
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `split-audio` | Audio splitsen | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Ringtone-maker | `startS`, `durationS` (1-30) |
 | `waveform-image` | Golfvormafbeelding | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Golfvorm naar audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audiometadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Audio transcriberen (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 

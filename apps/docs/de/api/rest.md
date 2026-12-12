@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: 6c848002f4c0
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: 686fae2aed36
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `split-audio` | Audio aufteilen | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Klingelton-Ersteller | `startS`, `durationS` (1-30) |
 | `waveform-image` | Wellenform-Bild | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Wellenform zu Audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audio-Metadaten | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Audio transkribieren (KI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 

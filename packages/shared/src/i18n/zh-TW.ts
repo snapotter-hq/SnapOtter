@@ -955,6 +955,10 @@ export const zhTW: TranslationKeys = {
       name: "波形圖片",
       description: "產生波形視覺化 PNG 圖片",
     },
+    "waveform-to-audio": {
+      name: "波形轉音訊",
+      description: "將波形圖片還原為音訊包絡",
+    },
     "audio-metadata": {
       name: "音訊中繼資料",
       description: "檢視、編輯或移除音訊標籤 (ID3)",
@@ -3883,6 +3887,22 @@ export const zhTW: TranslationKeys = {
       submit: "產生波形",
       submitBatch: "產生波形（{count} 個檔案）",
       progressLabel: "正在產生波形",
+    },
+    "waveform-to-audio": {
+      note: "這裡重建的是包絡，不是原始錄音。波形圖片只保留隨時間的振幅，遺失了原始相位與頻率內容。",
+      duration: "長度（秒）",
+      carrier: "載波",
+      carrierTone: "音調",
+      carrierNoise: "雜訊",
+      frequency: "音調頻率（Hz）",
+      gain: "增益（dB）",
+      channelMode: "聲道",
+      channelModeMono: "單聲道（一個波形）",
+      channelModeStereo: "立體聲（上下兩個波形）",
+      channelModeHint: "立體聲將上方波形讀作左聲道，下方讀作右聲道。",
+      submit: "產生音訊",
+      submitBatch: "產生音訊（{count} 個檔案）",
+      progressLabel: "正在產生音訊",
     },
     "audio-metadata": {
       strip: "移除所有中繼資料",

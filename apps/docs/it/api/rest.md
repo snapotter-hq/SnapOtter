@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: 796d9ec39b7f
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: 6536da8b4ee7
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `split-audio` | Dividi audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Creatore di suonerie | `startS`, `durationS` (1-30) |
 | `waveform-image` | Immagine della forma d'onda | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Forma d'onda in audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadati audio | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Trascrivi audio (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
