@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveFfprobe } from "./binaries.js";
 import { markIfInputError } from "./ffmpeg.js";
 

@@ -6,8 +6,8 @@ vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
 vi.mock("../../../packages/media-engine/src/binaries.js", () => ({
   resolveFfprobe: vi.fn(() => "/usr/bin/ffprobe"),
 }));
-vi.mock("@snapotter/shared", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@snapotter/shared")>()),
+vi.mock("@snapotter/shared/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@snapotter/shared/server")>()),
   wrapWithMemoryLimit: vi.fn((bin: string, args: string[]) => [bin, args]),
 }));
 

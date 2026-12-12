@@ -8,7 +8,7 @@ import {
   qpdfPageCount,
   qpdfRequiresPassword,
 } from "@snapotter/doc-engine";
-import { isEngineCrash } from "@snapotter/shared";
+import { isEngineCrash } from "@snapotter/shared/server";
 import type { FastifyBaseLogger } from "fastify";
 import { env } from "../config.js";
 import { isBinarySpawnFailure } from "../lib/binary-overrides.js";

@@ -34,7 +34,6 @@ export * from "./search/modality-aliases.js";
 export * from "./search/relevance.js";
 export * from "./search/verb-aliases.js";
 export * from "./section.js";
-export * from "./subprocess-limit.js";
 export * from "./target-size.js";
 export * from "./tool-docs.js";
 export * from "./tool-errors.js";

@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { engineCrashError } from "@snapotter/shared";
+import { engineCrashError } from "@snapotter/shared/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mediaEngine = vi.hoisted(() => ({

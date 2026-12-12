@@ -26,12 +26,12 @@ import { runFfmpeg, softwareEncoder } from "@snapotter/media-engine";
 import {
   connectivityClass,
   isClientAbort,
-  isEngineCrash,
   isSafeMessageError,
   MEDIA_PREVIEW_AUDIO_EXTS,
   MEDIA_PREVIEW_VIDEO_EXTS,
   SafeError,
 } from "@snapotter/shared";
+import { isEngineCrash } from "@snapotter/shared/server";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
