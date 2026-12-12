@@ -11,7 +11,10 @@ import { env } from "../config.js";
  * example still has it. The library is a second surface on top of that grant.
  */
 export function isFileLibraryEnabled(): boolean {
-  return env.AUTH_ENABLED || env.ANONYMOUS_ROLE === "admin";
+  // `!== false` rather than `!env.AUTH_ENABLED`: the parsed env always carries a
+  // boolean, and a partial test mock without the key must not look like a
+  // no-login instance.
+  return env.AUTH_ENABLED !== false || env.ANONYMOUS_ROLE === "admin";
 }
 
 export const FILE_LIBRARY_DISABLED_CODE = "FILE_LIBRARY_DISABLED";

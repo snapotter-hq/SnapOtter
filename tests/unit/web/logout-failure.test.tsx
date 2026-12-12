@@ -85,7 +85,7 @@ beforeEach(() => {
     username: "ada",
     role: "admin",
     permissions: [],
-    hasPermission: () => false,
+    hasPermission: (permission: string) => permission === "settings:read",
     totpEnabled: false,
   });
 });

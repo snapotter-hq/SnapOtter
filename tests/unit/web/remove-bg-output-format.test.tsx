@@ -21,6 +21,10 @@ const deployment = vi.hoisted(() => ({
 // download URL and is no longer processing, so the wrapper renders its
 // download controls. Only Phase 2 (the effects request) re-encodes to the
 // chosen output format; Phase 1 always emits PNG.
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ libraryEnabled: true }),
+}));
+
 vi.mock("@/hooks/use-tool-processor", () => ({
   useToolProcessor: () => ({
     processFiles: deployment.processFiles,
