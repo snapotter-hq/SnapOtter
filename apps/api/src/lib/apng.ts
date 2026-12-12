@@ -452,3 +452,39 @@ export async function encodeApng(frames: Buffer[], delays?: number[], loop = 0):
   out.push(encodeChunk("IEND", Buffer.alloc(0)));
   return Buffer.concat(out);
 }
+
+/**
+ * Pick `keep` evenly spaced frames out of a decoded animation and fold the
+ * dropped frames' delays into the frame that stands in for them.
+ *
+ * This is the size lever `compress` uses in target-size mode (#5894). PNG has
+ * no lossy setting that survives the APNG writer, so trading frame rate keeps
+ * every remaining pixel lossless while the animation's total duration stays the
+ * same: a 4 x 100 ms animation sampled down to 2 frames comes back as 2 x 200 ms.
+ */
+export function sampleApngFrames(
+  frames: Buffer[],
+  delays: number[],
+  keep: number,
+): { frames: Buffer[]; delays: number[] } {
+  if (keep < 1) throw new RangeError("APNG sampling needs at least one frame");
+  if (keep >= frames.length) return { frames, delays };
+
+  // Each kept frame stands in for one contiguous, equal share of the source
+  // frames, so both the frame choice and the delays stay even. Picking the
+  // first frame of an equal share also keeps the last frame covering the
+  // remainder, which the evenly-spaced-index version did not.
+  const sampledFrames: Buffer[] = [];
+  const sampledDelays: number[] = [];
+  for (let i = 0; i < keep; i++) {
+    const start = Math.floor((i * frames.length) / keep);
+    const end = i === keep - 1 ? frames.length : Math.floor(((i + 1) * frames.length) / keep);
+    const frame = frames[start];
+    if (!frame) throw new RangeError("APNG sampling index out of range");
+    let delay = 0;
+    for (let index = start; index < end; index++) delay += delays[index] ?? 100;
+    sampledFrames.push(frame);
+    sampledDelays.push(delay);
+  }
+  return { frames: sampledFrames, delays: sampledDelays };
+}

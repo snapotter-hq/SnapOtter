@@ -52,7 +52,7 @@ export const sv: TranslationKeys = {
     pageNotFoundDescription: "Sidan du letar efter finns inte eller har flyttats.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Ange en bredd eller höjd",
+    enterWidthOrHeight: "Ange en bredd, höjd eller förinställning",
     enterPercentage: "Ange en skalningsprocent",
     percentageTooLarge: "Skalningsprocenten överstiger maxvärdet",
     enterTargetSize: "Ange en målstorlek",
@@ -727,6 +727,11 @@ export const sv: TranslationKeys = {
       name: "Beskär bild",
       description: "Fri beskäring, bildförhållandemallar, formbeskäring",
     },
+    "document-scanner": {
+      name: "Skanna dokument",
+      description:
+        "Hitta sidkanten, rätta perspektivet och gör om ett mobilfoto till en platt skanning",
+    },
     rotate: {
       name: "Rotera & Vänd bild",
       description: "Rotera, vänd och räta upp bilder",
@@ -760,6 +765,11 @@ export const sv: TranslationKeys = {
       name: "Komprimera bild till 500 KB",
       description: "Minska bildens filstorlek till under 500 KB",
     },
+    "signature-for-forms": {
+      name: "Signatur för formulär",
+      description:
+        "Beskär signaturen till bläcket, ställ in exakt pixelstorlek och håll den under KB-gränsen",
+    },
     "optimize-for-web": {
       name: "Optimera för webb",
       description:
@@ -776,6 +786,10 @@ export const sv: TranslationKeys = {
     "edit-metadata": {
       name: "Redigera bildmetadata",
       description: "Redigera EXIF, IPTC, XMP, GPS, nyckelord och datum",
+    },
+    "image-dpi": {
+      name: "Ange bild-DPI",
+      description: "Ange eller ändra utskriftsupplösningen (DPI) och visa vilken DPI filen har",
     },
     "bulk-rename": {
       name: "Massomdöpning",
@@ -1087,7 +1101,8 @@ export const sv: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Bildförhållandefyllnad",
-      description: "Lägg till enfärgade kanter för att passa ett bildförhållande",
+      description:
+        "Anpassa en video till ett socialt bildförhållande med kanter, oskärpa eller beskärning",
     },
     "blur-pad": {
       name: "Suddig fyllnad",
@@ -1344,6 +1359,10 @@ export const sv: TranslationKeys = {
       name: "Platta ut PDF",
       description: "Baka in formulär och anteckningar i sidinnehållet",
     },
+    "fill-pdf-form": {
+      name: "Fyll i PDF-formulär",
+      description: "Skriv i fälten i ett PDF-formulär och platta till resultatet",
+    },
     "redact-pdf": {
       name: "Maskera PDF",
       description: "Ta bort textförekomster permanent (verifierad äkta maskering)",
@@ -1352,6 +1371,10 @@ export const sv: TranslationKeys = {
       name: "PDF till text",
       description: "Extrahera ren text från en PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF till Excel",
+      description: "Extrahera tabellerna i en PDF till en arbetsbok, ett blad per tabell",
+    },
     "pdf-to-markdown": {
       name: "PDF till Markdown",
       description: "Behåller rubriker, listor och tabeller där PDF:en har dem",
@@ -1359,6 +1382,10 @@ export const sv: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF till Word",
       description: "Bäst för textbaserade PDF-filer; skannade sidor kräver OCR",
+    },
+    "extract-pdf-images": {
+      name: "Extrahera bilder från PDF",
+      description: "Plockar ut de inbäddade bilderna ur en PDF i deras ursprungliga upplösning",
     },
     "pdf-metadata": {
       name: "PDF-metadata",
@@ -1403,6 +1430,10 @@ export const sv: TranslationKeys = {
     "csv-json": {
       name: "CSV till JSON",
       description: "Konvertera mellan CSV och JSON, båda riktningar",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel till SQL",
+      description: "Omvandla CSV-, TSV- eller Excel-data till SQL-satserna CREATE TABLE och INSERT",
     },
     "json-xml": {
       name: "JSON till XML",
@@ -1463,6 +1494,11 @@ export const sv: TranslationKeys = {
       cancelNotAllowed:
         "Det gick inte att avbryta: du är utloggad eller får inte stoppa den här bearbetningen. Den fortsätter.",
       cancelFailed: "Det gick inte att avbryta bearbetningen. Den fortsätter, försök igen.",
+      queuedWaiting: "I kön, väntar på en ledig plats",
+      queuedPosition: {
+        one: "I kön, plats 1",
+        other: "I kön, plats {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Din webbläsare stöder inte detta medieformat.",
@@ -1637,10 +1673,37 @@ export const sv: TranslationKeys = {
       submitTarget: "Komprimera till {size} KB",
       resizedToFit: "Förminskad till {width} × {height} för att rymmas inom {size} KB",
       batchResized: "{count} av {total} bilder förminskades för att rymmas inom {size} KB.",
+      framesDroppedToFit: "Behöll {kept} av {original} bildrutor för att rymmas inom {size} KB",
+      batchFramesDropped:
+        "Bildrutor togs bort från {count} av {total} bilder för att rymmas inom {size} KB.",
       progressLabel: "Komprimerar",
       original: "Original: {size} KB",
       processed: "Bearbetat: {size} KB",
       saved: "Besparat: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Gör papperet vitt, beskär till bläcket och passa in i den exakta pixelstorlek formuläret kräver. Körningen avvisas om resultatet inte ryms under storleksgränsen.",
+      preset: "Portalsstorlek",
+      presetCustom: "Anpassad storlek",
+      width: "Bredd (px)",
+      height: "Höjd (px)",
+      background: "Bakgrund",
+      white: "Vit",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng: "En transparent bakgrund kräver PNG, så filen sparas som PNG.",
+      maxSizeKb: "Maximal storlek (KB)",
+      capHint:
+        "Om signaturen inte ryms under gränsen vid exakt pixelstorlek misslyckas körningen med siffrorna i stället för att lämna en för stor fil.",
+      threshold: "Bläcktröskel",
+      thresholdHint: "Lägre behåller bara mörka streck; höj för att behålla bleka pennstreck.",
+      enterSize: "Ange först den exakta pixelstorleken och en storleksgräns.",
+      submit: "Förbered signatur",
+      submitBatch: "Förbered {count} signaturer",
+      progressLabel: "Förbereder signatur",
+      progressLabelBatch: "Förbereder {count} signaturer",
+      resultSize: "{size} KB vid {width} x {height} px",
     },
     resize: {
       auto: "Automatisk",
@@ -1706,6 +1769,25 @@ export const sv: TranslationKeys = {
       submitBatch: "Beskära ({count} filer)",
       progressLabel: "Beskärar",
       free: "Fri",
+    },
+    "document-scanner": {
+      mode: "Utdata",
+      color: "Färg",
+      grayscale: "Gråskala",
+      blackWhite: "Svartvitt",
+      autoDetect: "Hitta sidkanter automatiskt",
+      autoDetectHint:
+        "Stäng av det och sätt de fyra hörnen för hand när sidan inte sticker ut från bakgrunden.",
+      corners: "Sidans hörn (% av bredd och höjd)",
+      topLeft: "Övre vänstra",
+      topRight: "Övre högra",
+      bottomRight: "Nedre högra",
+      bottomLeft: "Nedre vänstra",
+      x: "X",
+      y: "Y",
+      scan: "Skanna dokument",
+      scanBatch: "Skanna {count} dokument",
+      scanning: "Skannar dokument...",
     },
     rotate: {
       rotate90CounterClockwise: "Rotera 90° moturs",
@@ -1855,6 +1937,26 @@ export const sv: TranslationKeys = {
       progressLabel: "Skriver metadata",
       inspectFailed: "Kunde inte granska filen",
     },
+    "image-dpi": {
+      targetDpi: "Mål-DPI",
+      mode: "Läge",
+      metadataOnly: "Ändra bara taggen",
+      resample: "Omsampla pixlar",
+      currentDpi: "Aktuell DPI",
+      noDensity: "Ingen DPI hittades",
+      noDensityHint:
+        "Bilden saknar DPI, så pixlarna ligger kvar och det nya värdet styr bara utskriftsstorleken.",
+      readingDpi: "Läser DPI...",
+      dpiReadFailed: "Det gick inte att läsa bildens DPI. Du kan ändå ange en.",
+      metadataOnlyOutcome:
+        "Pixlarna ligger kvar på {width} x {height}. Skrivs ut i {widthIn} x {heightIn} tum.",
+      resampleOutcome: "Skrivs ut i {widthIn} x {heightIn} tum. Pixlarna blir {width} x {height}.",
+      unsupportedFormat:
+        "Det här formatet kan inte lagra utskriftsupplösning. Konvertera först till PNG, JPEG eller TIFF.",
+      submit: "Ange DPI",
+      submitBatch: "Ange DPI ({count} filer)",
+      progressLabel: "Anger DPI",
+    },
     "bulk-rename": {
       pattern: "Mönster",
       patternHint: "Variabler: {{index}}, {{padded}}, {{original}}",
@@ -1948,6 +2050,35 @@ export const sv: TranslationKeys = {
         other: "Konvertera {count} sidor",
       },
       downloadAllZip: "Ladda ner alla (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Sidor",
+      allPages: "Alla sidor",
+      pagesHint: "t.ex. 1-3, 5, 8-10. Lämna tomt för att läsa varje sida.",
+      minSize: "Minsta storlek (px)",
+      minSizeHint:
+        "Hoppar över bilder som är smalare eller lägre än detta. 0 behåller alla storlekar.",
+      outputFormat: "Utdataformat",
+      formatOriginal: "Behåll original",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Behåll original använder byte som sparats i PDF:en. CMYK- och maskerade bilder konverteras till PNG så att de öppnas korrekt.",
+      submit: "Extrahera bilder",
+      submitBatch: "Extrahera bilder från {count} PDF:er",
+      progressLabel: "Extraherar bilder",
+      resultCount: {
+        one: "{count} bild extraherad",
+        other: "{count} bilder extraherade",
+      },
+      skippedSmall: {
+        one: "{count} mindre bild överhoppad",
+        other: "{count} mindre bilder överhoppade",
+      },
+      skippedLarge: {
+        one: "{count} bild var för stor för att extrahera",
+        other: "{count} bilder var för stora för att extrahera",
+      },
     },
     favicon: {
       preview: "Förhandsvisning",
@@ -2281,6 +2412,12 @@ export const sv: TranslationKeys = {
       pages: "Sidor",
       pagesPlaceholder: "alla, 1-3, 5",
       pagesHint: "Ange sidnummer eller intervall (t.ex. 1-3, 5, 8-10). Max 50 sidor.",
+      outputFormat: "Utdata",
+      outputText: "Vanlig text (.txt)",
+      outputPdf: "Sökbar pdf",
+      outputPdfHint: "Sökbar pdf kräver kvaliteten Snabb. Byt till Snabb eller välj vanlig text.",
+      submitPdf: "Skapa sökbar pdf",
+      submitBatchPdf: "Skapa sökbara pdf:er ({count} filer)",
       submit: "Extrahera text",
       submitBatch: "Extrahera text ({count} filer)",
       progressLabel: "Extraherar text från PDF",
@@ -2865,6 +3002,9 @@ export const sv: TranslationKeys = {
       channels: "Kanaler",
       colorSpace: "Färgrymd",
       density: "Täthet",
+      dpiValue: "{dpi} DPI",
+      printSize: "Utskriftsstorlek",
+      printSizeValue: "{widthIn} x {heightIn} tum ({widthCm} x {heightCm} cm)",
       bitDepth: "Bitdjup",
       progressive: "Progressiv",
       pages: "Sidor",
@@ -3648,6 +3788,18 @@ export const sv: TranslationKeys = {
       progressLabel: "Konverterar",
     },
     "compress-video": {
+      mode: "Läge",
+      modeQuality: "Kvalitet",
+      modeTargetSize: "Målstorlek",
+      preset: "Storleksförval",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-post",
+      presetCustom: "Anpassad",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Anpassar bilden till din målstorlek genom att välja en bitrate. Mål som är för små för en tittbar bild misslyckas i stället för att ge ett bildspel.",
+      targetReached: "Målet {target} uppnått (resultat: {size}).",
       quality: "Komprimering",
       light: "Lätt",
       balanced: "Balanserad",
@@ -3757,11 +3909,23 @@ export const sv: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Målförhållande",
+      presetReels: "9:16 - Reels, TikTok, Shorts (stående)",
+      presetFeed: "4:5 - Instagram-flöde",
+      presetSquare: "1:1 - Instagram-kvadrat",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Eget förhållande",
+      fill: "Fyllning",
+      fillPad: "Fyll med färg",
+      fillBlur: "Suddig bakgrund",
+      fillCrop: "Beskär för att fylla",
+      ratioW: "Breddförhållande",
+      ratioH: "Höjdförhållande",
+      blur: "Oskärpestyrka",
       color: "Bakgrundsfärg",
       colorHint: "Hexfärg, t.ex. #000000",
-      submit: "Fyll ut",
-      submitBatch: "Fyll ut ({count} filer)",
-      progressLabel: "Fyller ut",
+      submit: "Formatera",
+      submitBatch: "Formatera ({count} filer)",
+      progressLabel: "Formaterar",
     },
     "blur-pad": {
       target: "Målförhållande",
@@ -3904,6 +4068,13 @@ export const sv: TranslationKeys = {
     },
     "convert-audio": {
       format: "Utdataformat",
+      mode: "Läge",
+      modeBitrate: "Bithastighet",
+      modeTargetSize: "Målstorlek",
+      targetSize: "Målfilstorlek",
+      targetSizeHint:
+        "MP3 och M4A väljer den bithastighet som håller sig på eller under den här storleken.",
+      targetReached: "Målet uppnått: {size} av {target}",
       bitrate: "Bithastighet (kbps)",
       sampleRate: "Samplingsfrekvens (Hz)",
       sampleRatePreserve: "Behåll original",
@@ -4298,6 +4469,19 @@ export const sv: TranslationKeys = {
       submitBatch: "Platta till ({count} filer)",
       progressLabel: "Plattar till",
     },
+    "fill-pdf-form": {
+      loading: "Läser formulärfält…",
+      noFields: "Inga ifyllbara formulärfält hittades i den här PDF-filen.",
+      noFieldsHint: "Skanningar och XFA-formulär kan inte fyllas i här.",
+      signature:
+        "Den här PDF-filen har bara signaturfält. Använd Signera PDF för att lägga till en signatur.",
+      readOnly: "skrivskyddad",
+      readError: "Det gick inte att läsa den här PDF-filen.",
+      flatten: "Platta till formuläret efter ifyllning",
+      flattenHint: "Tillplattade värden kan inte redigeras efteråt.",
+      submit: "Fyll i PDF",
+      progressLabel: "Fyller i formulär",
+    },
     "sign-pdf": {
       savedSignature: "sparad signatur",
       deleteSignature: "radera signatur",
@@ -4352,6 +4536,29 @@ export const sv: TranslationKeys = {
         "{count} av {total} sidor saknar ett läsbart textlager, så deras del av .txt-filen kan bli oläslig. OCR kan läsa de sidorna.",
       partlyUnreadablePages:
         "På {count} av {total} sidor står en del av texten i ett typsnitt som inte motsvarar läsbara tecken, så de raderna kan bli oläsliga i .txt-filen. OCR kan läsa dem.",
+    },
+    "pdf-to-excel": {
+      mode: "Extrahering",
+      modeTables: "Endast tabeller",
+      modeTablesHint:
+        "Ett blad per hittad tabell. Hittar tabeller som är ritade med linjer; en tabell som bara är uppdelad med blanksteg kan slå ihop eller dela celler.",
+      modeText: "All text",
+      modeTextHint:
+        "Ett blad per sida, en rad per textrad. Använd när tabellerna saknar linjer och läget endast tabeller inte hittar något.",
+      output: "Utdata",
+      outputXlsx: "Excel-arbetsbok (.xlsx)",
+      outputCsv: "CSV-filer (.zip)",
+      pages: "Sidor",
+      pagesPlaceholder: "Alla sidor",
+      pagesHint: "t.ex. 1-3, 5, 8-10",
+      submit: "Extrahera till Excel",
+      submitBatch: "Extrahera till Excel ({count} filer)",
+      progressLabel: "Extraherar tabeller",
+      scannedHint:
+        "Den här PDF:en innehåller ingen läsbar text att extrahera. OCR kan läsa den, men det tar längre tid och kräver att OCR-AI-paketet är installerat.",
+      runOcr: "Kör OCR på den här PDF:en",
+      scannedPages:
+        "{count} av {total} sidor saknade text och hoppades över. Kör OCR på de sidorna först om de innehåller tabeller.",
     },
     "pdf-to-markdown": {
       submit: "Konvertera till Markdown",
@@ -4434,6 +4641,19 @@ export const sv: TranslationKeys = {
       submit: "Konvertera",
       submitBatch: "Konvertera ({count} filer)",
       progressLabel: "Konverterar",
+    },
+    "csv-to-sql": {
+      tableName: "Tabellnamn",
+      dialect: "SQL-dialekt",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Inkludera CREATE TABLE",
+      rowsPerInsert: "Rader per INSERT",
+      sheet: "Bladnummer",
+      submit: "Omvandla till SQL",
+      submitBatch: "Omvandla till SQL ({count} filer)",
+      progressLabel: "Omvandlar",
     },
     "json-xml": {
       pretty: "Formaterad utskrift",
@@ -4830,6 +5050,9 @@ export const sv: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Serveravkodning misslyckades",
+      imageTooLarge: "Bilden är för stor för att redigeras i webbläsaren. Minska den först.",
+      corsBlocked:
+        "Bildvärden blockerar åtkomst från andra ursprung. Tillåt CORS på värden och försök igen.",
     },
     shapes: {
       shape: "Form",
@@ -6184,6 +6407,7 @@ export const sv: TranslationKeys = {
       goToImageInfo: "Gå till Bildinformation",
       processFile: "Bearbeta fil",
       downloadResult: "Ladda ner resultat",
+      showShortcuts: "Visa kortkommandon",
     },
     resources: {
       heading: "Resurser",
@@ -6208,6 +6432,12 @@ export const sv: TranslationKeys = {
     resetFailed:
       "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Ljudets längd kunde inte läsas, så en målstorlek kan inte beräknas. Använd bithastighetsläget.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Målstorlek fungerar med MP3- och M4A-utdata. Välj någon av dem eller byt till bithastighetsläget.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Målet är för litet för ljudets längd, även vid den lägsta bithastighet som stöds. Välj ett större mål eller ett kortare klipp.",
       MFA_ENROLLMENT_REQUIRED:
         "Din administratör kräver tvåfaktorsinloggning. Konfigurera den för att fortsätta.",
       ANALYSIS_EXPIRED: "Den här analysen har gått ut. Börja om.",
@@ -6245,6 +6475,8 @@ export const sv: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
       NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
+      NO_SIGNATURE_INK:
+        "Inget signaturbläck hittades vid denna tröskel. Höj tröskeln eller ladda upp en mörkare skanning.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",
       OIDC_DISCOVERY_TIMEOUT: "Leverantören för enkel inloggning svarade inte i tid.",
       OIDC_END_SESSION_INVALID: "Utloggningsadressen för enkel inloggning är inte giltig.",
@@ -6310,12 +6542,18 @@ export const sv: TranslationKeys = {
         "Den här PDF-filen är skadad. Kör den genom verktyget Reparera PDF och försök sedan igen.",
       PDF_PASSWORD_PROTECTED:
         "Den här PDF-filen är lösenordsskyddad. Lås upp den med verktyget Lås upp PDF och försök sedan igen.",
+      NO_FORM_FIELDS:
+        "Den här PDF:en har inga ifyllningsbara formulärfält. Skannade dokument och XFA-formulär kan inte fyllas i här.",
+      XFA_FORM_UNSUPPORTED:
+        "Den här PDF:en använder ett XFA-formulär som det här verktyget inte kan fylla i. Exportera det till en vanlig AcroForm-PDF först.",
       SVG_TOO_COMPLEX:
         "Den här SVG-filen tar för lång tid att rendera. Förenkla dess filter eller upprepade former och försök igen.",
       IMAGE_TOO_LARGE:
         "Bilden är för stor för att bearbetas. Minska dess dimensioner och försök igen.",
       RESULT_TOO_LARGE:
         "Resultatet av de här inställningarna skulle bli för stort. Använd en mindre bild eller inställningar som ger ett mindre resultat.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Det här filformatet kan inte lagra utskriftsupplösning. Konvertera filen till PNG, JPEG eller TIFF och försök igen.",
       NO_AUDIO_TRACK: "Den här filen har inget ljudspår. Välj en fil med ljud och försök igen.",
       IMAGE_UNDECODABLE:
         "Bilden kan inte läsas. Filen kan vara skadad eller använda en kodning som det här verktyget inte stöder.",
@@ -6481,6 +6719,7 @@ export const sv: TranslationKeys = {
     zoomControls: "Zoomkontroller",
     dragToReorder: "Dra för att ändra ordning",
     resultResizedToFit: "Förminskad för att rymmas inom målstorleken",
+    resultFramesDropped: "Bildrutor togs bort för att rymmas inom målstorleken",
     resultMissedTarget: "Nådde inte målstorleken",
     reverseOrder: "Omvänd ordning",
     removeFile: "Ta bort {name}",

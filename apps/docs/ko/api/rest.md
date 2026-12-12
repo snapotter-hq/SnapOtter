@@ -1,9 +1,9 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: 76a9665507d7
 i18n_hash_version: 2
+i18n_output_hash: 0ae75f6305a3
+i18n_source_hash: 83e517e1fb84
+i18n_provenance: human
 ---
 
 # REST API 레퍼런스 {#rest-api-reference}
@@ -168,11 +168,13 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, 그리고 23개의 소셜 미디어 프리셋 |
+| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset`(소셜 미디어 캔버스 ID 23개), `background`(contain용 16진수 여백 색상) |
 | `crop` | 자르기 | `left`, `top`, `width`, `height`, `unit`(px/percent) |
+| `document-scanner` | 문서 스캔 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool), `transparent`(bool; PNG/WebP/AVIF/TIFF/JXL만, JPEG/GIF는 검정 유지) |
 | `convert` | 변환 | `format`(jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | 압축 | `mode`(quality/targetSize), `quality`(1–100), `targetSizeKb` |
+| `signature-for-forms` | 양식용 서명 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 최적화 {#optimization}
 
@@ -182,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `optimize-svg` | SVG 최적화 | `precision`(0-8), `multipass`(bool), `removeMetadata`(bool), `pretty`(bool) |
 | `strip-metadata` | 메타데이터 제거 | - |
 | `edit-metadata` | 메타데이터 편집 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`(lat/lon), `dateTime` |
+| `image-dpi` | 이미지 DPI 설정 | `dpi`(1-2400, 프리셋 72/96/150/300/600), `mode`(metadataOnly/resample) |
 | `bulk-rename` | 일괄 이름 변경 | `pattern`(`{n}`, `{date}`, `{original}` 지원), `startIndex`, `padding` |
 | `image-to-pdf` | 이미지를 PDF로 | `pageSize`(A4/Letter/...), `orientation`, `margin`, `targetSize`({value, unit}) |
 | `favicon` | 파비콘 생성기 | `padding`, `backgroundColor`, `borderRadius` - 모든 표준 크기를 생성합니다 |
@@ -279,7 +282,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
 | `convert-video` | 비디오 변환 | `format`(mp4/mov/webm/avi/mkv), `quality`(high/balanced/small) |
-| `compress-video` | 비디오 압축 | `quality`(light/balanced/strong), `resolution`(original/1080p/720p/480p) |
+| `compress-video` | 비디오 압축 | `mode`(quality/targetSize), `quality`(light/balanced/strong), `resolution`(original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | 비디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise`(bool, 프레임 단위 정밀 컷) |
 | `mute-video` | 비디오 음소거 | - |
 | `video-to-gif` | 비디오를 GIF로 | `fps`(1-30), `width`, `startS`, `durationS`(최대 60초) |
@@ -291,7 +294,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
 | `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | 오디오 정규화 | - (EBU R128) |
-| `aspect-pad` | 화면비 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `color`(hex) |
+| `aspect-pad` | 화면비 패딩 | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | 블러 패딩 | `target`(16:9/9:16/1:1/4:3/3:4), `blur`(2-50) |
 | `watermark-video` | 비디오 워터마크 | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | 비디오 안정화 | `smoothing`(5-60, 프레임 단위) |
@@ -314,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `bitrateKbps`(32-320) |
+| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `mode`(bitrate/targetSize), `bitrateKbps`(32-320), `targetSizeKb` |
 | `trim-audio` | 오디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 볼륨 조정 | `gainDb`(-30 ~ 30) |
 | `normalize-audio` | 오디오 정규화 | - (EBU R128, -16 LUFS) |
@@ -352,15 +355,18 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdfa-convert` | PDF/A 변환 | - (보존용 PDF/A-2) |
 | `crop-pdf` | PDF 자르기 | `mode`(uniform/sides/region), `margin`(0-2000 포인트), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF 페이지 크기 조정 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16), `border`(기본값: true) |
+| `nup-pdf` | N-up PDF | `perSheet`(2/3/4/8/9/12/16), `border`(기본값: true), `margin`(포인트, 0-72, 기본값 0) |
 | `booklet-pdf` | 소책자 PDF | `perSheet`(2/4/6/8) |
 | `watermark-pdf` | PDF 워터마크 | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF 페이지 번호 | `position`(bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF 병합(플래튼) | - (양식과 주석을 굽습니다) |
+| `fill-pdf-form` | PDF 양식 작성 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 검정 처리 | `terms`(string[]), `caseSensitive`(bool) |
 | `sign-pdf` | PDF 서명 | PDF `file`, 서명 파일 `sig0`, `sig1`, `placements` JSON 배열을 사용하는 커스텀 멀티파트 경로 |
 | `pdf-to-text` | PDF를 텍스트로 | - |
+| `pdf-to-excel` | PDF를 Excel로 | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF를 Word로 | - |
+| `extract-pdf-images` | PDF에서 이미지 추출 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF를 Markdown으로 | - (`.md` 파일 출력) |
 | `pdf-metadata` | PDF 메타데이터 | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | 문서 변환 | `format`(docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `chart-maker` | 차트 제작기 | `kind`(bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV를 Excel로 | `sheet`(XLSX 입력용 워크시트 번호) - 양방향 |
 | `csv-json` | CSV를 JSON으로 | `pretty`(bool) - 양방향 |
+| `csv-to-sql` | CSV / Excel에서 SQL로 | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX 워크시트) |
 | `json-xml` | JSON을 XML로 | `pretty`(bool) - 양방향 |
 | `split-csv` | CSV 분할 | `rowsPerFile`(1-1000000), `keepHeader`(bool) |
 | `merge-csvs` | CSV 병합 | - (다중 파일, 일치하는 열) |

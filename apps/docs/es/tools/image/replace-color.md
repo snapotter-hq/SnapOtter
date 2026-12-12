@@ -1,8 +1,9 @@
 ---
 description: "Reemplaza un color específico de una imagen por otro color o hazlo transparente."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: d11c7f753fc6
+i18n_output_hash: f1e38c9df95c
+i18n_hash_version: 2
 ---
 
 # Reemplazar e invertir color {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - La coincidencia de color usa la distancia euclidiana en el espacio RGB, escalada por `tolerance * sqrt(3)`.
 - La mezcla del reemplazo es proporcional a la distancia de color: los píxeles más cercanos al color de origen reciben más del color de destino, lo que crea transiciones suaves.
-- Cuando `makeTransparent` es `true`, la salida se fuerza a PNG (o WebP/AVIF) si el formato de entrada no admite canales alfa (por ejemplo, JPEG).
+- Cuando `makeTransparent` es `true` y el formato de entrada no admite canal alfa completo (por ejemplo, JPEG o GIF), las imágenes fijas se convierten a PNG y las entradas animadas se convierten a WebP animado para preservar tanto el canal alfa de 8 bits como los fotogramas de la animación. Los formatos que ya admiten alfa (PNG, WebP, AVIF y TIFF multipágina) mantienen su formato original.
 - Una tolerancia de 0 coincide únicamente con el color de origen exacto. Los valores más altos (50+) coincidirán con una gama más amplia de tonos similares.
 - El formato de salida coincide con el formato de entrada, a menos que se necesite transparencia y el formato de entrada carezca de soporte para alfa.

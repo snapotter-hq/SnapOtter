@@ -842,7 +842,10 @@ export function useEditorShortcuts(callbacks?: {
       if (polygonalLassoRefHolder.current?.close()) return;
       const state = useEditorStore.getState();
       if (state.isCropping && state.cropState && !state.rebaking) {
-        runEditorAction(state.applyCrop(), actionFailedMessage);
+        runEditorAction(state.applyCrop(), actionFailedMessage, {
+          tooLarge: translations.editor.errors.imageTooLarge,
+          tainted: translations.editor.errors.corsBlocked,
+        });
       }
     },
     { preventDefault: false, enabled },

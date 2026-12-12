@@ -43,6 +43,10 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   const originalSizeId = useId();
   const [tab, setTab] = useState<ResizeTab>("custom");
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
+  // Presets fill the canvas by cropping to cover; Fit inside letterboxes with
+  // the chosen background colour instead.
+  const [presetFit, setPresetFit] = useState<"cover" | "contain">("cover");
+  const [presetBackground, setPresetBackground] = useState("#ffffff");
   const [width, setWidth] = useState<string>("");
   const [height, setHeight] = useState<string>("");
   const [percentage, setPercentage] = useState<string>("50");
@@ -107,8 +111,17 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     if (initialSettings.sobelThreshold != null)
       setSobelThreshold(Number(initialSettings.sobelThreshold));
     if (initialSettings.square != null) setSquareMode(Boolean(initialSettings.square));
+    if (initialSettings.background != null) setPresetBackground(String(initialSettings.background));
+    if (initialSettings.preset != null) {
+      setSelectedPreset(String(initialSettings.preset));
+      setTab("presets");
+    }
+    if (initialSettings.fit === "cover" || initialSettings.fit === "contain") {
+      setPresetFit(initialSettings.fit);
+    }
     if (initialSettings.contentAware) setTab("content-aware");
     else if (initialSettings.percentage != null) setTab("scale");
+    else if (initialSettings.preset != null) setTab("presets");
   }, [initialSettings]);
 
   const onChangeRef = useRef(onChange);
@@ -130,15 +143,37 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       settings.square = squareMode;
     } else if (tab === "scale") {
       settings.percentage = Number(percentage);
+    } else if (tab === "presets") {
+      // A platform preset carries its own pixel size on the server, so send the
+      // id rather than a copy of the numbers. Exam presets have no server
+      // canvas, so they keep sending the dimensions they filled in.
+      const platformPreset =
+        selectedPreset !== null &&
+        SOCIAL_MEDIA_PRESETS.some((preset) => preset.id === selectedPreset);
+      if (platformPreset) {
+        settings.preset = selectedPreset;
+        settings.fit = presetFit;
+        if (presetFit === "contain") settings.background = presetBackground;
+      } else {
+        if (width) settings.width = Number(width);
+        if (height) settings.height = Number(height);
+        // Exam rows keep the presets tab's cover fit, as they did before the
+        // platform presets took their own fit control.
+        settings.fit = "cover";
+      }
+      settings.withoutEnlargement = withoutEnlargement;
     } else {
       if (width) settings.width = Number(width);
       if (height) settings.height = Number(height);
-      settings.fit = tab === "presets" ? "cover" : fit;
+      settings.fit = fit;
       settings.withoutEnlargement = withoutEnlargement;
     }
     onChangeRef.current?.(settings);
   }, [
     tab,
+    selectedPreset,
+    presetFit,
+    presetBackground,
     width,
     height,
     percentage,
@@ -205,13 +240,12 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
   };
 
   const handlePreset = (preset: (typeof SOCIAL_MEDIA_PRESETS)[number]) => {
-    const key = `${preset.platform}-${preset.name}`;
-    if (selectedPreset === key) {
+    if (selectedPreset === preset.id) {
       setSelectedPreset(null);
       setWidth("");
       setHeight("");
     } else {
-      setSelectedPreset(key);
+      setSelectedPreset(preset.id);
       setWidth(String(preset.width));
       setHeight(String(preset.height));
     }
@@ -266,10 +300,10 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
     ...RESIZE_RATIO_PRESETS.map((p) => ({ id: p.id, label: p.id })),
   ];
 
-  // Dimensions are only in the payload on the custom, presets, and non-square
-  // content-aware tabs. A leftover over-limit value on another tab must not keep
-  // flagging the form.
-  const dimensionsInPayload = contentAware ? !squareMode : tab !== "scale";
+  // Dimensions are only in the payload on the custom and non-square
+  // content-aware tabs; presets send their id instead. A leftover over-limit
+  // value on another tab must not keep flagging the form.
+  const dimensionsInPayload = contentAware ? !squareMode : tab === "custom";
   const widthValue = width === "" ? undefined : Number(width);
   const heightValue = height === "" ? undefined : Number(height);
   const widthOverLimit =
@@ -426,7 +460,9 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
       {/* Presets tab */}
       {tab === "presets" && (
         <div className="space-y-3 max-h-[50dvh] overflow-y-auto pe-1">
-          <p className="text-xs text-muted-foreground">{t.toolSettings.resize.presetsCropNote}</p>
+          {presetFit === "cover" && (
+            <p className="text-xs text-muted-foreground">{t.toolSettings.resize.presetsCropNote}</p>
+          )}
           {dimensionError}
 
           {/* Government exam and portal photo/signature specs (#1073) */}
@@ -505,11 +541,10 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
               <p className="text-xs font-medium text-muted-foreground mb-1.5">{platform}</p>
               <div className="space-y-1">
                 {SOCIAL_MEDIA_PRESETS.filter((p) => p.platform === platform).map((preset) => {
-                  const key = `${preset.platform}-${preset.name}`;
-                  const isSelected = selectedPreset === key;
+                  const isSelected = selectedPreset === preset.id;
                   return (
                     <button
-                      key={key}
+                      key={preset.id}
                       type="button"
                       onClick={() => handlePreset(preset)}
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded border text-sm transition-colors ${
@@ -528,6 +563,44 @@ export function ResizeControls({ settings: initialSettings, onChange }: ResizeCo
               </div>
             </div>
           ))}
+
+          <div>
+            <p className="text-xs text-muted-foreground">{t.toolSettings.resize.fitMode}</p>
+            <div className="flex gap-1 mt-1">
+              {(["cover", "contain"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setPresetFit(mode)}
+                  aria-pressed={presetFit === mode}
+                  className={`flex-1 text-xs py-1.5 rounded ${
+                    presetFit === mode
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {mode === "cover"
+                    ? t.toolSettings.resize.cropToFit
+                    : t.toolSettings.resize.fitInside}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {presetFit === "contain" && (
+            <div>
+              <label htmlFor="resize-preset-background" className="text-xs text-muted-foreground">
+                {t.toolSettings["image-pad"].color}
+              </label>
+              <input
+                id="resize-preset-background"
+                type="color"
+                value={presetBackground}
+                onChange={(e) => setPresetBackground(e.target.value)}
+                className="mt-0.5 h-8 w-16 rounded border border-border bg-background"
+              />
+            </div>
+          )}
 
           {enlargementCheckbox}
         </div>
@@ -728,6 +801,7 @@ export function ResizeSettings() {
 
   const hasFile = files.length > 0;
   const tab = settings.percentage !== undefined ? "scale" : "other";
+  const hasPreset = typeof settings.preset === "string" && settings.preset.length > 0;
   const dimensionInvalid = [settings.width, settings.height].some(
     (value) => typeof value === "number" && !isDimensionWithinLimit(value),
   );
@@ -753,7 +827,7 @@ export function ResizeSettings() {
       ? Boolean(settings.width) || Boolean(settings.height) || Boolean(settings.square)
       : tab === "scale"
         ? Number(settings.percentage) > 0
-        : Boolean(settings.width) || Boolean(settings.height));
+        : Boolean(settings.width) || Boolean(settings.height) || hasPreset);
 
   // Only name a reason when a file is loaded; before that the dropzone is the
   // obvious next step and a second instruction is noise.
@@ -769,7 +843,11 @@ export function ResizeSettings() {
             : t.toolSubmit.enterPercentage
           : isContentAware && !settings.square && !settings.width && !settings.height
             ? t.toolSubmit.enterContentAwareSize
-            : tab !== "scale" && !isContentAware && !settings.width && !settings.height
+            : tab !== "scale" &&
+                !isContentAware &&
+                !settings.width &&
+                !settings.height &&
+                !hasPreset
               ? t.toolSubmit.enterWidthOrHeight
               : undefined;
 

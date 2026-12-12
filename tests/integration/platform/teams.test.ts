@@ -190,7 +190,7 @@ describe("POST /api/v1/teams", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -222,7 +222,7 @@ describe("POST /api/v1/teams", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -474,7 +474,7 @@ describe("PUT /api/v1/teams/:id", () => {
       );
 
       expect(res.statusCode).toBe(404);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "NOT_FOUND",
       });
@@ -506,7 +506,7 @@ describe("PUT /api/v1/teams/:id", () => {
     expect(statuses).toEqual([200, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -796,7 +796,7 @@ describe("DELETE /api/v1/teams/:id", () => {
 
       expect(assignRes.statusCode).toBe(200);
       expect(deletePutRes.statusCode).toBe(400);
-      expect(JSON.parse(deletePutRes.body)).toEqual({
+      expect(JSON.parse(deletePutRes.body)).toMatchObject({
         error: "Cannot delete a team that has members",
         code: "VALIDATION_ERROR",
       });
@@ -840,7 +840,7 @@ describe("DELETE /api/v1/teams/:id", () => {
 
       expect(registerRes.statusCode).toBe(201);
       expect(deleteRegRes.statusCode).toBe(400);
-      expect(JSON.parse(deleteRegRes.body)).toEqual({
+      expect(JSON.parse(deleteRegRes.body)).toMatchObject({
         error: "Cannot delete a team that has members",
         code: "VALIDATION_ERROR",
       });
@@ -880,7 +880,7 @@ describe("DELETE /api/v1/teams/:id", () => {
       );
 
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Cannot delete the Default team",
         code: "VALIDATION_ERROR",
       });
@@ -918,7 +918,7 @@ describe("DELETE /api/v1/teams/:id", () => {
     const statuses = results.map((r) => r.statusCode).sort();
     expect(statuses).toEqual([200, 404]);
     const notFound = results.find((r) => r.statusCode === 404);
-    expect(JSON.parse(notFound?.body ?? "{}")).toEqual({
+    expect(JSON.parse(notFound?.body ?? "{}")).toMatchObject({
       error: "Team not found",
       code: "NOT_FOUND",
     });

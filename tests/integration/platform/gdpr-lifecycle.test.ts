@@ -786,7 +786,7 @@ describe("GDPR purge role hierarchy", () => {
         headers: { authorization: `Bearer ${licensedAdminToken}` },
       });
       expect(statusRes.statusCode).toBe(404);
-      expect(JSON.parse(statusRes.body)).toEqual({ error: "Export job not found" });
+      expect(JSON.parse(statusRes.body)).toMatchObject({ error: "Export job not found" });
       const publicDownloadRes = await licensedApp.app.inject({
         method: "GET",
         url: `/api/v1/download/${exportJobId}/gdpr-export.zip`,

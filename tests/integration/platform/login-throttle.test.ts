@@ -108,11 +108,20 @@ describe("default thresholds", () => {
 
     // Full-body comparison against the real-user throttle response. retryAfter
     // is clock-derived so it may differ by a second across the two runs;
-    // assert it is close, then normalize for the deep equality check.
+    // assert it is close, then normalize it and the envelope's per-request id
+    // for the deep equality check.
     const body = JSON.parse(res.body);
     const realRetry = Number(realUserThrottle.body.retryAfter);
     expect(Math.abs(Number(body.retryAfter) - realRetry)).toBeLessThanOrEqual(2);
-    expect({ ...body, retryAfter: null }).toEqual({ ...realUserThrottle.body, retryAfter: null });
+    const withoutRequestId = (value: Record<string, unknown>) => {
+      const copy = { ...value };
+      delete copy.requestId;
+      return copy;
+    };
+    expect({ ...withoutRequestId(body), retryAfter: null }).toEqual({
+      ...withoutRequestId(realUserThrottle.body),
+      retryAfter: null,
+    });
   });
 });
 

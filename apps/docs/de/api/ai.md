@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 89792a194175
+i18n_output_hash: f10e24ad9a95
 i18n_hash_version: 2
 ---
 
@@ -407,6 +407,7 @@ Wandelt Sprache in Text um. Unterstützt die Ausgabeformate Klartext, SRT und VT
 | Parameter | Typ | Standard | Beschreibung |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Sprache: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper-Modellgröße: `tiny`, `base`, `small`, `medium`. Nur `small` wird im Transkriptions-Bundle mitgeliefert; die anderen Größen benötigen ein Verzeichnis unter `<MODELS_PATH>/faster-whisper-<size>` oder `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` und sind auf einer CPU langsamer |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Ausgabeformat |
 
 ## Automatische Untertitel {#auto-subtitles}

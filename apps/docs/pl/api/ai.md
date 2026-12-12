@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: bff4b7dfc68c
+i18n_output_hash: 9337e5a69ef3
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ Przekształca mowę na tekst. Obsługuje formaty wyjściowe zwykły tekst, SRT i
 | Parametr | Typ | Domyślnie | Opis |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Język: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Rozmiar modelu Whisper: `tiny`, `base`, `small`, `medium`. W pakiecie transkrypcji jest tylko `small`; pozostałe rozmiary wymagają katalogu w `<MODELS_PATH>/faster-whisper-<size>` lub `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` i są wolniejsze na CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Format wyjściowy |
 
 ## Automatyczne napisy {#auto-subtitles}

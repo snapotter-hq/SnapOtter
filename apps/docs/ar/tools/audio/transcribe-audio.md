@@ -1,8 +1,8 @@
 ---
 description: "تحويل الكلام إلى نص عبر نسخ مدعوم بالذكاء الاصطناعي."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 9317d75b98f8
+i18n_output_hash: b8e9b8fb24a8
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
 | language | string | لا | `"auto"` | اللغة: `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko`، `id`، `th`، `vi` |
+| model | string | لا | `"small"` | حجم نموذج Whisper: `tiny`، `base`، `small`، `medium`. يتوفر `small` فقط في حزمة النسخ؛ تحتاج الأحجام الأخرى إلى دليل في `<MODELS_PATH>/faster-whisper-<size>` أو `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`، وهي أبطأ على CPU |
 | outputFormat | string | لا | `"txt"` | تنسيق الخرج: `txt`، `srt`، `vtt` |
 
 ## مثال على الطلب {#example-request}

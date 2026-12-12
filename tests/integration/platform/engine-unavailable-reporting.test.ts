@@ -547,7 +547,9 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
     expect(res.statusCode, res.body).toBe(422);
     const body = res.json() as { error: string; code?: string; errors: Array<{ code?: string }> };
     expect(body.error).toBe("All files failed processing");
-    expect(body.code).toBeUndefined();
+    // The envelope adds only the status fallback to the batch body; the engine
+    // code stays on the file that hit the fault.
+    expect(body.code).toBe("UNPROCESSABLE_ENTITY");
     // The file that did hit the engine fault still says so.
     expect(body.errors.filter((e) => e.code === "ENGINE_UNAVAILABLE")).toHaveLength(1);
     expect(engineReports("resize")).toHaveLength(1);
@@ -630,7 +632,8 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
     ]);
     expect(res.statusCode, res.body).toBe(422);
     expect(res.json().error).toBe("Step 1: Resize ran out of road");
-    expect(res.json().code).toBeUndefined();
+    // Only the envelope's status fallback, not the engine's code.
+    expect(res.json().code).toBe("UNPROCESSABLE_ENTITY");
   });
 
   // #2210: the worker recorded a status on a failed row only for input errors,
@@ -796,7 +799,7 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
       },
     ]);
     expect(res.statusCode, res.body).toBe(422);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "Step 1: Resize ran out of road",
       errors: [
         { filename: "one.png", error: "Step 1: Resize ran out of road" },
@@ -1704,7 +1707,7 @@ describe("a batch whose files all fail in the worker on one engine fault (#1627)
         { name: "clientJobId", content: clientJobId },
       ]);
       expect(res.statusCode, res.body).toBe(503);
-      expect(res.json()).toEqual({
+      expect(res.json()).toMatchObject({
         code: "ENGINE_UNAVAILABLE",
         error:
           "Processing is unavailable on this server because a required engine binary could not be started.",

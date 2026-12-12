@@ -1,8 +1,8 @@
 ---
 description: "在每张纸上排布多个 PDF 页面（2 合 1、4 合 1 等）。"
-i18n_source_hash: 2ddbaac339de
+i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 8b8382cdcfe8
+i18n_output_hash: a80155d95f54
 i18n_hash_version: 2
 ---
 
@@ -22,6 +22,7 @@ i18n_hash_version: 2
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | No | `2` | 每张纸的页数：`2`、`3`、`4`、`8`、`9`、`12` 或 `16` |
 | border | boolean | No | `true` | 在每一页周围绘制边框。设置为 `false` 可打印时不显示页面之间的线条 |
+| margin | number | No | `0` | 每个已排版页面周围的间距，单位为点（0-72）。`0` 保持默认布局 |
 
 ## Example Request {#example-request}
 
@@ -49,3 +50,4 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - 输出页面大小与原始页面一致；各个页面会被缩小以适应网格。
 - 一个 20 页的文档使用 `perSheet: 4` 会生成一个 5 页的输出。
 - 设置 `"border": false` 可去掉每个已排版页面周围的边框。
+- `margin` 会在纸张上的每个页面周围增加间距，单位为点。1 点等于 1/72 英寸，所以 `18` 会留出四分之一英寸的空隙。该值上限为 72 点。

@@ -1,8 +1,8 @@
 ---
 description: "Extrahieren Sie Text aus gescannten PDFs lokal mit dem integrierten Tesseract oder der optionalen hochpräzisen RapidOCR-Laufzeitumgebung."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 27fbdef3ad44
+i18n_output_hash: 20cd32c2e90a
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Akzeptiert Multipart-Formulardaten mit einer PDF-Datei und einem optionalen JSON
 | language | string | Nein | `"auto"` | Dokumentsprache: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast unterstützt `ko` und `ar` nicht. |
 | pages | string | Nein | `"all"` | Seitenauswahl, z. B. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | NEIN | Tierabhängig | Verbessern Sie den lokalen Kontrast vor der Erkennung. Fast wendet es direkt an; „Balanced“ und „Best“ behalten die Variante nur dann bei, wenn die kalibrierte Bewertung das Ergebnis verbessert. Standardmäßig ist `true` für `best` und `false` für `fast`/`balanced` |
+| outputFormat | string | Nein | `"text"` | Ausgabeformat: `text` gibt ein Transkript als reinen Text zurück (`.txt`). `pdf` gibt die ausgewählten Seiten als durchsuchbares PDF mit einer unsichtbaren Textebene zurück (`.pdf`). `pdf` funktioniert nur mit der Stufe `fast` |
 | engine | string | NEIN | - | Veralteter Kompatibilitätsalias. Verwenden Sie stattdessen `quality`. `tesseract` wird auf `fast` abgebildet; Der alte Wert `paddleocr` wird `balanced` zugeordnet, lädt PaddlePaddle jedoch nicht |
 
 Wenn `quality` und `engine` fehlen, wählt SnapOtter die höchste verfügbare Stufe in dieser Reihenfolge: `best`, `balanced`, `fast`. Für Koreanisch und Arabisch wird `fast` nie gewählt; es wird `best`, dann `balanced` verwendet oder ein Installations- bzw. Kompatibilitätsfehler der genauen Laufzeit zurückgegeben.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Für ein durchsuchbares PDF statt Text setzen Sie `outputFormat` auf `pdf` und `quality` auf `fast`:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ Gibt `202 Accepted` zurück. Verfolgen Sie den Fortschritt über SSE unter `/api
 - Fast OCR unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber weder Koreanisch (`ko`) noch Arabisch (`ar`). Beide benötigen das genaue OCR-Paket und `balanced` oder `best`.
 - Das genaue Paket unterstützt Linux amd64 und arm64 und verwendet ONNX Runtime auf CPU, einschließlich auf NVIDIA-Hosts. Nicht unterstützte Systeme erhalten einen eindeutigen Kompatibilitätsfehler und keinen stillen Rückfall auf fast.
 - Eine explizit angeforderte Stufe wird niemals stillschweigend herabgestuft. Wenn `balanced` oder `best` nicht verfügbar ist, gibt API `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`) zurück. Koreanisch oder Arabisch mit fast oder dem alten Alias `tesseract` wird vor dem Einreihen mit `FEATURE_INCOMPATIBLE` und `fast-korean-unsupported`/`fast-arabic-unsupported` abgelehnt.
+- `outputFormat: "pdf"` funktioniert nur mit `fast`. Mit `balanced` oder `best` gibt die API `400` (`FEATURE_INCOMPATIBLE`) zurück, bevor der Auftrag eingereiht wird. Wenn Sie `quality` weglassen und das genaue Paket installiert ist, kann SnapOtter eine genaue Stufe wählen. Setzen Sie deshalb `quality` auf `fast`. Das durchsuchbare PDF enthält nur die ausgewählten Seiten, und seine Gesamtgröße ist auf 64 MiB begrenzt.
 - PDF-Seiten werden vor OCR mit hoher Auflösung gerastert. `best` führt die mittelgenauen PP-OCRv6-Modelle mit höherer Genauigkeit aus und bewertet Orientierungs- und Verbesserungsvarianten, wodurch die Erkennung auf Kosten der Geschwindigkeit verbessert wird.
 - Die Spracheinstellung `auto` ermöglicht die Erkennung im gesamten unterstützten Skriptsatz; Ein expliziter Hinweis kann die Ergebnisse für eine bekannte Dokumentsprache verbessern.
 - Sie können bestimmte Seiten über Bereiche (`"1-3"`), kommagetrennte Listen (`"1,3,5"`) oder `"all"` für jede Seite gezielt ansprechen.

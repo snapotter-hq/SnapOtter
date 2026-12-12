@@ -157,7 +157,17 @@ export const VIDEO_TOOLS: Tool[] = [
   {
     id: "aspect-pad",
     name: "Aspect Pad",
-    description: "Add solid-color bars to fit a target aspect ratio",
+    description: "Fit a video to a social aspect ratio with bars, blur, or crop",
+    keywords: [
+      "tiktok",
+      "reels",
+      "shorts",
+      "instagram",
+      "social video",
+      "9:16",
+      "4:5",
+      "letterbox",
+    ],
     category: "video-effects",
     icon: "RectangleHorizontal",
     route: "/aspect-pad",

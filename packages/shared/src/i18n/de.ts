@@ -53,7 +53,7 @@ export const de: TranslationKeys = {
     pageNotFoundDescription: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Breite oder Höhe eingeben",
+    enterWidthOrHeight: "Breite, Höhe oder Voreinstellung eingeben",
     enterPercentage: "Skalierungsprozentsatz eingeben",
     percentageTooLarge: "Der Skalierungsprozentsatz überschreitet das Maximum",
     enterTargetSize: "Zielgröße eingeben",
@@ -729,6 +729,11 @@ export const de: TranslationKeys = {
       name: "Bild zuschneiden",
       description: "Freies Zuschneiden, Seitenverhältnis-Vorlagen, Formzuschnitt",
     },
+    "document-scanner": {
+      name: "Dokument scannen",
+      description:
+        "Seitenkante erkennen, Perspektive korrigieren und ein Handyfoto in einen flachen Scan verwandeln",
+    },
     rotate: {
       name: "Bild drehen & spiegeln",
       description: "Bilder drehen, spiegeln und begradigen",
@@ -762,6 +767,11 @@ export const de: TranslationKeys = {
       name: "Bild auf 500 KB komprimieren",
       description: "Dateigröße des Bildes auf unter 500 KB reduzieren",
     },
+    "signature-for-forms": {
+      name: "Unterschrift für Formulare",
+      description:
+        "Unterschrift auf die Tinte zuschneiden, exaktes Pixelmaß setzen und unter der KB-Grenze halten",
+    },
     "optimize-for-web": {
       name: "Für Web optimieren",
       description:
@@ -778,6 +788,10 @@ export const de: TranslationKeys = {
     "edit-metadata": {
       name: "Bildmetadaten bearbeiten",
       description: "EXIF, IPTC, XMP, GPS, Schlüsselwörter und Daten bearbeiten",
+    },
+    "image-dpi": {
+      name: "Bild-DPI festlegen",
+      description: "Druckauflösung (DPI) festlegen oder ändern und die vorhandene DPI anzeigen",
     },
     "bulk-rename": {
       name: "Massenumbenennung",
@@ -1092,7 +1106,8 @@ export const de: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Seitenverhältnis auffüllen",
-      description: "Einfarbige Balken für ein bestimmtes Seitenverhältnis hinzufügen",
+      description:
+        "Ein Video auf ein Social-Media-Seitenverhältnis mit Balken, Unschärfe oder Zuschnitt anpassen",
     },
     "blur-pad": {
       name: "Weichzeichner-Auffüllung",
@@ -1350,6 +1365,10 @@ export const de: TranslationKeys = {
       name: "PDF reduzieren",
       description: "Formulare und Anmerkungen in den Seiteninhalt einbetten",
     },
+    "fill-pdf-form": {
+      name: "PDF-Formular ausfüllen",
+      description: "Felder eines PDF-Formulars ausfüllen und das Ergebnis reduzieren",
+    },
     "redact-pdf": {
       name: "PDF schwärzen",
       description: "Textvorkommen dauerhaft entfernen (verifizierte Schwärzung)",
@@ -1358,6 +1377,10 @@ export const de: TranslationKeys = {
       name: "PDF zu Text",
       description: "Nur-Text aus einem PDF extrahieren",
     },
+    "pdf-to-excel": {
+      name: "PDF zu Excel",
+      description: "Tabellen aus einem PDF in eine Arbeitsmappe exportieren, ein Blatt pro Tabelle",
+    },
     "pdf-to-markdown": {
       name: "PDF zu Markdown",
       description: "Behält Überschriften, Listen und Tabellen bei, wo das PDF sie hat",
@@ -1365,6 +1388,10 @@ export const de: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF zu Word",
       description: "Ideal für textbasierte PDFs; gescannte Seiten benötigen OCR",
+    },
+    "extract-pdf-images": {
+      name: "Bilder aus PDF extrahieren",
+      description: "Die eingebetteten Bilder eines PDFs in ihrer Originalauflösung herausziehen",
     },
     "pdf-metadata": {
       name: "PDF-Metadaten",
@@ -1409,6 +1436,11 @@ export const de: TranslationKeys = {
     "csv-json": {
       name: "CSV zu JSON",
       description: "Zwischen CSV und JSON konvertieren, in beide Richtungen",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel zu SQL",
+      description:
+        "CSV-, TSV- oder Excel-Daten in SQL-Anweisungen CREATE TABLE und INSERT umwandeln",
     },
     "json-xml": {
       name: "JSON zu XML",
@@ -1471,6 +1503,11 @@ export const de: TranslationKeys = {
         "Abbrechen nicht möglich: Sie sind abgemeldet oder dürfen diesen Vorgang nicht stoppen. Er läuft weiter.",
       cancelFailed:
         "Der Vorgang konnte nicht abgebrochen werden. Er läuft weiter, versuchen Sie es erneut.",
+      queuedWaiting: "In der Warteschlange, wartet auf einen freien Platz",
+      queuedPosition: {
+        one: "In der Warteschlange, Position 1",
+        other: "In der Warteschlange, Position {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Ihr Browser unterstützt dieses Medienformat nicht.",
@@ -1647,10 +1684,38 @@ export const de: TranslationKeys = {
       submitTarget: "Auf {size} KB komprimieren",
       resizedToFit: "Auf {width} × {height} verkleinert, um in {size} KB zu passen",
       batchResized: "{count} von {total} Bildern wurden verkleinert, um in {size} KB zu passen.",
+      framesDroppedToFit: "{kept} von {original} Frames behalten, um in {size} KB zu passen",
+      batchFramesDropped:
+        "Bei {count} von {total} Bildern wurden Frames entfernt, um in {size} KB zu passen.",
       progressLabel: "Wird komprimiert",
       original: "Original: {size} KB",
       processed: "Verarbeitet: {size} KB",
       saved: "Gespart: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Papier aufhellen, auf die Tinte zuschneiden und exakt in das Pixelmaß des Portals setzen. Der Lauf wird abgelehnt, wenn das Ergebnis nicht unter die Größenobergrenze passt.",
+      preset: "Portalgröße",
+      presetCustom: "Eigene Größe",
+      width: "Breite (px)",
+      height: "Höhe (px)",
+      background: "Hintergrund",
+      white: "Weiß",
+      transparent: "Transparent",
+      format: "Format",
+      transparentNeedsPng:
+        "Ein transparenter Hintergrund braucht PNG, deshalb wird die Datei als PNG gespeichert.",
+      maxSizeKb: "Maximale Größe (KB)",
+      capHint:
+        "Passt die Unterschrift bei exaktem Pixelmaß nicht unter diese Grenze, schlägt der Lauf mit den Zahlen fehl, statt eine zu große Datei zurückzugeben.",
+      threshold: "Tintenschwelle",
+      thresholdHint: "Niedriger behält nur dunkle Striche; höher behält auch blasse Federstriche.",
+      enterSize: "Geben Sie zuerst das genaue Pixelmaß und eine Größenobergrenze ein.",
+      submit: "Unterschrift vorbereiten",
+      submitBatch: "{count} Unterschriften vorbereiten",
+      progressLabel: "Unterschrift wird vorbereitet",
+      progressLabelBatch: "{count} Unterschriften werden vorbereitet",
+      resultSize: "{size} KB bei {width} x {height} px",
     },
     resize: {
       auto: "Automatisch",
@@ -1716,6 +1781,25 @@ export const de: TranslationKeys = {
       submitBatch: "Zuschneiden ({count} Dateien)",
       progressLabel: "Wird zugeschnitten",
       free: "Frei",
+    },
+    "document-scanner": {
+      mode: "Ausgabe",
+      color: "Farbe",
+      grayscale: "Graustufen",
+      blackWhite: "Schwarzweiß",
+      autoDetect: "Seitenkanten automatisch erkennen",
+      autoDetectHint:
+        "Schalten Sie das aus und setzen Sie die vier Ecken von Hand, wenn sich die Seite nicht vom Hintergrund abhebt.",
+      corners: "Seitenecken (% von Breite und Höhe)",
+      topLeft: "Oben links",
+      topRight: "Oben rechts",
+      bottomRight: "Unten rechts",
+      bottomLeft: "Unten links",
+      x: "X",
+      y: "Y",
+      scan: "Dokument scannen",
+      scanBatch: "Dokumente scannen ({count})",
+      scanning: "Dokument wird gescannt...",
     },
     rotate: {
       rotate90CounterClockwise: "90° gegen den Uhrzeigersinn drehen",
@@ -1867,6 +1951,27 @@ export const de: TranslationKeys = {
       progressLabel: "Metadaten werden geschrieben",
       inspectFailed: "Datei konnte nicht untersucht werden",
     },
+    "image-dpi": {
+      targetDpi: "Ziel-DPI",
+      mode: "Modus",
+      metadataOnly: "Nur den Tag ändern",
+      resample: "Pixel neu abtasten",
+      currentDpi: "Aktuelle DPI",
+      noDensity: "Keine DPI gefunden",
+      noDensityHint:
+        "Dieses Bild enthält keine DPI, daher bleiben die Pixel unverändert und der neue Wert legt nur die Druckgröße fest.",
+      readingDpi: "DPI wird gelesen...",
+      dpiReadFailed:
+        "Die DPI dieses Bildes konnte nicht gelesen werden. Sie können trotzdem eine festlegen.",
+      metadataOnlyOutcome:
+        "Die Pixel bleiben {width} x {height}. Druck in {widthIn} x {heightIn} Zoll.",
+      resampleOutcome: "Druck in {widthIn} x {heightIn} Zoll. Die Pixel werden {width} x {height}.",
+      unsupportedFormat:
+        "Dieses Format kann keine Druckauflösung speichern. Konvertieren Sie es zuerst in PNG, JPEG oder TIFF.",
+      submit: "DPI festlegen",
+      submitBatch: "DPI festlegen ({count} Dateien)",
+      progressLabel: "DPI wird festgelegt",
+    },
     "bulk-rename": {
       pattern: "Muster",
       patternHint: "Variablen: {{index}}, {{padded}}, {{original}}",
@@ -1961,6 +2066,34 @@ export const de: TranslationKeys = {
         other: "{count} Seiten konvertieren",
       },
       downloadAllZip: "Alle herunterladen (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Seiten",
+      allPages: "Alle Seiten",
+      pagesHint: "z. B. 1-3, 5, 8-10. Leer lassen, um alle Seiten zu lesen.",
+      minSize: "Mindestgröße (px)",
+      minSizeHint: "Bilder überspringen, die schmaler oder niedriger sind. 0 behält alle Größen.",
+      outputFormat: "Ausgabeformat",
+      formatOriginal: "Original behalten",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Original behalten nutzt die im PDF gespeicherten Bytes. CMYK- und maskierte Bilder werden zu PNG konvertiert, damit sie korrekt öffnen.",
+      submit: "Bilder extrahieren",
+      submitBatch: "Bilder aus {count} PDFs extrahieren",
+      progressLabel: "Bilder werden extrahiert",
+      resultCount: {
+        one: "{count} Bild extrahiert",
+        other: "{count} Bilder extrahiert",
+      },
+      skippedSmall: {
+        one: "{count} kleineres Bild übersprungen",
+        other: "{count} kleinere Bilder übersprungen",
+      },
+      skippedLarge: {
+        one: "{count} Bild war zu groß zum Extrahieren",
+        other: "{count} Bilder waren zu groß zum Extrahieren",
+      },
     },
     favicon: {
       preview: "Vorschau",
@@ -2299,6 +2432,13 @@ export const de: TranslationKeys = {
       pages: "Seiten",
       pagesPlaceholder: "alle, 1-3, 5",
       pagesHint: "Seitennummern oder Bereiche eingeben (z.B. 1-3, 5, 8-10). Max. 50 Seiten.",
+      outputFormat: "Ausgabe",
+      outputText: "Reiner Text (.txt)",
+      outputPdf: "Durchsuchbares PDF",
+      outputPdfHint:
+        "Durchsuchbare PDFs brauchen die Qualität Schnell. Wechseln Sie zu Schnell oder wählen Sie reinen Text.",
+      submitPdf: "Durchsuchbares PDF erstellen",
+      submitBatchPdf: "Durchsuchbare PDFs erstellen ({count} Dateien)",
       submit: "Text extrahieren",
       submitBatch: "Text extrahieren ({count} Dateien)",
       progressLabel: "Text wird aus PDF extrahiert",
@@ -2891,6 +3031,9 @@ export const de: TranslationKeys = {
       channels: "Kanäle",
       colorSpace: "Farbraum",
       density: "Dichte",
+      dpiValue: "{dpi} DPI",
+      printSize: "Druckgröße",
+      printSizeValue: "{widthIn} x {heightIn} Zoll ({widthCm} x {heightCm} cm)",
       bitDepth: "Bittiefe",
       progressive: "Progressiv",
       pages: "Seiten",
@@ -3679,6 +3822,18 @@ export const de: TranslationKeys = {
       progressLabel: "Wird konvertiert",
     },
     "compress-video": {
+      mode: "Modus",
+      modeQuality: "Qualität",
+      modeTargetSize: "Zielgröße",
+      preset: "Größenvorgabe",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "E-Mail",
+      presetCustom: "Benutzerdefiniert",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Passt das Bild über eine passende Bitrate in Ihre Zielgröße. Ziele, die zu klein für ein ansehbares Bild sind, schlagen fehl, statt eine Diashow zu liefern.",
+      targetReached: "Ziel von {target} erreicht (Ergebnis: {size}).",
       quality: "Komprimierung",
       light: "Leicht",
       balanced: "Ausgewogen",
@@ -3788,11 +3943,23 @@ export const de: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Zielverhältnis",
+      presetReels: "9:16 - Reels, TikTok, Shorts (Hochformat)",
+      presetFeed: "4:5 - Instagram-Feed",
+      presetSquare: "1:1 - Instagram quadratisch",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Eigenes Verhältnis",
+      fill: "Füllung",
+      fillPad: "Mit Farbe auffüllen",
+      fillBlur: "Unscharfer Hintergrund",
+      fillCrop: "Zuschneiden",
+      ratioW: "Breitenverhältnis",
+      ratioH: "Höhenverhältnis",
+      blur: "Unschärfestärke",
       color: "Hintergrundfarbe",
       colorHint: "HEX-Farbe, z. B. #000000",
-      submit: "Auffüllen",
-      submitBatch: "Auffüllen ({count} Dateien)",
-      progressLabel: "Wird aufgefüllt",
+      submit: "Formatieren",
+      submitBatch: "Formatieren ({count} Dateien)",
+      progressLabel: "Formatieren",
     },
     "blur-pad": {
       target: "Zielverhältnis",
@@ -3936,6 +4103,13 @@ export const de: TranslationKeys = {
     },
     "convert-audio": {
       format: "Ausgabeformat",
+      mode: "Modus",
+      modeBitrate: "Bitrate",
+      modeTargetSize: "Zielgröße",
+      targetSize: "Zieldateigröße",
+      targetSizeHint:
+        "MP3 und M4A wählen die Bitrate, die diese Größe einhält oder unterschreitet.",
+      targetReached: "Ziel erreicht: {size} von {target}",
       bitrate: "Bitrate (kbps)",
       sampleRate: "Abtastrate (Hz)",
       sampleRatePreserve: "Original beibehalten",
@@ -4328,6 +4502,19 @@ export const de: TranslationKeys = {
       submitBatch: "Reduzieren ({count} Dateien)",
       progressLabel: "Wird reduziert",
     },
+    "fill-pdf-form": {
+      loading: "Formularfelder werden gelesen…",
+      noFields: "In diesem PDF wurden keine ausfüllbaren Formularfelder gefunden.",
+      noFieldsHint: "Scans und XFA-Formulare lassen sich hier nicht ausfüllen.",
+      signature:
+        "Dieses PDF enthält nur Signaturfelder. Verwenden Sie das Tool „PDF signieren“, um eine Unterschrift hinzuzufügen.",
+      readOnly: "schreibgeschützt",
+      readError: "Dieses PDF konnte nicht gelesen werden.",
+      flatten: "Formular nach dem Ausfüllen reduzieren",
+      flattenHint: "Eingebrannte Werte lassen sich danach nicht mehr bearbeiten.",
+      submit: "PDF ausfüllen",
+      progressLabel: "Formular wird ausgefüllt",
+    },
     "sign-pdf": {
       savedSignature: "gespeicherte Unterschrift",
       deleteSignature: "Unterschrift löschen",
@@ -4384,6 +4571,29 @@ export const de: TranslationKeys = {
         "{count} von {total} Seiten haben keine lesbare Textebene, daher kann ihr Teil der .txt-Datei unleserlich sein. OCR kann diese Seiten lesen.",
       partlyUnreadablePages:
         "Auf {count} von {total} Seiten steht ein Teil des Textes in einer Schrift, die sich keinen lesbaren Zeichen zuordnen lässt, daher können diese Zeilen in der .txt-Datei unleserlich sein. OCR kann sie lesen.",
+    },
+    "pdf-to-excel": {
+      mode: "Extrahieren",
+      modeTables: "Nur Tabellen",
+      modeTablesHint:
+        "Ein Blatt pro erkannter Tabelle. Findet Tabellen mit gezeichneten Linien; eine Tabelle, die nur durch Abstände gegliedert ist, kann Zellen zusammenführen oder trennen.",
+      modeText: "Gesamter Text",
+      modeTextHint:
+        "Ein Blatt pro Seite, eine Zeile pro Textzeile. Nützlich, wenn die Tabellen keine Linien haben und der Tabellenmodus nichts findet.",
+      output: "Ausgabe",
+      outputXlsx: "Excel-Arbeitsmappe (.xlsx)",
+      outputCsv: "CSV-Dateien (.zip)",
+      pages: "Seiten",
+      pagesPlaceholder: "Alle Seiten",
+      pagesHint: "z. B. 1-3, 5, 8-10",
+      submit: "Nach Excel exportieren",
+      submitBatch: "Nach Excel exportieren ({count} Dateien)",
+      progressLabel: "Tabellen werden extrahiert",
+      scannedHint:
+        "Dieses PDF enthält keinen lesbaren Text zum Extrahieren. OCR kann es lesen, braucht aber länger und setzt das installierte OCR-KI-Paket voraus.",
+      runOcr: "OCR auf dieses PDF anwenden",
+      scannedPages:
+        "{count} von {total} Seiten enthielten keinen Text und wurden übersprungen. Führen Sie zuerst OCR für diese Seiten aus, wenn sie Tabellen enthalten.",
     },
     "pdf-to-markdown": {
       submit: "In Markdown konvertieren",
@@ -4466,6 +4676,19 @@ export const de: TranslationKeys = {
       submit: "Konvertieren",
       submitBatch: "Konvertieren ({count} Dateien)",
       progressLabel: "Wird konvertiert",
+    },
+    "csv-to-sql": {
+      tableName: "Tabellenname",
+      dialect: "SQL-Dialekt",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE einschließen",
+      rowsPerInsert: "Zeilen pro INSERT",
+      sheet: "Arbeitsblattnummer",
+      submit: "In SQL umwandeln",
+      submitBatch: "In SQL umwandeln ({count} Dateien)",
+      progressLabel: "Wird umgewandelt",
     },
     "json-xml": {
       pretty: "Formatierte Ausgabe",
@@ -4865,6 +5088,10 @@ export const de: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Server-Dekodierung fehlgeschlagen",
+      imageTooLarge:
+        "Dieses Bild ist zu groß, um es im Browser zu bearbeiten. Verkleinern Sie es zuerst.",
+      corsBlocked:
+        "Der Bildhost blockiert Zugriffe von anderen Ursprüngen. Erlauben Sie CORS auf dem Host und versuchen Sie es erneut.",
     },
     shapes: {
       shape: "Form",
@@ -6241,6 +6468,7 @@ export const de: TranslationKeys = {
       goToImageInfo: "Zu Bildinformationen",
       processFile: "Datei verarbeiten",
       downloadResult: "Ergebnis herunterladen",
+      showShortcuts: "Tastenkürzel anzeigen",
     },
     resources: {
       heading: "Ressourcen",
@@ -6267,6 +6495,12 @@ export const de: TranslationKeys = {
     resetFailed:
       "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zielgröße berechnen. Verwenden Sie stattdessen den Bitraten-Modus.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Die Zielgröße funktioniert mit MP3- und M4A-Ausgabe. Wählen Sie eines davon oder wechseln Sie in den Bitraten-Modus.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Die Zielgröße ist für die Länge des Audios zu klein, selbst bei der niedrigsten unterstützten Bitrate. Wählen Sie eine größere Zielgröße oder einen kürzeren Abschnitt.",
       MFA_ENROLLMENT_REQUIRED:
         "Ihr Administrator verlangt eine Zwei-Faktor-Anmeldung. Richten Sie sie ein, um fortzufahren.",
       ANALYSIS_EXPIRED: "Diese Analyse ist abgelaufen. Beginnen Sie von vorn.",
@@ -6308,6 +6542,8 @@ export const de: TranslationKeys = {
       NOT_ANIMATED:
         "Diese Datei ist kein animiertes GIF. Wählen Sie ein animiertes GIF, und versuchen Sie es erneut.",
       NO_PENDING_ENROLLMENT: "Es läuft keine Zwei-Faktor-Einrichtung. Starten Sie sie erneut.",
+      NO_SIGNATURE_INK:
+        "Bei dieser Schwelle wurde keine Unterschriftentinte gefunden. Erhöhen Sie die Schwelle oder laden Sie einen dunkleren Scan hoch.",
       OIDC_DISCOVERY_FAILED: "Der Single-Sign-on-Anbieter konnte nicht erreicht werden.",
       OIDC_DISCOVERY_TIMEOUT: "Der Single-Sign-on-Anbieter hat nicht rechtzeitig geantwortet.",
       OIDC_END_SESSION_INVALID: "Die Abmeldeadresse des Single Sign-on ist ungültig.",
@@ -6378,12 +6614,18 @@ export const de: TranslationKeys = {
         "Dieses PDF ist beschädigt. Lassen Sie es durch das Tool „PDF reparieren“ laufen und versuchen Sie es dann erneut.",
       PDF_PASSWORD_PROTECTED:
         "Dieses PDF ist passwortgeschützt. Entsperren Sie es mit dem Tool „PDF entsperren“ und versuchen Sie es dann erneut.",
+      NO_FORM_FIELDS:
+        "Diese PDF hat keine ausfüllbaren Formularfelder. Scans und XFA-Formulare lassen sich hier nicht ausfüllen.",
+      XFA_FORM_UNSUPPORTED:
+        "Diese PDF verwendet ein XFA-Formular, das dieses Tool nicht ausfüllen kann. Exportieren Sie es zuerst als Standard-AcroForm-PDF.",
       SVG_TOO_COMPLEX:
         "Dieses SVG braucht zu lange zum Rendern. Vereinfachen Sie seine Filter oder wiederholten Formen und versuchen Sie es erneut.",
       IMAGE_TOO_LARGE:
         "Dieses Bild ist zu groß für die Verarbeitung. Verringern Sie seine Abmessungen und versuchen Sie es erneut.",
       RESULT_TOO_LARGE:
         "Das Ergebnis dieser Einstellungen wäre zu groß. Verwenden Sie ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis erzeugen.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Das Format dieser Datei kann keine Druckauflösung speichern. Konvertieren Sie sie in PNG, JPEG oder TIFF und versuchen Sie es erneut.",
       NO_AUDIO_TRACK:
         "Diese Datei hat keine Audiospur. Wählen Sie eine Datei mit Audio und versuchen Sie es erneut.",
       IMAGE_UNDECODABLE:
@@ -6560,6 +6802,7 @@ export const de: TranslationKeys = {
     zoomControls: "Zoom-Steuerung",
     dragToReorder: "Ziehen zum Neuordnen",
     resultResizedToFit: "Verkleinert, um in die Zielgröße zu passen",
+    resultFramesDropped: "Frames entfernt, um in die Zielgröße zu passen",
     resultMissedTarget: "Zielgröße nicht erreicht",
     reverseOrder: "Reihenfolge umkehren",
     removeFile: "{name} entfernen",

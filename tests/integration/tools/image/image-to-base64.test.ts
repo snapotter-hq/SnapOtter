@@ -199,7 +199,7 @@ describe("image-to-base64", () => {
       { name: "settings", content: "{}" },
     ]);
     expect(allFailed.statusCode).toBe(400);
-    expect(JSON.parse(allFailed.body)).toEqual({
+    expect(JSON.parse(allFailed.body)).toMatchObject({
       error: "Unrecognized image format",
       results: [],
       errors: [{ filename: "garbage.jpg", error: "Unrecognized image format" }],

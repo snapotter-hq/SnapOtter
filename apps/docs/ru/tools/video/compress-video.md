@@ -1,13 +1,14 @@
 ---
-description: "Уменьшение размера файла видео с контролем качества."
-i18n_source_hash: 9cc1f1acf74e
+description: "Уменьшение размера файла видео с контролем качества или до целевого размера файла."
+i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 5be560415f7c
+i18n_output_hash: 59dc1f18718d
+i18n_hash_version: 2
 ---
 
 # Compress Video {#compress-video}
 
-Уменьшение размера файла видео с помощью настраиваемой степени сжатия и необязательного понижения разрешения.
+Уменьшайте размер видеофайлов с настраиваемой степенью сжатия и необязательным понижением разрешения или сжимайте до целевого размера файла, чтобы результат уложился в лимит загрузки.
 
 ## API Endpoint {#api-endpoint}
 
@@ -19,16 +20,29 @@ i18n_output_hash: 5be560415f7c
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| quality | string | No | `"balanced"` | Степень сжатия: `light`, `balanced`, `strong` |
+| mode | string | No | `"quality"` | Режим сжатия: `quality` или `targetSize` |
+| quality | string | No | `"balanced"` | Степень сжатия: `light`, `balanced`, `strong`. Используется, когда режим `quality` |
 | resolution | string | No | `"original"` | Выходное разрешение: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | No | - | Целевой размер файла в КБ (1 КБ = 1000 байт). Обязателен в режиме `targetSize` |
 
 ## Example Request {#example-request}
+
+Сжать с уровнем качества и разрешением:
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@clip.mp4" \
   -F 'settings={"quality": "strong", "resolution": "720p"}'
+```
+
+Сжать до цели 10 МБ:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@clip.mp4" \
+  -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
 ## Example Response {#example-response}
@@ -45,3 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 - Пресет `light` сохраняет качество, близкое к исходному. Пресет `strong` агрессивно уменьшает размер файла за счёт визуальной точности.
 - Понижение разрешения (например, с 4K до 720p) в сочетании со сжатием даёт значительное сокращение размера.
 - Обновления прогресса доступны через SSE по адресу `GET /api/v1/jobs/{jobId}/progress` до завершения задания.
+- В режиме `targetSize` инструмент вычисляет битрейт видео из цели и определённой длительности видео, вычитает долю аудиодорожки и кодирует H.264 MP4. Он измеряет результат и один раз повторяет попытку с меньшим битрейтом, если файл всё ещё превышает цель; результат задания добавляет `targetKb` и `targetMet: true`.
+- Целевой режим всегда пишет H.264 MP4. `quality` игнорируется, а `resolution` по-прежнему применяется.
+- Веб-интерфейс предлагает пресеты Discord (10 МБ), WhatsApp (16 МБ) и Email (25 МБ), которые отправляют `targetSizeKb` со значениями 10000, 16000 и 25000.
+- Цель, слишком малая для смотрибельной картинки, отклоняется с `TARGET_SIZE_EXCEEDED` вместо возврата слайд-шоу. Видео, длительность которого не удаётся определить, завершается ошибкой `MEDIA_UNDECODABLE`.

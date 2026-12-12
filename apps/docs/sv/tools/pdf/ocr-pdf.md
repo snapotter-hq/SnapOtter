@@ -1,8 +1,8 @@
 ---
 description: "Extrahera text från skannade PDF-filer lokalt med inbyggd Tesseract eller den valfria RapidOCR-körtiden med hög precision."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 24531803a7d6
+i18n_output_hash: b0b0702f99eb
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Tar emot multipart-formulärdata med en PDF-fil och ett valfritt JSON-fält `set
 | language | string | Nej | `"auto"` | Dokumentspråk: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast stöder inte `ko` eller `ar`. |
 | pages | string | Nej | `"all"` | Sidval, t.ex. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | Inga | Tierberoende | Förbättra den lokala kontrasten före igenkänning. Fast applicerar det direkt; Balanced och Best behåller varianten endast när kalibrerad poängsättning förbättrar resultatet. Standard är `true` för `best` och `false` för `fast`/`balanced` |
+| outputFormat | string | Nej | `"text"` | Utdataformat: `text` returnerar en transkription som oformaterad text (`.txt`). `pdf` returnerar de valda sidorna som en sökbar PDF med ett osynligt textlager (`.pdf`). `pdf` fungerar bara med nivån `fast` |
 | engine | string | Inga | - | Utfasat kompatibilitetsalias. Använd `quality` istället. `tesseract` mappar till `fast`; det äldre `paddleocr`-värdet mappas till `balanced` men laddar inte PaddlePaddle |
 
 När `quality` och `engine` utelämnas väljer SnapOtter den bästa tillgängliga nivån i ordningen `best`, `balanced`, `fast`. För koreanska och arabiska väljs aldrig `fast`; `best`, sedan `balanced` används, annars returneras installations- eller kompatibilitetsfelet för den exakta körmiljön.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+För att få en sökbar PDF i stället för text, sätt `outputFormat` till `pdf` och `quality` till `fast`:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ Returnerar `202 Accepted`. Följ förloppet via SSE på `/api/v1/jobs/{jobId}/pr
 - Snabb OCR stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`) eller arabiska (`ar`). Koreanska och arabiska kräver det exakta OCR-paketet och `balanced` eller `best`.
 - Det exakta paketet stöder Linux amd64 och arm64 och använder ONNX Runtime på CPU, inklusive på NVIDIA-värdar. System som inte stöds får ett uttryckligt kompatibilitetsfel och faller aldrig tyst tillbaka till fast.
 - En uttryckligen begärd nivå nedgraderas aldrig tyst. Om `balanced` eller `best` är otillgängliga, returnerar API `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Koreanska eller arabiska med fast eller det äldre aliaset `tesseract` avvisas före köläggning med `FEATURE_INCOMPATIBLE` och `fast-korean-unsupported`/`fast-arabic-unsupported`.
+- `outputFormat: "pdf"` fungerar bara med `fast`. Med `balanced` eller `best` returnerar API:t `400` (`FEATURE_INCOMPATIBLE`) innan jobbet läggs i kö. Om du utelämnar `quality` och det noggranna paketet är installerat kan SnapOtter välja en noggrann nivå, så sätt `quality` till `fast`. Den sökbara PDF:en innehåller bara de valda sidorna, och dess totala storlek är begränsad till 64 MiB.
 - PDF-sidor rastreras i hög upplösning före OCR. `best` använder PP-OCRv6-modellerna med högre precision och ger orienterings- och förbättringsvarianter, vilket förbättrar igenkänningen till priset av hastighet.
 - Språkinställningen `auto` möjliggör igenkänning över den skriptuppsättning som stöds; en explicit ledtråd kan förbättra resultaten för ett känt dokumentspråk.
 - Du kan rikta in dig på specifika sidor med intervall (`"1-3"`), kommaseparerade listor (`"1,3,5"`) eller `"all"` för varje sida.

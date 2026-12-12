@@ -53,7 +53,7 @@ export const ja: TranslationKeys = {
     pageNotFoundDescription: "お探しのページは存在しないか、移動された可能性があります。",
   },
   toolSubmit: {
-    enterWidthOrHeight: "幅または高さを入力してください",
+    enterWidthOrHeight: "幅、高さ、またはプリセットを入力してください",
     enterPercentage: "拡大率を入力してください",
     percentageTooLarge: "拡大率が上限を超えています",
     enterTargetSize: "目標サイズを入力してください",
@@ -727,6 +727,10 @@ export const ja: TranslationKeys = {
       name: "画像クロップ",
       description: "自由クロップ、アスペクト比プリセット、シェイプクロップ",
     },
+    "document-scanner": {
+      name: "書類をスキャン",
+      description: "ページの端を検出し、遠近を補正して、スマホの写真を平らなスキャンに変換します",
+    },
     rotate: { name: "画像回転と反転", description: "画像の回転、反転、傾き補正" },
     convert: { name: "画像変換", description: "画像フォーマット間の変換" },
     compress: {
@@ -753,6 +757,10 @@ export const ja: TranslationKeys = {
       name: "画像を500 KBに圧縮",
       description: "画像のファイルサイズを500 KB未満に削減",
     },
+    "signature-for-forms": {
+      name: "フォーム用署名",
+      description: "署名をインクまでトリミングし、正確なピクセルサイズに収めてKB上限内に保ちます",
+    },
     "optimize-for-web": {
       name: "Web最適化",
       description: "フォーマット変換、品質調整、ライブプレビューでWeb向けに画像を最適化",
@@ -768,6 +776,10 @@ export const ja: TranslationKeys = {
     "edit-metadata": {
       name: "画像メタデータ編集",
       description: "EXIF、IPTC、XMP、GPS、キーワード、日付を編集",
+    },
+    "image-dpi": {
+      name: "画像のDPIを設定",
+      description: "印刷解像度（DPI）を設定・変更し、ファイルの現在のDPIを表示します",
     },
     "bulk-rename": { name: "一括リネーム", description: "パターンで複数ファイルを一括リネーム" },
     "image-to-pdf": {
@@ -1054,7 +1066,7 @@ export const ja: TranslationKeys = {
     },
     "aspect-pad": {
       name: "アスペクトパディング",
-      description: "目標のアスペクト比に合わせて単色バーを追加",
+      description: "動画をバー、ぼかし、トリミングでソーシャルの縦横比に合わせます",
     },
     "blur-pad": {
       name: "ぼかしパディング",
@@ -1311,6 +1323,10 @@ export const ja: TranslationKeys = {
       name: "PDF フラット化",
       description: "フォームと注釈をページコンテンツに固定",
     },
+    "fill-pdf-form": {
+      name: "PDFフォームに入力",
+      description: "PDFのフォーム欄に入力し、結果を結合します",
+    },
     "redact-pdf": {
       name: "PDF 墨消し",
       description: "テキストを完全に削除 (検証済みの墨消し)",
@@ -1319,6 +1335,10 @@ export const ja: TranslationKeys = {
       name: "PDF からテキスト",
       description: "PDF からプレーンテキストを抽出",
     },
+    "pdf-to-excel": {
+      name: "PDF から Excel",
+      description: "PDF の表をスプレッドシートに抽出します。表ごとに 1 シート",
+    },
     "pdf-to-markdown": {
       name: "PDF から Markdown",
       description: "PDF にある見出し、リスト、表を保持します",
@@ -1326,6 +1346,10 @@ export const ja: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF を Word に変換",
       description: "テキストベースの PDF に最適。スキャンページには OCR が必要です。",
+    },
+    "extract-pdf-images": {
+      name: "PDFから画像を抽出",
+      description: "PDFに埋め込まれた画像を元の解像度で取り出します",
     },
     "pdf-metadata": {
       name: "PDF メタデータ",
@@ -1369,6 +1393,10 @@ export const ja: TranslationKeys = {
     "csv-json": {
       name: "CSV / JSON 変換",
       description: "CSV と JSON を双方向で変換",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel → SQL",
+      description: "CSV、TSV、Excel のデータを SQL の CREATE TABLE と INSERT 文に変換します",
     },
     "json-xml": {
       name: "JSON / XML 変換",
@@ -1426,6 +1454,11 @@ export const ja: TranslationKeys = {
       cancelNotAllowed:
         "キャンセルできません。サインアウトしているか、この処理を停止する権限がありません。処理は続行中です。",
       cancelFailed: "処理をキャンセルできませんでした。処理は続行中です。もう一度お試しください。",
+      queuedWaiting: "キュー待ちです。空き枠を待っています",
+      queuedPosition: {
+        one: "キュー待ちです。位置は1番目です",
+        other: "キュー待ちです。位置は{count}番目です",
+      },
     },
     mediaPlayer: {
       unsupported: "お使いのブラウザはこのメディア形式に対応していません。",
@@ -1600,10 +1633,37 @@ export const ja: TranslationKeys = {
       submitTarget: "{size} KBに圧縮",
       resizedToFit: "{size} KBに収めるため{width} × {height}に縮小しました",
       batchResized: "{total}枚中{count}枚の画像を{size} KBに収めるため縮小しました。",
+      framesDroppedToFit: "{size} KBに収めるため{original}フレーム中{kept}フレームを残しました",
+      batchFramesDropped:
+        "{total}枚中{count}枚の画像で、{size} KBに収めるためフレームを減らしました。",
       progressLabel: "圧縮中",
       original: "元：{size} KB",
       processed: "処理後：{size} KB",
       saved: "削減：{percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "紙を白く整え、インクまでトリミングし、フォームが求める正確なピクセルサイズに収めます。サイズ上限を満たせない場合は、大きなファイルを返さずに処理を拒否します。",
+      preset: "ポータルサイズ",
+      presetCustom: "カスタムサイズ",
+      width: "幅（px）",
+      height: "高さ（px）",
+      background: "背景",
+      white: "白",
+      transparent: "透明",
+      format: "形式",
+      transparentNeedsPng: "透明な背景にはPNGが必要なため、ファイルはPNGで保存されます。",
+      maxSizeKb: "最大サイズ（KB）",
+      capHint:
+        "正確なピクセルサイズでこの上限に収まらない場合、大きすぎるファイルを返さず、数値を示して失敗します。",
+      threshold: "インクのしきい値",
+      thresholdHint: "低い値では濃い線だけを残します。薄いペン線を残すには上げてください。",
+      enterSize: "先に正確なピクセルサイズとサイズ上限を入力してください。",
+      submit: "署名を準備",
+      submitBatch: "{count}件の署名を準備",
+      progressLabel: "署名を準備中",
+      progressLabelBatch: "{count}件の署名を準備中",
+      resultSize: "{width} x {height} px で {size} KB",
     },
     resize: {
       auto: "自動",
@@ -1668,6 +1728,25 @@ export const ja: TranslationKeys = {
       submitBatch: "クロップ（{count}ファイル）",
       progressLabel: "クロップ中",
       free: "自由",
+    },
+    "document-scanner": {
+      mode: "出力",
+      color: "カラー",
+      grayscale: "グレースケール",
+      blackWhite: "白黒",
+      autoDetect: "ページの端を自動検出",
+      autoDetectHint:
+        "ページが背景から目立たない場合は、これをオフにして四隅を手動で設定してください。",
+      corners: "ページの四隅（幅と高さの %）",
+      topLeft: "左上",
+      topRight: "右上",
+      bottomRight: "右下",
+      bottomLeft: "左下",
+      x: "X",
+      y: "Y",
+      scan: "書類をスキャン",
+      scanBatch: "{count} 件の書類をスキャン",
+      scanning: "書類をスキャン中...",
     },
     rotate: {
       rotate90CounterClockwise: "反時計回りに90°回転",
@@ -1817,6 +1896,27 @@ export const ja: TranslationKeys = {
       progressLabel: "メタデータを書き込み中",
       inspectFailed: "ファイルの確認に失敗しました",
     },
+    "image-dpi": {
+      targetDpi: "目標DPI",
+      mode: "モード",
+      metadataOnly: "タグのみ変更",
+      resample: "ピクセルを再サンプリング",
+      currentDpi: "現在のDPI",
+      noDensity: "DPIが見つかりません",
+      noDensityHint:
+        "この画像にはDPIがないため、ピクセルはそのまま残り、新しい値は印刷サイズだけを決めます。",
+      readingDpi: "DPIを読み込み中...",
+      dpiReadFailed: "この画像のDPIを読み取れませんでした。それでも設定はできます。",
+      metadataOnlyOutcome:
+        "ピクセルは {width} x {height} のままです。{widthIn} x {heightIn} インチで印刷されます。",
+      resampleOutcome:
+        "{widthIn} x {heightIn} インチで印刷されます。ピクセルは {width} x {height} になります。",
+      unsupportedFormat:
+        "この形式は印刷解像度を保存できません。先にPNG、JPEG、TIFFのいずれかに変換してください。",
+      submit: "DPIを設定",
+      submitBatch: "DPIを設定（{count}ファイル）",
+      progressLabel: "DPIを設定中",
+    },
     "bulk-rename": {
       pattern: "パターン",
       patternHint: "変数：{{index}}、{{padded}}、{{original}}",
@@ -1909,6 +2009,34 @@ export const ja: TranslationKeys = {
         other: "{count}ページを変換",
       },
       downloadAllZip: "一括ダウンロード（ZIP）",
+    },
+    "extract-pdf-images": {
+      pages: "ページ",
+      allPages: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10。空欄にすると全ページを読み取ります。",
+      minSize: "最小サイズ (px)",
+      minSizeHint: "これより幅または高さが小さい画像は除外します。0 ですべてのサイズを保持します。",
+      outputFormat: "出力形式",
+      formatOriginal: "元のまま",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "元のままではPDFに保存されたバイト列を使用します。CMYK画像とマスク付き画像は正しく開けるようPNGに変換されます。",
+      submit: "画像を抽出",
+      submitBatch: "{count}個のPDFから画像を抽出",
+      progressLabel: "画像を抽出しています",
+      resultCount: {
+        one: "{count}件の画像を抽出しました",
+        other: "{count}件の画像を抽出しました",
+      },
+      skippedSmall: {
+        one: "小さい画像を{count}件除外しました",
+        other: "小さい画像を{count}件除外しました",
+      },
+      skippedLarge: {
+        one: "{count}件の画像は大きすぎて抽出できませんでした",
+        other: "{count}件の画像は大きすぎて抽出できませんでした",
+      },
     },
     favicon: {
       preview: "プレビュー",
@@ -2242,6 +2370,13 @@ export const ja: TranslationKeys = {
       pages: "ページ",
       pagesPlaceholder: "すべて, 1-3, 5",
       pagesHint: "ページ番号または範囲を入力（例: 1-3, 5, 8-10）。最大50ページ。",
+      outputFormat: "出力形式",
+      outputText: "プレーンテキスト（.txt）",
+      outputPdf: "検索可能なPDF",
+      outputPdfHint:
+        "検索可能なPDFには「高速」品質が必要です。「高速」に切り替えるか、プレーンテキストを選んでください。",
+      submitPdf: "検索可能なPDFを作成",
+      submitBatchPdf: "検索可能なPDFを作成（{count}ファイル）",
       submit: "テキスト抽出",
       submitBatch: "テキスト抽出（{count}ファイル）",
       progressLabel: "PDFからテキストを抽出中",
@@ -2826,6 +2961,9 @@ export const ja: TranslationKeys = {
       channels: "チャンネル",
       colorSpace: "色空間",
       density: "密度",
+      dpiValue: "{dpi} DPI",
+      printSize: "印刷サイズ",
+      printSizeValue: "{widthIn} x {heightIn} インチ（{widthCm} x {heightCm} cm）",
       bitDepth: "ビット深度",
       progressive: "プログレッシブ",
       pages: "ページ数",
@@ -3608,6 +3746,18 @@ export const ja: TranslationKeys = {
       progressLabel: "変換中",
     },
     "compress-video": {
+      mode: "モード",
+      modeQuality: "画質",
+      modeTargetSize: "目標サイズ",
+      preset: "サイズプリセット",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "メール",
+      presetCustom: "カスタム",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "ビットレートを選んで目標サイズに収めます。視聴に耐える画質を保てない小さすぎる目標は、スライドショーを返さずに失敗します。",
+      targetReached: "目標の {target} に収まりました（結果: {size}）。",
       quality: "圧縮レベル",
       light: "軽め",
       balanced: "バランス",
@@ -3717,11 +3867,23 @@ export const ja: TranslationKeys = {
     },
     "aspect-pad": {
       target: "目標比率",
+      presetReels: "9:16 - Reels、TikTok、Shorts",
+      presetFeed: "4:5 - Instagram フィード",
+      presetSquare: "1:1 - Instagram スクエア",
+      presetYoutube: "16:9 - YouTube",
+      custom: "カスタム比率",
+      fill: "塗りつぶし",
+      fillPad: "色で塗りつぶす",
+      fillBlur: "ぼかし背景",
+      fillCrop: "切り抜いて埋める",
+      ratioW: "幅の比率",
+      ratioH: "高さの比率",
+      blur: "ぼかしの強さ",
       color: "背景色",
       colorHint: "HEX カラー (例: #000000)",
-      submit: "パディング",
-      submitBatch: "パディング ({count} ファイル)",
-      progressLabel: "パディング中",
+      submit: "フォーマット",
+      submitBatch: "フォーマット ({count} ファイル)",
+      progressLabel: "フォーマット中",
     },
     "blur-pad": {
       target: "目標比率",
@@ -3864,6 +4026,12 @@ export const ja: TranslationKeys = {
     },
     "convert-audio": {
       format: "出力形式",
+      mode: "モード",
+      modeBitrate: "ビットレート",
+      modeTargetSize: "目標サイズ",
+      targetSize: "目標ファイルサイズ",
+      targetSizeHint: "MP3 と M4A は、このサイズ以下に収まるビットレートを選びます。",
+      targetReached: "目標を達成: {size} / {target}",
       bitrate: "ビットレート (kbps)",
       sampleRate: "サンプルレート (Hz)",
       sampleRatePreserve: "元のまま維持",
@@ -4256,6 +4424,19 @@ export const ja: TranslationKeys = {
       submitBatch: "フラット化 ({count}ファイル)",
       progressLabel: "フラット化中",
     },
+    "fill-pdf-form": {
+      loading: "フォーム欄を読み込んでいます…",
+      noFields: "このPDFには入力できるフォーム欄が見つかりませんでした。",
+      noFieldsHint: "スキャンしたPDFとXFAフォームはここでは入力できません。",
+      signature:
+        "このPDFには署名欄しかありません。署名を追加するには「PDFに署名」を使用してください。",
+      readOnly: "読み取り専用",
+      readError: "このPDFを読み込めませんでした。",
+      flatten: "入力後にフォームを結合する",
+      flattenHint: "結合した値は後から編集できません。",
+      submit: "PDFに入力",
+      progressLabel: "フォームに入力中",
+    },
     "sign-pdf": {
       savedSignature: "保存済みの署名",
       deleteSignature: "署名を削除",
@@ -4308,6 +4489,29 @@ export const ja: TranslationKeys = {
         "{total}ページ中{count}ページに読み取れるテキストレイヤーがないため、.txtのその部分は文字化けしている可能性があります。OCRならそれらのページを読み取れます。",
       partlyUnreadablePages:
         "{total}ページ中{count}ページで、一部のテキストが読み取れる文字に対応しないフォントで書かれているため、.txtのその行は文字化けしている可能性があります。OCRなら読み取れます。",
+    },
+    "pdf-to-excel": {
+      mode: "抽出",
+      modeTables: "表のみ",
+      modeTablesHint:
+        "検出した表ごとに 1 シート。罫線で描かれた表を検出します。空白だけで区切られた表は、セルが結合されたり分割されたりすることがあります。",
+      modeText: "すべてのテキスト",
+      modeTextHint:
+        "ページごとに 1 シート、テキスト行ごとに 1 行。表に罫線がなく、表のみモードで何も見つからない場合に使います。",
+      output: "出力",
+      outputXlsx: "Excel ブック (.xlsx)",
+      outputCsv: "CSV ファイル (.zip)",
+      pages: "ページ",
+      pagesPlaceholder: "すべてのページ",
+      pagesHint: "例: 1-3, 5, 8-10",
+      submit: "Excel に抽出",
+      submitBatch: "Excel に抽出 ({count} ファイル)",
+      progressLabel: "表を抽出中",
+      scannedHint:
+        "このPDFには、抽出できる読み取り可能なテキストがありません。OCRなら読み取れますが、時間がかかり、OCR用AIバンドルのインストールが必要です。",
+      runOcr: "このPDFでOCRを実行",
+      scannedPages:
+        "{total} ページのうち {count} ページにテキストがないためスキップしました。表がある場合は、先にそれらのページで OCR を実行してください。",
     },
     "pdf-to-markdown": {
       submit: "Markdownに変換",
@@ -4389,6 +4593,19 @@ export const ja: TranslationKeys = {
         "数値と true/false を JSON の数値と真偽値として、空のセルを null として出力します。先頭のゼロと JavaScript で扱えない大きさの数値は文字列のまま残します。",
       submit: "変換",
       submitBatch: "変換 ({count}ファイル)",
+      progressLabel: "変換中",
+    },
+    "csv-to-sql": {
+      tableName: "テーブル名",
+      dialect: "SQL ダイアレクト",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE を含める",
+      rowsPerInsert: "INSERT あたりの行数",
+      sheet: "ワークシート番号",
+      submit: "SQL に変換",
+      submitBatch: "SQL に変換（{count} ファイル）",
       progressLabel: "変換中",
     },
     "json-xml": {
@@ -4788,6 +5005,9 @@ export const ja: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "サーバーでのデコードに失敗しました",
+      imageTooLarge: "この画像はブラウザで編集するには大きすぎます。先に縮小してください。",
+      corsBlocked:
+        "画像のホストがクロスオリジンアクセスをブロックしています。ホストで CORS を許可してから再試行してください。",
     },
     shapes: {
       shape: "シェイプ",
@@ -6140,6 +6360,7 @@ export const ja: TranslationKeys = {
       goToImageInfo: "画像情報へ移動",
       processFile: "ファイルを処理",
       downloadResult: "結果をダウンロード",
+      showShortcuts: "キーボードショートカットを表示",
     },
     resources: {
       heading: "リソース",
@@ -6164,6 +6385,12 @@ export const ja: TranslationKeys = {
     resetFailed:
       "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "音声の長さを読み取れないため、目標サイズを計算できません。ビットレートモードを使用してください。",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "目標サイズは MP3 と M4A の出力で使用できます。いずれかを選ぶか、ビットレートモードに切り替えてください。",
+      AUDIO_TARGET_UNREACHABLE:
+        "対応する最小ビットレートでも、音声の長さに対して目標が小さすぎます。より大きい目標か短いクリップを選んでください。",
       MFA_ENROLLMENT_REQUIRED: "管理者により二要素認証が必要です。続けるには設定してください。",
       ANALYSIS_EXPIRED: "この分析は期限切れです。最初からやり直してください。",
       BACKGROUND_REMOVAL_EXPIRED: "この背景除去は期限切れです。最初からやり直してください。",
@@ -6202,6 +6429,8 @@ export const ja: TranslationKeys = {
         "このファイルはアニメーションGIFではありません。アニメーションGIFを選んで、もう一度試してください。",
       NO_PENDING_ENROLLMENT:
         "進行中の2要素認証の設定はありません。もう一度最初から設定してください。",
+      NO_SIGNATURE_INK:
+        "このしきい値では署名のインクが見つかりません。しきい値を上げるか、より濃いスキャンをアップロードしてください。",
       OIDC_DISCOVERY_FAILED: "シングルサインオンのプロバイダーに接続できませんでした。",
       OIDC_DISCOVERY_TIMEOUT:
         "シングルサインオンのプロバイダーから時間内に応答がありませんでした。",
@@ -6270,12 +6499,18 @@ export const ja: TranslationKeys = {
         "このPDFは破損しています。PDF 修復ツールで修復してから、もう一度お試しください。",
       PDF_PASSWORD_PROTECTED:
         "このPDFはパスワードで保護されています。PDF ロック解除ツールでロックを解除してから、もう一度お試しください。",
+      NO_FORM_FIELDS:
+        "この PDF には入力可能なフォームフィールドがありません。スキャンした文書と XFA フォームはここでは入力できません。",
+      XFA_FORM_UNSUPPORTED:
+        "この PDF は XFA フォームを使用しており、このツールでは入力できません。先に標準の AcroForm PDF にエクスポートしてください。",
       SVG_TOO_COMPLEX:
         "このSVGはレンダリングに時間がかかりすぎます。フィルターや繰り返し図形を簡略化して、もう一度お試しください。",
       IMAGE_TOO_LARGE:
         "この画像は大きすぎて処理できません。サイズを小さくしてもう一度お試しください。",
       RESULT_TOO_LARGE:
         "この設定で生成される結果は大きすぎます。より小さい画像か、結果が小さくなる設定を使用してください。",
+      DPI_UNSUPPORTED_FORMAT:
+        "このファイルの形式は印刷解像度を保存できません。PNG、JPEG、TIFF のいずれかに変換してから、もう一度お試しください。",
       NO_AUDIO_TRACK:
         "このファイルには音声トラックがありません。音声を含むファイルを選んでもう一度お試しください。",
       IMAGE_UNDECODABLE:
@@ -6444,6 +6679,7 @@ export const ja: TranslationKeys = {
     zoomControls: "ズームコントロール",
     dragToReorder: "ドラッグして並べ替え",
     resultResizedToFit: "目標サイズに収めるため縮小しました",
+    resultFramesDropped: "目標サイズに収めるためフレームを減らしました",
     resultMissedTarget: "目標サイズに届きませんでした",
     reverseOrder: "順序を逆にする",
     removeFile: "{name} を削除",

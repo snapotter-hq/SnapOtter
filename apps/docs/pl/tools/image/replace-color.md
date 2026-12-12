@@ -1,8 +1,9 @@
 ---
 description: "Zastąp określony kolor na obrazie innym kolorem lub uczyń go przezroczystym."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 738c3a5148df
+i18n_output_hash: 7354f84b228b
+i18n_hash_version: 2
 ---
 
 # Zamiana i inwersja koloru {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Dopasowanie koloru używa odległości euklidesowej w przestrzeni RGB, skalowanej przez `tolerance * sqrt(3)`.
 - Mieszanie przy zamianie jest proporcjonalne do odległości koloru: piksele bliższe kolorowi źródłowemu otrzymują więcej koloru docelowego, tworząc płynne przejścia.
-- Gdy `makeTransparent` ma wartość `true`, wynik jest wymuszany na PNG (lub WebP/AVIF), jeśli format wejściowy nie obsługuje kanałów alfa (np. JPEG).
+- Gdy `makeTransparent` ma wartość `true`, a format wejściowy nie obsługuje pełnego kanału alfa (np. JPEG lub GIF), obrazy statyczne są konwertowane do PNG, a pliki animowane do animowanego WebP, aby zachować zarówno 8-bitowy kanał alfa, jak i klatki animacji. Formaty już obsługujące alfa (PNG, WebP, AVIF i wielostronicowy TIFF) zachowują swój oryginalny format.
 - Tolerancja 0 dopasowuje tylko dokładny kolor źródłowy. Wyższe wartości (50+) dopasują szerszy zakres podobnych odcieni.
 - Format wyjściowy odpowiada formatowi wejściowemu, chyba że potrzebna jest przezroczystość, a format wejściowy nie obsługuje kanału alfa.

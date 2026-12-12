@@ -1,8 +1,9 @@
 ---
 description: "Recorte uma imagem em um círculo centralizado com cantos transparentes."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 185deacd8a14
+i18n_output_hash: a1ff97634712
+i18n_hash_version: 2
 ---
 
 # Recorte Circular {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Observações {#notes}
 
-- A saída é sempre PNG para preservar os cantos transparentes (a menos que `background` seja definido como uma cor sólida).
+- A saída é PNG (`_circle.png`) para imagens estáticas e WebP animado (`_circle.webp`) para entradas com vários quadros: ambos preservam o canal alfa de 8 bits para os cantos transparentes, enquanto o WebP também mantém todos os quadros da animação (a extensão do arquivo segue o número de quadros da entrada).
 - O círculo é inscrito na menor dimensão da imagem. Use `zoom` para recortar mais de perto e `offsetX`/`offsetY` para deslocar a área visível.
 - Quando `outputSize` é fornecido, o resultado é redimensionado para essa dimensão quadrada após o recorte.
 - Entradas HEIC, RAW, PSD e SVG são decodificadas automaticamente antes do processamento.

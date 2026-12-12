@@ -52,7 +52,7 @@ export const ar: TranslationKeys = {
     pageNotFoundDescription: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "أدخل العرض أو الارتفاع",
+    enterWidthOrHeight: "أدخل العرض أو الارتفاع أو إعدادًا مسبقًا",
     enterPercentage: "أدخل نسبة التحجيم",
     percentageTooLarge: "نسبة التحجيم تتجاوز الحد الأقصى",
     enterTargetSize: "أدخل الحجم المطلوب",
@@ -723,6 +723,10 @@ export const ar: TranslationKeys = {
       name: "اقتصاص الصورة",
       description: "قص حر، قوالب نسب أبعاد، قص بأشكال",
     },
+    "document-scanner": {
+      name: "مسح مستند",
+      description: "اكتشف حافة الصفحة وصحّح المنظور وحوّل صورة الهاتف إلى مسح مسطّح",
+    },
     rotate: {
       name: "تدوير وعكس الصورة",
       description: "تدوير الصور وعكسها وتعديل استقامتها",
@@ -755,6 +759,10 @@ export const ar: TranslationKeys = {
       name: "ضغط الصورة إلى 500 KB",
       description: "تقليل حجم ملف الصورة إلى أقل من 500 KB",
     },
+    "signature-for-forms": {
+      name: "توقيع للنماذج",
+      description: "اقتطاع التوقيع عند الحبر وضبط المقاس الدقيق بالبكسل وإبقاؤه ضمن حدّ الكيلوبايت",
+    },
     "optimize-for-web": {
       name: "تحسين للويب",
       description: "تحسين الصور للويب مع تحويل الصيغة والتحكم بالجودة والمعاينة المباشرة",
@@ -770,6 +778,10 @@ export const ar: TranslationKeys = {
     "edit-metadata": {
       name: "تعديل البيانات الوصفية للصورة",
       description: "تعديل بيانات EXIF و IPTC و XMP و GPS والكلمات المفتاحية والتواريخ",
+    },
+    "image-dpi": {
+      name: "تعيين DPI للصورة",
+      description: "تعيين دقة الطباعة (DPI) أو تغييرها وعرض الدقة التي تحملها الصورة",
     },
     "bulk-rename": {
       name: "إعادة تسمية جماعية",
@@ -1080,7 +1092,7 @@ export const ar: TranslationKeys = {
     },
     "aspect-pad": {
       name: "حشو النسبة",
-      description: "إضافة أشرطة بلون موحد لمطابقة نسبة العرض إلى الارتفاع المطلوبة",
+      description: "اضبط الفيديو على نسبة أبعاد اجتماعية باستخدام الأشرطة أو التمويه أو الاقتصاص",
     },
     "blur-pad": {
       name: "حشو ضبابي",
@@ -1335,6 +1347,10 @@ export const ar: TranslationKeys = {
       name: "تسطيح PDF",
       description: "دمج النماذج والتعليقات في محتوى الصفحة",
     },
+    "fill-pdf-form": {
+      name: "تعبئة نموذج PDF",
+      description: "اكتب في حقول نموذج PDF وسوِّ النتيجة",
+    },
     "redact-pdf": {
       name: "تنقيح PDF",
       description: "إزالة النصوص بشكل دائم (تنقيح حقيقي مُتحقّق منه)",
@@ -1343,6 +1359,10 @@ export const ar: TranslationKeys = {
       name: "PDF إلى نص",
       description: "استخراج النص العادي من ملف PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF إلى Excel",
+      description: "استخراج جداول ملف PDF إلى جدول بيانات، ورقة لكل جدول",
+    },
     "pdf-to-markdown": {
       name: "PDF إلى Markdown",
       description: "يحافظ على العناوين والقوائم والجداول حين يحتويها ملف PDF",
@@ -1350,6 +1370,10 @@ export const ar: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF إلى Word",
       description: "الأفضل لملفات PDF النصية؛ الصفحات الممسوحة تحتاج OCR",
+    },
+    "extract-pdf-images": {
+      name: "استخراج الصور من PDF",
+      description: "يستخرج الصور المضمّنة في ملف PDF بدقتها الأصلية",
     },
     "pdf-metadata": {
       name: "بيانات PDF الوصفية",
@@ -1392,6 +1416,10 @@ export const ar: TranslationKeys = {
     "csv-json": {
       name: "CSV إلى JSON",
       description: "التحويل بين CSV وJSON في الاتجاهين",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel إلى SQL",
+      description: "حوّل بيانات CSV أو TSV أو Excel إلى عبارات SQL من نوع CREATE TABLE وINSERT",
     },
     "json-xml": {
       name: "JSON إلى XML",
@@ -1452,6 +1480,15 @@ export const ar: TranslationKeys = {
       cancelNotAllowed:
         "تعذّر الإلغاء: سجّلت الخروج أو لا تملك صلاحية إيقاف هذه المعالجة. لا تزال مستمرة.",
       cancelFailed: "تعذّر إلغاء المعالجة. لا تزال مستمرة، حاول مرة أخرى.",
+      queuedWaiting: "في قائمة الانتظار، بانتظار مقعد متاح",
+      queuedPosition: {
+        zero: "في قائمة الانتظار، الموضع {count}",
+        one: "في قائمة الانتظار، الموضع {count}",
+        two: "في قائمة الانتظار، الموضع {count}",
+        few: "في قائمة الانتظار، الموضع {count}",
+        many: "في قائمة الانتظار، الموضع {count}",
+        other: "في قائمة الانتظار، الموضع {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "متصفحك لا يدعم صيغة الوسائط هذه.",
@@ -1623,10 +1660,36 @@ export const ar: TranslationKeys = {
       submitTarget: "ضغط إلى {size} KB",
       resizedToFit: "تم تغيير الحجم إلى {width} × {height} ليناسب {size} KB",
       batchResized: "تم تصغير {count} من أصل {total} صور لتناسب {size} KB.",
+      framesDroppedToFit: "تم الاحتفاظ بـ {kept} من أصل {original} إطارات لتناسب {size} KB",
+      batchFramesDropped: "تم حذف إطارات من {count} من أصل {total} صور لتناسب {size} KB.",
       progressLabel: "جاري الضغط",
       original: "الأصلي: {size} KB",
       processed: "المعالج: {size} KB",
       saved: "التوفير: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "بيّض الورق، واقتصّ التوقيع عند الحبر، واضبط المقاس بالبكسل الذي يطلبه النموذج. يُرفض التشغيل إذا تعذّر أن يبقى الناتج ضمن حدّ الحجم.",
+      preset: "مقاس النموذج",
+      presetCustom: "مقاس مخصص",
+      width: "العرض (px)",
+      height: "الارتفاع (px)",
+      background: "الخلفية",
+      white: "أبيض",
+      transparent: "شفاف",
+      format: "الصيغة",
+      transparentNeedsPng: "الخلفية الشفافة تحتاج إلى PNG، لذا يُحفظ الملف بصيغة PNG.",
+      maxSizeKb: "أقصى حجم (KB)",
+      capHint:
+        "إذا تعذّر إنزال التوقيع تحت هذا الحد بالمقاس الدقيق، يفشل التشغيل ويعرض الأرقام بدلًا من إرجاع ملف أكبر.",
+      threshold: "عتبة الحبر",
+      thresholdHint: "القيمة الأقل تحتفظ بالخطوط الداكنة فقط؛ ارفعها للاحتفاظ بخطوط القلم الباهتة.",
+      enterSize: "أدخل المقاس الدقيق بالبكسل وحدّ الحجم أولًا.",
+      submit: "تحضير التوقيع",
+      submitBatch: "تحضير {count} توقيعات",
+      progressLabel: "جارٍ تحضير التوقيع",
+      progressLabelBatch: "جارٍ تحضير {count} توقيعات",
+      resultSize: "{size} KB بمقاس {width} x {height} px",
     },
     resize: {
       auto: "تلقائي",
@@ -1692,6 +1755,24 @@ export const ar: TranslationKeys = {
       submitBatch: "قص ({count} ملف)",
       progressLabel: "جاري القص",
       free: "حر",
+    },
+    "document-scanner": {
+      mode: "الإخراج",
+      color: "ملوّن",
+      grayscale: "تدرّج رمادي",
+      blackWhite: "أبيض وأسود",
+      autoDetect: "اكتشاف حواف الصفحة تلقائيًا",
+      autoDetectHint: "أوقف هذا الخيار واضبط الزوايا الأربع يدويًا عندما لا تبرز الصفحة عن الخلفية.",
+      corners: "زوايا الصفحة (% من العرض والارتفاع)",
+      topLeft: "أعلى اليسار",
+      topRight: "أعلى اليمين",
+      bottomRight: "أسفل اليمين",
+      bottomLeft: "أسفل اليسار",
+      x: "X",
+      y: "Y",
+      scan: "مسح المستند",
+      scanBatch: "مسح {count} مستندات",
+      scanning: "جارٍ مسح المستند...",
     },
     rotate: {
       rotate90CounterClockwise: "تدوير 90° عكس عقارب الساعة",
@@ -1844,6 +1925,26 @@ export const ar: TranslationKeys = {
       progressLabel: "جاري كتابة البيانات الوصفية",
       inspectFailed: "فشل فحص الملف",
     },
+    "image-dpi": {
+      targetDpi: "الدقة المستهدفة (DPI)",
+      mode: "الوضع",
+      metadataOnly: "تغيير الوسم فقط",
+      resample: "إعادة أخذ العينات",
+      currentDpi: "الدقة الحالية",
+      noDensity: "لا توجد دقة محددة",
+      noDensityHint:
+        "لا تحمل هذه الصورة دقة، لذا تبقى البكسلات كما هي ويحدد القيمة الجديدة حجم الطباعة فقط.",
+      readingDpi: "جارٍ قراءة الدقة...",
+      dpiReadFailed: "تعذّرت قراءة الدقة لهذه الصورة. لا يزال بإمكانك تعيينها.",
+      metadataOnlyOutcome:
+        "تبقى البكسلات {width} x {height}. تُطبع بمقاس {widthIn} x {heightIn} بوصة.",
+      resampleOutcome: "تُطبع بمقاس {widthIn} x {heightIn} بوصة. تصبح البكسلات {width} x {height}.",
+      unsupportedFormat:
+        "لا يمكن لهذا التنسيق تخزين دقة الطباعة. حوّله إلى PNG أو JPEG أو TIFF أولاً.",
+      submit: "تعيين الدقة",
+      submitBatch: "تعيين الدقة ({count} ملفات)",
+      progressLabel: "جارٍ تعيين الدقة",
+    },
     "bulk-rename": {
       pattern: "النمط",
       patternHint: "المتغيرات: {{index}}، {{padded}}، {{original}}",
@@ -1960,6 +2061,46 @@ export const ar: TranslationKeys = {
         other: "تحويل {count} صفحة",
       },
       downloadAllZip: "تحميل الكل (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "الصفحات",
+      allPages: "كل الصفحات",
+      pagesHint: "مثل 1-3، 5، 8-10. اتركه فارغًا لقراءة كل صفحة.",
+      minSize: "الحد الأدنى للحجم (بكسل)",
+      minSizeHint: "يتخطى الصور الأضيق أو الأقصر من هذه القيمة. 0 يحتفظ بكل الأحجام.",
+      outputFormat: "صيغة الإخراج",
+      formatOriginal: "الإبقاء على الأصل",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "الإبقاء على الأصل يستخدم البايتات المخزّنة في PDF. تُحوَّل صور CMYK والصور ذات القناع إلى PNG لتُفتح بشكل صحيح.",
+      submit: "استخراج الصور",
+      submitBatch: "استخراج الصور من {count} ملفات PDF",
+      progressLabel: "جارٍ استخراج الصور",
+      resultCount: {
+        zero: "لم يتم استخراج أي صورة",
+        one: "تم استخراج صورة واحدة",
+        two: "تم استخراج صورتين",
+        few: "تم استخراج {count} صور",
+        many: "تم استخراج {count} صورة",
+        other: "تم استخراج {count} صورة",
+      },
+      skippedSmall: {
+        zero: "لم يتم تخطي أي صورة",
+        one: "تم تخطي صورة صغيرة واحدة",
+        two: "تم تخطي صورتين صغيرتين",
+        few: "تم تخطي {count} صور صغيرة",
+        many: "تم تخطي {count} صورة صغيرة",
+        other: "تم تخطي {count} صورة صغيرة",
+      },
+      skippedLarge: {
+        zero: "لم تكن هناك صور أكبر من أن تُستخرج",
+        one: "صورة واحدة كانت أكبر من أن تُستخرج",
+        two: "صورتان كانتا أكبر من أن تُستخرجا",
+        few: "{count} صور كانت أكبر من أن تُستخرج",
+        many: "{count} صورة كانت أكبر من أن تُستخرج",
+        other: "{count} صورة كانت أكبر من أن تُستخرج",
+      },
     },
     favicon: {
       preview: "معاينة",
@@ -2299,6 +2440,12 @@ export const ar: TranslationKeys = {
       pages: "الصفحات",
       pagesPlaceholder: "الكل، 1-3، 5",
       pagesHint: "ادخل ارقام الصفحات او النطاقات (مثال 1-3, 5, 8-10). الحد الاقصى 50 صفحة.",
+      outputFormat: "صيغة الإخراج",
+      outputText: "نص عادي (.txt)",
+      outputPdf: "PDF قابل للبحث",
+      outputPdfHint: "يحتاج PDF القابل للبحث إلى جودة سريع. بدّل إلى سريع أو اختر النص العادي.",
+      submitPdf: "إنشاء PDF قابل للبحث",
+      submitBatchPdf: "إنشاء PDF قابل للبحث ({count} ملفات)",
       submit: "استخراج النص",
       submitBatch: "استخراج النص ({count} ملف)",
       progressLabel: "جاري استخراج النص من PDF",
@@ -2879,6 +3026,9 @@ export const ar: TranslationKeys = {
       channels: "القنوات",
       colorSpace: "فضاء الألوان",
       density: "الكثافة",
+      dpiValue: "{dpi} DPI",
+      printSize: "مقاس الطباعة",
+      printSizeValue: "{widthIn} x {heightIn} بوصة ({widthCm} x {heightCm} سم)",
       bitDepth: "عمق البت",
       progressive: "تدريجي",
       pages: "الصفحات",
@@ -3672,6 +3822,18 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ التحويل",
     },
     "compress-video": {
+      mode: "الوضع",
+      modeQuality: "الجودة",
+      modeTargetSize: "الحجم المستهدف",
+      preset: "حجم جاهز",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "البريد الإلكتروني",
+      presetCustom: "مخصص",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "يضبط الصورة على حجمك المستهدف باختيار معدل بت مناسب. الأهداف الأصغر من أن تحمل صورة قابلة للمشاهدة تفشل بدل أن تعيد عرض شرائح.",
+      targetReached: "تم الوصول إلى هدف {target} (النتيجة: {size}).",
       quality: "الضغط",
       light: "خفيف",
       balanced: "متوازن",
@@ -3781,11 +3943,23 @@ export const ar: TranslationKeys = {
     },
     "aspect-pad": {
       target: "النسبة المستهدفة",
+      presetReels: "9:16 - Reels، TikTok، Shorts",
+      presetFeed: "4:5 - موجز Instagram",
+      presetSquare: "1:1 - مربع Instagram",
+      presetYoutube: "16:9 - YouTube",
+      custom: "نسبة مخصصة",
+      fill: "التعبئة",
+      fillPad: "تعبئة بلون",
+      fillBlur: "خلفية ضبابية",
+      fillCrop: "اقتصاص لملء الإطار",
+      ratioW: "نسبة العرض",
+      ratioH: "نسبة الارتفاع",
+      blur: "قوة التمويه",
       color: "لون الخلفية",
       colorHint: "لون HEX، مثل #000000",
-      submit: "حشو",
-      submitBatch: "حشو ({count} ملفات)",
-      progressLabel: "جارٍ الحشو",
+      submit: "تنسيق",
+      submitBatch: "تنسيق ({count} ملفات)",
+      progressLabel: "جارٍ التنسيق",
     },
     "blur-pad": {
       target: "النسبة المستهدفة",
@@ -3928,6 +4102,12 @@ export const ar: TranslationKeys = {
     },
     "convert-audio": {
       format: "تنسيق الإخراج",
+      mode: "الوضع",
+      modeBitrate: "معدل البت",
+      modeTargetSize: "الحجم المستهدف",
+      targetSize: "حجم الملف المستهدف",
+      targetSizeHint: "يختار MP3 وM4A معدل البت الذي يبقى عند هذا الحجم أو أقل",
+      targetReached: "تم بلوغ الهدف: {size} من {target}",
       bitrate: "معدل البت (kbps)",
       sampleRate: "معدل أخذ العينات (Hz)",
       sampleRatePreserve: "الاحتفاظ بالأصلي",
@@ -4319,6 +4499,18 @@ export const ar: TranslationKeys = {
       submitBatch: "تسطيح ({count} ملفات)",
       progressLabel: "جارٍ التسطيح",
     },
+    "fill-pdf-form": {
+      loading: "جارٍ قراءة حقول النموذج…",
+      noFields: "لم يتم العثور على حقول نموذج قابلة للتعبئة في ملف PDF هذا.",
+      noFieldsHint: "لا يمكن تعبئة الممسوحات ونماذج XFA هنا.",
+      signature: "يحتوي ملف PDF هذا على حقول توقيع فقط. استخدم أداة توقيع PDF لإضافة توقيع.",
+      readOnly: "للقراءة فقط",
+      readError: "تعذرت قراءة ملف PDF هذا.",
+      flatten: "تسوية النموذج بعد التعبئة",
+      flattenHint: "لا يمكن تعديل القيم المدمجة بعد ذلك.",
+      submit: "تعبئة PDF",
+      progressLabel: "جارٍ تعبئة النموذج",
+    },
     "sign-pdf": {
       savedSignature: "توقيع محفوظ",
       deleteSignature: "حذف التوقيع",
@@ -4371,6 +4563,29 @@ export const ar: TranslationKeys = {
         "{count} من {total} صفحات لا تحتوي على طبقة نص قابلة للقراءة، لذا قد يظهر الجزء الخاص بها في ملف .txt مشوّهًا. يمكن للتعرّف الضوئي على الحروف قراءة تلك الصفحات.",
       partlyUnreadablePages:
         "في {count} من {total} صفحات، بعض النص مكتوب بخط لا يُطابق أحرفًا قابلة للقراءة، لذا قد تظهر تلك الأسطر مشوّهة في ملف .txt. يمكن للتعرّف الضوئي على الحروف قراءتها.",
+    },
+    "pdf-to-excel": {
+      mode: "الاستخراج",
+      modeTables: "الجداول فقط",
+      modeTablesHint:
+        "ورقة لكل جدول يتم اكتشافه. يجد الجداول المرسومة بخطوط؛ وقد تندمج خلايا الجدول المقسّم بمسافات فقط أو تنفصل.",
+      modeText: "كل النص",
+      modeTextHint:
+        "ورقة لكل صفحة، وسطر واحد لكل سطر نص. استخدم هذا الوضع عندما لا تحتوي الجداول على خطوط ولا يجد وضع الجداول شيئًا.",
+      output: "الناتج",
+      outputXlsx: "مصنف Excel ‏(.xlsx)",
+      outputCsv: "ملفات CSV ‏(.zip)",
+      pages: "الصفحات",
+      pagesPlaceholder: "كل الصفحات",
+      pagesHint: "مثال: 1-3، 5، 8-10",
+      submit: "استخراج إلى Excel",
+      submitBatch: "استخراج إلى Excel ‏({count} ملفات)",
+      progressLabel: "جارٍ استخراج الجداول",
+      scannedHint:
+        "لا يحتوي هذا الملف على نص مقروء لاستخراجه. يمكن للتعرّف الضوئي على الحروف قراءته، لكنه يستغرق وقتًا أطول ويتطلب تثبيت حزمة الذكاء الاصطناعي الخاصة به.",
+      runOcr: "تشغيل OCR على هذا الملف",
+      scannedPages:
+        "لم تحتوِ {count} من {total} صفحات على نص وتم تخطيها. شغّل OCR على تلك الصفحات أولًا إذا كانت تحتوي على جداول.",
     },
     "pdf-to-markdown": {
       submit: "تحويل إلى Markdown",
@@ -4452,6 +4667,19 @@ export const ar: TranslationKeys = {
         "يكتب الأرقام وtrue/false كأرقام وقيم منطقية في JSON، والخلايا الفارغة كnull. تبقى الأصفار البادئة والأرقام الأكبر من أن يمثلها JavaScript نصًا.",
       submit: "تحويل",
       submitBatch: "تحويل ({count} ملفات)",
+      progressLabel: "جارٍ التحويل",
+    },
+    "csv-to-sql": {
+      tableName: "اسم الجدول",
+      dialect: "صيغة SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "تضمين CREATE TABLE",
+      rowsPerInsert: "عدد الصفوف في كل INSERT",
+      sheet: "رقم ورقة العمل",
+      submit: "تحويل إلى SQL",
+      submitBatch: "تحويل إلى SQL ({count} ملفات)",
       progressLabel: "جارٍ التحويل",
     },
     "json-xml": {
@@ -4847,6 +5075,9 @@ export const ar: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "فشل فك الترميز من الخادم",
+      imageTooLarge: "هذه الصورة كبيرة جدًا بحيث لا يستطيع المتصفح تحريرها. صغّرها أولًا.",
+      corsBlocked:
+        "يمنع مضيف الصورة الوصول من أصل مختلف. اسمح بـ CORS على المضيف ثم حاول مرة أخرى.",
     },
     shapes: {
       shape: "شكل",
@@ -6208,6 +6439,7 @@ export const ar: TranslationKeys = {
       goToImageInfo: "الانتقال لمعلومات الصورة",
       processFile: "معالجة الملف",
       downloadResult: "تنزيل النتيجة",
+      showShortcuts: "عرض اختصارات لوحة المفاتيح",
     },
     resources: {
       heading: "الموارد",
@@ -6232,6 +6464,12 @@ export const ar: TranslationKeys = {
     resetFailed:
       "تعذّرت إعادة التعيين. حاول مرة أخرى، واطلب من مسؤول الخادم التحقق من السجلات إذا استمر الفشل.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "تعذّرت قراءة مدة الصوت، لذا لا يمكن حساب الحجم المستهدف. استخدم وضع معدل البت بدلًا من ذلك.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "يعمل الحجم المستهدف مع إخراج MP3 وM4A. اختر أحد هذين أو انتقل إلى وضع معدل البت.",
+      AUDIO_TARGET_UNREACHABLE:
+        "الحجم المستهدف صغير جدًا بالنسبة لمدة الصوت، حتى عند أدنى معدل بت مدعوم. اختر حجمًا أكبر أو مقطعًا أقصر.",
       MFA_ENROLLMENT_REQUIRED: "يتطلب مسؤولك تسجيل الدخول بالتحقق بخطوتين. أعدّه للمتابعة.",
       ANALYSIS_EXPIRED: "انتهت صلاحية هذا التحليل. ابدأ من جديد.",
       BACKGROUND_REMOVAL_EXPIRED: "انتهت صلاحية إزالة الخلفية هذه. ابدأ من جديد.",
@@ -6264,6 +6502,7 @@ export const ar: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "يجب عليك تغيير كلمة المرور قبل المتابعة.",
       NOT_ANIMATED: "هذا الملف ليس صورة GIF متحركة. اختر صورة GIF متحركة، ثم أعد المحاولة.",
       NO_PENDING_ENROLLMENT: "لا يوجد إعداد للخطوتين قيد التقدم. ابدأه من جديد.",
+      NO_SIGNATURE_INK: "لم يُعثر على حبر توقيع عند هذه العتبة. ارفع العتبة أو ارفع مسحًا أغمق.",
       OIDC_DISCOVERY_FAILED: "تعذّر الوصول إلى مزوّد تسجيل الدخول الموحّد.",
       OIDC_DISCOVERY_TIMEOUT: "لم يستجب مزوّد تسجيل الدخول الموحّد في الوقت المناسب.",
       OIDC_END_SESSION_INVALID: "عنوان تسجيل الخروج في تسجيل الدخول الموحّد غير صالح.",
@@ -6327,11 +6566,17 @@ export const ar: TranslationKeys = {
       PDF_DAMAGED: "ملف PDF هذا تالف. مرّره عبر أداة إصلاح PDF، ثم حاول مرة أخرى.",
       PDF_PASSWORD_PROTECTED:
         "ملف PDF هذا محمي بكلمة مرور. افتح قفله باستخدام أداة فتح قفل PDF، ثم حاول مرة أخرى.",
+      NO_FORM_FIELDS:
+        "لا يحتوي ملف PDF هذا على حقول نموذج قابلة للتعبئة. لا يمكن تعبئة المستندات الممسوحة ضوئيًا ونماذج XFA هنا.",
+      XFA_FORM_UNSUPPORTED:
+        "يستخدم ملف PDF هذا نموذج XFA لا تستطيع هذه الأداة تعبئته. صدّره أولًا إلى ملف PDF قياسي من نوع AcroForm.",
       SVG_TOO_COMPLEX:
         "يستغرق عرض ملف SVG هذا وقتًا طويلاً جدًا. بسّط مرشحاته أو أشكاله المكررة وحاول مرة أخرى.",
       IMAGE_TOO_LARGE: "هذه الصورة كبيرة جدًا بحيث لا يمكن معالجتها. قلّل أبعادها وحاول مرة أخرى.",
       RESULT_TOO_LARGE:
         "النتيجة التي ستنتجها هذه الإعدادات كبيرة جدًا. استخدم صورة أصغر أو إعدادات تنتج نتيجة أصغر.",
+      DPI_UNSUPPORTED_FORMAT:
+        "لا يستطيع تنسيق هذا الملف تخزين دقة طباعة. حوّله إلى PNG أو JPEG أو TIFF ثم أعد المحاولة.",
       NO_AUDIO_TRACK: "لا يحتوي هذا الملف على مسار صوتي. اختر ملفًا يحتوي على صوت وحاول مرة أخرى.",
       IMAGE_UNDECODABLE:
         "تعذّرت قراءة هذه الصورة. قد يكون الملف تالفًا أو يستخدم ترميزًا لا تدعمه هذه الأداة.",
@@ -6494,6 +6739,7 @@ export const ar: TranslationKeys = {
     zoomControls: "أدوات التكبير",
     dragToReorder: "اسحب لإعادة الترتيب",
     resultResizedToFit: "تم تصغيرها لتناسب الحجم المستهدف",
+    resultFramesDropped: "تم حذف إطارات لتناسب الحجم المستهدف",
     resultMissedTarget: "لم تصل إلى الحجم المستهدف",
     reverseOrder: "عكس الترتيب",
     removeFile: "إزالة {name}",

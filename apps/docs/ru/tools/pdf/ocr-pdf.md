@@ -1,8 +1,8 @@
 ---
 description: "Извлекайте текст из отсканированных PDF-файлов локально с помощью встроенного Tesseract или дополнительной высокоточной среды выполнения RapidOCR."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 784626c0a43d
+i18n_output_hash: 8953ff80e45d
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ i18n_hash_version: 2
 | language | string | Нет | `"auto"` | Язык документа: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast не поддерживает `ko` и `ar` |
 | pages | string | Нет | `"all"` | Выбор страниц, например `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | Нет | Зависит от уровня | Улучшите локальный контраст перед распознаванием. Fast применяет его напрямую; Сбалансированный и Лучший сохраняют вариант только в том случае, если калиброванная оценка улучшает результат. По умолчанию `true` для `best` и `false` для `fast`/`balanced`. |
+| outputFormat | string | Нет | `"text"` | Формат вывода: `text` возвращает расшифровку в виде обычного текста (`.txt`). `pdf` возвращает выбранные страницы как PDF с поиском и невидимым текстовым слоем (`.pdf`). `pdf` работает только с уровнем `fast` |
 | engine | string | Нет | - | Устаревший псевдоним совместимости. Вместо этого используйте `quality`. `tesseract` сопоставляется с `fast`; устаревшее значение `paddleocr` сопоставляется с `balanced`, но не загружает PaddlePaddle |
 
 Если `quality` и `engine` не заданы, SnapOtter выбирает лучший доступный уровень в порядке `best`, `balanced`, `fast`. Для корейского и арабского языков `fast` никогда не выбирается: используется `best`, затем `balanced`, либо возвращается ошибка установки или совместимости точной среды выполнения.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Чтобы получить PDF с поиском вместо текста, задайте для `outputFormat` значение `pdf`, а для `quality` значение `fast`:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - Быстрый OCR поддерживает `auto`, `en`, `de`, `es`, `fr`, `zh` и `ja`, но не корейский (`ko`) и не арабский (`ar`). Для корейского и арабского требуется пакет точного OCR и уровень `balanced` или `best`.
 - Пакет точный поддерживает Linux amd64 и arm64 и использует ONNX Runtime на CPU, в том числе на хостах NVIDIA. На неподдерживаемой системе для корейского и арабского возвращается явная ошибка совместимости без скрытого перехода на fast.
 - Явно запрошенный уровень никогда не понижается автоматически. Если `balanced` или `best` недоступны, API возвращает `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Корейский или арабский с fast или устаревшим псевдонимом `tesseract` отклоняется до постановки в очередь с `FEATURE_INCOMPATIBLE` и `fast-korean-unsupported`/`fast-arabic-unsupported`.
+- `outputFormat: "pdf"` работает только с `fast`. С `balanced` или `best` API возвращает `400` (`FEATURE_INCOMPATIBLE`) до постановки задания в очередь. Если не указать `quality` и точный пакет установлен, SnapOtter может выбрать точный уровень, поэтому задайте для `quality` значение `fast`. PDF с поиском содержит только выбранные страницы, а его общий размер ограничен 64 MiB.
 - Страницы PDF растрируются с высоким разрешением перед OCR. `best` запускает высокоточные средние модели PP-OCRv6 и оценивает варианты ориентации и улучшения, улучшая распознавание за счет скорости.
 - Языковая настройка `auto` обеспечивает распознавание в рамках поддерживаемого набора сценариев; явная подсказка может улучшить результаты для известного языка документа.
 - Вы можете указать конкретные страницы с помощью диапазонов (`"1-3"`), списков через запятую (`"1,3,5"`) или `"all"` для всех страниц.

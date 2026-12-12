@@ -1,9 +1,9 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 7b659794738c
-i18n_provenance: human
-i18n_output_hash: af2846f5687b
 i18n_hash_version: 2
+i18n_output_hash: 73511b831b46
+i18n_source_hash: 83e517e1fb84
+i18n_provenance: human
 ---
 
 # Referência da API REST {#rest-api-reference}
@@ -168,11 +168,13 @@ Os presets de compressão funcionam da mesma forma. `compress-image-to-20kb`, `c
 
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
-| `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, mais 23 presets de redes sociais |
+| `resize` | Redimensionar | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 IDs de canvas de redes sociais), `background` (cor hexadecimal de preenchimento para contain) |
 | `crop` | Recortar | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Digitalizar documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Girar e Espelhar | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; somente PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF continuam pretos) |
 | `convert` | Converter | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Comprimir | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Assinatura para formulários | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Otimização {#optimization}
 
@@ -182,6 +184,7 @@ Os presets de compressão funcionam da mesma forma. `compress-image-to-20kb`, `c
 | `optimize-svg` | Otimizar SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Remover Metadados | - |
 | `edit-metadata` | Editar Metadados | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Definir DPI da imagem | `dpi` (1-2400, predefinições 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Renomear em Massa | `pattern` (suporta `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Imagem para PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Gerador de Favicon | `padding`, `backgroundColor`, `borderRadius` - gera todos os tamanhos padrão |
@@ -279,7 +282,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
 | `convert-video` | Converter Vídeo | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Comprimir Vídeo | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Comprimir Vídeo | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Cortar Vídeo | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, corte com precisão de quadro) |
 | `mute-video` | Silenciar Vídeo | - |
 | `video-to-gif` | Vídeo para GIF | `fps` (1-30), `width`, `startS`, `durationS` (máx. 60s) |
@@ -291,7 +294,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `video-speed` | Velocidade de Vídeo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverter Vídeo | - (máx. 5 minutos por padrão; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalizar Áudio | - (EBU R128) |
-| `aspect-pad` | Preenchimento por Proporção | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Preenchimento por Proporção | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Preenchimento com Desfoque | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Marca-d'água em Vídeo | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Estabilizar Vídeo | `smoothing` (5-60, em quadros) |
@@ -314,7 +317,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
-| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Cortar Áudio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajustar Volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizar Áudio | - (EBU R128, -16 LUFS) |
@@ -352,15 +355,18 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `pdfa-convert` | Converter para PDF/A | - (PDF/A-2 para arquivamento) |
 | `crop-pdf` | Recortar PDF | `mode` (uniform/sides/region), `margin` (0-2000 pontos), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Redimensionar páginas PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (padrão: true) |
+| `nup-pdf` | PDF N-up | `perSheet` (2/3/4/8/9/12/16), `border` (padrão: true), `margin` (pontos, 0-72, padrão 0) |
 | `booklet-pdf` | PDF em Livreto | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Marca-d'água em PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Números de Página de PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Achatar PDF | - (incorpora formulários e anotações) |
+| `fill-pdf-form` | Preencher formulário PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Editar/Ocultar PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Assinar PDF | Rota multipart personalizada com o PDF `file`, arquivos de assinatura `sig0`, `sig1` e o array JSON `placements` |
 | `pdf-to-text` | PDF para Texto | - |
+| `pdf-to-excel` | PDF para Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF para Word | - |
+| `extract-pdf-images` | Extrair imagens do PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF para Markdown | - (gera um arquivo `.md`) |
 | `pdf-metadata` | Metadados de PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Converter Documento | `format` (docx/odt/rtf/txt) |
@@ -388,6 +394,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `chart-maker` | Criador de Gráficos | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV para Excel | `sheet` (número da planilha para entrada XLSX) - bidirecional |
 | `csv-json` | CSV para JSON | `pretty` (bool) - bidirecional |
+| `csv-to-sql` | CSV / Excel para SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (planilha XLSX) |
 | `json-xml` | JSON para XML | `pretty` (bool) - bidirecional |
 | `split-csv` | Dividir CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Mesclar CSVs | - (múltiplos arquivos, colunas correspondentes) |

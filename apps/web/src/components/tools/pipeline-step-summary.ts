@@ -51,6 +51,10 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "Remove BG";
     case "strip-metadata":
       return "Strip EXIF";
+    case "image-dpi": {
+      if (settings.dpi) return `${settings.dpi} DPI`;
+      return "";
+    }
     case "upscale": {
       if (settings.scale) return `${settings.scale}x`;
       return "";
@@ -60,6 +64,10 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return `${pct}% intensity`;
     }
     case "convert-audio": {
+      if (settings.mode === "targetSize" && settings.targetSizeKb) {
+        const format = settings.format ? `${String(settings.format).toUpperCase()} · ` : "";
+        return `${format}Target ${settings.targetSizeKb} KB`;
+      }
       if (settings.format) return String(settings.format).toUpperCase();
       return "";
     }
@@ -68,6 +76,9 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "compress-video": {
+      if (settings.mode === "targetSize" && settings.targetSizeKb) {
+        return `${settings.targetSizeKb} KB`;
+      }
       if (settings.quality) return String(settings.quality);
       return "";
     }
@@ -109,8 +120,13 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       return "";
     }
     case "aspect-pad": {
-      if (settings.target) return String(settings.target);
-      return "";
+      const target =
+        settings.target === "custom" && settings.ratioW && settings.ratioH
+          ? `${settings.ratioW}:${settings.ratioH}`
+          : settings.target;
+      if (!target) return "";
+      const fill = settings.fill && settings.fill !== "pad" ? String(settings.fill) : "";
+      return fill ? `${target} (${fill})` : String(target);
     }
     case "blur-pad": {
       if (settings.target) return String(settings.target);

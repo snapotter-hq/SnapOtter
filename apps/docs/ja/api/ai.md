@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: 70bea3e0d4e9
+i18n_source_hash: 899cea891885
 i18n_provenance: machine
-i18n_output_hash: 323a829034c8
+i18n_output_hash: 770cf9657328
 i18n_hash_version: 2
 ---
 
@@ -406,6 +406,7 @@ NVIDIA GPU が利用可能な場合は CUDA で高速化されます。
 | パラメータ | 型 | デフォルト | 説明 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 言語: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper モデルサイズ: `tiny`、`base`、`small`、`medium`。文字起こしバンドルには `small` のみが同梱されます。その他のサイズは `<MODELS_PATH>/faster-whisper-<size>` のディレクトリか `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` が必要で、CPU では遅くなります |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 出力形式 |
 
 ## 自動字幕 {#auto-subtitles}

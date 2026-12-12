@@ -206,12 +206,18 @@ describe("withConverterFallback", () => {
 
   // #5857: the pair regex only knows "to", so a native connective has to reach
   // the fallback through the normalizer.
-  it.each(["mp3 nach ogg", "mp3 till ogg", "mp3 naar ogg", "mp3 vers ogg", "mp3 para ogg"])(
-    "reads the native connective in %j",
-    (query) => {
-      expect(withConverterFallback(query, [oggToMp3], all)).toEqual([convertAudio, oggToMp3]);
-    },
-  );
+  it.each([
+    "mp3 nach ogg",
+    "mp3 zu ogg",
+    "mp3 till ogg",
+    "mp3 naar ogg",
+    "mp3 tot ogg",
+    "mp3 vers ogg",
+    "mp3 para ogg",
+    "mp3 a ogg",
+  ])("reads the native connective in %j", (query) => {
+    expect(withConverterFallback(query, [oggToMp3], all)).toEqual([convertAudio, oggToMp3]);
+  });
 
   it("offers nothing when no converter takes both formats", () => {
     expect(withConverterFallback("png to opus", [], all)).toEqual([]);
@@ -284,6 +290,33 @@ describe("preferGeneralToolsForBareModality", () => {
       convert,
     ]);
   });
+
+  it("moves both compress and conversion presets behind base tools for a bare format word", () => {
+    const compressPdfTo100 = tool("compress-pdf-to-100kb", { name: "Compress PDF to 100 KB" });
+    const pdfToJpg = tool("pdf-to-jpg", { name: "PDF to JPG" });
+    const pdfToPng = tool("pdf-to-png", { name: "PDF to PNG" });
+    const rotatePdf = tool("rotate-pdf", { name: "Rotate PDF" });
+    const signPdf = tool("sign-pdf", { name: "Sign PDF" });
+    expect(
+      preferGeneralToolsForBareModality(
+        "pdf",
+        [compressPdfTo100, pdfToJpg, rotatePdf, pdfToPng, signPdf],
+        identity,
+      ),
+    ).toEqual([rotatePdf, signPdf, compressPdfTo100, pdfToJpg, pdfToPng]);
+  });
+
+  it.each(["pdf to jpg", "pdf2jpg", "convert pdf", "convert to pdf", "compress pdf to 100kb"])(
+    "leaves directed or verb-led query %j alone so presets stay in place",
+    (query) => {
+      const pdfToJpg = tool("pdf-to-jpg", { name: "PDF to JPG" });
+      const rotatePdf = tool("rotate-pdf", { name: "Rotate PDF" });
+      expect(preferGeneralToolsForBareModality(query, [pdfToJpg, rotatePdf], identity)).toEqual([
+        pdfToJpg,
+        rotatePdf,
+      ]);
+    },
+  );
 });
 
 describe("unnamedFormatKeywords", () => {

@@ -250,7 +250,24 @@ export function InfoSettings() {
             <div className="text-muted-foreground">{ts.hasAlpha}</div>
             <div className="text-foreground font-mono">{info.hasAlpha ? ts.yes : ts.no}</div>
             <div className="text-muted-foreground">{ts.density}</div>
-            <div className="text-foreground font-mono">{info.density ?? ts.na}</div>
+            <div className="text-foreground font-mono">
+              {info.density != null
+                ? format(ts.dpiValue, { dpi: Math.round(info.density) })
+                : ts.na}
+            </div>
+            {info.density != null && info.width > 0 && info.height > 0 && (
+              <>
+                <div className="text-muted-foreground">{ts.printSize}</div>
+                <div className="text-foreground font-mono">
+                  {format(ts.printSizeValue, {
+                    widthIn: (info.width / info.density).toFixed(1),
+                    heightIn: (info.height / info.density).toFixed(1),
+                    widthCm: ((info.width / info.density) * 2.54).toFixed(1),
+                    heightCm: ((info.height / info.density) * 2.54).toFixed(1),
+                  })}
+                </div>
+              </>
+            )}
             <div className="text-muted-foreground">{ts.progressive}</div>
             <div className="text-foreground font-mono">{info.isProgressive ? ts.yes : ts.no}</div>
             <div className="text-muted-foreground">{ts.hasIcc}</div>

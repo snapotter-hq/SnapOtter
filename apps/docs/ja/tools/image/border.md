@@ -1,8 +1,9 @@
 ---
 description: "予測可能で制御しやすい順序で、画像にボーダー、パディング、角丸、ドロップシャドウを追加します。"
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 5356b70a6b09
+i18n_output_hash: 90f9f7acf08e
+i18n_hash_version: 2
 ---
 
 # Border & Frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - 標準の `createToolRoute` ファクトリを使用します。マルチパートアップロードで 1 つの画像ファイルを受け付けます。
 - HEIC、RAW、PSD、SVG の入力形式をサポートします (自動的にデコードされます)。
 - 処理順序: まずパディングが追加され、次にボーダーが周囲を囲み、その後角の丸みが適用され、最後にシャドウが合成されます。
-- `cornerRadius` または `shadow` が有効な場合、透明度を保持するために出力は (入力形式に関係なく) PNG に強制されます。アルファをサポートする形式 (PNG、WebP、AVIF) は元の形式を維持します。
+- フルアルファを持たない形式で `cornerRadius` または `shadow` を有効にすると、静止画は PNG に、アニメーション入力はアニメーション WebP に変換され、8 ビットアルファとアニメーションフレームの両方が保持されます。すでにアルファをサポートする形式（PNG、WebP、AVIF、複数ページ TIFF）は元の形式を維持します。
 - シャドウは形状を認識します。長方形のシャドウを作成するのではなく、角丸に沿います。
 - `borderWidth` を 0 に設定し、`cornerRadius` と `shadow` のみを使用すると、フレームなしの角丸シャドウ効果が作成されます。

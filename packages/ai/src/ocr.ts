@@ -384,6 +384,10 @@ export interface PdfOcrOptions {
   /** Most pages a selection may span. Omitted keeps the 50-page default; 0 lifts it. */
   maxPages?: number;
   signal?: AbortSignal;
+  /** "pdf" also renders each page with an invisible, selectable text layer (#1044). */
+  outputFormat?: "text" | "pdf";
+  /** Directory receiving the per-page searchable PDFs, required with outputFormat "pdf". */
+  pdfOutputDir?: string;
   /**
    * Called once the accurate runtime's budget is known, just before it starts,
    * with how long the rest of the call may take. The worker moves the job
@@ -419,7 +423,13 @@ export function accuratePdfRuntimeTimeoutMs(
 export interface PdfOcrResult extends OcrExecutionMetadata {
   text: string;
   pages: number;
+  /** One-page searchable PDFs in document order, set with outputFormat "pdf". */
+  pdfPages?: Array<{ page: number; path: string }>;
 }
+
+/** Only the bundled Fast tier can draw a text layer without a new runtime dependency. */
+export const SEARCHABLE_PDF_FAST_ONLY =
+  "Searchable PDF output needs Fast OCR. Choose Fast quality, or plain text with the accurate tiers.";
 
 export async function extractPdfText(
   inputPath: string,
@@ -428,6 +438,9 @@ export async function extractPdfText(
 ): Promise<PdfOcrResult> {
   const quality = opts.quality ?? "fast";
   assertFastLanguageSupported(quality, opts.language);
+  if (opts.outputFormat === "pdf" && quality !== "fast") {
+    throw new ToolInputError(SEARCHABLE_PDF_FAST_ONLY, { code: "FEATURE_INCOMPATIBLE" });
+  }
   if (quality === "fast") {
     const result = await withProgressHeartbeat(
       (heartbeatProgress) =>
@@ -437,6 +450,8 @@ export async function extractPdfText(
           enhance: opts.enhance ?? false,
           maxPages: opts.maxPages,
           signal: opts.signal,
+          outputFormat: opts.outputFormat,
+          pdfOutputDir: opts.pdfOutputDir,
           onProgress: heartbeatProgress,
         }),
       onProgress,
@@ -446,6 +461,7 @@ export async function extractPdfText(
     return {
       text: result.text,
       pages: result.pages,
+      ...(result.pdfPages && { pdfPages: result.pdfPages }),
       engine: result.engine,
       provider: result.provider,
       device: result.device,

@@ -1,8 +1,8 @@
 ---
 description: "Yerleşik Tesseract veya isteğe bağlı yüksek doğruluklu RapidOCR çalışma zamanı ile taranan PDF'lerden metni yerel olarak çıkarın."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 45c7ea0cb489
+i18n_output_hash: 88c2888cb77c
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Bir PDF dosyası ve isteğe bağlı bir JSON `settings` alanı içeren multipart
 | language | string | Hayır | `"auto"` | Belge dili: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast katmanı `ko` ve `ar` desteklemez. |
 | pages | string | Hayır | `"all"` | Sayfa seçimi, örn. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | HAYIR | Seviyeye bağlı | Tanınmadan önce yerel kontrastı iyileştirin. Hızlı doğrudan uygular; Dengeli ve En İyi, yalnızca kalibre edilmiş puanlama sonucu iyileştirdiğinde varyantı korur. `best` için `true` ve `fast`/`balanced` için `false` varsayılanları |
+| outputFormat | string | Hayır | `"text"` | Çıktı biçimi: `text` düz metin bir döküm döndürür (`.txt`). `pdf` seçilen sayfaları görünmez bir metin katmanına sahip aranabilir bir PDF olarak döndürür (`.pdf`). `pdf` yalnızca `fast` katmanıyla çalışır |
 | engine | string | HAYIR | - | Kullanımdan kaldırılan uyumluluk takma adı. Bunun yerine `quality` kullanın. `tesseract`, `fast` ile eşleşir; eski `paddleocr` değeri `balanced` ile eşleşir ancak PaddlePaddle'yi yüklemez |
 
 `quality` ve `engine` belirtilmezse SnapOtter kullanılabilir en iyi katmanı şu sırayla seçer: `best`, `balanced`, `fast`. Korece ve Arapça için `fast` hiçbir zaman seçilmez; `best`, ardından `balanced` kullanılır veya doğru çalışma zamanının kurulum ya da uyumluluk hatası döndürülür.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Metin yerine aranabilir bir PDF almak için `outputFormat` değerini `pdf`, `quality` değerini `fast` olarak ayarlayın:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Örnek Yanıt {#example-response}
@@ -56,6 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - Hızlı OCR `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler, ancak Koreceyi (`ko`) ve Arapçayı (`ar`) desteklemez. Korece ve Arapça için doğru OCR paketi ve `balanced` ya da `best` gerekir.
 - Doğru paket, Linux amd64 ve arm64'yi destekler ve CPU üzerinde ONNX Runtime'yi kullanır, NVIDIA ana bilgisayarları dahil. Desteklenmeyen sistemler Korece ve Arapça için açık bir uyumluluk hatası alır ve sessizce fast seçeneğine dönülmez.
 - Açıkça talep edilen bir seviye hiçbir zaman sessizce düşürülmez. `balanced` veya `best` kullanılamıyorsa API, `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`)'yi döndürür. Korece veya Arapça ile fast veya eski `tesseract` diğer adı kuyruk öncesinde `FEATURE_INCOMPATIBLE` ve `fast-korean-unsupported`/`fast-arabic-unsupported` ile reddedilir.
+- `outputFormat: "pdf"` yalnızca `fast` ile çalışır. `balanced` veya `best` ile API, işi kuyruğa almadan önce `400` (`FEATURE_INCOMPATIBLE`) döndürür. `quality` değerini belirtmezseniz ve hassas paket yüklüyse SnapOtter hassas bir katman seçebilir, bu yüzden `quality` değerini `fast` olarak ayarlayın. Aranabilir PDF yalnızca seçilen sayfaları içerir ve toplam boyutu 64 MiB ile sınırlıdır.
 - PDF sayfaları, OCR'den önce yüksek çözünürlükte rasterleştirilir. `best`, daha yüksek doğruluklu orta düzey PP-OCRv6 modellerini çalıştırır ve yönlendirme ve geliştirme değişkenlerini puanlayarak hız pahasına tanınmayı artırır.
 - `auto` dil ayarı, desteklenen komut dosyası kümesinde tanımayı etkinleştirir; Açık bir ipucu, bilinen bir belge dili için sonuçları iyileştirebilir.
 - Aralıklar (`"1-3"`), virgülle ayrılmış listeler (`"1,3,5"`) veya her sayfa için `"all"` kullanarak belirli sayfaları hedefleyebilirsiniz.

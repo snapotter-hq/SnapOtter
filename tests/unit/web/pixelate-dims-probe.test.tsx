@@ -117,6 +117,28 @@ describe("PixelateSettings dimension probe (#797)", () => {
     expect(processFiles.mock.calls[0][1]).not.toHaveProperty("region");
   });
 
+  // #5734: the first run at fit-to-screen zoom looked unchanged because a
+  // 12 px block covers 0.3 percent of a 4000 px photo. The panel now starts
+  // from a size scaled to the long edge and sends that exact value.
+  it("scales the first-run block size with the image and sends it", () => {
+    seedFile({ originalWidth: 4000, originalHeight: 3000 });
+    render(<PixelateSettings />);
+
+    expect(screen.getByText("13px")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("pixelate-submit"));
+    expect(processFiles).toHaveBeenCalledTimes(1);
+    expect(processFiles.mock.calls[0][1]).toMatchObject({ blockSize: 13 });
+  });
+
+  it("keeps the 12 px floor for a small image", () => {
+    seedFile({ originalWidth: 800, originalHeight: 600 });
+    render(<PixelateSettings />);
+
+    expect(screen.getByText("12px")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("pixelate-submit"));
+    expect(processFiles.mock.calls[0][1]).toMatchObject({ blockSize: 12 });
+  });
+
   it("computes the region from the entry's true dimensions, not the downscaled preview", () => {
     // Server-preview formats (TIFF, RAW, HEIC) swap blobUrl for a preview
     // capped at 1200px, but the server pixelates the ORIGINAL file. The store

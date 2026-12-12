@@ -15,6 +15,14 @@ describe("pickBatchFileNotes", () => {
     ).toEqual({ targetKb: 20, resizedTo: { width: 800, height: 600 } });
   });
 
+  it("keeps dropped APNG frames with their target (#5930)", () => {
+    expect(pickBatchFileNotes({ targetKb: 1, frames: { kept: 3, original: 4 } })).toEqual({
+      targetKb: 1,
+      frames: { kept: 3, original: 4 },
+    });
+    expect(pickBatchFileNotes({ targetKb: 1, frames: { kept: 3 } })).toBeUndefined();
+  });
+
   it("keeps a missed target with its target", () => {
     expect(pickBatchFileNotes({ targetKb: 100, targetMet: false })).toEqual({
       targetKb: 100,

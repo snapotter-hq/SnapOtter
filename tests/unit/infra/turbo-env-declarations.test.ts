@@ -9,9 +9,9 @@ import { describe, expect, it } from "vitest";
  * vars change which font burns into a subtitle or watermark
  * (packages/media-engine/src/fonts.ts).
  *
- * Biome's noUndeclaredEnvVars catches undeclared reads at the repo root but
- * never fires for files under apps/ or packages/, so these package reads went
- * unreported until #1094. This test is the guard for the media engine.
+ * Biome's noUndeclaredEnvVars only inspected the repository root until #5689
+ * forced the turborepo domain on, so these package reads went unreported until
+ * #1094. This test is the guard for the media engine.
  */
 const MEDIA_ENGINE_ENV = ["SNAPOTTER_FONT_FAMILY", "SNAPOTTER_FONT_FILE", "SNAPOTTER_HW_ACCEL"];
 

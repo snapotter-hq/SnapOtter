@@ -164,11 +164,13 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 social media presets |
+| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media canvas ids), `background` (hex padding colour for contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/percent) |
+| `document-scanner` | Scan Document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; PNG/WebP/AVIF/TIFF/JXL only, JPEG/GIF stay black) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature for Forms | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimization {#optimization}
 
@@ -178,6 +180,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 | `optimize-svg` | Optimize SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Set Image DPI | `dpi` (1-2400, presets 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk Rename | `pattern` (supports `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image to PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Generator | `padding`, `backgroundColor`, `borderRadius` - generates all standard sizes |
@@ -275,7 +278,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
 | `convert-video` | Convert Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Compress Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Compress Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Trim Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, frame-accurate cut) |
 | `mute-video` | Mute Video | - |
 | `video-to-gif` | Video to GIF | `fps` (1-30), `width`, `startS`, `durationS` (max 60s) |
@@ -287,7 +290,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Reverse Video | - (default max 5 minutes; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, in frames) |
@@ -310,7 +313,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 to 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |
@@ -348,15 +351,18 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `pdfa-convert` | PDF/A Convert | - (archival PDF/A-2) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Resize PDF Pages | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default true) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default true), `margin` (points, 0-72, default 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (bakes forms and annotations) |
+| `fill-pdf-form` | Fill PDF Form | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
 | `sign-pdf` | Sign PDF | Custom multipart route with PDF `file`, signature files `sig0`, `sig1`, and `placements` JSON array |
 | `pdf-to-text` | PDF to Text | - |
+| `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Extract Images from PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF to Markdown | - (returns a `.md` file) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |
@@ -384,6 +390,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (worksheet number for XLSX input) - bidirectional |
 | `csv-json` | CSV to JSON | `pretty` (bool) - bidirectional |
+| `csv-to-sql` | CSV / Excel to SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX worksheet) |
 | `json-xml` | JSON to XML | `pretty` (bool) - bidirectional |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, matching columns) |

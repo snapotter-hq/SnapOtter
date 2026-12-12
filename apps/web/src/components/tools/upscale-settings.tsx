@@ -353,6 +353,7 @@ export function UpscaleSettings() {
           active={processing}
           phase={progress.phase === "idle" ? "uploading" : progress.phase}
           label={t.toolSettings.upscale.progressLabel}
+          stage={progress.stage}
           percent={progress.percent}
           elapsed={progress.elapsed}
         />

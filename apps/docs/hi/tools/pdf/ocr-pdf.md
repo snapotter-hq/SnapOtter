@@ -1,8 +1,8 @@
 ---
 description: "अंतर्निहित Tesseract या वैकल्पिक उच्च-सटीकता RapidOCR रनटाइम के साथ स्थानीय रूप से स्कैन किए गए पीडीएफ से टेक्स्ट निकालें।"
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: 760178f1e43a
+i18n_output_hash: d4b1fa5611a3
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ i18n_hash_version: 2
 | language | string | No | `"auto"` | दस्तावेज़ भाषा: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast `ko` और `ar` का समर्थन नहीं करता। |
 | pages | string | No | `"all"` | पृष्ठ चयन, उदा. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | नहीं | स्तर पर निर्भर | पहचान से पहले स्थानीय कंट्रास्ट में सुधार करें। फास्ट इसे सीधे लागू करता है; बैलेंस्ड और बेस्ट वेरिएंट को तभी बरकरार रखते हैं जब कैलिब्रेटेड स्कोरिंग से परिणाम में सुधार होता है। `best` के लिए डिफ़ॉल्ट `true` और `fast`/`balanced` के लिए `false` |
+| outputFormat | string | नहीं | `"text"` | आउटपुट फ़ॉर्मेट: `text` सादे टेक्स्ट में ट्रांसक्रिप्ट लौटाता है (`.txt`)। `pdf` चुने गए पृष्ठों को अदृश्य टेक्स्ट लेयर वाले खोजने योग्य PDF के रूप में लौटाता है (`.pdf`)। `pdf` केवल `fast` स्तर के साथ काम करता है |
 | engine | string | नहीं | - | अस्वीकृत अनुकूलता उपनाम. इसके बजाय `quality` का उपयोग करें। `tesseract` से `fast` मानचित्र; लीगेसी `paddleocr` मान `balanced` पर मैप होता है लेकिन PaddlePaddle लोड नहीं होता है |
 
 जब `quality` और `engine` नहीं दिए जाते, SnapOtter इस क्रम में सर्वोत्तम उपलब्ध टियर चुनता है: `best`, `balanced`, `fast`। कोरियाई के लिए `fast` कभी नहीं चुना जाता; `best`, फिर `balanced` उपयोग होता है, अन्यथा सटीक रनटाइम का इंस्टॉलेशन या संगतता त्रुटि लौटती है।
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+टेक्स्ट के बजाय खोजने योग्य PDF पाने के लिए, `outputFormat` को `pdf` पर और `quality` को `fast` पर सेट करें:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Example Response {#example-response}
@@ -56,6 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - तेज़ OCR `auto`, `en`, `de`, `es`, `fr`, `zh` और `ja` का समर्थन करता है, लेकिन कोरियाई (`ko`) और अरबी (`ar`) का नहीं। कोरियाई और अरबी, दोनों के लिए सटीक OCR पैक और `balanced` या `best` आवश्यक है।
 - सटीक पैक Linux amd64 और arm64 का समर्थन करता है और NVIDIA होस्ट सहित CPU पर ONNX Runtime का उपयोग करता है। असमर्थित सिस्टम स्पष्ट संगतता त्रुटि लौटाते हैं और चुपचाप fast पर वापस नहीं जाते।
 - स्पष्ट रूप से अनुरोधित स्तर को कभी भी चुपचाप डाउनग्रेड नहीं किया जाता है। यदि `balanced` या `best` अनुपलब्ध है, तो API `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`) लौटाता है। कोरियाई या अरबी के साथ fast या पुराने `tesseract` नाम को कतार में डालने से पहले `FEATURE_INCOMPATIBLE` और `fast-korean-unsupported`/`fast-arabic-unsupported` के साथ अस्वीकार किया जाता है।
+- `outputFormat: "pdf"` केवल `fast` के साथ काम करता है। `balanced` या `best` के साथ, API जॉब को कतार में डालने से पहले `400` (`FEATURE_INCOMPATIBLE`) लौटाता है। जब आप `quality` छोड़ देते हैं और सटीक पैक इंस्टॉल है, तो SnapOtter एक सटीक स्तर चुन सकता है, इसलिए `quality` को `fast` पर सेट करें। खोजने योग्य PDF में केवल चुने गए पृष्ठ होते हैं, और इसका कुल आकार 64 MiB तक सीमित है।
 - PDF पृष्ठों को OCR से पहले उच्च रिज़ॉल्यूशन पर रैस्टराइज़ किया जाता है। `best` उच्च-सटीकता माध्यम PP-OCRv6 मॉडल चलाता है और गति की कीमत पर पहचान में सुधार करते हुए ओरिएंटेशन और एन्हांसमेंट वेरिएंट स्कोर करता है।
 - `auto` भाषा सेटिंग समर्थित स्क्रिप्ट सेट में पहचान को सक्षम बनाती है; एक स्पष्ट संकेत किसी ज्ञात दस्तावेज़ भाषा के परिणामों में सुधार कर सकता है।
 - आप रेंज (`"1-3"`), कॉमा-सेपरेटेड सूचियों (`"1,3,5"`), या हर पृष्ठ के लिए `"all"` का उपयोग करके विशिष्ट पृष्ठों को लक्षित कर सकते हैं।

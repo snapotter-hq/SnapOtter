@@ -1,8 +1,8 @@
 ---
 description: "Extrayez localement le texte des PDF numérisés avec Tesseract intégré ou le runtime RapidOCR haute précision en option."
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: ace8ed072351
+i18n_output_hash: c19584353dd2
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ Accepte des données de formulaire multipart avec un fichier PDF et un champ `se
 | language | string | Non | `"auto"` | Langue du document : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast ne prend pas en charge `ko` ni `ar`. |
 | pages | string | Non | `"all"` | Sélection de pages, par exemple `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | Non | Dépend du niveau | Améliorer le contraste local avant la reconnaissance. Fast l'applique directement ; Equilibré et Meilleur conservent la variante uniquement lorsque la notation calibrée améliore le résultat. La valeur par défaut est `true` pour `best` et `false` pour `fast`/`balanced` |
+| outputFormat | string | Non | `"text"` | Format de sortie : `text` renvoie une transcription en texte brut (`.txt`). `pdf` renvoie les pages sélectionnées sous forme de PDF consultable avec une couche de texte invisible (`.pdf`). `pdf` fonctionne uniquement avec le niveau `fast` |
 | engine | string | Non | - | Alias ​​de compatibilité obsolète. Utilisez plutôt `quality`. `tesseract` correspond à `fast` ; la valeur `paddleocr` héritée est mappée à `balanced` mais ne charge pas PaddlePaddle |
 
 Lorsque `quality` et `engine` sont omis, SnapOtter choisit le meilleur niveau disponible dans cet ordre : `best`, `balanced`, `fast`. Pour le coréen et l’arabe, `fast` n’est jamais choisi : `best`, puis `balanced` sont utilisés, sinon une erreur d’installation ou de compatibilité du moteur précis est renvoyée.
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+Pour obtenir un PDF consultable au lieu du texte, définissez `outputFormat` sur `pdf` et `quality` sur `fast` :
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## Exemple de réponse {#example-response}
@@ -56,6 +66,7 @@ Renvoie `202 Accepted`. Suivez la progression via SSE à `/api/v1/jobs/{jobId}/p
 - L’OCR rapide prend en charge `auto`, `en`, `de`, `es`, `fr`, `zh` et `ja`, mais ni le coréen (`ko`) ni l’arabe (`ar`). Ils nécessitent le pack OCR précis et `balanced` ou `best`.
 - Le pack précis prend en charge Linux amd64 et arm64 et utilise ONNX Runtime sur CPU, y compris sur les hôtes NVIDIA. Un système non pris en charge reçoit une erreur de compatibilité explicite, sans repli silencieux vers fast.
 - Un niveau explicitement demandé n'est jamais rétrogradé silencieusement. Si `balanced` ou `best` n'est pas disponible, API renvoie `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Le coréen ou l’arabe avec fast ou l’alias historique `tesseract` est refusé avant la mise en file avec `FEATURE_INCOMPATIBLE` et `fast-korean-unsupported`/`fast-arabic-unsupported`.
+- `outputFormat: "pdf"` fonctionne uniquement avec `fast`. Avec `balanced` ou `best`, l'API renvoie `400` (`FEATURE_INCOMPATIBLE`) avant de mettre la tâche en file d'attente. Si vous omettez `quality` et que le pack précis est installé, SnapOtter peut sélectionner un niveau précis : définissez donc `quality` sur `fast`. Le PDF consultable contient uniquement les pages sélectionnées, et sa taille totale est limitée à 64 MiB.
 - Les pages PDF sont pixellisées en haute résolution avant OCR. `best` exécute les modèles PP-OCRv6 moyens de plus haute précision et note des variantes d'orientation et d'amélioration, améliorant ainsi la reconnaissance au détriment de la vitesse.
 - Le paramètre de langue `auto` permet la reconnaissance dans l'ensemble de scripts pris en charge ; une indication explicite peut améliorer les résultats pour un langage de document connu.
 - Vous pouvez cibler des pages spécifiques à l'aide de plages (`"1-3"`), de listes séparées par des virgules (`"1,3,5"`), ou de `"all"` pour chaque page.

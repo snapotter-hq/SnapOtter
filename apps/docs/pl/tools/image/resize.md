@@ -1,8 +1,9 @@
 ---
 description: "Zmieniaj rozmiar obrazów w pikselach, procentowo lub z trybami dopasowania."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: d0de66d1ead7
+i18n_output_hash: 07a55899c683
+i18n_hash_version: 2
 ---
 
 # Zmień rozmiar obrazu {#resize}
@@ -24,8 +25,10 @@ Przyjmuje dane formularza multipart z plikiem obrazu i polem JSON `settings`.
 | fit | string | Nie | `"contain"` | Jak obraz dopasowuje się do wymiarów: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Nie | `false` | Zapobiegaj powiększaniu, jeśli obraz jest mniejszy niż cel |
 | percentage | number | Nie | - | Skaluj procentowo (np. 50 dla połowy rozmiaru) |
+| preset | string | Nie | - | Identyfikator płótna mediów społecznościowych z listy poniżej. Ustawia szerokość i wysokość, a `fit` domyślnie ustawia na `cover` |
+| background | string | Nie | - | Sześciocyfrowy kolor wypełnienia w formacie hex dla `fit: "contain"` (np. `"#ffffff"`). Bez niego formaty z kanałem alfa pozostają przezroczyste, a JPEG jest dopełniany czernią |
 
-Musi być podany przynajmniej jeden z: `width`, `height` lub `percentage`.
+Musi być podany przynajmniej jeden z: `width`, `height`, `percentage` lub `preset`. Ustawienie wstępne określa rozmiar, więc nie wysyłaj go razem z `width`, `height` ani `percentage`.
 
 ### Tryby dopasowania {#fit-modes}
 
@@ -34,6 +37,20 @@ Musi być podany przynajmniej jeden z: `width`, `height` lub `percentage`.
 - **fill** - Rozciągnij dokładnie do wymiarów (ignoruje proporcje)
 - **inside** - Jak `contain`, ale tylko zmniejsza, nigdy nie powiększa
 - **outside** - Jak `cover`, ale tylko zmniejsza, nigdy nie powiększa
+
+### Ustawienia wstępne mediów społecznościowych {#social-media-presets}
+
+`preset` wskazuje płótno platformy i podaje jego dokładną szerokość i wysokość, więc nie musisz sam liczyć pikseli. Samo ustawienie wstępne wypełnia płótno przez kadrowanie (`fit: "cover"`). Ustaw `fit: "contain"`, aby zamiast tego dodać pasy, a `background`, aby wybrać kolor wypełnienia. API odrzuca nieznany identyfikator ustawienia wstępnego.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Przykładowe żądanie {#example-request}
 

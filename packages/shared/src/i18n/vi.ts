@@ -52,7 +52,7 @@ export const vi: TranslationKeys = {
     pageNotFoundDescription: "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
   },
   toolSubmit: {
-    enterWidthOrHeight: "Nhập chiều rộng hoặc chiều cao",
+    enterWidthOrHeight: "Nhập chiều rộng, chiều cao hoặc mẫu đặt trước",
     enterPercentage: "Nhập phần trăm tỉ lệ",
     percentageTooLarge: "Phần trăm tỉ lệ vượt quá mức tối đa",
     enterTargetSize: "Nhập kích thước mục tiêu",
@@ -727,6 +727,11 @@ export const vi: TranslationKeys = {
       name: "Cắt ảnh",
       description: "Cắt tự do, tỷ lệ khung hình có sẵn, cắt theo hình dạng",
     },
+    "document-scanner": {
+      name: "Quét tài liệu",
+      description:
+        "Phát hiện mép trang, sửa phối cảnh và biến ảnh chụp bằng điện thoại thành bản quét phẳng",
+    },
     rotate: {
       name: "Xoay & Lật ảnh",
       description: "Xoay, lật và chỉnh thẳng hình ảnh",
@@ -760,6 +765,10 @@ export const vi: TranslationKeys = {
       name: "Nén ảnh xuống 500 KB",
       description: "Giảm dung lượng tệp ảnh xuống dưới 500 KB",
     },
+    "signature-for-forms": {
+      name: "Chữ ký cho biểu mẫu",
+      description: "Cắt chữ ký sát nét mực, đặt đúng kích thước pixel và giữ dưới giới hạn KB",
+    },
     "optimize-for-web": {
       name: "Tối ưu cho Web",
       description:
@@ -776,6 +785,10 @@ export const vi: TranslationKeys = {
     "edit-metadata": {
       name: "Chỉnh sửa siêu dữ liệu ảnh",
       description: "Chỉnh sửa EXIF, IPTC, XMP, GPS, từ khóa và ngày tháng",
+    },
+    "image-dpi": {
+      name: "Đặt DPI cho ảnh",
+      description: "Đặt hoặc thay đổi độ phân giải in (DPI) và hiển thị DPI mà tệp đang có",
     },
     "bulk-rename": {
       name: "Đổi tên hàng loạt",
@@ -1089,7 +1102,7 @@ export const vi: TranslationKeys = {
     },
     "aspect-pad": {
       name: "Thêm viền tỷ lệ",
-      description: "Thêm thanh viền màu đơn sắc để phù hợp tỷ lệ khung hình mục tiêu",
+      description: "Điều chỉnh video theo tỷ lệ mạng xã hội bằng thanh, làm mờ hoặc cắt",
     },
     "blur-pad": {
       name: "Viền mờ",
@@ -1347,6 +1360,10 @@ export const vi: TranslationKeys = {
       name: "Làm phẳng PDF",
       description: "Nhúng biểu mẫu và chú thích vào nội dung trang",
     },
+    "fill-pdf-form": {
+      name: "Điền biểu mẫu PDF",
+      description: "Nhập vào các trường của biểu mẫu PDF và làm phẳng kết quả",
+    },
     "redact-pdf": {
       name: "Biên tập PDF",
       description: "Xóa vĩnh viễn các đoạn văn bản (biên tập xác minh thực sự)",
@@ -1355,6 +1372,10 @@ export const vi: TranslationKeys = {
       name: "PDF sang văn bản",
       description: "Trích xuất văn bản thuần từ PDF",
     },
+    "pdf-to-excel": {
+      name: "PDF sang Excel",
+      description: "Trích xuất bảng trong PDF sang bảng tính, mỗi bảng một trang tính",
+    },
     "pdf-to-markdown": {
       name: "PDF sang Markdown",
       description: "Giữ tiêu đề, danh sách và bảng khi PDF có sẵn",
@@ -1362,6 +1383,10 @@ export const vi: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF sang Word",
       description: "Phù hợp nhất cho PDF dạng văn bản; trang quét cần OCR",
+    },
+    "extract-pdf-images": {
+      name: "Trích xuất ảnh từ PDF",
+      description: "Lấy các hình ảnh nhúng trong PDF ở độ phân giải gốc",
     },
     "pdf-metadata": {
       name: "Siêu dữ liệu PDF",
@@ -1405,6 +1430,10 @@ export const vi: TranslationKeys = {
     "csv-json": {
       name: "CSV sang JSON",
       description: "Chuyển đổi hai chiều giữa CSV và JSON",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel sang SQL",
+      description: "Chuyển dữ liệu CSV, TSV hoặc Excel thành câu lệnh SQL CREATE TABLE và INSERT",
     },
     "json-xml": {
       name: "JSON sang XML",
@@ -1465,6 +1494,11 @@ export const vi: TranslationKeys = {
       cancelNotAllowed:
         "Không thể hủy: bạn đã đăng xuất hoặc không có quyền dừng quá trình này. Quá trình vẫn đang chạy.",
       cancelFailed: "Không thể hủy quá trình xử lý. Quá trình vẫn đang chạy, hãy thử lại.",
+      queuedWaiting: "Đang xếp hàng, chờ một chỗ trống",
+      queuedPosition: {
+        one: "Đang xếp hàng, vị trí 1",
+        other: "Đang xếp hàng, vị trí {count}",
+      },
     },
     mediaPlayer: {
       unsupported: "Trình duyệt của bạn không hỗ trợ định dạng media này.",
@@ -1636,10 +1670,36 @@ export const vi: TranslationKeys = {
       submitTarget: "Nén xuống {size} KB",
       resizedToFit: "Đã thu nhỏ xuống {width} × {height} để vừa trong {size} KB",
       batchResized: "Đã thu nhỏ {count}/{total} ảnh để vừa trong {size} KB.",
+      framesDroppedToFit: "Đã giữ {kept}/{original} khung hình để vừa trong {size} KB",
+      batchFramesDropped: "Đã bỏ bớt khung hình của {count}/{total} ảnh để vừa trong {size} KB.",
       progressLabel: "Đang nén",
       original: "Gốc: {size} KB",
       processed: "Đã xử lý: {size} KB",
       saved: "Tiết kiệm: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "Làm trắng giấy, cắt sát nét mực và vừa đúng kích thước pixel mà biểu mẫu yêu cầu. Lần chạy bị từ chối nếu kết quả không nằm dưới giới hạn dung lượng.",
+      preset: "Kích thước cổng",
+      presetCustom: "Kích thước tùy chỉnh",
+      width: "Chiều rộng (px)",
+      height: "Chiều cao (px)",
+      background: "Nền",
+      white: "Trắng",
+      transparent: "Trong suốt",
+      format: "Định dạng",
+      transparentNeedsPng: "Nền trong suốt cần PNG, nên tệp được lưu dưới dạng PNG.",
+      maxSizeKb: "Kích thước tối đa (KB)",
+      capHint:
+        "Nếu chữ ký không xuống dưới giới hạn này ở đúng kích thước pixel, lần chạy sẽ thất bại kèm các con số thay vì trả về tệp quá lớn.",
+      threshold: "Ngưỡng mực",
+      thresholdHint: "Giá trị thấp chỉ giữ nét đậm; tăng lên để giữ nét bút mờ.",
+      enterSize: "Nhập đúng kích thước pixel và giới hạn dung lượng trước.",
+      submit: "Chuẩn bị chữ ký",
+      submitBatch: "Chuẩn bị {count} chữ ký",
+      progressLabel: "Đang chuẩn bị chữ ký",
+      progressLabelBatch: "Đang chuẩn bị {count} chữ ký",
+      resultSize: "{size} KB ở {width} x {height} px",
     },
     resize: {
       auto: "Tự động",
@@ -1705,6 +1765,25 @@ export const vi: TranslationKeys = {
       submitBatch: "Cắt ({count} tệp)",
       progressLabel: "Đang cắt",
       free: "Tự do",
+    },
+    "document-scanner": {
+      mode: "Đầu ra",
+      color: "Màu",
+      grayscale: "Thang xám",
+      blackWhite: "Đen trắng",
+      autoDetect: "Tự động phát hiện mép trang",
+      autoDetectHint:
+        "Tắt tùy chọn này và đặt bốn góc bằng tay khi trang không nổi bật so với nền.",
+      corners: "Các góc trang (% chiều rộng và chiều cao)",
+      topLeft: "Trên trái",
+      topRight: "Trên phải",
+      bottomRight: "Dưới phải",
+      bottomLeft: "Dưới trái",
+      x: "X",
+      y: "Y",
+      scan: "Quét tài liệu",
+      scanBatch: "Quét {count} tài liệu",
+      scanning: "Đang quét tài liệu...",
     },
     rotate: {
       rotate90CounterClockwise: "Xoay 90° ngược chiều kim đồng hồ",
@@ -1854,6 +1933,26 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang ghi siêu dữ liệu",
       inspectFailed: "Không thể kiểm tra tệp",
     },
+    "image-dpi": {
+      targetDpi: "DPI mục tiêu",
+      mode: "Chế độ",
+      metadataOnly: "Chỉ đổi thẻ",
+      resample: "Lấy mẫu lại điểm ảnh",
+      currentDpi: "DPI hiện tại",
+      noDensity: "Không tìm thấy DPI",
+      noDensityHint:
+        "Ảnh này không có DPI, nên các điểm ảnh giữ nguyên và giá trị mới chỉ quyết định kích thước in.",
+      readingDpi: "Đang đọc DPI...",
+      dpiReadFailed: "Không đọc được DPI của ảnh này. Bạn vẫn có thể đặt một giá trị.",
+      metadataOnlyOutcome:
+        "Điểm ảnh giữ nguyên {width} x {height}. In ở {widthIn} x {heightIn} inch.",
+      resampleOutcome: "In ở {widthIn} x {heightIn} inch. Điểm ảnh thành {width} x {height}.",
+      unsupportedFormat:
+        "Định dạng này không lưu được độ phân giải in. Hãy chuyển sang PNG, JPEG hoặc TIFF trước.",
+      submit: "Đặt DPI",
+      submitBatch: "Đặt DPI ({count} tệp)",
+      progressLabel: "Đang đặt DPI",
+    },
     "bulk-rename": {
       pattern: "Mẫu",
       patternHint: "Biến: {{index}}, {{padded}}, {{original}}",
@@ -1946,6 +2045,34 @@ export const vi: TranslationKeys = {
         other: "Chuyển đổi {count} trang",
       },
       downloadAllZip: "Tải tất cả (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "Trang",
+      allPages: "Tất cả các trang",
+      pagesHint: "ví dụ 1-3, 5, 8-10. Để trống để đọc mọi trang.",
+      minSize: "Kích thước tối thiểu (px)",
+      minSizeHint: "Bỏ qua ảnh hẹp hơn hoặc thấp hơn giá trị này. 0 giữ mọi kích thước.",
+      outputFormat: "Định dạng đầu ra",
+      formatOriginal: "Giữ nguyên bản gốc",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "Giữ nguyên bản gốc dùng các byte lưu trong PDF. Ảnh CMYK và ảnh có mặt nạ được chuyển sang PNG để mở đúng.",
+      submit: "Trích xuất ảnh",
+      submitBatch: "Trích xuất ảnh từ {count} tệp PDF",
+      progressLabel: "Đang trích xuất ảnh",
+      resultCount: {
+        one: "Đã trích xuất {count} ảnh",
+        other: "Đã trích xuất {count} ảnh",
+      },
+      skippedSmall: {
+        one: "Đã bỏ qua {count} ảnh nhỏ hơn",
+        other: "Đã bỏ qua {count} ảnh nhỏ hơn",
+      },
+      skippedLarge: {
+        one: "{count} ảnh quá lớn để trích xuất",
+        other: "{count} ảnh quá lớn để trích xuất",
+      },
     },
     favicon: {
       preview: "Xem trước",
@@ -2280,6 +2407,13 @@ export const vi: TranslationKeys = {
       pages: "Trang",
       pagesPlaceholder: "tất cả, 1-3, 5",
       pagesHint: "Nhập số trang hoặc phạm vi (vd. 1-3, 5, 8-10). Tối đa 50 trang.",
+      outputFormat: "Đầu ra",
+      outputText: "Văn bản thuần (.txt)",
+      outputPdf: "PDF có thể tìm kiếm",
+      outputPdfHint:
+        "PDF có thể tìm kiếm cần chất lượng Nhanh. Chuyển sang Nhanh hoặc chọn văn bản thuần.",
+      submitPdf: "Tạo PDF có thể tìm kiếm",
+      submitBatchPdf: "Tạo PDF có thể tìm kiếm ({count} tệp)",
       submit: "Trích xuất văn bản",
       submitBatch: "Trích xuất văn bản ({count} tệp)",
       progressLabel: "Đang trích xuất văn bản từ PDF",
@@ -2864,6 +2998,9 @@ export const vi: TranslationKeys = {
       channels: "Kênh",
       colorSpace: "Không gian màu",
       density: "Mật độ",
+      dpiValue: "{dpi} DPI",
+      printSize: "Kích thước in",
+      printSizeValue: "{widthIn} x {heightIn} inch ({widthCm} x {heightCm} cm)",
       bitDepth: "Độ sâu bit",
       progressive: "Luỹ tiến",
       pages: "Trang",
@@ -3647,6 +3784,18 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang chuyển đổi",
     },
     "compress-video": {
+      mode: "Chế độ",
+      modeQuality: "Chất lượng",
+      modeTargetSize: "Kích thước mục tiêu",
+      preset: "Kích thước đặt sẵn",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "Email",
+      presetCustom: "Tùy chỉnh",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "Đưa hình ảnh vào mục tiêu của bạn bằng cách chọn bitrate. Mục tiêu quá nhỏ để giữ hình ảnh xem được sẽ báo lỗi thay vì trả về trình chiếu ảnh.",
+      targetReached: "Đã đạt mục tiêu {target} (kết quả: {size}).",
       quality: "Mức nén",
       light: "Nhẹ",
       balanced: "Cân bằng",
@@ -3756,11 +3905,23 @@ export const vi: TranslationKeys = {
     },
     "aspect-pad": {
       target: "Tỷ lệ mục tiêu",
+      presetReels: "9:16 - Reels, TikTok, Shorts (dọc)",
+      presetFeed: "4:5 - Bảng tin Instagram",
+      presetSquare: "1:1 - Instagram vuông",
+      presetYoutube: "16:9 - YouTube",
+      custom: "Tỷ lệ tùy chỉnh",
+      fill: "Lấp đầy",
+      fillPad: "Lấp bằng màu",
+      fillBlur: "Nền mờ",
+      fillCrop: "Cắt để lấp đầy",
+      ratioW: "Tỷ lệ chiều rộng",
+      ratioH: "Tỷ lệ chiều cao",
+      blur: "Độ mạnh làm mờ",
       color: "Màu nền",
       colorHint: "Mã màu HEX, ví dụ #000000",
-      submit: "Đệm",
-      submitBatch: "Đệm ({count} tệp)",
-      progressLabel: "Đang đệm",
+      submit: "Định dạng",
+      submitBatch: "Định dạng ({count} tệp)",
+      progressLabel: "Đang định dạng",
     },
     "blur-pad": {
       target: "Tỷ lệ mục tiêu",
@@ -3904,6 +4065,12 @@ export const vi: TranslationKeys = {
     },
     "convert-audio": {
       format: "Định dạng đầu ra",
+      mode: "Chế độ",
+      modeBitrate: "Tốc độ bit",
+      modeTargetSize: "Kích thước mục tiêu",
+      targetSize: "Kích thước tệp mục tiêu",
+      targetSizeHint: "MP3 và M4A chọn tốc độ bit để tệp bằng hoặc dưới kích thước này.",
+      targetReached: "Đã đạt mục tiêu: {size} trên {target}",
       bitrate: "Tốc độ bit (kbps)",
       sampleRate: "Tần số lấy mẫu (Hz)",
       sampleRatePreserve: "Giữ nguyên gốc",
@@ -4295,6 +4462,18 @@ export const vi: TranslationKeys = {
       submitBatch: "Làm phẳng ({count} tệp)",
       progressLabel: "Đang làm phẳng",
     },
+    "fill-pdf-form": {
+      loading: "Đang đọc các trường biểu mẫu…",
+      noFields: "Không tìm thấy trường biểu mẫu nào có thể điền trong PDF này.",
+      noFieldsHint: "Bản quét và biểu mẫu XFA không thể điền ở đây.",
+      signature: "PDF này chỉ có trường chữ ký. Dùng Ký PDF để thêm chữ ký.",
+      readOnly: "chỉ đọc",
+      readError: "Không thể đọc PDF này.",
+      flatten: "Làm phẳng biểu mẫu sau khi điền",
+      flattenHint: "Giá trị đã làm phẳng không thể chỉnh sửa sau đó.",
+      submit: "Điền PDF",
+      progressLabel: "Đang điền biểu mẫu",
+    },
     "sign-pdf": {
       savedSignature: "chữ ký đã lưu",
       deleteSignature: "xóa chữ ký",
@@ -4348,6 +4527,29 @@ export const vi: TranslationKeys = {
         "{count} trên {total} trang không có lớp văn bản đọc được, nên phần đó trong tệp .txt có thể bị lỗi ký tự. OCR có thể đọc các trang đó.",
       partlyUnreadablePages:
         "Trên {count} trong {total} trang, một phần văn bản dùng phông chữ không khớp với ký tự đọc được, nên các dòng đó trong tệp .txt có thể bị lỗi ký tự. OCR có thể đọc được chúng.",
+    },
+    "pdf-to-excel": {
+      mode: "Trích xuất",
+      modeTables: "Chỉ bảng",
+      modeTablesHint:
+        "Mỗi bảng phát hiện được một trang tính. Tìm các bảng được vẽ bằng đường kẻ; bảng chỉ phân cách bằng khoảng trắng có thể bị gộp hoặc tách ô.",
+      modeText: "Toàn bộ văn bản",
+      modeTextHint:
+        "Mỗi trang một trang tính, mỗi dòng văn bản một hàng. Dùng khi bảng không có đường kẻ và chế độ chỉ bảng không tìm thấy gì.",
+      output: "Kết quả",
+      outputXlsx: "Sổ làm việc Excel (.xlsx)",
+      outputCsv: "Tệp CSV (.zip)",
+      pages: "Trang",
+      pagesPlaceholder: "Tất cả các trang",
+      pagesHint: "ví dụ 1-3, 5, 8-10",
+      submit: "Trích xuất sang Excel",
+      submitBatch: "Trích xuất sang Excel ({count} tệp)",
+      progressLabel: "Đang trích xuất bảng",
+      scannedHint:
+        "PDF này không có văn bản đọc được để trích xuất. OCR có thể đọc được, nhưng mất nhiều thời gian hơn và cần cài gói AI cho OCR.",
+      runOcr: "Chạy OCR cho PDF này",
+      scannedPages:
+        "{count} trong {total} trang không có văn bản và đã bị bỏ qua. Hãy chạy OCR trên các trang đó trước nếu chúng có bảng.",
     },
     "pdf-to-markdown": {
       submit: "Chuyển sang Markdown",
@@ -4429,6 +4631,19 @@ export const vi: TranslationKeys = {
         "Ghi số và true/false dưới dạng số và boolean JSON, ô trống thành null. Số 0 ở đầu và số quá lớn với JavaScript vẫn là văn bản.",
       submit: "Chuyển đổi",
       submitBatch: "Chuyển đổi ({count} tệp)",
+      progressLabel: "Đang chuyển đổi",
+    },
+    "csv-to-sql": {
+      tableName: "Tên bảng",
+      dialect: "Phương ngữ SQL",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "Bao gồm CREATE TABLE",
+      rowsPerInsert: "Số hàng mỗi INSERT",
+      sheet: "Số trang tính",
+      submit: "Chuyển sang SQL",
+      submitBatch: "Chuyển sang SQL ({count} tệp)",
       progressLabel: "Đang chuyển đổi",
     },
     "json-xml": {
@@ -4825,6 +5040,8 @@ export const vi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Máy chủ giải mã thất bại",
+      imageTooLarge: "Ảnh này quá lớn để chỉnh sửa trong trình duyệt. Hãy thu nhỏ ảnh trước.",
+      corsBlocked: "Máy chủ ảnh chặn truy cập khác nguồn. Cho phép CORS trên máy chủ rồi thử lại.",
     },
     shapes: {
       shape: "Hình",
@@ -6170,6 +6387,7 @@ export const vi: TranslationKeys = {
       goToImageInfo: "Đến Thông tin ảnh",
       processFile: "Xử lý tệp",
       downloadResult: "Tải kết quả",
+      showShortcuts: "Hiển thị phím tắt",
     },
     resources: {
       heading: "Tài nguyên",
@@ -6194,6 +6412,12 @@ export const vi: TranslationKeys = {
     resetFailed:
       "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "Không đọc được độ dài âm thanh nên không thể tính kích thước mục tiêu. Hãy dùng chế độ tốc độ bit.",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "Kích thước mục tiêu hoạt động với đầu ra MP3 và M4A. Hãy chọn một trong hai hoặc chuyển sang chế độ tốc độ bit.",
+      AUDIO_TARGET_UNREACHABLE:
+        "Mục tiêu quá nhỏ so với độ dài âm thanh, ngay cả ở tốc độ bit hỗ trợ thấp nhất. Hãy chọn mục tiêu lớn hơn hoặc đoạn ngắn hơn.",
       MFA_ENROLLMENT_REQUIRED: "Quản trị viên yêu cầu đăng nhập hai bước. Thiết lập để tiếp tục.",
       ANALYSIS_EXPIRED: "Bản phân tích này đã hết hạn. Hãy bắt đầu lại.",
       BACKGROUND_REMOVAL_EXPIRED: "Kết quả xóa nền này đã hết hạn. Hãy bắt đầu lại.",
@@ -6228,6 +6452,8 @@ export const vi: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Bạn phải đổi mật khẩu trước khi tiếp tục.",
       NOT_ANIMATED: "Tệp này không phải ảnh GIF động. Hãy chọn một ảnh GIF động, rồi thử lại.",
       NO_PENDING_ENROLLMENT: "Không có thiết lập hai lớp nào đang diễn ra. Hãy bắt đầu lại.",
+      NO_SIGNATURE_INK:
+        "Không tìm thấy mực chữ ký ở ngưỡng này. Tăng ngưỡng hoặc tải lên bản quét đậm hơn.",
       OIDC_DISCOVERY_FAILED: "Không thể kết nối tới nhà cung cấp đăng nhập một lần.",
       OIDC_DISCOVERY_TIMEOUT: "Nhà cung cấp đăng nhập một lần không phản hồi kịp thời.",
       OIDC_END_SESSION_INVALID: "Địa chỉ đăng xuất của đăng nhập một lần không hợp lệ.",
@@ -6291,11 +6517,17 @@ export const vi: TranslationKeys = {
       PDF_DAMAGED: "PDF này bị hỏng. Hãy xử lý nó bằng công cụ Sửa chữa PDF rồi thử lại.",
       PDF_PASSWORD_PROTECTED:
         "PDF này được bảo vệ bằng mật khẩu. Hãy mở khóa bằng công cụ Mở khóa PDF rồi thử lại.",
+      NO_FORM_FIELDS:
+        "PDF này không có trường biểu mẫu nào có thể điền. Bản quét và biểu mẫu XFA không thể điền tại đây.",
+      XFA_FORM_UNSUPPORTED:
+        "PDF này dùng biểu mẫu XFA mà công cụ này không thể điền. Hãy xuất sang PDF AcroForm chuẩn trước.",
       SVG_TOO_COMPLEX:
         "SVG này mất quá nhiều thời gian để kết xuất. Hãy đơn giản hóa bộ lọc hoặc các hình lặp lại rồi thử lại.",
       IMAGE_TOO_LARGE: "Hình ảnh này quá lớn để xử lý. Hãy giảm kích thước rồi thử lại.",
       RESULT_TOO_LARGE:
         "Kết quả từ các cài đặt này sẽ quá lớn. Hãy dùng hình ảnh nhỏ hơn hoặc cài đặt cho kết quả nhỏ hơn.",
+      DPI_UNSUPPORTED_FORMAT:
+        "Định dạng tệp này không lưu được độ phân giải in. Hãy chuyển sang PNG, JPEG hoặc TIFF rồi thử lại.",
       NO_AUDIO_TRACK: "Tệp này không có bản âm thanh. Hãy chọn tệp có âm thanh rồi thử lại.",
       IMAGE_UNDECODABLE:
         "Không thể đọc hình ảnh này. Tệp có thể bị hỏng hoặc dùng kiểu mã hóa mà công cụ này không hỗ trợ.",
@@ -6461,6 +6693,7 @@ export const vi: TranslationKeys = {
     zoomControls: "Điều khiển thu phóng",
     dragToReorder: "Kéo để sắp xếp lại",
     resultResizedToFit: "Đã thu nhỏ để vừa kích thước mục tiêu",
+    resultFramesDropped: "Đã bỏ bớt khung hình để vừa kích thước mục tiêu",
     resultMissedTarget: "Chưa đạt kích thước mục tiêu",
     reverseOrder: "Đảo ngược thứ tự",
     removeFile: "Xóa {name}",

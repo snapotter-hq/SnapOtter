@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: ebb60049fc63
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: fe54ed1cf5ff
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `FEATURE_NOT_INSTALLED` | 409，或来自智能裁剪人脸模式的 400 | 该工具，或流水线或批处理中的某一步，需要尚未安装的功能包。响应体包含 `feature`（功能包 ID）和 `featureName`。 | 在设置中安装该功能包，然后重试。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 安装或离线导入被拒绝，因为该功能包的 x86-64 库需要 AVX，而此服务器的 CPU 不支持。没有下载或安装任何内容。响应体包含 `feature`（功能包 ID）和 `reason`（`cpu-no-avx`）。`GET /api/v1/features` 会用 `compatibility: "incompatible"` 和 `compatibilityReason: "cpu-no-avx"` 报告同一个功能包。 | 在支持 AVX 的 CPU 或 arm64 上运行 SnapOtter。其他功能包仍可安装。 |
 | `FEATURE_INSTALL_BUSY` | 409 | 取消请求被拒绝，因为安装程序正在写入共享的 AI 环境，在此时停止会破坏所有已安装的 AI 工具。 | 等待安装完成，如果不想要该功能包，再将其卸载。 |
+| `install-lock-perms` | 503 | 数据卷上的 AI 安装锁文件属于其他用户，且任何人都可访问，因此安装程序不会获取该锁。 | 由管理员调整数据卷的所有权，使 `PUID` 和 `PGID` 与应用用户一致，或删除 `<data>/ai/install.flock`，然后重试。 |
 | `FEATURE_INCOMPATIBLE` | 501，或在快速 OCR 收到无法识别的语言时为 400 | 已安装的功能无法满足所请求的质量或语言。 | 更改设置，或安装支持它的功能包。 |
 | `ENGINE_UNAVAILABLE` | 503 | 所需的引擎无法启动，或在请求通过校验后 OCR 运行时被移除。 | 请在管理员修复或重新安装该功能后重试。 |
 | `BROWSER_NOT_AVAILABLE` | 503 | 未安装 Chromium，因此 HTML 转图片无法运行。 | 请管理员安装该浏览器。 |
@@ -164,12 +165,16 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `IMAGE_TOO_LARGE` | 400 | 图片的像素数超过了解码器可接受的范围。 | 发送更小的图片。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG 未能在 `JOB_TIMEOUT_FAST_S` 内完成栅格化。常见原因是对 `<use>` 重复的形状应用了滤镜，因为每个副本都会重绘一次滤镜。 | 简化滤镜或重复的形状，或请管理员调高该上限。 |
 | `RESULT_TOO_LARGE` | 400 | 这些设置会生成超出编码器或像素限制所允许的更大图片。 | 使用更小的图片，或能生成更小结果的设置。 |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 设置图片 DPI 收到了 WebP、GIF、AVIF 或 JXL 文件，而这些容器无法保存打印分辨率。 | 请先将图片转换为 PNG、JPEG 或 TIFF，再设置 DPI。 |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize 处理此图片时超过了引擎的时间限制。 | 尝试使用更小的图片或更大的目标尺寸。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 无法打开该文档。它可能已损坏、受密码保护，或实际格式与扩展名不符。 | 确认该文件能在办公软件中打开，然后重新发送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎发现文档结构已损坏。 | 先用修复 PDF 处理该文件，然后重试。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 该 PDF 已加密，此工具无法打开。 | 先用解锁 PDF 将其解锁。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 目标小于音频在支持的最低比特率下能达到的大小。 | 请选择更大的目标，或先裁剪片段。 |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 编码 / 解码收到了不是 Base64 的输入。空白字符会被忽略，标准字母表和 URL 安全字母表都可接受。 | 检查文本中是否有多余字符或结尾被截断。 |
 | `DECODED_DATA_NOT_TEXT` | 400 | 该 Base64 有效，但解码出的是二进制数据，而不是 UTF-8 文本。 | 请改用能保存为文件而不是显示文本的工具来解码。 |
 | `PAGE_OUT_OF_RANGE` | 400 | 页码范围包含 PDF 中不存在的页。 | 检查页数，并发送位于其范围内的页码范围。 |
@@ -210,6 +215,12 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 ## 流水线与批处理 {#pipeline-codes}
 
 流水线和批处理请求会针对每个需要功能包的步骤返回上述功能错误码。已被占用的任务 ID 会返回 `CONFLICT`，状态码为 409。请发送新的任务 ID。
+
+批处理完成后，如果打包时找不到某个已处理的文件，finalize 作业就会失败，并且不会生成 ZIP。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 打包批处理之前，某个已处理的文件不见了，通常是因为它在批处理仍在运行时被删除。 | 重新运行该批处理。 |
 
 ## 设置 {#settings-codes}
 

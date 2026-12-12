@@ -29,13 +29,19 @@ const SIGNATURE_PNG = path.join(
 // persistent <input type="file">, so upload through the chooser event (matches
 // pdf-to-image.spec.ts / document-mode.spec.ts).
 async function uploadPdf(page: Page): Promise<void> {
-  const fileChooserPromise = page.waitForEvent("filechooser");
+  // The tool page mounts its dropzone when the lazy route chunk resolves, which
+  // on a cold server can lag the goto by several seconds. Playwright's
+  // isVisible() does not wait (its timeout option is ignored), so probing for
+  // the button raced that mount and fell through to the dropzone <section>,
+  // which has no click handler: no chooser ever opened and the first upload
+  // timed out (#5961). Wait on the button itself, the element that owns the
+  // picker trigger, before arming the chooser wait and clicking it.
   const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-  if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await uploadButton.click();
-  } else {
-    await page.locator("[class*='border-dashed']").first().click();
-  }
+  await expect(uploadButton, "the sign-pdf dropzone never rendered its upload button").toBeVisible({
+    timeout: 15_000,
+  });
+  const fileChooserPromise = page.waitForEvent("filechooser");
+  await uploadButton.click();
   const fileChooser = await fileChooserPromise;
   await fileChooser.setFiles(PDF_FIXTURE);
 }
@@ -99,6 +105,39 @@ async function signatureCenter(page: Page): Promise<{ x: number; y: number }> {
     .toBe(true);
   return center;
 }
+
+// A point on the page background (no signature under it), scrolled into view: the
+// page's top-left corner, since "Save & place" drops the signature near its middle.
+async function stageBackgroundPoint(page: Page): Promise<{ x: number; y: number }> {
+  const canvas = page.getByTestId("sign-pdf-canvas");
+  await canvas.evaluate((el) => {
+    el.parentElement?.parentElement?.scrollTo({ top: 0, behavior: "instant" });
+  });
+  let point = { x: 0, y: 0 };
+  await expect
+    .poll(async () => {
+      const box = await canvas.boundingBox();
+      if (!box) return false;
+      point = { x: box.x + box.width * 0.08, y: box.y + Math.min(40, box.height * 0.1) };
+      return page.evaluate(
+        ([px, py]) => document.elementFromPoint(px, py)?.closest("#sign-konva-container") != null,
+        [point.x, point.y],
+      );
+    })
+    .toBe(true);
+  return point;
+}
+
+// The `placements` form field of a submitted multipart body, as the settings
+// panel builds it from the canvas.
+function placementsFrom(body: string): Array<{ x: number; y: number; w: number; h: number }> {
+  const match = body.match(/name="placements"\r\n\r\n([^\r\n]+)/);
+  if (!match) throw new Error("the submitted body had no placements field");
+  return JSON.parse(match[1]);
+}
+
+// The root's p-4, both sides (sign-canvas.tsx ROOT_PADDING).
+const PREVIEW_PADDING = 32;
 
 test.describe("Sign PDF tool", () => {
   test("places a signature on a PDF (interactive flow)", async ({ loggedInPage: page }) => {
@@ -189,6 +228,90 @@ test.describe("Sign PDF tool", () => {
     // Re-signing clears the stale state and shows Download signed PDF again.
     await apply.click();
     await expect(page.getByRole("link", { name: /Download signed PDF/ })).toBeVisible();
+  });
+
+  // #2250: Konva fires tap/click on touchend even after the finger panned the page
+  // natively underneath it, so panning to reach the page buttons cleared the
+  // signature selection. Only a gesture that stayed put should deselect.
+  test("keeps the selection through a background drag and clears it on a click", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/pdf/sign-pdf");
+    await uploadPdf(page);
+    await expect(page.getByTestId("sign-pdf-canvas")).toBeVisible({ timeout: 15_000 });
+    await placeUploadedSignature(page);
+
+    const remove = page.getByRole("button", { name: /✕ Delete/ });
+    await expect(remove).toBeEnabled();
+
+    // A pan-style drag over the page background: the selection must survive it.
+    const background = await stageBackgroundPoint(page);
+    await page.mouse.move(background.x, background.y);
+    await page.mouse.down();
+    await page.mouse.move(background.x + 70, background.y + 50, { steps: 10 });
+    await page.mouse.up();
+    await expect(remove).toBeEnabled();
+
+    // A tap that doesn't move still clears the selection, on desktop as before.
+    await page.mouse.click(background.x, background.y);
+    await expect(remove).toBeDisabled();
+  });
+
+  // #2250: the page was fitted once and kept that scale, so turning an iPad from
+  // landscape to portrait (1024 to 768px) left a 655px page in a 399px column.
+  test("refits the page and moves its placements when the preview narrows", async ({
+    loggedInPage: page,
+  }) => {
+    const submissions: string[] = [];
+    await page.route("**/api/v1/tools/pdf/sign-pdf", async (route) => {
+      submissions.push(route.request().postData() ?? "");
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          jobId: `job-refit-2250-${submissions.length}`,
+          downloadUrl: `/api/v1/download/job-refit-2250/test-3page_signed.pdf`,
+          originalSize: 1024,
+          processedSize: 1280,
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto("/pdf/sign-pdf");
+    await uploadPdf(page);
+    const canvas = page.getByTestId("sign-pdf-canvas");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect.poll(async () => (await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(500);
+    const wideWidth = (await canvas.boundingBox())?.width ?? 0;
+
+    await placeUploadedSignature(page);
+    const apply = page.getByRole("button", { name: /Apply & Download/ });
+    await apply.click();
+    await expect(page.getByRole("link", { name: /Download signed PDF/ })).toBeVisible();
+
+    // Rotate to portrait, staying in the desktop layout: the page shrinks to fit.
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.width ?? Number.POSITIVE_INFINITY)
+      .toBeLessThan(wideWidth - 40);
+    const fitsTheColumn = await canvas.evaluate((el, padding) => {
+      const root = el.parentElement?.parentElement;
+      if (!root) return false;
+      return el.getBoundingClientRect().width <= root.clientWidth - padding + 1;
+    }, PREVIEW_PADDING);
+    expect(fitsTheColumn).toBe(true);
+
+    // The placed signature moved with the page: it still exports where it was put.
+    await placeUploadedSignature(page);
+    await apply.click();
+    await expect.poll(() => submissions.length).toBe(2);
+    const placements = placementsFrom(submissions[1]);
+    expect(placements).toHaveLength(2);
+    for (const placement of placements) {
+      expect(placement.x).toBeCloseTo(0.36, 2);
+      expect(placement.y).toBeCloseTo(0.45, 2);
+    }
   });
 
   // #1969: a failed sign marks its entry failed, which turns on the page's

@@ -1,8 +1,9 @@
 ---
 description: "ปรับขนาดรูปภาพตามพิกเซล เปอร์เซ็นต์ หรือด้วยโหมดการปรับพอดี"
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 6672556356d0
+i18n_output_hash: 5b6c42c112c2
+i18n_hash_version: 2
 ---
 
 # ปรับขนาดภาพ {#resize}
@@ -24,8 +25,10 @@ i18n_output_hash: 6672556356d0
 | fit | string | No | `"contain"` | วิธีที่รูปภาพปรับพอดีกับมิติ: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | ป้องกันการขยายขนาดหากรูปภาพเล็กกว่าเป้าหมาย |
 | percentage | number | No | - | ปรับสเกลตามเปอร์เซ็นต์ (เช่น 50 สำหรับครึ่งขนาด) |
+| preset | string | No | - | ID แคนวาสโซเชียลมีเดียจากรายการด้านล่าง กำหนดความกว้างและความสูง และตั้งค่าเริ่มต้นของ `fit` เป็น `cover` |
+| background | string | No | - | สีเติมขอบแบบ hex หกหลักสำหรับ `fit: "contain"` (เช่น `"#ffffff"`) หากไม่ระบุ รูปแบบที่มีอัลฟ่าจะคงความโปร่งใส และ JPEG จะเติมด้วยสีดำ |
 
-ต้องระบุ `width`, `height` หรือ `percentage` อย่างน้อยหนึ่งอย่าง
+ต้องระบุ `width`, `height`, `percentage` หรือ `preset` อย่างน้อยหนึ่งอย่าง พรีเซ็ตเป็นตัวกำหนดขนาด จึงส่งร่วมกับ `width`, `height` หรือ `percentage` ไม่ได้
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +37,20 @@ i18n_output_hash: 6672556356d0
 - **fill** - ยืดให้ตรงกับมิติพอดี (ละเว้นสัดส่วนภาพ)
 - **inside** - เหมือน `contain` แต่ลดขนาดเท่านั้น ไม่ขยาย
 - **outside** - เหมือน `cover` แต่ลดขนาดเท่านั้น ไม่ขยาย
+
+### Social Media Presets {#social-media-presets}
+
+`preset` ระบุชื่อแคนวาสของแพลตฟอร์มและให้ความกว้างกับความสูงที่แน่นอน คุณจึงไม่ต้องคำนวณพิกเซลเอง พรีเซ็ตเดี่ยว ๆ จะเติมเต็มแคนวาสด้วยการครอป (`fit: "cover"`) ตั้งค่า `fit: "contain"` เพื่อใช้แบบเลตเตอร์บ็อกซ์แทน และตั้งค่า `background` เพื่อเลือกสีเติมขอบ API จะปฏิเสธ ID พรีเซ็ตที่ไม่รู้จัก
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Example Request {#example-request}
 

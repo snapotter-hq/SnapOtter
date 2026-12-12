@@ -12,6 +12,7 @@ export {
   softwareEncoderStatus,
   VAAPI_DEVICE,
   VAAPI_FILTER,
+  videoBitrateArgs,
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "./encoders.js";

@@ -10,9 +10,20 @@ export { type CompressResult, compress, compressDetailed } from "./operations/co
 export { contrast } from "./operations/contrast.js";
 export { convert } from "./operations/convert.js";
 export { crop } from "./operations/crop.js";
+export {
+  type DocumentDetection,
+  detectDocumentCorners,
+  scanDocument,
+} from "./operations/document-scanner.js";
 export { editMetadata } from "./operations/edit-metadata.js";
 export { flip } from "./operations/flip.js";
 export { grayscale } from "./operations/grayscale.js";
+export {
+  type ImageDpiMode,
+  type ImageDpiOptions,
+  type ImageDpiResult,
+  setImageDpi,
+} from "./operations/image-dpi.js";
 export {
   type IncreaseSizeOptions,
   type IncreaseSizeResult,
@@ -30,6 +41,12 @@ export { rotate } from "./operations/rotate.js";
 export { saturation } from "./operations/saturation.js";
 export { sepia } from "./operations/sepia.js";
 export { sharpen, sharpenAdvanced } from "./operations/sharpen.js";
+export {
+  type SignatureBackground,
+  type SignatureForFormsOptions,
+  type SignatureForFormsResult,
+  signatureForForms,
+} from "./operations/signature-for-forms.js";
 export { stripMetadata } from "./operations/strip-metadata.js";
 export * from "./types.js";
 export * from "./utils/metadata.js";

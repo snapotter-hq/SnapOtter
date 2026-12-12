@@ -1,8 +1,8 @@
 ---
 description: "使用內建 Tesseract 或可選的高精度 RapidOCR 運行時從本地掃描的 PDF 中提取文字。"
-i18n_source_hash: 0859ea97cd11
+i18n_source_hash: ef546d42a1af
 i18n_provenance: human
-i18n_output_hash: fbfd09d09666
+i18n_output_hash: 38cf23b9a755
 i18n_hash_version: 2
 ---
 
@@ -25,6 +25,7 @@ i18n_hash_version: 2
 | language | string | 否 | `"auto"` | 文件語言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`ar`. Fast 不支援 `ko` 和 `ar`。 |
 | pages | string | 否 | `"all"` | 頁面選擇，例如 `"all"`、`"1-3"`、`"1,3,5"` |
 | enhance | boolean | 不 | 取決於層級 | 提高辨識前的局部對比。快速直接應用；僅當校準評分改善結果時，平衡和最佳才會保留變異。對於 `best` 預設為 `true`，對於 `fast`/`balanced` 預設為 `false` |
+| outputFormat | string | 否 | `"text"` | 輸出格式：`text` 傳回純文字轉錄（`.txt`）。`pdf` 將所選頁面以帶有隱形文字層的可搜尋 PDF 傳回（`.pdf`）。`pdf` 僅適用於 `fast` 等級 |
 | engine | string | 不 | - | 已棄用的兼容性別名。請改用 `quality`。 `tesseract` 對應到 `fast`；舊版 `paddleocr` 值對應到 `balanced` 但不載入 PaddlePaddle |
 
 省略 `quality` 和 `engine` 時，SnapOtter 會依 `best`、`balanced`、`fast` 的順序選擇可用的最高品質層。韓語和阿拉伯語絕不會選擇 `fast`；它們會使用 `best`，其次是 `balanced`，否則傳回精確執行階段的安裝或相容性錯誤。
@@ -36,6 +37,15 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@scanned.pdf" \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
+```
+
+若要取得可搜尋的 PDF 而非文字，請將 `outputFormat` 設為 `pdf`，並將 `quality` 設為 `fast`：
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@scanned.pdf" \
+  -F 'settings={"quality": "fast", "language": "en", "outputFormat": "pdf"}'
 ```
 
 ## 範例回應 {#example-response}
@@ -56,6 +66,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
 - 快速 OCR 支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支援韓語 (`ko`) 和阿拉伯語 (`ar`)。 韓語和阿拉伯語需要精確 OCR 套件以及 `balanced` 或 `best`。
 - 準確套件支援 Linux amd64 和 arm64，並在 CPU（包括 NVIDIA 主機）上使用 ONNX Runtime。 不受支援的系統會傳回明確的相容性錯誤，絕不會靜默回退至 fast。
 - 明確請求的等級絕不會默默降級。如果 `balanced` 或 `best` 不可用，則 API 傳回 `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`)。 韓語或阿拉伯語搭配 fast 或舊版 `tesseract` 別名時，會在排入佇列前以 `FEATURE_INCOMPATIBLE` 和 `fast-korean-unsupported`/`fast-arabic-unsupported` 拒絕。
+- `outputFormat: "pdf"` 僅適用於 `fast`。使用 `balanced` 或 `best` 時，API 會在工作排入佇列之前傳回 `400`（`FEATURE_INCOMPATIBLE`）。如果省略 `quality` 且已安裝精確套件，SnapOtter 可能會選擇精確等級，因此請將 `quality` 設為 `fast`。可搜尋的 PDF 僅包含所選頁面，總大小上限為 64 MiB。
 - PDF 頁面在 OCR 之前以高解析度進行光柵化。 `best` 運行更精確的中型 PP-OCRv6 模型，並對方向和增強變體進行評分，以速度為代價提高識別能力。
 - `auto` 語言設定可以跨支援的腳本集進行識別；明確的提示可以改善已知文件語言的結果。
 - 你可以使用範圍（`"1-3"`）、逗號分隔的清單（`"1,3,5"`）或 `"all"` 來鎖定特定頁面（代表每一頁）。

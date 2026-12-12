@@ -284,7 +284,7 @@ describe("preview encode limits (#1406)", () => {
       });
       // The spawn failed on the server; nothing was wrong with the upload.
       expect(res.statusCode).toBe(500);
-      expect(res.json()).toEqual({ error: "Could not generate preview" });
+      expect(res.json()).toMatchObject({ error: "Could not generate preview" });
     } finally {
       chmodSync(stub, 0o755);
     }

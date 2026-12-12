@@ -1,8 +1,9 @@
 ---
 description: "21 obsługiwanych języków oraz sposób tworzenia i ulepszania tłumaczeń dla SnapOtter za pomocą systemu i18n wymuszanego przez TypeScript."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 2f2ee690b721
+i18n_output_hash: 26b7638f48d4
+i18n_hash_version: 2
 ---
 
 # Przewodnik po tłumaczeniach {#translation-guide}
@@ -215,8 +216,9 @@ ulepszasz lokalizację aplikacji: edytując wygenerowany plik i otwierając PR.
    - strona dokumentacji: `apps/docs/<locale>/**.md`
    - dokumentacja API: `apps/api/src/openapi.<locale>.yaml`
 2. Zredaguj tekst. Zachowaj kod, odnośniki, `{placeholders}` oraz wszelkie znaczniki `⸤I18N…⸥`
-   dokładnie w takiej postaci, w jakiej są; walidator potoku odrzuca tłumaczenie, które pomija
-   lub zmienia ich kolejność.
+   dosłownie, a każdy znacznik trzymaj obok fragmentu, który opisuje; walidator potoku odrzuca
+   znacznik pominięty, powielony, wymyślony lub przeniesiony ze starszego pliku wsadowego, a
+   przestawiony znacznik przywraca do literału, który ze sobą niesie.
 3. Otwórz PR. Edycja jednostki zmienia jej pochodzenie z `machine` na `human`, dzięki czemu
    potok **nigdy jej nie nadpisze** przy późniejszym uruchomieniu. Jeśli źródło angielskie
    zmieni się później, Twoja jednostka zostanie oznaczona jako `stale` do weryfikacji, zamiast zostać

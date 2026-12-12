@@ -93,14 +93,17 @@ DOCS_SCRIPTS = {
     "doc_pagecount",
     "doc_health",
     "doc_flatten",
+    "doc_form",
     "doc_redact",
     "doc_text",
     "doc_markdown",
+    "doc_tables",
     "doc_to_word",
     "doc_metadata",
     "doc_html_pdf",
     "doc_sign",
     "doc_scrub_meta",
+    "doc_extract_images",
     "font_convert",
 }
 

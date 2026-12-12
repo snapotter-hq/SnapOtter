@@ -1,8 +1,9 @@
 ---
 description: "Voeg randen, opvulling, afgeronde hoeken en slagschaduwen toe aan afbeeldingen in een voorspelbare, beheersbare volgorde."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 7e6b498b0d4e
+i18n_output_hash: 46c1d846a98f
+i18n_hash_version: 2
 ---
 
 # Rand & frame {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Gebruikt de standaardfactory `createToolRoute`. Accepteert één afbeeldingsbestand via multipart-upload.
 - Ondersteunt de invoerformaten HEIC, RAW, PSD en SVG (automatisch gedecodeerd).
 - Verwerkingsvolgorde: eerst wordt de opvulling toegevoegd, daarna wordt de rand eromheen geplaatst, vervolgens wordt de hoekradius toegepast en ten slotte wordt de schaduw samengesteld.
-- Wanneer `cornerRadius` of `shadow` is ingeschakeld, wordt de uitvoer geforceerd naar PNG (ongeacht het invoerformaat) om de transparantie te behouden. Formaten die alfa ondersteunen (PNG, WebP, AVIF) behouden hun oorspronkelijke formaat.
+- Wanneer `cornerRadius` of `shadow` is ingeschakeld bij een formaat zonder volledige alfa, worden stilstaande beelden geconverteerd naar PNG en geanimeerde invoer naar geanimeerde WebP, zodat zowel 8-bits alfa als animatieframes behouden blijven. Formaten die al alfa ondersteunen (PNG, WebP, AVIF en meerpagina-TIFF) behouden hun oorspronkelijke formaat.
 - De schaduw is vormbewust: hij volgt de afgeronde hoeken in plaats van een rechthoekige schaduw te creëren.
 - Door `borderWidth` op 0 te zetten en alleen `cornerRadius` + `shadow` te gebruiken, ontstaat een randloos afgerond schaduweffect.

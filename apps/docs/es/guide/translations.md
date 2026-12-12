@@ -1,8 +1,9 @@
 ---
 description: "21 idiomas admitidos y cómo crear o mejorar traducciones para SnapOtter usando el sistema i18n reforzado con TypeScript."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 4dffadc0da66
+i18n_output_hash: ad31f5916281
+i18n_hash_version: 2
 ---
 
 # Guía de traducción {#translation-guide}
@@ -215,8 +216,9 @@ mejoras un locale de la aplicación: editando el archivo generado y abriendo un 
    - una página de documentación: `apps/docs/<locale>/**.md`
    - la referencia de la API: `apps/api/src/openapi.<locale>.yaml`
 2. Edita el texto. Mantén el código, los enlaces, `{placeholders}` y cualquier marcador `⸤I18N…⸥`
-   exactamente como están; el validador de la canalización rechaza una traducción que los omita
-   o reordene.
+   literalmente como están, y conserva cada marcador junto al fragmento que etiqueta; el validador
+   de la canalización rechaza un marcador omitido, duplicado, inventado o arrastrado desde un
+   archivo de lote más antiguo, y restaura un marcador reordenado al literal que transporta.
 3. Abre un PR. Editar una unidad cambia su procedencia de `machine` a `human`, de modo que
    la canalización **nunca la sobrescribirá** en una ejecución posterior. Si el texto original en inglés
    cambia después, tu unidad se marca como `stale` para revisión en lugar de

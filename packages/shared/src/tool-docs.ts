@@ -9,7 +9,7 @@ export const TOOL_DOCS_BASE_URL = "https://docs.snapotter.com";
  * Tools with no page under apps/docs/tools/<section>/<toolId>.md.
  *
  * Conversion and compress presets are covered by one collective page each
- * rather than a page per preset, and two shipped tools have no page yet.
+ * rather than a page per preset, and a few shipped tools have no page yet.
  * The drift test in tests/unit/shared/tool-docs.test.ts keeps this set in
  * step with the docs folder.
  */

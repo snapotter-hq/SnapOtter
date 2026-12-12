@@ -1,8 +1,8 @@
 ---
 description: "Преобразование речи в текст с помощью транскрипции на базе ИИ."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 008b716193f2
+i18n_output_hash: 2529ea5cd93e
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ i18n_hash_version: 2
 | Параметр | Тип | Обязательный | По умолчанию | Описание |
 |-----------|------|----------|---------|-------------|
 | language | string | Нет | `"auto"` | Язык: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Нет | `"small"` | Размер модели Whisper: `tiny`, `base`, `small`, `medium`. В пакете транскрипции поставляется только `small`; остальным размерам нужен каталог в `<MODELS_PATH>/faster-whisper-<size>` или `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, и они работают медленнее на CPU |
 | outputFormat | string | Нет | `"txt"` | Формат вывода: `txt`, `srt`, `vtt` |
 
 ## Пример запроса {#example-request}

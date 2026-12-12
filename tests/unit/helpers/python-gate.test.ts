@@ -122,6 +122,7 @@ describe("generated source Python prerequisites", () => {
     ["redact-pdf", "fitz"],
     ["sign-pdf", "fitz"],
     ["pdf-to-text", "fitz"],
+    ["pdf-to-excel", "fitz"],
     ["pdf-to-word", "pdf2docx"],
     ["pdf-metadata", "pikepdf"],
     ["html-to-pdf", "weasyprint"],

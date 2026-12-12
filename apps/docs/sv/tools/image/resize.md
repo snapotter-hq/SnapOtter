@@ -1,8 +1,9 @@
 ---
 description: "Ändra storlek på bilder efter pixlar, procent eller med anpassningslägen."
-i18n_source_hash: 53866e8266b8
+i18n_source_hash: 156bd44896ea
 i18n_provenance: human
-i18n_output_hash: 1e73827cf480
+i18n_output_hash: 140707c3993a
+i18n_hash_version: 2
 ---
 
 # Ändra bildstorlek {#resize}
@@ -24,8 +25,10 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | fit | string | Nej | `"contain"` | Hur bilden anpassas till dimensionerna: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | Nej | `false` | Förhindra uppskalning om bilden är mindre än målet |
 | percentage | number | Nej | - | Skala med procent (t.ex. 50 för halv storlek) |
+| preset | string | Nej | - | ID för en canvas för sociala medier från listan nedan. Anger bredd och höjd och sätter `fit` till `cover` som standard |
+| background | string | Nej | - | Sexsiffrig hexfärg för utfyllnad vid `fit: "contain"` (t.ex. `"#ffffff"`). Utan den förblir format med alfakanal transparenta och JPEG fylls ut med svart |
 
-Minst en av `width`, `height` eller `percentage` måste anges.
+Minst en av `width`, `height`, `percentage` eller `preset` måste anges. En förinställning anger storleken, så skicka den inte tillsammans med `width`, `height` eller `percentage`.
 
 ### Anpassningslägen {#fit-modes}
 
@@ -34,6 +37,20 @@ Minst en av `width`, `height` eller `percentage` måste anges.
 - **fill** - Sträck ut för att exakt matcha dimensionerna (ignorerar bildförhållande)
 - **inside** - Som `contain`, men skalar bara ned, aldrig upp
 - **outside** - Som `cover`, men skalar bara ned, aldrig upp
+
+### Förinställningar för sociala medier {#social-media-presets}
+
+En `preset` namnger en plattforms canvas och anger dess exakta bredd och höjd, så du slipper räkna ut pixlarna själv. En ensam förinställning fyller canvasen genom beskärning (`fit: "cover"`). Ställ in `fit: "contain"` för att i stället anpassa med kanter, och använd `background` för att välja utfyllnadsfärg. API:et avvisar ett okänt förinställnings-ID.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
 
 ## Exempelförfrågan {#example-request}
 

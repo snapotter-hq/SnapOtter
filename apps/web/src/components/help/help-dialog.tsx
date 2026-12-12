@@ -3,7 +3,7 @@ import { BookOpen, ExternalLink, Github, Keyboard, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
+import { formatShortcut, HELP_SHORTCUT } from "@/hooks/use-keyboard-shortcuts";
 import { appUrl } from "@/lib/app-url";
 import { format } from "@/lib/format.js";
 
@@ -22,6 +22,7 @@ const SHORTCUTS = [
   { keys: "mod+enter", labelKey: "processFile" },
   { keys: "mod+s", labelKey: "downloadResult" },
   { keys: "mod+shift+d", labelKey: "toggleTheme" },
+  { keys: HELP_SHORTCUT, labelKey: "showShortcuts" },
   { keys: "mod+alt+1", labelKey: "goToResize" },
   { keys: "mod+alt+2", labelKey: "goToCrop" },
   { keys: "mod+alt+3", labelKey: "goToCompress" },

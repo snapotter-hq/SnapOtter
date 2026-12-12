@@ -1,8 +1,8 @@
 ---
 description: "Convierte voz en texto con transcripción impulsada por IA."
-i18n_source_hash: ae8c6162f871
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: a77658c05aaf
+i18n_output_hash: 091cdea8c9ba
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Acepta datos de formulario multipart con un archivo de audio y un campo JSON `se
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Tamaño del modelo Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` viene incluido en el paquete de transcripción; los demás tamaños necesitan un directorio en `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, y son más lentos en CPU |
 | outputFormat | string | No | `"txt"` | Formato de salida: `txt`, `srt`, `vtt` |
 
 ## Ejemplo de solicitud {#example-request}

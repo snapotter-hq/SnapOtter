@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 661c32f661f9
-i18n_provenance: machine
-i18n_output_hash: 51b107d01745
+i18n_source_hash: b572a1bb2bda
+i18n_provenance: human
+i18n_output_hash: 5a8b9b904591
 i18n_hash_version: 2
 ---
 
@@ -145,6 +145,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `FEATURE_NOT_INSTALLED` | 409 oder 400 im Gesichtsmodus von Smart Crop | Das Tool oder ein Schritt einer Pipeline oder eines Batches benötigt ein Bundle, das nicht installiert ist. Der Körper enthält `feature` (die Bundle-ID) und `featureName`. | Installieren Sie das Bundle in den Einstellungen und versuchen Sie es erneut. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Eine Installation oder ein Offline-Import wurde abgelehnt, weil die x86-64-Bibliotheken des Bundles AVX benötigen und die CPU dieses Servers es nicht hat. Es wurde nichts heruntergeladen oder installiert. Der Körper enthält `feature` (die Bundle-ID) und `reason` (`cpu-no-avx`). `GET /api/v1/features` meldet dasselbe Bundle mit `compatibility: "incompatible"` und `compatibilityReason: "cpu-no-avx"`. | Betreiben Sie SnapOtter auf einer CPU mit AVX oder auf arm64. Andere Bundles lassen sich weiterhin installieren. |
 | `FEATURE_INSTALL_BUSY` | 409 | Ein Abbruch wurde abgelehnt, weil das Installationsprogramm gerade die gemeinsame KI-Umgebung beschreibt und ein Stopp an dieser Stelle jedes installierte KI-Werkzeug beschädigen würde. | Warten Sie, bis die Installation abgeschlossen ist, und deinstallieren Sie das Bundle dann, falls Sie es nicht möchten. |
+| `install-lock-perms` | 503 | Die Sperrdatei der KI-Installation auf dem Datenvolume gehört einem anderen Benutzer und ist für alle zugänglich, daher übernimmt der Installer die Sperre nicht. | Ein Administrator korrigiert den Besitz des Datenvolumes, sodass `PUID` und `PGID` zum App-Benutzer passen, oder löscht `<data>/ai/install.flock`, und versucht es dann erneut. |
 | `FEATURE_INCOMPATIBLE` | 501 oder 400, wenn Fast OCR eine Sprache erhält, die es nicht lesen kann | Die installierte Funktion kann die angeforderte Qualität oder Sprache nicht verarbeiten. | Ändern Sie die Einstellung oder installieren Sie ein Bundle, das sie unterstützt. |
 | `ENGINE_UNAVAILABLE` | 503 | Eine erforderliche Engine konnte nicht gestartet werden, oder eine OCR-Laufzeit wurde entfernt, nachdem die Anfrage validiert wurde. | Versuchen Sie es erneut, nachdem ein Administrator die Funktion repariert oder neu installiert hat. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium ist nicht installiert, daher kann HTML zu Bild nicht ausgeführt werden. | Bitten Sie einen Administrator, den Browser zu installieren. |
@@ -164,12 +165,16 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `IMAGE_TOO_LARGE` | 400 | Das Bild hat mehr Pixel, als der Decoder akzeptiert. | Senden Sie ein kleineres Bild. |
 | `SVG_TOO_COMPLEX` | 400 | Die SVG-Rasterisierung wurde nicht innerhalb von `JOB_TIMEOUT_FAST_S` abgeschlossen. Meist sind Filter auf Formen schuld, die `<use>` wiederholt, da jede Kopie den Filter neu zeichnet. | Vereinfachen Sie die Filter oder die wiederholten Formen, oder bitten Sie einen Administrator, das Limit zu erhöhen. |
 | `RESULT_TOO_LARGE` | 400 | Die Einstellungen würden ein Bild erzeugen, das größer ist, als das Encoder- oder Pixellimit erlaubt. | Verwenden Sie ein kleineres Bild oder Einstellungen, die ein kleineres Ergebnis liefern. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Bild-DPI festlegen erhielt eine WebP-, GIF-, AVIF- oder JXL-Datei, und diese Container können keine Druckauflösung speichern. | Konvertieren Sie das Bild zuerst in PNG, JPEG oder TIFF und legen Sie dann die DPI fest. |
 | `PROCESSING_TIMEOUT` | 422 | Content-aware resize hat für dieses Bild das Zeitlimit der Engine überschritten. | Verwenden Sie ein kleineres Bild oder eine größere Zielgröße. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice oder pandoc konnte das Dokument nicht öffnen. Es ist möglicherweise beschädigt, passwortgeschützt oder nicht im Format, das seine Dateiendung angibt. | Prüfen Sie, ob sich die Datei in einer Office-App öffnen lässt, und senden Sie sie dann erneut. |
 | `PDF_DAMAGED` | 400 | Die PDF-Engine hat eine beschädigte Dokumentstruktur gefunden. | Lassen Sie die Datei durch Repair PDF laufen und versuchen Sie es dann erneut. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Die PDF ist verschlüsselt, und dieses Tool kann sie nicht öffnen. | Entsperren Sie sie zuerst mit Unlock PDF. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Die Zielgröße wurde für ein Ausgabeformat angefordert, dessen Dateigröße nicht seiner Bitrate folgt: Vorbis ist hier VBR, FLAC und WAV sind verlustfrei. | Wählen Sie die Ausgabe MP3 oder M4A, oder wechseln Sie in den Bitraten-Modus. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Das Ziel ist kleiner, als das Audio bei der niedrigsten unterstützten Bitrate erreichen kann. | Wählen Sie ein größeres Ziel, oder kürzen Sie den Abschnitt zuerst. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode hat eine Eingabe erhalten, die kein Base64 ist. Leerraum wird ignoriert, und sowohl das Standard- als auch das URL-sichere Alphabet werden akzeptiert. | Prüfen Sie den Text auf überzählige Zeichen oder ein abgeschnittenes Ende. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Das Base64 ist gültig, wird aber zu Binärdaten dekodiert, nicht zu UTF-8-Text. | Dekodieren Sie es mit einem Werkzeug, das eine Datei speichert, statt Text anzuzeigen. |
 | `PAGE_OUT_OF_RANGE` | 400 | Der Seitenbereich nennt eine Seite, die die PDF nicht hat. | Prüfen Sie die Seitenzahl und senden Sie einen Bereich innerhalb davon. |
@@ -210,6 +215,12 @@ Eine Tool- oder Upload-Route antwortet mit 503, wenn der Server den Upload oder 
 ## Pipelines und Batch {#pipeline-codes}
 
 Pipeline- und Batch-Anfragen geben für jeden Schritt, der ein Bundle benötigt, die oben genannten Funktionscodes zurück. Eine bereits verwendete Job-ID gibt `CONFLICT` mit Status 409 zurück. Senden Sie eine neue Job-ID.
+
+Ein Batch, der fertig wird, aber beim Packen eine seiner verarbeiteten Dateien nicht findet, lässt den Finalize-Job fehlschlagen, und es entsteht keine ZIP.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Eine verarbeitete Datei war vor dem Packen des Batches verschwunden, meist weil sie gelöscht wurde, während der Batch noch lief. | Führen Sie den Batch erneut aus. |
 
 ## Einstellungen {#settings-codes}
 

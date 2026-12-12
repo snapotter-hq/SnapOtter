@@ -46,18 +46,18 @@ describe("SSO endpoints with SSO off", () => {
   it("names the disabled OIDC gate on the login route", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/oidc/login" });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: "OIDC SSO is not enabled" });
+    expect(res.json()).toMatchObject({ error: "OIDC SSO is not enabled" });
   });
 
   it("names the disabled SAML gate on the metadata route", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/metadata" });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: "SAML SSO is not enabled" });
+    expect(res.json()).toMatchObject({ error: "SAML SSO is not enabled" });
   });
 
   it("names the disabled SAML gate on the login route", async () => {
     const res = await testApp.app.inject({ method: "GET", url: "/api/auth/saml/login" });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: "SAML SSO is not enabled" });
+    expect(res.json()).toMatchObject({ error: "SAML SSO is not enabled" });
   });
 });

@@ -9,9 +9,10 @@ import { isToolInputError } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
-const { mockSpawn, mockRunAdaptiveTesseract, mockStatfs } = vi.hoisted(() => ({
+const { mockSpawn, mockRunAdaptiveTesseract, mockRunTesseract, mockStatfs } = vi.hoisted(() => ({
   mockSpawn: vi.fn(),
   mockRunAdaptiveTesseract: vi.fn(),
+  mockRunTesseract: vi.fn(),
   mockStatfs: vi.fn(),
 }));
 
@@ -22,7 +23,7 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
 }));
 vi.mock("../../../packages/ai/src/tesseract.js", () => ({
   runAdaptiveTesseract: mockRunAdaptiveTesseract,
-  runTesseract: vi.fn(),
+  runTesseract: mockRunTesseract,
 }));
 
 import {
@@ -304,6 +305,71 @@ describe("runTesseractPdf", () => {
     await runTesseractPdf(inputPath, scratchDir, { pages: "1", enhance: true });
 
     expect(basename(mockRunAdaptiveTesseract.mock.calls[0][0])).toBe("enhanced-page-1.png");
+  });
+
+  it("renders one searchable PDF per page with the layout the adaptive pass chose", async () => {
+    mockSuccessfulGhostscript(2);
+    mockRunAdaptiveTesseract.mockImplementation(async (pagePath: string) => ({
+      text: `Text from ${basename(pagePath)}\n`,
+      layout: { pageSegmentationMode: 11, languages: "eng+deu+fra+spa" },
+      engine: "tesseract",
+      provider: "native",
+      device: "cpu",
+    }));
+    mockRunTesseract.mockImplementation(
+      async (_path: string, options: { pdfOutputPath: string }) => {
+        writeFileSync(options.pdfOutputPath, "%PDF-1.4 searchable");
+        return { text: "", engine: "tesseract", provider: "native", device: "cpu" };
+      },
+    );
+    const pdfOutputDir = join(scratchDir, "searchable");
+    const onProgress = vi.fn();
+
+    const result = await runTesseractPdf(inputPath, scratchDir, {
+      pages: "1-2",
+      outputFormat: "pdf",
+      pdfOutputDir,
+      onProgress,
+    });
+
+    expect(result.pdfPages).toEqual([
+      { page: 1, path: join(pdfOutputDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(pdfOutputDir, "ocr-page-2.pdf") },
+    ]);
+    expect(result.text).toBe(
+      "--- Page 1 ---\n\nText from page-1.png\n\n--- Page 2 ---\n\nText from page-2.png",
+    );
+    expect(mockRunTesseract).toHaveBeenCalledTimes(2);
+    expect(mockRunTesseract.mock.calls[0][1]).toMatchObject({
+      language: "auto",
+      outputFormat: "pdf",
+      pdfOutputPath: join(pdfOutputDir, "ocr-page-1.pdf"),
+      pageSegmentationMode: 11,
+      tesseractLanguages: "eng+deu+fra+spa",
+    });
+    expect(onProgress).toHaveBeenCalledWith(5, "Rendering searchable PDF page 1");
+  });
+
+  it("reports no page PDFs for a transcript-only run", async () => {
+    mockSuccessfulGhostscript(1);
+
+    const result = await runTesseractPdf(inputPath, scratchDir, { pages: "1" });
+
+    expect(result.pdfPages).toBeUndefined();
+    expect(mockRunTesseract).not.toHaveBeenCalled();
+  });
+
+  it("rejects searchable PDF output without a destination directory", async () => {
+    await expect(runTesseractPdf(inputPath, scratchDir, { outputFormat: "pdf" })).rejects.toThrow(
+      "Searchable PDF output needs a directory for its page PDFs",
+    );
+    expect(mockRunAdaptiveTesseract).not.toHaveBeenCalled();
+  });
+
+  it("rejects a page PDF directory on a transcript-only run", async () => {
+    await expect(
+      runTesseractPdf(inputPath, scratchDir, { pdfOutputDir: join(scratchDir, "searchable") }),
+    ).rejects.toThrow("A searchable PDF output directory is only valid for PDF output");
   });
 
   it("reduces DPI to keep oversized pages under dimension and pixel limits", async () => {

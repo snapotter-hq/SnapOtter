@@ -1,8 +1,9 @@
 ---
 description: "将图像裁剪为居中的圆形，四角透明。"
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 5cbadfef92bf
+i18n_output_hash: cfa45ca631aa
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- 输出始终为 PNG 以保留透明的四角（除非 `background` 被设为纯色）。
+- 静态图像输出为 PNG（`_circle.png`），多帧输入则输出为动态 WebP（`_circle.webp`）：两者都保留透明四角的 8 位 alpha 通道，而 WebP 还能完整保留所有动画帧（文件扩展名取决于输入的帧数）。
 - 圆形内切于图像较短的一边。使用 `zoom` 裁剪更紧，使用 `offsetX`/`offsetY` 平移可见区域。
 - 当提供 `outputSize` 时，结果会在裁剪后调整为该正方形尺寸。
 - HEIC、RAW、PSD 和 SVG 输入在处理前会自动解码。

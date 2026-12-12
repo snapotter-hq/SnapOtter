@@ -52,7 +52,7 @@ export const hi: TranslationKeys = {
     pageNotFoundDescription: "आप जो पेज ढूँढ रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
   },
   toolSubmit: {
-    enterWidthOrHeight: "चौड़ाई या ऊँचाई दर्ज करें",
+    enterWidthOrHeight: "चौड़ाई, ऊँचाई या प्रीसेट दर्ज करें",
     enterPercentage: "स्केल प्रतिशत दर्ज करें",
     percentageTooLarge: "स्केल प्रतिशत अधिकतम से अधिक है",
     enterTargetSize: "लक्ष्य आकार दर्ज करें",
@@ -507,6 +507,10 @@ export const hi: TranslationKeys = {
       name: "इमेज क्रॉप",
       description: "फ्री क्रॉप, आस्पेक्ट रेशियो प्रीसेट, शेप क्रॉप",
     },
+    "document-scanner": {
+      name: "दस्तावेज़ स्कैन करें",
+      description: "पेज का किनारा पहचानें, दृष्टिकोण सुधारें और फ़ोन की फ़ोटो को सपाट स्कैन में बदलें",
+    },
     rotate: {
       name: "इमेज रोटेट और फ्लिप",
       description: "इमेज को घुमाएं, पलटें और सीधा करें",
@@ -539,6 +543,10 @@ export const hi: TranslationKeys = {
       name: "इमेज को 500 KB में कंप्रेस करें",
       description: "इमेज फाइल का आकार 500 KB से कम करें",
     },
+    "signature-for-forms": {
+      name: "फ़ॉर्म के लिए हस्ताक्षर",
+      description: "हस्ताक्षर को स्याही तक क्रॉप करें, सटीक पिक्सेल आकार सेट करें और KB सीमा के अंदर रखें।",
+    },
     "optimize-for-web": {
       name: "वेब के लिए ऑप्टिमाइज़",
       description: "फॉर्मेट कन्वर्शन, क्वालिटी कंट्रोल और लाइव प्रीव्यू के साथ वेब के लिए इमेज ऑप्टिमाइज़ करें",
@@ -554,6 +562,10 @@ export const hi: TranslationKeys = {
     "edit-metadata": {
       name: "इमेज मेटाडेटा संपादित करें",
       description: "EXIF, IPTC, XMP, GPS, कीवर्ड और तारीखें संपादित करें",
+    },
+    "image-dpi": {
+      name: "इमेज DPI सेट करें",
+      description: "प्रिंट रिज़ॉल्यूशन (DPI) सेट या बदलें और फ़ाइल में मौजूद DPI दिखाएं",
     },
     "bulk-rename": {
       name: "बल्क रीनेम",
@@ -861,7 +873,7 @@ export const hi: TranslationKeys = {
     },
     "aspect-pad": {
       name: "आस्पेक्ट पैड",
-      description: "लक्ष्य आस्पेक्ट रेशियो में फ़िट करने के लिए ठोस रंग की बार जोड़ें",
+      description: "वीडियो को बार, ब्लर या क्रॉप के साथ सोशल आस्पेक्ट अनुपात में फ़िट करें",
     },
     "blur-pad": {
       name: "ब्लर पैड",
@@ -1117,6 +1129,10 @@ export const hi: TranslationKeys = {
       name: "PDF फ़्लैटन",
       description: "फ़ॉर्म और एनोटेशन को पेज कंटेंट में समाहित करें",
     },
+    "fill-pdf-form": {
+      name: "PDF फ़ॉर्म भरें",
+      description: "PDF फ़ॉर्म के फ़ील्ड में लिखें और परिणाम को समतल करें",
+    },
     "redact-pdf": {
       name: "PDF रिडैक्ट",
       description: "टेक्स्ट को स्थायी रूप से हटाएँ (सत्यापित पूर्ण रिडैक्शन)",
@@ -1125,6 +1141,10 @@ export const hi: TranslationKeys = {
       name: "PDF से टेक्स्ट",
       description: "PDF से प्लेन टेक्स्ट निकालें",
     },
+    "pdf-to-excel": {
+      name: "PDF से Excel",
+      description: "PDF की तालिकाएँ स्प्रेडशीट में निकालें, हर तालिका के लिए एक शीट",
+    },
     "pdf-to-markdown": {
       name: "PDF से Markdown",
       description: "PDF में मौजूद हेडिंग, सूचियाँ और टेबल बनाए रखता है",
@@ -1132,6 +1152,10 @@ export const hi: TranslationKeys = {
     "pdf-to-word": {
       name: "PDF से Word",
       description: "टेक्स्ट-आधारित PDF के लिए सर्वोत्तम; स्कैन किए पेज के लिए OCR ज़रूरी है",
+    },
+    "extract-pdf-images": {
+      name: "PDF से इमेज निकालें",
+      description: "PDF में सन्निहित इमेज को उनके मूल रिज़ॉल्यूशन पर निकालता है",
     },
     "pdf-metadata": {
       name: "PDF मेटाडेटा",
@@ -1174,6 +1198,10 @@ export const hi: TranslationKeys = {
     "csv-json": {
       name: "CSV से JSON",
       description: "CSV और JSON के बीच दोनों दिशाओं में कन्वर्ट करें",
+    },
+    "csv-to-sql": {
+      name: "CSV / Excel से SQL",
+      description: "CSV, TSV या Excel डेटा को SQL CREATE TABLE और INSERT कथनों में बदलें।",
     },
     "json-xml": {
       name: "JSON से XML",
@@ -1234,6 +1262,11 @@ export const hi: TranslationKeys = {
       cancelNotAllowed:
         "रद्द नहीं हो सका: आप साइन आउट हैं या आपको यह प्रोसेसिंग रोकने की अनुमति नहीं है। यह जारी है।",
       cancelFailed: "प्रोसेसिंग रद्द नहीं हो सकी। यह जारी है, फिर से कोशिश करें।",
+      queuedWaiting: "कतार में, खाली स्लॉट का इंतज़ार।",
+      queuedPosition: {
+        one: "कतार में, स्थान 1।",
+        other: "कतार में, स्थान {count}।",
+      },
     },
     mediaPlayer: {
       unsupported: "आपका ब्राउज़र इस मीडिया फ़ॉर्मेट को सपोर्ट नहीं करता।",
@@ -1404,10 +1437,36 @@ export const hi: TranslationKeys = {
       submitTarget: "{size} KB में कंप्रेस करें",
       resizedToFit: "{size} KB में फिट करने के लिए आकार {width} × {height} किया गया",
       batchResized: "{total} में से {count} इमेज को {size} KB में फिट करने के लिए छोटा किया गया।",
+      framesDroppedToFit: "{size} KB में फिट करने के लिए {original} में से {kept} फ़्रेम रखे गए",
+      batchFramesDropped: "{total} में से {count} इमेज से {size} KB में फिट करने के लिए फ़्रेम हटाए गए।",
       progressLabel: "कंप्रेस हो रहा है",
       original: "मूल: {size} KB",
       processed: "प्रोसेस्ड: {size} KB",
       saved: "बचत: {percent}%",
+    },
+    "signature-for-forms": {
+      description:
+        "कागज़ को सफ़ेद करें, स्याही तक क्रॉप करें और फ़ॉर्म में मांगे गए सटीक पिक्सेल आकार में फ़िट करें। अगर नतीजा आकार सीमा के अंदर नहीं आता, तो रन बड़ी फ़ाइल लौटाने के बजाय इनकार कर देता है।",
+      preset: "पोर्टल आकार",
+      presetCustom: "कस्टम आकार",
+      width: "चौड़ाई (px)",
+      height: "ऊंचाई (px)",
+      background: "बैकग्राउंड",
+      white: "सफ़ेद",
+      transparent: "पारदर्शी",
+      format: "फ़ॉर्मैट",
+      transparentNeedsPng: "पारदर्शी बैकग्राउंड के लिए PNG ज़रूरी है, इसलिए फ़ाइल PNG में सहेजी जाती है।",
+      maxSizeKb: "अधिकतम आकार (KB)",
+      capHint:
+        "अगर हस्ताक्षर सटीक पिक्सेल आकार में इस सीमा के अंदर नहीं आता, तो रन बड़ी फ़ाइल देने के बजाय संख्याओं के साथ विफल होता है।",
+      threshold: "स्याही थ्रेशोल्ड",
+      thresholdHint: "कम मान सिर्फ़ गहरी लकीरें रखता है; हल्की कलम-लकीरें रखने के लिए इसे बढ़ाएं।",
+      enterSize: "पहले सटीक पिक्सेल आकार और आकार सीमा दर्ज करें।",
+      submit: "हस्ताक्षर तैयार करें",
+      submitBatch: "{count} हस्ताक्षर तैयार करें",
+      progressLabel: "हस्ताक्षर तैयार हो रहा है",
+      progressLabelBatch: "{count} हस्ताक्षर तैयार हो रहे हैं",
+      resultSize: "{width} x {height} px पर {size} KB",
     },
     resize: {
       auto: "ऑटो",
@@ -1472,6 +1531,24 @@ export const hi: TranslationKeys = {
       submitBatch: "क्रॉप करें ({count} फाइलें)",
       progressLabel: "क्रॉप हो रहा है",
       free: "मुक्त",
+    },
+    "document-scanner": {
+      mode: "आउटपुट",
+      color: "रंग",
+      grayscale: "ग्रेस्केल",
+      blackWhite: "श्याम-श्वेत",
+      autoDetect: "पेज के किनारे अपने आप पहचानें",
+      autoDetectHint: "इसे बंद करें और चारों कोने हाथ से सेट करें जब पेज पृष्ठभूमि से अलग न दिखे।",
+      corners: "पेज के कोने (चौड़ाई और ऊँचाई का %)",
+      topLeft: "ऊपर बाएँ",
+      topRight: "ऊपर दाएँ",
+      bottomRight: "नीचे दाएँ",
+      bottomLeft: "नीचे बाएँ",
+      x: "X",
+      y: "Y",
+      scan: "दस्तावेज़ स्कैन करें",
+      scanBatch: "{count} दस्तावेज़ स्कैन करें",
+      scanning: "दस्तावेज़ स्कैन हो रहा है...",
     },
     rotate: {
       rotate90CounterClockwise: "90° घड़ी की विपरीत दिशा में घुमाएं",
@@ -1620,6 +1697,24 @@ export const hi: TranslationKeys = {
       progressLabel: "मेटाडेटा लिखा जा रहा है",
       inspectFailed: "फाइल जांचने में विफल",
     },
+    "image-dpi": {
+      targetDpi: "लक्ष्य DPI",
+      mode: "मोड",
+      metadataOnly: "सिर्फ़ टैग बदलें",
+      resample: "पिक्सेल फिर से सैंपल करें",
+      currentDpi: "मौजूदा DPI",
+      noDensity: "कोई DPI नहीं मिला",
+      noDensityHint: "इस इमेज में DPI नहीं है, इसलिए पिक्सेल वैसे ही रहेंगे और नई वैल्यू सिर्फ़ प्रिंट साइज़ तय करेगी।",
+      readingDpi: "DPI पढ़ी जा रही है...",
+      dpiReadFailed: "इस इमेज की DPI नहीं पढ़ी जा सकी। आप फिर भी एक सेट कर सकते हैं।",
+      metadataOnlyOutcome:
+        "पिक्सेल {width} x {height} ही रहेंगे। {widthIn} x {heightIn} इंच पर प्रिंट होगा।",
+      resampleOutcome: "{widthIn} x {heightIn} इंच पर प्रिंट होगा। पिक्सेल {width} x {height} हो जाएंगे।",
+      unsupportedFormat: "यह फ़ॉर्मैट प्रिंट रिज़ॉल्यूशन नहीं रख सकता। पहले इसे PNG, JPEG या TIFF में बदलें।",
+      submit: "DPI सेट करें",
+      submitBatch: "DPI सेट करें ({count} फ़ाइलें)",
+      progressLabel: "DPI सेट हो रही है",
+    },
     "bulk-rename": {
       pattern: "पैटर्न",
       patternHint: "वेरिएबल: {{index}}, {{padded}}, {{original}}",
@@ -1712,6 +1807,34 @@ export const hi: TranslationKeys = {
         other: "{count} पेज कन्वर्ट करें",
       },
       downloadAllZip: "सभी डाउनलोड करें (ZIP)",
+    },
+    "extract-pdf-images": {
+      pages: "पेज",
+      allPages: "सभी पेज",
+      pagesHint: "जैसे 1-3, 5, 8-10। हर पेज पढ़ने के लिए खाली छोड़ें।",
+      minSize: "न्यूनतम आकार (px)",
+      minSizeHint: "इससे पतली या छोटी इमेज छोड़ देता है। 0 हर आकार रखता है।",
+      outputFormat: "आउटपुट फ़ॉर्मैट",
+      formatOriginal: "मूल रखें",
+      formatPng: "PNG",
+      formatJpg: "JPEG",
+      formatHint:
+        "मूल रखें PDF में संग्रहीत बाइट का उपयोग करता है। CMYK और मास्क वाली इमेज ठीक से खुलने के लिए PNG में बदली जाती हैं।",
+      submit: "इमेज निकालें",
+      submitBatch: "{count} PDF से इमेज निकालें",
+      progressLabel: "इमेज निकाली जा रही हैं",
+      resultCount: {
+        one: "{count} इमेज निकाली गई",
+        other: "{count} इमेज निकाली गईं",
+      },
+      skippedSmall: {
+        one: "{count} छोटी इमेज छोड़ी गई",
+        other: "{count} छोटी इमेजें छोड़ी गईं",
+      },
+      skippedLarge: {
+        one: "{count} इमेज निकालने के लिए बहुत बड़ी थी",
+        other: "{count} इमेजें निकालने के लिए बहुत बड़ी थीं",
+      },
     },
     favicon: {
       preview: "प्रीव्यू",
@@ -2041,6 +2164,12 @@ export const hi: TranslationKeys = {
       pages: "पेज",
       pagesPlaceholder: "सभी, 1-3, 5",
       pagesHint: "पेज नंबर या रेंज दर्ज करें (जैसे 1-3, 5, 8-10)। अधिकतम 50 पेज।",
+      outputFormat: "आउटपुट फॉर्मैट",
+      outputText: "सादा टेक्स्ट (.txt)",
+      outputPdf: "खोजने योग्य PDF",
+      outputPdfHint: "खोजने योग्य PDF के लिए तेज़ क्वालिटी ज़रूरी है। तेज़ पर स्विच करें या सादा टेक्स्ट चुनें।",
+      submitPdf: "खोजने योग्य PDF बनाएँ",
+      submitBatchPdf: "खोजने योग्य PDF बनाएँ ({count} फाइलें)",
       submit: "टेक्स्ट निकालें",
       submitBatch: "टेक्स्ट निकालें ({count} फाइलें)",
       progressLabel: "PDF से टेक्स्ट निकाला जा रहा है",
@@ -2622,6 +2751,9 @@ export const hi: TranslationKeys = {
       channels: "चैनल",
       colorSpace: "कलर स्पेस",
       density: "डेंसिटी",
+      dpiValue: "{dpi} DPI",
+      printSize: "प्रिंट साइज़",
+      printSizeValue: "{widthIn} x {heightIn} इंच ({widthCm} x {heightCm} सेमी)",
       bitDepth: "बिट डेप्थ",
       progressive: "प्रोग्रेसिव",
       pages: "पेज",
@@ -3403,6 +3535,18 @@ export const hi: TranslationKeys = {
       progressLabel: "कन्वर्ट हो रहा है",
     },
     "compress-video": {
+      mode: "मोड",
+      modeQuality: "गुणवत्ता",
+      modeTargetSize: "लक्ष्य आकार",
+      preset: "आकार प्रीसेट",
+      presetDiscord: "Discord",
+      presetWhatsApp: "WhatsApp",
+      presetEmail: "ईमेल",
+      presetCustom: "कस्टम",
+      presetOption: "{name} ({size} MB)",
+      targetSizeHint:
+        "बिटरेट चुनकर तस्वीर को आपके लक्ष्य आकार में फ़िट करता है। देखने लायक तस्वीर के लिए बहुत छोटे लक्ष्य स्लाइडशो देने के बजाय विफल होते हैं।",
+      targetReached: "{target} का लक्ष्य पूरा हुआ (परिणाम: {size})।",
       quality: "कंप्रेशन",
       light: "हल्का",
       balanced: "संतुलित",
@@ -3512,11 +3656,23 @@ export const hi: TranslationKeys = {
     },
     "aspect-pad": {
       target: "लक्ष्य अनुपात",
+      presetReels: "9:16 - Reels, TikTok, Shorts (वर्टिकल)",
+      presetFeed: "4:5 - Instagram फ़ीड",
+      presetSquare: "1:1 - Instagram स्क्वायर",
+      presetYoutube: "16:9 - YouTube",
+      custom: "कस्टम अनुपात",
+      fill: "भरण",
+      fillPad: "रंग से भरें",
+      fillBlur: "धुंधली पृष्ठभूमि",
+      fillCrop: "भरने के लिए क्रॉप करें",
+      ratioW: "चौड़ाई अनुपात",
+      ratioH: "ऊँचाई अनुपात",
+      blur: "ब्लर तीव्रता",
       color: "पृष्ठभूमि रंग",
       colorHint: "HEX रंग, जैसे #000000",
-      submit: "पैड करें",
-      submitBatch: "पैड करें ({count} फ़ाइलें)",
-      progressLabel: "पैड हो रहा है",
+      submit: "फ़ॉर्मेट करें",
+      submitBatch: "फ़ॉर्मेट करें ({count} फ़ाइलें)",
+      progressLabel: "फ़ॉर्मेट हो रहा है",
     },
     "blur-pad": {
       target: "लक्ष्य अनुपात",
@@ -3659,6 +3815,12 @@ export const hi: TranslationKeys = {
     },
     "convert-audio": {
       format: "आउटपुट फ़ॉर्मैट",
+      mode: "मोड",
+      modeBitrate: "बिटरेट",
+      modeTargetSize: "लक्ष्य आकार",
+      targetSize: "लक्ष्य फ़ाइल आकार",
+      targetSizeHint: "MP3 और M4A वह बिटरेट चुनते हैं जो इस आकार पर या उससे कम रहता है।",
+      targetReached: "लक्ष्य पूरा हुआ: {size} में से {target}",
       bitrate: "बिटरेट (kbps)",
       sampleRate: "सैंपल रेट (Hz)",
       sampleRatePreserve: "मूल बनाए रखें",
@@ -4048,6 +4210,18 @@ export const hi: TranslationKeys = {
       submitBatch: "फ़्लैटन करें ({count} फ़ाइलें)",
       progressLabel: "फ़्लैटन हो रहा है",
     },
+    "fill-pdf-form": {
+      loading: "फ़ॉर्म फ़ील्ड पढ़े जा रहे हैं…",
+      noFields: "इस PDF में भरने योग्य कोई फ़ॉर्म फ़ील्ड नहीं मिला।",
+      noFieldsHint: "स्कैन और XFA फ़ॉर्म यहाँ नहीं भरे जा सकते।",
+      signature: "इस PDF में केवल हस्ताक्षर फ़ील्ड हैं। हस्ताक्षर जोड़ने के लिए PDF पर हस्ताक्षर करें का उपयोग करें।",
+      readOnly: "केवल-पढ़ने योग्य",
+      readError: "यह PDF पढ़ा नहीं जा सका।",
+      flatten: "भरने के बाद फ़ॉर्म को समतल करें",
+      flattenHint: "समतल किए गए मान बाद में संपादित नहीं किए जा सकते।",
+      submit: "PDF भरें",
+      progressLabel: "फ़ॉर्म भरा जा रहा है",
+    },
     "sign-pdf": {
       savedSignature: "सहेजा गया हस्ताक्षर",
       deleteSignature: "हस्ताक्षर हटाएं",
@@ -4100,6 +4274,29 @@ export const hi: TranslationKeys = {
         "{total} में से {count} पेजों में पढ़ने लायक टेक्स्ट लेयर नहीं है, इसलिए .txt में उनका हिस्सा बिगड़ा हुआ दिख सकता है। OCR उन पेजों को पढ़ सकता है।",
       partlyUnreadablePages:
         "{total} में से {count} पेजों पर कुछ टेक्स्ट ऐसे फ़ॉन्ट में है जो पढ़ने लायक अक्षरों से मेल नहीं खाता, इसलिए .txt में वे लाइनें बिगड़ी हुई दिख सकती हैं। OCR उन्हें पढ़ सकता है।",
+    },
+    "pdf-to-excel": {
+      mode: "निकालें",
+      modeTables: "केवल तालिकाएँ",
+      modeTablesHint:
+        "हर पाई गई तालिका के लिए एक शीट। लाइनों से बनी तालिकाएँ ढूँढता है; सिर्फ़ जगह से बँटी तालिका में सेल जुड़ या बँट सकते हैं।",
+      modeText: "पूरा टेक्स्ट",
+      modeTextHint:
+        "हर पेज के लिए एक शीट, हर पंक्ति के लिए एक रो। इसका उपयोग तब करें जब तालिकाओं में लाइनें न हों और तालिका मोड कुछ न ढूँढे।",
+      output: "आउटपुट",
+      outputXlsx: "Excel वर्कबुक (.xlsx)",
+      outputCsv: "CSV फ़ाइलें (.zip)",
+      pages: "पेज",
+      pagesPlaceholder: "सभी पेज",
+      pagesHint: "जैसे 1-3, 5, 8-10",
+      submit: "Excel में निकालें",
+      submitBatch: "Excel में निकालें ({count} फ़ाइलें)",
+      progressLabel: "तालिकाएँ निकाली जा रही हैं",
+      scannedHint:
+        "इस PDF में निकालने लायक कोई पढ़ने योग्य टेक्स्ट नहीं है। OCR इसे पढ़ सकता है, लेकिन इसमें ज़्यादा समय लगता है और OCR AI बंडल इंस्टॉल होना चाहिए।",
+      runOcr: "इस PDF पर OCR चलाएँ",
+      scannedPages:
+        "{total} में से {count} पेजों में टेक्स्ट नहीं था और उन्हें छोड़ दिया गया। अगर उनमें तालिकाएँ हैं तो पहले उन पेजों पर OCR चलाएँ।",
     },
     "pdf-to-markdown": {
       submit: "Markdown में रूपांतरित करें",
@@ -4182,6 +4379,19 @@ export const hi: TranslationKeys = {
       submit: "रूपांतरित करें",
       submitBatch: "रूपांतरित करें ({count} फ़ाइलें)",
       progressLabel: "रूपांतरित हो रहा है",
+    },
+    "csv-to-sql": {
+      tableName: "तालिका का नाम",
+      dialect: "SQL डायलेक्ट",
+      dialectPostgres: "PostgreSQL",
+      dialectMysql: "MySQL",
+      dialectSqlite: "SQLite",
+      createTable: "CREATE TABLE शामिल करें",
+      rowsPerInsert: "प्रति INSERT पंक्तियाँ",
+      sheet: "वर्कशीट नंबर",
+      submit: "SQL में बदलें",
+      submitBatch: "SQL में बदलें ({count} फ़ाइलें)",
+      progressLabel: "बदला जा रहा है",
     },
     "json-xml": {
       pretty: "सुव्यवस्थित प्रिंट",
@@ -4577,6 +4787,9 @@ export const hi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "सर्वर डीकोड विफल",
+      imageTooLarge: "यह छवि ब्राउज़र में संपादित करने के लिए बहुत बड़ी है। पहले इसे छोटा करें।",
+      corsBlocked:
+        "छवि होस्ट क्रॉस-ओरिजिन एक्सेस को रोकता है। होस्ट पर CORS की अनुमति दें और फिर से प्रयास करें।",
     },
     shapes: {
       shape: "आकृति",
@@ -5910,6 +6123,7 @@ export const hi: TranslationKeys = {
       goToImageInfo: "इमेज जानकारी पर जाएं",
       processFile: "फ़ाइल प्रोसेस करें",
       downloadResult: "परिणाम डाउनलोड करें",
+      showShortcuts: "कीबोर्ड शॉर्टकट दिखाएँ",
     },
     resources: {
       heading: "संसाधन",
@@ -5934,6 +6148,12 @@ export const hi: TranslationKeys = {
     resetFailed:
       "रीसेट नहीं हो सका। फिर से प्रयास करें, और अगर विफलता बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जांचने के लिए कहें।",
     codes: {
+      AUDIO_DURATION_UNKNOWN:
+        "ऑडियो की लंबाई पढ़ी नहीं जा सकी, इसलिए लक्ष्य आकार की गणना नहीं हो सकती। बिटरेट मोड का उपयोग करें।",
+      AUDIO_TARGET_FORMAT_UNSUPPORTED:
+        "लक्ष्य आकार MP3 और M4A आउटपुट के साथ काम करता है। इनमें से एक चुनें या बिटरेट मोड पर जाएँ।",
+      AUDIO_TARGET_UNREACHABLE:
+        "समर्थित सबसे कम बिटरेट पर भी ऑडियो की लंबाई के हिसाब से लक्ष्य बहुत छोटा है। बड़ा लक्ष्य या छोटा क्लिप चुनें।",
       MFA_ENROLLMENT_REQUIRED:
         "आपके व्यवस्थापक को दो-चरणीय साइन-इन की आवश्यकता है। जारी रखने के लिए इसे सेट करें।",
       ANALYSIS_EXPIRED: "यह विश्लेषण समाप्त हो गया है। फिर से शुरू करें।",
@@ -5967,6 +6187,7 @@ export const hi: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "आगे बढ़ने से पहले आपको अपना पासवर्ड बदलना होगा।",
       NOT_ANIMATED: "यह फ़ाइल एनिमेटेड GIF नहीं है। कोई एनिमेटेड GIF चुनें, फिर फिर से कोशिश करें।",
       NO_PENDING_ENROLLMENT: "कोई दो-चरणीय सेटअप जारी नहीं है। उसे फिर से शुरू करें।",
+      NO_SIGNATURE_INK: "इस थ्रेशोल्ड पर हस्ताक्षर की स्याही नहीं मिली। थ्रेशोल्ड बढ़ाएं या गहरा स्कैन अपलोड करें।",
       OIDC_DISCOVERY_FAILED: "सिंगल साइन-ऑन प्रदाता तक पहुँचा नहीं जा सका।",
       OIDC_DISCOVERY_TIMEOUT: "सिंगल साइन-ऑन प्रदाता ने समय पर जवाब नहीं दिया।",
       OIDC_END_SESSION_INVALID: "सिंगल साइन-ऑन का साइन-आउट पता मान्य नहीं है।",
@@ -6027,11 +6248,16 @@ export const hi: TranslationKeys = {
       PDF_DAMAGED: "यह PDF खराब है। इसे PDF रिपेयर टूल से ठीक करें, फिर दोबारा कोशिश करें।",
       PDF_PASSWORD_PROTECTED:
         "यह PDF पासवर्ड से सुरक्षित है। इसे PDF अनलॉक टूल से अनलॉक करें, फिर दोबारा कोशिश करें।",
+      NO_FORM_FIELDS: "इस PDF में भरने योग्य कोई फ़ॉर्म फ़ील्ड नहीं है। स्कैन और XFA फ़ॉर्म यहाँ नहीं भरे जा सकते।",
+      XFA_FORM_UNSUPPORTED:
+        "यह PDF एक XFA फ़ॉर्म का उपयोग करता है, जिसे यह टूल नहीं भर सकता। पहले इसे मानक AcroForm PDF में निर्यात करें।",
       SVG_TOO_COMPLEX:
         "इस SVG को रेंडर होने में बहुत समय लगता है। इसके फ़िल्टर या दोहराए गए आकार सरल करें और दोबारा कोशिश करें।",
       IMAGE_TOO_LARGE: "यह इमेज प्रोसेस करने के लिए बहुत बड़ी है। इसका आकार कम करें और दोबारा कोशिश करें।",
       RESULT_TOO_LARGE:
         "इन सेटिंग्स से बनने वाला नतीजा बहुत बड़ा होगा। छोटी इमेज या ऐसी सेटिंग्स इस्तेमाल करें जिनसे छोटा नतीजा बने।",
+      DPI_UNSUPPORTED_FORMAT:
+        "इस फ़ाइल का फ़ॉर्मैट प्रिंट रिज़ॉल्यूशन नहीं रख सकता। इसे PNG, JPEG या TIFF में बदलकर फिर से कोशिश करें।",
       NO_AUDIO_TRACK: "इस फ़ाइल में कोई ऑडियो ट्रैक नहीं है। ऑडियो वाली फ़ाइल चुनें और दोबारा कोशिश करें।",
       IMAGE_UNDECODABLE:
         "यह इमेज पढ़ी नहीं जा सकी। फ़ाइल खराब हो सकती है या ऐसी एन्कोडिंग में हो सकती है जिसे यह टूल सपोर्ट नहीं करता।",
@@ -6191,6 +6417,7 @@ export const hi: TranslationKeys = {
     zoomControls: "ज़ूम नियंत्रण",
     dragToReorder: "क्रम बदलने के लिए खींचें",
     resultResizedToFit: "लक्ष्य आकार में फिट करने के लिए छोटा किया गया",
+    resultFramesDropped: "लक्ष्य आकार में फिट करने के लिए फ़्रेम हटाए गए",
     resultMissedTarget: "लक्ष्य आकार तक नहीं पहुंचा",
     reverseOrder: "क्रम उलटें",
     removeFile: "{name} हटाएं",

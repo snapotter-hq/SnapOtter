@@ -211,6 +211,33 @@ describe("CompressResizeNote (#1272, #1292)", () => {
     expect(screen.getByText("1 of 2 images were scaled down to fit 20 KB.")).toBeTruthy();
     expect(screen.queryByText(/Resized to/)).toBeNull();
   });
+
+  // #5930: an APNG that reached its target by keeping fewer frames says so.
+  it("says how many frames an animation kept", () => {
+    stageResults([{ targetKb: 1, frames: { kept: 3, original: 4 } }]);
+    render(<CompressResizeNote />);
+
+    expect(screen.getByText("Kept 3 of 4 frames to fit 1 KB")).toBeTruthy();
+    expect(screen.queryByText(/Resized to/)).toBeNull();
+  });
+
+  it("names both levers when the animation also had to shrink", () => {
+    stageResults([
+      { targetKb: 1, resizedTo: { width: 27, height: 27 }, frames: { kept: 2, original: 4 } },
+    ]);
+    render(<CompressResizeNote />);
+
+    expect(screen.getByText("Kept 2 of 4 frames to fit 1 KB")).toBeTruthy();
+    expect(screen.getByText("Resized to 27 × 27 to fit 1 KB")).toBeTruthy();
+  });
+
+  it("sums up a batch's dropped frames", () => {
+    stageResults([{ targetKb: 1 }, { targetKb: 1, frames: { kept: 3, original: 4 } }], 0);
+    render(<CompressResizeNote />);
+
+    expect(screen.getByText("1 of 2 images kept fewer frames to fit 1 KB.")).toBeTruthy();
+    expect(screen.queryByText(/Kept 3 of 4/)).toBeNull();
+  });
 });
 
 describe("CompressMinSizeNote (#1065)", () => {

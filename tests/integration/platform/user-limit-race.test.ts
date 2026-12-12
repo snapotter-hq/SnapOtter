@@ -57,7 +57,7 @@ describe("MAX_USERS under concurrency (issue #928)", () => {
       expect(statuses).toEqual([201, 403]);
 
       const denied = first.statusCode === 403 ? first : second;
-      expect(JSON.parse(denied.body)).toEqual({
+      expect(JSON.parse(denied.body)).toMatchObject({
         error: `User limit reached (${cap} max)`,
         code: "USER_LIMIT_REACHED",
       });

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 보안 강화 가이드. 컨테이너 보안, 네트워크 격리, Docker 시크릿, Kubernetes 배포, 규정 준수 산출물."
-i18n_source_hash: 713345eed317
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: fd8f5ecc9c37
+i18n_output_hash: d2ac0e596a4f
 i18n_hash_version: 2
 ---
 
@@ -263,5 +263,5 @@ trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-이미지 SBOM과 스캔은 해당 릴리스에 게시된 아키텍처별 이미지를 그대로 반영합니다. 아카이브 SBOM과 스캔은 사전 빌드된 아카이브를 별도로 설명합니다. 배포 후 설치되는 AI 모델 번들은 런타임에 다운로드되므로 이 SBOM에 포함되지 않습니다.
+이미지 SBOM과 스캔은 해당 릴리스에 게시된 아키텍처별 이미지를 그대로 반영합니다. 아카이브 SBOM과 스캔은 사전 빌드된 아카이브를 별도로 설명합니다. 배포 후 설치되는 AI 모델 번들은 런타임에 다운로드되므로 이 SBOM에 포함되지 않습니다. 내장 Redis는 소스에서 빌드되므로 이미지 SBOM에는 포함되지만 Trivy 보고서에는 포함되지 않습니다. 예약된 Embedded Redis Freshness workflow가 고정된 버전을 upstream과 비교하여 드리프트 경보 역할을 합니다.
 :::

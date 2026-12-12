@@ -478,9 +478,11 @@ paths:
                     JSON-рядок з параметрами:
                     - `width` (число, необов'язково) - Цільова ширина в пікселях
                     - `height` (число, необов'язково) - Цільова висота в пікселях
-                    - `fit` (рядок, за замовчуванням "contain") - Одне з: contain, cover, fill, inside, outside
+                    - `fit` (рядок, за замовчуванням "contain", або "cover" з пресетом) - Одне з: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (логічне значення, за замовчуванням false) - Заборонити збільшення розміру
                     - `percentage` (число, необов'язково) - Масштабування у відсотках замість фіксованих розмірів
+                    - `preset` (рядок, необов'язково) - Полотно платформи, одне з: instagram-post-square, instagram-story, instagram-portrait-post, instagram-landscape-post, instagram-profile, x-post-image, x-header, x-profile, facebook-post-image, facebook-cover, facebook-profile, facebook-event-cover, youtube-thumbnail, youtube-channel-banner, youtube-profile, linkedin-post-image, linkedin-banner, linkedin-profile, tiktok-video-cover, tiktok-profile, whatsapp-profile, pinterest-pin, threads-post-image. Задає ширину й висоту; fit за замовчуванням: cover
+                    - `background` (рядок, необов'язково) - Шестизначний hex-колір заливки для `fit: "contain"`, наприклад #ffffff
             example:
               file: photo.png
               settings: '{}'
@@ -666,6 +668,68 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/document-scanner:
+    post:
+      operationId: scanDocument
+      tags:
+        - Image
+      summary: Сканувати документ
+      description: Визначає край сторінки на фото з телефона, виправляє перспективу й повертає рівний прямокутний скан.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл зображення для обробки
+                settings:
+                  type: string
+                  description: |
+                    Рядок JSON з параметрами:
+                    - `corners` (масив, необов'язково) - Чотири точки у відсотках `{x, y}` від кадру, у порядку ліворуч угорі, праворуч угорі, праворуч унизу, ліворуч унизу. Не вказуйте, щоб край сторінки визначався автоматично.
+                    - `mode` (рядок, необов'язково) - Одне з: color, grayscale, black-white. За замовчуванням: color.
+                    - `maxDimension` (ціле число, необов'язково) - Довша сторона скану в пікселях, 400-6000. За замовчуванням: 2400.
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: Оброблене зображення
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/rotate:
     post:
       operationId: rotateImage
@@ -817,10 +881,11 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-рядок з параметрами:
-                    - `mode` (рядок, за замовчуванням "quality") - Одне з: quality, targetSize
-                    - `quality` (число 1-100, необов'язково) - Рівень якості стиснення
-                    - `targetSizeKb` (число, необов'язково) - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Відповідь тоді додає `targetKb`, а також `resizedTo` ({width, height}), якщо зображення довелося зменшити, щоб умістити в ціль
+                    Рядок JSON з параметрами:
+                    - `mode` (string, за замовчуванням "quality") - Одне з: quality, targetSize, minSize
+                    - `quality` (number 1-100, необов'язково) - Рівень якості стиснення
+                    - `targetSizeKb` (number, необов'язково) - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Тоді у відповідь додається `targetKb`, а також `resizedTo` ({width, height}), якщо зображення довелося зменшити, щоб воно вмістилося
+                    - `minSizeKb` (number, обов'язково в режимі "minSize") - Мінімальний розмір файлу в КБ, де 1 КБ = 1000 байтів. Інструмент лишає файл, який уже не менший за мінімум, потім підвищує якість, потім збільшує зображення в межах обмежень на розміри й нарешті доповнює JPEG сегментом коментаря. У відповідь додається `minSizeAlreadyAbove`, `minSizeUpscaledTo` або `minSizePadded`, якщо це застосовно
             example:
               file: photo.png
               settings: '{}'
@@ -838,6 +903,75 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/signature-for-forms:
+    post:
+      operationId: signatureForForms
+      tags:
+        - Image
+      summary: Підпис для форм
+      description: Обріжте підпис за чорнилом, впишіть його в точний розмір у пікселях і вкладіть файл у ліміт розміру. Порожній скан або скан без чорнила відхиляється з NO_SIGNATURE_INK.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Фото або скан підпису для обробки
+                settings:
+                  type: string
+                  description: |-
+                    Рядок JSON із параметрами:
+                    - `width` (ціле число, типово 140) і `height` (ціле число, типово 60) - Точний розмір виводу в пікселях
+                    - `background` (рядок, типово "white") - Одне з: white, transparent
+                    - `format` (рядок, типово "png") - Одне з: png, jpeg. Прозорий вивід завжди PNG
+                    - `maxSizeKb` (число, типово 10) - Ліміт байтів у KB, де 1 KB = 1000 байтів
+                    - `threshold` (ціле число 1-254, типово 180) - Поріг чорнила у відтінках сірого
+                    Ліміт, що вкладається лише після зменшення рамки, завершується помилкою TARGET_SIZE_UNREACHABLE.
+            example:
+              file: signature.png
+              settings: '{}'
+      responses:
+        '200':
+          description: Оброблений підпис
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/signature_signature.png
+                originalSize: 1
+                processedSize: 1
+                width: 140
+                height: 60
+                background: white
+                format: png
+                maxSizeKb: 10
+                byteSize: 1
         '400':
           description: Некоректні вхідні дані
           content:
@@ -10866,7 +11000,7 @@ paths:
       tags:
         - Video
       summary: Стиснути відео
-      description: Зменшити розмір файлу відео з контролем якості.
+      description: Зменшити розмір файлу відео з контролем якості або стиснути до цільового розміру файлу.
       security:
         - bearerAuth: []
       requestBody:
@@ -10886,8 +11020,10 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `quality` (рядок, за замовчуванням "balanced") - Одне з: light, balanced, strong
+                    - `mode` (рядок, за замовчуванням "quality") - Одне з: quality, targetSize
+                    - `quality` (рядок, за замовчуванням "balanced") - Одне з: light, balanced, strong. Використовується, коли режим "quality"
                     - `resolution` (рядок, за замовчуванням "original") - Одне з: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (число, обов'язкове в режимі "targetSize") - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Цільовий режим завжди записує MP4 H.264, обчислює бітрейт відео з визначеної тривалості мінус аудіодоріжка і повторює спробу один раз із нижчим бітрейтом; відповідь додає `targetKb` і `targetMet`. Ціль, замала для переглядної картинки, відхиляється з TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -11637,7 +11773,7 @@ paths:
       tags:
         - Video
       summary: Доповнення до співвідношення
-      description: Додати суцільнокольорові смуги для відповідності цільовому співвідношенню сторін.
+      description: Підгоньте відео під соціальне співвідношення сторін смугами, розмитою заливкою або обрізанням.
       security:
         - bearerAuth: []
       requestBody:
@@ -11656,9 +11792,13 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-рядок з параметрами:
-                    - `target` (рядок, за замовчуванням "9:16") - Одне з: 16:9, 9:16, 1:1, 4:3, 3:4
-                    - `color` (рядок, за замовчуванням "#000000") - Колір смуг заповнення у hex (наприклад, "#000000")
+                    Рядок JSON з параметрами:
+                    - `target` (рядок, типово "9:16") - Одне з: 16:9, 9:16, 1:1, 4:5, 4:3, 3:4, custom
+                    - `ratioW` (ціле 1-100, типово 1) - Ширина власного співвідношення, використовується коли target дорівнює "custom"
+                    - `ratioH` (ціле 1-100, типово 1) - Висота власного співвідношення, використовується коли target дорівнює "custom"
+                    - `fill` (рядок, типово "pad") - Одне з: pad, blur, crop
+                    - `color` (рядок, типово "#000000") - HEX-колір смуг коли fill дорівнює "pad" (наприклад, "#000000")
+                    - `blur` (число 2-50, типово 20) - Сигма гауссового розмиття фону коли fill дорівнює "blur"
             example:
               file: photo.png
               settings: '{}'
@@ -12888,7 +13028,7 @@ paths:
       tags:
         - Audio
       summary: Конвертувати звук
-      description: Конвертувати аудіо між MP3, WAV, OGG та іншими форматами.
+      description: Конвертувати аудіо між MP3, WAV, OGG та іншими форматами або стиснути до цільового розміру файлу.
       security:
         - bearerAuth: []
       requestBody:
@@ -12909,7 +13049,10 @@ paths:
                   description: |
                     JSON-рядок з параметрами:
                     - `format` (рядок, за замовчуванням "mp3") - Одне з: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (ціле число 32-320, за замовчуванням 192) - Бітрейт результату в kbps
+                    - `mode` (рядок, за замовчуванням "bitrate") - Одне з: bitrate, targetSize
+                    - `bitrateKbps` (ціле число 32-320, за замовчуванням 192) - Бітрейт результату в kbps. Використовується, коли режим "bitrate"
+                    - `targetSizeKb` (число, обов'язкове в режимі "targetSize") - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Цільовому режиму потрібен вихід mp3 або m4a: він обчислює сталий бітрейт із визначеної тривалості, але не нижче 32 kbps; відповідь додає `targetKb`, `targetMet` і вибраний `bitrateKbps`. Інші формати відхиляються з AUDIO_TARGET_FORMAT_UNSUPPORTED, а ціль нижче порогу з AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (ціле число, одне з: 8000, 16000, 22050, 32000, 44100, 48000, 96000; за замовчуванням частота джерела) - Вихідна частота дискретизації в Hz. Пропустіть, щоб зберегти частоту джерела
             example:
               file: photo.png
               settings: '{}'
@@ -15358,9 +15501,10 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON-рядок з параметрами:
-                    - `perSheet` (ціле число, за замовчуванням 2) - Одне з: 2, 3, 4, 8, 9, 12, 16
-                    - `border` (логічне значення, за замовчуванням true) - Малює рамку навколо кожної сторінки; установіть false, щоб залишити сторінки без рамки
+                    Рядок JSON з параметрами:
+                    - `perSheet` (integer, за замовчуванням 2) - Одне з: 2, 3, 4, 8, 9, 12, 16
+                    - `border` (boolean, за замовчуванням true) - Малює рамку навколо кожної сторінки; установіть false, щоб лишити сторінки без рамки
+                    - `margin` (number, за замовчуванням 0) - Відступ навколо кожної розміщеної сторінки в пунктах, від 0 до 72
             example:
               file: photo.png
               settings: '{}'
@@ -16515,6 +16659,67 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/fill-pdf-form:
+    post:
+      operationId: fillPdfForm
+      tags:
+        - PDF
+      summary: Заповнити PDF-форму
+      description: Введіть значення в поля AcroForm PDF-файлу та впечатайте їх у сторінку, щоб завантажений файл більше не був редагованою формою.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF-файл із полями форми (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    JSON-рядок з параметрами:
+                    - `fields` (об'єкт, необов'язково) - Назва поля та значення. Рядок для текстових полів і полів вибору, логічне значення для прапорців і масив рядків для списку з множинним вибором.
+                    - `flatten` (логічне значення, за замовчуванням true) - Впечатати заповнені поля в уміст сторінки.
+            example:
+              file: form.pdf
+              settings: '{"fields":{"full_name":"Jane Doe","subscribed":true},"flatten":true}'
+      responses:
+        '200':
+          description: Оброблений PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.pdf
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/redact-pdf:
     post:
       operationId: redactPdf
@@ -16664,6 +16869,126 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/pdf-to-excel:
+    post:
+      operationId: pdfToExcel
+      tags:
+        - PDF
+      summary: PDF в Excel
+      description: Витягти таблиці з PDF у електронну таблицю. Кожна знайдена таблиця стає окремим аркушем, названим за сторінкою, з якої вона взята. Відсканований PDF без текстового шару відхиляється з кодом 422 і NO_TEXT_LAYER, тому спершу запустіть OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл PDF для обробки (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Рядок JSON із параметрами:
+                    - `mode` (рядок, типово "tables") - Одне з: tables, text. tables витягає лише знайдені таблиці; text записує аркуш на сторінку, по рядку на рядок тексту
+                    - `output` (рядок, типово "xlsx") - Одне з: xlsx, csv. csv повертає файл на аркуш, упакований у ZIP, якщо аркушів більше одного
+                    - `pages` (рядок, типово "") - Діапазон сторінок, наприклад 1-3, 5, 8-10. Порожній означає всі сторінки
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Наданий клієнтом ID завдання для відстеження прогресу через SSE
+            example:
+              file: statement.pdf
+              settings: '{"mode":"tables","output":"xlsx","pages":"1-5"}'
+      responses:
+        '200':
+          description: Книга Excel або файли CSV
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      sheets:
+                        type: integer
+                        description: Аркуші в книзі або файли в ZIP із CSV
+                      tables:
+                        type: integer
+                        description: Знайдені таблиці, у режимі tables
+                      pages:
+                        type: integer
+                        description: Прочитані сторінки
+                      scannedPages:
+                        type: object
+                        description: Присутнє, лише якщо на деяких вибраних сторінках не було тексту й вони були пропущені
+                        properties:
+                          count:
+                            type: integer
+                            description: Сторінки без тексту для вилучення
+                          total:
+                            type: integer
+                            description: Прочитані сторінки
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/statement.xlsx
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                sheets: 1
+                tables: 1
+                pages: 1
+        '202':
+          description: Прийнято до асинхронної обробки. Відстежуйте прогрес через SSE за адресою /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статусу завдання (те саме значення, що й statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Недійсні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/pdf-to-markdown:
     post:
       operationId: pdfToMarkdown
@@ -16745,6 +17070,126 @@ paths:
                 async: true
         '400':
           description: Недійсні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/extract-pdf-images:
+    post:
+      operationId: extractPdfImages
+      tags:
+        - PDF
+      summary: Витягти зображення з PDF
+      description: Витягує об'єкти зображень, вбудовані в PDF, у їхній початковій роздільності. Повертає єдине зображення, якщо знайдено одне, інакше ZIP з усіма зображеннями. М'які маски об'єднуються з альфа-каналом, а потоки CMYK та індексовані потоки записуються як PNG.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл PDF для обробки (.pdf)
+                settings:
+                  type: string
+                  description: |-
+                    Рядок JSON з параметрами:
+                    - `pages` (string, за замовчуванням "all") - Сторінки для читання, all або список на кшталт 1-3, 5, 8-10
+                    - `minSize` (integer, за замовчуванням 0) - Пропускає зображення вужчі або нижчі за цю кількість пікселів (0-16383). 0 зберігає будь-який розмір
+                    - `format` (string, за замовчуванням "original") - original зберігає байти, збережені в PDF; png або jpg перекодовує кожне зображення
+            example:
+              file: photo.png
+              settings: '{"minSize": 64, "format": "original"}'
+      responses:
+        '200':
+          description: Витягнуте зображення або ZIP, коли знайдено більше одного
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Витягнуто зображень
+                      pages:
+                        type: integer
+                        description: Сторінок у PDF
+                      format:
+                        type: string
+                        description: Формат, запитаний для цього запуску
+                      images:
+                        type: array
+                        description: Один запис на витягнуте зображення, у порядку сторінок
+                        items:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                              description: Сторінка (з 1), на якій знайдено зображення
+                            name:
+                              type: string
+                              description: Ім'я запису в ZIP або ім'я результату, коли знайдено одне зображення
+                            width:
+                              type: integer
+                              description: Початкова ширина в пікселях
+                            height:
+                              type: integer
+                              description: Початкова висота в пікселях
+                            size:
+                              type: integer
+                              description: Байт результату
+                            ext:
+                              type: string
+                              description: Розширення вихідного файлу
+                      skippedSmall:
+                        type: integer
+                        description: Зображення, пропущені як менші за minSize
+                      skippedLarge:
+                        type: integer
+                        description: Зображення, пропущені через перевищення межі 100 мегапікселів
+                      duplicates:
+                        type: integer
+                        description: Пропущені повтори вже витягнутого зображення
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 1
+                pages: 1
+                format: original
+                images:
+                  - page: 1
+                    name: page-1-img-1.jpg
+                    width: 1600
+                    height: 1200
+                    size: 420000
+                    ext: jpg
+                skippedSmall: 0
+                skippedLarge: 0
+                duplicates: 0
+        '400':
+          description: Недопустимі дані або PDF без вбудованих зображень
           content:
             application/json:
               schema:
@@ -16956,6 +17401,7 @@ paths:
                     - `language` (рядок, за замовчуванням "auto") - Одне з: auto, en, de, fr, es, zh, ja, ko, ar. Корейська та арабська не підтримуються fast і застарілим псевдонімом tesseract
                     - `pages` (рядок, за замовчуванням "all") - Вибір сторінок, наприклад "all", "1-3", "1,3,5"
                     - `enhance` (логічне значення, необов'язково) - Покращити локальний контраст. Fast застосовує його напряму; точні рівні зберігають варіант, лише якщо каліброване оцінювання підвищує результат. За замовчуванням true для Best і false для Fast/Balanced
+                    - `outputFormat` (рядок, за замовчуванням "text") - Одне з: text, pdf. text повертає розшифровку у вигляді звичайного тексту; pdf повертає вибрані сторінки як PDF з пошуком і невидимим текстовим шаром. pdf працює лише з quality fast; balanced і best повертають 400 FEATURE_INCOMPATIBLE. Задайте для quality значення fast, тому що без quality може бути вибрано точний рівень
                     - `engine` (рядок, застарілий) - Сумісний псевдонім: tesseract відповідає fast; застаріле значення paddleocr відповідає balanced, але PaddlePaddle не завантажується
                 clientJobId:
                   type: string
@@ -17215,6 +17661,70 @@ paths:
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
           description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/csv-to-sql:
+    post:
+      operationId: csvToSql
+      tags:
+        - Files
+      summary: CSV / Excel у SQL
+      description: Перетворює аркуш CSV, TSV або Excel на SQL-інструкції CREATE TABLE та INSERT. Імена й значення екрануються для вибраного діалекту, тому результат можна виконати без змін.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл CSV, TSV або XLSX для перетворення
+                settings:
+                  type: string
+                  description: |
+                    Рядок JSON із параметрами:
+                    - `tableName` (рядок, типово "data") - Назва створюваної таблиці
+                    - `dialect` (`postgres`, `mysql` або `sqlite`, типово `postgres`) - Діалект SQL для екранування назв і рядків
+                    - `createTable` (логічне значення, типово true) - Вивести інструкцію CREATE TABLE
+                    - `rowsPerInsert` (ціле число 1-1000, типово 100) - Рядків на інструкцію INSERT
+                    - `sheet` (ціле число, типово 1) - Номер аркуша для вхідного XLSX
+            example:
+              file: people.csv
+              settings: '{"tableName":"people","dialect":"postgres"}'
+      responses:
+        '200':
+          description: Файл SQL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.sql
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Недійсні вхідні дані
           content:
             application/json:
               schema:
@@ -18537,6 +19047,67 @@ paths:
             example:
               file: photo.png
               settings: '{}'
+      responses:
+        '200':
+          description: Оброблене зображення
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/image-dpi:
+    post:
+      operationId: imageDpi
+      tags:
+        - Image
+      summary: Задати DPI зображення
+      description: Записує роздільну здатність друку (DPI) у PNG, JPEG або TIFF і повідомляє, яке DPI мав вхідний файл. Режим лише тегу зберігає сітку пікселів і змінює розмір друку; пересемплування зберігає розмір друку й масштабує пікселі.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл зображення для обробки
+                settings:
+                  type: string
+                  description: |
+                    JSON-рядок з параметрами:
+                    - `dpi` (ціле число 1-2400, типово 300) - Роздільна здатність друку для запису
+                    - `mode` (рядок, типово "metadataOnly") - Одне з: metadataOnly, resample
+            example:
+              file: photo.png
+              settings: '{"dpi":300,"mode":"metadataOnly"}'
       responses:
         '200':
           description: Оброблене зображення
@@ -30364,6 +30935,14 @@ x-i18n:
       sourceHash: db6c5c89d359
       provenance: machine
       outputHash: 23c80b6855ce
+    paths./api/v1/tools/image/document-scanner.post.summary:
+      sourceHash: fb2fb5787dcd
+      provenance: machine
+      outputHash: 466cd7f621b5
+    paths./api/v1/tools/image/document-scanner.post.description:
+      sourceHash: 8951fcefc789
+      provenance: machine
+      outputHash: 45576afce61a
     paths./api/v1/tools/image/rotate.post.summary:
       sourceHash: 816edfdfe65e
       provenance: machine
@@ -30388,6 +30967,14 @@ x-i18n:
       sourceHash: 229888fd01a8
       provenance: machine
       outputHash: 2a2917109142
+    paths./api/v1/tools/image/signature-for-forms.post.summary:
+      sourceHash: 5912f3936380
+      provenance: human
+      outputHash: c09014942816
+    paths./api/v1/tools/image/signature-for-forms.post.description:
+      sourceHash: 1e7903b6aaf0
+      provenance: human
+      outputHash: 6c9342b5eab2
     paths./api/v1/tools/image/compress-image-to-20kb.post.summary:
       sourceHash: 7b2b9d14367f
       provenance: machine
@@ -31441,9 +32028,9 @@ x-i18n:
       provenance: machine
       outputHash: 5205ffbc03bf
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: bd8ee64aee7d
+      outputHash: cc8a7140634b
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -31537,9 +32124,9 @@ x-i18n:
       provenance: machine
       outputHash: c36b7c121b0e
     paths./api/v1/tools/video/aspect-pad.post.description:
-      sourceHash: 288b33cc62de
+      sourceHash: 9718d1646732
       provenance: machine
-      outputHash: 1f446427cf1f
+      outputHash: e73a19447b63
     paths./api/v1/tools/video/blur-pad.post.summary:
       sourceHash: 84af9c217d52
       provenance: machine
@@ -31681,9 +32268,9 @@ x-i18n:
       provenance: machine
       outputHash: 627186fbbb6f
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 51a679df491b
+      outputHash: af241d3fd02a
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -32116,6 +32703,14 @@ x-i18n:
       sourceHash: cb0b0bdeaaa5
       provenance: machine
       outputHash: d325e9ba969a
+    paths./api/v1/tools/pdf/fill-pdf-form.post.summary:
+      sourceHash: 5333347370f4
+      provenance: human
+      outputHash: cf9c3b85e44f
+    paths./api/v1/tools/pdf/fill-pdf-form.post.description:
+      sourceHash: 2b56aaf1ae07
+      provenance: human
+      outputHash: 754694d4bf96
     paths./api/v1/tools/pdf/redact-pdf.post.summary:
       sourceHash: 1437d196213c
       provenance: machine
@@ -32132,6 +32727,14 @@ x-i18n:
       sourceHash: f107a4082454
       provenance: machine
       outputHash: b853ec21c094
+    paths./api/v1/tools/pdf/pdf-to-excel.post.summary:
+      sourceHash: 401e68c7d331
+      provenance: machine
+      outputHash: a15ab2cf0382
+    paths./api/v1/tools/pdf/pdf-to-excel.post.description:
+      sourceHash: f4549b1febd9
+      provenance: machine
+      outputHash: fa0e6adb83fe
     paths./api/v1/tools/pdf/pdf-to-markdown.post.summary:
       sourceHash: 0fdb5364d95b
       provenance: machine
@@ -32140,6 +32743,14 @@ x-i18n:
       sourceHash: 067d922fa568
       provenance: machine
       outputHash: 9f906686c3bd
+    paths./api/v1/tools/pdf/extract-pdf-images.post.summary:
+      sourceHash: 6b780c804b62
+      provenance: machine
+      outputHash: ed608a585815
+    paths./api/v1/tools/pdf/extract-pdf-images.post.description:
+      sourceHash: 9eec1fcd018e
+      provenance: machine
+      outputHash: 5c54fb6b6000
     paths./api/v1/tools/pdf/pdf-to-word.post.summary:
       sourceHash: 283553b063ad
       provenance: machine
@@ -32188,6 +32799,14 @@ x-i18n:
       sourceHash: 6ed58f7ca5ac
       provenance: machine
       outputHash: 646008d536e4
+    paths./api/v1/tools/files/csv-to-sql.post.summary:
+      sourceHash: 382ee88fb747
+      provenance: human
+      outputHash: cb4f41aeb490
+    paths./api/v1/tools/files/csv-to-sql.post.description:
+      sourceHash: a21e4252c70d
+      provenance: human
+      outputHash: e2128e55ad22
     paths./api/v1/tools/files/json-xml.post.summary:
       sourceHash: 0e374572749d
       provenance: machine
@@ -32340,6 +32959,14 @@ x-i18n:
       sourceHash: f3d5b592526a
       provenance: machine
       outputHash: 95d11b67e6c9
+    paths./api/v1/tools/image/image-dpi.post.summary:
+      sourceHash: d8401e99a8d3
+      provenance: machine
+      outputHash: b2e4adca331f
+    paths./api/v1/tools/image/image-dpi.post.description:
+      sourceHash: c429059c41c2
+      provenance: machine
+      outputHash: e3940b4602c8
     paths./api/v1/tools/image/image-pad.post.summary:
       sourceHash: 7cbc7ca5de5b
       provenance: machine
@@ -34077,9 +34704,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: b1d409050286
+      sourceHash: c14d29f40add
       provenance: machine
-      outputHash: f07149bcb062
+      outputHash: cd3370ff7a60
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34140,6 +34767,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: e380942ff92e
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 3eb0b4fa9f3c
+      provenance: machine
+      outputHash: 5a8a7373aa1f
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: cd97cbc5d46e
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1image~1document-scanner/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1image~1rotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -34185,9 +34832,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 73df9dc51433
+      sourceHash: 72588c0c365a
       provenance: machine
-      outputHash: 76e8dc602877
+      outputHash: 1e03aa59034d
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
@@ -34199,6 +34846,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1image~1compress/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93b9ed34e675
+      provenance: human
+      outputHash: ca0164838311
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8fd8edfe6996
+      provenance: human
+      outputHash: 81dbbfd2bce6
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/200/description:
+      sourceHash: b7099b74ef88
+      provenance: human
+      outputHash: b55e29bb8543
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1image~1signature-for-forms/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1image~1compress-image-to-20kb/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: fc096ef1c0b6
@@ -37481,9 +38148,9 @@ x-i18n:
       provenance: machine
       outputHash: 8e3fe56b5d82
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: ba1c381908a7
+      outputHash: 26be268b9c33
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -37733,9 +38400,9 @@ x-i18n:
       provenance: machine
       outputHash: 8e3fe56b5d82
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 064a86637c24
+      sourceHash: f0c79d9245f1
       provenance: machine
-      outputHash: 321bb2a77568
+      outputHash: 73935947efb0
     ptr:/paths/~1api~1v1~1tools~1video~1aspect-pad/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -38149,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: fa8685767680
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: c5daac4a81fa
       provenance: machine
-      outputHash: bc2abcf82fc5
+      outputHash: be29c0a208fd
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -38937,9 +39604,9 @@ x-i18n:
       provenance: machine
       outputHash: 60bc4afe075f
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 62ddae23cede
+      sourceHash: c25566e04a28
       provenance: machine
-      outputHash: bcc5ca8264b7
+      outputHash: f13e9195bd24
     ptr:/paths/~1api~1v1~1tools~1pdf~1nup-pdf/post/responses/200/description:
       sourceHash: 779949cba319
       provenance: machine
@@ -39316,6 +39983,26 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 93d61a6c9184
+      provenance: human
+      outputHash: 58abd2888485
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5ff3c8ff9c83
+      provenance: human
+      outputHash: 0af36f75303a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: human
+      outputHash: 5791ed8a697f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1pdf~1fill-pdf-form/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: b1a16c108fff
       provenance: machine
@@ -39384,6 +40071,62 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: fcad2a3ff5a7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8a78506d40bf
+      provenance: machine
+      outputHash: d7b9b2d80695
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 59b0b8ebd50a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/description:
+      sourceHash: edd1340c01aa
+      provenance: machine
+      outputHash: a9750372d9e6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/sheets/description:
+      sourceHash: 2fde8986d083
+      provenance: machine
+      outputHash: 7f9c9235556e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/tables/description:
+      sourceHash: 063bd55a9d54
+      provenance: machine
+      outputHash: fa9930d1f877
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: 14806ea9471a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/description:
+      sourceHash: 1b9feead5849
+      provenance: machine
+      outputHash: 1d6dbcdeb53f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/count/description:
+      sourceHash: c3fcf2e9899a
+      provenance: machine
+      outputHash: deef295333a9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/200/content/application~1json/schema/allOf/1/properties/scannedPages/properties/total/description:
+      sourceHash: cdbff05472c9
+      provenance: machine
+      outputHash: 14806ea9471a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 6c60d1cd1d1b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b73d7aa89c2f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 8f5e1a4aaeb0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-excel/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7fd4d9226639
       provenance: machine
@@ -39413,6 +40156,78 @@ x-i18n:
       provenance: machine
       outputHash: 8f5e1a4aaeb0
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: fcad2a3ff5a7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8e0df35344f3
+      provenance: machine
+      outputHash: e4db6ca5185f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/description:
+      sourceHash: 597adfd1171e
+      provenance: machine
+      outputHash: 8bdcac552400
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: a9b4ae3e22e0
+      provenance: machine
+      outputHash: e55e0bab9116
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/pages/description:
+      sourceHash: 6acab2454785
+      provenance: machine
+      outputHash: 33bd18c694e4
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/format/description:
+      sourceHash: 282efab44eb4
+      provenance: machine
+      outputHash: 2cd5b1d93a6b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/description:
+      sourceHash: b7db6e34f7c0
+      provenance: machine
+      outputHash: d8a614c0a279
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/page/description:
+      sourceHash: 7d7881791f81
+      provenance: machine
+      outputHash: bb457e65760b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/name/description:
+      sourceHash: 6e12645f3b8b
+      provenance: machine
+      outputHash: 359d900fefb6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/width/description:
+      sourceHash: 1fed10bb0048
+      provenance: machine
+      outputHash: c1f5eb7cefc0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/height/description:
+      sourceHash: d9f7067cd52d
+      provenance: machine
+      outputHash: 4580d10e8f29
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/size/description:
+      sourceHash: 5e0e571e608b
+      provenance: machine
+      outputHash: 9fdc2794de20
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/images/items/properties/ext/description:
+      sourceHash: 56151aed72d7
+      provenance: machine
+      outputHash: 6628f2126a3b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedSmall/description:
+      sourceHash: 20d7a2f4b997
+      provenance: machine
+      outputHash: 4c7586e90f03
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/skippedLarge/description:
+      sourceHash: bc77c275d86a
+      provenance: machine
+      outputHash: a414f9c71687
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/200/content/application~1json/schema/allOf/1/properties/duplicates/description:
+      sourceHash: 0b8f15f0f5d1
+      provenance: machine
+      outputHash: d4aa7faec551
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/400/description:
+      sourceHash: 4890004e099d
+      provenance: machine
+      outputHash: af5d83d79828
+    ptr:/paths/~1api~1v1~1tools~1pdf~1extract-pdf-images/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
@@ -39485,9 +40300,9 @@ x-i18n:
       provenance: machine
       outputHash: fcad2a3ff5a7
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 05930896f904
+      sourceHash: 7306bbe22b2d
       provenance: machine
-      outputHash: 0902bd7186f5
+      outputHash: 1a74b3cef93c
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -39587,6 +40402,26 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: e0b78ba2123c
+      provenance: human
+      outputHash: 2ce285b427e5
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 2e92db15f289
+      provenance: human
+      outputHash: 8862122e4052
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/200/description:
+      sourceHash: 507eb46c1c3c
+      provenance: human
+      outputHash: c7c561f2a017
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 8f5e1a4aaeb0
+    ptr:/paths/~1api~1v1~1tools~1files~1csv-to-sql/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1files~1json-xml/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 1c5b282e1a27
@@ -40033,6 +40868,26 @@ x-i18n:
       provenance: machine
       outputHash: db39c4b68487
     ptr:/paths/~1api~1v1~1tools~1image~1duotone/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: e380942ff92e
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 343fff413cee
+      provenance: machine
+      outputHash: ef146a78509d
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/200/description:
+      sourceHash: 82f006c19be1
+      provenance: machine
+      outputHash: cd97cbc5d46e
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1image~1image-dpi/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
