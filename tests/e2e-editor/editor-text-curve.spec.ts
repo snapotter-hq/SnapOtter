@@ -74,6 +74,10 @@ test.describe("Editor curved text", () => {
   test("curving selected text lays the glyphs along an arc", async ({ editorPage: page }) => {
     const box = await canvasBox(page);
     await placeText(page, box, "CURVED");
+    // Leave the text tool before deselecting: its options bar shows even with
+    // nothing selected, and a click on the canvas would start another text.
+    await page.keyboard.press("v");
+    await expect(page.locator('[data-tool-active="true"]')).toHaveAttribute("data-tool", "move");
     await deselect(page, box);
 
     const straight = await inkBounds(page);
