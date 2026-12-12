@@ -1334,6 +1334,10 @@ export const pl: TranslationKeys = {
       name: "Odblokuj PDF",
       description: "Usuń ochronę hasłem z pliku PDF",
     },
+    "unlock-office": {
+      name: "Odblokuj plik Office",
+      description: "Usuń ochronę arkusza i skoroszytu lub odszyfruj znanym hasłem",
+    },
     "repair-pdf": {
       name: "Napraw PDF",
       description: "Spróbuj naprawić uszkodzony plik PDF",
@@ -4445,6 +4449,14 @@ export const pl: TranslationKeys = {
       submit: "Odblokuj",
       submitBatch: "Odblokuj ({count} plików)",
       progressLabel: "Odszyfrowywanie",
+    },
+    "unlock-office": {
+      password: "Hasło (tylko jeśli plik jest zaszyfrowany)",
+      passwordHint:
+        "Pozostaw puste, aby usunąć ochronę arkusza lub skoroszytu. Hasło odszyfrowuje plik zaszyfrowany tym hasłem.",
+      submit: "Odblokuj plik",
+      submitBatch: "Odblokuj ({count} plików)",
+      progressLabel: "Odblokowywanie",
     },
     "repair-pdf": {
       submit: "Napraw",

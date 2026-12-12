@@ -146,6 +146,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "extract-pdf-images": PDF_IMAGES_FIX,
   "watermark-pdf": PDF_FIX,
   "unlock-pdf": PDF_FIX,
+  "unlock-office": { buffer: XLSX, filename: "test.xlsx" },
   "convert-document": { buffer: DOCX, filename: "test.docx" },
   "convert-spreadsheet": { buffer: XLSX, filename: "test.xlsx" },
   "convert-presentation": { buffer: PPTX, filename: "test.pptx" },
@@ -1189,6 +1190,11 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
   ],
 
   "unlock-pdf": [{ label: "with password", settings: { password: "testpass" } }],
+
+  "unlock-office": [
+    { label: "without password", settings: {} },
+    { label: "with password", settings: { password: "testpass" } },
+  ],
 
   "convert-document": [
     { label: "format docx", settings: { format: "docx" } },

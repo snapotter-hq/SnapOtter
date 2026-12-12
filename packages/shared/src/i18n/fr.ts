@@ -1345,6 +1345,11 @@ export const fr: TranslationKeys = {
       name: "Déverrouiller un PDF",
       description: "Supprimez la protection par mot de passe d’un PDF",
     },
+    "unlock-office": {
+      name: "Déverrouiller un fichier Office",
+      description:
+        "Retirer la protection de feuille et de classeur, ou déchiffrer avec un mot de passe connu",
+    },
     "repair-pdf": {
       name: "Réparer un PDF",
       description: "Tentez de réparer un PDF endommagé ou corrompu",
@@ -4436,6 +4441,14 @@ export const fr: TranslationKeys = {
       submit: "Déverrouiller",
       submitBatch: "Déverrouiller ({count} fichiers)",
       progressLabel: "Déchiffrement",
+    },
+    "unlock-office": {
+      password: "Mot de passe (uniquement si le fichier est chiffré)",
+      passwordHint:
+        "Laissez vide pour retirer la protection de feuille ou de classeur. Un mot de passe déchiffre un fichier chiffré avec celui-ci.",
+      submit: "Déverrouiller le fichier",
+      submitBatch: "Déverrouiller ({count} fichiers)",
+      progressLabel: "Déverrouillage",
     },
     "repair-pdf": {
       submit: "Réparer",

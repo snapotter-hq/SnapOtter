@@ -727,6 +727,54 @@ export async function pdfSignPy(
 }
 
 /**
+ * Decrypt an encrypted Office package with a known password (msoffcrypto).
+ * A package that isn't encrypted is copied through unchanged, so the caller
+ * can strip sheet or workbook protection in the same request.
+ */
+export interface OfficeDecryptResult {
+  /** False when the input was already a plain OOXML package. */
+  decrypted: boolean;
+}
+
+export async function decryptOfficePy(
+  inPath: string,
+  outPath: string,
+  password: string,
+  opts?: DocsScriptOptions,
+): Promise<OfficeDecryptResult> {
+  const runOpts = buildDocsRunOpts(opts);
+  const stdout = await runDocsScript(
+    "doc_unlock_office",
+    { path: inPath, out: outPath, password },
+    ...(runOpts ? [runOpts] : []),
+  );
+  const parsed = parseDocsJson<{
+    ok?: boolean;
+    decrypted?: boolean;
+    code?: string;
+    error?: string;
+  }>("doc_unlock_office", stdout);
+  if (parsed.ok === true) {
+    return { decrypted: parsed.decrypted === true };
+  }
+  const detail = formatDocsError(parsed.error, stdout);
+  if (detail.includes("msoffcrypto-tool not installed")) {
+    throw new SafeError(
+      "Office decryption is unavailable on this server because msoffcrypto-tool is not installed.",
+      { kind: "operational", code: "ENGINE_UNAVAILABLE", statusCode: 503 },
+    );
+  }
+  if (parsed.code === "INVALID_PASSWORD") {
+    throw new ToolInputError("The password for this Office file isn't correct.", {
+      code: "INVALID_PASSWORD",
+    });
+  }
+  throw new ToolInputError(`This Office file's encryption isn't supported. ${detail}`.trim(), {
+    code: "ENCRYPTION_UNSUPPORTED",
+  });
+}
+
+/**
  * Convert a font between TTF, OTF, WOFF and WOFF2 (fontTools). A file that is
  * not a font this can read comes back as `inputError`, the user's fault rather
  * than a script failure.

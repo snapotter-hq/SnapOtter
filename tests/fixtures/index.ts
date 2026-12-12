@@ -158,6 +158,14 @@ export const fixtures = {
     pdfScanned: p("document/valid/ocr-scanned.pdf"),
     pdfCidFont: p("document/valid/cid-font-not-embedded.pdf"),
     encrypted: p("document/valid/encrypted.pdf"),
+    /** tiny.xlsx with sheet and workbook protection elements, no encryption. */
+    protectedXlsx: p("document/valid/protected.xlsx"),
+    /** tiny.docx with w:documentProtection in word/settings.xml. */
+    protectedDocx: p("document/valid/protected.docx"),
+    /** tiny.pptx with p:modifyVerifier in ppt/presentation.xml. */
+    protectedPptx: p("document/valid/protected.pptx"),
+    /** tiny.xlsx encrypted with the password "test123" (msoffcrypto agile). */
+    encryptedXlsx: p("document/valid/encrypted.xlsx"),
     pdfForm: p("document/valid/form-acroform.pdf"),
     coloredBlock: p("document/edge/colored-block.pdf"),
     pdfWithImages: p("document/edge/pdf-with-images.pdf"),

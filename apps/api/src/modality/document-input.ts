@@ -17,6 +17,12 @@ import { logger } from "../lib/logger.js";
 import { type InputHandler, InputValidationError, type PreparedInput } from "./contract.js";
 
 const ZIP_MAGIC = Buffer.from("PK");
+/**
+ * An encrypted OOXML package is an OLE2 compound file wrapping the encrypted
+ * zip, so it fails the zip magic check the rest of the Office containers get.
+ * Only a tool that can decrypt one opts in to accepting it.
+ */
+const OLE2_MAGIC = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 
 /** instanceof plus a name check, so a future dual copy of doc-engine cannot silently revert timeouts to "damaged". */
 function isQpdfTimeout(err: unknown): boolean {
@@ -215,6 +221,7 @@ export class DocumentInputHandler implements InputHandler {
       scratchDir: string;
       lenient?: boolean;
       rejectPasswordProtected?: boolean;
+      allowEncryptedOffice?: boolean;
       signal?: AbortSignal;
       log?: FastifyBaseLogger;
     },
@@ -254,7 +261,10 @@ export class DocumentInputHandler implements InputHandler {
     } else if (
       [".docx", ".xlsx", ".pptx", ".epub", ".odt", ".ods", ".odp"].some((e) => lower.endsWith(e))
     ) {
-      if (!raw.subarray(0, 2).equals(ZIP_MAGIC)) {
+      const zipped = raw.subarray(0, 2).equals(ZIP_MAGIC);
+      const encryptedOffice =
+        opts.allowEncryptedOffice === true && raw.subarray(0, 8).equals(OLE2_MAGIC);
+      if (!zipped && !encryptedOffice) {
         throw new InputValidationError(
           "This file couldn't be opened as an Office or EPUB document. It may be damaged or in a different format.",
         );

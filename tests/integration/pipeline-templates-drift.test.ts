@@ -9,7 +9,7 @@ import { buildTestApp, type TestApp } from "./test-server.js";
 
 // Mirror of PASSWORD_TOOLS in apps/api/src/routes/pipeline.ts. These cannot be
 // persisted or run in a saved/template pipeline.
-const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf"]);
+const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf", "unlock-office"]);
 
 describe("pipeline templates drift guard", () => {
   let testApp: TestApp;

@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: f29ee2baf256
+i18n_output_hash: 46893a12b69b
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |
 | `PDF_PASSWORD_PROTECTED` | 400 | De pdf is versleuteld en deze tool kan hem niet openen. | Ontgrendel hem eerst met Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Het Office-bestand is versleuteld en er is geen wachtwoord opgegeven. | Voer het wachtwoord in waarmee het bestand opent en probeer het opnieuw. |
+| `NOT_OFFICE_PACKAGE` | 400 | Het bestand is geen geldig .xlsx-, .docx- of .pptx-pakket, of de items zijn beschadigd. | Controleer of het bestand in een Office-app opent, houd de oorspronkelijke extensie en upload het opnieuw. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Het Office-pakket komt boven de limiet van 512 MB uitgepakt uit. | Stuur een kleiner bestand, of verwijder ingesloten media en probeer het opnieuw. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Het versleutelingsschema van dit Office-bestand wordt niet ondersteund. | Sla het opnieuw op als modern .xlsx, .docx of .pptx in een Office-app en probeer het opnieuw. |
 | `NO_AUDIO_TRACK` | 400 | Het bestand heeft geen audiostream die een audiotool kan gebruiken. | Stuur een bestand met audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kon de audio of video niet lezen: er zijn geen pakketten, geen codecparameters, geen `moov`-atom of gegevens die het niet kan parseren. | Controleer of het bestand in een mediaspeler afspeelt, of exporteer het opnieuw, en probeer het daarna opnieuw. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | De duur van de audio kon niet worden gelezen, dus een doeldossiergrootte kan niet worden gepland. | Gebruik in plaats daarvan de bitratemodus, of exporteer het bestand opnieuw en probeer het nog eens. |
