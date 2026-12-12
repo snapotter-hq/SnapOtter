@@ -1,7 +1,8 @@
 // markdown-to-pdf integration suite.
-// Requires WeasyPrint AND the markdown Python module. No automated lane
-// installs either (#1174), so these skip unless the resolved interpreter has
-// them; locally, symlink a venv that does to .venv.
+// Requires WeasyPrint AND the markdown Python module. docker/Dockerfile.test
+// bakes both into /app/.venv and the lane sets REQUIRE_PYTHON_WEASYPRINT and
+// REQUIRE_PYTHON_MARKDOWN, so `pnpm test:docker` runs this; locally, symlink a
+// venv that has them to .venv.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";

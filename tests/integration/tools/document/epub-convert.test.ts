@@ -1,6 +1,7 @@
 // epub-convert integration suite.
-// Requires pandoc (and weasyprint for the pdf case). Skips locally
-// (pandoc absent on dev Macs); the Docker compose smoke is the real proof.
+// Requires pandoc (and WeasyPrint for the pdf case). docker/Dockerfile.test
+// installs both and the lane sets REQUIRE_PYTHON_WEASYPRINT=1, so
+// `pnpm test:docker` runs this; dev Macs skip the cases they lack.
 
 import { pandocAvailable } from "@snapotter/doc-engine";
 import AdmZip from "adm-zip";

@@ -72,14 +72,37 @@ const GUARD_FILE = "tests/unit/infra/test-image-python-modules.test.ts";
 
 // Production Python modules whose integration suites tests/helpers/python-gate.ts
 // skips when it can't import them. PR CI shards install none of them, so the
-// Docker test image and the nightly extended-matrix lane are where those suites
-// run, against the versions users actually get (#1610, #1612). weasyprint and
-// markdown join this list with #1174.
-const GATED_MODULES = [
-  { pkg: "PyMuPDF", module: "fitz", require: "REQUIRE_PYTHON_FITZ" },
-  { pkg: "pikepdf", module: "pikepdf", require: "REQUIRE_PYTHON_PIKEPDF" },
-  { pkg: "pdf2docx", module: "pdf2docx", require: "REQUIRE_PYTHON_PDF2DOCX" },
-] as const;
+// Docker test image runs all of them and the nightly extended-matrix lane runs
+// the first three, against the versions users actually get (#1610, #1612, #1174).
+interface GatedModule {
+  pkg: string;
+  module: string;
+  require: string;
+  /** The import the suite's own gate runs. Defaults to a bare `import <module>`. */
+  probe?: string;
+  /** The nightly extended-matrix lane installs this one too. */
+  nightly: boolean;
+}
+
+const GATED_MODULES: readonly GatedModule[] = [
+  { pkg: "PyMuPDF", module: "fitz", require: "REQUIRE_PYTHON_FITZ", nightly: true },
+  { pkg: "pikepdf", module: "pikepdf", require: "REQUIRE_PYTHON_PIKEPDF", nightly: true },
+  { pkg: "pdf2docx", module: "pdf2docx", require: "REQUIRE_PYTHON_PDF2DOCX", nightly: true },
+  // The doc suites gate WeasyPrint on weasyprint.urls.URLFetcher as well as the
+  // package: an old build imports fine and then fails every conversion
+  // (#5077). Only the Docker lane installs these two today; #4444 covers the
+  // CI shards and nightly.
+  {
+    pkg: "weasyprint",
+    module: "weasyprint",
+    require: "REQUIRE_PYTHON_WEASYPRINT",
+    probe: "from weasyprint import HTML\nfrom weasyprint.urls import URLFetcher",
+    nightly: false,
+  },
+  { pkg: "markdown", module: "markdown", require: "REQUIRE_PYTHON_MARKDOWN", nightly: false },
+];
+
+const NIGHTLY_GATED_MODULES = GATED_MODULES.filter((entry) => entry.nightly);
 
 describe("Docker test image Python modules", () => {
   const testVenvPins = () => pipPins(runnerStage(), "/app/.venv/bin/pip");
@@ -152,7 +175,7 @@ describe("nightly extended-matrix lane Python modules", () => {
     const steps = extendedMatrixSteps();
     expect(steps.some((step) => /python3? -m venv \.venv(\s|$)/.test(step.run ?? ""))).toBe(true);
     const pins = venvPins();
-    for (const { pkg } of GATED_MODULES) {
+    for (const { pkg } of NIGHTLY_GATED_MODULES) {
       expect(pins.has(pkg), `extended-matrix should pip install ${pkg} into .venv`).toBe(true);
     }
     const production = productionPins();
@@ -173,7 +196,7 @@ describe("nightly extended-matrix lane Python modules", () => {
     expect(install).toBeGreaterThanOrEqual(0);
     expect(guard).toBeGreaterThan(install);
     expect(integration).toBeGreaterThan(guard);
-    for (const { require } of GATED_MODULES) {
+    for (const { require } of NIGHTLY_GATED_MODULES) {
       expect(steps[guard]?.env?.[require], `${require} on the guard step`).toBe("1");
     }
   });
@@ -183,16 +206,17 @@ describe("nightly extended-matrix lane Python modules", () => {
 // gate that can't see a module fails here instead of skipping its suites
 // without a word, which is how #1610 went unnoticed.
 describe("Python gate under REQUIRE_PYTHON_*", () => {
-  for (const { module, require } of GATED_MODULES) {
+  for (const { module, require, probe } of GATED_MODULES) {
     it.runIf(process.env[require] === "1")(
       `finds ${module} where ${require} says it must be`,
       () => {
-        const probe = pythonBin
-          ? spawnSync(pythonBin, ["-c", `import ${module}`], { encoding: "utf8" })
+        const code = probe ?? `import ${module}`;
+        const probeResult = pythonBin
+          ? spawnSync(pythonBin, ["-c", code], { encoding: "utf8" })
           : null;
         expect(
-          probe?.status,
-          `python-gate resolved ${pythonBin ?? "no python"}; import ${module} said: ${probe?.stderr ?? probe?.error}`,
+          probeResult?.status,
+          `python-gate resolved ${pythonBin ?? "no python"}; ${code.replaceAll("\n", "; ")} said: ${probeResult?.stderr ?? probeResult?.error}`,
         ).toBe(0);
       },
     );
