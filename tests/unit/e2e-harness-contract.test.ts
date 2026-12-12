@@ -527,7 +527,7 @@ test("canonical external-server and production commands collect their complete s
   expect(dockerOutput).toContain("adjustment-tools.spec.ts");
   expect(dockerOutput).toContain("analytics-no-data-leak.spec.ts");
   expect(dockerOutput).toContain("pipeline-advanced.spec.ts");
-  expect(dockerOutput).toContain("Total: 1072 tests in 30 files");
+  expect(dockerOutput).toContain("Total: 1073 tests in 31 files");
 
   const productionOutput = collectPlaywright(
     path.join(root, "tests", "qa", "playwright.qa.config.ts"),
