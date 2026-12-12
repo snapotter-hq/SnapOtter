@@ -442,6 +442,7 @@ describe("user files route logic", () => {
   describe("serializeFile", () => {
     it("serializes a complete file row and omits internal storage columns", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-1",
         userId: "user-1",
         originalName: "photo.jpg",
@@ -475,6 +476,7 @@ describe("user files route logic", () => {
 
     it("preserves toolChain string array from jsonb column when present", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-2",
         userId: "user-1",
         originalName: "edited.png",
@@ -497,6 +499,7 @@ describe("user files route logic", () => {
 
     it("returns empty array for null toolChain", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-3",
         userId: "user-1",
         originalName: "upload.gif",
@@ -517,6 +520,7 @@ describe("user files route logic", () => {
 
     it("preserves null width and height", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-4",
         userId: null,
         originalName: "unknown.bin",
@@ -799,6 +803,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id version chain query (#2939)", () => {
       it("seeds the version chain CTE from the top surviving ancestor when the root parent row is missing (#2939)", async () => {
         const orphanRow: UserFileRow = {
+          deletedAt: null,
           id: "orphan-v2",
           userId: "user-1",
           originalName: "photo.png",
@@ -862,6 +867,7 @@ describe("user files route logic", () => {
     describe("POST /api/v1/files/save-result version chain and filename preservation", () => {
       function makeParent(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "parent-1",
           userId: "user-1",
           originalName: "vacation-photo.jpg",
@@ -1759,6 +1765,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id/thumbnail cache write failure logging (#1633)", () => {
       function makeFileRow(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "file-thumb-1",
           userId: "user-1",
           originalName: "photo.png",
