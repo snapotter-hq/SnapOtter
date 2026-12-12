@@ -52,6 +52,9 @@ function stringFor(name, schema, role) {
   if (schema.format === "uuid") return UUID;
   if (schema.format === "email") return "user@example.com";
   if (schema.format === "uri") return "https://example.com/";
+  // The tool settings field is a JSON string, so a bare word is not a request
+  // the API can parse. An empty object at least reaches the settings validator.
+  if (name === "settings") return "{}";
   if (typeof schema.description === "string" && schema.description.startsWith("JSON string"))
     return "{}";
   if (name && /(^id|Id|_id)$/.test(name)) return UUID;

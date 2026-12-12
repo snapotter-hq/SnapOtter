@@ -1181,7 +1181,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1256,7 +1256,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1331,7 +1331,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1406,7 +1406,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1481,7 +1481,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1974,7 +1974,7 @@ paths:
                   description: メインの optimize-for-web エンドポイントと同じ設定
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 最適化された画像のバイナリ
@@ -3871,7 +3871,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -14421,7 +14421,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14506,7 +14506,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14591,7 +14591,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14676,7 +14676,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14761,7 +14761,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -20059,7 +20059,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20133,7 +20133,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20207,7 +20207,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20281,7 +20281,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20355,7 +20355,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20429,7 +20429,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20503,7 +20503,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20577,7 +20577,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20651,7 +20651,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20725,7 +20725,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20799,7 +20799,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20873,7 +20873,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20947,7 +20947,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21021,7 +21021,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21095,7 +21095,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21169,7 +21169,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21243,7 +21243,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21317,7 +21317,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21391,7 +21391,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21465,7 +21465,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21539,7 +21539,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21613,7 +21613,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21687,7 +21687,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21761,7 +21761,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21835,7 +21835,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21909,7 +21909,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21983,7 +21983,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22057,7 +22057,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22131,7 +22131,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22205,7 +22205,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22279,7 +22279,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22353,7 +22353,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22422,7 +22422,7 @@ paths:
                     省略可能な設定: quality（number 1-100）。出力形式はエンドポイントで固定されています。
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22490,7 +22490,7 @@ paths:
                     省略可能な設定: quality（number 1-100）。出力形式はエンドポイントで固定されています。
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22561,7 +22561,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22632,7 +22632,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22703,7 +22703,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22774,7 +22774,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22845,7 +22845,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22916,7 +22916,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -22987,7 +22987,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -23055,7 +23055,7 @@ paths:
                     出力形式はエンドポイントで固定されています。
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -23199,7 +23199,7 @@ paths:
                     出力形式はエンドポイントで固定されています。
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -23343,7 +23343,7 @@ paths:
                     出力形式はエンドポイントで固定されています。
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 処理済みファイル
@@ -23492,7 +23492,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23581,7 +23581,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23670,7 +23670,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23759,7 +23759,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23848,7 +23848,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23937,7 +23937,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24026,7 +24026,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24115,7 +24115,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24204,7 +24204,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24293,7 +24293,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24382,7 +24382,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24471,7 +24471,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24560,7 +24560,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24649,7 +24649,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24738,7 +24738,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24827,7 +24827,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24916,7 +24916,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -25005,7 +25005,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25079,7 +25079,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25153,7 +25153,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25227,7 +25227,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25301,7 +25301,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25375,7 +25375,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25449,7 +25449,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25523,7 +25523,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25597,7 +25597,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25671,7 +25671,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25745,7 +25745,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25819,7 +25819,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25893,7 +25893,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25967,7 +25967,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26041,7 +26041,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26115,7 +26115,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26189,7 +26189,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26263,7 +26263,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26337,7 +26337,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26411,7 +26411,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26485,7 +26485,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26559,7 +26559,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26633,7 +26633,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26707,7 +26707,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26781,7 +26781,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26855,7 +26855,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26929,7 +26929,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27003,7 +27003,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27077,7 +27077,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27151,7 +27151,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27225,7 +27225,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27299,7 +27299,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27373,7 +27373,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27447,7 +27447,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27521,7 +27521,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27595,7 +27595,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27669,7 +27669,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27743,7 +27743,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27817,7 +27817,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27891,7 +27891,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27965,7 +27965,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28039,7 +28039,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28113,7 +28113,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28187,7 +28187,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28261,7 +28261,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28335,7 +28335,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28409,7 +28409,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28483,7 +28483,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28557,7 +28557,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28631,7 +28631,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28705,7 +28705,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28779,7 +28779,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28853,7 +28853,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28927,7 +28927,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29001,7 +29001,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29075,7 +29075,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -29164,7 +29164,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29238,7 +29238,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29312,7 +29312,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29386,7 +29386,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29925,6 +29925,22 @@ paths:
       summary: SAML コールバック
       description: SAML ログインのアサーションコンシューマーサービスエンドポイント。
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - SAMLResponse
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         '302':
           description: アプリケーションへリダイレクト
@@ -30818,6 +30834,41 @@ paths:
         - Enterprise
       summary: SCIM ユーザーの作成
       description: SCIM ユーザーを作成します。SCIM ベアラートークンが必要です。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type:
+                    - string
+                    - 'null'
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         '201':
           description: SCIM ユーザーを作成しました
@@ -31070,6 +31121,33 @@ paths:
         - Enterprise
       summary: SCIM グループの作成
       description: SCIM グループを作成します。SCIM ベアラートークンが必要です。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - displayName
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         '201':
           description: SCIM グループを作成しました
@@ -31414,6 +31492,69 @@ paths:
         インスタンス設定、カスタムロール、チームをインポートします。完全かつ実効的な組み込み管理者権限が必要です。カスタムロールは対象外であり、管理者権限が一つでも欠けている API キーも対象外です。
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - config
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required:
+                    - configSchemaVersion
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                          - permissions
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions:
+                      - files:all
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         '200':
           description: インポートの結果
@@ -31749,6 +31890,49 @@ paths:
       description: Webhook の宛先を作成します。webhooks:manage 権限が必要です。
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum:
+                    - siem
+                    - alerts
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter:
+                - audit
+                - auth
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         '201':
           description: Webhook を作成しました

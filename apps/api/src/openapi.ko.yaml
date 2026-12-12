@@ -1181,7 +1181,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1256,7 +1256,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1331,7 +1331,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1406,7 +1406,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1481,7 +1481,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1980,7 +1980,7 @@ paths:
                   description: 기본 optimize-for-web 엔드포인트와 같은 설정
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 최적화된 이미지 바이너리
@@ -3894,7 +3894,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -14469,7 +14469,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14554,7 +14554,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14639,7 +14639,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14724,7 +14724,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14809,7 +14809,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -20122,7 +20122,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20196,7 +20196,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20270,7 +20270,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20344,7 +20344,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20418,7 +20418,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20492,7 +20492,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20566,7 +20566,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20640,7 +20640,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20714,7 +20714,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20788,7 +20788,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20862,7 +20862,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20936,7 +20936,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21010,7 +21010,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21084,7 +21084,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21158,7 +21158,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21232,7 +21232,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21306,7 +21306,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21380,7 +21380,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21454,7 +21454,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21528,7 +21528,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21602,7 +21602,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21676,7 +21676,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21750,7 +21750,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21824,7 +21824,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21898,7 +21898,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21972,7 +21972,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22046,7 +22046,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22120,7 +22120,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22194,7 +22194,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22268,7 +22268,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22342,7 +22342,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22416,7 +22416,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22485,7 +22485,7 @@ paths:
                     선택 설정: quality(숫자 1-100). 출력 형식은 엔드포인트가 고정됩니다.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22553,7 +22553,7 @@ paths:
                     선택 설정: quality(숫자 1-100). 출력 형식은 엔드포인트가 고정됩니다.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22624,7 +22624,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22695,7 +22695,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22766,7 +22766,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22837,7 +22837,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22908,7 +22908,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -22979,7 +22979,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -23050,7 +23050,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -23118,7 +23118,7 @@ paths:
                     출력 형식은 엔드포인트가 고정됩니다.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -23262,7 +23262,7 @@ paths:
                     출력 형식은 엔드포인트가 고정됩니다.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -23406,7 +23406,7 @@ paths:
                     출력 형식은 엔드포인트가 고정됩니다.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: 처리된 파일
@@ -23555,7 +23555,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23644,7 +23644,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23733,7 +23733,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23822,7 +23822,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23911,7 +23911,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24000,7 +24000,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24089,7 +24089,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24178,7 +24178,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24267,7 +24267,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24356,7 +24356,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24445,7 +24445,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24534,7 +24534,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24623,7 +24623,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24712,7 +24712,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24801,7 +24801,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24890,7 +24890,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24979,7 +24979,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -25068,7 +25068,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25142,7 +25142,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25216,7 +25216,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25290,7 +25290,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25364,7 +25364,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25438,7 +25438,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25512,7 +25512,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25586,7 +25586,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25660,7 +25660,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25734,7 +25734,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25808,7 +25808,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25882,7 +25882,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25956,7 +25956,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26030,7 +26030,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26104,7 +26104,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26178,7 +26178,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26252,7 +26252,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26326,7 +26326,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26400,7 +26400,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26474,7 +26474,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26548,7 +26548,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26622,7 +26622,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26696,7 +26696,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26770,7 +26770,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26844,7 +26844,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26918,7 +26918,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26992,7 +26992,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27066,7 +27066,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27140,7 +27140,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27214,7 +27214,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27288,7 +27288,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27362,7 +27362,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27436,7 +27436,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27510,7 +27510,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27584,7 +27584,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27658,7 +27658,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27732,7 +27732,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27806,7 +27806,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27880,7 +27880,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27954,7 +27954,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28028,7 +28028,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28102,7 +28102,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28176,7 +28176,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28250,7 +28250,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28324,7 +28324,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28398,7 +28398,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28472,7 +28472,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28546,7 +28546,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28620,7 +28620,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28694,7 +28694,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28768,7 +28768,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28842,7 +28842,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28916,7 +28916,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28990,7 +28990,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29064,7 +29064,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29138,7 +29138,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -29227,7 +29227,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29301,7 +29301,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29375,7 +29375,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29449,7 +29449,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29988,6 +29988,22 @@ paths:
       summary: SAML 콜백
       description: SAML 로그인을 위한 assertion consumer service 엔드포인트입니다.
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - SAMLResponse
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         '302':
           description: 애플리케이션으로 리디렉션
@@ -30881,6 +30897,41 @@ paths:
         - Enterprise
       summary: SCIM 사용자 생성
       description: SCIM 사용자를 생성합니다. SCIM bearer 토큰이 필요합니다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type:
+                    - string
+                    - 'null'
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         '201':
           description: SCIM 사용자 생성됨
@@ -31133,6 +31184,33 @@ paths:
         - Enterprise
       summary: SCIM 그룹 생성
       description: SCIM 그룹을 생성합니다. SCIM bearer 토큰이 필요합니다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - displayName
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         '201':
           description: SCIM 그룹 생성됨
@@ -31477,6 +31555,69 @@ paths:
         인스턴스 구성, 사용자 지정 역할, 팀을 가져옵니다. 완전하고 유효한 기본 제공 관리자 권한이 필요합니다. 사용자 지정 역할은 자격이 없으며, 관리자 권한이 하나라도 누락된 API 키도 자격이 없습니다.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - config
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required:
+                    - configSchemaVersion
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                          - permissions
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions:
+                      - files:all
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         '200':
           description: 가져오기 결과
@@ -31812,6 +31953,49 @@ paths:
       description: 웹훅 대상을 생성합니다. webhooks:manage 권한이 필요합니다.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum:
+                    - siem
+                    - alerts
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter:
+                - audit
+                - auth
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         '201':
           description: 웹훅 생성됨

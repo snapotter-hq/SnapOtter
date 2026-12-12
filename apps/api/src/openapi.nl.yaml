@@ -1181,7 +1181,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1256,7 +1256,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1331,7 +1331,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1406,7 +1406,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1481,7 +1481,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1974,7 +1974,7 @@ paths:
                   description: Dezelfde instellingen als het hoofdeindpunt voor optimalisatie voor het web
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Geoptimaliseerde afbeelding (binair)
@@ -3871,7 +3871,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -14420,7 +14420,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14505,7 +14505,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14590,7 +14590,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14675,7 +14675,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14760,7 +14760,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -20058,7 +20058,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20132,7 +20132,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20206,7 +20206,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20280,7 +20280,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20354,7 +20354,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20428,7 +20428,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20502,7 +20502,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20576,7 +20576,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20650,7 +20650,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20724,7 +20724,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20798,7 +20798,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20872,7 +20872,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20946,7 +20946,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21020,7 +21020,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21094,7 +21094,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21168,7 +21168,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21242,7 +21242,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21316,7 +21316,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21390,7 +21390,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21464,7 +21464,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21538,7 +21538,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21612,7 +21612,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21686,7 +21686,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21760,7 +21760,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21834,7 +21834,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21908,7 +21908,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21982,7 +21982,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22056,7 +22056,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22130,7 +22130,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22204,7 +22204,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22278,7 +22278,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22352,7 +22352,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22421,7 +22421,7 @@ paths:
                     Optionele instellingen: quality (getal 1-100). Het uitvoerformaat is vastgelegd door het eindpunt.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22489,7 +22489,7 @@ paths:
                     Optionele instellingen: quality (getal 1-100). Het uitvoerformaat is vastgelegd door het eindpunt.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22560,7 +22560,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22631,7 +22631,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22702,7 +22702,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22773,7 +22773,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22844,7 +22844,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22915,7 +22915,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -22986,7 +22986,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -23054,7 +23054,7 @@ paths:
                     Het uitvoerformaat is vastgelegd door het eindpunt.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -23198,7 +23198,7 @@ paths:
                     Het uitvoerformaat is vastgelegd door het eindpunt.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -23342,7 +23342,7 @@ paths:
                     Het uitvoerformaat is vastgelegd door het eindpunt.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Verwerkt bestand
@@ -23491,7 +23491,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23580,7 +23580,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23669,7 +23669,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23758,7 +23758,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23847,7 +23847,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23936,7 +23936,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24025,7 +24025,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24114,7 +24114,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24203,7 +24203,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24292,7 +24292,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24381,7 +24381,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24470,7 +24470,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24559,7 +24559,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24648,7 +24648,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24737,7 +24737,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24826,7 +24826,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24915,7 +24915,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -25004,7 +25004,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25078,7 +25078,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25152,7 +25152,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25226,7 +25226,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25300,7 +25300,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25374,7 +25374,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25448,7 +25448,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25522,7 +25522,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25596,7 +25596,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25670,7 +25670,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25744,7 +25744,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25818,7 +25818,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25892,7 +25892,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25966,7 +25966,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26040,7 +26040,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26114,7 +26114,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26188,7 +26188,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26262,7 +26262,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26336,7 +26336,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26410,7 +26410,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26484,7 +26484,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26558,7 +26558,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26632,7 +26632,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26706,7 +26706,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26780,7 +26780,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26854,7 +26854,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26928,7 +26928,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27002,7 +27002,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27076,7 +27076,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27150,7 +27150,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27224,7 +27224,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27298,7 +27298,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27372,7 +27372,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27446,7 +27446,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27520,7 +27520,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27594,7 +27594,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27668,7 +27668,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27742,7 +27742,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27816,7 +27816,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27890,7 +27890,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27964,7 +27964,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28038,7 +28038,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28112,7 +28112,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28186,7 +28186,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28260,7 +28260,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28334,7 +28334,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28408,7 +28408,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28482,7 +28482,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28556,7 +28556,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28630,7 +28630,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28704,7 +28704,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28778,7 +28778,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28852,7 +28852,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28926,7 +28926,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29000,7 +29000,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29074,7 +29074,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -29163,7 +29163,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29237,7 +29237,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29311,7 +29311,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29385,7 +29385,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29924,6 +29924,22 @@ paths:
       summary: SAML-callback
       description: Assertion consumer service-endpoint voor SAML-login.
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - SAMLResponse
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         '302':
           description: Doorverwijzing naar de applicatie
@@ -30817,6 +30833,41 @@ paths:
         - Enterprise
       summary: SCIM-gebruiker aanmaken
       description: Maak een SCIM-gebruiker aan. Vereist het SCIM-bearertoken.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type:
+                    - string
+                    - 'null'
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         '201':
           description: SCIM-gebruiker aangemaakt
@@ -31069,6 +31120,33 @@ paths:
         - Enterprise
       summary: SCIM-groep aanmaken
       description: Maak een SCIM-groep aan. Vereist het SCIM-bearertoken.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - displayName
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         '201':
           description: SCIM-groep aangemaakt
@@ -31413,6 +31491,69 @@ paths:
         Importeer instanceconfiguratie, aangepaste rollen en teams. Vereist volledige effectieve bevoegdheid van een ingebouwde beheerder; aangepaste rollen komen niet in aanmerking, evenmin als API-sleutels waaraan een beheerderspermissie ontbreekt.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - config
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required:
+                    - configSchemaVersion
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                          - permissions
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions:
+                      - files:all
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         '200':
           description: Importresultaat
@@ -31748,6 +31889,49 @@ paths:
       description: Maak een webhookbestemming aan. Vereist de permissie webhooks:manage.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum:
+                    - siem
+                    - alerts
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter:
+                - audit
+                - auth
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         '201':
           description: Webhook aangemaakt
