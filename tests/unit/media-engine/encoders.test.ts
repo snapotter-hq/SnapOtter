@@ -21,8 +21,8 @@ import {
  * so the regression cover for #1054 has to live here to gate a merge. The
  * fuller behavioural suite is packages/media-engine/tests/encoder-availability.
  *
- * Inventories are pinned rather than probed: the CI shards have no ffmpeg, and
- * a test that reads the ambient binary would assert nothing there.
+ * Inventories are pinned rather than probed: the Unit Tests shards have no
+ * ffmpeg, and a test that reads the ambient binary would assert nothing there.
  */
 
 const ORIGINAL_ACCEL = process.env.SNAPOTTER_HW_ACCEL;
@@ -429,7 +429,8 @@ describe("hwAccelStatus", () => {
 });
 
 /**
- * The probe is the only new I/O in the fix. CI has no ffmpeg, so these point
+ * The probe is the only new I/O in the fix. The Unit Tests shards have no
+ * ffmpeg, so these point
  * FFMPEG_PATH at stub scripts and re-import through a fresh module graph, the
  * way tests/integration/platform/media-engine-unavailable.test.ts does, since
  * media-engine caches the resolved binary in a module variable.

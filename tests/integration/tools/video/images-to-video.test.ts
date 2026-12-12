@@ -84,7 +84,7 @@ describe.skipIf(!ffmpegAvailable())("images-to-video (requires ffmpeg)", () => {
   }, 60_000);
 });
 
-// Built with Sharp, so this runs on CI shards that have no ffmpeg (#4826).
+// Built with Sharp, so this runs even where ffmpeg is absent (#4826).
 describe("images-to-video animated output", () => {
   it.each([
     ["gif", "image/gif"],
