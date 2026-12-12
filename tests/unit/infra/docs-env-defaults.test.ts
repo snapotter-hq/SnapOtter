@@ -275,6 +275,10 @@ const OFF_THE_REFERENCE_PAGES = new Map([
     "library orphan sweep grace period; documented in .env.example",
   ],
   ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
+  // Documented in .env.example and docker/BUNDLES.md. A Configuration guide row
+  // would make every localized copy stale until the next docs translation
+  // batch, which an unattended-install change does not need (#1048).
+  ["AI_PRELOAD_BUNDLES", "boot-time AI bundle preload; documented in .env.example"],
 ]);
 
 describe("schema coverage", () => {

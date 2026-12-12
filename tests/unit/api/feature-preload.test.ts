@@ -1,0 +1,185 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const hoisted = vi.hoisted(() => ({
+  queueMock: vi.fn(
+    async () =>
+      ({ bundleId: "", jobId: "job-1", queued: false }) as {
+        bundleId: string;
+        jobId: string;
+        queued: boolean;
+      } | null,
+  ),
+  ocrPreflightMock: vi.fn(() => null as { statusCode: 409 | 503; error: string } | null),
+  hostUnsupportedMock: vi.fn(() => null as string | null),
+  installedMock: vi.fn((_id: string) => false),
+  statesMock: vi.fn(() => [] as Array<{ id: string; downloadBytes?: number | null }>),
+  infoMock: vi.fn(),
+  warnMock: vi.fn(),
+}));
+
+vi.mock("../../../apps/api/src/lib/feature-install.js", () => ({
+  queueBundleInstallIfNeeded: hoisted.queueMock,
+  getOcrInstallPreflightError: hoisted.ocrPreflightMock,
+}));
+
+vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  getBundleHostUnsupportedReason: hoisted.hostUnsupportedMock,
+  getFeatureStates: hoisted.statesMock,
+  isFeatureInstalled: hoisted.installedMock,
+}));
+
+vi.mock("../../../apps/api/src/lib/logger.js", () => ({
+  logger: { info: hoisted.infoMock, warn: hoisted.warnMock },
+}));
+
+const { preloadBundles, projectPreloadDownloadBytes } = await import(
+  "../../../apps/api/src/lib/feature-preload.js"
+);
+
+beforeEach(() => {
+  hoisted.queueMock.mockReset();
+  hoisted.queueMock.mockResolvedValue({ bundleId: "", jobId: "job-1", queued: false });
+  hoisted.ocrPreflightMock.mockReset();
+  hoisted.ocrPreflightMock.mockReturnValue(null);
+  hoisted.hostUnsupportedMock.mockReset();
+  hoisted.hostUnsupportedMock.mockReturnValue(null);
+  hoisted.statesMock.mockReset();
+  hoisted.statesMock.mockReturnValue([]);
+  hoisted.installedMock.mockReset();
+  hoisted.installedMock.mockReturnValue(false);
+  hoisted.infoMock.mockReset();
+  hoisted.warnMock.mockReset();
+});
+
+describe("preloadBundles", () => {
+  it("does nothing for an empty list", async () => {
+    await expect(preloadBundles([])).resolves.toEqual([]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+    expect(hoisted.infoMock).not.toHaveBeenCalled();
+  });
+
+  it("queues each id with no user, without an HTTP request", async () => {
+    hoisted.queueMock
+      .mockResolvedValueOnce({ bundleId: "background-removal", jobId: "job-a", queued: false })
+      .mockResolvedValueOnce({ bundleId: "face-detection", jobId: "job-b", queued: true });
+
+    const results = await preloadBundles(["background-removal", "face-detection"]);
+
+    expect(results).toEqual([
+      { bundleId: "background-removal", outcome: "started", detail: "job-a" },
+      { bundleId: "face-detection", outcome: "queued", detail: "job-b" },
+    ]);
+    expect(hoisted.queueMock).toHaveBeenNthCalledWith(1, "background-removal", null);
+    expect(hoisted.queueMock).toHaveBeenNthCalledWith(2, "face-detection", null);
+  });
+
+  it("treats an already-installed bundle as a no-op on the next boot", async () => {
+    hoisted.queueMock.mockResolvedValue(null);
+
+    const results = await preloadBundles(["transcription"]);
+
+    expect(results).toEqual([{ bundleId: "transcription", outcome: "already-installed" }]);
+    expect(hoisted.warnMock).not.toHaveBeenCalled();
+  });
+
+  it("dedupes repeated ids", async () => {
+    await preloadBundles(["ocr", "ocr"]);
+    expect(hoisted.queueMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips an unknown id instead of throwing", async () => {
+    const results = await preloadBundles(["not-a-bundle"]);
+
+    expect(results).toEqual([
+      { bundleId: "not-a-bundle", outcome: "skipped", detail: "unknown bundle id" },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+  });
+
+  it("skips a bundle this host cannot run, with a warning", async () => {
+    hoisted.hostUnsupportedMock.mockReturnValue("cpu-no-avx");
+
+    const results = await preloadBundles(["background-removal"]);
+
+    expect(results).toEqual([
+      { bundleId: "background-removal", outcome: "skipped", detail: "cpu-no-avx" },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+    expect(hoisted.warnMock).toHaveBeenCalled();
+  });
+
+  it("skips OCR when the signed runtime preflight refuses the host", async () => {
+    hoisted.ocrPreflightMock.mockReturnValue({
+      statusCode: 409,
+      error: "Accurate OCR is not supported on this host",
+    });
+
+    const results = await preloadBundles(["ocr"]);
+
+    expect(results).toEqual([
+      {
+        bundleId: "ocr",
+        outcome: "skipped",
+        detail: "Accurate OCR is not supported on this host",
+      },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+  });
+
+  it("queues OCR when the preflight passes", async () => {
+    const results = await preloadBundles(["ocr"]);
+    expect(results[0].outcome).toBe("started");
+    expect(hoisted.queueMock).toHaveBeenCalledWith("ocr", null);
+  });
+
+  it("does not touch the queue in dry-run mode", async () => {
+    const results = await preloadBundles(["background-removal", "ocr"], { dryRun: true });
+
+    expect(results).toEqual([
+      { bundleId: "background-removal", outcome: "would-install" },
+      { bundleId: "ocr", outcome: "would-install" },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+  });
+
+  it("reports an installed bundle as such in dry-run mode", async () => {
+    hoisted.installedMock.mockReturnValue(true);
+
+    const results = await preloadBundles(["transcription"], { dryRun: true });
+
+    expect(results).toEqual([{ bundleId: "transcription", outcome: "already-installed" }]);
+  });
+});
+
+describe("projectPreloadDownloadBytes", () => {
+  it("sums the manifest download sizes for the requested ids", () => {
+    hoisted.statesMock.mockReturnValue([
+      { id: "ocr", downloadBytes: 200 },
+      { id: "transcription", downloadBytes: 800 },
+    ] as never);
+
+    expect(projectPreloadDownloadBytes(["ocr", "transcription"])).toBe(1000);
+  });
+
+  it("skips installed bundles so the projection is what this boot downloads", () => {
+    hoisted.statesMock.mockReturnValue([
+      { id: "ocr", downloadBytes: 200 },
+      { id: "transcription", downloadBytes: 800 },
+    ] as never);
+    hoisted.installedMock.mockImplementation((id: string) => id === "transcription");
+
+    expect(projectPreloadDownloadBytes(["ocr", "transcription"])).toBe(200);
+  });
+
+  it("returns null when no size is known", () => {
+    hoisted.statesMock.mockReturnValue([{ id: "ocr", downloadBytes: null }] as never);
+    expect(projectPreloadDownloadBytes(["ocr"])).toBeNull();
+  });
+
+  it("returns null when the manifest read fails", () => {
+    hoisted.statesMock.mockImplementation(() => {
+      throw new Error("manifest unavailable");
+    });
+    expect(projectPreloadDownloadBytes(["ocr"])).toBeNull();
+  });
+});
