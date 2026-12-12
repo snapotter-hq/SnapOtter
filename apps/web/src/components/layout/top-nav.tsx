@@ -25,6 +25,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { ImageEditIcon } from "../common/image-edit-icon";
 import { OtterLogo } from "../common/otter-logo";
 import { AvatarDropdown } from "./avatar-dropdown.js";
+import { JobsTray } from "./jobs-tray.js";
 
 interface TopNavProps {
   variant?: "light" | "dark";
@@ -134,6 +135,8 @@ export function TopNav({
         >
           <Search className="h-5 w-5" />
         </button>
+
+        <JobsTray isDark={isDark} />
 
         {onFeedbackClick && (
           <button
@@ -289,6 +292,8 @@ export function TopNav({
 
         {!isMobile && <ThemeToggle isDark={isDark} />}
         {!isMobile && <LanguageSelector isDark={isDark} />}
+
+        <JobsTray isDark={isDark} />
 
         {onFeedbackClick && (
           <button

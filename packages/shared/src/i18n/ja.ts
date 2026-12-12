@@ -63,6 +63,22 @@ export const ja: TranslationKeys = {
     areaTooLarge: "幅と高さのピクセル数が多すぎます",
     enterContentAwareSize: "幅または高さを入力するか、正方形リサイズを有効にしてください",
   },
+
+  jobsTray: {
+    navLabel: "ジョブ",
+    badgeLabel: "{count} 件実行中",
+    title: "最近のジョブ",
+    empty: "現在実行中のジョブはありません。完了した結果はダウンロードできる間ここに表示されます。",
+    statusQueued: "待機中",
+    statusRunning: "実行中",
+    statusCompleted: "準備完了",
+    statusCanceled: "キャンセル済み",
+    loadMore: "さらに読み込む",
+    expiresIn: "あと{hours}時間で期限切れ",
+    pipeline: "パイプライン",
+    unknownTool: "ジョブ",
+  },
+
   feedback: {
     navLabel: "フィードバックを送る",
     navButtonLabel: "フィードバック",

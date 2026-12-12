@@ -62,6 +62,23 @@ export const ptBR: TranslationKeys = {
     areaTooLarge: "A largura e a altura cobrem pixels demais",
     enterContentAwareSize: "Informe uma largura ou altura, ou ative o redimensionamento quadrado",
   },
+
+  jobsTray: {
+    navLabel: "Tarefas",
+    badgeLabel: "{count} em execução",
+    title: "Tarefas recentes",
+    empty:
+      "Nada em execução no momento. Resultados concluídos aparecem aqui enquanto ainda podem ser baixados.",
+    statusQueued: "Na fila",
+    statusRunning: "Em execução",
+    statusCompleted: "Pronto",
+    statusCanceled: "Cancelado",
+    loadMore: "Carregar mais",
+    expiresIn: "Expira em {hours} h",
+    pipeline: "Pipeline",
+    unknownTool: "Tarefa",
+  },
+
   feedback: {
     navLabel: "Compartilhar feedback",
     navButtonLabel: "Feedback",

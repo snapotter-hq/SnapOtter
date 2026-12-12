@@ -1,25 +1,26 @@
 /**
  * HTTP control routes for jobs.
  *
+ * GET /api/v1/jobs                  recent jobs for the jobs tray, newest first
  * GET /api/v1/jobs/:jobId          status, progress, result, and error
  * POST /api/v1/jobs/:jobId/cancel
  *
- * Cancellation is authorized at this boundary. Authentication alone is not
- * enough: a caller may cancel a job only if they own it (jobs.user_id ===
- * their id) or hold `files:all` (admins and editors, the same "act across all
- * users" permission that governs the file library). Without this check any
- * authenticated user could cancel any other user's job by guessing its id.
- *
- * Missing and non-owned jobs both return 404 so a caller can't use the response
- * to learn which job ids exist. This mirrors the ownership handling in the
- * user-files routes.
+ * Reads and cancellation are authorized at this boundary. Authentication alone
+ * is not enough: a caller may see or cancel a job only if they own it
+ * (jobs.user_id === their id) or hold `files:all` (admins and editors, the same
+ * "act across all users" permission that governs the file library). Without
+ * this check any authenticated user could read or cancel any other user's job
+ * by guessing its id. The list filters by owner; the single-job routes 404 on
+ * both missing and non-owned so a caller cannot learn which ids exist.
  */
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
 import { db, schema } from "../db/index.js";
 import { batchAliasTarget } from "../jobs/batch-alias.js";
 import { requestCancel } from "../jobs/cancel.js";
-import { stripInternalPaths } from "../lib/errors.js";
+import { getMaxAgeMs } from "../lib/cleanup.js";
+import { formatZodErrors, stripInternalPaths } from "../lib/errors.js";
 import { hasEffectivePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
 import { canReadJob } from "./progress.js";
@@ -27,7 +28,171 @@ import { canReadJob } from "./progress.js";
 // Cancel takes no body; the web callers send none.
 const CANCEL_BODY_LIMIT_BYTES = 1024;
 
+/**
+ * Job types that name a run the user started. Children and aliases are left
+ * out: batch children (`${parentId}-f${i}`) and pipeline steps would turn one
+ * run into five rows, and an alias row only points at its parent (#1110).
+ */
+const PARENT_JOB_TYPES = ["single", "tool", "ai-tool", "batch", "pipeline"] as const;
+const RUNNING_STATUSES = ["queued", "processing"] as const;
+// Canceled runs can still carry a partial result (a ZIP of the files that did
+// finish), so they stay listable while its download link exists.
+const FINISHED_STATUSES = ["completed", "canceled"] as const;
+
+const jobsListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+/**
+ * The result fields the tray reads, taken from the row as the worker wrote
+ * them. The download URL is never rebuilt here: its filename is URL-encoded on
+ * the row, and reconstructing it from outputRefs would drift.
+ */
+function storedResult(progress: unknown): {
+  downloadUrl: string;
+  previewUrl?: string;
+  originalSize?: number;
+  processedSize?: number;
+} | null {
+  if (!progress || typeof progress !== "object") return null;
+  const result = (progress as { result?: unknown }).result;
+  if (!result || typeof result !== "object") return null;
+  const record = result as Record<string, unknown>;
+  const downloadUrl = record.downloadUrl;
+  if (typeof downloadUrl !== "string" || downloadUrl.length === 0) return null;
+  return {
+    downloadUrl,
+    ...(typeof record.previewUrl === "string" && { previewUrl: record.previewUrl }),
+    ...(typeof record.originalSize === "number" && { originalSize: record.originalSize }),
+    ...(typeof record.processedSize === "number" && { processedSize: record.processedSize }),
+  };
+}
+
+/**
+ * The retention deadline for a finished row. `deleteAfter` is set only when an
+ * enterprise team override applies, so an ordinary instance reads the shared
+ * temp-file age (DB setting, env fallback) instead. 0 means never expires.
+ */
+function expiresAtFor(
+  row: { deleteAfter: Date | null; completedAt: Date | null; createdAt: Date },
+  maxAgeMs: number,
+): Date | null {
+  if (row.deleteAfter) return row.deleteAfter;
+  if (maxAgeMs <= 0) return null;
+  const finishedAt = row.completedAt ?? row.createdAt;
+  return new Date(finishedAt.getTime() + maxAgeMs);
+}
+
 export function registerJobRoutes(app: FastifyInstance): void {
+  // The tray's list. Running runs are always included; finished ones only while
+  // their bytes are still there (not swept) and inside the retention window.
+  // Ownership mirrors cancel: own rows, or anyone's with files:all.
+  app.get(
+    "/api/v1/jobs",
+    async (
+      request: FastifyRequest<{ Querystring: { page?: string; limit?: string } }>,
+      reply: FastifyReply,
+    ) => {
+      const user = requireAuth(request, reply);
+      if (!user) return reply;
+
+      const parsed = jobsListQuerySchema.safeParse(request.query);
+      if (!parsed.success) {
+        return reply.status(400).send({
+          error: "Invalid query parameters",
+          code: "VALIDATION_ERROR",
+          details: formatZodErrors(parsed.error.issues),
+        });
+      }
+      const { page, limit } = parsed.data;
+
+      const [maxAgeMs, canReadAll] = await Promise.all([
+        getMaxAgeMs(),
+        hasEffectivePermission(user, "files:all"),
+      ]);
+      const cutoff = maxAgeMs > 0 ? new Date(Date.now() - maxAgeMs) : null;
+      const now = new Date();
+
+      const where = and(
+        canReadAll ? undefined : eq(schema.jobs.userId, user.id),
+        inArray(schema.jobs.type, PARENT_JOB_TYPES),
+        // Alias rows are pointers, not runs: a tool run with a clientJobId and
+        // a pipeline's client row both carry one of these.
+        sql`coalesce(${schema.jobs.settings}->>'artifactJobId', ${schema.jobs.settings}->>'pipelineFlowId') is null`,
+        or(
+          inArray(schema.jobs.status, RUNNING_STATUSES),
+          and(
+            inArray(schema.jobs.status, FINISHED_STATUSES),
+            isNull(schema.jobs.purgedAt),
+            sql`${schema.jobs.progress}->'result'->>'downloadUrl' is not null`,
+            // A team override's deadline always wins; without one, the shared
+            // temp-file age is the window (#1110).
+            or(isNull(schema.jobs.deleteAfter), gt(schema.jobs.deleteAfter, now)),
+            cutoff
+              ? or(
+                  isNotNull(schema.jobs.deleteAfter),
+                  gte(sql`coalesce(${schema.jobs.completedAt}, ${schema.jobs.createdAt})`, cutoff),
+                )
+              : undefined,
+          ),
+        ),
+      );
+
+      const rows = await db
+        .select({
+          jobId: schema.jobs.id,
+          toolId: schema.jobs.toolId,
+          type: schema.jobs.type,
+          status: schema.jobs.status,
+          progress: schema.jobs.progress,
+          error: schema.jobs.error,
+          createdAt: schema.jobs.createdAt,
+          completedAt: schema.jobs.completedAt,
+          deleteAfter: schema.jobs.deleteAfter,
+        })
+        .from(schema.jobs)
+        .where(where)
+        .orderBy(desc(schema.jobs.createdAt))
+        .limit(limit)
+        .offset((page - 1) * limit);
+
+      const [countResult] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(schema.jobs)
+        .where(where);
+
+      return reply.send({
+        jobs: rows.map((row) => {
+          const progress = row.progress ?? { percent: 0 };
+          const message =
+            row.error && typeof row.error.message === "string"
+              ? stripInternalPaths(row.error.message)
+              : null;
+          const result = storedResult(progress);
+          return {
+            jobId: row.jobId,
+            toolId: row.toolId,
+            type: row.type,
+            status: row.status,
+            createdAt: row.createdAt,
+            completedAt: row.completedAt,
+            expiresAt: expiresAtFor(row, maxAgeMs),
+            progress: {
+              percent: progress.percent ?? 0,
+              ...(progress.stage && { stage: progress.stage }),
+            },
+            ...(result && { result }),
+            ...(message !== null && { error: { message } }),
+          };
+        }),
+        total: countResult?.count ?? 0,
+        page,
+        limit,
+      });
+    },
+  );
+
   // Poll alternative to the SSE stream. `status` is the stored job status:
   // queued, processing, completed, failed, or canceled. A canceled job can
   // carry a partial result (for example a ZIP of finished files), so `result`

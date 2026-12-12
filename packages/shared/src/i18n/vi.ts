@@ -62,6 +62,22 @@ export const vi: TranslationKeys = {
     areaTooLarge: "Chiều rộng và chiều cao chiếm quá nhiều điểm ảnh",
     enterContentAwareSize: "Nhập chiều rộng hoặc chiều cao, hoặc bật đổi kích thước vuông",
   },
+
+  jobsTray: {
+    navLabel: "Tác vụ",
+    badgeLabel: "{count} đang chạy",
+    title: "Tác vụ gần đây",
+    empty: "Hiện không có gì đang chạy. Kết quả đã xong hiện ở đây chừng nào còn tải được.",
+    statusQueued: "Đang chờ",
+    statusRunning: "Đang chạy",
+    statusCompleted: "Sẵn sàng",
+    statusCanceled: "Đã hủy",
+    loadMore: "Tải thêm",
+    expiresIn: "Hết hạn sau {hours} giờ",
+    pipeline: "Quy trình",
+    unknownTool: "Tác vụ",
+  },
+
   feedback: {
     navLabel: "Chia sẻ phản hồi",
     navButtonLabel: "Phản hồi",
