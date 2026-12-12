@@ -113,8 +113,8 @@ const JOINABLE_FORMATS = [
     ...["txt", "xml", "yaml", "yml", "zip", "log", "eml"],
     // Fonts.
     ...["otf", "ttf", "woff", "woff2"],
-    // Words from the x-to-y tool ids (html-to-image, video-to-gif, ...).
-    ...["base64", "frames", "images", "raster", "video"],
+    // Words from the x-to-y tool ids (html-to-image, video-to-gif, waveform-to-audio, ...).
+    ...["base64", "frames", "images", "raster", "video", "waveform", "audio"],
     // Speech-to-text phrasings ("speech2text", "voice2text").
     ...["speech", "voice"],
   ]),
