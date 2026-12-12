@@ -652,6 +652,11 @@ const WaveformImageSettings = lazy(() =>
     default: m.WaveformImageSettings,
   })),
 );
+const WaveformToAudioSettings = lazy(() =>
+  import("@/components/tools/waveform-to-audio-settings").then((m) => ({
+    default: m.WaveformToAudioSettings,
+  })),
+);
 const MergePdfSettings = lazy(() =>
   import("@/components/tools/merge-pdf-settings").then((m) => ({
     default: m.MergePdfSettings,
@@ -1235,6 +1240,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["split-audio", { accept: AUDIO_INPUTS.join(","), Settings: SplitAudioSettings }],
   ["volume-adjust", { accept: AUDIO_INPUTS.join(","), Settings: VolumeAdjustSettings }],
   ["waveform-image", { accept: AUDIO_INPUTS.join(","), Settings: WaveformImageSettings }],
+  ["waveform-to-audio", { accept: IMAGE_INPUTS.join(","), Settings: WaveformToAudioSettings }],
 
   // PDF & Document tools
   ["merge-pdf", { accept: ".pdf", Settings: MergePdfSettings }],

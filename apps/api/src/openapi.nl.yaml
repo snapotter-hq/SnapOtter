@@ -14040,6 +14040,70 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/audio/waveform-to-audio:
+    post:
+      operationId: waveformToAudio
+      tags:
+        - Audio
+      summary: Golfvorm naar audio
+      description: Bouw een audio-envelope opnieuw op uit een golfvormafbeelding.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Afbeeldingsbestand met de golfvorm
+                settings:
+                  type: string
+                  description: |-
+                    JSON-string met opties:
+                    - `duration` (number 0.5-120, default 5) - Uitvoerduur in seconden
+                    - `carrier` (string, default "tone") - Een van: tone, noise
+                    - `frequency` (number 40-12000, default 220) - Toonhoogte in Hz, genegeerd bij ruis
+                    - `gainDb` (number -30 to 24, default 0) - Versterking in dB
+                    - `channelMode` (string, default "mono") - Een van: mono, stereo
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        '200':
+          description: Verwerkte audio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.wav
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Ongeldige invoer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authenticatie vereist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/audio/audio-metadata:
     post:
       operationId: audioMetadata
@@ -33897,6 +33961,14 @@ x-i18n:
       sourceHash: 70f63b279b5d
       provenance: machine
       outputHash: 262d42ed805f
+    paths./api/v1/tools/audio/waveform-to-audio.post.summary:
+      sourceHash: d70cde17792f
+      provenance: machine
+      outputHash: 96064185bfb3
+    paths./api/v1/tools/audio/waveform-to-audio.post.description:
+      sourceHash: 154a2296ffdd
+      provenance: machine
+      outputHash: 84159deb6bcb
     paths./api/v1/tools/audio/audio-metadata.post.summary:
       sourceHash: 55d1a5a0e65d
       provenance: machine
@@ -40614,6 +40686,26 @@ x-i18n:
       provenance: machine
       outputHash: 9786d63053b6
     ptr:/paths/~1api~1v1~1tools~1audio~1waveform-image/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f8ca1b3be80
+    ptr:/paths/~1api~1v1~1tools~1audio~1waveform-to-audio/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 37e0e970b98b
+      provenance: machine
+      outputHash: 37eea72dc0c1
+    ptr:/paths/~1api~1v1~1tools~1audio~1waveform-to-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 5c1b5c8fe51e
+      provenance: machine
+      outputHash: fa15d6bc72cc
+    ptr:/paths/~1api~1v1~1tools~1audio~1waveform-to-audio/post/responses/200/description:
+      sourceHash: 5b9e86bbf8f0
+      provenance: machine
+      outputHash: 25167d65f57d
+    ptr:/paths/~1api~1v1~1tools~1audio~1waveform-to-audio/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 9786d63053b6
+    ptr:/paths/~1api~1v1~1tools~1audio~1waveform-to-audio/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 1f8ca1b3be80

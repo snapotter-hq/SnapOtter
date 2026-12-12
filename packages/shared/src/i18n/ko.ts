@@ -1179,6 +1179,10 @@ export const ko: TranslationKeys = {
       name: "파형 이미지",
       description: "PNG 이미지로 파형 시각화 생성",
     },
+    "waveform-to-audio": {
+      name: "파형에서 오디오로",
+      description: "파형 이미지를 다시 오디오 엔벨로프로 변환",
+    },
     "audio-metadata": {
       name: "오디오 메타데이터",
       description: "오디오 태그(ID3) 보기, 편집 또는 제거",
@@ -4149,6 +4153,22 @@ export const ko: TranslationKeys = {
       submit: "파형 생성",
       submitBatch: "파형 생성 ({count}개 파일)",
       progressLabel: "파형 생성 중",
+    },
+    "waveform-to-audio": {
+      note: "이 도구는 엔벨로프를 다시 만드는 것이며 원본 녹음이 아닙니다. 파형 이미지는 시간에 따른 진폭만 담고 원본의 위상과 주파수 성분은 잃습니다.",
+      duration: "길이(초)",
+      carrier: "캐리어",
+      carrierTone: "음높이 있는 톤",
+      carrierNoise: "노이즈",
+      frequency: "톤 주파수(Hz)",
+      gain: "게인(dB)",
+      channelMode: "채널",
+      channelModeMono: "모노(파형 하나)",
+      channelModeStereo: "스테레오(파형 두 개를 위아래로)",
+      channelModeHint: "스테레오는 위쪽 파형을 왼쪽, 아래쪽 파형을 오른쪽으로 읽습니다.",
+      submit: "오디오 만들기",
+      submitBatch: "오디오 만들기({count}개 파일)",
+      progressLabel: "오디오 만드는 중",
     },
     "audio-metadata": {
       strip: "모든 메타데이터 제거",

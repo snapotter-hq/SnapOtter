@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: ffb44447eb84
 i18n_provenance: human
-i18n_output_hash: faab1a87d468
+i18n_output_hash: 18a8c62aeeb6
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | تقسيم الصوت | `mode` (time/parts/silence)، `segmentS`، `parts`، `thresholdDb`، `minSilenceS` |
 | `ringtone-maker` | صانع النغمات | `startS`، `durationS` (1-30) |
 | `waveform-image` | صورة الموجة الصوتية | `width`، `height`، `color` (hex) |
+| `waveform-to-audio` | تحويل الموجة الصوتية إلى صوت | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | البيانات الوصفية للصوت | `strip` (منطقي)، `title`، `artist`، `album` |
 | `transcribe-audio` | نسخ الصوت (ذكاء اصطناعي) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi)، `outputFormat` (txt/srt/vtt) |
 

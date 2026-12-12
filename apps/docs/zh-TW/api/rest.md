@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: ffb44447eb84
 i18n_provenance: human
-i18n_output_hash: eb1f2ad07854
+i18n_output_hash: 03e8926c9c0d
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | 分割音訊 | `mode`（time/parts/silence）、`segmentS`、`parts`、`thresholdDb`、`minSilenceS` |
 | `ringtone-maker` | 鈴聲製作 | `startS`、`durationS`（1-30） |
 | `waveform-image` | 波形圖 | `width`、`height`、`color`（hex） |
+| `waveform-to-audio` | 波形轉音訊 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音訊中繼資料 | `strip`（bool）、`title`、`artist`、`album` |
 | `transcribe-audio` | 音訊轉錄（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）、`outputFormat`（txt/srt/vtt） |
 

@@ -1,4 +1,4 @@
-import { AUDIO_INPUTS, VIDEO_INPUTS } from "../modality.js";
+import { AUDIO_INPUTS, IMAGE_INPUTS, VIDEO_INPUTS } from "../modality.js";
 import type { Tool } from "../types.js";
 
 // Spread into TOOLS by ../constants.ts, which also prefixes each route with
@@ -183,6 +183,18 @@ export const AUDIO_TOOLS: Tool[] = [
     modality: "audio",
     acceptedInputs: AUDIO_INPUTS,
     outputModality: "image",
+    executionHint: "fast",
+  },
+  {
+    id: "waveform-to-audio",
+    name: "Waveform to Audio",
+    description: "Turn a waveform image back into an audio envelope",
+    category: "audio-effects",
+    icon: "AudioWaveform",
+    route: "/waveform-to-audio",
+    modality: "audio",
+    acceptedInputs: IMAGE_INPUTS,
+    keywords: ["waveform to sound", "waveform to audio", "waveform sonification"],
     executionHint: "fast",
   },
   {

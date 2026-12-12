@@ -1226,6 +1226,10 @@ export const pl: TranslationKeys = {
       name: "Obraz fali dźwiękowej",
       description: "Wygeneruj wizualizację fali dźwiękowej jako obraz PNG",
     },
+    "waveform-to-audio": {
+      name: "Fala dźwiękowa na audio",
+      description: "Zamień obraz fali dźwiękowej z powrotem na obwiednię audio",
+    },
     "audio-metadata": {
       name: "Metadane audio",
       description: "Wyświetl, edytuj lub usuń tagi audio (ID3)",
@@ -4260,6 +4264,22 @@ export const pl: TranslationKeys = {
       submit: "Generuj przebieg fali",
       submitBatch: "Generuj przebieg fali ({count} plików)",
       progressLabel: "Generowanie przebiegu fali",
+    },
+    "waveform-to-audio": {
+      note: "To odtwarza obwiednię, a nie oryginalne nagranie. Obraz fali przechowuje amplitudę w czasie i traci fazę oraz zawartość częstotliwościową oryginału.",
+      duration: "Czas trwania (sekundy)",
+      carrier: "Nośna",
+      carrierTone: "Ton",
+      carrierNoise: "Szum",
+      frequency: "Częstotliwość tonu (Hz)",
+      gain: "Wzmocnienie (dB)",
+      channelMode: "Kanały",
+      channelModeMono: "Mono (jedna fala)",
+      channelModeStereo: "Stereo (dwie ułożone fale)",
+      channelModeHint: "Stereo odczytuje górną falę jako lewą, a dolną jako prawą.",
+      submit: "Utwórz audio",
+      submitBatch: "Utwórz audio ({count} plików)",
+      progressLabel: "Tworzenie audio",
     },
     "audio-metadata": {
       strip: "Usuń wszystkie metadane",

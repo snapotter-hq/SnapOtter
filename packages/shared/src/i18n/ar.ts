@@ -1218,6 +1218,10 @@ export const ar: TranslationKeys = {
       name: "صورة شكل الموجة",
       description: "إنشاء تصوير شكل الموجة كصورة PNG",
     },
+    "waveform-to-audio": {
+      name: "تحويل الموجة الصوتية إلى صوت",
+      description: "حوّل صورة موجة صوتية إلى غلاف صوتي",
+    },
     "audio-metadata": {
       name: "بيانات الصوت الوصفية",
       description: "عرض أو تعديل أو إزالة وسوم الصوت (ID3)",
@@ -4249,6 +4253,22 @@ export const ar: TranslationKeys = {
       submit: "إنشاء الموجة الصوتية",
       submitBatch: "إنشاء الموجة الصوتية ({count} ملفات)",
       progressLabel: "جارٍ إنشاء الموجة الصوتية",
+    },
+    "waveform-to-audio": {
+      note: "يعيد هذا بناء الغلاف الصوتي وليس التسجيل الأصلي. تحتفظ صورة الموجة بسعة الصوت عبر الزمن وتفقد طور المحتوى الأصلي وتردده.",
+      duration: "المدة (ثوانٍ)",
+      carrier: "الحاملة",
+      carrierTone: "نغمة موسيقية",
+      carrierNoise: "ضجيج",
+      frequency: "تردد النغمة (هرتز)",
+      gain: "الكسب (ديسيبل)",
+      channelMode: "القنوات",
+      channelModeMono: "أحادي (موجة واحدة)",
+      channelModeStereo: "ستيريو (موجتان متراكبتان)",
+      channelModeHint: "يقرأ الستيريو الموجة العلوية كيسار والسفلية كيمين.",
+      submit: "إنشاء الصوت",
+      submitBatch: "إنشاء الصوت ({count} ملفات)",
+      progressLabel: "جارٍ إنشاء الصوت",
     },
     "audio-metadata": {
       strip: "إزالة جميع البيانات الوصفية",

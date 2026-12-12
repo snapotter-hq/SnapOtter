@@ -1000,6 +1000,10 @@ export const hi: TranslationKeys = {
       name: "वेवफ़ॉर्म इमेज",
       description: "PNG इमेज के रूप में वेवफ़ॉर्म विज़ुअलाइज़ेशन बनाएँ",
     },
+    "waveform-to-audio": {
+      name: "वेवफ़ॉर्म से ऑडियो",
+      description: "वेवफ़ॉर्म चित्र को वापस ऑडियो एनवलप में बदलें",
+    },
     "audio-metadata": {
       name: "ऑडियो मेटाडेटा",
       description: "ऑडियो टैग (ID3) देखें, एडिट करें, या हटाएँ",
@@ -3962,6 +3966,22 @@ export const hi: TranslationKeys = {
       submit: "वेवफ़ॉर्म बनाएँ",
       submitBatch: "वेवफ़ॉर्म बनाएँ ({count} फ़ाइलें)",
       progressLabel: "वेवफ़ॉर्म बना रहे हैं",
+    },
+    "waveform-to-audio": {
+      note: "यह एनवलप फिर से बनाता है, मूल रिकॉर्डिंग नहीं। वेवफ़ॉर्म चित्र समय के साथ आयाम सुरक्षित रखता है और मूल की कला तथा आवृत्ति सामग्री खो देता है।",
+      duration: "अवधि (सेकंड)",
+      carrier: "कैरियर",
+      carrierTone: "स्वर",
+      carrierNoise: "शोर",
+      frequency: "स्वर आवृत्ति (Hz)",
+      gain: "लाभ (dB)",
+      channelMode: "चैनल",
+      channelModeMono: "मोनो (एक वेवफ़ॉर्म)",
+      channelModeStereo: "स्टीरियो (दो स्टैक्ड वेवफ़ॉर्म)",
+      channelModeHint: "स्टीरियो ऊपरी वेवफ़ॉर्म को बाएँ और निचले को दाएँ पढ़ता है।",
+      submit: "ऑडियो बनाएँ",
+      submitBatch: "ऑडियो बनाएँ ({count} फ़ाइलें)",
+      progressLabel: "ऑडियो बनाया जा रहा है",
     },
     "audio-metadata": {
       strip: "सभी मेटाडेटा हटाएँ",
