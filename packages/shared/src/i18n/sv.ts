@@ -3516,6 +3516,8 @@ export const sv: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blockstorlek",
+      clampedHint:
+        "Begränsad till halva den kortare sidan av markeringen så att mosaiken behåller ett 2x2-rutnät.",
       mode: "Läge",
       wholeImage: "Hela bilden",
       selection: "Markering",

@@ -3545,6 +3545,8 @@ export const fr: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Taille des blocs",
+      clampedHint:
+        "Limité à la moitié du côté le plus court de la sélection pour que la mosaïque conserve une grille 2x2.",
       mode: "Mode",
       wholeImage: "Image entière",
       selection: "Sélection",

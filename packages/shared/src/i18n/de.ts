@@ -3547,6 +3547,8 @@ export const de: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blockgröße",
+      clampedHint:
+        "Auf die Hälfte der kürzeren Seite der Auswahl begrenzt, damit das Mosaik ein 2x2-Raster behält.",
       mode: "Modus",
       wholeImage: "Ganzes Bild",
       selection: "Auswahl",

@@ -3539,6 +3539,8 @@ export const nl: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blokgrootte",
+      clampedHint:
+        "Beperkt tot de helft van de kortste zijde van de selectie zodat het mozaïek een raster van 2x2 behoudt.",
       mode: "Modus",
       wholeImage: "Hele afbeelding",
       selection: "Selectie",

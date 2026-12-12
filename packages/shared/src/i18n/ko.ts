@@ -3451,6 +3451,7 @@ export const ko: TranslationKeys = {
     },
     pixelate: {
       blockSize: "블록 크기",
+      clampedHint: "모자이크가 2x2 격자를 유지하도록 선택 영역의 짧은 변의 절반으로 제한됩니다.",
       mode: "모드",
       wholeImage: "전체 이미지",
       selection: "선택 영역",

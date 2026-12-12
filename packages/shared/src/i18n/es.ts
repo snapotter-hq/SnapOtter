@@ -3518,6 +3518,8 @@ export const es: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Tamaño de bloque",
+      clampedHint:
+        "Limitado a la mitad del lado más corto de la selección para que el mosaico conserve una cuadrícula de 2x2.",
       mode: "Modo",
       wholeImage: "Imagen completa",
       selection: "Selección",

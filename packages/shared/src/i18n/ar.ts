@@ -3551,6 +3551,7 @@ export const ar: TranslationKeys = {
     },
     pixelate: {
       blockSize: "حجم الكتلة",
+      clampedHint: "محدود بنصف الضلع الأقصر للتحديد حتى يظل الفسيفساء بشبكة 2x2.",
       mode: "الوضع",
       wholeImage: "الصورة كاملة",
       selection: "التحديد",

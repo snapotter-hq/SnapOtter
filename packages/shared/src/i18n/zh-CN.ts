@@ -3188,6 +3188,7 @@ export const zhCN: TranslationKeys = {
     },
     pixelate: {
       blockSize: "块大小",
+      clampedHint: "限制为选区较短边的一半，以保持马赛克为 2x2 网格。",
       mode: "模式",
       wholeImage: "整张图像",
       selection: "选区",

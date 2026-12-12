@@ -27,6 +27,7 @@ export * from "./modality.js";
 export * from "./password-policy.js";
 export * from "./permissions.js";
 export * from "./pipeline-templates.js";
+export * from "./pixelate.js";
 export * from "./search/format-aliases.js";
 export * from "./search/modality-aliases.js";
 export * from "./search/relevance.js";

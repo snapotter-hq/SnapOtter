@@ -3559,6 +3559,8 @@ export const uk: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Розмір блоку",
+      clampedHint:
+        "Обмежено половиною коротшої сторони виділення, щоб мозаїка зберігала сітку 2x2.",
       mode: "Режим",
       wholeImage: "Усе зображення",
       selection: "Виділення",

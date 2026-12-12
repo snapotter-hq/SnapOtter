@@ -3264,6 +3264,7 @@ export const hi: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ब्लॉक साइज़",
+      clampedHint: "चयन के छोटे किनारे के आधे तक सीमित, ताकि मोज़ेक 2x2 ग्रिड बनाए रखे।",
       mode: "मोड",
       wholeImage: "पूरी छवि",
       selection: "चयन",

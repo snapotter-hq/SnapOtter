@@ -3530,6 +3530,8 @@ export const tr: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blok Boyutu",
+      clampedHint:
+        "Mozaik 2x2 ızgarasını koruyacak şekilde seçimin kısa kenarının yarısıyla sınırlandırılır.",
       mode: "Mod",
       wholeImage: "Tüm görsel",
       selection: "Seçim",
