@@ -4568,6 +4568,7 @@ export const hi: TranslationKeys = {
     adjustSettings: "सेटिंग्स समायोजित करें",
     startOver: "नई फ़ाइल से शुरू करें",
     newFile: "नई फ़ाइल",
+    workingImageCarried: "कार्यशील छवि पिछले टूल से लाई गई है",
     previewUnavailable: "प्रीव्यू प्रोसेसिंग के बाद उपलब्ध होगा",
     generatePreview: "प्रीव्यू बनाएं",
     previewFailed: "प्रीव्यू बनाना विफल रहा",

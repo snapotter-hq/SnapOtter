@@ -4486,6 +4486,7 @@ export const zhTW: TranslationKeys = {
     adjustSettings: "調整設定",
     startOver: "重新開始處理新檔案",
     newFile: "新檔案",
+    workingImageCarried: "已從上一個工具帶入工作圖片",
     previewUnavailable: "處理完成後即可預覽",
     generatePreview: "產生預覽",
     previewFailed: "預覽產生失敗",

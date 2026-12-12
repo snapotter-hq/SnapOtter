@@ -4868,6 +4868,7 @@ export const de: TranslationKeys = {
     adjustSettings: "Einstellungen anpassen",
     startOver: "Mit einer neuen Datei neu beginnen",
     newFile: "Neue Datei",
+    workingImageCarried: "Arbeitsbild aus dem vorherigen Werkzeug übernommen",
     previewUnavailable: "Vorschau ist nach der Verarbeitung verfügbar",
     generatePreview: "Vorschau erzeugen",
     previewFailed: "Vorschauerzeugung fehlgeschlagen",

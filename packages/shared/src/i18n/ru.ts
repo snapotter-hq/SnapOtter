@@ -4876,6 +4876,7 @@ export const ru: TranslationKeys = {
     adjustSettings: "Настроить параметры",
     startOver: "Начать заново с новым файлом",
     newFile: "Новый файл",
+    workingImageCarried: "Рабочее изображение перенесено из предыдущего инструмента",
     previewUnavailable: "Предпросмотр будет доступен после обработки",
     generatePreview: "Сгенерировать предпросмотр",
     previewFailed: "Не удалось сгенерировать предпросмотр",

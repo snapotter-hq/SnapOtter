@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AdmZip from "adm-zip";
 import { StrictMode } from "react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
@@ -121,6 +121,9 @@ function renderRoutes(
         </Link>
         <Link to="/image/rotate" state={{ fromLibrary: true }} data-testid="go-rotate-from-library">
           Rotate from library
+        </Link>
+        <Link to="/pdf/compress-pdf" data-testid="go-compress-pdf">
+          Compress PDF
         </Link>
         <Routes>
           <Route path="/:section/:toolId" element={<ToolPage />} />
@@ -678,4 +681,50 @@ describe("ToolPage resets file and tool stores on unmount (#1122)", () => {
       expect(xhrs).toHaveLength(1);
     },
   );
+
+  it("keeps a committed working image across unmount so the catalog can carry it (#784)", () => {
+    useFileStore.getState().setFiles([png("photo.png")]);
+    useFileStore.getState().updateEntry(0, {
+      processedUrl: "/api/v1/download/job/photo.png",
+      processedSize: 100,
+      status: "completed",
+    });
+    const entryId = useFileStore.getState().entries[0].id;
+    useFileStore.getState().promoteResult(entryId, png("photo.png"));
+
+    const view = renderRoutes("/image/rotate");
+    view.unmount();
+
+    expect(useFileStore.getState().entries).toHaveLength(1);
+    expect(useFileStore.getState().entries[0].id).toBe(entryId);
+  });
+
+  it("carries a committed working image to a compatible tool and drops it for an incompatible one (#784)", async () => {
+    renderRoutes("/image/rotate");
+
+    await act(async () => {
+      useFileStore.getState().setFiles([png("photo.png")]);
+      useFileStore.getState().updateEntry(0, {
+        processedUrl: "/api/v1/download/job/photo.png",
+        processedSize: 100,
+        status: "completed",
+      });
+    });
+    const entryId = useFileStore.getState().entries[0].id;
+    await act(async () => {
+      useFileStore.getState().promoteResult(entryId, png("photo.png"));
+    });
+
+    fireEvent.click(screen.getByTestId("go-split"));
+
+    expect(await screen.findByTestId("working-image-carried")).toBeInTheDocument();
+    expect(useFileStore.getState().workingImageCarried).toBe(true);
+    expect(useFileStore.getState().entries).toHaveLength(1);
+    expect(useFileStore.getState().entries[0].file.name).toBe("photo.png");
+
+    fireEvent.click(screen.getByTestId("go-compress-pdf"));
+
+    await waitFor(() => expect(useFileStore.getState().entries).toEqual([]));
+    expect(useFileStore.getState().workingImageCarried).toBe(false);
+  });
 });

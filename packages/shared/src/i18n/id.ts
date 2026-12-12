@@ -4837,6 +4837,7 @@ export const id: TranslationKeys = {
     adjustSettings: "Sesuaikan pengaturan",
     startOver: "Mulai ulang dengan file baru",
     newFile: "File baru",
+    workingImageCarried: "Gambar kerja dibawa dari alat sebelumnya",
     previewUnavailable: "Pratinjau akan tersedia setelah pemrosesan",
     generatePreview: "Buat Pratinjau",
     previewFailed: "Pembuatan pratinjau gagal",

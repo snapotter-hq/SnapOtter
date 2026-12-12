@@ -4753,6 +4753,7 @@ export const th: TranslationKeys = {
     adjustSettings: "ปรับการตั้งค่า",
     startOver: "เริ่มใหม่ด้วยไฟล์ใหม่",
     newFile: "ไฟล์ใหม่",
+    workingImageCarried: "นำภาพที่กำลังทำงานมาจากเครื่องมือก่อนหน้า",
     previewUnavailable: "ตัวอย่างจะพร้อมใช้งานหลังประมวลผลเสร็จ",
     generatePreview: "สร้างตัวอย่าง",
     previewFailed: "สร้างตัวอย่างไม่สำเร็จ",

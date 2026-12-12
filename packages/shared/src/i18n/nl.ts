@@ -4857,6 +4857,7 @@ export const nl: TranslationKeys = {
     adjustSettings: "Instellingen aanpassen",
     startOver: "Opnieuw beginnen met een nieuw bestand",
     newFile: "Nieuw bestand",
+    workingImageCarried: "Werkafbeelding overgenomen uit de vorige tool",
     previewUnavailable: "Voorbeeld beschikbaar na verwerking",
     generatePreview: "Voorbeeld genereren",
     previewFailed: "Voorbeeld genereren mislukt",

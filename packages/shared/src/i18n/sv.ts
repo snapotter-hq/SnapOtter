@@ -4832,6 +4832,7 @@ export const sv: TranslationKeys = {
     adjustSettings: "Justera inställningar",
     startOver: "Börja om med en ny fil",
     newFile: "Ny fil",
+    workingImageCarried: "Arbetsbilden togs med från föregående verktyg",
     previewUnavailable: "Förhandsgranskning tillgänglig efter bearbetning",
     generatePreview: "Generera förhandsgranskning",
     previewFailed: "Förhandsgranskning misslyckades",

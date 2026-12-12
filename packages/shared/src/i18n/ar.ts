@@ -4856,6 +4856,7 @@ export const ar: TranslationKeys = {
     adjustSettings: "ضبط الإعدادات",
     startOver: "البدء من جديد بملف جديد",
     newFile: "ملف جديد",
+    workingImageCarried: "تم نقل صورة العمل من الأداة السابقة",
     previewUnavailable: "ستتوفر المعاينة بعد المعالجة",
     generatePreview: "إنشاء معاينة",
     previewFailed: "فشل إنشاء المعاينة",

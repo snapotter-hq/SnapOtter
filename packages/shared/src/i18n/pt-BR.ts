@@ -4843,6 +4843,7 @@ export const ptBR: TranslationKeys = {
     adjustSettings: "Ajustar configurações",
     startOver: "Recomeçar com um novo arquivo",
     newFile: "Novo arquivo",
+    workingImageCarried: "Imagem de trabalho trazida da ferramenta anterior",
     previewUnavailable: "A pré-visualização estará disponível após o processamento",
     generatePreview: "Gerar pré-visualização",
     previewFailed: "Falha ao gerar pré-visualização",

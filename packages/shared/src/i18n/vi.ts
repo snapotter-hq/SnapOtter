@@ -4822,6 +4822,7 @@ export const vi: TranslationKeys = {
     adjustSettings: "Điều chỉnh cài đặt",
     startOver: "Bắt đầu lại với tệp mới",
     newFile: "Tệp mới",
+    workingImageCarried: "Ảnh đang làm việc được chuyển từ công cụ trước",
     previewUnavailable: "Xem trước sẽ có sau khi xử lý",
     generatePreview: "Tạo xem trước",
     previewFailed: "Tạo xem trước thất bại",

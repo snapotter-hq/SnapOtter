@@ -4784,6 +4784,7 @@ export const ja: TranslationKeys = {
     adjustSettings: "設定を調整",
     startOver: "新しいファイルでやり直す",
     newFile: "新しいファイル",
+    workingImageCarried: "作業中の画像を前のツールから引き継ぎました",
     previewUnavailable: "プレビューは処理後に表示されます",
     generatePreview: "プレビューを生成",
     previewFailed: "プレビューの生成に失敗しました",

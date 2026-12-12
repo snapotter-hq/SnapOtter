@@ -295,6 +295,12 @@ interface FileState {
   stopCount: number;
   /** Every promotion still undoable, oldest first; see `promoteResult`. */
   promotionStack: PromotionStep[];
+  /**
+   * The file set followed the person from another tool after they committed a
+   * result as the working image (#784). Only the tool page reads it, to show
+   * the file as loaded on arrival; any new file set clears it.
+   */
+  workingImageCarried: boolean;
 
   // Derived from entries (selected entry fields)
   readonly files: File[];
@@ -341,6 +347,8 @@ interface FileState {
   promoteResult: (entryId: string, file: File, opts?: { serverFileId?: string }) => void;
   /** Restore the entry as it was before its latest promotion. */
   undoPromotion: (entryId?: string) => void;
+  /** Keep the committed working image as-is and mark it as carried. */
+  carryWorkingImage: () => void;
   undoProcessing: () => void;
   stopRuns: () => void;
   reset: () => void;
@@ -361,6 +369,7 @@ export const useFileStore = create<FileState>((set, get) => ({
   lastSavedLibraryFileId: null,
   stopCount: 0,
   promotionStack: [],
+  workingImageCarried: false,
 
   // Initial derived values (empty state)
   files: [],
@@ -385,6 +394,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       activeJobId: null,
       cancelCurrentJob: null,
       promotionStack: [],
+      workingImageCarried: false,
       // The previous run's zip describes files that are no longer loaded.
       batchZipBlob: null,
       batchZipFilename: null,
@@ -419,6 +429,8 @@ export const useFileStore = create<FileState>((set, get) => ({
             batchZipBlob: null,
             batchZipFilename: null,
             batchZipClaimed: false,
+            // Adding a file ends the carried working image (#784).
+            workingImageCarried: false,
           }
         : {}),
       files: deriveFiles(entries),
@@ -454,6 +466,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       entries: newEntries,
       selectedIndex: newIndex,
       promotionStack: get().promotionStack.filter((step) => step.entryId !== removed.id),
+      workingImageCarried: false,
       // Removing a file means the previous batch zip no longer matches the file set (#1806).
       batchZipBlob: null,
       batchZipFilename: null,
@@ -723,6 +736,13 @@ export const useFileStore = create<FileState>((set, get) => ({
     });
   },
 
+  carryWorkingImage: () => {
+    if (get().entries.length !== 1) return;
+    // The next tool starts from the source, not from the last tool's result.
+    get().undoProcessing();
+    set({ workingImageCarried: true });
+  },
+
   undoProcessing: () => {
     const { entries, selectedIndex } = get();
     for (const entry of entries) {
@@ -777,6 +797,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       librarySaveMode: "new",
       lastSavedLibraryFileId: null,
       promotionStack: [],
+      workingImageCarried: false,
       files: [],
       ...deriveSelected([], 0),
     });
