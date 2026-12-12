@@ -1,13 +1,14 @@
 ---
-description: "Aggiungi barre a tinta unita per adattarsi a un rapporto d'aspetto di destinazione."
-i18n_source_hash: b8e17dffc341
-i18n_provenance: human
-i18n_output_hash: 158b2a90b9e3
+description: "Adatta un video a un rapporto d'aspetto social con barre a tinta unita, un riempimento sfocato o un ritaglio."
+i18n_source_hash: 85ecab94a80b
+i18n_provenance: machine
+i18n_output_hash: 53225d6de866
+i18n_hash_version: 2
 ---
 
 # Riempimento del rapporto d'aspetto {#aspect-pad}
 
-Aggiungi barre letterbox o pillarbox a tinta unita per adattare un video a un rapporto d'aspetto di destinazione senza ritagliare.
+Adatta un video a un rapporto d'aspetto di destinazione. Lo strumento può aggiungere barre a tinta unita, riempire lo spazio extra con una copia sfocata del video o ritagliare il fotogramma alla forma di destinazione.
 
 ## API Endpoint {#api-endpoint}
 
@@ -19,8 +20,42 @@ Accetta dati di form multipart con un file video e un campo JSON `settings`.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | Rapporto d'aspetto di destinazione: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| color | string | No | `"#000000"` | Colore esadecimale per le barre di riempimento (es. `"#000000"` per il nero) |
+| target | string | No | `"9:16"` | Rapporto d'aspetto di destinazione: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` o `custom` |
+| ratioW | integer | No | `1` | Larghezza del rapporto personalizzato (1-100), usata quando `target` è `custom` |
+| ratioH | integer | No | `1` | Altezza del rapporto personalizzato (1-100), usata quando `target` è `custom` |
+| fill | string | No | `"pad"` | Come raggiungere il rapporto di destinazione: `pad`, `blur` o `crop` |
+| color | string | No | `"#000000"` | Colore esadecimale per le barre quando `fill` è `pad` (es. `"#000000"` per il nero) |
+| blur | number | No | `20` | Sigma della sfocatura gaussiana per lo sfondo quando `fill` è `blur` (2-50) |
+
+## Preset e modalità di riempimento {#presets-and-fill-modes}
+
+Quattro preset coprono i formati social più comuni. L'output mantiene la risoluzione della sorgente, quindi la tela cresce (o viene ritagliata) attorno al video invece di essere renderizzata a una dimensione in pixel fissa.
+
+| Preset | Uso tipico |
+|--------|-------------|
+| `9:16` | Reels, TikTok, Shorts, Storie |
+| `4:5` | Post del feed di Instagram |
+| `1:1` | Post quadrati del feed |
+| `16:9` | YouTube e altri video orizzontali |
+
+Per qualsiasi altra forma, imposta `target` su `custom` e passa `ratioW` e `ratioH` come interi da 1 a 100. Ad esempio, `ratioW: 21` e `ratioH: 9` danno un fotogramma ultrawide 21:9.
+
+L'impostazione `fill` decide cosa succede allo spazio tra il video e il rapporto di destinazione:
+
+| Modalità | Risultato |
+|------|--------|
+| `pad` | Mantiene il fotogramma alla sua dimensione nativa e aggiunge barre a tinta unita in `color` attorno. |
+| `blur` | Mantiene il fotogramma alla sua dimensione nativa sopra una copia sfocata e ridimensionata del video. `blur` imposta l'intensità della sfocatura, da 2 a 50. |
+| `crop` | Ridimensiona il video per coprire la forma di destinazione e ritaglia l'eccedenza. La tela è il rapporto di destinazione più grande che entra nella sorgente, quindi il ritaglio non ingrandisce mai il video. |
+
+Ad esempio, per ritagliare una clip orizzontale per un post del feed di Instagram:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@clip.mp4" \
+  -F 'settings={"target": "4:5", "fill": "crop"}'
+```
 
 ## Example Request {#example-request}
 
@@ -44,6 +79,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 
 ## Notes {#notes}
 
-- Se il video corrisponde già al rapporto d'aspetto di destinazione, il file viene restituito invariato.
-- Usa `9:16` per i formati verticali/ritratto dei social media (TikTok, Reels, Shorts).
-- Per un riempimento sfocato invece che a tinta unita, usa lo strumento Blur Pad.
+- Se la sorgente corrisponde già al rapporto di destinazione, non ci sono barre da aggiungere e l'output mantiene le dimensioni della sorgente.
+- Usa `9:16` per i formati verticali/ritratto dei social media (TikTok, Reels, Shorts) e `4:5` per i post del feed di Instagram, che mostrano più spazio verticale del 1:1 senza l'altezza di un Reel completo.
+- La traccia audio viene copiata senza ricodifica e l'output mantiene il contenitore di input.
+- Per un riempimento sfocato invece che a tinta unita, imposta `fill` su `blur`.
