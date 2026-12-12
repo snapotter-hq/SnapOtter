@@ -1,9 +1,9 @@
 ---
 description: "以單一指令透過 Docker 安裝 SnapOtter，登入並開啟您的第一個工具。內容涵蓋 GPU 加速、小型機器、Docker Compose，以及從原始碼建置。"
+i18n_source_hash: 85eeab876a92
 i18n_provenance: machine
-i18n_output_hash: 6294c5cdce6f
+i18n_output_hash: 49a30afda5ac
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # 快速入門 {#getting-started}
@@ -145,7 +145,7 @@ pnpm dev
 |----------|-------|---------------|
 | **圖片** | 117 | 調整大小、裁切、壓縮、轉換、去背、放大、OCR、浮水印、拼貼、上色、GIF 工具、格式預設 |
 | **影片** | 63 | 剪輯、裁切、壓縮、轉換、合併、擷取音訊、自動字幕、影片轉 GIF、調整大小、防震、格式預設 |
-| **音訊** | 57 | 剪輯、合併、轉換、正規化、降噪、轉錄、變調、淡入淡出、鈴聲製作、格式預設 |
+| **音訊** | 58 | 剪輯、合併、轉換、正規化、降噪、轉錄、變調、淡入淡出、鈴聲製作、格式預設 |
 | **PDF / 文件** | 40 | 合併、分割、壓縮、OCR、浮水印、塗黑、Word 轉 PDF、Excel 轉 PDF、旋轉、保護、修復 |
 | **檔案** | 33 | CSV 轉 JSON、JSON 轉 XML、合併 CSV、分割 CSV、建立 ZIP、解壓縮 ZIP、圖表製作、YAML/JSON、轉換字型、比例計算機、Base64、格式預設 |
 
