@@ -46,6 +46,7 @@ import {
   warnIfExternalUrlCanonicalized,
 } from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
+import { preloadBundles } from "./lib/feature-preload.js";
 import {
   acquireInstallLock,
   ensureAiDirs,
@@ -812,6 +813,18 @@ try {
       : "[INFO] Edition: Community",
   ]) {
     logger.info(line);
+  }
+
+  // Queue AI bundle installs the operator asked for at boot. Fire and forget:
+  // the downloads are tens of GB and must not hold the health endpoint down.
+  // install_feature.py keeps its own disk pre-check and checksum/signature
+  // verification, so this path is the same one the admin route uses.
+  if (env.AI_PRELOAD_BUNDLES.length > 0) {
+    void preloadBundles(env.AI_PRELOAD_BUNDLES)
+      .then((results) => app.log.info({ results }, "AI bundle preload finished queueing"))
+      .catch((err) =>
+        app.log.warn({ err }, "AI bundle preload failed; install the bundles from Settings"),
+      );
   }
 } catch (err) {
   app.log.error(err);
