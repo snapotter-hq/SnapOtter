@@ -62,6 +62,22 @@ export const ar: TranslationKeys = {
     areaTooLarge: "العرض والارتفاع يغطيان عددًا كبيرًا جدًا من البكسلات",
     enterContentAwareSize: "أدخل العرض أو الارتفاع، أو فعّل تغيير الحجم المربع",
   },
+
+  jobsTray: {
+    navLabel: "المهام",
+    badgeLabel: "{count} قيد التشغيل",
+    title: "المهام الأخيرة",
+    empty: "لا شيء قيد التشغيل الآن. تظهر النتائج المكتملة هنا ما دامت قابلة للتنزيل.",
+    statusQueued: "في الانتظار",
+    statusRunning: "قيد التشغيل",
+    statusCompleted: "جاهز",
+    statusCanceled: "ملغى",
+    loadMore: "تحميل المزيد",
+    expiresIn: "تنتهي خلال {hours} ساعة",
+    pipeline: "مسار المعالجة",
+    unknownTool: "مهمة",
+  },
+
   feedback: {
     navLabel: "مشاركة الملاحظات",
     navButtonLabel: "ملاحظات",

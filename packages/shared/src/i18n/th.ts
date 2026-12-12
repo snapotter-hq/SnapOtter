@@ -62,6 +62,22 @@ export const th: TranslationKeys = {
     areaTooLarge: "ความกว้างและความสูงครอบคลุมพิกเซลมากเกินไป",
     enterContentAwareSize: "ป้อนความกว้างหรือความสูง หรือเปิดการปรับขนาดเป็นสี่เหลี่ยม",
   },
+
+  jobsTray: {
+    navLabel: "งาน",
+    badgeLabel: "กำลังทำงาน {count} รายการ",
+    title: "งานล่าสุด",
+    empty: "ตอนนี้ไม่มีงานกำลังทำงาน ผลลัพธ์ที่เสร็จแล้วจะแสดงที่นี่ตราบใดที่ยังดาวน์โหลดได้",
+    statusQueued: "อยู่ในคิว",
+    statusRunning: "กำลังทำงาน",
+    statusCompleted: "พร้อม",
+    statusCanceled: "ยกเลิกแล้ว",
+    loadMore: "โหลดเพิ่มเติม",
+    expiresIn: "หมดอายุใน {hours} ชั่วโมง",
+    pipeline: "ไปป์ไลน์",
+    unknownTool: "งาน",
+  },
+
   feedback: {
     navLabel: "แสดงความคิดเห็น",
     navButtonLabel: "ความคิดเห็น",

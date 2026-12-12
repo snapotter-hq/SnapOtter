@@ -62,6 +62,22 @@ export const zhTW: TranslationKeys = {
     areaTooLarge: "寬度和高度覆蓋的像素過多",
     enterContentAwareSize: "請輸入寬度或高度，或啟用正方形縮放",
   },
+
+  jobsTray: {
+    navLabel: "任務",
+    badgeLabel: "{count} 個進行中",
+    title: "最近任務",
+    empty: "目前沒有正在執行的任務。完成的結果在可下載期間會顯示在這裡。",
+    statusQueued: "排隊中",
+    statusRunning: "進行中",
+    statusCompleted: "就緒",
+    statusCanceled: "已取消",
+    loadMore: "載入更多",
+    expiresIn: "{hours} 小時後過期",
+    pipeline: "流水線",
+    unknownTool: "任務",
+  },
+
   feedback: {
     navLabel: "分享意見回饋",
     navButtonLabel: "意見回饋",

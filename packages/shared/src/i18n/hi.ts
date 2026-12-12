@@ -62,6 +62,22 @@ export const hi: TranslationKeys = {
     areaTooLarge: "चौड़ाई और ऊँचाई बहुत अधिक पिक्सेल घेरती हैं",
     enterContentAwareSize: "चौड़ाई या ऊँचाई दर्ज करें, या वर्ग आकार बदलना चालू करें।",
   },
+
+  jobsTray: {
+    navLabel: "काम",
+    badgeLabel: "{count} चल रहे हैं",
+    title: "हाल के काम",
+    empty: "अभी कुछ नहीं चल रहा है। पूरे हुए नतीजे तब तक यहाँ दिखते हैं जब तक उन्हें डाउनलोड किया जा सकता है।",
+    statusQueued: "कतार में",
+    statusRunning: "चल रहा है",
+    statusCompleted: "तैयार",
+    statusCanceled: "रद्द",
+    loadMore: "और लोड करें",
+    expiresIn: "{hours} घंटे में समाप्त",
+    pipeline: "पाइपलाइन",
+    unknownTool: "काम",
+  },
+
   feedback: {
     navLabel: "प्रतिक्रिया साझा करें",
     navButtonLabel: "प्रतिक्रिया",

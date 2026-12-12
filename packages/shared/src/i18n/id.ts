@@ -62,6 +62,23 @@ export const id: TranslationKeys = {
     areaTooLarge: "Lebar dan tinggi mencakup terlalu banyak piksel",
     enterContentAwareSize: "Masukkan lebar atau tinggi, atau aktifkan pengubahan ukuran persegi",
   },
+
+  jobsTray: {
+    navLabel: "Tugas",
+    badgeLabel: "{count} berjalan",
+    title: "Tugas terbaru",
+    empty:
+      "Tidak ada yang berjalan saat ini. Hasil yang selesai muncul di sini selama masih bisa diunduh.",
+    statusQueued: "Dalam antrean",
+    statusRunning: "Berjalan",
+    statusCompleted: "Siap",
+    statusCanceled: "Dibatalkan",
+    loadMore: "Muat lebih banyak",
+    expiresIn: "Kedaluwarsa dalam {hours} jam",
+    pipeline: "Pipeline",
+    unknownTool: "Tugas",
+  },
+
   feedback: {
     navLabel: "Bagikan masukan",
     navButtonLabel: "Masukan",

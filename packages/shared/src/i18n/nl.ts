@@ -63,6 +63,23 @@ export const nl: TranslationKeys = {
     areaTooLarge: "De breedte en hoogte beslaan te veel pixels",
     enterContentAwareSize: "Voer een breedte of hoogte in, of schakel vierkant schalen in",
   },
+
+  jobsTray: {
+    navLabel: "Taken",
+    badgeLabel: "{count} actief",
+    title: "Recente taken",
+    empty:
+      "Er draait nu niets. Afgeronde resultaten verschijnen hier zolang ze nog te downloaden zijn.",
+    statusQueued: "In wachtrij",
+    statusRunning: "Bezig",
+    statusCompleted: "Klaar",
+    statusCanceled: "Geannuleerd",
+    loadMore: "Meer laden",
+    expiresIn: "Verloopt over {hours} uur",
+    pipeline: "Pijplijn",
+    unknownTool: "Taak",
+  },
+
   feedback: {
     navLabel: "Feedback geven",
     navButtonLabel: "Feedback",

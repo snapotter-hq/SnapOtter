@@ -63,6 +63,23 @@ export const tr: TranslationKeys = {
     enterContentAwareSize:
       "Bir genişlik veya yükseklik girin ya da kare yeniden boyutlandırmayı açın",
   },
+
+  jobsTray: {
+    navLabel: "İşler",
+    badgeLabel: "{count} çalışıyor",
+    title: "Son işler",
+    empty:
+      "Şu anda çalışan bir şey yok. Tamamlanan sonuçlar indirilebilir olduğu sürece burada görünür.",
+    statusQueued: "Sırada",
+    statusRunning: "Çalışıyor",
+    statusCompleted: "Hazır",
+    statusCanceled: "İptal edildi",
+    loadMore: "Daha fazla yükle",
+    expiresIn: "{hours} saat içinde sona erer",
+    pipeline: "İş akışı",
+    unknownTool: "İş",
+  },
+
   feedback: {
     navLabel: "Geri bildirim paylaş",
     navButtonLabel: "Geri bildirim",
