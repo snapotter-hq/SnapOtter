@@ -2,6 +2,7 @@ import type { Tool } from "@snapotter/shared";
 import {
   ANALYTICS_EVENTS,
   CATEGORIES,
+  isConversionPresetId,
   isToolDisabled,
   SECTIONS,
   TOOLS,
@@ -135,6 +136,13 @@ export function HomePage() {
     });
   }, [disabledTools, experimentalEnabled, loaded]);
 
+  // Format-pair presets keep their routes and search results, but the browse
+  // grid shows each base converter once instead of every pair (#5434).
+  const browseTools = useMemo(
+    () => visibleTools.filter((tool) => !isConversionPresetId(tool.id)),
+    [visibleTools],
+  );
+
   const searchResults = useFuseSearch(visibleTools, search, locale, t);
 
   useEffect(() => {
@@ -148,9 +156,9 @@ export function HomePage() {
   }, [search, searchResults.length]);
 
   const tabTools = useMemo(() => {
-    if (activeTab === "all") return visibleTools;
-    return visibleTools.filter((tool) => toolSection(tool) === activeTab);
-  }, [visibleTools, activeTab]);
+    if (activeTab === "all") return browseTools;
+    return browseTools.filter((tool) => toolSection(tool) === activeTab);
+  }, [browseTools, activeTab]);
 
   const groupedTools = useMemo(() => {
     const map = new Map<string, Tool[]>();
@@ -166,13 +174,13 @@ export function HomePage() {
   }, [tabTools]);
 
   const tabCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: visibleTools.length };
-    for (const tool of visibleTools) {
+    const counts: Record<string, number> = { all: browseTools.length };
+    for (const tool of browseTools) {
       const sec = toolSection(tool);
       counts[sec] = (counts[sec] ?? 0) + 1;
     }
     return counts;
-  }, [visibleTools]);
+  }, [browseTools]);
 
   const pinnedTools = useMemo(() => {
     const byId = new Map(visibleTools.map((tool) => [tool.id, tool]));
@@ -222,7 +230,7 @@ export function HomePage() {
             <AllTabContent
               pinnedTools={pinnedTools}
               recentTools={recentTools}
-              visibleTools={visibleTools}
+              browseTools={browseTools}
               canInstall={canInstall}
             />
           ) : (
@@ -486,12 +494,12 @@ function SearchResults({
 function AllTabContent({
   pinnedTools,
   recentTools,
-  visibleTools,
+  browseTools,
   canInstall,
 }: {
   pinnedTools: Tool[];
   recentTools: Tool[];
-  visibleTools: Tool[];
+  browseTools: Tool[];
   canInstall: boolean;
 }) {
   const { t } = useTranslation();
@@ -509,7 +517,7 @@ function AllTabContent({
 
   const toolsBySection = useMemo(() => {
     const map = new Map<string, Map<string, Tool[]>>();
-    for (const tool of visibleTools) {
+    for (const tool of browseTools) {
       const sec = toolSection(tool);
       let catMap = map.get(sec);
       if (!catMap) {
@@ -521,7 +529,7 @@ function AllTabContent({
       else catMap.set(tool.category, [tool]);
     }
     return map;
-  }, [visibleTools]);
+  }, [browseTools]);
 
   return (
     <div className="space-y-6">

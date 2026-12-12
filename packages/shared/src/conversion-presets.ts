@@ -674,3 +674,8 @@ export function expandConversionPresets(baseTools?: Pick<Tool, "id" | "execution
 export const CONVERSION_PRESET_BY_ID: Record<string, ConversionPreset> = Object.fromEntries(
   CONVERSION_PRESETS.map((p) => [p.id, p]),
 );
+
+/** True for a format-pair preset that mirrors a base converter, such as "jpg-to-png". */
+export function isConversionPresetId(id: string): boolean {
+  return Object.hasOwn(CONVERSION_PRESET_BY_ID, id);
+}
