@@ -13,6 +13,7 @@ export const vi: TranslationKeys = {
     upload: "Tải lên từ máy tính",
     process: "Xử lý",
     download: "Tải xuống",
+    undo: "Hoàn tác",
     cancel: "Hủy",
     typeToConfirm: 'Nhập "{text}" để xác nhận',
     save: "Lưu",
@@ -6145,6 +6146,8 @@ export const vi: TranslationKeys = {
     importListRefreshFailed:
       "Đã nhập Pipeline, nhưng danh sách đã lưu không được làm mới. Hãy tải lại trang để xem.",
     saveFailed: "Lưu Pipeline thất bại",
+    pipelineDeleted: "Đã xóa Pipeline: {name}",
+    restoreFailed: "Không thể khôi phục Pipeline.",
     deleteFailed: "Xóa Pipeline thất bại",
     loadFailed: "Không thể tải các Pipeline đã lưu.",
     saveListRefreshFailed:
@@ -6262,6 +6265,9 @@ export const vi: TranslationKeys = {
     delete: "Xóa",
     pipeline: "Pipeline",
     download: "Tải xuống",
+    deletedCount: "Đã xóa {count} tệp",
+    deletedCountSingular: "Đã xóa {count} tệp",
+    restoreFailed: "Không thể khôi phục các tệp. Có thể chúng đã bị xóa.",
     downloadFailed: "Không thể tải xuống các tệp đã chọn.",
     details: {
       previewFailedRetry: "Tạo xem trước thất bại. Hãy thử lại.",

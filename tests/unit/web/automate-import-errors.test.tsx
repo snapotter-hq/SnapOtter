@@ -11,6 +11,10 @@ vi.mock("@/lib/analytics", async () => {
   return analyticsModuleMock();
 });
 
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
+// By path: a bare "sonner" resolves differently here than in apps/web and mocks nothing (#1235).
+vi.mock("../../../apps/web/node_modules/sonner/dist/index.mjs", () => ({ toast: toastMock }));
+
 vi.mock("@/lib/image-preview", () => ({
   needsServerPreview: vi.fn(() => false),
   fetchDecodedPreview: vi.fn(() => Promise.resolve(null)),
@@ -89,6 +93,8 @@ beforeEach(() => {
   });
   useFileStore.getState().reset();
   usePipelineStore.getState().reset();
+  toastMock.mockReset();
+  toastMock.error.mockReset();
   let listCalls = 0;
   vi.stubGlobal(
     "fetch",
@@ -933,5 +939,55 @@ describe("automate initial saved pipelines load (#1987)", () => {
     fireEvent.click(screen.getByText(en.common.save));
     await waitFor(() => expect(usePipelineStore.getState().savedPipelines).toHaveLength(1));
     expect(screen.getByText(en.automate.deleteFailed)).toBeInTheDocument();
+  });
+});
+
+describe("automate pipeline delete Undo (#5436)", () => {
+  type UndoOptions = { duration: number; action: { label: string; onClick: () => void } };
+
+  it("offers Undo for 10 seconds that saves the deleted definition again and refreshes the list", async () => {
+    server = { save: savedOk, list: listOk };
+    await deleteFirstSavedPipeline();
+    await waitFor(() => expect(toastMock).toHaveBeenCalledTimes(1));
+    const [message, options] = toastMock.mock.calls[0] as [string, UndoOptions];
+    expect(message).toBe(format(en.automate.pipelineDeleted, { name: "Pipeline 1" }));
+    expect(options.duration).toBe(10_000);
+    expect(options.action.label).toBe(en.common.undo);
+
+    options.action.onClick();
+    await waitFor(() => {
+      const saves = vi
+        .mocked(fetch)
+        .mock.calls.filter(([input]) => String(input).includes("/pipeline/save"));
+      expect(saves).toHaveLength(1);
+      expect(JSON.parse(String(saves[0]?.[1]?.body))).toEqual({
+        name: "Pipeline 1",
+        steps: PIPELINE.steps,
+      });
+    });
+    // The list after the delete and the list after the undo.
+    await waitFor(() => {
+      const lists = vi
+        .mocked(fetch)
+        .mock.calls.filter(([input]) => String(input).includes("/pipeline/list"));
+      expect(lists).toHaveLength(3);
+    });
+    expect(toastMock.error).not.toHaveBeenCalled();
+  });
+
+  it("says so when the Undo save fails", async () => {
+    server = { save: () => new Response("{}", { status: 500 }), list: listOk };
+    await deleteFirstSavedPipeline();
+    await waitFor(() => expect(toastMock).toHaveBeenCalledTimes(1));
+    const [, options] = toastMock.mock.calls[0] as [string, UndoOptions];
+    options.action.onClick();
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(en.automate.restoreFailed));
+  });
+
+  it("shows no Undo when the delete itself failed", async () => {
+    server = { save: savedOk, list: listOk, delete: () => new Response("{}", { status: 500 }) };
+    await deleteFirstSavedPipeline();
+    await waitFor(() => expect(screen.getByText(en.automate.deleteFailed)).toBeInTheDocument());
+    expect(toastMock).not.toHaveBeenCalled();
   });
 });

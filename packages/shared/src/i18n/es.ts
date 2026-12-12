@@ -14,6 +14,7 @@ export const es: TranslationKeys = {
     upload: "Subir desde la computadora",
     process: "Procesar",
     download: "Descargar",
+    undo: "Deshacer",
     cancel: "Cancelar",
     typeToConfirm: 'Escribe "{text}" para confirmar',
     save: "Guardar",
@@ -6182,6 +6183,8 @@ export const es: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline importado, pero la lista guardada no se actualizó. Recarga la página para verlo.",
     saveFailed: "Error al guardar el Pipeline",
+    pipelineDeleted: "Pipeline eliminado: {name}",
+    restoreFailed: "No se pudo restaurar el Pipeline.",
     deleteFailed: "Error al eliminar el Pipeline",
     loadFailed: "No se pudieron cargar los Pipelines guardados.",
     saveListRefreshFailed:
@@ -6299,6 +6302,9 @@ export const es: TranslationKeys = {
     delete: "Eliminar",
     pipeline: "Pipeline",
     download: "Descargar",
+    deletedCount: "{count} archivos eliminados",
+    deletedCountSingular: "{count} archivo eliminado",
+    restoreFailed: "No se pudieron restaurar los archivos. Es posible que ya se hayan eliminado.",
     downloadFailed: "No se pudieron descargar los archivos seleccionados.",
     details: {
       previewFailedRetry: "Error al generar la vista previa. Inténtalo de nuevo.",

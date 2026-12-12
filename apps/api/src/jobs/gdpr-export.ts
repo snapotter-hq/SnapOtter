@@ -9,11 +9,12 @@ import { PassThrough, Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { isSafeMessageError } from "@snapotter/shared";
 import archiver from "archiver";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { reportError } from "../lib/error-report.js";
 import { isStorageServiceFault, readStoredFile } from "../lib/file-storage.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 import {
   deletePrefix,
@@ -186,7 +187,10 @@ export async function gdprExportJob(
 
     // 2. Fetch all user's files metadata
     const files = await withTimeout(
-      db.select().from(schema.userFiles).where(eq(schema.userFiles.userId, userId)),
+      db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.userId, userId), liveFile())),
     );
 
     // 3. Fetch job metadata

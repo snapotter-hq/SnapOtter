@@ -14,6 +14,7 @@ export const ru: TranslationKeys = {
     upload: "Загрузить с компьютера",
     process: "Обработать",
     download: "Скачать",
+    undo: "Отменить",
     cancel: "Отмена",
     typeToConfirm: 'Введите "{text}" для подтверждения',
     save: "Сохранить",
@@ -6223,6 +6224,8 @@ export const ru: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline импортирован, но список сохранённых не обновился. Обновите страницу, чтобы увидеть его.",
     saveFailed: "Не удалось сохранить Pipeline",
+    pipelineDeleted: "Pipeline удалён: {name}",
+    restoreFailed: "Не удалось восстановить Pipeline.",
     deleteFailed: "Не удалось удалить Pipeline",
     loadFailed: "Не удалось загрузить сохранённые Pipeline.",
     saveListRefreshFailed:
@@ -6346,6 +6349,9 @@ export const ru: TranslationKeys = {
     delete: "Удалить",
     pipeline: "Конвейер",
     download: "Скачать",
+    deletedCount: "Удалено файлов: {count}",
+    deletedCountSingular: "Удалено файлов: {count}",
+    restoreFailed: "Не удалось восстановить файлы. Возможно, они уже удалены.",
     downloadFailed: "Не удалось скачать выбранные файлы.",
     details: {
       previewFailedRetry: "Не удалось сгенерировать предпросмотр. Попробуйте снова.",

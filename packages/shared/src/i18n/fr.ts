@@ -14,6 +14,7 @@ export const fr: TranslationKeys = {
     upload: "Importer depuis l'ordinateur",
     process: "Traiter",
     download: "Télécharger",
+    undo: "Annuler",
     cancel: "Annuler",
     typeToConfirm: "Saisissez « {text} » pour confirmer",
     save: "Enregistrer",
@@ -6213,6 +6214,8 @@ export const fr: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline importé, mais la liste enregistrée ne s'est pas actualisée. Rechargez la page pour le voir.",
     saveFailed: "Échec de l'enregistrement du Pipeline",
+    pipelineDeleted: "Pipeline supprimé : {name}",
+    restoreFailed: "Impossible de restaurer le Pipeline.",
     deleteFailed: "Échec de la suppression du Pipeline",
     loadFailed: "Impossible de charger les Pipelines enregistrés.",
     saveListRefreshFailed:
@@ -6330,6 +6333,10 @@ export const fr: TranslationKeys = {
     delete: "Supprimer",
     pipeline: "Pipeline",
     download: "Télécharger",
+    deletedCount: "{count} fichiers supprimés",
+    deletedCountSingular: "{count} fichier supprimé",
+    restoreFailed:
+      "Impossible de restaurer les fichiers. Ils ont peut-être déjà été supprimés définitivement.",
     downloadFailed: "Impossible de télécharger les fichiers sélectionnés.",
     details: {
       previewFailedRetry: "Échec de la génération de l'aperçu. Réessayez.",

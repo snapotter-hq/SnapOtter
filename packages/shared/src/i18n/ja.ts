@@ -14,6 +14,7 @@ export const ja: TranslationKeys = {
     upload: "パソコンからアップロード",
     process: "処理",
     download: "ダウンロード",
+    undo: "元に戻す",
     cancel: "キャンセル",
     typeToConfirm: "確認のため「{text}」と入力してください",
     save: "保存",
@@ -6117,6 +6118,8 @@ export const ja: TranslationKeys = {
     importListRefreshFailed:
       "Pipelineをインポートしましたが、保存済みリストが更新されませんでした。ページを再読み込みすると表示されます。",
     saveFailed: "Pipelineの保存に失敗しました",
+    pipelineDeleted: "Pipelineを削除しました: {name}",
+    restoreFailed: "Pipelineを復元できませんでした。",
     deleteFailed: "Pipelineの削除に失敗しました",
     loadFailed: "保存されたPipelineを読み込めませんでした。",
     saveListRefreshFailed:
@@ -6234,6 +6237,9 @@ export const ja: TranslationKeys = {
     delete: "削除",
     pipeline: "パイプライン",
     download: "ダウンロード",
+    deletedCount: "{count} ファイルを削除しました",
+    deletedCountSingular: "{count} ファイルを削除しました",
+    restoreFailed: "ファイルを復元できませんでした。すでに削除されている可能性があります。",
     downloadFailed: "選択したファイルをダウンロードできませんでした。",
     details: {
       previewFailedRetry: "プレビューの生成に失敗しました。もう一度お試しください。",

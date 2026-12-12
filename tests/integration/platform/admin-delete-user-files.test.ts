@@ -5,7 +5,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { libraryTrashPurgeJob } from "../../../apps/api/src/jobs/library-trash-purge.js";
 import { getStoredFilePath, saveThumbnail } from "../../../apps/api/src/lib/file-storage.js";
+import { TRASH_GRACE_MS } from "../../../apps/api/src/lib/library-trash.js";
 import { STORAGE_NOT_WRITABLE_MESSAGE } from "../../../apps/api/src/lib/object-storage.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
@@ -50,6 +52,14 @@ async function uploadAs(token: string): Promise<{ id: string; storedName: string
   const { id } = JSON.parse(res.body).files[0] as { id: string };
   const [row] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
   return { id, storedName: row?.storedName ?? "" };
+}
+
+/** Age a trashed file past the grace period so the purge job picks it up. */
+async function expireTrash(id: string): Promise<void> {
+  await db
+    .update(schema.userFiles)
+    .set({ deletedAt: new Date(Date.now() - TRASH_GRACE_MS - 60_000) })
+    .where(eq(schema.userFiles.id, id));
 }
 
 function thumbnailPath(storedName: string): string {
@@ -107,8 +117,8 @@ describe("admin user delete removes the user's library storage (#1405)", () => {
   });
 });
 
-describe("library delete removes cached previews (#1320, #1407)", () => {
-  it("deletes every cached preview for the file along with it", async () => {
+describe("library purge removes cached previews (#1320, #1407, #5436)", () => {
+  it("deletes every cached preview for the file once the trash grace period passes", async () => {
     const { token } = await createUserAndLogin(testApp.app, "library-1407");
     const file = await uploadAs(token);
     const previews = [".mp4", ".mp3", ".pdf"].map((ext) =>
@@ -124,6 +134,12 @@ describe("library delete removes cached previews (#1320, #1407)", () => {
       payload: { ids: [file.id] },
     });
     expect(res.statusCode, res.body).toBe(200);
+    // Undo needs the blob and its previews, so the delete leaves them in place.
+    for (const path of previews) expect(existsSync(path), path).toBe(true);
+    expect(existsSync(getStoredFilePath(file.storedName))).toBe(true);
+
+    await expireTrash(file.id);
+    await libraryTrashPurgeJob();
     for (const path of previews) expect(existsSync(path), path).toBe(false);
     expect(existsSync(getStoredFilePath(file.storedName))).toBe(false);
   });
@@ -167,7 +183,7 @@ describe("a storage delete that fails stops the delete (#1455)", () => {
   });
   const stuck: string[] = [];
 
-  it("the library delete fails and keeps the row", async () => {
+  it("the trash purge fails and keeps the row", async () => {
     const { token } = await createUserAndLogin(testApp.app, "stuck-lib-1455");
     const file = await uploadAs(token);
     await makeUndeletable(file.storedName);
@@ -179,10 +195,11 @@ describe("a storage delete that fails stops the delete (#1455)", () => {
       headers: { authorization: `Bearer ${token}` },
       payload: { ids: [file.id] },
     });
-    // 503 where the OS reports EPERM: the handler shows the SafeError's own
-    // message and code. 500 where it reports EISDIR: that errno isn't a
-    // storage fault, so the same handler masks it (#1455, #1243).
-    expectStorageDeleteFailure(res);
+    expect(res.statusCode, res.body).toBe(200);
+    await expireTrash(file.id);
+    // The purge rejects with whatever the storage layer threw, and stops
+    // before dropping the row.
+    await expect(libraryTrashPurgeJob()).rejects.toBeDefined();
     const rows = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, file.id));
     expect(rows, "the row still points at the file, so a retry can finish").toHaveLength(1);
   });

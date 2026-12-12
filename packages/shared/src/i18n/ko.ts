@@ -13,6 +13,7 @@ export const ko: TranslationKeys = {
     upload: "컴퓨터에서 업로드",
     process: "처리",
     download: "다운로드",
+    undo: "실행 취소",
     cancel: "취소",
     typeToConfirm: '확인하려면 "{text}"을(를) 입력하세요',
     save: "저장",
@@ -6075,6 +6076,8 @@ export const ko: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline을 가져왔지만 저장된 목록이 새로고침되지 않았습니다. 페이지를 새로고침하면 표시됩니다.",
     saveFailed: "Pipeline 저장 실패",
+    pipelineDeleted: "Pipeline을 삭제했습니다: {name}",
+    restoreFailed: "Pipeline을 복원하지 못했습니다.",
     deleteFailed: "Pipeline 삭제 실패",
     loadFailed: "저장된 Pipeline을 불러오지 못했습니다.",
     saveListRefreshFailed:
@@ -6192,6 +6195,9 @@ export const ko: TranslationKeys = {
     delete: "삭제",
     pipeline: "파이프라인",
     download: "다운로드",
+    deletedCount: "파일 {count}개를 삭제했습니다",
+    deletedCountSingular: "파일 {count}개를 삭제했습니다",
+    restoreFailed: "파일을 복원하지 못했습니다. 이미 삭제되었을 수 있습니다.",
     downloadFailed: "선택한 파일을 다운로드하지 못했습니다.",
     details: {
       previewFailedRetry: "미리보기 생성에 실패했습니다. 다시 시도하세요.",

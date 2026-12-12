@@ -13,6 +13,7 @@ export const it: TranslationKeys = {
     upload: "Carica dal computer",
     process: "Elabora",
     download: "Scarica",
+    undo: "Annulla",
     cancel: "Annulla",
     typeToConfirm: 'Digita "{text}" per confermare',
     save: "Salva",
@@ -6193,6 +6194,8 @@ export const it: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline importata, ma l'elenco salvato non si è aggiornato. Ricarica la pagina per vederla.",
     saveFailed: "Salvataggio della Pipeline non riuscito",
+    pipelineDeleted: "Pipeline eliminata: {name}",
+    restoreFailed: "Impossibile ripristinare la Pipeline.",
     deleteFailed: "Eliminazione della Pipeline non riuscita",
     loadFailed: "Impossibile caricare i Pipeline salvati.",
     saveListRefreshFailed:
@@ -6310,6 +6313,9 @@ export const it: TranslationKeys = {
     delete: "Elimina",
     pipeline: "Pipeline",
     download: "Scarica",
+    deletedCount: "{count} file eliminati",
+    deletedCountSingular: "{count} file eliminato",
+    restoreFailed: "Impossibile ripristinare i file. Potrebbero essere già stati rimossi.",
     downloadFailed: "Impossibile scaricare i file selezionati.",
     details: {
       previewFailedRetry: "Generazione dell'anteprima non riuscita. Riprova.",
