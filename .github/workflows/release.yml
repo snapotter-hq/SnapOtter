@@ -214,7 +214,7 @@ jobs:
           rm -rf apps/web/src apps/web/public apps/web/index.html apps/web/tsconfig.json
           rm -rf apps/landing apps/docs apps/demo
           rm -rf tests .husky scripts
-          rm -rf .releaserc.json biome.json .editorconfig .gitattributes
+          rm -rf .releaserc.json biome.jsonc .editorconfig .gitattributes
           rm -f CHANGELOG.md README.md CONTRIBUTING.md SECURITY.md
 
           ARCHIVE_NAME="snapotter-v${VERSION}-linux-${ARCH}.tar.gz"

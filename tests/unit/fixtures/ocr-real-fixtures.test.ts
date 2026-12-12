@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 type TrackedFile = {
@@ -210,11 +211,17 @@ function listFiles(directory: string): string[] {
 
 describe("held-out real-world OCR fixtures", () => {
   it("keeps canonical annotations out of generic Biome formatting", () => {
-    const biomeConfig = JSON.parse(
-      readFileSync(resolve(fixtureRoot, "../../..", "biome.json"), "utf8"),
-    ) as { files: { includes: string[] } };
+    // biome.jsonc carries a comment, so it is JSONC; TypeScript's tsconfig
+    // reader is the parser already on hand for that.
+    const { config, error } = ts.parseConfigFileTextToJson(
+      "biome.jsonc",
+      readFileSync(resolve(fixtureRoot, "../../..", "biome.jsonc"), "utf8"),
+    );
+    expect(error).toBeUndefined();
 
-    expect(biomeConfig.files.includes).toContain("!**/tests/fixtures/ocr-real/annotations/*.json");
+    expect((config as { files: { includes: string[] } }).files.includes).toContain(
+      "!**/tests/fixtures/ocr-real/annotations/*.json",
+    );
   });
 
   it("pins seven licensed, attributed fixtures with a lean binary budget", () => {
