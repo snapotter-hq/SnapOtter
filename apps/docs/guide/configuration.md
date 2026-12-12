@@ -198,6 +198,7 @@ The published Compose files pass all of them through from `.env`, so setting the
 | `DEFAULT_THEME` | `light` | Default theme for new sessions. `light`, `dark`, or `system`. |
 | `DEFAULT_LOCALE` | `en` | Default interface language. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Default tool layout. `sidebar` or `fullscreen`. |
+| `DISABLED_TOOLS` | (empty) | Comma-separated tool ids to hide at first boot, for example `resize,crop,convert`. Seeds the Settings > Tools value on first boot only, so an admin's later change wins; empty disables nothing. Unknown ids are ignored with a startup warning. Disabling a base tool also disables its conversion and compress presets. |
 
 ### Docker permissions {#docker-permissions}
 

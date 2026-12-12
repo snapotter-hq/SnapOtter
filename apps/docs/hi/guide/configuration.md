@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: d9553794bb04
+i18n_output_hash: 895d05644da5
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ SnapOtter कंटेनर के अंदर `$PATH` पर हर प्र
 | `DEFAULT_THEME` | `light` | नए सत्रों के लिए डिफ़ॉल्ट थीम। `light`, `dark`, या `system`। |
 | `DEFAULT_LOCALE` | `en` | डिफ़ॉल्ट इंटरफ़ेस भाषा। |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | डिफ़ॉल्ट टूल लेआउट। `sidebar` या `fullscreen`। |
+| `DISABLED_TOOLS` | (खाली) | पहले बूट पर छिपाए जाने वाले अल्पविराम से अलग किए गए टूल आईडी, जैसे `resize,crop,convert`। यह केवल पहले बूट पर सेटिंग्स > टूल्स का मान सेट करता है, इसलिए व्यवस्थापक का बाद का बदलाव मान्य रहता है; खाली होने पर कुछ भी अक्षम नहीं होता। अज्ञात आईडी को स्टार्टअप चेतावनी के साथ अनदेखा किया जाता है। किसी आधार टूल को अक्षम करने से उसके रूपांतरण और संपीड़न प्रीसेट भी अक्षम हो जाते हैं। |
 
 ### Docker अनुमतियाँ {#docker-permissions}
 

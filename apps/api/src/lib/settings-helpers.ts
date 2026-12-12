@@ -118,10 +118,16 @@ export async function getSettingStrict(key: string): Promise<string | undefined>
 }
 
 /**
- * Seed defaultTheme, defaultLocale, and defaultToolView from env when absent,
- * and repair any existing row whose stored value fails its setting policy
- * schema (#3964). With SNAPOTTER_ANALYTICS_DEFAULT=off, also seed
- * analyticsEnabled=false when no row exists.
+ * Seed defaultTheme, defaultLocale, defaultToolView, and disabledTools from env
+ * when absent, and repair any existing theme/locale/layout row whose stored
+ * value fails its setting policy schema (#3964). With
+ * SNAPOTTER_ANALYTICS_DEFAULT=off, also seed analyticsEnabled=false when no row
+ * exists.
+ *
+ * disabledTools is seeded only when DISABLED_TOOLS names at least one tool, and
+ * is never repaired: it is a first-boot value, so an admin's later Settings
+ * choice (including re-enabling everything) is left alone even if the stored
+ * JSON is malformed.
  */
 export async function ensureDefaultSettings(): Promise<void> {
   const defaults: Record<string, string> = {
@@ -142,6 +148,9 @@ export async function ensureDefaultSettings(): Promise<void> {
       );
       await upsertSetting(key, value);
     }
+  }
+  if (env.DISABLED_TOOLS.length > 0) {
+    await setSettingIfAbsent("disabledTools", JSON.stringify(env.DISABLED_TOOLS));
   }
   // index.ts runs this before analytics starts (ensure-default-settings.test.ts
   // pins the order), so an instance seeded off never sends a first event. Only

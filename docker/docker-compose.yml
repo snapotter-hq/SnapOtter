@@ -99,6 +99,7 @@ services:
       - SNAPOTTER_ALLOW_MODEL_DOWNLOAD=${SNAPOTTER_ALLOW_MODEL_DOWNLOAD:-0}
       - DEFAULT_THEME=${DEFAULT_THEME:-light}
       - DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}
+      - DISABLED_TOOLS=${DISABLED_TOOLS:-}
       # Believe X-Forwarded-For only from a peer on a private network. Set to
       # `true` only if a proxy you control sits in front on a public address.
       - TRUST_PROXY=${TRUST_PROXY:-loopback,linklocal,uniquelocal}

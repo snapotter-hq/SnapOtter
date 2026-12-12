@@ -43,6 +43,7 @@ import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
 import {
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
+  warnIfDisabledToolsUnknown,
   warnIfExternalUrlCanonicalized,
 } from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
@@ -379,6 +380,8 @@ app.server.headersTimeout = 60 * 1000;
 // A cosmetic default language must not take the instance down over a typo.
 // Env parsing already resolved it to `en`; this makes the typo visible (#4265).
 warnIfDefaultLocaleUnsupported(app.log, process.env);
+// Same for DISABLED_TOOLS: unknown ids are dropped, and the boot log names them.
+warnIfDisabledToolsUnknown(app.log, process.env);
 
 // First, so a request refused by a later hook is counted and released too.
 trackRequestsInFlight(app);

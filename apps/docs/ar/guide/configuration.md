@@ -1,8 +1,8 @@
 ---
 description: "جميع متغيرات البيئة في SnapOtter مع قيمها الافتراضية. اضبط المصادقة والتخزين ونماذج الذكاء الاصطناعي والتحليلات وغيرها."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: 02b9289dea7d
+i18n_output_hash: 385a77431f2f
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ i18n_hash_version: 2
 | `DEFAULT_THEME` | `light` | السمة الافتراضية للجلسات الجديدة. `light` أو `dark` أو `system`. |
 | `DEFAULT_LOCALE` | `en` | لغة الواجهة الافتراضية. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | تخطيط الأدوات الافتراضي. `sidebar` أو `fullscreen`. |
+| `DISABLED_TOOLS` | (فارغ) | معرّفات الأدوات مفصولة بفواصل لإخفائها عند أول تشغيل، مثل `resize,crop,convert`. يضبط قيمة الإعدادات > الأدوات عند أول تشغيل فقط، لذا تسود أي تغييرات لاحقة يجريها المسؤول؛ القيمة الفارغة لا تعطّل شيئًا. تُتجاهل المعرّفات غير المعروفة مع تحذير عند بدء التشغيل. تعطيل أداة أساسية يعطّل أيضًا إعداداتها المسبقة للتحويل والضغط. |
 
 ### أذونات Docker {#docker-permissions}
 
