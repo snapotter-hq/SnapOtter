@@ -16,7 +16,7 @@ export const ocrPdf: ToolContent = {
     },
   ],
   steps: [
-    "Open PDF OCR in the PDF section and drop in a scanned PDF.",
+    "Open PDF OCR in the PDF & Documents section and drop in a scanned PDF.",
     "Pick a quality. Fast works out of the box; Balanced and Best use the OCR feature bundle.",
     "Choose the language, or leave it on Auto, and list the pages you want, such as 1-3, 5.",
     "Click Extract Text, then download the .txt file.",

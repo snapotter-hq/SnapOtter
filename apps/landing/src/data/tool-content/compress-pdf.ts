@@ -28,7 +28,7 @@ export const compressPdf: ToolContent = {
     },
   ],
   steps: [
-    "Open Compress PDF in the PDF section and drop in one or more PDFs.",
+    "Open Compress PDF in the PDF & Documents section and drop in one or more PDFs.",
     "Choose Target Size and type the size you need, or switch to Quality and move the slider.",
     "Click Compress, then download. Several files come back as a ZIP.",
   ],
