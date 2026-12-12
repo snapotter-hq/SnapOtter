@@ -95,6 +95,7 @@
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "^4.1.12",
     "adm-zip": "^0.6.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "fast-check": "^3.23.2",
     "husky": "^9.1.7",
     "js-yaml": "^4.3.1",

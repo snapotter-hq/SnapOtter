@@ -8,6 +8,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_version:
+        description: "Fail before tagging unless semantic-release computes this exact version (for example 2.5.0)"
+        required: false
+        type: string
 
 permissions: {}
 
@@ -61,6 +66,13 @@ jobs:
 
       - name: Verify production Node dependency licenses and notices
         run: pnpm check:production-node-licenses
+
+      - name: Check expected release version
+        if: inputs.expected_version != ''
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/release/check-expected-version.mjs "${EXPECTED_VERSION}"
 
       - name: Run semantic-release
         env:

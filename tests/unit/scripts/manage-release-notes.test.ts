@@ -67,6 +67,34 @@ test("recovers generated release notes from the committed changelog", async () =
   }
 });
 
+test("recovers generated notes from the conventionalcommits heading shape", async () => {
+  // The conventionalcommits preset writes every version heading at level 2,
+  // where the angular preset it replaced wrote level 1 for minor and major
+  // releases. Both shapes must materialize, including the next-heading boundary.
+  const { materializeReleaseNotes } = await import(pathToFileURL(scriptPath).href);
+  const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-release-notes-"));
+  const expected = [
+    "## [3.0.0](https://example.test/v3.0.0) (2026-12-12)",
+    "",
+    "### ⚠ BREAKING CHANGES",
+    "",
+    "* drop the old endpoint",
+    "",
+  ].join("\n");
+
+  try {
+    writeFileSync(
+      path.join(fixtureRoot, "CHANGELOG.md"),
+      `${expected}\n## [2.9.0](https://example.test/v2.9.0) (2026-11-01)\n\nOlder notes.\n`,
+    );
+    const output = path.join(fixtureRoot, "materialized.md");
+    expect(materializeReleaseNotes(fixtureRoot, "3.0.0", output)).toBe(false);
+    expect(readFileSync(output, "utf8")).toBe(expected);
+  } finally {
+    rmSync(fixtureRoot, { force: true, recursive: true });
+  }
+});
+
 test("inserts an exact custom-note entry after the published changelog heading once", async () => {
   expect(existsSync(scriptPath), "release-note manager is missing").toBe(true);
   const releaseNotes = await import(pathToFileURL(scriptPath).href);

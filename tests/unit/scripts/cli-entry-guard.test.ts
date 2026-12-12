@@ -47,6 +47,13 @@ const cases: EntryCase[] = [
     contains: "Usage: manage-release-notes.mjs",
   },
   {
+    script: "scripts/release/check-expected-version.mjs",
+    args: [],
+    status: 2,
+    stream: "stderr",
+    contains: "Usage: check-expected-version.mjs",
+  },
+  {
     script: "scripts/sync-published-docs-version.mjs",
     args: [],
     status: 1,
