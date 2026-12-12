@@ -1,9 +1,9 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_hash_version: 2
-i18n_output_hash: d77aac9f04d4
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 803782d0543f
+i18n_hash_version: 2
 ---
 
 # Довідник REST API {#rest-api-reference}
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `resize` | Зміна розміру | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID полотен для соцмереж), `background` (hex-колір заливки для contain) |
+| `resize` | Зміна розміру | `width`, `height` (пікселі або фізичний розмір, коли `unit` дорівнює `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, типово 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID полотен для соцмереж), `background` (hex-колір заливки для contain) |
 | `crop` | Обрізання | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Сканувати документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Обертання і віддзеркалення | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; лише PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF залишаються чорними) |

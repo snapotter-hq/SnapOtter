@@ -1,9 +1,9 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_hash_version: 2
-i18n_output_hash: 3fb326ba7eda
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: faab1a87d468
+i18n_hash_version: 2
 ---
 
 # مرجع REST API {#rest-api-reference}
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `resize` | تغيير الحجم | `width`، `height`، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، `preset` (23 معرّف لوحة لوسائل التواصل الاجتماعي)، `background` (لون حشو hex لوضع contain) |
+| `resize` | تغيير الحجم | `width`، `height` (بالبكسل، أو حجم فيزيائي عندما تكون `unit` هي `cm`/`mm`/`in`)، `unit` (`px`/`cm`/`mm`/`in`)، `dpi` (1-2400، الافتراضي 300)، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، `preset` (23 معرّف لوحة لوسائل التواصل الاجتماعي)، `background` (لون حشو hex لوضع contain) |
 | `crop` | قص | `left`، `top`، `width`، `height`، `unit` (px/percent) |
 | `document-scanner` | مسح مستند | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | تدوير وقلب | `angle`، `horizontal` (منطقي)، `vertical` (منطقي)، `transparent` (منطقي؛ PNG/WebP/AVIF/TIFF/JXL فقط، وتبقى JPEG/GIF سوداء) |

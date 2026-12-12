@@ -1,9 +1,9 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_hash_version: 2
-i18n_output_hash: 85b8202d5cfa
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: a49976250d88
+i18n_hash_version: 2
 ---
 
 # Referensi REST API {#rest-api-reference}
@@ -168,7 +168,7 @@ Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compre
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID kanvas media sosial), `background` (warna padding hex untuk contain) |
+| `resize` | Resize | `width`, `height` (piksel, atau ukuran fisik saat `unit` adalah `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, default 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID kanvas media sosial), `background` (warna padding hex untuk contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/persen) |
 | `document-scanner` | Pindai Dokumen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; hanya PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF tetap hitam) |

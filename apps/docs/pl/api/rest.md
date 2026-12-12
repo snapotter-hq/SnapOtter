@@ -1,9 +1,9 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_hash_version: 2
-i18n_output_hash: 522c78c6632b
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: bfff23a68ff2
+i18n_hash_version: 2
 ---
 
 # Dokumentacja API REST {#rest-api-reference}
@@ -168,7 +168,7 @@ Ustawienia wstępne kompresji działają tak samo. `compress-image-to-20kb`, `co
 
 | ID narzędzia | Nazwa | Kluczowe ustawienia |
 |---------|------|-------------|
-| `resize` | Zmiana rozmiaru | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identyfikatory płócien mediów społecznościowych), `background` (kolor wypełnienia hex dla contain) |
+| `resize` | Zmiana rozmiaru | `width`, `height` (piksele albo rozmiar fizyczny, gdy `unit` to `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, domyślnie 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identyfikatory płócien mediów społecznościowych), `background` (kolor wypełnienia hex dla contain) |
 | `crop` | Kadrowanie | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Skanuj dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Obrót i odbicie | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; tylko PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF pozostają czarne) |

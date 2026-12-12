@@ -1,9 +1,9 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_hash_version: 2
-i18n_output_hash: 0eb12891256d
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 9884c62800b7
+i18n_hash_version: 2
 ---
 
 # Riferimento dell'API REST {#rest-api-reference}
@@ -168,7 +168,7 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
+| `resize` | Ridimensiona | `width`, `height` (pixel, o una dimensione fisica quando `unit` è `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, predefinito 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
 | `crop` | Ritaglia | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Scansiona documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Ruota e capovolgi | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF restano neri) |

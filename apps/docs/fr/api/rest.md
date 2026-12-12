@@ -1,9 +1,9 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_hash_version: 2
-i18n_output_hash: 220486cb7b8a
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: a6e96adb125b
+i18n_hash_version: 2
 ---
 
 # Référence de l'API REST {#rest-api-reference}
@@ -168,7 +168,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
-| `resize` | Redimensionner | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identifiants de canevas de réseaux sociaux), `background` (couleur de remplissage hexadécimale pour contain) |
+| `resize` | Redimensionner | `width`, `height` (en pixels, ou une taille physique lorsque `unit` vaut `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, 300 par défaut), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identifiants de canevas de réseaux sociaux), `background` (couleur de remplissage hexadécimale pour contain) |
 | `crop` | Rogner | `left`, `top`, `width`, `height`, `unit` (px/pourcentage) |
 | `document-scanner` | Scanner un document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool ; PNG/WebP/AVIF/TIFF/JXL uniquement, JPEG/GIF restent noirs) |
