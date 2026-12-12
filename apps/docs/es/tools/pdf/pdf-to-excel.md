@@ -1,8 +1,8 @@
 ---
 description: "Extrae las tablas de un PDF a un libro de Excel o a archivos CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: e06b709c6be0
+i18n_output_hash: 9aeb45d05d26
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Es una herramienta de larga duración: un solo archivo devuelve `202` con un `jobId`, y el progreso se transmite desde `/api/v1/jobs/{jobId}/progress`.
 - La detección de tablas lee las líneas que el PDF dibuja alrededor de las celdas. Una tabla separada solo por espacios puede volver con celdas unidas o divididas, o no aparecer; el modo `text` es la alternativa honesta para esas páginas. El OCR no forma parte de esta herramienta, así que una página escaneada tiene que pasar antes por [PDF OCR](./ocr-pdf).
 - Las celdas se escriben como texto, así que los ceros iniciales y los números de cuenta largos se conservan. Excel puede ofrecer convertir las celdas que parecen numéricas después de abrir el archivo.
+- Con la salida `csv`, una celda que empieza por `=`, `+`, `-` o `@` se escribe con un apóstrofo delante, para que Excel y LibreOffice la muestren como texto en lugar de ejecutarla como fórmula. Los números simples como `-3` se dejan tal cual. La salida `xlsx` ya guarda todas las celdas como texto.
 - Solo las páginas con capa de texto y tablas detectadas se convierten en hojas. Cuando todas las páginas son escaneos, la solicitud falla con un 422 `NO_TEXT_LAYER` que ofrece OCR; cuando las páginas tienen texto pero no tablas con líneas, falla con un 422 que nombra el modo `text`. Las páginas omitidas en un documento mixto se cuentan en el campo `scannedPages`.
 - Los campos `sheets`, `tables` y `pages` de la respuesta indican cuánto se extrajo.

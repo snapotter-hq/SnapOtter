@@ -131,6 +131,11 @@ describe("jsonToRows", () => {
 });
 
 describe("rowsToCsv", () => {
+  it("neutralises string cells that start a formula and keeps real numbers (#5914)", () => {
+    const csv = rowsToCsv([{ a: "=1+1", b: -3, c: "@SUM(A1)" }]);
+    expect(csv).toBe(`a,b,c\r\n"'=1+1",-3,"'@SUM(A1)"`);
+  });
+
   it("writes the union of columns and stringifies nested values", () => {
     const csv = rowsToCsv([
       { a: 1, n: { x: 1 } },

@@ -1,9 +1,9 @@
 import { createRequire } from "node:module";
 import type { Readable } from "node:stream";
-import Papa from "papaparse";
 import { type Entry, fromBuffer, type ZipFile } from "yauzl";
 import { MAX_BUFFERED_OUTPUT_BYTES } from "../jobs/output-resolve.js";
 import { InputValidationError } from "../modality/contract.js";
+import { unparseCsv } from "./csv-write.js";
 
 // Rows read between event-loop yields, matching csv-to-xlsx.ts.
 const ROWS_PER_YIELD = 2000;
@@ -339,7 +339,7 @@ export async function xlsxToCsv(
       }
       lastRow = rowNumber;
       if (!hasValue) return;
-      const line = Papa.unparse([cells]);
+      const line = unparseCsv([cells]);
       // Counted per row, so a sheet over the cap stops before another batch is built.
       outputBytes += Buffer.byteLength(line, "utf8") + (outputBytes > 0 ? 2 : 0);
       if (outputBytes > maxOutputBytes) {

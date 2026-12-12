@@ -1,8 +1,8 @@
 ---
 description: "將 PDF 中的表格擷取到 Excel 活頁簿或 CSV 檔案。"
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 8ec3690e3b0b
+i18n_output_hash: a9b02e69e243
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - 這是長時間執行的工具：單一檔案傳回 `202` 和 `jobId`，進度從 `/api/v1/jobs/{jobId}/progress` 推送。
 - 表格偵測會讀取 PDF 在儲存格周圍繪製的線條。僅靠間距分隔的表格可能傳回合併或分割的儲存格，也可能完全找不到；`text` 模式是這類頁面的誠實退路。OCR 不屬於此工具，掃描頁面需要先經過 [PDF OCR](./ocr-pdf)。
 - 儲存格以文字寫入，因此前導零和較長的帳號不會遺失。開啟檔案後，Excel 可能會提示轉換看似數值的儲存格。
+- 使用 `csv` 輸出時，以 `=`、`+`、`-` 或 `@` 開頭的儲存格會在前面加上撇號，讓 Excel 和 LibreOffice 把它顯示為文字，而不是當作公式執行。`-3` 這類一般數字保持原樣。`xlsx` 輸出本來就把每個儲存格存為文字。
 - 只有帶文字層且偵測到表格的頁面才會成為工作表。當每一頁都是掃描件時，請求會失敗並傳回提供 OCR 的 `NO_TEXT_LAYER` 422；當頁面有文字但沒有帶線條的表格時，會失敗並傳回指出 `text` 模式的 422。混合文件中被略過的頁面會計入 `scannedPages` 欄位。
 - 回應中的 `sheets`、`tables` 和 `pages` 欄位說明擷取了多少內容。

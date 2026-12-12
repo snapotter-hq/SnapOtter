@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
-import Papa from "papaparse";
 import { z } from "zod";
 import { csvParseFailure, parseCsvWithHeader } from "../../lib/csv-parse.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -114,7 +114,7 @@ export function rowsToCsv(rows: Record<string, unknown>[]): string {
       "JSON rows have no fields, so there are no CSV columns to write",
     );
   }
-  return Papa.unparse(flattened, { columns });
+  return unparseCsv(flattened, { columns });
 }
 
 export function registerCsvJson(app: FastifyInstance) {

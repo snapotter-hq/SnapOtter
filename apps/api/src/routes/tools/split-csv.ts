@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import Papa from "papaparse";
 import { z } from "zod";
 import { csvParseFailure } from "../../lib/csv-parse.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -57,7 +58,7 @@ export function registerSplitCsv(app: FastifyInstance) {
       const partPaths: string[] = [];
       for (let i = 0; i < chunks.length; i++) {
         const rows = settings.keepHeader ? [header, ...chunks[i]] : chunks[i];
-        const csv = Papa.unparse(rows);
+        const csv = unparseCsv(rows);
         const partPath = join(ctx.scratchDir, `part-${i + 1}.csv`);
         await writeFile(partPath, csv, "utf8");
         partPaths.push(partPath);
