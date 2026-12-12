@@ -1,8 +1,9 @@
 ---
 description: "Fyll fälten med en suddig kopia av videon."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 5e6753613e73
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: cd7721ed7555
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Högre oskärpevärden ger en mjukare, mer abstrakt bakgrund. Lägre värden behåller mer synliga detaljer.
-- Om videon redan matchar målbildförhållandet returneras filen oförändrad.
+- Om källan redan matchar målförhållandet finns det inga fält att fylla och utdata behåller källans mått.
 - För enfärgad utfyllnad, använd verktyget Aspect Pad istället.

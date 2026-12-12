@@ -1,8 +1,9 @@
 ---
 description: "Vul balken met een vervaagde kopie van de video."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: c8a237fa270a
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 0b8a2a58ae87
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Hogere vervagingswaarden produceren een zachtere, abstractere achtergrond. Lagere waarden houden meer detail zichtbaar.
-- Als de video al overeenkomt met de doelbeeldverhouding, wordt het bestand ongewijzigd teruggegeven.
+- Als de bron al overeenkomt met de doelverhouding, zijn er geen balken te vullen en behoudt de uitvoer de afmetingen van de bron.
 - Gebruik voor opvulling in een effen kleur in plaats daarvan het hulpmiddel Aspect Pad.

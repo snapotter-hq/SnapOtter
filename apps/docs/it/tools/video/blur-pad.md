@@ -1,8 +1,9 @@
 ---
 description: "Riempi le barre con una copia sfocata del video."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 714320713dfd
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 9c7f7d7c3e4e
+i18n_hash_version: 2
 ---
 
 # Riempimento sfocato {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Valori di sfocatura più alti producono uno sfondo più morbido e astratto. Valori più bassi mantengono visibili più dettagli.
-- Se il video corrisponde già al rapporto d'aspetto di destinazione, il file viene restituito invariato.
+- Se la sorgente corrisponde già al rapporto di destinazione, non ci sono barre da riempire e l'output mantiene le dimensioni della sorgente.
 - Per un riempimento a tinta unita, usa invece lo strumento Aspect Pad.

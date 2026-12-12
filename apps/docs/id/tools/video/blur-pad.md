@@ -1,8 +1,9 @@
 ---
 description: "Isi bilah dengan salinan video yang diburamkan."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 8e02d63b8195
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 2f14836eff8b
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Nilai blur yang lebih tinggi menghasilkan latar belakang yang lebih lembut dan abstrak. Nilai yang lebih rendah mempertahankan lebih banyak detail yang terlihat.
-- Jika video sudah cocok dengan rasio aspek target, file dikembalikan tanpa perubahan.
+- Jika sumber sudah cocok dengan rasio target, tidak ada bilah yang perlu diisi dan output mempertahankan dimensi sumber.
 - Untuk padding berwarna solid, gunakan alat Aspect Pad.

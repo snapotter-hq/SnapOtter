@@ -1,8 +1,9 @@
 ---
 description: "Çubukları videonun bulanık bir kopyasıyla doldurun."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 9f0db7aa1246
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 0cf1597bc087
+i18n_hash_version: 2
 ---
 
 # Bulanık Dolgu {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notlar {#notes}
 
 - Daha yüksek bulanıklık değerleri daha yumuşak, daha soyut bir arka plan üretir. Daha düşük değerler daha fazla ayrıntıyı görünür tutar.
-- Video zaten hedef en boy oranıyla eşleşiyorsa, dosya değiştirilmeden döndürülür.
+- Kaynak zaten hedef oranla eşleşiyorsa doldurulacak çubuk yoktur ve çıktı kaynağın boyutlarını korur.
 - Düz renkli dolgu için bunun yerine En Boy Dolgusu aracını kullanın.

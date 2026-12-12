@@ -1,8 +1,9 @@
 ---
 description: "Remplir les bandes avec une copie floue de la vidéo."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: c8728e6d484f
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 30eb7767875f
+i18n_hash_version: 2
 ---
 
 # Remplissage flou {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Remarques {#notes}
 
 - Des valeurs de flou plus élevées produisent un arrière-plan plus doux et plus abstrait. Des valeurs plus basses conservent plus de détails visibles.
-- Si la vidéo correspond déjà au format d'image cible, le fichier est renvoyé inchangé.
+- Si la source correspond déjà au format cible, il n'y a aucune bande à remplir et la sortie conserve les dimensions de la source.
 - Pour un remplissage de couleur unie, utilisez plutôt l'outil Remplissage de format.

@@ -1,8 +1,9 @@
 ---
 description: "Rellena las barras con una copia difuminada del vídeo."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 2f7c0cc38941
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: f621a5eb7fde
+i18n_hash_version: 2
 ---
 
 # Relleno difuminado {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Los valores de desenfoque más altos producen un fondo más suave y abstracto. Los valores más bajos mantienen más detalle visible.
-- Si el vídeo ya coincide con la relación de aspecto objetivo, el archivo se devuelve sin cambios.
+- Si el origen ya coincide con la relación objetivo, no hay barras que rellenar y la salida conserva las dimensiones del origen.
 - Para un relleno de color sólido, usa la herramienta Aspect Pad en su lugar.

@@ -1,8 +1,9 @@
 ---
 description: "動画のぼかしたコピーでバーを埋めます。"
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: c8ddd78019fa
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: f9ff85b0c517
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - ぼかしの値を大きくすると、より柔らかく抽象的な背景になります。値を小さくすると、より多くのディテールが見えたままになります。
-- 動画がすでに目標のアスペクト比に一致している場合、ファイルは変更されずに返されます。
+- 元の動画がすでに目標比率と一致している場合、埋めるバーはなく、出力は元のサイズを保ちます。
 - 単色パディングにする場合は、代わりに Aspect Pad ツールを使用してください。
