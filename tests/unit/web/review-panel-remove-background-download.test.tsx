@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { en } from "@snapotter/shared/i18n/en.js";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,5 +60,20 @@ describe("ReviewPanel download for remove-background (#5712)", () => {
   it("is unchanged for other tools", () => {
     const { container } = renderPanel("resize");
     expect(container.querySelector("[data-download-button]")).not.toBeNull();
+  });
+
+  // The panel's own Save to Files link uploads the Phase 1 PNG, so a WebP
+  // choice was saved as a PNG (#6014). The settings panel offers its own link.
+  it("offers no Save to Files link of the Phase 1 PNG for a single file", () => {
+    renderPanel("remove-background");
+    expect(screen.queryByText(en.toolPage.saveToFiles)).toBeNull();
+  });
+
+  it("keeps Save to Files for a batch and for other tools", () => {
+    renderPanel("remove-background", 3);
+    expect(screen.getByText(en.toolPage.saveToFiles)).toBeTruthy();
+    cleanup();
+    renderPanel("resize");
+    expect(screen.getByText(en.toolPage.saveToFiles)).toBeTruthy();
   });
 });
