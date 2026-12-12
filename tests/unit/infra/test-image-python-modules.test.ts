@@ -68,12 +68,19 @@ function extendedMatrixSteps(): WorkflowStep[] {
   return nightly.jobs["extended-matrix"]?.steps ?? [];
 }
 
+function integrationSteps(): WorkflowStep[] {
+  const ci = load(read(".github/workflows/ci.yml")) as {
+    jobs: Record<string, { steps?: WorkflowStep[] }>;
+  };
+  return ci.jobs["test-integration"]?.steps ?? [];
+}
+
 const GUARD_FILE = "tests/unit/infra/test-image-python-modules.test.ts";
 
 // Production Python modules whose integration suites tests/helpers/python-gate.ts
-// skips when it can't import them. PR CI shards install none of them, so the
-// Docker test image runs all of them and the nightly extended-matrix lane runs
-// the first three, against the versions users actually get (#1610, #1612, #1174).
+// skips when it can't import them. The Docker test image, the PR Integration
+// shards and (for the first three) the nightly extended-matrix lane install
+// them, against the versions users actually get (#1610, #1612, #1174, #4444).
 interface GatedModule {
   pkg: string;
   module: string;
@@ -90,8 +97,8 @@ const GATED_MODULES: readonly GatedModule[] = [
   { pkg: "pdf2docx", module: "pdf2docx", require: "REQUIRE_PYTHON_PDF2DOCX", nightly: true },
   // The doc suites gate WeasyPrint on weasyprint.urls.URLFetcher as well as the
   // package: an old build imports fine and then fails every conversion
-  // (#5077). Only the Docker lane installs these two today; #4444 covers the
-  // CI shards and nightly.
+  // (#5077). The Docker lane and the PR shards install it; the nightly
+  // extended-matrix lane still does not (#6088).
   {
     pkg: "weasyprint",
     module: "weasyprint",
@@ -198,6 +205,58 @@ describe("nightly extended-matrix lane Python modules", () => {
     expect(integration).toBeGreaterThan(guard);
     for (const { require } of NIGHTLY_GATED_MODULES) {
       expect(steps[guard]?.env?.[require], `${require} on the guard step`).toBe("1");
+    }
+  });
+});
+
+// Every PR. The shards installed no Python modules before #4444, so every
+// suite gated on one of them skipped in all six shards and the run still
+// reported green.
+describe("PR integration shard Python modules", () => {
+  const steps = () => integrationSteps();
+  const venvPins = () =>
+    pipPins(
+      steps()
+        .map((step) => step.run ?? "")
+        .join("\n"),
+      ".venv/bin/pip",
+    );
+
+  it("installs every gated module into the repo-root .venv at the production pins", () => {
+    // tests/helpers/python-gate.ts resolves <repo>/.venv/bin/python3 first, so
+    // the venv has to sit at the repository root, not under a package.
+    expect(steps().some((step) => /python3? -m venv \.venv(\s|$)/.test(step.run ?? ""))).toBe(true);
+    const pins = venvPins();
+    for (const { pkg } of GATED_MODULES) {
+      expect(pins.has(pkg), `test-integration should pip install ${pkg} into .venv`).toBe(true);
+    }
+    const production = productionPins();
+    for (const [name, version] of pins) {
+      expect(version, `${name} in ci.yml vs docker/Dockerfile`).toBe(production.get(name));
+    }
+  });
+
+  it("fails the shard when a gated module won't import", () => {
+    const install = steps().find((step) => /\.venv\/bin\/pip install/.test(step.run ?? ""));
+    const check = (install?.run ?? "").match(/\.venv\/bin\/python -c "import ([^"]+)"/);
+    expect(check, "the install step should import-check the venv").not.toBeNull();
+    const imported = (check?.[1] ?? "").split(",").map((name) => name.trim());
+    for (const { module } of GATED_MODULES) expect(imported).toContain(module);
+  });
+
+  it("proves the gate opened before the integration run, with every REQUIRE_* set", () => {
+    // The shard only runs tests/integration, so this guard file would never see
+    // its REQUIRE_* variables unless the shard runs it on its own.
+    const install = steps().findIndex((step) => /\.venv\/bin\/pip install/.test(step.run ?? ""));
+    const guard = steps().findIndex((step) => (step.run ?? "").includes(GUARD_FILE));
+    const integration = steps().findIndex((step) =>
+      /vitest run tests\/integration\//.test(step.run ?? ""),
+    );
+    expect(install).toBeGreaterThanOrEqual(0);
+    expect(guard).toBeGreaterThan(install);
+    expect(integration).toBeGreaterThan(guard);
+    for (const { require } of GATED_MODULES) {
+      expect(steps()[guard]?.env?.[require], `${require} on the guard step`).toBe("1");
     }
   });
 });

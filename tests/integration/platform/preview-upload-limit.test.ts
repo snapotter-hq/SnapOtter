@@ -6,7 +6,7 @@
  * limit is a client error and must answer 413.
  *
  * The request fails while the body is still being read, before ffmpeg is
- * spawned, so this runs on CI shards that have no ffmpeg.
+ * spawned, so this runs even where ffmpeg is absent.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resolveFfmpeg } from "../../../packages/media-engine/src/binaries.js";

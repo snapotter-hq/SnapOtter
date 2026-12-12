@@ -1,6 +1,7 @@
-// pdf-to-markdown integration suite (#1096). Needs PyMuPDF, so it skips on CI
-// shards and runs on the fleet. The tool has executionHint "long", so a single
-// file returns 202 and the result is read off the durable job row.
+// pdf-to-markdown integration suite (#1096). Needs PyMuPDF, which the PR
+// Integration shards, the Docker test image and the fleet all install. The tool
+// has executionHint "long", so a single file returns 202 and the result is read
+// off the durable job row.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";

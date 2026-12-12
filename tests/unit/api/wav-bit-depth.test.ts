@@ -10,9 +10,9 @@ import type { MediaStreamInfo } from "../../../packages/media-engine/src/index.j
  * follows the source's probed bit depth.
  *
  * The routes are closures handed to createToolRoute, so the factory just
- * records the config. probeMedia and runFfmpeg are replaced, since CI has no
- * ffmpeg (the convert-audio and merge-audio integration tests cover the real
- * binary).
+ * records the config. probeMedia and runFfmpeg are replaced, since the Unit
+ * Tests shards have no ffmpeg (the convert-audio and merge-audio integration
+ * tests cover the real binary).
  */
 
 type RouteConfig = {
