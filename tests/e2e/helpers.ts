@@ -381,16 +381,18 @@ export async function isAiSidecarRunning(page: Page): Promise<boolean> {
  * sometimes fires no requestAnimationFrame callbacks (measured 0 over a second,
  * #5655) even though the page is visible, and the stable half of the default
  * click waits for two frames, so the click hangs until the test times out.
- * Confirm the element is present and enabled, then force the click. Retried a
- * bounded number of times so a transient detach recovers.
+ * Wait for the element to be visible and enabled (these checks poll without
+ * frames), then force the click. Each attempt waits: right after a navigation
+ * the control may not have rendered yet, and checking only once made all three
+ * attempts fail instantly (#5605). Retried a bounded number of times so a
+ * transient detach recovers.
  */
 async function clickWithoutStability(locator: Locator, label: string): Promise<void> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    if ((await locator.count()) === 0 || !(await locator.isEnabled().catch(() => false))) {
-      continue;
-    }
     try {
+      await expect(locator).toBeVisible({ timeout: 10_000 });
+      await expect(locator).toBeEnabled({ timeout: 5_000 });
       await locator.click({ force: true, timeout: 5_000 });
       return;
     } catch (error) {
@@ -398,8 +400,8 @@ async function clickWithoutStability(locator: Locator, label: string): Promise<v
     }
   }
   throw new Error(
-    `Could not click ${label} after 3 attempts; it was detached or disabled. ` +
-      `The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
+    `Could not click ${label} after 3 attempts; it never became visible and enabled, or ` +
+      `detached. The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
       `Last error: ${String(lastError)}`,
   );
 }

@@ -1,4 +1,4 @@
-import { expect, openSettings, test } from "./helpers";
+import { expect, openSettings, putSettings, test } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // Settings Dialog -- Tools tab (enable/disable) and Usage tab
@@ -82,6 +82,13 @@ test.describe("GUI Settings - Tools Tab (additional)", () => {
 });
 
 test.describe("GUI Settings - Tools Tab (toggle visibility)", () => {
+  // These tests clean up through the UI at their end, which never runs once a
+  // step fails. A tool left disabled breaks every later serial spec that opens
+  // it (#5605), so reset the list through the API whatever happened.
+  test.afterEach(async ({ page }) => {
+    expect((await putSettings(page, { disabledTools: "[]" })).ok).toBe(true);
+  });
+
   test("disabling a tool and saving hides it from the catalog and tool page", async ({
     loggedInPage: page,
   }) => {
