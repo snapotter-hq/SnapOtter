@@ -13,6 +13,7 @@ const envKeys = [
   "PLAYWRIGHT_DEMO_URL",
   "PLAYWRIGHT_DOCS_PORT",
   "PLAYWRIGHT_DOCS_URL",
+  "PLAYWRIGHT_DOCS_WEBSERVER_TIMEOUT_MS",
   "PLAYWRIGHT_EDITOR_API_PORT",
   "PLAYWRIGHT_EDITOR_API_URL",
   "PLAYWRIGHT_EDITOR_WEB_PORT",
@@ -133,6 +134,24 @@ describe("surface harnesses serve built output, never a dev server", () => {
     expect(command).not.toMatch(/seed-|fixtures\//);
     expect(command).not.toMatch(/\brm\b/);
     expect(fs.existsSync(path.join(root, "tests/e2e-docs/fixtures"))).toBe(false);
+  });
+
+  test("the docs harness defaults to a 30 minute build budget and clamps an explicit override", async () => {
+    const load = async (value?: string) => {
+      const config = await loadConfig("../../playwright.docs.config.js", {
+        PLAYWRIGHT_DOCS_PORT: "44375",
+        PLAYWRIGHT_RUN_ID: "docs_timeout_budget",
+        ...(value === undefined ? {} : { PLAYWRIGHT_DOCS_WEBSERVER_TIMEOUT_MS: value }),
+      });
+      return (config.webServer as { timeout: number }).timeout;
+    };
+
+    // A cold WSL2/Windows build takes over 18 minutes, so the default has to
+    // clear that with headroom (#5739).
+    expect(await load()).toBe(1_800_000);
+    expect(await load("600000")).toBe(600_000);
+    // Above the Node timer ceiling the timer would fire almost immediately.
+    expect(await load("99999999999")).toBe(2_147_483_647);
   });
 });
 
