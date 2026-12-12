@@ -60,6 +60,30 @@ test.describe("Tool processing (core tools)", () => {
     });
   });
 
+  test("uses a result as the next input and undo restores it (#5411)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/rotate");
+    await uploadTestImage(page);
+    await page.getByTestId("rotate-right").click();
+    await page.getByTestId("rotate-submit").click();
+    await waitForProcessing(page);
+    await expect(page.getByTestId("use-result-as-input")).toBeVisible({ timeout: 15_000 });
+
+    await page.getByTestId("use-result-as-input").click();
+
+    // The processed state is gone and the promoted result is the new input.
+    await expect(page.getByTestId("use-result-as-input")).not.toBeVisible();
+    await expect(page.locator("[data-download-button]")).not.toBeVisible();
+    await expect(page.getByTestId("promoted-input-undo")).toBeVisible();
+
+    await page.getByTestId("promoted-input-undo").getByRole("button", { name: "Undo" }).click();
+
+    // Undo restores the source the result came from, panel and all.
+    await expect(page.getByTestId("promoted-input-undo")).not.toBeVisible();
+    await expect(page.locator("[data-download-button]").first()).toBeVisible();
+  });
+
   test("crop processes image", async ({ loggedInPage: page }) => {
     await page.goto("/image/crop");
     await uploadTestImage(page);
