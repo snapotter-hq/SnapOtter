@@ -38,6 +38,7 @@
     "tests/unit/*.mts",
     "tests/unit/ai/**/*",
     "tests/unit/api/**/*",
+    "tests/unit/cli/**/*",
     "tests/unit/docs/**/*",
     "tests/unit/features/**/*",
     "tests/unit/fixtures/**/*",

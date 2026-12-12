@@ -31,6 +31,7 @@
   "scripts": {
     "dev": "turbo dev & ([ -d .local-wiki ] && cd .local-wiki && npm run docs:dev) &",
     "wiki:dev": "cd .local-wiki && npm run docs:dev",
+    "cli": "apps/api/node_modules/.bin/tsx packages/cli/src/main.ts",
     "docs:dev": "pnpm --filter @snapotter/docs docs:dev",
     "i18n:translate": "apps/api/node_modules/.bin/tsx scripts/i18n/translate.mjs",
     "i18n:check": "apps/api/node_modules/.bin/tsx scripts/i18n/check-parity.mjs",
