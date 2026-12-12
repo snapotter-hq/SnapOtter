@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseRedisPin } from "../../../scripts/check-embedded-redis-freshness.mjs";
 import {
+  expectedDebVersion,
   expectedPurl,
   verifyCycloneDX,
   verifySbom,
@@ -11,19 +12,20 @@ import {
 } from "../../../scripts/release/verify-embedded-redis-sbom.mjs";
 
 /**
- * #5834: the embedded Redis is a source build in docker/Dockerfile, so syft's
- * binary classifier is the only thing that records its version in the release
- * SBOMs, and Trivy cannot score the binary from a package database. These
- * assertions pin the shape syft actually emits (checked against the published
- * 2.4.0 image) and the release step that fails a release when it regresses.
+ * #5834: the embedded Redis is a source build in docker/Dockerfile, so the
+ * release SBOMs must name it at the Dockerfile pin. #5878 repackaged the build
+ * as a local deb, so syft now reads it from the dpkg database and Trivy can
+ * score it. These assertions pin the deb shape syft emits (checked against a
+ * probe image) and the release step that fails when the component regresses.
  */
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const dockerfile = readFileSync(path.join(root, "docker/Dockerfile"), "utf8");
 const workflow = readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8");
 const pin = parseRedisPin(dockerfile);
+const debVersion = expectedDebVersion(dockerfile, pin.version);
 
-/** Verbatim shape from `syft scan <image>` with syft 1.42.3. */
+/** Shape syft emits for a locally built deb (purl abbreviated to the stable fields). */
 function cyclonedx(version: string) {
   return {
     bomFormat: "CycloneDX",
@@ -31,13 +33,13 @@ function cyclonedx(version: string) {
     components: [
       { type: "application", name: "snapotter", version: "2.4.0" },
       {
-        type: "binary",
-        name: "redis",
+        type: "library",
+        name: "redis-server",
         version,
-        purl: `pkg:generic/redis@${version}`,
+        purl: expectedPurl(version),
         properties: [
-          { name: "syft:package:foundBy", value: "binary-classifier-cataloger" },
-          { name: "syft:location:0:path", value: "/usr/local/bin/redis-server" },
+          { name: "syft:package:foundBy", value: "dpkg-db-cataloger" },
+          { name: "syft:location:0:path", value: "/var/lib/dpkg/status" },
         ],
       },
       {
@@ -55,14 +57,14 @@ function spdx(version: string) {
     spdxVersion: "SPDX-2.3",
     packages: [
       {
-        SPDXID: "SPDXRef-Package-binary-redis-b7670ea8946cddf6",
-        name: "redis",
+        SPDXID: "SPDXRef-Package-deb-redis-server-b7670ea8946cddf6",
+        name: "redis-server",
         versionInfo: version,
         externalRefs: [
           {
             referenceCategory: "PACKAGE-MANAGER",
             referenceType: "purl",
-            referenceLocator: `pkg:generic/redis@${version}`,
+            referenceLocator: expectedPurl(version),
           },
         ],
       },
@@ -79,47 +81,86 @@ function job(name: string, nextName: string): string {
 }
 
 describe("embedded Redis in the release SBOMs", () => {
-  it("builds the expected component from the Dockerfile pin, not a literal", () => {
+  it("builds the expected deb component from the Dockerfile pin, not a literal", () => {
     expect(pin.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(expectedPurl(pin.version)).toBe(`pkg:generic/redis@${pin.version}`);
+    expect(debVersion).toMatch(/^\d+:\d+\.\d+\.\d+-\d+$/);
+    expect(expectedPurl(debVersion)).toContain(
+      `redis-server@${encodeURIComponent(debVersion)}?distro=ubuntu-24.04&upstream=redis`,
+    );
     expect(pin.sha256).toMatch(/^[a-f0-9]{64}$/);
   });
 
+  it("packages the source build as a dpkg package the scanners can read", () => {
+    // #5878: a bare COPY of the binaries left Trivy with no package database
+    // to scan. The deb has to be built from the same verified binaries, named
+    // the way the Ubuntu tracker names them, and installed rather than copied.
+    expect(dockerfile).toMatch(/dpkg-deb --build --root-owner-group/);
+    expect(dockerfile).toMatch(/Package: redis-server/);
+    expect(dockerfile).toMatch(/Source: redis/);
+    expect(dockerfile).toContain(
+      "Version: ${REDIS_DEB_EPOCH}:${REDIS_VERSION}-${REDIS_DEB_REVISION}",
+    );
+
+    const production = dockerfile.slice(dockerfile.indexOf("AS production"));
+    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis\.deb/);
+    expect(production).toMatch(/dpkg -i [^\n]*redis\.deb/);
+  });
+
+  it("fails when the deb packaging args disappear", () => {
+    expect(() =>
+      expectedDebVersion(dockerfile.replace(/^ARG REDIS_DEB_EPOCH=.*$/m, ""), pin.version),
+    ).toThrow(/REDIS_DEB_EPOCH/);
+    expect(() =>
+      expectedDebVersion(dockerfile.replace(/^ARG REDIS_DEB_REVISION=.*$/m, ""), pin.version),
+    ).toThrow(/REDIS_DEB_REVISION/);
+  });
+
   it("accepts the CycloneDX and SPDX shapes syft emits for the image", () => {
-    expect(verifyCycloneDX(cyclonedx(pin.version), pin).version).toBe(pin.version);
-    expect(verifySpdx(spdx(pin.version), pin).version).toBe(pin.version);
-    expect(verifySbom(cyclonedx(pin.version), pin).purl).toBe(expectedPurl(pin.version));
+    expect(verifyCycloneDX(cyclonedx(debVersion), pin, debVersion).version).toBe(debVersion);
+    expect(verifySpdx(spdx(debVersion), pin, debVersion).version).toBe(debVersion);
+    expect(verifySbom(cyclonedx(debVersion), pin, debVersion).purl).toBe(expectedPurl(debVersion));
   });
 
   it("fails when the Redis component disappears from either format", () => {
-    const noRedis = { ...cyclonedx(pin.version), components: [] };
-    expect(() => verifyCycloneDX(noRedis, pin)).toThrow(/has no "redis" package/);
+    const noRedis = { ...cyclonedx(debVersion), components: [] };
+    expect(() => verifyCycloneDX(noRedis, pin, debVersion)).toThrow(
+      /has no "redis-server" package/,
+    );
 
-    const noPackage = { ...spdx(pin.version), packages: [] };
-    expect(() => verifySpdx(noPackage, pin)).toThrow(/has no "redis" package/);
+    const noPackage = { ...spdx(debVersion), packages: [] };
+    expect(() => verifySpdx(noPackage, pin, debVersion)).toThrow(/has no "redis-server" package/);
   });
 
-  it("fails when the classifier stops reading a version", () => {
+  it("fails when the package database stops carrying a version", () => {
     // A bare file record named redis-server must not satisfy the check, and a
-    // redis package with no version is exactly the regression this guards.
+    // redis-server package with no version is exactly the regression this guards.
     const unversioned = {
-      ...cyclonedx(pin.version),
-      components: [{ type: "binary", name: "redis", purl: "pkg:generic/redis" }],
+      ...cyclonedx(debVersion),
+      components: [{ type: "library", name: "redis-server", purl: "pkg:deb/redis-server" }],
     };
-    expect(() => verifyCycloneDX(unversioned, pin)).toThrow(/without a version/);
+    expect(() => verifyCycloneDX(unversioned, pin, debVersion)).toThrow(/without a version/);
   });
 
   it("fails when the SBOM version drifts from the Dockerfile pin", () => {
-    expect(() => verifyCycloneDX(cyclonedx("8.0.1"), pin)).toThrow(
-      /pins embedded Redis at 8\.0\.1/,
+    const otherVersion = "5:8.0.1-1";
+    expect(() => verifyCycloneDX(cyclonedx(otherVersion), pin, debVersion)).toThrow(
+      /pins embedded Redis at 5:8\.0\.1-1/,
     );
-    expect(() => verifySpdx(spdx("8.0.1"), pin)).toThrow(/pins embedded Redis at 8\.0\.1/);
+    expect(() => verifySpdx(spdx(otherVersion), pin, debVersion)).toThrow(
+      /pins embedded Redis at 5:8\.0\.1-1/,
+    );
   });
 
   it("reports an unrecognised document instead of passing it", () => {
-    expect(() => verifySbom({ artifacts: [] }, pin)).toThrow(/unrecognised SBOM format/);
-    expect(() => verifySbom({ bomFormat: "CycloneDX" }, pin)).toThrow(/has no "redis" package/);
-    expect(() => verifySbom({ spdxVersion: "SPDX-2.3" }, pin)).toThrow(/has no "redis" package/);
+    expect(() => verifySbom({ artifacts: [] }, pin, debVersion)).toThrow(
+      /unrecognised SBOM format/,
+    );
+    expect(() => verifySbom({ bomFormat: "CycloneDX" }, pin, debVersion)).toThrow(
+      /has no "redis-server" package/,
+    );
+    expect(() => verifySbom({ spdxVersion: "SPDX-2.3" }, pin, debVersion)).toThrow(
+      /has no "redis-server" package/,
+    );
   });
 
   it("checks both image SBOMs before they are uploaded or the manifest is built", () => {

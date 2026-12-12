@@ -43,6 +43,11 @@ RUN go mod download all && go mod verify && \
 # redis-server in the image, which fails the same way #734 did.
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
 ARG REDIS_VERSION=8.10.1
+# The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.1 above the
+# 7.0.15 fixes in the 24.04 tracker. Without it every already-patched CVE would
+# look unfixed and fail the release gate. Revision is ours, not Debian's.
+ARG REDIS_DEB_EPOCH=5
+ARG REDIS_DEB_REVISION=1
 RUN set -eux; \
     for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $((i * 15)); done; \
     apt-get install -y --no-install-recommends ca-certificates gcc g++ libc6-dev make; \
@@ -77,6 +82,31 @@ RUN set -eux; \
     # binaries existing is not implied by make succeeding.
     test -x /usr/local/bin/redis-server; \
     test -x /usr/local/bin/redis-cli
+
+# Package the verified binaries into a local deb. A bare COPY left Trivy with
+# no package database to read, so the embedded Redis had no CVE findings
+# (#5878). The package name and Source match Ubuntu's so the tracker lookup
+# lands on the redis source package; no maintainer scripts run redis-server.
+RUN set -eux; \
+    redisDebArch="$(dpkg --print-architecture)"; \
+    install -d /tmp/redis-deb/DEBIAN /tmp/redis-deb/usr/local/bin; \
+    cp /usr/local/bin/redis-server /usr/local/bin/redis-cli /tmp/redis-deb/usr/local/bin/; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-aof; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-rdb; \
+    printf '%s\n' \
+      "Package: redis-server" \
+      "Source: redis" \
+      "Version: ${REDIS_DEB_EPOCH}:${REDIS_VERSION}-${REDIS_DEB_REVISION}" \
+      "Architecture: ${redisDebArch}" \
+      "Maintainer: SnapOtter <snapotter.hq@gmail.com>" \
+      "Section: database" \
+      "Priority: optional" \
+      "Description: Embedded Redis server built from the upstream release" \
+      " Redis from the source build the image has shipped since #734. The" \
+      " package exists so dpkg, syft and Trivy can see the version." \
+      > /tmp/redis-deb/DEBIAN/control; \
+    dpkg-deb --build --root-owner-group /tmp/redis-deb /tmp/redis.deb; \
+    dpkg-deb --info /tmp/redis.deb
 
 # ============================================
 # Stage 1: Build the frontend (Vite + React)
@@ -469,23 +499,23 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # to drag in. Nothing here executes redis-server: PR #519 removed the one step
 # that did, because a cross-build emulates it and jemalloc is what falls over.
 #
-# Being a source build rather than a deb changes how Redis is watched. syft
-# still finds it: its binary classifier reads the version out of
-# /usr/local/bin/redis-server, so the image SBOMs carry
-# pkg:generic/redis@<ARG REDIS_VERSION>. The release workflow asserts that
-# component is present at this pin, so a syft change cannot drop it silently
-# (#5834). The archive SBOM has no Redis entry because the archive ships no
-# Redis binary. Trivy has no data source for a binary outside a package
-# manager, so its vulnerability report does not cover Redis; the scheduled
-# Embedded Redis Freshness workflow is the drift alarm (#961). Dependabot only
-# bumps FROM digests, never REDIS_VERSION, and a bump changes the ARG and the
-# checksum literal above together.
-COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
-# redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
-# is on, and a truncated AOF makes redis-server tell the operator to run
-# redis-check-aof; the apt package used to supply it. COPY would deref them.
-RUN ln -s redis-server /usr/local/bin/redis-check-aof \
-    && ln -s redis-server /usr/local/bin/redis-check-rdb
+# The redis-builder stage packs the same verified binaries into a local deb,
+# and this stage installs it instead of copying them. The deb is the whole
+# point of #5878: dpkg now owns /usr/local/bin/redis-server and redis-cli, so
+# syft reads them from the package database and Trivy matches them against
+# Ubuntu's redis advisories. A bare binary has no data source in Trivy, so the
+# previous COPY left Redis out of the CVE report entirely. The version carries
+# Ubuntu's epoch, so the pin sorts above the distro's patched 7.0.15 builds and
+# only real findings survive.
+#
+# The release workflow asserts the SBOM names this package at the pin, so a
+# syft or packaging change cannot drop it silently (#5834). The archive SBOM
+# has no Redis entry because the archive ships no Redis. Dependabot only bumps
+# FROM digests, never REDIS_VERSION, so the scheduled Embedded Redis Freshness
+# workflow stays the drift alarm (#961); a bump changes the ARG, the checksum
+# literal above, and the deb version together.
+COPY --from=redis-builder /tmp/redis.deb /tmp/redis.deb
+RUN dpkg -i /tmp/redis.deb && rm -f /tmp/redis.deb
 
 # s6-overlay supervises the embedded service tree (postgres + redis + app).
 # Pinned and checksum-verified against repository-controlled literal hashes.

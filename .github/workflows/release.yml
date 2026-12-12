@@ -810,11 +810,11 @@ jobs:
           syft scan "$IMAGE" -o "cyclonedx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.cdx.json"
           syft scan "$IMAGE" -o "spdx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.spdx.json"
 
-      # The embedded Redis is a source build, so its only SBOM record is syft's
-      # binary classifier reading /usr/local/bin/redis-server (#5834). A syft
-      # bump or classifier change would drop it without any other signal, and
-      # Trivy cannot cover the binary from a package database. Fail the release
-      # instead of publishing an SBOM that lost the pin.
+      # The embedded Redis is installed from a local deb (#5878), so syft reads
+      # redis-server out of the dpkg database and both image SBOMs carry it at
+      # the packaged version (#5834). A syft bump or a packaging change would
+      # drop it without any other signal. Fail the release instead of
+      # publishing an SBOM that lost the pin.
       - name: Verify the SBOMs name the embedded Redis pin
         env:
           VERSION: ${{ needs.release.outputs.new_version }}
