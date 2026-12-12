@@ -4,7 +4,9 @@ import type { FastifyInstance } from "fastify";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
+import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
+import { getPermissions } from "../permissions.js";
 import { verifyPassword } from "../plugins/auth.js";
 
 // The literal shipped default, never read from env: the login page's hint
@@ -91,7 +93,17 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/v1/config/auth", async (request) => {
     const config: Record<string, unknown> = {
       authEnabled: env.AUTH_ENABLED,
+      // A restricted no-login role has no shared library, so the web app hides
+      // every library surface and the API refuses them (#778).
+      libraryEnabled: isFileLibraryEnabled(),
     };
+    if (!env.AUTH_ENABLED) {
+      // The web app used to assume admin whenever auth was off. It has to see
+      // the configured role's real permissions so Settings and the admin
+      // sections follow the role, not the auth flag (#778).
+      config.anonymousRole = env.ANONYMOUS_ROLE;
+      config.anonymousPermissions = await getPermissions(env.ANONYMOUS_ROLE);
+    }
     if (env.OIDC_ENABLED) {
       config.oidcEnabled = true;
       config.oidcProviderName = env.OIDC_PROVIDER_NAME || null;

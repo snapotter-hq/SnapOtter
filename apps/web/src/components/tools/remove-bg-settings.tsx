@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
@@ -934,6 +935,7 @@ interface RemoveBgSettingsProps {
 
 export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
   const { files, currentEntry } = useFileStore();
   const {
     processFiles,
@@ -1684,7 +1686,7 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
               className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center justify-center gap-2 hover:bg-primary/90"
             />
           )}
-          {!fromLibrary && (
+          {libraryEnabled && !fromLibrary && (
             <div className="flex justify-center">
               <button
                 type="button"

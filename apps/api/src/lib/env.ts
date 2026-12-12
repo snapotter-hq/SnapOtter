@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { availableParallelism } from "node:os";
-import { SUPPORTED_LOCALES } from "@snapotter/shared";
+import { isValidRoleName, normalizeRoleName, SUPPORTED_LOCALES } from "@snapotter/shared";
 import { z } from "zod";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "./trust-proxy.js";
 
@@ -143,6 +143,21 @@ const envSchema = z
       .enum(["true", "false"])
       .default("true")
       .transform((v) => v === "true"),
+    // The role the synthetic anonymous user gets while AUTH_ENABLED=false. The
+    // default keeps every existing no-login install on admin; a restricted role
+    // lets a public instance run tools without handing out instance settings or
+    // a shared file library (#778). Blank counts as unset.
+    ANONYMOUS_ROLE: z
+      .string()
+      .default("admin")
+      .transform((value) => normalizeRoleName(value) || "admin")
+      .refine(isValidRoleName, {
+        message:
+          "ANONYMOUS_ROLE must be a role name (2-30 lowercase letters, digits, hyphens, or underscores)",
+      })
+      .refine((value) => value !== "disabled" && !value.startsWith("disabled:"), {
+        message: "ANONYMOUS_ROLE cannot name a disabled role",
+      }),
     DEFAULT_USERNAME: z.string().default("admin"),
     DEFAULT_PASSWORD: z.string().default("admin"),
     SKIP_MUST_CHANGE_PASSWORD: z

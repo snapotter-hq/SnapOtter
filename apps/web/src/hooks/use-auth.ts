@@ -12,6 +12,8 @@ interface AuthState {
   username: string | null;
   role: string | null;
   permissions: string[];
+  /** False on a no-login instance whose anonymous role has no shared library. */
+  libraryEnabled: boolean;
   oidcEnabled: boolean;
   oidcProviderName: string | null;
   samlEnabled: boolean;
@@ -46,6 +48,11 @@ const ANON_ADMIN_PERMISSIONS: readonly Permission[] = [
 
 interface AuthConfig {
   authEnabled: boolean;
+  /** Role and permissions of the synthetic user when auth is off (#778). */
+  anonymousRole?: string;
+  anonymousPermissions?: string[];
+  /** False when a restricted no-login role has no shared file library. */
+  libraryEnabled?: boolean;
   oidcEnabled?: boolean;
   oidcProviderName?: string | null;
   samlEnabled?: boolean;
@@ -97,6 +104,7 @@ export function useAuth() {
     username: null,
     role: null,
     permissions: [],
+    libraryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
     samlEnabled: false,
@@ -130,8 +138,12 @@ export function useAuth() {
               isAuthenticated: true,
               mustChangePassword: false,
               username: null,
-              role: "admin",
-              permissions: [...ANON_ADMIN_PERMISSIONS],
+              // The server sends the configured anonymous role and its real
+              // permissions. Older responses without them keep the historical
+              // admin behavior instead of leaving the UI with no permissions.
+              role: config.anonymousRole ?? "admin",
+              permissions: config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS],
+              libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: false,
               oidcProviderName: null,
               samlEnabled: false,
@@ -164,6 +176,7 @@ export function useAuth() {
               username: session.user?.username ?? null,
               role: session.user?.role ?? null,
               permissions: session.user?.permissions ?? [],
+              libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               samlEnabled: config.samlEnabled ?? false,
@@ -194,6 +207,7 @@ export function useAuth() {
               username: null,
               role: null,
               permissions: [],
+              libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               samlEnabled: config.samlEnabled ?? false,

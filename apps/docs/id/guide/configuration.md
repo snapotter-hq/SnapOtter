@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 67b6a86cf791
 i18n_provenance: machine
-i18n_output_hash: a83bf11c515b
+i18n_output_hash: 317aa3ffd53c
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali, yang memberi setiap permintaan hak admin, jadi batasi hanya untuk jaringan tepercaya. |
+| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. |
+| `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna, dan pustaka file bersama dimatikan agar pengunjung tidak pernah melihat file satu sama lain. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
 | `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
 | `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |
 | `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |

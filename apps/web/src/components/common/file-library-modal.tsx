@@ -2,6 +2,7 @@ import { Check, FolderOpen, ImageIcon, Loader2, Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInRouterContext, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import {
   apiListFiles,
@@ -104,6 +105,7 @@ function RouterUploadFilesButton({ onClose, label }: { onClose: () => void; labe
 
 export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalProps) {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
   const inRouter = useInRouterContext();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, open);
@@ -269,7 +271,7 @@ export function FileLibraryModal({ open, onClose, onImport }: FileLibraryModalPr
     }
   }
 
-  if (!open) return null;
+  if (!open || !libraryEnabled) return null;
 
   const allChecked = files.length > 0 && files.every((f) => checkedIds.has(f.id));
 

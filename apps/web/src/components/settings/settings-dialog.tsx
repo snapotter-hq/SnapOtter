@@ -134,7 +134,12 @@ function useNavItems() {
   const { t } = useTranslation();
   return useMemo<NavItem[]>(
     () => [
-      { id: "general", label: t.settings.nav.general, icon: Settings },
+      {
+        id: "general",
+        label: t.settings.nav.general,
+        icon: Settings,
+        requiredPermission: "settings:read",
+      },
       {
         id: "system",
         label: t.settings.nav.systemSettings,
@@ -350,7 +355,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [open, requestClose]);
 
-  if (!open) return null;
+  // Settings follows the settings:read permission rather than the auth flag, so
+  // a restricted no-login role never reaches it (#778).
+  if (!open || !hasPermission("settings:read")) return null;
 
   const discardPrompt = pendingIntent ? (
     <ConfirmDialog

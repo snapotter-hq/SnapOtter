@@ -26,6 +26,7 @@ services:
       # Login seeding and the auth toggle, from your shell or Compose `.env`.
       # Default is 'admin' -- CHANGE THE PASSWORD for any non-local deployment.
       - AUTH_ENABLED=${AUTH_ENABLED:-true}
+      - ANONYMOUS_ROLE=${ANONYMOUS_ROLE:-admin}
       - DEFAULT_USERNAME=${DEFAULT_USERNAME:-admin}
       - DEFAULT_PASSWORD=${DEFAULT_PASSWORD:-admin}
       - SKIP_MUST_CHANGE_PASSWORD=${SKIP_MUST_CHANGE_PASSWORD:-false}
