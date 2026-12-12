@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { unzipSync, zipSync } from "@test/fflate";
 import type { FastifyInstance } from "fastify";
-import { unzipSync, zipSync } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerUnlockOffice } from "../../../apps/api/src/routes/tools/unlock-office.js";
