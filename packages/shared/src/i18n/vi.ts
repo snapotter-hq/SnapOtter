@@ -5183,6 +5183,14 @@ export const vi: TranslationKeys = {
         switchToAreaText: "Chuyển sang văn bản vùng",
         area: "Vùng",
         point: "Điểm",
+        curve: "Cong",
+        curveRadius: "Bán kính cong",
+        curveAngle: "Góc cung",
+        curveTop: "Chữ trên đỉnh cung",
+        curveBottom: "Chữ dưới đáy cung",
+        curveStartOffset: "Độ lệch bắt đầu cong",
+        curveHint:
+          "Chữ cong chỉ định hình cho các chữ viết từ trái sang phải. Các chữ viết khác có thể không nối đúng.",
       },
       transform: {
         unlockAspectRatio: "Mở khóa tỷ lệ khung hình",
@@ -5332,6 +5340,7 @@ export const vi: TranslationKeys = {
           nudge: "Dịch chuyển nhẹ",
           brushStroke: "Nét cọ",
           eraserStroke: "Nét tẩy",
+          editText: "Sửa chữ",
         },
         objectTypes: {
           line: "Đường thẳng",

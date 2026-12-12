@@ -5206,6 +5206,14 @@ export const tr: TranslationKeys = {
         switchToAreaText: "Alan Metnine Geç",
         area: "Alan",
         point: "Nokta",
+        curve: "Eğri",
+        curveRadius: "Eğri yarıçapı",
+        curveAngle: "Yay açısı",
+        curveTop: "Metin yayın üstünde",
+        curveBottom: "Metin yayın altında",
+        curveStartOffset: "Eğri başlangıç kaydırması",
+        curveHint:
+          "Eğri metin yalnızca soldan sağa yazılan alfabeleri şekillendirir. Diğer alfabeler düzgün birleşmeyebilir.",
       },
       transform: {
         unlockAspectRatio: "En boy oranı kilidini aç",
@@ -5356,6 +5364,7 @@ export const tr: TranslationKeys = {
           nudge: "Hafifçe Kaydır",
           brushStroke: "Fırça Darbesi",
           eraserStroke: "Silgi Darbesi",
+          editText: "Metni Düzenle",
         },
         objectTypes: {
           line: "Çizgi",

@@ -5195,6 +5195,14 @@ export const sv: TranslationKeys = {
         switchToAreaText: "Byt till områdestext",
         area: "Område",
         point: "Punkt",
+        curve: "Båge",
+        curveRadius: "Bågradie",
+        curveAngle: "Bågvinkel",
+        curveTop: "Text överst på bågen",
+        curveBottom: "Text nederst på bågen",
+        curveStartOffset: "Bågens startförskjutning",
+        curveHint:
+          "Böjd text formar bara skriftspråk som skrivs från vänster till höger. Andra skriftspråk kan bli felaktigt sammanfogade.",
       },
       transform: {
         unlockAspectRatio: "Lås upp bildförhållande",
@@ -5345,6 +5353,7 @@ export const sv: TranslationKeys = {
           nudge: "Flytta stegvis",
           brushStroke: "Penseldrag",
           eraserStroke: "Suddgummidrag",
+          editText: "Redigera text",
         },
         objectTypes: {
           line: "Linje",

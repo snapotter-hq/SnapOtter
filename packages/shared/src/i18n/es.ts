@@ -5202,6 +5202,14 @@ export const es: TranslationKeys = {
         switchToAreaText: "Cambiar a texto de párrafo",
         area: "Párrafo",
         point: "Punto",
+        curve: "Curva",
+        curveRadius: "Radio de la curva",
+        curveAngle: "Ángulo del arco",
+        curveTop: "Texto en la parte superior del arco",
+        curveBottom: "Texto en la parte inferior del arco",
+        curveStartOffset: "Desplazamiento inicial de la curva",
+        curveHint:
+          "El texto curvado solo da forma a escrituras de izquierda a derecha. Es posible que otros sistemas de escritura no se unan correctamente.",
       },
       transform: {
         unlockAspectRatio: "Desbloquear relación de aspecto",
@@ -5352,6 +5360,7 @@ export const es: TranslationKeys = {
           nudge: "Desplazar",
           brushStroke: "Trazo de pincel",
           eraserStroke: "Trazo de borrador",
+          editText: "Editar texto",
         },
         objectTypes: {
           line: "Línea",

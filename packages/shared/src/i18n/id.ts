@@ -5199,6 +5199,14 @@ export const id: TranslationKeys = {
         switchToAreaText: "Beralih ke Teks Area",
         area: "Area",
         point: "Titik",
+        curve: "Lengkung",
+        curveRadius: "Radius lengkung",
+        curveAngle: "Sudut busur",
+        curveTop: "Teks di atas busur",
+        curveBottom: "Teks di bawah busur",
+        curveStartOffset: "Offset awal lengkung",
+        curveHint:
+          "Teks melengkung hanya membentuk aksara kiri-ke-kanan. Aksara lain mungkin tidak tersambung dengan benar.",
       },
       transform: {
         unlockAspectRatio: "Buka kunci rasio aspek",
@@ -5349,6 +5357,7 @@ export const id: TranslationKeys = {
           nudge: "Geser Sedikit",
           brushStroke: "Goresan Kuas",
           eraserStroke: "Goresan Penghapus",
+          editText: "Edit Teks",
         },
         objectTypes: {
           line: "Garis",

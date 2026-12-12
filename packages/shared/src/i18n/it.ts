@@ -5214,6 +5214,14 @@ export const it: TranslationKeys = {
         switchToAreaText: "Passa a testo area",
         area: "Area",
         point: "Punto",
+        curve: "Curva",
+        curveRadius: "Raggio della curva",
+        curveAngle: "Angolo dell'arco",
+        curveTop: "Testo sopra l'arco",
+        curveBottom: "Testo sotto l'arco",
+        curveStartOffset: "Scostamento iniziale della curva",
+        curveHint:
+          "Il testo curvo dà forma solo alle scritture da sinistra a destra. Le altre scritture potrebbero non unirsi correttamente.",
       },
       transform: {
         unlockAspectRatio: "Sblocca proporzioni",
@@ -5364,6 +5372,7 @@ export const it: TranslationKeys = {
           nudge: "Sposta leggermente",
           brushStroke: "Tratto pennello",
           eraserStroke: "Tratto gomma",
+          editText: "Modifica testo",
         },
         objectTypes: {
           line: "linea",

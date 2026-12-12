@@ -2,6 +2,7 @@ import type Konva from "konva";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Transformer } from "react-konva";
 import { useEditorStore } from "@/stores/editor-store";
+import type { TextAttrs } from "@/types/editor";
 
 // ---------------------------------------------------------------------------
 // Transform state -- position/size/rotation for the options bar
@@ -274,6 +275,26 @@ export function TransformToolTransformer({
       const id = node.id();
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
+
+      const obj = useEditorStore.getState().objects.find((o) => o.id === id);
+
+      // A curved text node is a Konva TextPath, which has no width/height of
+      // its own: its scale is the only sizing handle, so keep it and store it.
+      if (obj?.type === "text" && (obj.attrs as TextAttrs).curve) {
+        if (id) {
+          const curvedAttrs: Record<string, unknown> = {
+            x: node.x(),
+            y: node.y(),
+            rotation: node.rotation(),
+            scaleX,
+            scaleY,
+          };
+          useEditorStore.getState().updateObject(id, curvedAttrs);
+        }
+        onTransformEnd?.(e);
+        return;
+      }
+
       const newW = Math.max(1, node.width() * scaleX);
       const newH = Math.max(1, node.height() * scaleY);
 
@@ -285,7 +306,6 @@ export function TransformToolTransformer({
 
       // Directly update the store with the new attributes
       if (id) {
-        const obj = useEditorStore.getState().objects.find((o) => o.id === id);
         const newAttrs: Record<string, unknown> = {
           x: node.x(),
           y: node.y(),

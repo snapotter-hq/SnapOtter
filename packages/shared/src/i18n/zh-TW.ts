@@ -4844,6 +4844,13 @@ export const zhTW: TranslationKeys = {
         switchToAreaText: "切換為區域文字",
         area: "區域",
         point: "點狀",
+        curve: "曲線",
+        curveRadius: "曲線半徑",
+        curveAngle: "弧線角度",
+        curveTop: "文字在弧線上方",
+        curveBottom: "文字在弧線下方",
+        curveStartOffset: "曲線起始位移",
+        curveHint: "曲線文字僅適用於由左至右書寫的文字。其他文字可能無法正確連寫。",
       },
       transform: {
         unlockAspectRatio: "解除鎖定長寬比",
@@ -4993,6 +5000,7 @@ export const zhTW: TranslationKeys = {
           nudge: "微移",
           brushStroke: "筆刷筆觸",
           eraserStroke: "橡皮擦筆觸",
+          editText: "編輯文字",
         },
         objectTypes: {
           line: "線條",

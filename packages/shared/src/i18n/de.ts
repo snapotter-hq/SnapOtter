@@ -5234,6 +5234,14 @@ export const de: TranslationKeys = {
         switchToAreaText: "Zu Absatztext wechseln",
         area: "Absatz",
         point: "Punkt",
+        curve: "Bogen",
+        curveRadius: "Bogenradius",
+        curveAngle: "Bogenwinkel",
+        curveTop: "Text oben am Bogen",
+        curveBottom: "Text unten am Bogen",
+        curveStartOffset: "Bogenstart-Versatz",
+        curveHint:
+          "Gebogener Text formt nur Links-nach-rechts-Schriften. Andere Schriften werden möglicherweise nicht korrekt verbunden.",
       },
       transform: {
         unlockAspectRatio: "Seitenverhältnis entsperren",
@@ -5384,6 +5392,7 @@ export const de: TranslationKeys = {
           nudge: "Verschieben",
           brushStroke: "Pinselstrich",
           eraserStroke: "Radiergummistrich",
+          editText: "Text bearbeiten",
         },
         objectTypes: {
           line: "Linie",

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { Transformer } from "react-konva";
 import type { SmartGuide } from "@/components/editor/common/smart-guides";
 import { useEditorStore } from "@/stores/editor-store";
+import type { TextAttrs } from "@/types/editor";
 
 // ---------------------------------------------------------------------------
 // Smart guide calculation
@@ -387,14 +388,29 @@ export function useMoveTool(): MoveToolApi {
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
 
+      // Look up the object type to write the correct attributes
+      const obj = useEditorStore.getState().objects.find((o) => o.id === id);
+
+      // A curved text node is a Konva TextPath, which has no width/height of
+      // its own: its scale is the only sizing handle, so keep it and store it.
+      if (obj?.type === "text" && (obj.attrs as TextAttrs).curve) {
+        const curvedAttrs: Record<string, unknown> = {
+          x: node.x(),
+          y: node.y(),
+          rotation: node.rotation(),
+          scaleX,
+          scaleY,
+        };
+        updateObject(id, curvedAttrs);
+        return;
+      }
+
       // Normalize scale into absolute dimensions
       const newWidth = Math.max(1, node.width() * scaleX);
       const newHeight = Math.max(1, node.height() * scaleY);
       node.scaleX(1);
       node.scaleY(1);
 
-      // Look up the object type to write the correct attributes
-      const obj = useEditorStore.getState().objects.find((o) => o.id === id);
       const newAttrs: Record<string, unknown> = {
         x: node.x(),
         y: node.y(),

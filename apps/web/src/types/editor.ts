@@ -88,6 +88,24 @@ export interface EllipseAttrs {
   opacity: number;
 }
 
+/** Which way the glyphs face on the arc: over the top of the circle, or under the bottom. */
+export type TextCurveDirection = "up" | "down";
+
+/**
+ * Layout for curved (path) text, stored on the text object so it survives save,
+ * load and undo. Absent means plain straight text, which is what every project
+ * saved before curved text existed contains.
+ */
+export interface TextCurve {
+  /** Arc radius in document pixels. Larger is flatter. */
+  radius: number;
+  /** How much of the circle the text may run along, in degrees (1 to 360). */
+  angle: number;
+  direction: TextCurveDirection;
+  /** Distance along the arc before the first glyph, in pixels. */
+  startOffset: number;
+}
+
 export interface TextAttrs {
   x: number;
   y: number;
@@ -108,6 +126,7 @@ export interface TextAttrs {
   scaleX?: number;
   scaleY?: number;
   opacity: number;
+  curve?: TextCurve;
 }
 
 export interface ImageAttrs {
@@ -280,7 +299,8 @@ export type HistoryActionId =
   | "pasteInPlace"
   | "nudge"
   | "brushStroke"
-  | "eraserStroke";
+  | "eraserStroke"
+  | "editText";
 
 export type HistoryAction =
   | { id: HistoryActionId }
