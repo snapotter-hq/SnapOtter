@@ -3511,6 +3511,7 @@ export const vi: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Kích thước ô",
+      clampedHint: "Giới hạn ở một nửa cạnh ngắn hơn của vùng chọn để ảnh khảm giữ lưới 2x2.",
       mode: "Chế độ",
       wholeImage: "Toàn bộ ảnh",
       selection: "Vùng chọn",

@@ -3521,6 +3521,8 @@ export const id: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Ukuran Blok",
+      clampedHint:
+        "Dibatasi hingga setengah sisi terpendek pilihan agar mosaik tetap membentuk kisi 2x2.",
       mode: "Mode",
       wholeImage: "Seluruh gambar",
       selection: "Seleksi",

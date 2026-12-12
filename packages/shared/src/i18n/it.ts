@@ -3531,6 +3531,8 @@ export const it: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Dimensione Blocchi",
+      clampedHint:
+        "Limitato alla metà del lato più corto della selezione così il mosaico mantiene una griglia 2x2.",
       mode: "Modalità",
       wholeImage: "Immagine intera",
       selection: "Selezione",

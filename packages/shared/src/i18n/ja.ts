@@ -3475,6 +3475,7 @@ export const ja: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ブロックサイズ",
+      clampedHint: "モザイクが2x2のグリッドを保つよう、選択範囲の短辺の半分に制限されます。",
       mode: "モード",
       wholeImage: "画像全体",
       selection: "選択範囲",

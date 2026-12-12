@@ -3560,6 +3560,8 @@ export const ru: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Размер блока",
+      clampedHint:
+        "Ограничено половиной короткой стороны выделения, чтобы мозаика сохраняла сетку 2x2.",
       mode: "Режим",
       wholeImage: "Всё изображение",
       selection: "Выделение",

@@ -1,5 +1,6 @@
+import { clampRegionBlockSize } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
-import { clampRegionBlockSize } from "../../../apps/api/src/lib/pixelate-region.js";
+import { clampRegionBlockSize as apiClampRegionBlockSize } from "../../../apps/api/src/lib/pixelate-region.js";
 
 describe("clampRegionBlockSize", () => {
   it("keeps a block that already leaves a grid", () => {
@@ -16,5 +17,9 @@ describe("clampRegionBlockSize", () => {
   it("never goes below the minimum block", () => {
     expect(clampRegionBlockSize(12, 2, 2)).toBe(2);
     expect(clampRegionBlockSize(2, 1, 1)).toBe(2);
+  });
+
+  it("is the same clamp the API route imports", () => {
+    expect(apiClampRegionBlockSize).toBe(clampRegionBlockSize);
   });
 });

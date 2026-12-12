@@ -3188,6 +3188,7 @@ export const zhTW: TranslationKeys = {
     },
     pixelate: {
       blockSize: "區塊大小",
+      clampedHint: "限制為選取範圍較短邊的一半，以保持馬賽克為 2x2 網格。",
       mode: "模式",
       wholeImage: "整張影像",
       selection: "選取範圍",

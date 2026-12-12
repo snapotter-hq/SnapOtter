@@ -3456,6 +3456,7 @@ export const th: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ขนาดบล็อก",
+      clampedHint: "จำกัดไว้ที่ครึ่งหนึ่งของด้านที่สั้นกว่าของพื้นที่ที่เลือก เพื่อให้โมเสกยังคงเป็นตาราง 2x2",
       mode: "โหมด",
       wholeImage: "ทั้งภาพ",
       selection: "พื้นที่ที่เลือก",

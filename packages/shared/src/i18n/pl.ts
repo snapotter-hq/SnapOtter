@@ -3557,6 +3557,8 @@ export const pl: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Rozmiar bloku",
+      clampedHint:
+        "Ograniczone do połowy krótszego boku zaznaczenia, aby mozaika zachowała siatkę 2x2.",
       mode: "Tryb",
       wholeImage: "Cały obraz",
       selection: "Zaznaczenie",

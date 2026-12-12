@@ -3456,6 +3456,7 @@ export const en = {
     },
     pixelate: {
       blockSize: "Block Size",
+      clampedHint: "Capped to half the selection's shorter side so the mosaic keeps a 2x2 grid.",
       mode: "Mode",
       wholeImage: "Whole image",
       selection: "Selection",

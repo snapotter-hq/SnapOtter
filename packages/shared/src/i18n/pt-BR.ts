@@ -3525,6 +3525,8 @@ export const ptBR: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Tamanho do bloco",
+      clampedHint:
+        "Limitado à metade do lado mais curto da seleção para que o mosaico mantenha uma grade 2x2.",
       mode: "Modo",
       wholeImage: "Imagem inteira",
       selection: "Seleção",
