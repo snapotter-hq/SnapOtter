@@ -533,6 +533,7 @@ function ToolPageContent({
     navigatePrev,
     currentEntry,
     lastSavedLibraryFileId,
+    promotionStack,
   } = useFileStore();
   const isMobile = useMobile();
   const hasMultiple = entries.length > 1;
@@ -809,6 +810,18 @@ function ToolPageContent({
     undoProcessing();
     setEraserSliderInitPos(null);
   }, [allowIntake, undoProcessing]);
+
+  // One promoted result per entry can be undone; the stack holds every pass.
+  const canUndoPromotion = currentEntry
+    ? promotionStack.some((step) => step.entryId === currentEntry.id)
+    : false;
+  const handleUndoPromotion = useCallback(() => {
+    if (!allowIntake()) return;
+    const entryId = useFileStore.getState().currentEntry?.id;
+    if (!entryId) return;
+    useFileStore.getState().undoPromotion(entryId);
+    setEraserSliderInitPos(null);
+  }, [allowIntake]);
 
   const startOver = useCallback(() => {
     if (!allowIntake()) return;
@@ -1732,6 +1745,22 @@ function ToolPageContent({
               onClear={handleClearAll}
               onAddMore={handleAddMore}
             />
+          </div>
+        )}
+
+        {canUndoPromotion && (
+          <div
+            data-testid="promoted-input-undo"
+            className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs"
+          >
+            <span className="text-muted-foreground">{t.reviewPanel.useAsInputActive}</span>
+            <button
+              type="button"
+              onClick={handleUndoPromotion}
+              className="shrink-0 font-medium text-primary-ink hover:text-primary-ink-strong"
+            >
+              {t.reviewPanel.undoButton}
+            </button>
           </div>
         )}
 
