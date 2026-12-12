@@ -1,8 +1,9 @@
 ---
 description: "Ajoute des bordures, des marges, des coins arrondis et des ombres portées aux images dans un ordre prévisible et contrôlable."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: ac03317786ec
+i18n_output_hash: 875948a54494
+i18n_hash_version: 2
 ---
 
 # Bordure et cadre {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Utilise la fabrique standard `createToolRoute`. Accepte un seul fichier image via un téléversement multipart.
 - Prend en charge les formats d'entrée HEIC, RAW, PSD et SVG (décodés automatiquement).
 - Ordre de traitement : la marge est ajoutée en premier, puis la bordure l'entoure, puis le rayon des coins est appliqué, puis l'ombre est composée.
-- Lorsque `cornerRadius` ou `shadow` est activé, la sortie est forcée en PNG (quel que soit le format d'entrée) afin de préserver la transparence. Les formats prenant en charge la couche alpha (PNG, WebP, AVIF) conservent leur format d'origine.
+- Lorsque `cornerRadius` ou `shadow` est activé sur un format sans canal alpha complet, les images fixes sont converties en PNG et les entrées animées en WebP animé afin de préserver à la fois le canal alpha 8 bits et les images de l'animation. Les formats prenant déjà en charge l'alpha (PNG, WebP, AVIF et TIFF multipage) conservent leur format d'origine.
 - L'ombre tient compte de la forme : elle suit les coins arrondis au lieu de créer une ombre rectangulaire.
 - Régler `borderWidth` sur 0 en n'utilisant que `cornerRadius` + `shadow` crée un effet d'ombre arrondie sans cadre.

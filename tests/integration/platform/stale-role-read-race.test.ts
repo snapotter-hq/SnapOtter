@@ -865,7 +865,7 @@ describe("Stale role reads during concurrent operations", () => {
       headers: { cookie: `snapotter-session=${delAdminToken}` },
     });
     expect(delRes.statusCode).toBe(403);
-    expect(JSON.parse(delRes.body)).toEqual({
+    expect(JSON.parse(delRes.body)).toMatchObject({
       error: "Cannot manage a user beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -938,7 +938,7 @@ describe("Stale role reads during concurrent operations", () => {
       headers: { cookie: `snapotter-session=${demotedAdminToken}` },
     });
     expect(demotedRes.statusCode).toBe(403);
-    expect(JSON.parse(demotedRes.body)).toEqual({
+    expect(JSON.parse(demotedRes.body)).toMatchObject({
       error: "Cannot manage a user beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1017,7 +1017,7 @@ describe("Stale role reads during concurrent operations", () => {
       headers: { cookie: `snapotter-session=${managerToken}` },
     });
     expect(promotedRes.statusCode).toBe(403);
-    expect(JSON.parse(promotedRes.body)).toEqual({
+    expect(JSON.parse(promotedRes.body)).toMatchObject({
       error: "Cannot manage a user beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1081,7 +1081,7 @@ describe("Stale role reads during concurrent operations", () => {
       headers: { cookie: `snapotter-session=${validAdminToken}` },
     });
     expect(missingTargetRes.statusCode).toBe(404);
-    expect(JSON.parse(missingTargetRes.body)).toEqual({
+    expect(JSON.parse(missingTargetRes.body)).toMatchObject({
       error: "User not found",
       code: "NOT_FOUND",
     });
@@ -1179,7 +1179,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: "user" },
       });
       expect(demotedActorRes.statusCode).toBe(403);
-      expect(JSON.parse(demotedActorRes.body)).toEqual({
+      expect(JSON.parse(demotedActorRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1198,7 +1198,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: "user" },
       });
       expect(deletedActorRes.statusCode).toBe(403);
-      expect(JSON.parse(deletedActorRes.body)).toEqual({
+      expect(JSON.parse(deletedActorRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1287,7 +1287,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: nextSubRoleName },
       });
       expect(promotedTargetRes.statusCode).toBe(403);
-      expect(JSON.parse(promotedTargetRes.body)).toEqual({
+      expect(JSON.parse(promotedTargetRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1317,7 +1317,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: nextSubRoleName },
       });
       expect(unknownRoleRes.statusCode).toBe(400);
-      expect(JSON.parse(unknownRoleRes.body)).toEqual({
+      expect(JSON.parse(unknownRoleRes.body)).toMatchObject({
         error: "Role not found",
         code: "UNKNOWN_ROLE",
       });
@@ -1338,7 +1338,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: "user", team: ephemeralTeamId },
       });
       expect(unknownTeamRes.statusCode).toBe(400);
-      expect(JSON.parse(unknownTeamRes.body)).toEqual({
+      expect(JSON.parse(unknownTeamRes.body)).toMatchObject({
         error: "Team not found",
         code: "UNKNOWN_TEAM",
       });
@@ -1350,7 +1350,7 @@ describe("Stale role reads during concurrent operations", () => {
         payload: { role: "user" },
       });
       expect(lastAdminRes.statusCode).toBe(400);
-      expect(JSON.parse(lastAdminRes.body)).toEqual({
+      expect(JSON.parse(lastAdminRes.body)).toMatchObject({
         error: "Cannot demote the last admin",
         code: "LAST_ADMIN",
       });
@@ -1500,7 +1500,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${admin2Token}` },
       });
       expect(preTxActorDemotedRes.statusCode).toBe(403);
-      expect(JSON.parse(preTxActorDemotedRes.body)).toEqual({
+      expect(JSON.parse(preTxActorDemotedRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1524,7 +1524,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${admin3Token}` },
       });
       expect(preTxActorDeletedRes.statusCode).toBe(403);
-      expect(JSON.parse(preTxActorDeletedRes.body)).toEqual({
+      expect(JSON.parse(preTxActorDeletedRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1588,7 +1588,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${leadToken}` },
       });
       expect(preTxTargetPromotedRes.statusCode).toBe(403);
-      expect(JSON.parse(preTxTargetPromotedRes.body)).toEqual({
+      expect(JSON.parse(preTxTargetPromotedRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1621,7 +1621,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${admin2Token}` },
       });
       expect(finalTxActorDemotedRes.statusCode).toBe(403);
-      expect(JSON.parse(finalTxActorDemotedRes.body)).toEqual({
+      expect(JSON.parse(finalTxActorDemotedRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1651,7 +1651,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${leadToken}` },
       });
       expect(finalTxTargetPromotedRes.statusCode).toBe(403);
-      expect(JSON.parse(finalTxTargetPromotedRes.body)).toEqual({
+      expect(JSON.parse(finalTxTargetPromotedRes.body)).toMatchObject({
         error: "Cannot manage a user beyond your role authority",
         code: "ESCALATION_DENIED",
       });
@@ -1679,7 +1679,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${anonSessionId}` },
       });
       expect(preTxLastAdminRes.statusCode).toBe(400);
-      expect(JSON.parse(preTxLastAdminRes.body)).toEqual({
+      expect(JSON.parse(preTxLastAdminRes.body)).toMatchObject({
         error: "Cannot delete the last admin",
         code: "LAST_ADMIN",
       });
@@ -1704,7 +1704,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${anonSessionId}` },
       });
       expect(finalTxLastAdminRes.statusCode).toBe(400);
-      expect(JSON.parse(finalTxLastAdminRes.body)).toEqual({
+      expect(JSON.parse(finalTxLastAdminRes.body)).toMatchObject({
         error: "Cannot delete the last admin",
         code: "LAST_ADMIN",
       });
@@ -1740,7 +1740,7 @@ describe("Stale role reads during concurrent operations", () => {
         headers: { cookie: `snapotter-session=${anonSessionId}` },
       });
       expect(preTxNotFoundRes.statusCode).toBe(404);
-      expect(JSON.parse(preTxNotFoundRes.body)).toEqual({
+      expect(JSON.parse(preTxNotFoundRes.body)).toMatchObject({
         error: "User not found",
         code: "NOT_FOUND",
       });

@@ -1,8 +1,9 @@
 ---
 description: "Обрізання зображення до центрованого кола з прозорими кутами."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 7d99593a8739
+i18n_output_hash: 00b2ca4f937c
+i18n_hash_version: 2
 ---
 
 # Обрізання по колу {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Примітки {#notes}
 
-- Вихідний формат завжди PNG для збереження прозорих кутів (якщо `background` не встановлено на суцільний колір).
+- Для статичних зображень вихідний файл зберігається у PNG (`_circle.png`), а для багатокадрових вхідних файлів в анімований WebP (`_circle.webp`): обидва формати зберігають 8-бітний альфа-канал для прозорих кутів, а WebP також зберігає всі кадри анімації (розширення файлу залежить від кількості кадрів у вхідному файлі).
 - Коло вписується в коротший вимір зображення. Використовуйте `zoom` для щільнішого обрізання та `offsetX`/`offsetY` для зсуву видимої області.
 - Коли надано `outputSize`, результат змінюється до цього квадратного розміру після обрізання.
 - Вхідні дані HEIC, RAW, PSD та SVG автоматично декодуються перед обробкою.

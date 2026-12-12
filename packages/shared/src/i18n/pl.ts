@@ -3557,6 +3557,8 @@ export const pl: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Rozmiar bloku",
+      clampedHint:
+        "Ograniczone do połowy krótszego boku zaznaczenia, aby mozaika zachowała siatkę 2x2.",
       mode: "Tryb",
       wholeImage: "Cały obraz",
       selection: "Zaznaczenie",
@@ -5093,6 +5095,10 @@ export const pl: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Błąd dekodowania na serwerze",
+      imageTooLarge:
+        "Ten obraz jest zbyt duży, aby edytować go w przeglądarce. Najpierw go zmniejsz.",
+      corsBlocked:
+        "Host obrazu blokuje dostęp między originami. Zezwól na CORS na hoście i spróbuj ponownie.",
     },
     shapes: {
       shape: "Kształt",
@@ -6474,6 +6480,7 @@ export const pl: TranslationKeys = {
       goToImageInfo: "Przejdź do informacji o obrazie",
       processFile: "Przetwórz plik",
       downloadResult: "Pobierz wynik",
+      showShortcuts: "Pokaż skróty klawiszowe",
     },
     resources: {
       heading: "Zasoby",

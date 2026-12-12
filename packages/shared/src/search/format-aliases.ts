@@ -175,6 +175,22 @@ export function isBareModalityQuery(raw: string, locale = "en"): boolean {
   return modalityAliasFor(normalizeSearchQuery(raw, locale), locale) !== undefined;
 }
 
+/**
+ * Whether the query is a single bare format word ("pdf", "jpg", "xls") rather
+ * than a directed or verb-led query ("convert psd", "convert to pdf", "jpg2png").
+ */
+export function isBareFormatQuery(raw: string): boolean {
+  const rawTokens = raw
+    .toLowerCase()
+    .trim()
+    .replace(/[-_.]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (rawTokens.length !== 1) return false;
+  const normalized = normalizeSearchQuery(raw);
+  return !normalized.includes(" ") && isJoinableFormat(normalized);
+}
+
 /** Filler words stripped from queries so "convert mp4 to mp3 file" reduces to "mp4 to mp3". */
 const FILLER = new Set([
   "convert",

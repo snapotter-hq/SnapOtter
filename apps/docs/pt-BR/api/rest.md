@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
 i18n_hash_version: 2
-i18n_output_hash: 695376478519
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 9a79d6d6742c
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
 | `convert-video` | Converter Vídeo | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Comprimir Vídeo | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Comprimir Vídeo | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Cortar Vídeo | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, corte com precisão de quadro) |
 | `mute-video` | Silenciar Vídeo | - |
 | `video-to-gif` | Vídeo para GIF | `fps` (1-30), `width`, `startS`, `durationS` (máx. 60s) |
@@ -317,7 +317,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
-| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Cortar Áudio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajustar Volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizar Áudio | - (EBU R128, -16 LUFS) |

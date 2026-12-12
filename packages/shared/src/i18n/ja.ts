@@ -3475,6 +3475,7 @@ export const ja: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ブロックサイズ",
+      clampedHint: "モザイクが2x2のグリッドを保つよう、選択範囲の短辺の半分に制限されます。",
       mode: "モード",
       wholeImage: "画像全体",
       selection: "選択範囲",
@@ -5005,6 +5006,9 @@ export const ja: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "サーバーでのデコードに失敗しました",
+      imageTooLarge: "この画像はブラウザで編集するには大きすぎます。先に縮小してください。",
+      corsBlocked:
+        "画像のホストがクロスオリジンアクセスをブロックしています。ホストで CORS を許可してから再試行してください。",
     },
     shapes: {
       shape: "シェイプ",
@@ -6357,6 +6361,7 @@ export const ja: TranslationKeys = {
       goToImageInfo: "画像情報へ移動",
       processFile: "ファイルを処理",
       downloadResult: "結果をダウンロード",
+      showShortcuts: "キーボードショートカットを表示",
     },
     resources: {
       heading: "リソース",

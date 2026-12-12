@@ -2724,6 +2724,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6380,6 +6382,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6513,7 +6517,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: 浏览器服务不可用
+          description: 浏览器服务不可用（未安装 Chromium 时返回 `BROWSER_NOT_AVAILABLE`，浏览器因反复渲染崩溃而被永久禁用或暂时不可用时返回 `BROWSER_CRASHED`），或服务器无法存储截图输入或结果（`workspace-cap`、`disk-free-floor`、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`）。请稍后重试；存储故障会在腾出空间或存储服务恢复后消除。
           content:
             application/json:
               schema:
@@ -10951,7 +10955,7 @@ paths:
       tags:
         - Video
       summary: 压缩视频
-      description: 在质量可控的前提下减小视频文件体积。
+      description: 在质量可控的前提下，或按目标文件大小压缩视频文件。
       security:
         - bearerAuth: []
       requestBody:
@@ -10971,8 +10975,10 @@ paths:
                   type: string
                   description: |
                     JSON 字符串，包含以下选项：
-                    - `quality`（字符串，默认 "balanced"）- 可选值：light、balanced、strong
+                    - `mode`（字符串，默认 "quality"）- 可选值：quality、targetSize
+                    - `quality`（字符串，默认 "balanced"）- 可选值：light、balanced、strong。当模式为 "quality" 时使用
                     - `resolution`（字符串，默认 "original"）- 可选值：original、1080p、720p、480p
+                    - `targetSizeKb`（数字，模式为 "targetSize" 时必填）- 目标文件大小，单位 KB（1 KB = 1000 字节）。目标模式始终写入 H.264 MP4，根据探测到的时长减去音轨计算视频码率，如果仍超出目标则用更低的码率重试一次；此时响应会追加 `targetKb` 和 `targetMet`。目标小到无法容纳可观看的画面时会以 TARGET_SIZE_EXCEEDED 拒绝
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -12974,7 +12980,7 @@ paths:
       tags:
         - Audio
       summary: 转换音频
-      description: 在 MP3、WAV、OGG 等格式之间转换音频。
+      description: 在 MP3、WAV、OGG 等格式之间转换音频，或压缩到目标文件大小。
       security:
         - bearerAuth: []
       requestBody:
@@ -12995,7 +13001,10 @@ paths:
                   description: |
                     JSON 字符串，包含以下选项：
                     - `format`（字符串，默认 "mp3"）- 可选值：mp3、wav、ogg、flac、m4a
-                    - `bitrateKbps`（整数 32-320，默认 192）- 输出码率（kbps）
+                    - `mode`（字符串，默认 "bitrate"）- 可选值：bitrate、targetSize
+                    - `bitrateKbps`（整数 32-320，默认 192）- 输出码率（kbps）。当模式为 "bitrate" 时使用
+                    - `targetSizeKb`（数字，模式为 "targetSize" 时必填）- 目标文件大小，单位 KB（1 KB = 1000 字节）。目标模式需要 mp3 或 m4a 输出，根据探测到的时长计算固定码率，且不低于 32 kbps；此时响应会追加 `targetKb`、`targetMet` 以及选定的 `bitrateKbps`。其他格式会以 AUDIO_TARGET_FORMAT_UNSUPPORTED 拒绝，低于下限的目标会以 AUDIO_TARGET_UNREACHABLE 拒绝
+                    - `sampleRate`（整数，可选值 8000、16000、22050、32000、44100、48000、96000；默认源采样率）- 输出采样率，单位 Hz。96000 适用于 mp3 以外的格式；mp3 最高为 48000。省略则保留源采样率
             example:
               file: photo.png
               settings: '{}'
@@ -18100,8 +18109,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18254,8 +18261,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18331,8 +18336,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18714,6 +18717,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -31948,9 +31953,9 @@ x-i18n:
       provenance: machine
       outputHash: b209ebcb5b4d
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 5ce80c92d4ad
+      outputHash: fd9ce03671d1
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32188,9 +32193,9 @@ x-i18n:
       provenance: machine
       outputHash: 1a1873d3fc88
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 7a40b4a47b68
+      outputHash: 7715afe870d5
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36616,9 +36621,9 @@ x-i18n:
       provenance: machine
       outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 6aeb49f67499
+      outputHash: d2765f283a4d
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38068,9 +38073,9 @@ x-i18n:
       provenance: machine
       outputHash: f7a280773c4b
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 75435fd217f2
+      outputHash: 194c0c6bdae4
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38736,9 +38741,9 @@ x-i18n:
       provenance: machine
       outputHash: 9b6c80501fa3
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: eeafe277c846
+      outputHash: 6b4da3978189
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

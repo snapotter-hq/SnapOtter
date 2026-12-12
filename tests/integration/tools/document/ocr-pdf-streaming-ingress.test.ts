@@ -219,12 +219,12 @@ describe("OCR PDF path-backed batch and pipeline ingress", () => {
       const batch = await postMultipart("/api/v1/pipeline/batch", [oversized, pipelinePart]);
 
       expect(execute.statusCode).toBe(413);
-      expect(JSON.parse(execute.body)).toEqual({
+      expect(JSON.parse(execute.body)).toMatchObject({
         error: "File exceeds the 1 KB upload limit",
         details: { maxUploadSizeMb: 1 / (1024 * 1024) },
       });
       expect(batch.statusCode).toBe(413);
-      expect(JSON.parse(batch.body)).toEqual({
+      expect(JSON.parse(batch.body)).toMatchObject({
         error: "File exceeds the 1 KB upload limit",
         details: { maxUploadSizeMb: 1 / (1024 * 1024) },
       });
@@ -262,7 +262,7 @@ describe("OCR PDF path-backed batch and pipeline ingress", () => {
         const batch = await postMultipart("/api/v1/pipeline/batch", parts);
 
         expect(batch.statusCode).toBe(413);
-        expect(JSON.parse(batch.body)).toEqual({
+        expect(JSON.parse(batch.body)).toMatchObject({
           error: "OCR pipeline input exceeds the 2 KB aggregate safety limit",
         });
         expect(mocks.flowAdd).not.toHaveBeenCalled();

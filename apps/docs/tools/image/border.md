@@ -50,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Uses the standard `createToolRoute` factory. Accepts a single image file via multipart upload.
 - Supports HEIC, RAW, PSD, and SVG input formats (automatically decoded).
 - Processing order: padding is added first, then the border wraps around, then corner radius is applied, then the shadow is composited.
-- When `cornerRadius` or `shadow` is enabled, the output is forced to PNG (regardless of input format) to preserve transparency. Formats that support alpha (PNG, WebP, AVIF) keep their original format.
+- When `cornerRadius` or `shadow` is enabled on a format without full alpha, still images are converted to PNG and animated inputs are converted to animated WebP so both 8-bit alpha and animation frames are preserved. Formats that already support alpha (PNG, WebP, AVIF, and multi-page TIFF) keep their original format.
 - The shadow is shape-aware: it follows the rounded corners rather than creating a rectangular shadow.
 - Setting `borderWidth` to 0 and using only `cornerRadius` + `shadow` creates a frameless rounded shadow effect.

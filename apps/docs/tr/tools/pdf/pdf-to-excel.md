@@ -1,8 +1,8 @@
 ---
 description: "PDF'deki tabloları bir Excel çalışma kitabına veya CSV dosyalarına aktarın."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: a283152c7af2
+i18n_output_hash: 6a777b964f56
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Bu uzun süren bir araçtır: tek dosya `202` ve bir `jobId` döndürür, ilerleme `/api/v1/jobs/{jobId}/progress` adresinden akar.
 - Tablo algılama, PDF'in hücrelerin çevresine çizdiği çizgileri okur. Yalnızca boşlukla ayrılan bir tablo, hücreleri birleşmiş veya bölünmüş olarak dönebilir ya da hiç dönmeyebilir; `text` modu bu sayfalar için dürüst bir geri dönüştür. OCR bu aracın parçası değildir, bu yüzden taranmış bir sayfa önce [PDF OCR](./ocr-pdf) aracından geçmelidir.
 - Hücreler metin olarak yazılır, böylece baştaki sıfırlar ve uzun hesap numaraları korunur. Dosya açıldıktan sonra Excel sayı gibi görünen hücreleri dönüştürmeyi önerebilir.
+- `csv` çıktısında `=`, `+`, `-` veya `@` ile başlayan bir hücrenin başına kesme işareti eklenir; böylece Excel ve LibreOffice onu formül olarak çalıştırmak yerine metin olarak gösterir. `-3` gibi düz sayılar olduğu gibi bırakılır. `xlsx` çıktısı her hücreyi zaten metin olarak saklar.
 - Yalnızca metin katmanı ve bulunan tablosu olan sayfalar sayfa olur. Her sayfa taranmışsa istek, OCR öneren bir `NO_TEXT_LAYER` 422 ile başarısız olur; sayfalarda metin varsa ama çizgili tablo yoksa `text` modunu adlandıran bir 422 ile başarısız olur. Karışık bir belgede atlanan sayfalar `scannedPages` alanında sayılır.
 - Yanıtın `sheets`, `tables` ve `pages` alanları ne kadarının çıkarıldığını söyler.

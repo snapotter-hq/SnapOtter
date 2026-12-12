@@ -3551,6 +3551,7 @@ export const ar: TranslationKeys = {
     },
     pixelate: {
       blockSize: "حجم الكتلة",
+      clampedHint: "محدود بنصف الضلع الأقصر للتحديد حتى يظل الفسيفساء بشبكة 2x2.",
       mode: "الوضع",
       wholeImage: "الصورة كاملة",
       selection: "التحديد",
@@ -5075,6 +5076,9 @@ export const ar: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "فشل فك الترميز من الخادم",
+      imageTooLarge: "هذه الصورة كبيرة جدًا بحيث لا يستطيع المتصفح تحريرها. صغّرها أولًا.",
+      corsBlocked:
+        "يمنع مضيف الصورة الوصول من أصل مختلف. اسمح بـ CORS على المضيف ثم حاول مرة أخرى.",
     },
     shapes: {
       shape: "شكل",
@@ -6436,6 +6440,7 @@ export const ar: TranslationKeys = {
       goToImageInfo: "الانتقال لمعلومات الصورة",
       processFile: "معالجة الملف",
       downloadResult: "تنزيل النتيجة",
+      showShortcuts: "عرض اختصارات لوحة المفاتيح",
     },
     resources: {
       heading: "الموارد",

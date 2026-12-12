@@ -1,8 +1,9 @@
 ---
 description: "Aggiungi bordi a un'immagine per raggiungere le proporzioni target con uno sfondo a tinta unita, trasparente o sfocato."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 0840d4fa95db
+i18n_output_hash: 1469575aebf5
+i18n_hash_version: 2
 ---
 
 # Riempimento Immagine {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Note {#notes}
 
 - La modalità di sfondo `blur` crea una copia sfocata dell'immagine originale come riempimento, producendo un risultato visivamente coerente.
-- Quando si usa lo sfondo `transparent`, l'output viene convertito in PNG per preservare il canale alpha.
+- Quando si usa lo sfondo `transparent`, le immagini fisse vengono convertite in PNG e gli input animati (come GIF o WebP animato) vengono convertiti in WebP animato per preservare sia il canale alfa a 8 bit sia i fotogrammi dell'animazione (APNG e TIFF multipagina mantengono il formato originale).
 - Il formato di output corrisponde al formato di input a meno che non sia coinvolta la trasparenza. Gli input HEIC, RAW, PSD e SVG vengono decodificati automaticamente prima dell'elaborazione.
 - Imposta `target` su `custom` e fornisci `ratioW` e `ratioH` per proporzioni arbitrarie (es. `ratioW: 3, ratioH: 2` per 3:2).

@@ -290,6 +290,33 @@ describe("preferGeneralToolsForBareModality", () => {
       convert,
     ]);
   });
+
+  it("moves both compress and conversion presets behind base tools for a bare format word", () => {
+    const compressPdfTo100 = tool("compress-pdf-to-100kb", { name: "Compress PDF to 100 KB" });
+    const pdfToJpg = tool("pdf-to-jpg", { name: "PDF to JPG" });
+    const pdfToPng = tool("pdf-to-png", { name: "PDF to PNG" });
+    const rotatePdf = tool("rotate-pdf", { name: "Rotate PDF" });
+    const signPdf = tool("sign-pdf", { name: "Sign PDF" });
+    expect(
+      preferGeneralToolsForBareModality(
+        "pdf",
+        [compressPdfTo100, pdfToJpg, rotatePdf, pdfToPng, signPdf],
+        identity,
+      ),
+    ).toEqual([rotatePdf, signPdf, compressPdfTo100, pdfToJpg, pdfToPng]);
+  });
+
+  it.each(["pdf to jpg", "pdf2jpg", "convert pdf", "convert to pdf", "compress pdf to 100kb"])(
+    "leaves directed or verb-led query %j alone so presets stay in place",
+    (query) => {
+      const pdfToJpg = tool("pdf-to-jpg", { name: "PDF to JPG" });
+      const rotatePdf = tool("rotate-pdf", { name: "Rotate PDF" });
+      expect(preferGeneralToolsForBareModality(query, [pdfToJpg, rotatePdf], identity)).toEqual([
+        pdfToJpg,
+        rotatePdf,
+      ]);
+    },
+  );
 });
 
 describe("unnamedFormatKeywords", () => {

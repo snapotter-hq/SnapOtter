@@ -37,6 +37,33 @@ async function runTool(settings: Record<string, unknown>) {
 }
 
 describe("split-csv (pure JS, no skipIf)", () => {
+  it("neutralises cells that start a formula in every part (#5914)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "formulas.csv",
+        contentType: "text/csv",
+        content: Buffer.from('note,amount\r\n"=1+1",-3\r\n"@SUM(A1)",4'),
+      },
+      { name: "settings", content: JSON.stringify({ rowsPerFile: 1, keepHeader: true }) },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/files/split-csv",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+    expect(res.statusCode).toBe(200);
+    const dl = await testApp.app.inject({
+      method: "GET",
+      url: JSON.parse(res.body).downloadUrl,
+    });
+    const zip = new AdmZip(Buffer.from(dl.rawPayload));
+    const parts = zip.getEntries().map((e) => e.getData().toString("utf8"));
+    expect(parts.join("\n")).toContain(`"'=1+1",-3`);
+    expect(parts.join("\n")).toContain(`"'@SUM(A1)",4`);
+  }, 30_000);
+
   it("splits with rowsPerFile 1 into a zip with 3 entries each containing the header", async () => {
     const res = await runTool({ rowsPerFile: 1, keepHeader: true });
     expect(res.statusCode).toBe(200);

@@ -132,9 +132,17 @@ describe("SSO enforcement at login (licensed)", () => {
     const unknown = await login("no-such-user-sso", "WrongPass1");
 
     expect(breakGlass.statusCode).toBe(401);
+    // The envelope gives each answer its own requestId, so compare everything
+    // except that field: an attacker must not be able to tell the usernames
+    // apart from the rest of the body.
+    const withoutRequestId = (raw: string) => {
+      const body = JSON.parse(raw) as Record<string, unknown>;
+      delete body.requestId;
+      return body;
+    };
     for (const other of [existing, refusedRight, unknown]) {
       expect(other.statusCode).toBe(breakGlass.statusCode);
-      expect(other.body).toBe(breakGlass.body);
+      expect(withoutRequestId(other.body)).toEqual(withoutRequestId(breakGlass.body));
     }
   });
 

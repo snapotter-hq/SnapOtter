@@ -16,6 +16,7 @@ import { enqueueToolJob, waitForJob } from "../../../apps/api/src/jobs/enqueue.j
 import type { ToolJobData } from "../../../apps/api/src/jobs/types.js";
 import { getObjectBuffer, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { registerToolProcessFn } from "../../../apps/api/src/routes/tool-factory.js";
+import { required } from "../../helpers/narrow.js";
 import { buildTestApp, type TestApp } from "../test-server.js";
 
 // Register a native-v2 test tool that concatenates two inputs via scratchPath
@@ -77,18 +78,17 @@ describe("V2 process contract", () => {
 
     await enqueueToolJob(data);
 
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
-    expect(result!.filename).toBe("combined.txt");
-    expect(result!.outputRefs.length).toBeGreaterThan(0);
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
+    expect(result.filename).toBe("combined.txt");
+    expect(result.outputRefs.length).toBeGreaterThan(0);
 
     // Verify the output is the concatenation of both inputs
-    const outputBuffer = await getObjectBuffer(result!.outputRefs[0]);
+    const outputBuffer = await getObjectBuffer(result.outputRefs[0]);
     expect(outputBuffer.toString()).toBe("AAAABBBB");
 
     // Verify sizes: original is the primary input, processed is the concatenated output
-    expect(result!.originalSize).toBe(4); // bufA.length
-    expect(result!.processedSize).toBe(8); // bufA.length + bufB.length
+    expect(result.originalSize).toBe(4); // bufA.length
+    expect(result.processedSize).toBe(8); // bufA.length + bufB.length
 
     // Verify the durable DB row
     const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
@@ -146,12 +146,11 @@ describe("V2 process contract", () => {
 
     await enqueueToolJob(data);
 
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
 
     // Primary filename is data.filename, secondary derives from the ref basename
-    expect(result!.resultPayload).toBeDefined();
-    const meta = result!.resultPayload as {
+    expect(result.resultPayload).toBeDefined();
+    const meta = result.resultPayload as {
       count: number;
       refs: string[];
       filenames: string[];
@@ -187,9 +186,8 @@ describe("V2 process contract", () => {
 
     await enqueueToolJob(data);
 
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
-    const outputBuffer = await getObjectBuffer(result!.outputRefs[0]);
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
+    const outputBuffer = await getObjectBuffer(result.outputRefs[0]);
     expect(outputBuffer.toString()).toBe("echo-me");
   });
 });

@@ -290,7 +290,7 @@ describe("Dockerfile build args", () => {
   it("pins the Python venv setuptools package to the fixed CVE version", () => {
     const production = stageBody("production");
 
-    expect(production).toContain('"setuptools==78.1.1"');
+    expect(production).toContain('"setuptools==83.0.0"');
     expect(production).toContain('"wheel==0.47.0"');
     expect(production).toContain('"jaraco.context==6.1.0"');
     expect(production).toContain("setuptools/_vendor/wheel-*.dist-info");

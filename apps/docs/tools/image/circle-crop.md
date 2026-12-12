@@ -38,7 +38,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -46,7 +46,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- Output is always PNG to preserve the transparent corners (unless `background` is set to a solid color).
+- Output is PNG (`_circle.png`) for still images and animated WebP (`_circle.webp`) for multi-frame inputs: both preserve 8-bit alpha for the transparent corners, while WebP also keeps every animation frame (the filename extension follows the input's frame count).
 - The circle is inscribed within the shorter dimension of the image. Use `zoom` to crop tighter and `offsetX`/`offsetY` to shift the visible area.
 - When `outputSize` is provided, the result is resized to that square dimension after cropping.
 - HEIC, RAW, PSD, and SVG inputs are automatically decoded before processing.

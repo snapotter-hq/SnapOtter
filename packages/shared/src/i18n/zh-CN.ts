@@ -3188,6 +3188,7 @@ export const zhCN: TranslationKeys = {
     },
     pixelate: {
       blockSize: "块大小",
+      clampedHint: "限制为选区较短边的一半，以保持马赛克为 2x2 网格。",
       mode: "模式",
       wholeImage: "整张图像",
       selection: "选区",
@@ -4702,6 +4703,8 @@ export const zhCN: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "服务器解码失败",
+      imageTooLarge: "此图片太大，浏览器无法编辑。请先缩小图片。",
+      corsBlocked: "图片主机阻止了跨源访问。请在主机上允许 CORS 后重试。",
     },
     shapes: {
       shape: "形状",
@@ -6012,6 +6015,7 @@ export const zhCN: TranslationKeys = {
       goToImageInfo: "前往图片信息",
       processFile: "处理文件",
       downloadResult: "下载结果",
+      showShortcuts: "显示键盘快捷键",
     },
     resources: {
       heading: "资源",

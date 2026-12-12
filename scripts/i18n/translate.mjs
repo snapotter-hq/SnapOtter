@@ -48,6 +48,7 @@ async function main() {
         "  --locale=all|<code,..>    default all (minus en)",
         "  --engine=claude-code|api  default claude-code (no key). api needs ANTHROPIC_API_KEY.",
         "  --batch-dir=<path>        default .i18n-batches",
+        "  --refresh-stale           re-export stale human-provenance units (import stamps them machine)",
         "",
         "Claude Code flow: --export writes pending masked strings; a Claude Code session",
         "translates each <surface>.<locale>.pending.json into <surface>.<locale>.done.json",

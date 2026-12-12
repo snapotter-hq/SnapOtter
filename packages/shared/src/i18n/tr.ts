@@ -3530,6 +3530,8 @@ export const tr: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blok Boyutu",
+      clampedHint:
+        "Mozaik 2x2 ızgarasını koruyacak şekilde seçimin kısa kenarının yarısıyla sınırlandırılır.",
       mode: "Mod",
       wholeImage: "Tüm görsel",
       selection: "Seçim",
@@ -5062,6 +5064,9 @@ export const tr: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Sunucu çözümleme hatası",
+      imageTooLarge: "Bu görüntü tarayıcıda düzenlenemeyecek kadar büyük. Önce küçültün.",
+      corsBlocked:
+        "Görüntü sunucusu çapraz kaynak erişimini engelliyor. Sunucuda CORS'a izin verin ve tekrar deneyin.",
     },
     shapes: {
       shape: "Şekil",
@@ -6420,6 +6425,7 @@ export const tr: TranslationKeys = {
       goToImageInfo: "Görüntü Bilgisine git",
       processFile: "Dosyayı işle",
       downloadResult: "Sonucu indir",
+      showShortcuts: "Klavye kısayollarını göster",
     },
     resources: {
       heading: "Kaynaklar",

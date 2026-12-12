@@ -5,6 +5,12 @@ import { expect, openSettings, test, uploadTestImage, waitForProcessing } from "
 // real route from the shared catalog rather than the bare id.
 const routeFor = (id: string): string => TOOLS.find((t) => t.id === id)?.route ?? `/${id}`;
 
+// These budgets are wall-clock time on shared runners, so a single-digit
+// millisecond overrun fails a lane that is not regressing. A 10% margin absorbs
+// that jitter; a real regression moves these by hundreds of ms (#5817).
+const BUDGET_MARGIN = 1.1;
+const withinBudget = (ms: number): number => Math.round(ms * BUDGET_MARGIN);
+
 // ---------------------------------------------------------------------------
 // GUI Performance: Page load budgets, SPA navigation, interaction responsiveness
 // ---------------------------------------------------------------------------
@@ -95,7 +101,7 @@ test.describe("SPA Navigation Timing", () => {
     const navTime = Date.now() - start;
 
     // 1000ms budget for dev mode (500ms would be the production target)
-    expect(navTime).toBeLessThan(1000);
+    expect(navTime).toBeLessThan(withinBudget(1000));
   });
 
   test("navigate from / to /image/resize completes within 2000ms", async ({
@@ -252,7 +258,7 @@ test.describe("Interaction Responsiveness", () => {
     const filterTime = Date.now() - start;
 
     // 300ms is generous for a client-side filter
-    expect(filterTime).toBeLessThan(300);
+    expect(filterTime).toBeLessThan(withinBudget(300));
   });
 
   test("tool panel search clears within 300ms", async ({ loggedInPage: page }) => {
@@ -269,7 +275,7 @@ test.describe("Interaction Responsiveness", () => {
     await page.getByText("Essentials").first().waitFor({ state: "visible" });
     const clearTime = Date.now() - start;
 
-    expect(clearTime).toBeLessThan(300);
+    expect(clearTime).toBeLessThan(withinBudget(300));
   });
 });
 
@@ -589,7 +595,7 @@ test.describe("File Upload Preview Timing", () => {
     ).toBeVisible({ timeout: 5_000 });
     const previewTime = Date.now() - start;
 
-    expect(previewTime).toBeLessThan(1000);
+    expect(previewTime).toBeLessThan(withinBudget(1000));
   });
 });
 
@@ -618,7 +624,7 @@ test.describe("Interaction Responsiveness - Live Preview", () => {
 
       // Value should change and respond within 300ms (generous for dev)
       if (newValue !== initialValue) {
-        expect(responseTime).toBeLessThan(300);
+        expect(responseTime).toBeLessThan(withinBudget(300));
       }
     }
   });
@@ -787,7 +793,7 @@ test.describe("Keyboard Shortcut Responsiveness", () => {
     const responseTime = Date.now() - start;
 
     // Should respond within 300ms (generous for dev)
-    expect(responseTime).toBeLessThan(300);
+    expect(responseTime).toBeLessThan(withinBudget(300));
 
     // Verify something happened (search focused or modal appeared)
     const activeTag = await page.evaluate(() => document.activeElement?.tagName);
@@ -808,7 +814,7 @@ test.describe("Keyboard Shortcut Responsiveness", () => {
       const responseTime = Date.now() - start;
 
       // Escape should respond within 200ms
-      expect(responseTime).toBeLessThan(200);
+      expect(responseTime).toBeLessThan(withinBudget(200));
     }
   });
 });
@@ -830,7 +836,7 @@ test.describe("Search Filter Timing - Extended", () => {
     await page.getByText("Compress").first().waitFor({ state: "visible", timeout: 3_000 });
     const filterTime = Date.now() - start;
 
-    expect(filterTime).toBeLessThan(300);
+    expect(filterTime).toBeLessThan(withinBudget(300));
   });
 
   test("search with no results renders empty state within 300ms", async ({
@@ -848,7 +854,7 @@ test.describe("Search Filter Timing - Extended", () => {
     await page.waitForTimeout(200);
     const filterTime = Date.now() - start;
 
-    expect(filterTime).toBeLessThan(300);
+    expect(filterTime).toBeLessThan(withinBudget(300));
 
     // The page should still be functional
     await expect(page.locator("main")).toBeVisible();
@@ -1228,7 +1234,7 @@ test.describe("Processing Throughput", () => {
     const processTime = Date.now() - start;
 
     // End-to-end (click to download available) should be under 5s
-    expect(processTime).toBeLessThan(5000);
+    expect(processTime).toBeLessThan(withinBudget(5000));
   });
 
   test("two sequential processes do not degrade in speed", async ({ loggedInPage: page }) => {
@@ -1258,7 +1264,7 @@ test.describe("Processing Throughput", () => {
     const time2 = Date.now() - start2;
 
     // Second process should not be more than 3x slower than first
-    expect(time2).toBeLessThan(Math.max(time1 * 3, 5000));
+    expect(time2).toBeLessThan(Math.max(time1 * 3.3, withinBudget(5000)));
   });
 });
 

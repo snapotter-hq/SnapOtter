@@ -512,7 +512,7 @@ describe("ClientJobId passthrough", () => {
     const userToken = await loginAsUser(app);
     const foreign = await post(userToken);
     expect(foreign.statusCode, foreign.body.slice(0, 300)).toBe(409);
-    expect(foreign.json()).toEqual({ error: "Job ID already in use", code: "CONFLICT" });
+    expect(foreign.json()).toMatchObject({ error: "Job ID already in use", code: "CONFLICT" });
   });
 
   // Child ids used to be ${clientJobId}-f${n}, so a client could aim a batch

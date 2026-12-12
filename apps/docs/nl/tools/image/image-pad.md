@@ -1,8 +1,9 @@
 ---
 description: "Vul een afbeelding op tot een doelbeeldverhouding met een effen kleur, transparante of vervaagde achtergrond."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 6cc7c1b428f3
+i18n_output_hash: 5de12cf4fa6e
+i18n_hash_version: 2
 ---
 
 # Afbeelding opvullen {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Opmerkingen {#notes}
 
 - De achtergrondmodus `blur` maakt een vervaagde kopie van de oorspronkelijke afbeelding als opvulling, wat een visueel samenhangend resultaat oplevert.
-- Bij gebruik van de achtergrond `transparent` wordt de uitvoer geconverteerd naar PNG om het alfakanaal te behouden.
+- Bij gebruik van de achtergrond `transparent` worden stilstaande beelden geconverteerd naar PNG en geanimeerde invoer (zoals GIF of geanimeerde WebP) naar geanimeerde WebP, zodat zowel 8-bits alfa als animatieframes behouden blijven (APNG en meerpagina-TIFF behouden hun oorspronkelijke formaat).
 - Het uitvoerformaat komt overeen met het invoerformaat, tenzij er transparantie in het spel is. HEIC-, RAW-, PSD- en SVG-invoer wordt automatisch gedecodeerd vóór de verwerking.
 - Stel `target` in op `custom` en geef `ratioW` en `ratioH` op voor willekeurige beeldverhoudingen (bijv. `ratioW: 3, ratioH: 2` voor 3:2).

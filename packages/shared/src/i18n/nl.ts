@@ -3539,6 +3539,8 @@ export const nl: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blokgrootte",
+      clampedHint:
+        "Beperkt tot de helft van de kortste zijde van de selectie zodat het mozaïek een raster van 2x2 behoudt.",
       mode: "Modus",
       wholeImage: "Hele afbeelding",
       selection: "Selectie",
@@ -5077,6 +5079,10 @@ export const nl: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Server-decodering mislukt",
+      imageTooLarge:
+        "Deze afbeelding is te groot om in de browser te bewerken. Verklein hem eerst.",
+      corsBlocked:
+        "De imagehost blokkeert toegang van andere origins. Sta CORS toe op de host en probeer het opnieuw.",
     },
     shapes: {
       shape: "Vorm",
@@ -6437,6 +6443,7 @@ export const nl: TranslationKeys = {
       goToImageInfo: "Naar Beeldinformatie",
       processFile: "Bestand verwerken",
       downloadResult: "Resultaat downloaden",
+      showShortcuts: "Sneltoetsen weergeven",
     },
     resources: {
       heading: "Bronnen",

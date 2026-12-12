@@ -27,6 +27,13 @@ import { type OutpaintOptions, outpaint } from "../../../packages/ai/src/outpain
 const FAKE_INPUT = Buffer.from("fake-image-data");
 const FAKE_OUTPUT_DIR = "/tmp/test-outpaint";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readFile).mockResolvedValue(Buffer.from("mock-output-data"));
@@ -312,8 +319,8 @@ describe("outpaint", () => {
       };
       await outpaint(FAKE_INPUT, options, FAKE_OUTPUT_DIR);
 
-      const bridgeOptions = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
-      expect(bridgeOptions.onProgress).toBeUndefined();
+      const forwardedOptions = bridgeOptions();
+      expect(forwardedOptions.onProgress).toBeUndefined();
     });
   });
 

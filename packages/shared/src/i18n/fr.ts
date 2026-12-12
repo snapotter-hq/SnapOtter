@@ -3545,6 +3545,8 @@ export const fr: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Taille des blocs",
+      clampedHint:
+        "Limité à la moitié du côté le plus court de la sélection pour que la mosaïque conserve une grille 2x2.",
       mode: "Mode",
       wholeImage: "Image entière",
       selection: "Sélection",
@@ -5083,6 +5085,10 @@ export const fr: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Échec du décodage serveur",
+      imageTooLarge:
+        "Cette image est trop grande pour être modifiée dans le navigateur. Réduisez-la d'abord.",
+      corsBlocked:
+        "L'hôte de l'image bloque l'accès entre origines. Autorisez CORS sur l'hôte, puis réessayez.",
     },
     shapes: {
       shape: "Forme",
@@ -6454,6 +6460,7 @@ export const fr: TranslationKeys = {
       goToImageInfo: "Aller à Info image",
       processFile: "Traiter le fichier",
       downloadResult: "Télécharger le résultat",
+      showShortcuts: "Afficher les raccourcis clavier",
     },
     resources: {
       heading: "Ressources",

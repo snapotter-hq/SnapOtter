@@ -3560,6 +3560,8 @@ export const ru: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Размер блока",
+      clampedHint:
+        "Ограничено половиной короткой стороны выделения, чтобы мозаика сохраняла сетку 2x2.",
       mode: "Режим",
       wholeImage: "Всё изображение",
       selection: "Выделение",
@@ -5095,6 +5097,10 @@ export const ru: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Ошибка декодирования на сервере",
+      imageTooLarge:
+        "Это изображение слишком велико для редактирования в браузере. Сначала уменьшите его.",
+      corsBlocked:
+        "Хост изображения блокирует доступ с других источников. Разрешите CORS на хосте и повторите попытку.",
     },
     shapes: {
       shape: "Фигура",
@@ -6468,6 +6474,7 @@ export const ru: TranslationKeys = {
       goToImageInfo: "Перейти к информации об изображении",
       processFile: "Обработать файл",
       downloadResult: "Скачать результат",
+      showShortcuts: "Показать сочетания клавиш",
     },
     resources: {
       heading: "Ресурсы",

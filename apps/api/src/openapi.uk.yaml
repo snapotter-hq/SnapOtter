@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Служба браузера недоступна
+          description: Служба браузера недоступна (`BROWSER_NOT_AVAILABLE`, якщо Chromium не встановлено, `BROWSER_CRASHED`, якщо браузер остаточно вимкнено або він тимчасово недоступний після повторних збоїв рендерингу) або сервер не може зберегти вхідні дані чи результат знімка (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` або `storage-unavailable`). Повторіть спробу за короткий час; збій сховища зникає, коли звільняється місце або служба сховища відновлюється.
           content:
             application/json:
               schema:
@@ -10996,7 +11000,7 @@ paths:
       tags:
         - Video
       summary: Стиснути відео
-      description: Зменшити розмір файлу відео з контролем якості.
+      description: Зменшити розмір файлу відео з контролем якості або стиснути до цільового розміру файлу.
       security:
         - bearerAuth: []
       requestBody:
@@ -11016,8 +11020,10 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `quality` (рядок, за замовчуванням "balanced") - Одне з: light, balanced, strong
+                    - `mode` (рядок, за замовчуванням "quality") - Одне з: quality, targetSize
+                    - `quality` (рядок, за замовчуванням "balanced") - Одне з: light, balanced, strong. Використовується, коли режим "quality"
                     - `resolution` (рядок, за замовчуванням "original") - Одне з: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (число, обов'язкове в режимі "targetSize") - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Цільовий режим завжди записує MP4 H.264, обчислює бітрейт відео з визначеної тривалості мінус аудіодоріжка і повторює спробу один раз із нижчим бітрейтом; відповідь додає `targetKb` і `targetMet`. Ціль, замала для переглядної картинки, відхиляється з TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13022,7 +13028,7 @@ paths:
       tags:
         - Audio
       summary: Конвертувати звук
-      description: Конвертувати аудіо між MP3, WAV, OGG та іншими форматами.
+      description: Конвертувати аудіо між MP3, WAV, OGG та іншими форматами або стиснути до цільового розміру файлу.
       security:
         - bearerAuth: []
       requestBody:
@@ -13043,7 +13049,10 @@ paths:
                   description: |
                     JSON-рядок з параметрами:
                     - `format` (рядок, за замовчуванням "mp3") - Одне з: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (ціле число 32-320, за замовчуванням 192) - Бітрейт результату в kbps
+                    - `mode` (рядок, за замовчуванням "bitrate") - Одне з: bitrate, targetSize
+                    - `bitrateKbps` (ціле число 32-320, за замовчуванням 192) - Бітрейт результату в kbps. Використовується, коли режим "bitrate"
+                    - `targetSizeKb` (число, обов'язкове в режимі "targetSize") - Цільовий розмір файлу в КБ, де 1 КБ = 1000 байтів. Цільовому режиму потрібен вихід mp3 або m4a: він обчислює сталий бітрейт із визначеної тривалості, але не нижче 32 kbps; відповідь додає `targetKb`, `targetMet` і вибраний `bitrateKbps`. Інші формати відхиляються з AUDIO_TARGET_FORMAT_UNSUPPORTED, а ціль нижче порогу з AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (ціле число, одне з: 8000, 16000, 22050, 32000, 44100, 48000, 96000; за замовчуванням частота джерела) - Вихідна частота дискретизації в Hz. 96000 доступний для форматів, відмінних від mp3; mp3 обмежений 48000. Пропустіть, щоб зберегти частоту джерела
             example:
               file: photo.png
               settings: '{}'
@@ -18158,8 +18167,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18312,8 +18319,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18389,8 +18394,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18776,6 +18779,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32023,9 +32028,9 @@ x-i18n:
       provenance: machine
       outputHash: 5205ffbc03bf
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: bd8ee64aee7d
+      outputHash: cc8a7140634b
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32263,9 +32268,9 @@ x-i18n:
       provenance: machine
       outputHash: 627186fbbb6f
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: 51a679df491b
+      outputHash: af241d3fd02a
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36691,9 +36696,9 @@ x-i18n:
       provenance: machine
       outputHash: ab1752cdfc52
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 63099b5869df
+      outputHash: 0b95cec5d1c2
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38143,9 +38148,9 @@ x-i18n:
       provenance: machine
       outputHash: 8e3fe56b5d82
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: ba1c381908a7
+      outputHash: 26be268b9c33
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38811,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: fa8685767680
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: bc2abcf82fc5
+      outputHash: 32e4580d298e
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

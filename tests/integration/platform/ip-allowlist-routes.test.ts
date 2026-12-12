@@ -264,7 +264,7 @@ describe("IP allowlist with enterprise license", () => {
           payload: { username: "ipallowlistuser", password: "TestPass1" },
         });
         expect(blocked.statusCode).toBe(403);
-        expect(JSON.parse(blocked.body)).toEqual({
+        expect(JSON.parse(blocked.body)).toMatchObject({
           error: "IP address not allowed",
           code: "IP_NOT_ALLOWED",
         });

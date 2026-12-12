@@ -50,6 +50,7 @@ import { TextOverlayCanvas } from "@/components/tools/text-overlay-canvas";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
+import { formatShortcut, PROCESS_SHORTCUT } from "@/hooks/use-keyboard-shortcuts";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { recordRecentTool } from "@/hooks/use-recent-tools";
@@ -2019,6 +2020,18 @@ function ToolPageContent({
             </div>
 
             {renderSettingsContent()}
+
+            {/* The Process shortcut, said once here rather than on each tool's own
+                button. The mobile layout has no keyboard and renders none. */}
+            <p
+              data-testid="process-shortcut-hint"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <kbd className="px-1.5 py-0.5 rounded border border-border bg-muted/50 font-mono text-[11px]">
+                {formatShortcut(PROCESS_SHORTCUT)}
+              </kbd>
+              <span>{t.help.keyboardShortcuts.processFile}</span>
+            </p>
           </div>
           <div className="pointer-events-none sticky bottom-0 h-6 bg-gradient-to-t from-background to-transparent" />
         </div>

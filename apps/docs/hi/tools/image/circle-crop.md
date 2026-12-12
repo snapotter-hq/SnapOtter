@@ -1,8 +1,9 @@
 ---
 description: "किसी छवि को पारदर्शी कोनों के साथ एक केंद्रित वृत्त में क्रॉप करें।"
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: caf5c56d1c6e
+i18n_output_hash: e738dcee1eb7
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- पारदर्शी कोनों को संरक्षित करने के लिए आउटपुट हमेशा PNG होता है (जब तक `background` को एक ठोस रंग पर सेट न किया गया हो)।
+- स्थिर छवियों के लिए आउटपुट PNG (`_circle.png`) और मल्टी-फ़्रेम इनपुट के लिए एनिमेटेड WebP (`_circle.webp`) होता है: दोनों पारदर्शी कोनों के लिए 8-बिट अल्फा को संरक्षित रखते हैं, जबकि WebP एनिमेशन के सभी फ़्रेम भी बनाए रखता है (फ़ाइल का एक्सटेंशन इनपुट की फ़्रेम संख्या के अनुसार बदलता है)।
 - वृत्त छवि के छोटे आयाम के भीतर अंकित होता है। अधिक कसकर क्रॉप करने के लिए `zoom` का उपयोग करें और दृश्य क्षेत्र को स्थानांतरित करने के लिए `offsetX`/`offsetY` का उपयोग करें।
 - जब `outputSize` प्रदान किया जाता है, तो क्रॉप करने के बाद परिणाम को उस वर्गाकार आयाम पर आकार बदला जाता है।
 - HEIC, RAW, PSD, और SVG इनपुट को प्रोसेसिंग से पहले स्वचालित रूप से डिकोड किया जाता है।

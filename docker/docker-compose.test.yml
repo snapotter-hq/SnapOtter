@@ -15,10 +15,9 @@ services:
     # enforced on host CI where every tool is present.
     #
     # Repo-audit specs are excluded: they audit the git checkout and dev host,
-    # not the running product. Dockerfile.test.dockerignore prunes *.md and
-    # .git, and /tmp is a noexec tmpfs, so in this image they can only report
-    # the build context's own stripping (missing DOCKERHUB.md / CONTRIBUTING.md
-    # / third-party notices, no `git ls-files`, a non-executable fake binary).
+    # not the running product. Dockerfile.test.dockerignore prunes .git and
+    # /tmp is a noexec tmpfs, so in this image they can only report the build
+    # context's own stripping (no `git ls-files`, a non-executable fake binary).
     # The lazy-chunk build check is out too: it production-builds apps/demo,
     # whose dependencies Dockerfile.test never installs.
     # Host CI runs all of them on every PR.
@@ -54,8 +53,8 @@ services:
         "--exclude",
         "**/tests/unit/scripts/node-test-suites.test.ts",
         # More repo-audit specs (#4921): the first four list tracked files or
-        # resolve the git dir, the last two read *.md files the dockerignore
-        # prunes. tests/unit/infra/docker-test-excludes.test.ts keeps the git
+        # resolve the git dir, the last two were excluded when the dockerignore
+        # still pruned root *.md files. tests/unit/infra/docker-test-excludes.test.ts keeps the git
         # and testcontainer cases on this list.
         "--exclude",
         "**/tests/unit/docs/no-em-dashes.test.ts",

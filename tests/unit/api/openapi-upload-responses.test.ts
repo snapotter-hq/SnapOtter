@@ -66,6 +66,37 @@ const NO_UPLOAD_TOOLS = [
   "qr-generate",
 ];
 
+// Non-upload tool POSTs that write to object storage through putObject and
+// answer with the shared ServiceUnavailable 503 on a storage fault (#5837).
+const NO_UPLOAD_STORING_SHARED_503 = [
+  "POST /api/v1/tools/image/barcode-generate",
+  "POST /api/v1/tools/image/passport-photo/generate",
+  "POST /api/v1/tools/image/qr-generate",
+];
+
+// Non-upload storing tool POSTs whose 503 also documents a route-specific
+// unavailability reason alongside the storage codes (#5837).
+const NO_UPLOAD_STORING_OWN_503 = ["POST /api/v1/tools/image/html-to-image"];
+
+// Non-upload tool POSTs that return JSON directly without writing to object
+// storage, so they carry neither the shared upload 413 nor a storage 503.
+const NO_UPLOAD_JSON_ONLY_ROUTES = [
+  "POST /api/v1/tools/files/base64",
+  "POST /api/v1/tools/files/convert-case",
+  "POST /api/v1/tools/files/proportion-calculator",
+  "POST /api/v1/tools/image/aspect-ratio-calculator",
+  "POST /api/v1/tools/image/passport-photo",
+];
+
+const STORAGE_503_CODES = [
+  "workspace-cap",
+  "disk-free-floor",
+  "storage-full",
+  "storage-not-writable",
+  "storage-write-failed",
+  "storage-unavailable",
+] as const;
+
 interface Operation {
   requestBody?: { content?: Record<string, unknown> };
   responses?: Record<string, unknown>;
@@ -88,6 +119,18 @@ function multipartOperations(spec: Spec): Array<{ id: string; op: Operation }> {
       if (op?.requestBody?.content?.["multipart/form-data"]) {
         out.push({ id: `${method.toUpperCase()} ${p}`, op });
       }
+    }
+  }
+  return out;
+}
+
+function nonMultipartToolPosts(spec: Spec): Array<{ id: string; op: Operation }> {
+  const out: Array<{ id: string; op: Operation }> = [];
+  for (const [p, methods] of Object.entries(spec.paths)) {
+    if (!p.startsWith("/api/v1/tools/")) continue;
+    const op = methods.post;
+    if (op && !op.requestBody?.content?.["multipart/form-data"]) {
+      out.push({ id: `POST ${p}`, op });
     }
   }
   return out;
@@ -126,6 +169,14 @@ describe("upload responses in the API reference (#1422)", () => {
       return !op?.requestBody?.content?.["multipart/form-data"];
     }).map((tool) => tool.id);
     expect(notUploads.sort()).toEqual(NO_UPLOAD_TOOLS);
+  });
+
+  it("omits the shared upload 413 from non-upload tool POSTs (#5837)", () => {
+    const withShared413 = nonMultipartToolPosts(english)
+      .filter(({ op }) => isDeepStrictEqual(op.responses?.["413"], SHARED_413))
+      .map(({ id }) => id)
+      .sort();
+    expect(withShared413).toEqual([]);
   });
 
   it("keeps every translated copy identical to the English spec apart from its prose", () => {
@@ -202,6 +253,39 @@ describe("storage and engine 503 in the API reference (#1655)", () => {
       .map(({ id }) => id)
       .sort();
     expect(own).toEqual(OWN_503);
+  });
+
+  it("classifies every non-upload tool POST and documents 503 only on routes that store (#5837)", () => {
+    const nonUploads = nonMultipartToolPosts(english);
+    expect(nonUploads.map(({ id }) => id).sort()).toEqual(
+      [
+        ...NO_UPLOAD_STORING_SHARED_503,
+        ...NO_UPLOAD_STORING_OWN_503,
+        ...NO_UPLOAD_JSON_ONLY_ROUTES,
+      ].sort(),
+    );
+
+    const byId = new Map(nonUploads.map(({ id, op }) => [id, op]));
+
+    for (const id of NO_UPLOAD_STORING_SHARED_503) {
+      expect(byId.get(id)?.responses?.["503"], id).toEqual(SHARED_503);
+    }
+
+    for (const id of NO_UPLOAD_STORING_OWN_503) {
+      const resp = byId.get(id)?.responses?.["503"] as { description?: string } | undefined;
+      expect(resp, id).toBeDefined();
+      expect(resp?.description, id).toContain("BROWSER_NOT_AVAILABLE");
+      expect(resp?.description, `${id} missing BROWSER_CRASHED`).toContain("BROWSER_CRASHED");
+      for (const code of STORAGE_503_CODES) {
+        expect(resp?.description, `${id} missing ${code}`).toContain(code);
+      }
+      expect(resp?.description, id).toMatch(/Retry/);
+    }
+
+    for (const id of NO_UPLOAD_JSON_ONLY_ROUTES) {
+      expect(byId.get(id)?.responses?.["503"], `${id} should not document 503`).toBeUndefined();
+      expect(byId.get(id)?.responses?.["413"], `${id} should not document 413`).toBeUndefined();
+    }
   });
 
   it("lists the storage and engine 503 in the REST guide's error table, in every locale", () => {

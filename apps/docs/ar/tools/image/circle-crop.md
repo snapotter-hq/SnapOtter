@@ -1,8 +1,9 @@
 ---
 description: "قصّ صورة إلى دائرة موسّطة بزوايا شفّافة."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 1a1acaa9d988
+i18n_output_hash: 120f2da55078
+i18n_hash_version: 2
 ---
 
 # القصّ الدائري {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## ملاحظات {#notes}
 
-- تكون المخرجات دائمًا بصيغة PNG للحفاظ على الزوايا الشفّافة (ما لم تُضبَط `background` على لون خالص).
+- يكون الإخراج بصيغة PNG (`_circle.png`) للصور الثابتة وبصيغة WebP متحركة (`_circle.webp`) للمدخلات متعددة الإطارات: تحافظ كلتا الصيغتين على قناة ألفا 8-بت للزوايا الشفافة، بينما يحتفظ WebP أيضًا بكل إطارات الحركة (يتبع امتداد اسم الملف عدد إطارات الإدخال).
 - تُرسَم الدائرة داخل البُعد الأقصر للصورة. استخدم `zoom` للقصّ بإحكام أكبر و`offsetX`/`offsetY` لإزاحة المنطقة المرئية.
 - عند توفير `outputSize`، يُعاد ضبط حجم النتيجة إلى ذلك البُعد المربّع بعد القصّ.
 - تُفكَّك مدخلات HEIC وRAW وPSD وSVG تلقائيًا قبل المعالجة.

@@ -950,9 +950,12 @@ jobs:
           path: /tmp/artifacts/ocr-runtime-metadata
 
       - name: Install hash-locked hf CLI
+        # --without-pip keeps CPython's bundled pip (24.0 on 3.11.14, which the
+        # hash-locked audit never sees) out of the token-bearing job (#1947).
+        # The outer interpreter's pip installs into the venv instead.
         run: |
-          python -m venv /tmp/hf-release-venv
-          /tmp/hf-release-venv/bin/python -m pip install \
+          python -m venv --without-pip /tmp/hf-release-venv
+          python -m pip --python /tmp/hf-release-venv/bin/python install \
             --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \
             --requirement docker/hf-release-requirements.txt
           echo "/tmp/hf-release-venv/bin" >> "$GITHUB_PATH"

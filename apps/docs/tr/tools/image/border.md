@@ -1,8 +1,9 @@
 ---
 description: "Görsellere kenarlıklar, dolgu, yuvarlatılmış köşeler ve gölgeler öngörülebilir, kontrol edilebilir bir sırayla ekleyin."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 8a6edc9ba0e2
+i18n_output_hash: 8a227cd14e62
+i18n_hash_version: 2
 ---
 
 # Kenarlık ve Çerçeve {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Standart `createToolRoute` fabrikasını kullanır. Multipart yükleme yoluyla tek bir görsel dosyası kabul eder.
 - HEIC, RAW, PSD ve SVG giriş biçimlerini destekler (otomatik olarak çözülür).
 - İşleme sırası: önce dolgu eklenir, ardından kenarlık çevresine sarılır, sonra köşe yarıçapı uygulanır, sonra gölge birleştirilir.
-- `cornerRadius` veya `shadow` etkinleştirildiğinde, saydamlığı korumak için çıktı (giriş biçiminden bağımsız olarak) PNG'ye zorlanır. Alfayı destekleyen biçimler (PNG, WebP, AVIF) özgün biçimlerini korur.
+- Tam alfa desteği olmayan bir biçimde `cornerRadius` veya `shadow` etkinleştirildiğinde, hem 8 bit alfayı hem de animasyon karelerini korumak için durağan görüntüler PNG'ye, animasyonlu girdiler ise animasyonlu WebP'ye dönüştürülür. Alfayı zaten destekleyen biçimler (PNG, WebP, AVIF ve çok sayfalı TIFF) özgün biçimini korur.
 - Gölge şekil duyarlıdır: dikdörtgen bir gölge oluşturmak yerine yuvarlatılmış köşeleri izler.
 - `borderWidth` değerini 0'a ayarlayıp yalnızca `cornerRadius` + `shadow` kullanmak, çerçevesiz yuvarlatılmış bir gölge efekti oluşturur.

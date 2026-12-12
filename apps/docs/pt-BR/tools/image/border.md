@@ -1,8 +1,9 @@
 ---
 description: "Adicione bordas, espaçamento, cantos arredondados e sombras às imagens em uma ordem previsível e controlável."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 3f91f78162f2
+i18n_output_hash: d120faeb2475
+i18n_hash_version: 2
 ---
 
 # Borda e Moldura {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Usa a fábrica padrão `createToolRoute`. Aceita um único arquivo de imagem via upload multipart.
 - Suporta os formatos de entrada HEIC, RAW, PSD e SVG (decodificados automaticamente).
 - Ordem de processamento: o espaçamento é adicionado primeiro, depois a borda envolve a imagem, em seguida o raio dos cantos é aplicado e por fim a sombra é composta.
-- Quando `cornerRadius` ou `shadow` está ativado, a saída é forçada para PNG (independentemente do formato de entrada) para preservar a transparência. Formatos que suportam alfa (PNG, WebP, AVIF) mantêm seu formato original.
+- Quando `cornerRadius` ou `shadow` está ativado em um formato sem canal alfa completo, imagens estáticas são convertidas para PNG e entradas animadas são convertidas para WebP animado para preservar tanto o alfa de 8 bits quanto os quadros da animação. Formatos que já suportam alfa (PNG, WebP, AVIF e TIFF multipágina) mantêm seu formato original.
 - A sombra é sensível ao formato: ela acompanha os cantos arredondados em vez de criar uma sombra retangular.
 - Definir `borderWidth` como 0 e usar apenas `cornerRadius` + `shadow` cria um efeito de sombra arredondada sem moldura.

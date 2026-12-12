@@ -45,6 +45,14 @@ async function csvOf(buffer: Buffer, sheet = 1): Promise<string> {
 }
 
 describe("xlsxToCsv", () => {
+  it("keeps a cell that starts a formula as text and leaves numbers alone (#5914)", async () => {
+    const workbook = new ExcelJS.Workbook();
+    const ws = workbook.addWorksheet("Data");
+    ws.addRow(['=HYPERLINK("http://evil.test")', -3, "@SUM(A1)"]);
+    const csv = await csvOf(await write(workbook));
+    expect(csv).toBe(`"'=HYPERLINK(""http://evil.test"")",-3,"'@SUM(A1)"`);
+  });
+
   it("matches the in-memory conversion for plain, rich, linked, sparse and merged cells", async () => {
     const workbook = new ExcelJS.Workbook();
     const ws = workbook.addWorksheet("Data");

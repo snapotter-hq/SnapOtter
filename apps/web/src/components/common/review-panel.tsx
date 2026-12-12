@@ -1,9 +1,7 @@
 import {
   ANALYTICS_EVENTS,
   getRequiredBundlesForTool,
-  isSafeMessageError,
   isToolDisabled,
-  SafeError,
   type Tool,
 } from "@snapotter/shared";
 import {
@@ -20,10 +18,12 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import {
+  ariaKeyShortcuts,
+  DOWNLOAD_SHORTCUT,
+  formatShortcut,
+} from "@/hooks/use-keyboard-shortcuts";
 import { useTimeouts } from "@/hooks/use-timeouts";
-import { captureHandledError } from "@/lib/analytics";
-import { formatHeaders } from "@/lib/api";
-import { appUrl } from "@/lib/app-url";
 import {
   buildClipboardImageBlob,
   canCopyImagesToClipboard,
@@ -33,7 +33,7 @@ import { formatFileSize, triggerDownload } from "@/lib/download";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
-import { isIgnoredError } from "@/lib/sentry-scrub";
+import { saveResultToFiles } from "@/lib/save-result-to-files";
 import {
   buildHandoffFiles,
   compatibleSuggestedTools,
@@ -44,7 +44,7 @@ import { getToolName } from "@/lib/tool-i18n";
 import { cn, copyImageToClipboard } from "@/lib/utils";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
-import { type SaveFailure, useSaveToFilesStore } from "@/stores/save-to-files-store";
+import { useSaveToFilesStore } from "@/stores/save-to-files-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
@@ -66,6 +66,13 @@ const DATA_OUTPUT_TOOLS = new Set([
   "video-metadata",
 ]);
 
+/**
+ * Tools whose single-file result is a Phase 1 intermediate. Their settings
+ * panel owns the real download (it re-encodes to the chosen output format), so
+ * the panel's own Download and Copy would hand over the wrong file (#5712).
+ */
+const SETTINGS_OWNED_DOWNLOAD_TOOLS = new Set(["remove-background"]);
+
 /** Tools that produce multiple output files bundled as a ZIP. */
 const MULTI_OUTPUT_TOOLS = new Set([
   "split",
@@ -75,30 +82,6 @@ const MULTI_OUTPUT_TOOLS = new Set([
   "split-audio",
   "split-csv",
 ]);
-
-/**
- * Save failures about the user's own account (signed out, not allowed, over
- * quota). The panel still shows them; there's nothing in them to fix.
- */
-const UNREPORTED_SAVE_STATUSES = new Set([401, 403, 413]);
-
-/** What a failed library upload was about. Only 413s have a reason to show. */
-async function uploadFailure(res: Response): Promise<SaveFailure> {
-  if (res.status !== 413) return "generic";
-  // Both the quota and the upload size limit answer 413; only the quota
-  // carries this code. A reverse proxy's 413 is an HTML page: the size limit.
-  if (!res.headers.get("content-type")?.includes("application/json")) return "tooLarge";
-  try {
-    const body: unknown = await res.json();
-    return (body as { code?: unknown } | null)?.code === "STORAGE_QUOTA_EXCEEDED"
-      ? "quota"
-      : "tooLarge";
-  } catch {
-    // Our JSON answer, cut off before it could be read: it may have been the
-    // quota, so don't claim a reason, and leave the retry open.
-    return "generic";
-  }
-}
 
 interface ReviewPanelProps {
   filename: string;
@@ -241,6 +224,7 @@ export function ReviewPanel({
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
+  const settingsOwnsDownload = SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch;
   const copyMode = clipboardImageMode(fileType);
   // Copy is only meaningful for one image: batch results and multi-file ZIPs
   // have no single image, and non-image or non-decodable formats would need a
@@ -251,6 +235,7 @@ export function ReviewPanel({
     downloadUrl != null &&
     !isDataOutput &&
     !isMultiOutput &&
+    !settingsOwnsDownload &&
     (totalCount == null || totalCount <= 1) &&
     canCopyImagesToClipboard();
 
@@ -309,63 +294,26 @@ export function ReviewPanel({
     const claimEntryId = claimEntry?.id;
     const saves = useSaveToFilesStore.getState();
     saves.saving(url);
-    let failure: SaveFailure = "generic";
-    try {
-      const res = await fetch(url);
-      // An expired or missing result answers with an error page. Uploading
-      // that body would put a broken file in the library and say "Saved"
-      // (#1286). The message stays constant; captureHandledError tags the
-      // statusCode as status_code (#1351).
-      if (!res.ok) {
-        if (res.status === 404 || res.status === 410) failure = "expired";
-        throw new SafeError("Save to Files could not fetch the result", {
-          code: `save-result-fetch-${res.status}`,
-          statusCode: res.status,
-        });
-      }
-      const blob = await res.blob();
-      const formData = new FormData();
-      // Record which tool produced this file so the library shows it under
-      // "Tools Used" (append before the file so the field is parsed first).
-      if (currentToolId) formData.append("toolId", currentToolId);
-      formData.append("file", new File([blob], filename, { type: fileType }));
-      const uploadRes = await fetch(appUrl("/api/v1/files/upload"), {
-        method: "POST",
-        headers: formatHeaders(),
-        body: formData,
-      });
-      if (!uploadRes.ok) {
-        failure = await uploadFailure(uploadRes);
-        throw new SafeError("Save to Files upload failed", {
-          code: `save-upload-${uploadRes.status}`,
-          statusCode: uploadRes.status,
-        });
-      }
-      saves.saved(url);
-      if (claimEntryId) {
-        useFileStore.getState().markClaimedById(claimEntryId, url);
-      }
-      // "Save to library" is the real success signal for a self-hosted tool
-      // (there is no purchase). result_saved was defined + allowlisted but never
-      // fired, so save-rate was unmeasurable.
-      withAnalytics(({ track }) => {
-        track(ANALYTICS_EVENTS.RESULT_SAVED, { tool_id: currentToolId });
-      });
-    } catch (err) {
-      console.error("Save to Files failed", err);
-      const reportable = isSafeMessageError(err)
-        ? !UNREPORTED_SAVE_STATUSES.has(err.statusCode ?? 0)
-        : !isIgnoredError(err);
-      if (reportable) {
-        void captureHandledError(
-          isSafeMessageError(err)
-            ? err
-            : new SafeError("Save to Files request failed", { code: "save-request", cause: err }),
-          { error_class: "operational", ...(currentToolId ? { tool_id: currentToolId } : {}) },
-        );
-      }
-      saves.failed(url, failure);
+    const outcome = await saveResultToFiles({
+      url,
+      filename,
+      fileType,
+      toolId: currentToolId,
+    });
+    if (!outcome.ok) {
+      saves.failed(url, outcome.failure);
+      return;
     }
+    saves.saved(url);
+    if (claimEntryId) {
+      useFileStore.getState().markClaimedById(claimEntryId, url);
+    }
+    // "Save to library" is the real success signal for a self-hosted tool
+    // (there is no purchase). result_saved was defined + allowlisted but never
+    // fired, so save-rate was unmeasurable.
+    withAnalytics(({ track }) => {
+      track(ANALYTICS_EVENTS.RESULT_SAVED, { tool_id: currentToolId });
+    });
   }, [downloadUrl, filename, fileType, currentToolId]);
 
   const hasBatchStats =
@@ -484,12 +432,14 @@ export function ReviewPanel({
       )}
 
       {/* Download button -- primary for non-data tools */}
-      {!isDataOutput && downloadUrl != null && (
+      {!isDataOutput && !settingsOwnsDownload && downloadUrl != null && (
         <div className="flex items-stretch gap-2">
           <button
             type="button"
             data-download-button
             onClick={handleDownload}
+            title={`${t.help.keyboardShortcuts.downloadResult} (${formatShortcut(DOWNLOAD_SHORTCUT)})`}
+            aria-keyshortcuts={ariaKeyShortcuts(DOWNLOAD_SHORTCUT)}
             className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-primary/90"
           >
             <Download className="h-4 w-4 shrink-0" />
@@ -538,7 +488,7 @@ export function ReviewPanel({
       )}
 
       {/* Save to Files -- subtle text link */}
-      {!isDataOutput && !savedLibraryFileId && downloadUrl != null && (
+      {!isDataOutput && !settingsOwnsDownload && !savedLibraryFileId && downloadUrl != null && (
         <div className="flex justify-center">
           <button
             type="button"

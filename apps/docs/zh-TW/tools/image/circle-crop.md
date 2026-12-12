@@ -1,8 +1,9 @@
 ---
 description: "將影像裁切為置中的圓形，並讓四角透明。"
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: f476bdd2646b
+i18n_output_hash: 34bd0ff23d23
+i18n_hash_version: 2
 ---
 
 # Circle Crop {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Notes {#notes}
 
-- 輸出一律為 PNG 以保留透明的四角（除非 `background` 設為純色）。
+- 靜態影像輸出為 PNG（`_circle.png`），多影格輸入則輸出為動態 WebP（`_circle.webp`）：兩者皆會保留透明四角的 8 位元 alpha 通道，而 WebP 同時保留所有動畫影格（副檔名依輸入的影格數而定）。
 - 圓形會內接於影像較短的一邊。使用 `zoom` 裁切得更緊，並使用 `offsetX`/`offsetY` 移動可見區域。
 - 當提供 `outputSize` 時，結果會在裁切後調整為該方形尺寸。
 - HEIC、RAW、PSD 及 SVG 輸入會在處理前自動解碼。

@@ -1,8 +1,9 @@
 ---
 description: "Pangkas gambar menjadi lingkaran terpusat dengan sudut transparan."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 47639e7d5704
+i18n_output_hash: c1f7b6418503
+i18n_hash_version: 2
 ---
 
 # Pangkas Lingkaran {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Catatan {#notes}
 
-- Keluaran selalu berupa PNG untuk mempertahankan sudut transparan (kecuali `background` diatur ke warna solid).
+- Keluaran berupa PNG (`_circle.png`) untuk gambar diam dan WebP animasi (`_circle.webp`) untuk input multi-frame: keduanya mempertahankan alfa 8-bit untuk sudut transparan, sementara WebP juga menjaga setiap frame animasi (ekstensi nama file mengikuti jumlah frame input).
 - Lingkaran diinskripsikan di dalam dimensi terpendek gambar. Gunakan `zoom` untuk memangkas lebih rapat dan `offsetX`/`offsetY` untuk menggeser area yang terlihat.
 - Ketika `outputSize` disediakan, hasilnya diubah ukurannya ke dimensi persegi tersebut setelah pemangkasan.
 - Input HEIC, RAW, PSD, dan SVG didekode secara otomatis sebelum diproses.

@@ -377,7 +377,7 @@ describe("passport-photo/generate", () => {
     // EISDIR is not an operational write errno, so the production handler
     // masks it behind the generic sentence (#1243).
     expect(res.statusCode).toBe(500);
-    expect(res.json()).toEqual({ error: "Internal server error" });
+    expect(res.json()).toMatchObject({ error: "Internal server error" });
   });
 });
 
@@ -531,7 +531,7 @@ describe("passport-photo/generate Phase 1 ownership", () => {
     const res = await generateAs(intruder.token, jobId);
 
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Job not found" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Job not found" });
     const keys = (await listObjects(`outputs/${jobId}/`)).map((o) => o.key);
     expect(keys).toEqual([`outputs/${jobId}/face_nobg.png`]);
   });

@@ -7,11 +7,13 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { COMPRESS_PRESETS } from "../../../packages/shared/src/compress-presets.js";
 import { TOOLS } from "../../../packages/shared/src/constants.js";
 import { CONVERSION_PRESET_BY_ID } from "../../../packages/shared/src/conversion-presets.js";
 import { SUPPORTED_LOCALES } from "../../../packages/shared/src/i18n/index.js";
+import { createDocsAdapter } from "../../../scripts/i18n/adapters/docs-md.mjs";
+import { hash } from "../../../scripts/i18n/lib/hash.mjs";
 
 const DOCS_DIR = path.resolve(import.meta.dirname, "../../../apps/docs");
 const LOCALES = SUPPORTED_LOCALES.map((l) => l.code).filter((code) => code !== "en");
@@ -71,5 +73,87 @@ describe("REST guide fade-audio pair constraint (#5588)", () => {
       .slice(settings.lastIndexOf("0-30") + "0-30".length)
       .replaceAll(/[\s.,;:،؛、。/）)]/g, "");
     expect(clause.length).toBeGreaterThan(0);
+  });
+});
+
+function rowSettings(relPath: string, toolId: string): string {
+  const doc = readFileSync(path.join(DOCS_DIR, relPath), "utf8");
+  const rows = doc.split("\n").filter((line) => line.startsWith(`| \`${toolId}\` |`));
+  if (rows.length !== 1) {
+    throw new Error(`${relPath} expected 1 ${toolId} row, found ${rows.length}`);
+  }
+  const cells = rows[0].split("|").map((cell) => cell.trim());
+  if (cells.length < 5) {
+    throw new Error(`${relPath} has malformed ${toolId} row: ${rows[0]}`);
+  }
+  return cells[3];
+}
+
+// #5981: #1060 and #1061 gave both tools a target-size mode, and the REST
+// table still listed them as quality-only and bitrate-only. Pin the mode split
+// and targetSizeKb in every locale: the added spans are code literals, so only
+// punctuation differs between languages.
+describe("REST guide target-size rows (#5981)", () => {
+  it("documents mode and targetSizeKb for both tools in English", () => {
+    expect(rowSettings("api/rest.md", "compress-video")).toContain("`mode` (quality/targetSize)");
+    expect(rowSettings("api/rest.md", "compress-video")).toContain(
+      "`quality` (light/balanced/strong)",
+    );
+    expect(rowSettings("api/rest.md", "compress-video")).toContain(
+      "`resolution` (original/1080p/720p/480p)",
+    );
+    expect(rowSettings("api/rest.md", "compress-video")).toContain("`targetSizeKb`");
+    expect(rowSettings("api/rest.md", "convert-audio")).toContain("`mode` (bitrate/targetSize)");
+    expect(rowSettings("api/rest.md", "convert-audio")).toContain("`bitrateKbps` (32-320)");
+    expect(rowSettings("api/rest.md", "convert-audio")).toContain("`targetSizeKb`");
+  });
+
+  it.each(["en", ...LOCALES])("%s lists both target-size modes and targetSizeKb", (locale) => {
+    const relPath = locale === "en" ? "api/rest.md" : `${locale}/api/rest.md`;
+    const video = rowSettings(relPath, "compress-video");
+    expect(video, `${relPath}: compress-video mode`).toContain("`mode`");
+    expect(video, `${relPath}: compress-video mode values`).toContain("quality/targetSize");
+    expect(video, `${relPath}: compress-video target`).toContain("`targetSizeKb`");
+    const audio = rowSettings(relPath, "convert-audio");
+    expect(audio, `${relPath}: convert-audio mode`).toContain("`mode`");
+    expect(audio, `${relPath}: convert-audio mode values`).toContain("bitrate/targetSize");
+    expect(audio, `${relPath}: convert-audio target`).toContain("`targetSizeKb`");
+  });
+});
+
+// #5998: the convert-audio route accepts sampleRate (8000-96000), and #5974
+// made target mode derive the MP3 bitrate cap from that rate, so a reader who
+// cannot see the setting cannot see what caps the derived bitrate.
+describe("REST guide convert-audio sampleRate (#5998)", () => {
+  it("documents sampleRate in the English row", () => {
+    expect(rowSettings("api/rest.md", "convert-audio")).toContain("`sampleRate`");
+  });
+
+  it.each(["en", ...LOCALES])("%s rest.md lists sampleRate", (locale) => {
+    const relPath = locale === "en" ? "api/rest.md" : `${locale}/api/rest.md`;
+    expect(rowSettings(relPath, "convert-audio")).toContain("`sampleRate`");
+  });
+});
+
+// A human-provenance page keeps prose the pipeline will not overwrite, so the
+// stamps are the only proof the copy was revisited after the English changed
+// (#5981, restamped again by #5998).
+describe("REST guide i18n stamps", () => {
+  const adapter = createDocsAdapter();
+  const unitId = "api/rest.md";
+  let englishHash = "";
+
+  beforeAll(async () => {
+    const unit = (await adapter.extract()).find((u) => u.id === unitId);
+    expect(unit).toBeDefined();
+    englishHash = hash(unit?.sourceText ?? "");
+  });
+
+  it.each(LOCALES)("%s was restamped from the current English", async (locale) => {
+    const entry = (await adapter.load(locale)).get(unitId);
+    expect(entry).toBeDefined();
+    expect(entry?.provenance).toBe("human");
+    expect(entry?.sourceHash).toBe(englishHash);
+    expect(entry?.outputHash).toBe(hash(entry?.text ?? ""));
   });
 });

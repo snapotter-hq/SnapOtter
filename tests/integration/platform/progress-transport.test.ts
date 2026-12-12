@@ -21,6 +21,7 @@ import {
   publishEphemeral,
   updateSingleFileProgress,
 } from "../../../apps/api/src/routes/progress.js";
+import { required } from "../../helpers/narrow.js";
 import { buildTestApp, createUserAndLogin, loginAsAdmin, type TestApp } from "../test-server.js";
 
 let testApp: TestApp;
@@ -119,9 +120,8 @@ describe("Redis progress transport", () => {
     expect(body).toContain("data: ");
 
     // Parse the SSE data
-    const dataMatch = body.match(/data: (.+)/);
-    expect(dataMatch).not.toBeNull();
-    const event = JSON.parse(dataMatch![1]);
+    const dataMatch = required(body.match(/data: (.+)/), "an SSE data line");
+    const event = JSON.parse(dataMatch[1]);
     expect(event.type).toBe("single");
     expect(event.phase).toBe("complete");
     expect(event.result?.downloadUrl).toBe("/x");
@@ -140,11 +140,12 @@ describe("Redis progress transport", () => {
     }
 
     expect(job).toBeDefined();
-    expect(job!.status).toBe("completed");
-    expect(job!.type).toBe("single");
-    expect((job?.progress as { result?: { downloadUrl?: string } })?.result?.downloadUrl).toBe(
-      "/x",
-    );
+    const completedJob = required(job, "the completed job row");
+    expect(completedJob.status).toBe("completed");
+    expect(completedJob.type).toBe("single");
+    expect(
+      (completedJob.progress as { result?: { downloadUrl?: string } })?.result?.downloadUrl,
+    ).toBe("/x");
 
     // Clean up
     await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
@@ -175,9 +176,8 @@ describe("Redis progress transport", () => {
     });
 
     expect(res.statusCode).toBe(200);
-    const dataMatch = res.body.match(/data: (.+)/);
-    expect(dataMatch).not.toBeNull();
-    const event = JSON.parse(dataMatch![1]);
+    const dataMatch = required(res.body.match(/data: (.+)/), "an SSE data line");
+    const event = JSON.parse(dataMatch[1]);
     expect(event.type).toBe("batch");
     expect(event.status).toBe("completed");
 

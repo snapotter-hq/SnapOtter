@@ -21,6 +21,7 @@ import { loadS3Storage, type S3StorageModule } from "@snapotter/enterprise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 
 const PNG = readFixture(fixtures.image.base.png200);
 
@@ -42,7 +43,7 @@ let originalStorageMode: string;
 
 async function listKeys(): Promise<string[]> {
   const result = await s3Client.send(new ListObjectsV2Command({ Bucket: BUCKET }));
-  return (result.Contents || []).map((o) => o.Key!);
+  return (result.Contents || []).map((o) => required(o.Key, "an S3 object key"));
 }
 
 async function objectExists(key: string): Promise<boolean> {
@@ -143,7 +144,7 @@ describe.skipIf(!minioAvailable)("S3 storage backend", () => {
 
     const cached = await getCachedThumbnail(storedName);
     expect(cached).not.toBeNull();
-    expect(Buffer.compare(cached!, thumbData)).toBe(0);
+    expect(Buffer.compare(required(cached, "the cached thumbnail"), thumbData)).toBe(0);
   });
 
   it("deleteThumbnail removes thumbnail from S3", async () => {

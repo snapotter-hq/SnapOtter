@@ -3451,6 +3451,7 @@ export const ko: TranslationKeys = {
     },
     pixelate: {
       blockSize: "블록 크기",
+      clampedHint: "모자이크가 2x2 격자를 유지하도록 선택 영역의 짧은 변의 절반으로 제한됩니다.",
       mode: "모드",
       wholeImage: "전체 이미지",
       selection: "선택 영역",
@@ -4979,6 +4980,9 @@ export const ko: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "서버 디코딩 실패",
+      imageTooLarge: "이 이미지는 브라우저에서 편집하기에 너무 큽니다. 먼저 크기를 줄이세요.",
+      corsBlocked:
+        "이미지 호스트가 교차 출처 접근을 차단합니다. 호스트에서 CORS를 허용한 후 다시 시도하세요.",
     },
     shapes: {
       shape: "도형",
@@ -6315,6 +6319,7 @@ export const ko: TranslationKeys = {
       goToImageInfo: "이미지 정보로 이동",
       processFile: "파일 처리",
       downloadResult: "결과 다운로드",
+      showShortcuts: "키보드 단축키 보기",
     },
     resources: {
       heading: "리소스",

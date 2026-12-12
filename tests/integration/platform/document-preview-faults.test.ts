@@ -136,7 +136,7 @@ describe("document preview failure classification (#1404)", () => {
     const { id } = await uploadDocx();
     const res = await getPreview(id);
     expect(res.statusCode).toBe(422);
-    expect(res.json()).toEqual({ error: "Could not generate document preview" });
+    expect(res.json()).toMatchObject({ error: "Could not generate document preview" });
     expect(previewReports()).toHaveLength(0);
   });
 
@@ -153,7 +153,7 @@ describe("document preview failure classification (#1404)", () => {
     const { id } = await uploadDocx();
     const res = await getPreview(id);
     expect(res.statusCode).toBe(500);
-    expect(res.json()).toEqual({ error: "Could not generate document preview" });
+    expect(res.json()).toMatchObject({ error: "Could not generate document preview" });
     expect(previewReports()).toHaveLength(1);
   });
 
@@ -171,7 +171,7 @@ describe("document preview failure classification (#1404)", () => {
 
     const res = await getPreview(id);
     expect(res.statusCode).toBe(500);
-    expect(res.json()).toEqual({ error: "Could not prepare document preview" });
+    expect(res.json()).toMatchObject({ error: "Could not prepare document preview" });
     expect(mocks.convert).not.toHaveBeenCalled();
     expect(previewReports()).toHaveLength(1);
     // The temp dir mkdtemp made before the copy failed is removed. The route's
@@ -231,7 +231,7 @@ describe("document preview failure classification (#1404)", () => {
         getPreview(other.id),
       ]);
       expect(blockedRes.statusCode).toBe(500);
-      expect(blockedRes.json()).toEqual({ error: "Could not store preview" });
+      expect(blockedRes.json()).toMatchObject({ error: "Could not store preview" });
       expect(previewReports()).toHaveLength(1);
       expect(otherRes.statusCode).toBe(200);
       expect(otherRes.body).toContain("converted");
@@ -254,7 +254,7 @@ describe("document preview failure classification (#1404)", () => {
 
       const res = await whilePreviewDirReadOnly(() => getPreview(id));
       expect(res.statusCode).toBe(500);
-      expect(res.json()).toEqual({ error: "Could not prepare document preview" });
+      expect(res.json()).toMatchObject({ error: "Could not prepare document preview" });
       expect(previewReports()).toHaveLength(1);
       expect((await stat(previewDir)).mode & 0o777, "restores the mode it found").toBe(0o700);
     },

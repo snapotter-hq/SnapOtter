@@ -1,8 +1,10 @@
 import { ANALYTICS_EVENTS, HEX_COLOR_PATTERN, normalizeHexColor } from "@snapotter/shared";
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Download,
+  FolderPlus,
   ImageIcon,
   Package,
   Upload,
@@ -17,6 +19,8 @@ import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { format } from "@/lib/format";
+import { saveResultToFiles } from "@/lib/save-result-to-files";
+import { cn } from "@/lib/utils";
 import { useFileStore } from "@/stores/file-store";
 
 type SubjectType = "people" | "products" | "general";
@@ -1343,7 +1347,56 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
   }, [bgRemoved, processing, downloadUrl, files, setEffectsError]);
 
   // Phase 2: Apply effects and download
-  const handleDownloadWithEffects = async () => {
+  // Save to Files for a local file (#6014). The review panel can't offer it:
+  // it only holds the Phase 1 PNG, whatever output format was chosen.
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const saveKey = JSON.stringify({ ...settings, _bgImageFile: undefined, url: downloadUrl });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new result or new settings is a different file to save
+  useEffect(() => {
+    setSaveStatus("idle");
+  }, [saveKey]);
+
+  const saveResult = async (url: string, isStale: () => boolean) => {
+    const name = decodeURIComponent(url.split("?")[0].split("/").pop() ?? "");
+    setSaveStatus("saving");
+    const outcome = await saveResultToFiles({
+      url,
+      filename: name || "remove-background.png",
+      fileType: "",
+      toolId: "remove-background",
+    });
+    if (isStale()) return;
+    if (!outcome.ok) {
+      setSaveStatus("idle");
+      setEffectsError(
+        {
+          expired: t.toolPage.resultExpired,
+          quota: t.toolPage.libraryFull,
+          tooLarge: t.errors.fileTooLarge,
+          generic: t.common.error,
+        }[outcome.failure],
+      );
+      return;
+    }
+    setSaveStatus("saved");
+    const { entries, selectedIndex } = useFileStore.getState();
+    const entry = entries[selectedIndex];
+    if (entry) useFileStore.getState().markClaimedById(entry.id, entry.processedUrl ?? undefined);
+    track(ANALYTICS_EVENTS.RESULT_SAVED, { tool_id: "remove-background" });
+  };
+
+  const handleSaveToFiles = () => {
+    if (!downloadUrl) return;
+    if (needsEffectsRequest) {
+      void handleDownloadWithEffects("save");
+      return;
+    }
+    void saveResult(downloadUrl, () => !bgRemovedRef.current);
+  };
+
+  // "save" is the library save for a local file: Download for a library file
+  // already saves through this request, but a local one has no other way in.
+  const handleDownloadWithEffects = async (intent: "download" | "save" = "download") => {
     if (!bgRemoved || !bgJobId || !bgFilename || !isInputValid) return;
 
     // Library file this run derives from (when opened from the file library):
@@ -1493,6 +1546,11 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
         }
       }
 
+      if (intent === "save") {
+        await saveResult(downloadUrlResult, isStaleEffectsRun);
+        return;
+      }
+
       // Auto-trigger download
       const a = document.createElement("a");
       a.href = downloadUrlResult;
@@ -1610,7 +1668,8 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
             <button
               type="button"
               data-testid="remove-background-download-effects"
-              onClick={handleDownloadWithEffects}
+              data-download-button
+              onClick={() => handleDownloadWithEffects()}
               disabled={applyingEffects || !isInputValid}
               className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
@@ -1621,8 +1680,36 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
             <ResultDownloadLink
               href={downloadUrl || ""}
               testId="remove-background-download"
+              shortcutTarget
               className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center justify-center gap-2 hover:bg-primary/90"
             />
+          )}
+          {!fromLibrary && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                data-testid="remove-background-save-to-files"
+                onClick={handleSaveToFiles}
+                disabled={saveStatus !== "idle" || applyingEffects || !isInputValid}
+                className={cn(
+                  "text-xs flex items-center gap-1.5 transition-colors",
+                  saveStatus === "saved"
+                    ? "text-success-ink"
+                    : "text-muted-foreground hover:text-foreground disabled:opacity-50",
+                )}
+              >
+                {saveStatus === "saved" ? (
+                  <CheckCircle2 className="h-3 w-3" />
+                ) : (
+                  <FolderPlus className="h-3 w-3" />
+                )}
+                {saveStatus === "saving"
+                  ? t.common.saving
+                  : saveStatus === "saved"
+                    ? t.toolPage.savedToFiles
+                    : t.toolPage.saveToFiles}
+              </button>
+            </div>
           )}
         </div>
       )}

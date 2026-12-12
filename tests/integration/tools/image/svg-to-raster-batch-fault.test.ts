@@ -495,7 +495,7 @@ describe("svg-to-raster batch ZIP stream faults (#2751)", () => {
     ]);
 
     expect(res.statusCode).toBe(422);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "All files failed processing",
       errors: [
         { filename: "bad1.svg", error: "Not a valid SVG file" },

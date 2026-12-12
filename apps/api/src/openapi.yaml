@@ -2721,6 +2721,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/colorize:
     post:
@@ -6325,6 +6327,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/html-to-image:
     post:
@@ -6447,7 +6451,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "503":
-          description: Browser service unavailable
+          description: >-
+            Browser service unavailable (`BROWSER_NOT_AVAILABLE` when Chromium is
+            not installed, `BROWSER_CRASHED` when the browser was disabled or
+            became unavailable after repeated render crashes), or the server
+            cannot store the capture input or result (`workspace-cap`,
+            `disk-free-floor`, `storage-full`, `storage-not-writable`,
+            `storage-write-failed`, or `storage-unavailable`). Retry after a
+            short wait; a storage fault clears when space is freed or the
+            storage service recovers.
           content:
             application/json:
               schema:
@@ -10852,7 +10864,7 @@ paths:
       operationId: compressVideo
       tags: [Video]
       summary: Compress Video
-      description: Shrink video file size with quality control.
+      description: Shrink video file size with quality control, or compress to a target file size.
       security:
         - bearerAuth: []
       requestBody:
@@ -10871,8 +10883,10 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `quality` (string, default "balanced") - One of: light, balanced, strong
+                    - `mode` (string, default "quality") - One of: quality, targetSize
+                    - `quality` (string, default "balanced") - One of: light, balanced, strong. Used when mode is "quality"
                     - `resolution` (string, default "original") - One of: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (number, required with mode "targetSize") - Target file size in KB, where 1 KB = 1000 bytes. Target mode always writes H.264 MP4, derives a video bitrate from the probed duration minus the audio track, and retries once at a lower rate; the response then adds `targetKb` and `targetMet`. A target too small for a watchable picture is refused with TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
@@ -12848,7 +12862,7 @@ paths:
       operationId: convertAudio
       tags: [Audio]
       summary: Convert Audio
-      description: Convert audio between MP3, WAV, OGG, and more.
+      description: Convert audio between MP3, WAV, OGG, and more, or compress it to a target file size.
       security:
         - bearerAuth: []
       requestBody:
@@ -12868,7 +12882,10 @@ paths:
                   description: |
                     JSON string with options:
                     - `format` (string, default "mp3") - One of: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (integer 32-320, default 192) - Output bitrate in kbps
+                    - `mode` (string, default "bitrate") - One of: bitrate, targetSize
+                    - `bitrateKbps` (integer 32-320, default 192) - Output bitrate in kbps. Used when mode is "bitrate"
+                    - `targetSizeKb` (number, required with mode "targetSize") - Target file size in KB, where 1 KB = 1000 bytes. Target mode needs mp3 or m4a output and derives a constant bitrate from the probed duration, never below 32 kbps; the response then adds `targetKb`, `targetMet`, and the chosen `bitrateKbps`. Other formats are refused with AUDIO_TARGET_FORMAT_UNSUPPORTED, and a target below the floor with AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (integer, one of 8000, 16000, 22050, 32000, 44100, 48000, 96000; default source rate) - Output sample rate in Hz. 96000 is available for formats other than mp3; mp3 tops out at 48000. Omit to keep the source rate.
             example:
               file: photo.png
               settings: '{}'
@@ -17904,8 +17921,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/convert-font:
     post:
@@ -18036,8 +18051,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/base64:
     post:
@@ -18111,8 +18124,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/create-zip:
     post:
@@ -18486,6 +18497,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
