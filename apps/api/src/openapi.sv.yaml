@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `width` (number, valfri) - Målbredd i pixlar
-                    - `height` (number, valfri) - Målhöjd i pixlar
+                    - `width` (number, valfri) - Målbredd. Pixlar när `unit` är `px` (heltal); annars en fysisk storlek i den valda enheten
+                    - `height` (number, valfri) - Målhöjd. Pixlar när `unit` är `px` (heltal); annars en fysisk storlek i den valda enheten
+                    - `unit` (string, standard "px") - Ett av: px, cm, mm, in. cm, mm och in räknar om bredd och höjd till pixlar vid `dpi`; de kan inte kombineras med `percentage` eller `preset`
+                    - `dpi` (heltal, standard 300, max 2400) - Upplösning för utskrift som används för att räkna om fysiska enheter och skrivs till utdata. Fysiskt läge avvisas för animerade APNG, flersidiga TIFF och format som inte kan lagra densitet (WebP, GIF, AVIF, JXL)
                     - `fit` (string, standard "contain", eller "cover" med en förinställning) - Ett av: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, standard false) - Förhindra uppskalning
                     - `percentage` (number, valfri) - Skala i procent i stället för fasta mått
@@ -34699,9 +34701,9 @@ x-i18n:
       provenance: machine
       outputHash: 00d9d9cb4b97
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: b7437b7ed3b2
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 088663321af9
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

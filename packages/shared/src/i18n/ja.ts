@@ -1694,6 +1694,12 @@ export const ja: TranslationKeys = {
       progressLabel: "リサイズ中",
       maxDimensionExceeded: "1〜{max} px のサイズを指定してください。",
       maxPercentageExceeded: "1〜{max}% の倍率を指定してください。",
+      unit: "単位",
+      dpi: "DPI",
+      widthUnit: "幅（{unit}）",
+      heightUnit: "高さ（{unit}）",
+      physicalOutput: "出力: {width} x {height} px（{dpi} DPI）",
+      maxDpiExceeded: "DPI は 1～{max} の範囲で指定してください。",
     },
     examPresets: {
       title: "試験・証明写真",

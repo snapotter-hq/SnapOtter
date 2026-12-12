@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     オプションを含む JSON 文字列:
-                    - `width` (number, 省略可) - 目標の幅（ピクセル）
-                    - `height` (number, 省略可) - 目標の高さ（ピクセル）
+                    - `width` (number, 省略可) - 目標の幅。`unit` が `px` の場合はピクセル（整数）、それ以外は選択した単位の物理サイズ
+                    - `height` (number, 省略可) - 目標の高さ。`unit` が `px` の場合はピクセル（整数）、それ以外は選択した単位の物理サイズ
+                    - `unit` (string, デフォルト "px") - 次のいずれか: px, cm, mm, in。cm、mm、in は `dpi` で幅と高さをピクセルに変換します。`percentage` や `preset` とは併用できません
+                    - `dpi` (整数, デフォルト 300, 最大 2400) - 物理単位の変換に使う印刷解像度。出力にも書き込まれます。物理モードはアニメーション APNG、複数ページ TIFF、密度を保存できない形式（WebP、GIF、AVIF、JXL）では拒否されます
                     - `fit` (string, デフォルト "contain"、プリセット使用時は "cover") - 次のいずれか: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, デフォルト false) - 拡大を防止
                     - `percentage` (number, 省略可) - 固定サイズの代わりに割合で拡大縮小
@@ -34635,9 +34637,9 @@ x-i18n:
       provenance: machine
       outputHash: dd6fb5b4a9b3
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 2e4fdadc2635
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 7308dc4d5c70
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

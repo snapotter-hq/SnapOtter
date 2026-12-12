@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `width` (angka, opsional) - Lebar target dalam piksel
-                    - `height` (angka, opsional) - Tinggi target dalam piksel
+                    - `width` (angka, opsional) - Lebar target. Piksel saat `unit` bernilai `px` (bilangan bulat); ukuran fisik dalam satuan yang dipilih jika tidak
+                    - `height` (angka, opsional) - Tinggi target. Piksel saat `unit` bernilai `px` (bilangan bulat); ukuran fisik dalam satuan yang dipilih jika tidak
+                    - `unit` (string, default "px") - Salah satu dari: px, cm, mm, in. cm, mm, dan in mengonversi lebar dan tinggi ke piksel pada `dpi`; tidak dapat digabung dengan `percentage` atau `preset`
+                    - `dpi` (bilangan bulat, default 300, maks 2400) - Resolusi cetak untuk mengonversi satuan fisik, ditulis ke hasil. Mode fisik ditolak untuk APNG beranimasi, TIFF multi-halaman, dan format yang tidak dapat menyimpan kepadatan (WebP, GIF, AVIF, JXL)
                     - `fit` (string, default "contain", atau "cover" dengan preset) - Salah satu dari: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, default false) - Cegah pembesaran gambar
                     - `percentage` (angka, opsional) - Skala berdasarkan persentase alih-alih dimensi tetap
@@ -34704,9 +34706,9 @@ x-i18n:
       provenance: machine
       outputHash: 85733563b36d
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: '011680856318'
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: e694576f02e1
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

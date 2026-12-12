@@ -1443,6 +1443,12 @@ export const zhCN: TranslationKeys = {
       progressLabel: "调整中",
       maxDimensionExceeded: "请使用 1 到 {max} px 之间的尺寸。",
       maxPercentageExceeded: "请使用 1% 到 {max}% 之间的缩放比例。",
+      unit: "单位",
+      dpi: "DPI",
+      widthUnit: "宽度（{unit}）",
+      heightUnit: "高度（{unit}）",
+      physicalOutput: "输出：{width} x {height} px，{dpi} DPI",
+      maxDpiExceeded: "请使用 1 到 {max} 的 DPI。",
     },
     examPresets: {
       title: "考试与证件照",

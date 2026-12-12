@@ -1735,6 +1735,12 @@ export const sv: TranslationKeys = {
       progressLabel: "Ändrar storlek",
       maxDimensionExceeded: "Använd en storlek från 1 till {max} px.",
       maxPercentageExceeded: "Använd en skala från 1 till {max} %.",
+      unit: "Enheter",
+      dpi: "DPI",
+      widthUnit: "Bredd ({unit})",
+      heightUnit: "Höjd ({unit})",
+      physicalOutput: "Utdata: {width} x {height} px vid {dpi} DPI",
+      maxDpiExceeded: "Använd ett DPI från 1 till {max}.",
     },
     examPresets: {
       title: "Examens- och id-foto",

@@ -1726,6 +1726,12 @@ export const es: TranslationKeys = {
       progressLabel: "Redimensionando",
       maxDimensionExceeded: "Usa un tamaño de 1 a {max} px.",
       maxPercentageExceeded: "Usa una escala de 1 a {max} %.",
+      unit: "Unidades",
+      dpi: "DPI",
+      widthUnit: "Ancho ({unit})",
+      heightUnit: "Alto ({unit})",
+      physicalOutput: "Salida: {width} x {height} px a {dpi} DPI",
+      maxDpiExceeded: "Usa un DPI de 1 a {max}.",
     },
     examPresets: {
       title: "Foto de examen e identificación",

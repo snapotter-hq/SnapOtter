@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Chuỗi JSON với các tùy chọn:
-                    - `width` (số, tùy chọn) - Chiều rộng đích tính bằng pixel
-                    - `height` (số, tùy chọn) - Chiều cao đích tính bằng pixel
+                    - `width` (số, tùy chọn) - Chiều rộng đích. Pixel khi `unit` là `px` (số nguyên); ngược lại là kích thước vật lý theo đơn vị đã chọn
+                    - `height` (số, tùy chọn) - Chiều cao đích. Pixel khi `unit` là `px` (số nguyên); ngược lại là kích thước vật lý theo đơn vị đã chọn
+                    - `unit` (chuỗi, mặc định "px") - Một trong: px, cm, mm, in. cm, mm và in chuyển chiều rộng và chiều cao thành pixel tại `dpi`; không thể kết hợp với `percentage` hoặc `preset`
+                    - `dpi` (số nguyên, mặc định 300, tối đa 2400) - Độ phân giải in dùng để chuyển đổi đơn vị vật lý và được ghi vào đầu ra. Chế độ vật lý bị từ chối cho APNG động, TIFF nhiều trang và các định dạng không lưu được mật độ (WebP, GIF, AVIF, JXL)
                     - `fit` (chuỗi, mặc định "contain", hoặc "cover" với mẫu đặt trước) - Một trong: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, mặc định false) - Chặn phóng to
                     - `percentage` (số, tùy chọn) - Thu theo phần trăm thay vì kích thước cố định
@@ -34702,9 +34704,9 @@ x-i18n:
       provenance: machine
       outputHash: 739e46e1c697
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: b32f3d5d0692
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: bd812532ed1f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

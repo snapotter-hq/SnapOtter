@@ -1747,6 +1747,12 @@ export const de: TranslationKeys = {
       progressLabel: "Größe wird geändert",
       maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       maxPercentageExceeded: "Verwenden Sie eine Skalierung von 1 bis {max} %.",
+      unit: "Einheit",
+      dpi: "DPI",
+      widthUnit: "Breite ({unit})",
+      heightUnit: "Höhe ({unit})",
+      physicalOutput: "Ausgabe: {width} x {height} px bei {dpi} DPI",
+      maxDpiExceeded: "Verwenden Sie einen DPI-Wert von 1 bis {max}.",
     },
     examPresets: {
       title: "Prüfungs- und Ausweisfoto",

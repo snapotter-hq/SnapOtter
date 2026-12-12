@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     สตริง JSON พร้อมตัวเลือก:
-                    - `width` (ตัวเลข, ไม่บังคับ) - ความกว้างเป้าหมาย (พิกเซล)
-                    - `height` (ตัวเลข, ไม่บังคับ) - ความสูงเป้าหมาย (พิกเซล)
+                    - `width` (ตัวเลข, ไม่บังคับ) - ความกว้างเป้าหมาย เป็นพิกเซลเมื่อ `unit` เป็น `px` (จำนวนเต็ม) หรือขนาดจริงในหน่วยที่เลือก
+                    - `height` (ตัวเลข, ไม่บังคับ) - ความสูงเป้าหมาย เป็นพิกเซลเมื่อ `unit` เป็น `px` (จำนวนเต็ม) หรือขนาดจริงในหน่วยที่เลือก
+                    - `unit` (สตริง, ค่าเริ่มต้น "px") - หนึ่งใน: px, cm, mm, in โดย cm, mm และ in จะแปลงความกว้างและความสูงเป็นพิกเซลที่ `dpi` และใช้ร่วมกับ `percentage` หรือ `preset` ไม่ได้
+                    - `dpi` (จำนวนเต็ม, ค่าเริ่มต้น 300, สูงสุด 2400) - ความละเอียดการพิมพ์ที่ใช้แปลงหน่วยจริงและเขียนลงในผลลัพธ์ โหมดขนาดจริงจะถูกปฏิเสธสำหรับ APNG แบบเคลื่อนไหว TIFF หลายหน้า และรูปแบบที่ไม่สามารถเก็บความหนาแน่นได้ (WebP, GIF, AVIF, JXL)
                     - `fit` (สตริง, ค่าเริ่มต้น "contain" หรือ "cover" เมื่อใช้พรีเซ็ต) - หนึ่งใน: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, ค่าเริ่มต้น false) - ป้องกันการขยายภาพ
                     - `percentage` (ตัวเลข, ไม่บังคับ) - ปรับขนาดตามเปอร์เซ็นต์แทนขนาดคงที่
@@ -34633,9 +34635,9 @@ x-i18n:
       provenance: machine
       outputHash: 16c57a5cdff7
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: fbac8c615c2f
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 6b303a021917
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

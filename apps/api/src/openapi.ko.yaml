@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `width` (숫자, 선택) - 목표 너비(픽셀)
-                    - `height` (숫자, 선택) - 목표 높이(픽셀)
+                    - `width` (숫자, 선택) - 목표 너비. `unit`이 `px`이면 픽셀(정수), 아니면 선택한 단위의 실제 크기
+                    - `height` (숫자, 선택) - 목표 높이. `unit`이 `px`이면 픽셀(정수), 아니면 선택한 단위의 실제 크기
+                    - `unit` (문자열, 기본값 "px") - 다음 중 하나: px, cm, mm, in. cm, mm, in은 `dpi`에서 너비와 높이를 픽셀로 변환합니다. `percentage` 또는 `preset`과 함께 사용할 수 없습니다
+                    - `dpi` (정수, 기본값 300, 최대 2400) - 실제 단위를 변환하는 데 쓰고 출력에 기록하는 인쇄 해상도. 실제 모드는 애니메이션 APNG, 여러 페이지 TIFF, 밀도를 저장할 수 없는 형식(WebP, GIF, AVIF, JXL)에서 거부됩니다
                     - `fit` (문자열, 기본값 "contain", 프리셋 사용 시 "cover") - 다음 중 하나: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (불리언, 기본값 false) - 확대 방지
                     - `percentage` (숫자, 선택) - 고정 크기 대신 백분율로 비율 조정
@@ -34698,9 +34700,9 @@ x-i18n:
       provenance: machine
       outputHash: fd3e9709774e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 01a8c9223a3a
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 4878777af18f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

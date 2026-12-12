@@ -1682,6 +1682,12 @@ export const en = {
       progressLabel: "Resizing",
       maxDimensionExceeded: "Use a size from 1 to {max} px.",
       maxPercentageExceeded: "Use a scale from 1 to {max}%.",
+      unit: "Units",
+      dpi: "DPI",
+      widthUnit: "Width ({unit})",
+      heightUnit: "Height ({unit})",
+      physicalOutput: "Output: {width} x {height} px at {dpi} DPI",
+      maxDpiExceeded: "Use a DPI from 1 to {max}.",
     },
     examPresets: {
       title: "Exam & ID photo",

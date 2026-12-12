@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     JSON-Zeichenkette mit Optionen:
-                    - `width` (Zahl, optional) - Zielbreite in Pixeln
-                    - `height` (Zahl, optional) - Zielhöhe in Pixeln
+                    - `width` (Zahl, optional) - Zielbreite. Pixel, wenn `unit` `px` ist (ganze Zahl); sonst eine physische Größe in der gewählten Einheit
+                    - `height` (Zahl, optional) - Zielhöhe. Pixel, wenn `unit` `px` ist (ganze Zahl); sonst eine physische Größe in der gewählten Einheit
+                    - `unit` (Zeichenkette, Standard "px") - Eines von: px, cm, mm, in. cm, mm und in rechnen Breite und Höhe mit `dpi` in Pixel um; sie lassen sich nicht mit `percentage` oder `preset` kombinieren
+                    - `dpi` (ganze Zahl, Standard 300, max. 2400) - Druckauflösung für die Umrechnung physischer Einheiten, die in die Ausgabe geschrieben wird. Der physische Modus wird für animierte APNGs, mehrseitige TIFFs und Formate ohne Dichte (WebP, GIF, AVIF, JXL) abgelehnt
                     - `fit` (Zeichenkette, Standard "contain" oder "cover" mit einer Voreinstellung) - Eines von: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, Standard false) - Hochskalierung verhindern
                     - `percentage` (Zahl, optional) - Skalierung in Prozent statt fester Abmessungen
@@ -34700,9 +34702,9 @@ x-i18n:
       provenance: machine
       outputHash: 095ab6e288a0
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: d3791f930f1d
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: af135d10ff14
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

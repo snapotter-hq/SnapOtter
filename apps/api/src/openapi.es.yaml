@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Cadena JSON con opciones:
-                    - `width` (número, opcional) - Ancho objetivo en píxeles
-                    - `height` (número, opcional) - Alto objetivo en píxeles
+                    - `width` (número, opcional) - Ancho objetivo. Píxeles cuando `unit` es `px` (número entero); en caso contrario, un tamaño físico en la unidad elegida
+                    - `height` (número, opcional) - Alto objetivo. Píxeles cuando `unit` es `px` (número entero); en caso contrario, un tamaño físico en la unidad elegida
+                    - `unit` (cadena, por defecto "px") - Uno de: px, cm, mm, in. cm, mm e in convierten el ancho y el alto a píxeles con `dpi`; no se pueden combinar con `percentage` ni `preset`
+                    - `dpi` (número entero, por defecto 300, máx. 2400) - Resolución de impresión usada para convertir unidades físicas y escrita en la salida. El modo físico se rechaza para APNG animados, TIFF de varias páginas y formatos que no pueden guardar una densidad (WebP, GIF, AVIF, JXL)
                     - `fit` (cadena, por defecto "contain", o "cover" con un ajuste predefinido) - Uno de: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (booleano, por defecto false) - Impedir el escalado ascendente
                     - `percentage` (número, opcional) - Escalar por porcentaje en lugar de dimensiones fijas
@@ -34706,9 +34708,9 @@ x-i18n:
       provenance: machine
       outputHash: 377a7877a79c
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: e7b9ae0599e0
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 8b8b7a69875d
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

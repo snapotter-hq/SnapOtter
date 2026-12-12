@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/image-engine";
+import { MAX_IMAGE_DPI } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { load } from "js-yaml";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -138,6 +139,27 @@ describe("Sharp-backed image settings schemas", () => {
 
   it("rejects a non-finite resize percentage", () => {
     expect(parses("resize", { percentage: Number.POSITIVE_INFINITY })).toBe(false);
+  });
+
+  it("keeps resize pixel dimensions whole and accepts fractional physical sizes (#1063)", () => {
+    expect(parses("resize", { width: 100.5 })).toBe(false);
+    expect(parses("resize", { height: 75.5 })).toBe(false);
+    expect(parses("resize", { width: 3.5, unit: "cm" })).toBe(true);
+    expect(parses("resize", { height: 45, unit: "mm", dpi: 300 })).toBe(true);
+    expect(parses("resize", { width: 2, unit: "in", dpi: 600 })).toBe(true);
+
+    expect(parses("resize", { width: 3.5, unit: "cm", percentage: 50 })).toBe(false);
+    expect(parses("resize", { preset: "instagram-story", unit: "cm" })).toBe(false);
+    expect(parses("resize", { unit: "cm" })).toBe(false);
+    expect(parses("resize", { width: 10, unit: "furlong" })).toBe(false);
+    expect(parses("resize", { width: 10, dpi: 0 })).toBe(false);
+    expect(parses("resize", { width: 10, dpi: 300.5 })).toBe(false);
+    expect(parses("resize", { width: 10, dpi: MAX_IMAGE_DPI + 1 })).toBe(false);
+
+    // Converted caps apply to the pixel size, not the physical number.
+    expect(parses("resize", { width: 100, unit: "in", dpi: 300 })).toBe(false);
+    expect(parses("resize", { width: 80, height: 80, unit: "cm", dpi: 300 })).toBe(false);
+    expect(parses("resize", { width: 3.5, unit: "cm", dpi: 300 })).toBe(true);
   });
 
   it.each([

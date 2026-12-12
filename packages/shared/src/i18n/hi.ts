@@ -1497,6 +1497,12 @@ export const hi: TranslationKeys = {
       progressLabel: "रीसाइज़ हो रहा है",
       maxDimensionExceeded: "1 से {max} px तक का आकार इस्तेमाल करें।",
       maxPercentageExceeded: "1 से {max}% तक का स्केल इस्तेमाल करें।",
+      unit: "इकाइयाँ",
+      dpi: "DPI",
+      widthUnit: "चौड़ाई ({unit})",
+      heightUnit: "ऊँचाई ({unit})",
+      physicalOutput: "आउटपुट: {width} x {height} px, {dpi} DPI पर",
+      maxDpiExceeded: "1 से {max} तक DPI का उपयोग करें।",
     },
     examPresets: {
       title: "परीक्षा और पहचान फ़ोटो",

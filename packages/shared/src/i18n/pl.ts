@@ -1735,6 +1735,12 @@ export const pl: TranslationKeys = {
       progressLabel: "Zmiana rozmiaru",
       maxDimensionExceeded: "Użyj rozmiaru od 1 do {max} px.",
       maxPercentageExceeded: "Użyj skali od 1 do {max}%.",
+      unit: "Jednostki",
+      dpi: "DPI",
+      widthUnit: "Szerokość ({unit})",
+      heightUnit: "Wysokość ({unit})",
+      physicalOutput: "Wynik: {width} x {height} px przy {dpi} DPI",
+      maxDpiExceeded: "Użyj DPI od 1 do {max}.",
     },
     examPresets: {
       title: "Zdjęcie egzaminacyjne i dowodowe",

@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     JSON-string met opties:
-                    - `width` (number, optioneel) - Doelbreedte in pixels
-                    - `height` (number, optioneel) - Doelhoogte in pixels
+                    - `width` (number, optioneel) - Doelbreedte. Pixels wanneer `unit` `px` is (geheel getal); anders een fysieke maat in de gekozen eenheid
+                    - `height` (number, optioneel) - Doelhoogte. Pixels wanneer `unit` `px` is (geheel getal); anders een fysieke maat in de gekozen eenheid
+                    - `unit` (string, standaard "px") - Een van: px, cm, mm, in. cm, mm en in rekenen breedte en hoogte om naar pixels bij `dpi`; ze kunnen niet met `percentage` of `preset` worden gecombineerd
+                    - `dpi` (geheel getal, standaard 300, max 2400) - Afdrukresolutie waarmee fysieke eenheden worden omgerekend en die in de uitvoer wordt geschreven. Fysieke modus wordt geweigerd voor geanimeerde APNG's, TIFF's met meerdere pagina's en formaten die geen dichtheid kunnen opslaan (WebP, GIF, AVIF, JXL)
                     - `fit` (string, standaard "contain", of "cover" met een voorinstelling) - Een van: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, standaard false) - Vergroten voorkomen
                     - `percentage` (number, optioneel) - Schalen op percentage in plaats van vaste afmetingen
@@ -34634,9 +34636,9 @@ x-i18n:
       provenance: machine
       outputHash: 3203ead50b37
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 78ca55b1c406
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 286f6cfef03f
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

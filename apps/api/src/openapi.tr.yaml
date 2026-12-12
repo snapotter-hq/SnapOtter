@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     Seçenekleri içeren JSON dizgesi:
-                    - `width` (sayı, isteğe bağlı) - Hedef genişlik (piksel)
-                    - `height` (sayı, isteğe bağlı) - Hedef yükseklik (piksel)
+                    - `width` (sayı, isteğe bağlı) - Hedef genişlik. `unit` `px` ise piksel (tam sayı); aksi halde seçilen birimde fiziksel boyut
+                    - `height` (sayı, isteğe bağlı) - Hedef yükseklik. `unit` `px` ise piksel (tam sayı); aksi halde seçilen birimde fiziksel boyut
+                    - `unit` (dizgi, varsayılan "px") - Şunlardan biri: px, cm, mm, in. cm, mm ve in, genişlik ve yüksekliği `dpi` ile piksele çevirir; `percentage` veya `preset` ile birleştirilemez
+                    - `dpi` (tam sayı, varsayılan 300, en fazla 2400) - Fiziksel birimleri çevirmek için kullanılan ve çıktıya yazılan baskı çözünürlüğü. Fiziksel mod, hareketli APNG'ler, çok sayfalı TIFF'ler ve yoğunluk saklayamayan biçimler (WebP, GIF, AVIF, JXL) için reddedilir
                     - `fit` (dizgi, varsayılan "contain" veya ön ayarla "cover") - Şunlardan biri: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, varsayılan false) - Büyütmeyi engelle
                     - `percentage` (sayı, isteğe bağlı) - Sabit boyut yerine yüzdeyle ölçekle
@@ -34703,9 +34705,9 @@ x-i18n:
       provenance: machine
       outputHash: 64e84aeca3c3
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: 619e9c71523f
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 96df06c27ce6
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine

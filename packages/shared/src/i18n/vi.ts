@@ -1731,6 +1731,12 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang thay đổi kích thước",
       maxDimensionExceeded: "Dùng kích thước từ 1 đến {max} px.",
       maxPercentageExceeded: "Dùng tỉ lệ từ 1 đến {max}%.",
+      unit: "Đơn vị",
+      dpi: "DPI",
+      widthUnit: "Chiều rộng ({unit})",
+      heightUnit: "Chiều cao ({unit})",
+      physicalOutput: "Đầu ra: {width} x {height} px ở {dpi} DPI",
+      maxDpiExceeded: "Dùng DPI từ 1 đến {max}.",
     },
     examPresets: {
       title: "Ảnh thi và giấy tờ",

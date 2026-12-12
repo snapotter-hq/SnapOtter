@@ -476,8 +476,10 @@ paths:
                   type: string
                   description: |
                     JSON-рядок з параметрами:
-                    - `width` (число, необов'язково) - Цільова ширина в пікселях
-                    - `height` (число, необов'язково) - Цільова висота в пікселях
+                    - `width` (число, необов'язково) - Цільова ширина. Пікселі, якщо `unit` дорівнює `px` (ціле число); інакше фізичний розмір в обраній одиниці
+                    - `height` (число, необов'язково) - Цільова висота. Пікселі, якщо `unit` дорівнює `px` (ціле число); інакше фізичний розмір в обраній одиниці
+                    - `unit` (рядок, за замовчуванням "px") - Одне з: px, cm, mm, in. cm, mm і in перетворюють ширину й висоту на пікселі за `dpi`; їх не можна поєднувати з `percentage` або `preset`
+                    - `dpi` (ціле число, за замовчуванням 300, макс. 2400) - Роздільність друку для перетворення фізичних одиниць, записується в результат. Фізичний режим відхиляється для анімованих APNG, багатосторінкових TIFF і форматів, які не зберігають щільність (WebP, GIF, AVIF, JXL)
                     - `fit` (рядок, за замовчуванням "contain", або "cover" з пресетом) - Одне з: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (логічне значення, за замовчуванням false) - Заборонити збільшення розміру
                     - `percentage` (число, необов'язково) - Масштабування у відсотках замість фіксованих розмірів
@@ -34704,9 +34706,9 @@ x-i18n:
       provenance: machine
       outputHash: e380942ff92e
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c14d29f40add
-      provenance: machine
-      outputHash: cd3370ff7a60
+      sourceHash: 39acd2434691
+      provenance: human
+      outputHash: 5d33aeffcf56
     ptr:/paths/~1api~1v1~1tools~1image~1resize/post/responses/200/description:
       sourceHash: 82f006c19be1
       provenance: machine
