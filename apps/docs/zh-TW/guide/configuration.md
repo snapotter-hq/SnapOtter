@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: c14e49de8a11
+i18n_output_hash: 0148f4c5f0a4
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 | `DEFAULT_THEME` | `light` | 新工作階段的預設主題。`light`、`dark` 或 `system`。 |
 | `DEFAULT_LOCALE` | `en` | 預設介面語言。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 預設工具版面配置。`sidebar` 或 `fullscreen`。 |
+| `DISABLED_TOOLS` | （空） | 首次啟動時要隱藏的工具 ID 清單，以逗號分隔，例如 `resize,crop,convert`。僅在首次啟動時設定「設定 > 工具」的值，因此管理員之後的變更優先；留空則不隱藏任何工具。未知 ID 會被忽略並在啟動時發出警告。停用基礎工具也會停用其轉換與壓縮預設集。 |
 
 ### Docker 權限 {#docker-permissions}
 

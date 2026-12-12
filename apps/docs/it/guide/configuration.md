@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: ef4cf351eb7c
+i18n_output_hash: 416e5aad3cec
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ I file Compose pubblicati passano tutte queste variabili da `.env`, quindi è su
 | `DEFAULT_THEME` | `light` | Tema predefinito per le nuove sessioni. `light`, `dark` oppure `system`. |
 | `DEFAULT_LOCALE` | `en` | Lingua predefinita dell'interfaccia. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout predefinito degli strumenti. `sidebar` oppure `fullscreen`. |
+| `DISABLED_TOOLS` | (vuoto) | ID degli strumenti separati da virgole da nascondere al primo avvio, ad esempio `resize,crop,convert`. Imposta il valore di Impostazioni > Strumenti solo al primo avvio, quindi una modifica successiva dell'amministratore prevale; vuoto non disattiva nulla. Gli ID sconosciuti vengono ignorati con un avviso all'avvio. Disattivare uno strumento di base disattiva anche i relativi preset di conversione e compressione. |
 
 ### Permessi Docker {#docker-permissions}
 

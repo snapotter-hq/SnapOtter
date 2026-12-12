@@ -7,6 +7,7 @@ import {
   resolveConcurrency,
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
+  warnIfDisabledToolsUnknown,
 } from "../../../../apps/api/src/lib/env.js";
 
 const originalEnv = { ...process.env };
@@ -801,6 +802,70 @@ describe("warnIfDefaultLocaleUnsupported (#4265)", () => {
       "utf8",
     );
     expect(source).toContain("warnIfDefaultLocaleUnsupported(app.log, process.env)");
+  });
+});
+
+describe("DISABLED_TOOLS (#123)", () => {
+  it.each([undefined, "", "   ", ","])(
+    "defaults to nothing disabled when DISABLED_TOOLS is %j",
+    (configured) => {
+      const env: NodeJS.ProcessEnv = { ...originalEnv };
+      if (configured === undefined) delete env.DISABLED_TOOLS;
+      else env.DISABLED_TOOLS = configured;
+      expect(loadEnv(env).DISABLED_TOOLS).toEqual([]);
+    },
+  );
+
+  it("keeps registry ids, trims whitespace, and drops blanks and repeats", () => {
+    expect(
+      loadEnv({ ...originalEnv, DISABLED_TOOLS: " resize ,, crop,resize " }).DISABLED_TOOLS,
+    ).toEqual(["resize", "crop"]);
+  });
+
+  it("drops an id that is not in the tool registry without failing the boot", () => {
+    expect(loadEnv({ ...originalEnv, DISABLED_TOOLS: "resize,not-a-tool" }).DISABLED_TOOLS).toEqual(
+      ["resize"],
+    );
+  });
+
+  it("accepts a generated preset id, since TOOLS includes the presets", () => {
+    expect(loadEnv({ ...originalEnv, DISABLED_TOOLS: "heic-to-jpg" }).DISABLED_TOOLS).toEqual([
+      "heic-to-jpg",
+    ]);
+  });
+});
+
+describe("warnIfDisabledToolsUnknown (#123)", () => {
+  it("warns with the ids it dropped", () => {
+    const warn = vi.fn();
+    warnIfDisabledToolsUnknown(
+      { warn },
+      { ...originalEnv, DISABLED_TOOLS: "resize,not-a-tool,also-missing" },
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    const [fields, message] = warn.mock.calls[0] as [Record<string, unknown>, string];
+    expect(fields).toEqual({ unknownDisabledTools: ["not-a-tool", "also-missing"] });
+    expect(message).toContain("not-a-tool, also-missing");
+  });
+
+  it.each([undefined, "", "   ", "resize", "resize, crop"])(
+    "stays quiet for DISABLED_TOOLS %j",
+    (configured) => {
+      const warn = vi.fn();
+      const env: NodeJS.ProcessEnv = { ...originalEnv };
+      if (configured === undefined) delete env.DISABLED_TOOLS;
+      else env.DISABLED_TOOLS = configured;
+      warnIfDisabledToolsUnknown({ warn }, env);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it("wires the warning at server boot", () => {
+    const source = readFileSync(
+      new URL("../../../../apps/api/src/index.ts", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("warnIfDisabledToolsUnknown(app.log, process.env)");
   });
 });
 

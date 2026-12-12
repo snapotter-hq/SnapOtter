@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: a83bf11c515b
+i18n_output_hash: 23a2f6731485
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 | `DEFAULT_THEME` | `light` | Tema default untuk sesi baru. `light`, `dark`, atau `system`. |
 | `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Tata letak tool default. `sidebar` atau `fullscreen`. |
+| `DISABLED_TOOLS` | (kosong) | ID alat yang dipisahkan koma untuk disembunyikan saat boot pertama, misalnya `resize,crop,convert`. Hanya menetapkan nilai Pengaturan > Alat saat boot pertama, jadi perubahan Administrator di kemudian hari tetap menang; kosong tidak menonaktifkan apa pun. ID yang tidak dikenal diabaikan dengan peringatan saat startup. Menonaktifkan alat dasar juga menonaktifkan preset konversi dan kompresinya. |
 
 ### Docker permissions {#docker-permissions}
 

@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 2c4f6137a5c0
+i18n_source_hash: 1a12f1fd8c49
 i18n_provenance: machine
-i18n_output_hash: accc8ebad108
+i18n_output_hash: 00017f8498fc
 i18n_hash_version: 2
 ---
 
@@ -202,6 +202,7 @@ De gepubliceerde Compose-bestanden geven ze allemaal door vanuit `.env`, dus ins
 | `DEFAULT_THEME` | `light` | Standaardthema voor nieuwe sessies. `light`, `dark` of `system`. |
 | `DEFAULT_LOCALE` | `en` | Standaardtaal van de interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standaardindeling van de tools. `sidebar` of `fullscreen`. |
+| `DISABLED_TOOLS` | (leeg) | Door komma's gescheiden tool-ID's die bij de eerste start worden verborgen, bijvoorbeeld `resize,crop,convert`. Stelt de waarde van Instellingen > Tools alleen bij de eerste start in, dus een latere wijziging door een beheerder wint; leeg schakelt niets uit. Onbekende ID's worden genegeerd met een waarschuwing bij het opstarten. Een basistool uitschakelen schakelt ook de bijbehorende conversie- en compressievoorinstellingen uit. |
 
 ### Docker-rechten {#docker-permissions}
 
