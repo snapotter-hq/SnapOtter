@@ -23,6 +23,7 @@ import sharp from "sharp";
 import { db, schema } from "../db/index.js";
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
 import { reportError } from "../lib/error-report.js";
+import { isFileLibraryEnabled } from "../lib/file-library.js";
 import {
   asDecoderOutOfMemory,
   DecoderOutOfMemoryError,
@@ -401,6 +402,9 @@ export interface StagedAutoSave {
  */
 export async function stageAutoSaveToLibrary(opts: AutoSaveOpts): Promise<StagedAutoSave> {
   if (!opts.fileId) return {};
+  // A restricted no-login instance has no shared library (#778), so a direct
+  // tool call carrying a library fileId must not write a version into it.
+  if (!isFileLibraryEnabled()) return {};
 
   let storedName: string | undefined;
   let finalizeClaimed = false;
