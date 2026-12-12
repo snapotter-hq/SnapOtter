@@ -13048,7 +13048,7 @@ paths:
                     - `mode` (string, padrão "bitrate") - Um de: bitrate, targetSize
                     - `bitrateKbps` (inteiro de 32 a 320, padrão 192) - Taxa de bits de saída em kbps. Usado quando o modo é "bitrate"
                     - `targetSizeKb` (número, obrigatório com o modo "targetSize") - Tamanho de arquivo alvo em KB, onde 1 KB = 1000 bytes. O modo alvo exige saída mp3 ou m4a e calcula uma taxa de bits constante a partir da duração detectada, nunca abaixo de 32 kbps; a resposta então adiciona `targetKb`, `targetMet` e a `bitrateKbps` escolhida. Outros formatos são recusados com AUDIO_TARGET_FORMAT_UNSUPPORTED, e um alvo abaixo do piso com AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (inteiro, um de 8000, 16000, 22050, 32000, 44100, 48000, 96000; padrão da taxa original) - Taxa de amostragem de saída em Hz. Omita para manter a taxa original
+                    - `sampleRate` (inteiro, um de 8000, 16000, 22050, 32000, 44100, 48000, 96000; padrão da taxa original) - Taxa de amostragem de saída em Hz. 96000 está disponível para formatos diferentes de mp3; o mp3 vai até 48000. Omita para manter a taxa original
             example:
               file: photo.png
               settings: '{}'
@@ -38816,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: 29f339cef274
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: ecbcac5b5fed
+      outputHash: a61247373c55
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

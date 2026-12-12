@@ -1,8 +1,8 @@
 ---
 description: "Converta áudio entre os formatos MP3, WAV, OGG, FLAC e M4A, ou para um tamanho de arquivo alvo."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 028d1303ce51
+i18n_output_hash: d5875d057951
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Aceita dados de formulário multipart com um arquivo de áudio e um campo JSON `
 | mode | string | Não | `"bitrate"` | Modo de conversão: `bitrate` ou `targetSize` |
 | bitrateKbps | integer | Não | `192` | Bitrate de saída em kbps (32 a 320). Usado quando o modo é `bitrate` |
 | targetSizeKb | number | Não | - | Tamanho de arquivo alvo em KB (1 KB = 1000 bytes). Obrigatório quando o modo é `targetSize`. Apenas `mp3` e `m4a` podem cumpri-lo |
-| sampleRate | integer | Não | taxa original | Taxa de amostragem de saída em Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` ou `96000`. Omita para manter a taxa original |
+| sampleRate | integer | Não | taxa original | Taxa de amostragem de saída em Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` ou `96000`. 96000 está disponível para formatos diferentes de mp3; o mp3 vai até 48000. Omita para manter a taxa original |
 
 ## Exemplo de Requisição {#example-request}
 

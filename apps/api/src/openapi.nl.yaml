@@ -13003,7 +13003,7 @@ paths:
                     - `mode` (string, standaard "bitrate") - Een van: bitrate, targetSize
                     - `bitrateKbps` (integer 32-320, standaard 192) - Uitvoerbitrate in kbps. Gebruikt wanneer de modus "bitrate" is
                     - `targetSizeKb` (getal, vereist bij modus "targetSize") - Doelbestandsgrootte in KB, waarbij 1 KB = 1000 bytes. De doelmodus vereist mp3- of m4a-uitvoer en leidt een constante bitrate af uit de gemeten duur, nooit onder 32 kbps; de respons voegt dan `targetKb`, `targetMet` en de gekozen `bitrateKbps` toe. Andere formaten worden geweigerd met AUDIO_TARGET_FORMAT_UNSUPPORTED, en een doel onder de ondergrens met AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (integer, een van 8000, 16000, 22050, 32000, 44100, 48000, 96000; standaard de bronfrequentie) - Uitvoersamplefrequentie in Hz. Laat weg om de samplefrequentie van de bron te behouden
+                    - `sampleRate` (integer, een van 8000, 16000, 22050, 32000, 44100, 48000, 96000; standaard de bronfrequentie) - Uitvoersamplefrequentie in Hz. 96000 is beschikbaar voor andere formaten dan mp3; mp3 gaat tot maximaal 48000. Laat weg om de samplefrequentie van de bron te behouden
             example:
               file: photo.png
               settings: '{}'
@@ -38746,9 +38746,9 @@ x-i18n:
       provenance: machine
       outputHash: 845eaffe6cf0
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: e107c9adb309
+      outputHash: 282985eb6e71
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

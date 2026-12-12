@@ -13048,7 +13048,7 @@ paths:
                     - `mode` (ciąg, domyślnie "bitrate") - Jedna z wartości: bitrate, targetSize
                     - `bitrateKbps` (liczba całkowita 32-320, domyślnie 192) - Przepływność wyjściowa w kb/s. Używane, gdy tryb to "bitrate"
                     - `targetSizeKb` (liczba, wymagane w trybie "targetSize") - Docelowy rozmiar pliku w KB, gdzie 1 KB = 1000 bajtów. Tryb docelowy wymaga wyjścia mp3 lub m4a i wylicza stałą przepływność z wykrytego czasu trwania, nigdy poniżej 32 kb/s; odpowiedź dodaje wtedy `targetKb`, `targetMet` i wybraną `bitrateKbps`. Inne formaty są odrzucane z AUDIO_TARGET_FORMAT_UNSUPPORTED, a cel poniżej progu z AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (liczba całkowita, jedna z: 8000, 16000, 22050, 32000, 44100, 48000, 96000; domyślnie częstotliwość źródłowa) - Wyjściowa częstotliwość próbkowania w Hz. Pomiń, aby zachować częstotliwość źródłową
+                    - `sampleRate` (liczba całkowita, jedna z: 8000, 16000, 22050, 32000, 44100, 48000, 96000; domyślnie częstotliwość źródłowa) - Wyjściowa częstotliwość próbkowania w Hz. 96000 jest dostępne dla formatów innych niż mp3; mp3 sięga maksymalnie 48000. Pomiń, aby zachować częstotliwość źródłową
             example:
               file: photo.png
               settings: '{}'
@@ -38816,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: cd453078a67e
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: d93654d6dd45
+      outputHash: 90bc451efe50
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

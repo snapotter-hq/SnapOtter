@@ -13050,7 +13050,7 @@ paths:
                     - `mode` (نص، الافتراضي "bitrate") - واحد من: bitrate، targetSize
                     - `bitrateKbps` (عدد صحيح من 32 إلى 320، الافتراضي 192) - معدل البت للمخرجات بالكيلوبت في الثانية. يُستخدم عندما يكون الوضع "bitrate"
                     - `targetSizeKb` (رقم، مطلوب مع الوضع "targetSize") - حجم الملف المستهدف بالكيلوبايت، حيث 1 كيلوبايت = 1000 بايت. يتطلب وضع الهدف خرجًا بصيغة mp3 أو m4a، ويحسب معدل بت ثابتًا من المدة المكتشفة، ولا ينزل أبدًا عن 32 kbps؛ حينها يضيف الرد `targetKb` و`targetMet` و`bitrateKbps` المختار. تُرفض الصيغ الأخرى بالرمز AUDIO_TARGET_FORMAT_UNSUPPORTED، والهدف الأدنى من الحد بالرمز AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (عدد صحيح، واحد من 8000، 16000، 22050، 32000، 44100، 48000، 96000؛ الافتراضي معدل المصدر) - معدل أخذ العينات للإخراج بوحدة Hz. أغفله للاحتفاظ بمعدل المصدر
+                    - `sampleRate` (عدد صحيح، واحد من 8000، 16000، 22050، 32000، 44100، 48000، 96000؛ الافتراضي معدل المصدر) - معدل أخذ العينات للإخراج بوحدة Hz. 96000 متاح للتنسيقات بخلاف mp3، بينما يصل mp3 إلى 48000 كحد أقصى. أغفله للاحتفاظ بمعدل المصدر
             example:
               file: photo.png
               settings: '{}'
@@ -38818,9 +38818,9 @@ x-i18n:
       provenance: machine
       outputHash: c0d63eeaa38f
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: 2cea38b1da40
+      outputHash: 36e8effa4da6
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
