@@ -11,7 +11,8 @@
  * already pin at the source.
  */
 import { randomUUID } from "node:crypto";
-import { engineCrashError, SafeError } from "@snapotter/shared";
+import { SafeError } from "@snapotter/shared";
+import { engineCrashError } from "@snapotter/shared/server";
 import { eq } from "drizzle-orm";
 import {
   afterAll,

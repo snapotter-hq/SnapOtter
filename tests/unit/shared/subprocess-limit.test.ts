@@ -8,27 +8,55 @@ import {
   engineCrashSignal,
   isEngineCrash,
   wrapWithMemoryLimit,
-} from "../../../packages/shared/src/subprocess-limit.js";
+} from "../../../packages/shared/src/server/subprocess-limit.js";
 import { SafeError } from "../../../packages/shared/src/tool-errors.js";
 
 const KEY = "SUBPROCESS_MEMORY_LIMIT_MB";
 const orig = process.env[KEY];
 
-type BuiltinFs = typeof import("node:fs");
-
 /**
- * The preflight resolves fs at call time (#1394), so a spy on
- * `process.getBuiltinModule` can make the stat or the execute probe fail with
- * an errno a real filesystem will not produce on demand.
+ * The preflight calls fs directly, so the test substitutes the two probes with
+ * wrappers that delegate to the real built-in unless an override is installed.
+ * That surfaces an errno a real filesystem will not produce on demand.
  */
-function fakeFs(overrides: Partial<Pick<BuiltinFs, "accessSync" | "statSync">>) {
-  const real = process.getBuiltinModule("node:fs") as BuiltinFs;
-  return vi.spyOn(process, "getBuiltinModule").mockReturnValue({
-    ...real,
-    statSync: () => ({ isFile: () => true }),
-    accessSync: () => {},
-    ...overrides,
-  } as BuiltinFs);
+const fsState = vi.hoisted(() => ({
+  statSync: null as null | ((path: string) => { isFile: () => boolean }),
+  accessSync: null as null | ((path: string, mode?: number) => void),
+}));
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...actual,
+    statSync: ((...args: Parameters<typeof actual.statSync>) =>
+      fsState.statSync
+        ? fsState.statSync(String(args[0]))
+        : actual.statSync(...args)) as typeof actual.statSync,
+    accessSync: ((...args: Parameters<typeof actual.accessSync>) =>
+      fsState.accessSync
+        ? fsState.accessSync(String(args[0]), args[1])
+        : actual.accessSync(...args)) as typeof actual.accessSync,
+  };
+});
+
+interface FsOverrides {
+  statSync?: (path: string) => { isFile: () => boolean };
+  accessSync?: (path: string, mode?: number) => void;
+}
+
+function fakeFs(overrides: FsOverrides = {}) {
+  const previous = {
+    statSync: fsState.statSync,
+    accessSync: fsState.accessSync,
+  };
+  fsState.statSync = overrides.statSync ?? (() => ({ isFile: () => true }));
+  fsState.accessSync = overrides.accessSync ?? (() => {});
+  return {
+    mockRestore() {
+      fsState.statSync = previous.statSync;
+      fsState.accessSync = previous.accessSync;
+    },
+  };
 }
 
 /**

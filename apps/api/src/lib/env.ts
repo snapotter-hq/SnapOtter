@@ -265,7 +265,7 @@ const envSchema = z
     // engines (ffmpeg, ghostscript, qpdf, libreoffice, pandoc, pdfcpu). 0 =
     // disabled (the container memory limit is the primary backstop). Not applied
     // to the AI sidecar (torch/CUDA reserve huge virtual space). See
-    // packages/shared/src/subprocess-limit.ts.
+    // packages/shared/src/server/subprocess-limit.ts.
     SUBPROCESS_MEMORY_LIMIT_MB: z.coerce.number().default(0),
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),

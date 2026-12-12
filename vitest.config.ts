@@ -175,6 +175,7 @@ export default defineConfig({
       "@snapotter/doc-engine": path.resolve(__dirname, "packages/doc-engine/src/index.ts"),
       "@snapotter/shared/i18n": path.resolve(__dirname, "packages/shared/src/i18n"),
       "@snapotter/shared/search": path.resolve(__dirname, "packages/shared/src/search"),
+      "@snapotter/shared/server": path.resolve(__dirname, "packages/shared/src/server/index.ts"),
       "@snapotter/shared": path.resolve(__dirname, "packages/shared/src/index.ts"),
       fastify: path.join(apiNodeModules, "fastify"),
       "@fastify/cookie": path.join(apiNodeModules, "@fastify/cookie"),
