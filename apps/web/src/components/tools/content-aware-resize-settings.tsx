@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { isContentAwareAreaWithinLimit, isDimensionWithinLimit } from "@/lib/dimension-limits";
@@ -208,6 +209,7 @@ export function ContentAwareResizeSettings() {
   const handleSettingsChange = useCallback((newSettings: Record<string, unknown>) => {
     setSettings(newSettings);
   }, []);
+  const { applyKey } = useToolPresetBridge("content-aware-resize", settings, handleSettingsChange);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -241,7 +243,11 @@ export function ContentAwareResizeSettings() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <ContentAwareResizeControls onChange={handleSettingsChange} />
+      <ContentAwareResizeControls
+        key={applyKey}
+        settings={settings}
+        onChange={handleSettingsChange}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

@@ -2,6 +2,7 @@ import { formatTargetKb, kbToBytes } from "@snapotter/shared";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -214,6 +215,7 @@ export function CompressVideoSettings() {
   const { processFiles, processAllFiles, processing, error, progress } =
     useToolProcessor("compress-video");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("compress-video", settings, setSettings);
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
@@ -238,7 +240,7 @@ export function CompressVideoSettings() {
 
   return (
     <div className="space-y-4">
-      <CompressVideoControls onChange={setSettings} />
+      <CompressVideoControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {settings.mode === "targetSize" && (
         <p className="text-[11px] text-muted-foreground">{s.targetSizeHint}</p>

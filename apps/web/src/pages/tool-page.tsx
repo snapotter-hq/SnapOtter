@@ -47,6 +47,7 @@ import { EraserCanvas } from "@/components/tools/eraser-canvas";
 import type { PreviewTransform } from "@/components/tools/rotate-settings";
 import { SignCanvas, type SignCanvasRef } from "@/components/tools/sign-canvas";
 import { TextOverlayCanvas } from "@/components/tools/text-overlay-canvas";
+import { ToolPresetProvider, ToolPresetsBar } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
@@ -1744,11 +1745,14 @@ function ToolPageContent({
           {canReorder && hasMultiple && (
             <p className="text-xs text-muted-foreground">{t.dropzone.reorderHint}</p>
           )}
-          <Suspense
-            fallback={<div className="text-xs text-muted-foreground">{t.common.loading}</div>}
-          >
-            <ToolSettings {...settingsProps} />
-          </Suspense>
+          <ToolPresetProvider>
+            <ToolPresetsBar />
+            <Suspense
+              fallback={<div className="text-xs text-muted-foreground">{t.common.loading}</div>}
+            >
+              <ToolSettings {...settingsProps} />
+            </Suspense>
+          </ToolPresetProvider>
         </div>
 
         {currentEntry?.status === "failed" && (

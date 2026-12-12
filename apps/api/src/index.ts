@@ -115,6 +115,7 @@ import { registerProgressRoutes } from "./routes/progress.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { teamsRoutes } from "./routes/teams.js";
+import { toolPresetRoutes } from "./routes/tool-presets.js";
 import { registerToolRoutes } from "./routes/tools/index.js";
 import { userFileRoutes } from "./routes/user-files.js";
 import { shutdownTracing } from "./tracing.js";
@@ -521,6 +522,9 @@ await fileRoutes(app);
 
 // User file library routes (persistent file management with versioning)
 await userFileRoutes(app);
+
+// Saved per-user tool presets (own rows, or `files:all`)
+await toolPresetRoutes(app);
 
 // File preview routes (server-side video/audio preview generation)
 await filePreviewRoutes(app);

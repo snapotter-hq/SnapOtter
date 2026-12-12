@@ -3,6 +3,7 @@ import { FlipHorizontal2, FlipVertical2, Link, RotateCw, Unlink } from "lucide-r
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useGifInfo } from "@/hooks/use-gif-info";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -814,6 +815,7 @@ export function GifToolsSettings() {
     progress,
   } = useToolProcessor("gif-tools");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("gif-tools", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -832,7 +834,7 @@ export function GifToolsSettings() {
 
   return (
     <div className="space-y-4">
-      <GifToolsControls onChange={setSettings} />
+      <GifToolsControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

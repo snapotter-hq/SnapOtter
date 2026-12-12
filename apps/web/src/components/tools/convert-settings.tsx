@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -137,6 +138,7 @@ export function ConvertSettings() {
     progress,
   } = useToolProcessor("convert");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("convert", settings, setSettings);
 
   // Detect source format from filename
   const sourceFile = files[0];
@@ -171,7 +173,7 @@ export function ConvertSettings() {
         </div>
       )}
 
-      <ConvertControls onChange={setSettings} />
+      <ConvertControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {/* Error */}
       {error && <p className="text-xs text-destructive-ink">{error}</p>}

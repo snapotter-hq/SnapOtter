@@ -2,6 +2,7 @@ import { formatTargetKb, kbToBytes } from "@snapotter/shared";
 import { useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -15,6 +16,7 @@ export function CompressPdfSettings() {
   const { processFiles, processAllFiles, processing, error, progress } =
     useToolProcessor("compress-pdf");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("compress-pdf", settings, setSettings);
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
@@ -59,7 +61,7 @@ export function CompressPdfSettings() {
   return (
     <div className="space-y-4">
       {/* Same quality / target-size controls as the image compress tool */}
-      <CompressControls onChange={setSettings} />
+      <CompressControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {settings.mode === "targetSize" && (
         <p className="text-[11px] text-muted-foreground">{s.bestEffortHint}</p>
