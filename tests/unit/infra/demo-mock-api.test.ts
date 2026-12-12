@@ -349,6 +349,44 @@ describe("demo mock API", () => {
     };
     expect(list.files.some((f) => f.id === "file_assets")).toBe(false);
   });
+
+  it("saves, lists, renames, and deletes tool presets for the session", async () => {
+    const created = matchDemoRoute(
+      "/api/v1/tool-presets",
+      "POST",
+      JSON.stringify({
+        toolId: "resize",
+        name: "Demo preset",
+        settings: { width: 1200, height: 630 },
+      }),
+    );
+    expect(created?.status).toBe(201);
+    const { preset } = (await readJson(created as Response)) as {
+      preset: { id: string; name: string; settings: Record<string, unknown> };
+    };
+    expect(preset.settings).toEqual({ width: 1200, height: 630 });
+
+    const listed = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(listed.presets.some((row) => row.id === preset.id)).toBe(true);
+
+    const renamed = (await readJson(
+      matchDemoRoute(
+        `/api/v1/tool-presets/${preset.id}`,
+        "PATCH",
+        JSON.stringify({ name: "Renamed in demo" }),
+      ) as Response,
+    )) as { preset: { name: string } };
+    expect(renamed.preset.name).toBe("Renamed in demo");
+
+    const deleted = matchDemoRoute(`/api/v1/tool-presets/${preset.id}`, "DELETE");
+    expect(deleted?.status).toBe(200);
+    const after = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(after.presets.some((row) => row.id === preset.id)).toBe(false);
+  });
 });
 
 /**

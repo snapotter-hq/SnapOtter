@@ -89,6 +89,7 @@ import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
 import { teamsRoutes } from "../../apps/api/src/routes/teams.js";
+import { toolPresetRoutes } from "../../apps/api/src/routes/tool-presets.js";
 import { registerToolRoutes } from "../../apps/api/src/routes/tools/index.js";
 import { userFileRoutes } from "../../apps/api/src/routes/user-files.js";
 
@@ -309,6 +310,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
 
   // Per-user preferences
   await preferencesRoutes(app);
+
+  // Saved per-user tool presets
+  await toolPresetRoutes(app);
 
   // Settings routes
   await settingsRoutes(app);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -598,6 +599,7 @@ export function BorderSettings({
   const handleSettingsChange = useCallback((s: Record<string, unknown>) => {
     setSettings(s);
   }, []);
+  const { applyKey } = useToolPresetBridge("border", settings, handleSettingsChange);
 
   const hasFile = files.length > 0;
   const hasEffect =
@@ -622,7 +624,12 @@ export function BorderSettings({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <BorderControls onChange={handleSettingsChange} onImageStyle={onImageStyle} />
+      <BorderControls
+        key={applyKey}
+        settings={settings}
+        onChange={handleSettingsChange}
+        onImageStyle={onImageStyle}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

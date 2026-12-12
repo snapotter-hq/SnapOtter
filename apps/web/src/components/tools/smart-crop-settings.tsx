@@ -8,6 +8,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import {
@@ -641,6 +642,7 @@ export function SmartCropSettings() {
     padding: 0,
     quality: 95,
   });
+  const { applyKey } = useToolPresetBridge("smart-crop", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -686,7 +688,7 @@ export function SmartCropSettings() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <SmartCropControls onChange={setSettings} />
+      <SmartCropControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

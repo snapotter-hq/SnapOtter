@@ -4889,6 +4889,23 @@ export const it: TranslationKeys = {
     audioDecodeUnsupported:
       "Questo formato audio non può essere visualizzato in anteprima nel browser",
   },
+  toolPresets: {
+    title: "Preset",
+    saveHint: "Salva le impostazioni attualmente nel modulo.",
+    nameLabel: "Nome del preset",
+    namePlaceholder: "es. miniatura del blog",
+    defaultPrefix: "Preset {count}",
+    empty: "Non ci sono ancora preset salvati per questo strumento.",
+    load: "Carica",
+    rename: "Rinomina",
+    delete: "Elimina",
+    confirmDelete: "Eliminare questo preset?",
+    nameTaken: "Esiste già un preset con questo nome.",
+    saveFailed: "Impossibile salvare il preset.",
+    renameFailed: "Impossibile rinominare il preset.",
+    deleteFailed: "Impossibile eliminare il preset.",
+    loadFailed: "Impossibile caricare i preset.",
+  },
   navigationGuard: {
     processingTitle: "Questa elaborazione non è finita",
     processingBody: "Se esci ora, perdi il risultato.",
