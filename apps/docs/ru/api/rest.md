@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
 i18n_source_hash: 1b01f738829d
-i18n_provenance: human
-i18n_output_hash: 8d7b6cb9c20d
+i18n_provenance: machine
+i18n_output_hash: 20d06a2c6c72
 i18n_hash_version: 2
 ---
 

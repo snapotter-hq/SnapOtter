@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
 i18n_source_hash: 1b01f738829d
-i18n_provenance: human
-i18n_output_hash: a6e96adb125b
+i18n_provenance: machine
+i18n_output_hash: 6c5a5ffdf1d2
 i18n_hash_version: 2
 ---
 
