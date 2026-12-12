@@ -97,6 +97,13 @@ export interface CompressOptions {
    * even when the caller handed in an animated pipeline (issue #1083).
    */
   animated?: boolean;
+  /**
+   * Let a target-size search scale the image down when quality alone can't
+   * reach the target. A caller that must keep the exact pixel box passes
+   * false and gets TARGET_SIZE_UNREACHABLE straight after the full-size
+   * search instead of paying for scale passes it would discard (#6015).
+   */
+  allowResize?: boolean;
 }
 
 export interface StripMetadataOptions {

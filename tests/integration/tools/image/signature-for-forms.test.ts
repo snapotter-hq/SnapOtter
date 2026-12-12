@@ -161,6 +161,16 @@ describe("signature-for-forms", () => {
     expect(body.error).toContain("140x60");
   });
 
+  // The fuzz counterexample from #6015: a tall box with a cap no PNG can meet.
+  // It used to run every scale pass before refusing and hit the 8 s watchdog.
+  it("refuses an unreachable cap on a tall box with the box size", async () => {
+    const res = await postSignature({ ...BASE, width: 493, height: 8184, maxSizeKb: 0.0066 });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("TARGET_SIZE_UNREACHABLE");
+    expect(body.error).toContain("493x8184");
+  });
+
   it("refuses a blank page instead of returning an empty signature", async () => {
     const res = await postSignature(BASE, blank, "blank.png");
     expect(res.statusCode).toBe(400);
