@@ -135,7 +135,7 @@ export async function extractWaveformEnvelope(
   const threshold = options.threshold ?? DEFAULT_THRESHOLD;
   const maxColumns = options.maxColumns ?? DEFAULT_MAX_COLUMNS;
 
-  const image = sharp(buffer, { animated: false, failOn: "none" });
+  const image = sharp(buffer, { animated: false, failOn: "truncated" });
   const metadata = await image.metadata();
   if (!metadata.width || !metadata.height) {
     throw new Error("Could not read the image dimensions");

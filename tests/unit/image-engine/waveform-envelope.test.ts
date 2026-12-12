@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { extractWaveformEnvelope } from "../../../packages/image-engine/src/operations/waveform-envelope.js";
+import { fixtureDir } from "../../fixtures/index.js";
 
 interface Bar {
   center: number;
@@ -54,6 +57,11 @@ describe("extractWaveformEnvelope", () => {
       .png()
       .toBuffer();
     expect(await extractWaveformEnvelope(blank)).toBeNull();
+  });
+
+  it("rejects truncated image data instead of sampling a partial picture", async () => {
+    const truncated = readFileSync(join(fixtureDir.image.hostile, "truncated.jpg"));
+    await expect(extractWaveformEnvelope(truncated)).rejects.toThrow(/premature end/i);
   });
 
   it("reads a dark bar on a light background", async () => {
