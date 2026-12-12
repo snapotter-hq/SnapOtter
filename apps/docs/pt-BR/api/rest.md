@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
 i18n_hash_version: 2
-i18n_output_hash: 73511b831b46
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 9a79d6d6742c
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 
 | ID da ferramenta | Nome | Principais configurações |
 |---------|------|-------------|
-| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Converter Áudio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Cortar Áudio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajustar Volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizar Áudio | - (EBU R128, -16 LUFS) |

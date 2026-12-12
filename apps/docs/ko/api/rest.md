@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
 i18n_hash_version: 2
-i18n_output_hash: 0ae75f6305a3
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 147eb10dd0a1
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `mode`(bitrate/targetSize), `bitrateKbps`(32-320), `targetSizeKb` |
+| `convert-audio` | 오디오 변환 | `format`(mp3/wav/ogg/flac/m4a), `mode`(bitrate/targetSize), `bitrateKbps`(32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | 오디오 자르기 | `mode`(range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 볼륨 조정 | `gainDb`(-30 ~ 30) |
 | `normalize-audio` | 오디오 정규화 | - (EBU R128, -16 LUFS) |

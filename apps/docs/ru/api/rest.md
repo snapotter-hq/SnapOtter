@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
 i18n_hash_version: 2
-i18n_output_hash: 40454a7634f2
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: f0f01e441c63
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Обрезка аудио | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулировка громкости | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормализация звука | - (EBU R128, -16 LUFS) |

@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
 i18n_hash_version: 2
-i18n_output_hash: 14833f18ceba
-i18n_source_hash: 83e517e1fb84
+i18n_output_hash: 522c78c6632b
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -317,7 +317,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 
 | ID narzędzia | Nazwa | Kluczowe ustawienia |
 |---------|------|-------------|
-| `convert-audio` | Konwersja dźwięku | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Konwersja dźwięku | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Przycinanie dźwięku | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Regulacja głośności | `gainDb` (-30 do 30) |
 | `normalize-audio` | Normalizacja dźwięku | - (EBU R128, -16 LUFS) |
