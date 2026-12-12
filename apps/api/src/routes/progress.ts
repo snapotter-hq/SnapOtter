@@ -226,11 +226,15 @@ export function buildBatchReplayEvent(row: BatchReplayRow): JobProgress & { type
   }
 
   const result = isRecord(progress.result) ? progress.result : undefined;
-  // A canceled batch that packaged its finished files before stopping replays
-  // as completed-with-result so the partial ZIP stays reachable after the
-  // Redis terminal key expires (#767). Only a resultless completed row is a
-  // lost result; a resultless canceled row is a full cancellation and takes
-  // the failed shape below.
+  // Contract (#767, #4395): a canceled batch that packaged its finished files
+  // before stopping replays as completed-with-result so the partial ZIP stays
+  // reachable after the Redis terminal key expires. GET /api/v1/jobs/:jobId
+  // reports the same row as "canceled"; the stream keeps "completed" so
+  // existing clients settle on the partial download. Do not align the two
+  // without a client migration: this disagreement is deliberate, and
+  // tests/integration/platform/progress-transport.test.ts pins both surfaces.
+  // A resultless canceled row is a full cancellation and takes the failed
+  // shape below; only a resultless completed row is a lost result.
   if (result && (row.status === "completed" || row.status === "canceled")) {
     return { ...base, status: "completed", errors: storedBatchErrors(row.error), result };
   }
@@ -663,6 +667,8 @@ export interface CancelBatchJobArgs {
  * vocabulary so clients need no new terminal type: completed-with-result
  * when finished files were packaged (the client settles on the partial ZIP),
  * failed with a leading blank-name "Canceled" entry when nothing survived.
+ * The completed frame beside the canceled row is the #4395 contract: the jobs
+ * endpoint reports "canceled" while this stream reports "completed".
  * Guarded like failBatchJob: never downgrades a committed terminal state and
  * announces only a transition it owned.
  */

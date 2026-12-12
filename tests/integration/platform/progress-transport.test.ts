@@ -17,12 +17,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { sharedRedis } from "../../../apps/api/src/jobs/connection.js";
 import { getQueue } from "../../../apps/api/src/jobs/queues.js";
+import { bullPrefix } from "../../../apps/api/src/jobs/types.js";
 import {
   publishEphemeral,
   updateSingleFileProgress,
 } from "../../../apps/api/src/routes/progress.js";
 import { required } from "../../helpers/narrow.js";
 import { buildTestApp, createUserAndLogin, loginAsAdmin, type TestApp } from "../test-server.js";
+
+// The jobs.progress column is typed for the single-file shape, while a batch
+// row persists its counters into the same jsonb value. The cast lets the seed
+// row carry them, matching progress-terminal-guard.test.ts.
+type BatchJobProgress = NonNullable<typeof schema.jobs.$inferInsert.progress>;
 
 let testApp: TestApp;
 let app: TestApp["app"];
@@ -252,7 +258,76 @@ describe("Redis progress transport", () => {
   });
 });
 
-// ── Cancel route auth + ownership ──────────────────────────────
+/**
+ * #4395: a canceled batch that packaged its finished files reports different
+ * statuses on its two surfaces, and that disagreement is the contract, not a
+ * bug. Cancellation commits `status: "canceled"` to the row (the jobs endpoint
+ * reads that), while the terminal progress frame reuses `status: "completed"`
+ * so existing clients settle on the partial ZIP. This pins both surfaces for
+ * the same row so aligning them later is forced to change a test.
+ */
+describe("canceled batch with a partial result (#4395)", () => {
+  it("reports canceled on the jobs endpoint and completed on the progress stream", async () => {
+    const jobId = `tp-canceled-partial-${randomUUID()}`;
+    const result = {
+      downloadUrl: `/api/v1/download/${jobId}/wt-batch-cancel-batch.zip`,
+      fileResults: { "0": "fast.png" },
+    };
+
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      type: "batch",
+      status: "canceled",
+      progress: {
+        percent: 33,
+        totalFiles: 3,
+        completedFiles: 1,
+        failedFiles: 0,
+        result,
+      } as BatchJobProgress,
+      error: {
+        message: "Canceled",
+        details: [{ filename: "slow.png", error: "Canceled" }],
+      },
+      inputRefs: [],
+      completedAt: new Date(),
+    });
+
+    // No Redis terminal key, so the stream has to reconstruct the frame from
+    // the durable row: the path #767 protects once the key's TTL expires.
+    expect(await sharedRedis().get(`${bullPrefix()}:terminal:${jobId}`)).toBeNull();
+
+    try {
+      const jobsRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(jobsRes.statusCode).toBe(200);
+      const job = JSON.parse(jobsRes.body);
+      expect(job.status).toBe("canceled");
+      expect(job.result).toEqual(result);
+
+      const sseRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}/progress`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(sseRes.statusCode).toBe(200);
+      const dataMatch = required(sseRes.body.match(/data: (.+)/), "an SSE data line");
+      const event = JSON.parse(dataMatch[1]);
+      expect(event.type).toBe("batch");
+      expect(event.status).toBe("completed");
+      expect(event.result).toEqual(result);
+      expect(event.totalFiles).toBe(3);
+      expect(event.completedFiles).toBe(1);
+      expect(event.errors).toEqual([{ filename: "slow.png", error: "Canceled" }]);
+    } finally {
+      await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
+    }
+  });
+});
+
 //
 // Regression guard for the IDOR where any authenticated user could cancel any
 // other user's job by ID. A caller may cancel a job only if they own it
