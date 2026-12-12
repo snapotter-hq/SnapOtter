@@ -377,7 +377,9 @@ async function main() {
   execOk(["test", "!", "-e", "/data/postgres"])
     ? ok("no Postgres data directory was created")
     : bad("initdb ran for an external Postgres");
-  dockerLogs(NAME).includes("Waiting for Postgres...")
+  // The banner prints before the AI venv bootstrap, which runs before this
+  // wait. Sampling the log once can land in that gap, so poll for the line.
+  (await waitForLog(/Waiting for Postgres\.\.\./, 120000))
     ? ok("entrypoint waited on the operator's Postgres")
     : bad("entrypoint skipped the external Postgres wait");
   quiet(["exec", NAME, "cat", "/run/snapotter-embedded-services"]).trim() === "redis"
