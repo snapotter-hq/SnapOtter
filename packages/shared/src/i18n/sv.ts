@@ -62,6 +62,22 @@ export const sv: TranslationKeys = {
     areaTooLarge: "Bredden och höjden täcker för många pixlar",
     enterContentAwareSize: "Ange en bredd eller höjd, eller aktivera kvadratisk storleksändring",
   },
+
+  jobsTray: {
+    navLabel: "Jobb",
+    badgeLabel: "{count} körs",
+    title: "Senaste jobb",
+    empty: "Inget körs just nu. Färdiga resultat visas här så länge de går att ladda ner.",
+    statusQueued: "I kö",
+    statusRunning: "Körs",
+    statusCompleted: "Klar",
+    statusCanceled: "Avbruten",
+    loadMore: "Läs in fler",
+    expiresIn: "Går ut om {hours} tim",
+    pipeline: "Pipeline",
+    unknownTool: "Jobb",
+  },
+
   feedback: {
     navLabel: "Dela feedback",
     navButtonLabel: "Feedback",

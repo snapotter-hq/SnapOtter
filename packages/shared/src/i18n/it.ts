@@ -63,6 +63,23 @@ export const it: TranslationKeys = {
     enterContentAwareSize:
       "Inserisci una larghezza o un'altezza, oppure attiva il ridimensionamento quadrato",
   },
+
+  jobsTray: {
+    navLabel: "Attività",
+    badgeLabel: "{count} in esecuzione",
+    title: "Attività recenti",
+    empty:
+      "Al momento non c'è nulla in esecuzione. I risultati completati compaiono qui finché restano scaricabili.",
+    statusQueued: "In coda",
+    statusRunning: "In esecuzione",
+    statusCompleted: "Pronto",
+    statusCanceled: "Annullato",
+    loadMore: "Carica altro",
+    expiresIn: "Scade tra {hours} h",
+    pipeline: "Pipeline",
+    unknownTool: "Attività",
+  },
+
   feedback: {
     navLabel: "Condividi feedback",
     navButtonLabel: "Feedback",

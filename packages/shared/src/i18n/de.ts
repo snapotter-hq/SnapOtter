@@ -63,6 +63,23 @@ export const de: TranslationKeys = {
     areaTooLarge: "Breite und Höhe umfassen zu viele Pixel",
     enterContentAwareSize: "Breite oder Höhe eingeben oder quadratische Größenanpassung aktivieren",
   },
+
+  jobsTray: {
+    navLabel: "Jobs",
+    badgeLabel: "{count} laufen",
+    title: "Letzte Jobs",
+    empty:
+      "Aktuell läuft nichts. Fertige Ergebnisse erscheinen hier, solange sie noch herunterladbar sind.",
+    statusQueued: "In Warteschlange",
+    statusRunning: "Läuft",
+    statusCompleted: "Bereit",
+    statusCanceled: "Abgebrochen",
+    loadMore: "Mehr laden",
+    expiresIn: "Läuft in {hours} Std. ab",
+    pipeline: "Pipeline",
+    unknownTool: "Job",
+  },
+
   feedback: {
     navLabel: "Feedback geben",
     navButtonLabel: "Feedback",

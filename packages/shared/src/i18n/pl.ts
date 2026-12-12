@@ -63,6 +63,22 @@ export const pl: TranslationKeys = {
     areaTooLarge: "Szerokość i wysokość obejmują zbyt wiele pikseli",
     enterContentAwareSize: "Podaj szerokość lub wysokość albo włącz kwadratową zmianę rozmiaru",
   },
+
+  jobsTray: {
+    navLabel: "Zadania",
+    badgeLabel: "{count} w toku",
+    title: "Ostatnie zadania",
+    empty: "Nic teraz nie trwa. Gotowe wyniki pojawiają się tutaj, dopóki można je pobrać.",
+    statusQueued: "W kolejce",
+    statusRunning: "W toku",
+    statusCompleted: "Gotowe",
+    statusCanceled: "Anulowano",
+    loadMore: "Wczytaj więcej",
+    expiresIn: "Wygasa za {hours} godz.",
+    pipeline: "Potok",
+    unknownTool: "Zadanie",
+  },
+
   feedback: {
     navLabel: "Podziel się opinią",
     navButtonLabel: "Opinie",
