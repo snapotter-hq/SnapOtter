@@ -38,6 +38,18 @@ describe("dropzone file-chooser upload helper (#5967)", () => {
     expect(fnCode).not.toContain(`${"waitFor"}${"Timeout"}`);
   });
 
+  it("keeps uploadTestImage a thin wrapper over uploadViaDropzone instead of its own chooser click (#6046)", () => {
+    const helpers = readFileSync(path.join(E2E_DIR, "helpers.ts"), "utf8");
+    const match = helpers.match(/export async function uploadTestImage[\s\S]*?\n\}/);
+    expect(match, "uploadTestImage helper must be exported from tests/e2e/helpers.ts").toBeTruthy();
+
+    const fnCode = codeLinesOnly(match?.[0] ?? "");
+    expect(fnCode).toContain("uploadViaDropzone(page, getTestImagePath())");
+    expect(fnCode).not.toContain('waitForEvent("filechooser")');
+    expect(fnCode).not.toMatch(/\.click\s*\(/);
+    expect(fnCode).not.toContain("setFiles(");
+  });
+
   it("uses uploadViaDropzone in all five specs and never clicks border-dashed or probes uploadButton.isVisible()", () => {
     for (const spec of CONVERTED_SPECS) {
       const source = codeLinesOnly(readFileSync(path.join(E2E_DIR, spec), "utf8"));
