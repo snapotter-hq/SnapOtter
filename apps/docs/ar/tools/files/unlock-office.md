@@ -2,7 +2,7 @@
 description: "إزالة حماية ورقة العمل والمصنف من ملفات Office، أو فك تشفير ملف بكلمة مرور معروفة."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 72943b5366a9
+i18n_output_hash: 819f197fb194
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 `POST /api/v1/tools/files/unlock-office`
 
-يقبل بيانات نموذج multipart مع ملف Office وحقل JSON `settings` .
+يقبل بيانات نموذج multipart مع ملف Office وحقل JSON `settings`.
 
 ## Parameters {#parameters}
 

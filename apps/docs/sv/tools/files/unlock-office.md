@@ -2,7 +2,7 @@
 description: "Ta bort kalkylblads- och arbetsboksskydd från Office-filer, eller dekryptera en fil med ett känt lösenord."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 3e46fa26eede
+i18n_output_hash: 3b9d9a832120
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Ta bort kalkylblads- och arbetsboksskydd från en Excel-fil, eller dekryptera en
 
 `POST /api/v1/tools/files/unlock-office`
 
-Tar emot multipart-formulärdata med en Office-fil och ett JSON-fält `settings` .
+Tar emot multipart-formulärdata med en Office-fil och ett JSON-fält `settings`.
 
 ## Parameters {#parameters}
 

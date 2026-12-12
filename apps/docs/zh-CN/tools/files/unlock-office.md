@@ -2,7 +2,7 @@
 description: "从 Office 文件中移除工作表和电子表格保护，或用已知密码解密文件。"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: d58ab0256015
+i18n_output_hash: ccf8734c5f55
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 `POST /api/v1/tools/files/unlock-office`
 
-接受包含 Office 文件和 JSON 字段的 multipart 表单数据 `settings` 。
+接受包含 Office 文件和 JSON 字段的 multipart 表单数据 `settings`。
 
 ## Parameters {#parameters}
 

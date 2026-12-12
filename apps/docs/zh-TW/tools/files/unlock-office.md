@@ -2,7 +2,7 @@
 description: "從 Office 檔案中移除工作表和活頁簿保護，或用已知密碼解密檔案。"
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 8d82c646d6da
+i18n_output_hash: c717dd5b718b
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 `POST /api/v1/tools/files/unlock-office`
 
-接受包含 Office 檔案和 JSON 欄位的 multipart 表單資料 `settings` 。
+接受包含 Office 檔案和 JSON 欄位的 multipart 表單資料 `settings`。
 
 ## Parameters {#parameters}
 

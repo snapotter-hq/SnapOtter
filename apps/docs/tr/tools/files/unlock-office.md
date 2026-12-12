@@ -2,7 +2,7 @@
 description: "Office dosyalarından sayfa ve çalışma kitabı korumasını kaldırın veya bir dosyayı bilinen parolayla şifresini çözün."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 5bc0357b28fe
+i18n_output_hash: 3b1931b1cd8b
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Bir Excel dosyasından sayfa ve çalışma kitabı korumasını kaldırın veya 
 
 `POST /api/v1/tools/files/unlock-office`
 
-Bir Office dosyası ve JSON alanı içeren multipart form verisini kabul eder `settings` .
+Bir Office dosyası ve JSON alanı içeren multipart form verisini kabul eder `settings`.
 
 ## Parameters {#parameters}
 

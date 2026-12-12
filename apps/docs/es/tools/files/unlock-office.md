@@ -2,7 +2,7 @@
 description: "Quita la protección de hoja y libro de archivos de Office, o descifra un archivo con una contraseña conocida."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 4b82db02871d
+i18n_output_hash: 266a7c41e295
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Quita la protección de hoja y libro de un archivo de Excel, o descifra un archi
 
 `POST /api/v1/tools/files/unlock-office`
 
-Acepta datos de formulario multipart con un archivo de Office y un campo JSON `settings` .
+Acepta datos de formulario multipart con un archivo de Office y un campo JSON `settings`.
 
 ## Parameters {#parameters}
 

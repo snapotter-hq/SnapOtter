@@ -2,7 +2,7 @@
 description: "Remova a proteção de planilha e pasta de trabalho de arquivos do Office, ou descriptografe um arquivo com uma senha conhecida."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: caab5130a6e5
+i18n_output_hash: 714ef15964eb
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Remova a proteção de planilha e pasta de trabalho de um arquivo do Excel, ou d
 
 `POST /api/v1/tools/files/unlock-office`
 
-Aceita dados de formulário multipart com um arquivo do Office e um campo JSON `settings` .
+Aceita dados de formulário multipart com um arquivo do Office e um campo JSON `settings`.
 
 ## Parameters {#parameters}
 

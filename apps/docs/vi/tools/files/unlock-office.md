@@ -2,7 +2,7 @@
 description: "Xóa bảo vệ trang tính và sổ làm việc khỏi tệp Office, hoặc giải mã tệp bằng mật khẩu đã biết."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 1436971a96c8
+i18n_output_hash: 269280433620
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Xóa bảo vệ trang tính và sổ làm việc khỏi tệp Excel, hoặc gi�
 
 `POST /api/v1/tools/files/unlock-office`
 
-Chấp nhận dữ liệu biểu mẫu multipart với tệp Office và trường JSON `settings` .
+Chấp nhận dữ liệu biểu mẫu multipart với tệp Office và trường JSON `settings`.
 
 ## Parameters {#parameters}
 

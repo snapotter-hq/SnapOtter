@@ -2,7 +2,7 @@
 description: "Retirer la protection de feuille et de classeur des fichiers Office, ou déchiffrer un fichier avec un mot de passe connu."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 19fe2984ed65
+i18n_output_hash: cc2e0fa6adfb
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Retirez la protection de feuille et de classeur d'un fichier Excel, ou déchiffr
 
 `POST /api/v1/tools/files/unlock-office`
 
-Accepte des données de formulaire multipart avec un fichier Office et un champ JSON `settings` .
+Accepte des données de formulaire multipart avec un fichier Office et un champ JSON `settings`.
 
 ## Parameters {#parameters}
 

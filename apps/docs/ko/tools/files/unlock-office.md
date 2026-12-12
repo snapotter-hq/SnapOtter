@@ -2,7 +2,7 @@
 description: "Office 파일에서 시트 및 통합 문서 보호를 제거하거나 알려진 암호로 파일을 해독합니다."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 51a9b5c54268
+i18n_output_hash: 882e0732ae10
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Excel 파일에서 시트 및 통합 문서 보호를 제거하거나 암호를 
 
 `POST /api/v1/tools/files/unlock-office`
 
-Office 파일과 JSON 필드가 포함된 multipart 양식 데이터를 받습니다 `settings` .
+Office 파일과 JSON 필드가 포함된 multipart 양식 데이터를 받습니다 `settings`.
 
 ## Parameters {#parameters}
 

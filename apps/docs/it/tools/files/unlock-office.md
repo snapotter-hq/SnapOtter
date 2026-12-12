@@ -2,7 +2,7 @@
 description: "Rimuovi la protezione di foglio e cartella di lavoro dai file Office, o decifra un file con una password nota."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 060e73782867
+i18n_output_hash: 427bb1128dcd
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Rimuovi la protezione di foglio e cartella di lavoro da un file Excel, oppure de
 
 `POST /api/v1/tools/files/unlock-office`
 
-Accetta dati di modulo multipart con un file Office e un campo JSON `settings` .
+Accetta dati di modulo multipart con un file Office e un campo JSON `settings`.
 
 ## Parameters {#parameters}
 

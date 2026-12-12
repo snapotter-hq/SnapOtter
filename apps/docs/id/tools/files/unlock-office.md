@@ -2,7 +2,7 @@
 description: "Hapus proteksi sheet dan workbook dari file Office, atau dekripsi file dengan kata sandi yang diketahui."
 i18n_source_hash: bcf4e9fd1c0a
 i18n_provenance: machine
-i18n_output_hash: 2414f6deb287
+i18n_output_hash: 994524277c42
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Hapus proteksi sheet dan workbook dari file Excel, atau dekripsi file .xlsx, .do
 
 `POST /api/v1/tools/files/unlock-office`
 
-Menerima data formulir multipart dengan file Office dan kolom JSON `settings` .
+Menerima data formulir multipart dengan file Office dan kolom JSON `settings`.
 
 ## Parameters {#parameters}
 
