@@ -72,6 +72,7 @@ function fakeStage(ctx: unknown) {
     scale: vi.fn(),
     position: vi.fn(),
     draw: vi.fn(),
+    find: vi.fn(() => []),
     getPointerPosition: () => ({ x: 1, y: 1 }),
     toCanvas,
   };
