@@ -454,6 +454,7 @@ export async function listStoredFiles(): Promise<StoredLibraryObject[]> {
     const s3 = await getS3();
     const objects = await s3.listGenericObjects(S3_FILES_PREFIX);
     return objects.flatMap((o) => {
+      if (!o.key.startsWith(S3_FILES_PREFIX)) return [];
       const storedName = o.key.slice(S3_FILES_PREFIX.length);
       if (storedName === "" || storedName.includes("/")) return [];
       return [{ storedName, size: o.size, mtimeMs: o.mtimeMs }];
@@ -472,6 +473,7 @@ export async function listStoredThumbnails(): Promise<StoredLibraryObject[]> {
     const s3 = await getS3();
     const objects = await s3.listGenericObjects(S3_THUMBS_PREFIX);
     return objects.flatMap((o) => {
+      if (!o.key.startsWith(S3_THUMBS_PREFIX)) return [];
       const name = o.key.slice(S3_THUMBS_PREFIX.length);
       if (!name.endsWith(THUMB_SUFFIX) || name.includes("/")) return [];
       return [
