@@ -4486,6 +4486,7 @@ export const zhCN: TranslationKeys = {
     adjustSettings: "调整设置",
     startOver: "使用新文件重新开始",
     newFile: "新文件",
+    workingImageCarried: "已从上一个工具带入工作图片",
     previewUnavailable: "处理完成后可预览",
     generatePreview: "生成预览",
     previewFailed: "预览生成失败",

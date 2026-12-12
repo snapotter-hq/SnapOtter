@@ -4762,6 +4762,7 @@ export const en = {
     adjustSettings: "Adjust settings",
     startOver: "Start over with a new file",
     newFile: "New file",
+    workingImageCarried: "Working image carried from the previous tool",
     previewUnavailable: "Preview will be available after processing",
     generatePreview: "Generate Preview",
     previewFailed: "Preview generation failed",

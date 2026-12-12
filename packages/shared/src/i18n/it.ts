@@ -4847,6 +4847,7 @@ export const it: TranslationKeys = {
     adjustSettings: "Modifica impostazioni",
     startOver: "Ricomincia con un nuovo file",
     newFile: "Nuovo file",
+    workingImageCarried: "Immagine di lavoro ripresa dallo strumento precedente",
     previewUnavailable: "L'anteprima sarà disponibile dopo l'elaborazione",
     generatePreview: "Genera anteprima",
     previewFailed: "Generazione dell'anteprima non riuscita",

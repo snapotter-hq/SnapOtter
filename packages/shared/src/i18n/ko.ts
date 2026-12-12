@@ -4760,6 +4760,7 @@ export const ko: TranslationKeys = {
     adjustSettings: "설정 조정",
     startOver: "새 파일로 다시 시작",
     newFile: "새 파일",
+    workingImageCarried: "작업 이미지를 이전 도구에서 가져왔습니다",
     previewUnavailable: "처리 후 미리보기를 사용할 수 있습니다",
     generatePreview: "미리보기 생성",
     previewFailed: "미리보기 생성 실패",

@@ -4874,6 +4874,7 @@ export const uk: TranslationKeys = {
     adjustSettings: "Налаштувати параметри",
     startOver: "Почати спочатку з новим файлом",
     newFile: "Новий файл",
+    workingImageCarried: "Робоче зображення перенесено з попереднього інструмента",
     previewUnavailable: "Попередній перегляд буде доступний після обробки",
     generatePreview: "Створити попередній перегляд",
     previewFailed: "Не вдалося створити попередній перегляд",

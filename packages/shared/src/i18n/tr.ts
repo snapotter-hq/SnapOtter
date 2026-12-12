@@ -4843,6 +4843,7 @@ export const tr: TranslationKeys = {
     adjustSettings: "Ayarları düzenle",
     startOver: "Yeni bir dosya ile baştan başla",
     newFile: "Yeni dosya",
+    workingImageCarried: "Çalışma görseli önceki araçtan taşındı",
     previewUnavailable: "Önizleme işlemden sonra kullanılabilir olacak",
     generatePreview: "Önizleme Oluştur",
     previewFailed: "Önizleme oluşturulamadı",

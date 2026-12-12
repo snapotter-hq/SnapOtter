@@ -4873,6 +4873,7 @@ export const pl: TranslationKeys = {
     adjustSettings: "Dostosuj ustawienia",
     startOver: "Zacznij od nowa z nowym plikiem",
     newFile: "Nowy plik",
+    workingImageCarried: "Obraz roboczy przeniesiony z poprzedniego narzędzia",
     previewUnavailable: "Podgląd będzie dostępny po przetworzeniu",
     generatePreview: "Generuj podgląd",
     previewFailed: "Generowanie podglądu nie powiodło się",
