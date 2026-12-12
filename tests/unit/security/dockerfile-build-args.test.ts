@@ -387,6 +387,23 @@ describe("Dockerfile build args", () => {
     );
   });
 
+  it("ships the unattended bundle preload CLI with the embedded database URLs (#1048)", () => {
+    expect(dockerfile).toContain(
+      "COPY docker/snapotter-features /usr/local/bin/snapotter-features",
+    );
+    expect(dockerfile).toContain("chmod +x /usr/local/bin/snapotter-features");
+
+    const dest = dockerfile.match(/^COPY docker\/embedded-lib\.sh (\S+)$/m)?.[1];
+    expect(dest).toBeDefined();
+    const features = readFileSync(resolve(root, "docker/snapotter-features"), "utf8");
+    // Same `docker exec` problem the recovery CLI has: the queue writes job
+    // rows, so it needs the embedded database URL the entrypoint exported.
+    expect(features).toContain(`. ${dest}`);
+    expect(features).toMatch(/decide_run_mode/);
+    expect(features).toContain("cd /app/apps/api && exec ./node_modules/.bin/tsx");
+    expect(features).toContain('src/scripts/preload-features.ts "$@"');
+  });
+
   it("gives snapotter-admin the embedded database URLs the entrypoint exports", () => {
     // `docker exec` never sees what the entrypoint exported. Without this the
     // recovery CLI falls back to the schema default, localhost:5432 with the

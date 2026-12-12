@@ -204,9 +204,9 @@ export async function requestCancel(jobId: string): Promise<boolean> {
     .where(eq(schema.jobs.id, jobId));
   if (row && (row.settings as CancelRowSettings | null)?.featureInstall) {
     if (isTerminal(row.status)) return false;
-    // Imported on demand: the install queue lives in the API process with the
-    // feature routes, and worker-only processes never need them loaded.
-    const { cancelFeatureInstall } = await import("../routes/features.js");
+    // Imported on demand: the install queue lives in the API process, and
+    // worker-only processes never need it loaded.
+    const { cancelFeatureInstall } = await import("../lib/feature-install.js");
     return (await cancelFeatureInstall(jobId)).canceled;
   }
   // A batch started with a clientJobId runs under a server id; the client

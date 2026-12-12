@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { availableParallelism } from "node:os";
-import { SUPPORTED_LOCALES } from "@snapotter/shared";
+import { FEATURE_BUNDLES, SUPPORTED_LOCALES } from "@snapotter/shared";
 import { z } from "zod";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "./trust-proxy.js";
 
@@ -22,6 +22,27 @@ function supportedLocaleMap(): ReadonlyMap<string, string> {
 }
 
 export type ResolvedDefaultLocale = { locale: string; unsupported: boolean };
+
+/**
+ * Parse AI_PRELOAD_BUNDLES for both the boot preload and the `features:preload`
+ * CLI. Empty disables it, "all" selects every bundle, and anything else is a
+ * comma-separated list of ids. An unknown id throws, so a typo fails loudly
+ * instead of quietly installing nothing (#1048).
+ */
+export function parsePreloadBundleIds(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.toLowerCase() === "all") return Object.keys(FEATURE_BUNDLES);
+  const ids = trimmed.split(",").map((id) => id.trim());
+  const unknown = ids.filter((id) => !FEATURE_BUNDLES[id]);
+  if (unknown.length > 0) {
+    const listed = unknown.map((id) => (id === "" ? '""' : `"${id}"`)).join(", ");
+    throw new Error(
+      `AI_PRELOAD_BUNDLES names unknown bundle id(s) ${listed}; use "all" or a comma-separated list from: ${Object.keys(FEATURE_BUNDLES).join(", ")}`,
+    );
+  }
+  return [...new Set(ids)];
+}
 
 /**
  * The supported locale code for a configured DEFAULT_LOCALE (#4265). A blank
@@ -261,6 +282,24 @@ const envSchema = z
     // AI pool runs at concurrency 1, so this stops one user from starving it.
     // 0 = unlimited. Batch/pipeline AI are bounded separately and not counted.
     MAX_AI_JOBS_PER_USER: z.coerce.number().default(5),
+    // Queue these AI bundles at boot, with no admin session or API key. Empty
+    // (default) does nothing, which keeps an unattended host from downloading
+    // 20+ GB nobody asked for. "all" selects every bundle; the preload skips a
+    // host-incompatible OCR before queueing it. A typo fails the parse (#1048).
+    AI_PRELOAD_BUNDLES: z
+      .string()
+      .default("")
+      .transform((value, ctx) => {
+        try {
+          return parsePreloadBundleIds(value);
+        } catch (error) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: error instanceof Error ? error.message : String(error),
+          });
+          return z.NEVER;
+        }
+      }),
     // Optional per-process address-space cap (MB) for the native media/doc
     // engines (ffmpeg, ghostscript, qpdf, libreoffice, pandoc, pdfcpu). 0 =
     // disabled (the container memory limit is the primary backstop). Not applied
