@@ -1181,7 +1181,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1256,7 +1256,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1331,7 +1331,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1406,7 +1406,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1481,7 +1481,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1980,7 +1980,7 @@ paths:
                   description: मुख्य optimize-for-web endpoint जैसी सेटिंग्स
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: ऑप्टिमाइज़्ड इमेज बाइनरी
@@ -3895,7 +3895,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -14474,7 +14474,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14559,7 +14559,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14644,7 +14644,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14729,7 +14729,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14814,7 +14814,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -20124,7 +20124,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20198,7 +20198,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20272,7 +20272,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20346,7 +20346,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20420,7 +20420,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20494,7 +20494,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20568,7 +20568,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20642,7 +20642,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20716,7 +20716,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20790,7 +20790,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20864,7 +20864,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20938,7 +20938,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21012,7 +21012,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21086,7 +21086,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21160,7 +21160,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21234,7 +21234,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21308,7 +21308,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21382,7 +21382,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21456,7 +21456,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21530,7 +21530,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21604,7 +21604,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21678,7 +21678,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21752,7 +21752,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21826,7 +21826,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21900,7 +21900,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21974,7 +21974,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22048,7 +22048,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22122,7 +22122,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22196,7 +22196,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22270,7 +22270,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22344,7 +22344,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22418,7 +22418,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22487,7 +22487,7 @@ paths:
                     वैकल्पिक सेटिंग्स: quality (number 1-100)। आउटपुट फ़ॉर्मेट endpoint द्वारा तय है।
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22555,7 +22555,7 @@ paths:
                     वैकल्पिक सेटिंग्स: quality (number 1-100)। आउटपुट फ़ॉर्मेट endpoint द्वारा तय है।
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22626,7 +22626,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22697,7 +22697,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22768,7 +22768,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22839,7 +22839,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22910,7 +22910,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -22981,7 +22981,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -23052,7 +23052,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -23120,7 +23120,7 @@ paths:
                     आउटपुट फ़ॉर्मेट endpoint द्वारा तय है।
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -23264,7 +23264,7 @@ paths:
                     आउटपुट फ़ॉर्मेट endpoint द्वारा तय है।
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -23408,7 +23408,7 @@ paths:
                     आउटपुट फ़ॉर्मेट endpoint द्वारा तय है।
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: प्रोसेस की गई फ़ाइल
@@ -23557,7 +23557,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23646,7 +23646,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23735,7 +23735,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23824,7 +23824,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23913,7 +23913,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24002,7 +24002,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24091,7 +24091,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24180,7 +24180,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24269,7 +24269,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24358,7 +24358,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24447,7 +24447,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24536,7 +24536,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24625,7 +24625,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24714,7 +24714,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24803,7 +24803,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24892,7 +24892,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24981,7 +24981,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -25070,7 +25070,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25144,7 +25144,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25218,7 +25218,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25292,7 +25292,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25366,7 +25366,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25440,7 +25440,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25514,7 +25514,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25588,7 +25588,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25662,7 +25662,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25736,7 +25736,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25810,7 +25810,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25884,7 +25884,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25958,7 +25958,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26032,7 +26032,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26106,7 +26106,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26180,7 +26180,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26254,7 +26254,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26328,7 +26328,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26402,7 +26402,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26476,7 +26476,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26550,7 +26550,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26624,7 +26624,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26698,7 +26698,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26772,7 +26772,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26846,7 +26846,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26920,7 +26920,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26994,7 +26994,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27068,7 +27068,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27142,7 +27142,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27216,7 +27216,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27290,7 +27290,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27364,7 +27364,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27438,7 +27438,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27512,7 +27512,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27586,7 +27586,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27660,7 +27660,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27734,7 +27734,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27808,7 +27808,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27882,7 +27882,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27956,7 +27956,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28030,7 +28030,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28104,7 +28104,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28178,7 +28178,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28252,7 +28252,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28326,7 +28326,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28400,7 +28400,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28474,7 +28474,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28548,7 +28548,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28622,7 +28622,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28696,7 +28696,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28770,7 +28770,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28844,7 +28844,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28918,7 +28918,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28992,7 +28992,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29066,7 +29066,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29140,7 +29140,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -29229,7 +29229,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29303,7 +29303,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29377,7 +29377,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29451,7 +29451,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29990,6 +29990,22 @@ paths:
       summary: SAML callback
       description: SAML login के लिए assertion consumer service endpoint।
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - SAMLResponse
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         '302':
           description: एप्लिकेशन पर रीडायरेक्ट
@@ -30883,6 +30899,41 @@ paths:
         - Enterprise
       summary: SCIM user बनाएं
       description: एक SCIM user बनाएं। SCIM bearer token आवश्यक है।
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type:
+                    - string
+                    - 'null'
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         '201':
           description: SCIM उपयोगकर्ता बनाया गया
@@ -31135,6 +31186,33 @@ paths:
         - Enterprise
       summary: SCIM group बनाएं
       description: एक SCIM group बनाएं। SCIM bearer token आवश्यक है।
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - displayName
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         '201':
           description: SCIM समूह बनाया गया
@@ -31479,6 +31557,69 @@ paths:
         इंस्टेंस कॉन्फ़िगरेशन, कस्टम भूमिकाएँ और टीमें आयात करें। पूर्ण प्रभावी अंतर्निहित एडमिन अधिकार आवश्यक है; कस्टम भूमिकाएँ योग्य नहीं हैं और वे API कुंजियाँ भी योग्य नहीं हैं जिनमें एडमिन की कोई अनुमति अनुपलब्ध है।
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - config
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required:
+                    - configSchemaVersion
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                          - permissions
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions:
+                      - files:all
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         '200':
           description: आयात परिणाम
@@ -31814,6 +31955,49 @@ paths:
       description: एक webhook destination बनाएं। webhooks:manage permission आवश्यक है।
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum:
+                    - siem
+                    - alerts
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter:
+                - audit
+                - auth
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         '201':
           description: वेबहुक बनाया गया

@@ -43,6 +43,12 @@ const resolve = (node: Node | undefined): Node => {
 };
 
 const hasExample = (node: Node) => node.example !== undefined || node.examples !== undefined;
+// A request example lives on a body media type or on a parameter. A path or
+// query parameter is the whole request for an operation without a body.
+const requestNodes = (op: Operation): Node[] => [
+  ...Object.values(op.requestBody?.content ?? {}),
+  ...(op.parameters ?? []),
+];
 const successResponses = (op: Operation): Array<[string, Node]> =>
   Object.entries(op.responses ?? {})
     .filter(([code]) => /^[23]\d\d$/.test(code))
@@ -55,22 +61,120 @@ const redirectLocations = (op: Operation): Node[] =>
   successResponses(op).flatMap(([code, response]) =>
     code.startsWith("3") && response.headers?.Location ? [response.headers.Location] : [],
   );
-// A 204 has no body, and an operation with no 2xx/3xx response (passport-photo's
-// guidance route always answers 400 or 409) has no success response to
-// exemplify. A 200/201 with no content is caught by the skipped-operations test.
-const needsSuccessExample = (op: Operation) =>
-  successMedia(op).length > 0 || redirectLocations(op).length > 0;
+const successExampleNodes = (op: Operation): Node[] => [
+  ...successMedia(op),
+  ...redirectLocations(op),
+];
+
+/**
+ * Operations the spec documents with no request input at all: no requestBody
+ * and no parameters. There is nothing to exemplify until one is added, so
+ * these are the only operations excused from a request example.
+ */
+const NO_REQUEST_INPUT = new Set([
+  "GET /api/v1/health",
+  "GET /api/v1/meme-templates",
+  "GET /api/v1/pipeline/list",
+  "GET /api/v1/pipeline/tools",
+  "GET /api/v1/config/locale",
+  "GET /api/v1/config/limits",
+  "POST /api/auth/logout",
+  "GET /api/auth/session",
+  "GET /api/auth/users",
+  "GET /api/v1/api-keys",
+  "GET /api/v1/settings",
+  "GET /api/v1/teams",
+  "GET /api/v1/config/auth",
+  "GET /api/v1/admin/health",
+  "GET /api/v1/config/analytics",
+  "GET /api/v1/features",
+  "GET /api/v1/admin/latest-release",
+  "POST /api/v1/admin/features/reset",
+  "GET /api/v1/admin/features/disk-usage",
+  "GET /api/v1/roles",
+  "POST /api/v1/tools/image/passport-photo",
+  "GET /api/v1/readyz",
+  "GET /api/v1/preferences",
+  "POST /api/auth/mfa/enroll",
+  "GET /api/auth/oidc/login",
+  "GET /api/auth/oidc/callback",
+  "GET /api/auth/saml/metadata",
+  "GET /api/auth/saml/login",
+  "GET /api/v1/admin/log-level",
+  "GET /api/v1/metrics",
+  "GET /api/v1/admin/support-bundle",
+  "GET /api/v1/admin/backup-status",
+  "POST /api/v1/enterprise/scim/token",
+  "DELETE /api/v1/enterprise/scim/token",
+  "GET /api/v1/scim/v2/ServiceProviderConfig",
+  "GET /api/v1/scim/v2/Schemas",
+  "GET /api/v1/scim/v2/ResourceTypes",
+  "GET /api/v1/scim/v2/Users",
+  "GET /api/v1/scim/v2/Groups",
+  "GET /api/v1/enterprise/audit/export",
+  "GET /api/v1/enterprise/config/export",
+  "GET /api/v1/enterprise/ip-allowlist",
+  "PUT /api/v1/enterprise/ip-allowlist",
+  "GET /api/v1/enterprise/legal-hold",
+  "PUT /api/v1/enterprise/legal-hold",
+  "GET /api/v1/enterprise/siem/config",
+  "PUT /api/v1/enterprise/siem/config",
+  "GET /api/v1/enterprise/webhooks",
+  "GET /api/v1/admin/version",
+  "GET /api/v1/admin/migrations/pending",
+  "GET /api/v1/admin/upgrade-check",
+  "GET /llms.txt",
+  "GET /llms-full.txt",
+  "GET /api/v1/openapi.yaml",
+  "GET /api/v1/openapi.json",
+  "GET /api/v1/tools/popular",
+]);
+
+/**
+ * Success responses that cannot carry an example. A 204 has no body, and
+ * passport-photo's guidance route only answers 400, 401, or 409. A 200, 201, or
+ * 202 with no content is a spec bug caught by the skipped-operations test below.
+ */
+const NO_SUCCESS_EXAMPLE = new Set([
+  "POST /api/v1/tools/image/passport-photo",
+  "DELETE /api/v1/enterprise/scim/token",
+  "DELETE /api/v1/scim/v2/Users/{id}",
+  "DELETE /api/v1/scim/v2/Groups/{id}",
+]);
 
 describe("openapi.yaml operation examples", () => {
-  it.each(operations.filter(({ op }) => op.requestBody))("$id has a request example", ({ op }) => {
-    const media = Object.values(op.requestBody?.content ?? {});
-    expect(media.some(hasExample)).toBe(true);
+  it("the request allowlist is exactly the operations with no request input", () => {
+    const missing = operations
+      .filter(({ op }) => requestNodes(op).length === 0)
+      .map(({ id }) => id);
+    expect(new Set(missing)).toEqual(NO_REQUEST_INPUT);
   });
 
-  it.each(operations.filter(({ op }) => needsSuccessExample(op)))(
+  it.each(operations.filter(({ op }) => requestNodes(op).length > 0))(
+    "$id has a request example",
+    ({ op }) => {
+      expect(requestNodes(op).some(hasExample)).toBe(true);
+    },
+  );
+
+  it.each(operations.filter(({ op }) => (op.parameters ?? []).length > 0))(
+    "$id has an example on every parameter",
+    ({ op }) => {
+      expect((op.parameters ?? []).filter((parameter) => !hasExample(parameter))).toEqual([]);
+    },
+  );
+
+  it("the success allowlist is exactly the operations with no example slot", () => {
+    const missing = operations
+      .filter(({ op }) => successExampleNodes(op).length === 0)
+      .map(({ id }) => id);
+    expect(new Set(missing)).toEqual(NO_SUCCESS_EXAMPLE);
+  });
+
+  it.each(operations.filter(({ op }) => successExampleNodes(op).length > 0))(
     "$id has a success example",
     ({ op }) => {
-      expect([...successMedia(op), ...redirectLocations(op)].some(hasExample)).toBe(true);
+      expect(successExampleNodes(op).some(hasExample)).toBe(true);
     },
   );
 
@@ -87,6 +191,26 @@ describe("openapi.yaml operation examples", () => {
         if (node.example === undefined || node.schema === undefined) continue;
         const errors = checkValue(node.example, node.schema, spec);
         if (errors.length > 0) failures.push(`${id}: ${errors.join("; ")}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("every tool settings example is a JSON object the API can parse", () => {
+    const failures: string[] = [];
+    for (const { id, op } of operations) {
+      for (const media of Object.values(op.requestBody?.content ?? {})) {
+        const example = media.example;
+        if (typeof example !== "object" || example === null || Array.isArray(example)) continue;
+        const settings = (example as Record<string, unknown>).settings;
+        if (typeof settings !== "string") continue;
+        try {
+          const parsed = JSON.parse(settings);
+          if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+            failures.push(`${id}: settings is not a JSON object`);
+        } catch {
+          failures.push(`${id}: settings is not valid JSON`);
+        }
       }
     }
     expect(failures).toEqual([]);

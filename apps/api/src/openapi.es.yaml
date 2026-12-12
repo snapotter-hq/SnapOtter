@@ -1181,7 +1181,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1256,7 +1256,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1331,7 +1331,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1406,7 +1406,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1481,7 +1481,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -1980,7 +1980,7 @@ paths:
                   description: Mismos ajustes que el endpoint principal optimize-for-web
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Binario de imagen optimizada
@@ -3895,7 +3895,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -14477,7 +14477,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14562,7 +14562,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14647,7 +14647,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14732,7 +14732,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -14817,7 +14817,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -20130,7 +20130,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20204,7 +20204,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20278,7 +20278,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20352,7 +20352,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20426,7 +20426,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20500,7 +20500,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20574,7 +20574,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20648,7 +20648,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20722,7 +20722,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20796,7 +20796,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20870,7 +20870,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -20944,7 +20944,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21018,7 +21018,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21092,7 +21092,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21166,7 +21166,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21240,7 +21240,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21314,7 +21314,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21388,7 +21388,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21462,7 +21462,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21536,7 +21536,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21610,7 +21610,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21684,7 +21684,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21758,7 +21758,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21832,7 +21832,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21906,7 +21906,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -21980,7 +21980,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22054,7 +22054,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22128,7 +22128,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22202,7 +22202,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22276,7 +22276,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22350,7 +22350,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22424,7 +22424,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -22493,7 +22493,7 @@ paths:
                     Ajustes opcionales: quality (número de 1 a 100). El endpoint fija el formato de salida.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22561,7 +22561,7 @@ paths:
                     Ajustes opcionales: quality (número de 1 a 100). El endpoint fija el formato de salida.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22632,7 +22632,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22703,7 +22703,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22774,7 +22774,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22845,7 +22845,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22916,7 +22916,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -22987,7 +22987,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -23058,7 +23058,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -23126,7 +23126,7 @@ paths:
                     El endpoint fija el formato de salida.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -23270,7 +23270,7 @@ paths:
                     El endpoint fija el formato de salida.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -23414,7 +23414,7 @@ paths:
                     El endpoint fija el formato de salida.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         '200':
           description: Archivo procesado
@@ -23563,7 +23563,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23652,7 +23652,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23741,7 +23741,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23830,7 +23830,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -23919,7 +23919,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24008,7 +24008,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24097,7 +24097,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24186,7 +24186,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24275,7 +24275,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24364,7 +24364,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24453,7 +24453,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24542,7 +24542,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24631,7 +24631,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24720,7 +24720,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24809,7 +24809,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24898,7 +24898,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -24987,7 +24987,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -25076,7 +25076,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25150,7 +25150,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25224,7 +25224,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25298,7 +25298,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25372,7 +25372,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25446,7 +25446,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25520,7 +25520,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25594,7 +25594,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25668,7 +25668,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25742,7 +25742,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25816,7 +25816,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25890,7 +25890,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -25964,7 +25964,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26038,7 +26038,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26112,7 +26112,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26186,7 +26186,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26260,7 +26260,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26334,7 +26334,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26408,7 +26408,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26482,7 +26482,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26556,7 +26556,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26630,7 +26630,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26704,7 +26704,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26778,7 +26778,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26852,7 +26852,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -26926,7 +26926,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27000,7 +27000,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27074,7 +27074,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27148,7 +27148,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27222,7 +27222,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27296,7 +27296,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27370,7 +27370,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27444,7 +27444,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27518,7 +27518,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27592,7 +27592,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27666,7 +27666,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27740,7 +27740,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27814,7 +27814,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27888,7 +27888,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -27962,7 +27962,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28036,7 +28036,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28110,7 +28110,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28184,7 +28184,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28258,7 +28258,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28332,7 +28332,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28406,7 +28406,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28480,7 +28480,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28554,7 +28554,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28628,7 +28628,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28702,7 +28702,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28776,7 +28776,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28850,7 +28850,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28924,7 +28924,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -28998,7 +28998,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29072,7 +29072,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29146,7 +29146,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -29235,7 +29235,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29309,7 +29309,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29383,7 +29383,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29457,7 +29457,7 @@ paths:
                   description: ID de trabajo que aporta el cliente para el seguimiento del progreso por SSE
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '200':
@@ -29996,6 +29996,22 @@ paths:
       summary: Callback de SAML
       description: Endpoint del servicio de consumo de aserciones para el inicio de sesión SAML.
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - SAMLResponse
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         '302':
           description: Redirección a la aplicación
@@ -30889,6 +30905,41 @@ paths:
         - Enterprise
       summary: Crear usuario SCIM
       description: Crea un usuario SCIM. Requiere el token bearer de SCIM.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type:
+                    - string
+                    - 'null'
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         '201':
           description: Usuario de SCIM creado
@@ -31141,6 +31192,33 @@ paths:
         - Enterprise
       summary: Crear grupo SCIM
       description: Crea un grupo SCIM. Requiere el token bearer de SCIM.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - displayName
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - value
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         '201':
           description: Grupo de SCIM creado
@@ -31485,6 +31563,69 @@ paths:
         Importa la configuración de instancia, los roles personalizados y los equipos. Requiere autoridad efectiva completa de administrador integrado; los roles personalizados no cumplen el requisito, ni tampoco las claves de API a las que les falte cualquier permiso de administrador.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - config
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required:
+                    - configSchemaVersion
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                          - permissions
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - name
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions:
+                      - files:all
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         '200':
           description: Resultado de la importación
@@ -31820,6 +31961,49 @@ paths:
       description: Crea un destino de webhook. Requiere el permiso webhooks:manage.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum:
+                    - siem
+                    - alerts
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter:
+                - audit
+                - auth
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         '201':
           description: Webhook creado
