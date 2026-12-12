@@ -25,6 +25,11 @@ import {
 import { required } from "../../helpers/narrow.js";
 import { buildTestApp, createUserAndLogin, loginAsAdmin, type TestApp } from "../test-server.js";
 
+// The jobs.progress column is typed for the single-file shape, while a batch
+// row persists its counters into the same jsonb value. The cast lets the seed
+// row carry them, matching progress-terminal-guard.test.ts.
+type BatchJobProgress = NonNullable<typeof schema.jobs.$inferInsert.progress>;
+
 let testApp: TestApp;
 let app: TestApp["app"];
 let adminToken: string;
@@ -279,7 +284,7 @@ describe("canceled batch with a partial result (#4395)", () => {
         completedFiles: 1,
         failedFiles: 0,
         result,
-      },
+      } as BatchJobProgress,
       error: {
         message: "Canceled",
         details: [{ filename: "slow.png", error: "Canceled" }],
