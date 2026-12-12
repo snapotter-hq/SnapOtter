@@ -12,7 +12,8 @@
     "clean": "rm -rf dist",
     "migrate:sqlite": "tsx src/db/sqlite-import.ts",
     "recover": "tsx src/scripts/admin-recovery.ts",
-    "recover:mfa": "tsx src/scripts/admin-recovery.ts"
+    "recover:mfa": "tsx src/scripts/admin-recovery.ts",
+    "features:preload": "tsx src/scripts/preload-features.ts preload"
   },
   "dependencies": {
     "@fastify/busboy": "^3.2.4",

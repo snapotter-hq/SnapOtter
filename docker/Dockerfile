@@ -741,6 +741,9 @@ COPY apps/api/src ./apps/api/src
 # the runtime image, so this wraps the direct tsx invocation.
 COPY docker/snapotter-admin /usr/local/bin/snapotter-admin
 RUN chmod +x /usr/local/bin/snapotter-admin
+# Unattended AI bundle preload CLI (see apps/api/src/scripts/preload-features.ts).
+COPY docker/snapotter-features /usr/local/bin/snapotter-features
+RUN chmod +x /usr/local/bin/snapotter-features
 COPY apps/api/drizzle ./apps/api/drizzle
 COPY apps/api/static ./apps/api/static
 
