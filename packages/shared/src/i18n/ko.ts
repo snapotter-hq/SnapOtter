@@ -1264,6 +1264,10 @@ export const ko: TranslationKeys = {
       name: "PDF 잠금 해제",
       description: "PDF에서 비밀번호 보호 제거",
     },
+    "unlock-office": {
+      name: "Office 파일 잠금 해제",
+      description: "시트 및 통합 문서 보호를 제거하거나 알려진 암호로 암호를 해독합니다",
+    },
     "repair-pdf": {
       name: "PDF 복구",
       description: "손상된 PDF 복구 시도",
@@ -4297,6 +4301,14 @@ export const ko: TranslationKeys = {
       submit: "잠금 해제",
       submitBatch: "잠금 해제 ({count}개 파일)",
       progressLabel: "복호화 중",
+    },
+    "unlock-office": {
+      password: "암호(파일이 암호화된 경우에만)",
+      passwordHint:
+        "시트 또는 통합 문서 보호를 제거하려면 비워 두세요. 암호를 입력하면 해당 암호로 암호화된 파일을 해독합니다.",
+      submit: "파일 잠금 해제",
+      submitBatch: "잠금 해제({count}개 파일)",
+      progressLabel: "잠금 해제 중",
     },
     "repair-pdf": {
       submit: "복구",

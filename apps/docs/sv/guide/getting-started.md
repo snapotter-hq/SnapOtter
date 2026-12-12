@@ -1,9 +1,9 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
+i18n_source_hash: 6d8f33e160c2
 i18n_provenance: machine
-i18n_output_hash: ed22cb0d1626
+i18n_output_hash: 2d2e5092c0f6
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Kom igång {#getting-started}
@@ -147,7 +147,7 @@ pnpm dev
 | **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 57 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
 | **PDF / Dokument** | 40 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
-| **Filer** | 33 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, formatförinställningar |
+| **Filer** | 34 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, formatförinställningar |
 
 ### Pipelines {#pipelines}
 

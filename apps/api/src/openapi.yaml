@@ -15062,6 +15062,64 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/files/unlock-office:
+    post:
+      operationId: unlockOffice
+      tags: [Files]
+      summary: Unlock Office file
+      description: Remove sheet and workbook protection from an .xlsx, .docx, or .pptx file, or decrypt it with a known password. Passwords are redacted from audit logs.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Office file (.xlsx, .docx, or .pptx)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `password` (string 1-256 chars, optional) - Password to decrypt an encrypted file
+            example:
+              file: budget.xlsx
+              settings: '{}'
+      responses:
+        "200":
+          description: Unlocked Office file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.xlsx
+                originalSize: 18200
+                processedSize: 18140
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/pdf/repair-pdf:
     post:
       operationId: repairPdf

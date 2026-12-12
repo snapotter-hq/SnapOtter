@@ -1039,6 +1039,10 @@ export const zhCN: TranslationKeys = {
       name: "解锁 PDF",
       description: "移除 PDF 的密码保护",
     },
+    "unlock-office": {
+      name: "解锁 Office 文件",
+      description: "移除工作表和电子表格保护，或用已知密码解密",
+    },
     "repair-pdf": {
       name: "修复 PDF",
       description: "尝试修复损坏的 PDF",
@@ -4028,6 +4032,13 @@ export const zhCN: TranslationKeys = {
       submit: "解锁",
       submitBatch: "解锁（{count} 个文件）",
       progressLabel: "正在解密",
+    },
+    "unlock-office": {
+      password: "密码（仅当文件已加密时）",
+      passwordHint: "留空可移除工作表或工作簿保护。输入密码会解密使用该密码加密的文件。",
+      submit: "解锁文件",
+      submitBatch: "解锁（{count} 个文件）",
+      progressLabel: "正在解锁",
     },
     "repair-pdf": {
       submit: "修复",

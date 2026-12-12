@@ -646,6 +646,7 @@ function buildBaseTheme() {
               { text: "Convert Spreadsheet", link: "/tools/files/convert-spreadsheet" },
               { text: "Excel to PDF", link: "/tools/files/excel-to-pdf" },
               { text: "Word to PDF", link: "/tools/files/word-to-pdf" },
+              { text: "Unlock Office File", link: "/tools/files/unlock-office" },
               { text: "PowerPoint to PDF", link: "/tools/files/powerpoint-to-pdf" },
               { text: "HTML to PDF", link: "/tools/files/html-to-pdf" },
               { text: "Markdown to Word", link: "/tools/files/markdown-to-docx" },

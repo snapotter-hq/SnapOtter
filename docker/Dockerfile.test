@@ -150,8 +150,9 @@ RUN python3 -m venv /app/.venv && \
         PyMuPDF==1.27.2.3 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
-        markdown==3.10.2 && \
-    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown"
+        markdown==3.10.2 \
+        msoffcrypto-tool==6.1.0 && \
+    /app/.venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
 
 WORKDIR /app
 

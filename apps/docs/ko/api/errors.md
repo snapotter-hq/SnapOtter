@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: d4cc6f9c9138
+i18n_output_hash: 9a59b75b38e9
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 또는 pandoc이 문서를 열 수 없었습니다. 문서가 손상되었거나, 암호로 보호되어 있거나, 확장자와 다른 형식일 수 있습니다. | 오피스 앱에서 파일이 열리는지 확인한 후 다시 보내세요. |
 | `PDF_DAMAGED` | 400 | PDF 엔진이 손상된 문서 구조를 발견했습니다. | 파일을 PDF 복구로 처리한 후 다시 시도하세요. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF가 암호화되어 있어 이 도구로 열 수 없습니다. | 먼저 PDF 잠금 해제로 잠금을 해제하세요. |
+| `PASSWORD_REQUIRED` | 400 | Office 파일이 암호화되어 있지만 암호가 제공되지 않았습니다. | 파일을 열 때 사용한 암호를 입력한 후 다시 시도하세요. |
+| `NOT_OFFICE_PACKAGE` | 400 | 파일이 유효한 .xlsx, .docx, .pptx 패키지가 아니거나 항목이 손상되었습니다. | Office 앱에서 파일이 열리는지 확인하고 원래 확장자를 유지한 채 다시 업로드하세요. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office 패키지가 압축 해제 기준 512MB 한도를 초과합니다. | 더 작은 파일을 보내거나 포함된 미디어를 제거한 후 다시 시도하세요. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | 이 Office 파일의 암호화 방식은 지원되지 않습니다. | Office 앱에서 최신 .xlsx, .docx, .pptx로 다시 저장한 후 재시도하세요. |
 | `NO_AUDIO_TRACK` | 400 | 오디오 도구가 사용할 오디오 스트림이 파일에 없습니다. | 오디오가 있는 파일을 보내세요. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg가 오디오 또는 비디오를 읽을 수 없었습니다. 패킷, 코덱 매개변수, `moov` 아톰을 찾지 못했거나 파싱할 수 없는 데이터가 있습니다. | 미디어 플레이어에서 파일이 재생되는지 확인하거나 다시 내보낸 후 다시 시도하세요. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 오디오 길이를 읽을 수 없어 대상 파일 크기를 계획할 수 없습니다. | 대신 비트레이트 모드를 사용하거나 파일을 다시 내보낸 후 다시 시도하세요. |

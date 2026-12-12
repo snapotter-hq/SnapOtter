@@ -1279,6 +1279,10 @@ export const ja: TranslationKeys = {
       name: "PDF ロック解除",
       description: "PDF のパスワード保護を解除",
     },
+    "unlock-office": {
+      name: "Office ファイルのロック解除",
+      description: "シートとブックの保護を解除するか、既知のパスワードで復号します",
+    },
     "repair-pdf": {
       name: "PDF 修復",
       description: "破損した PDF の修復を試行",
@@ -4320,6 +4324,14 @@ export const ja: TranslationKeys = {
       submit: "ロック解除",
       submitBatch: "ロック解除 ({count}ファイル)",
       progressLabel: "復号中",
+    },
+    "unlock-office": {
+      password: "パスワード（ファイルが暗号化されている場合のみ）",
+      passwordHint:
+        "シートまたはブックの保護を解除するには空欄のままにします。パスワードを入力すると、そのパスワードで暗号化されたファイルを復号します。",
+      submit: "ファイルのロックを解除",
+      submitBatch: "ロック解除（{count} ファイル）",
+      progressLabel: "ロックを解除中",
     },
     "repair-pdf": {
       submit: "修復",

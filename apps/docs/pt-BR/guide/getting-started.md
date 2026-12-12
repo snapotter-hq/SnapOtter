@@ -1,9 +1,9 @@
 ---
 description: "Instale o SnapOtter com Docker em um único comando, entre e abra sua primeira ferramenta. Inclui aceleração por GPU, máquinas pequenas, Docker Compose e compilação a partir do código-fonte."
+i18n_source_hash: 6d8f33e160c2
 i18n_provenance: machine
-i18n_output_hash: dc50ba58e20a
+i18n_output_hash: be0bc60c8b58
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeiros passos {#getting-started}
@@ -147,7 +147,7 @@ pnpm dev
 | **Vídeo** | 63 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
 | **Áudio** | 57 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
 | **PDF / Documento** | 40 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |
-| **Arquivos** | 33 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, predefinições de formato |
+| **Arquivos** | 34 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, predefinições de formato |
 
 ### Pipelines {#pipelines}
 

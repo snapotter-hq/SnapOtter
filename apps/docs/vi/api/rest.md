@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: a5a52e3a7515
+i18n_output_hash: 93af6d646e98
 i18n_hash_version: 2
 ---
 
@@ -374,6 +374,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `convert-spreadsheet` | Chuyển đổi bảng tính | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel sang PDF | - |
 | `word-to-pdf` | Word sang PDF | - |
+| `unlock-office` | Mở khóa tệp Office | `password` (mật khẩu (chuỗi, tùy chọn)) |
 | `powerpoint-to-pdf` | PowerPoint sang PDF | - |
 | `html-to-pdf` | HTML sang PDF | - (tài nguyên từ xa bị tắt) |
 | `markdown-to-docx` | Markdown sang Word | - |

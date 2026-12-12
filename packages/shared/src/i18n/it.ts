@@ -1320,6 +1320,11 @@ export const it: TranslationKeys = {
       name: "Sblocca PDF",
       description: "Rimuove la protezione tramite password da un PDF",
     },
+    "unlock-office": {
+      name: "Sblocca file Office",
+      description:
+        "Rimuovi la protezione di foglio e cartella di lavoro, o decifra con una password nota",
+    },
     "repair-pdf": {
       name: "Ripara PDF",
       description: "Tenta di riparare un PDF danneggiato o corrotto",
@@ -4382,6 +4387,14 @@ export const it: TranslationKeys = {
       submit: "Sblocca",
       submitBatch: "Sblocca ({count} file)",
       progressLabel: "Decrittografia",
+    },
+    "unlock-office": {
+      password: "Password (solo se il file è crittografato)",
+      passwordHint:
+        "Lascia vuoto per rimuovere la protezione di foglio o cartella di lavoro. Una password decifra un file crittografato con essa.",
+      submit: "Sblocca file",
+      submitBatch: "Sblocca ({count} file)",
+      progressLabel: "Sblocco",
     },
     "repair-pdf": {
       submit: "Ripara",

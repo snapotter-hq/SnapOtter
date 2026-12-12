@@ -1313,6 +1313,11 @@ export const id: TranslationKeys = {
       name: "Buka Kunci PDF",
       description: "Hapus proteksi kata sandi dari PDF",
     },
+    "unlock-office": {
+      name: "Buka Kunci File Office",
+      description:
+        "Hapus proteksi sheet dan workbook, atau dekripsi dengan kata sandi yang diketahui",
+    },
     "repair-pdf": {
       name: "Perbaiki PDF",
       description: "Coba perbaiki PDF yang rusak atau korup",
@@ -4371,6 +4376,14 @@ export const id: TranslationKeys = {
       submit: "Buka Kunci",
       submitBatch: "Buka Kunci ({count} file)",
       progressLabel: "Mendekripsi",
+    },
+    "unlock-office": {
+      password: "Kata sandi (hanya jika file terenkripsi)",
+      passwordHint:
+        "Biarkan kosong untuk menghapus proteksi sheet atau workbook. Kata sandi mendekripsi file yang dienkripsi dengannya.",
+      submit: "Buka kunci file",
+      submitBatch: "Buka kunci ({count} file)",
+      progressLabel: "Membuka kunci",
     },
     "repair-pdf": {
       submit: "Perbaiki",

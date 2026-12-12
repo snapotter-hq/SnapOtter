@@ -1316,6 +1316,10 @@ export const vi: TranslationKeys = {
       name: "Mở khóa PDF",
       description: "Xóa bảo vệ mật khẩu khỏi PDF",
     },
+    "unlock-office": {
+      name: "Mở khóa tệp Office",
+      description: "Xóa bảo vệ trang tính và sổ làm việc, hoặc giải mã bằng mật khẩu đã biết",
+    },
     "repair-pdf": {
       name: "Sửa chữa PDF",
       description: "Thử sửa chữa tệp PDF bị hỏng hoặc lỗi",
@@ -4359,6 +4363,14 @@ export const vi: TranslationKeys = {
       submit: "Mở khóa",
       submitBatch: "Mở khóa ({count} tệp)",
       progressLabel: "Đang giải mã",
+    },
+    "unlock-office": {
+      password: "Mật khẩu (chỉ khi tệp được mã hóa)",
+      passwordHint:
+        "Để trống để xóa bảo vệ trang tính hoặc sổ làm việc. Nhập mật khẩu sẽ giải mã tệp được mã hóa bằng mật khẩu đó.",
+      submit: "Mở khóa tệp",
+      submitBatch: "Mở khóa ({count} tệp)",
+      progressLabel: "Đang mở khóa",
     },
     "repair-pdf": {
       submit: "Sửa chữa",

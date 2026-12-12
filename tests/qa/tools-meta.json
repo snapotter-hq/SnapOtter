@@ -5651,6 +5651,15 @@
     "isAI": false
   },
   {
+    "id": "unlock-office",
+    "name": "Unlock Office File",
+    "modality": "document",
+    "route": "/files/unlock-office",
+    "acceptedInputs": [".xlsx", ".docx", ".pptx"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "repair-pdf",
     "name": "Repair PDF",
     "modality": "document",

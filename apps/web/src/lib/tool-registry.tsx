@@ -747,6 +747,11 @@ const UnlockPdfSettings = lazy(() =>
     default: m.UnlockPdfSettings,
   })),
 );
+const UnlockOfficeSettings = lazy(() =>
+  import("@/components/tools/unlock-office-settings").then((m) => ({
+    default: m.UnlockOfficeSettings,
+  })),
+);
 const RepairPdfSettings = lazy(() =>
   import("@/components/tools/repair-pdf-settings").then((m) => ({
     default: m.RepairPdfSettings,
@@ -1270,6 +1275,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ],
   ["protect-pdf", { accept: ".pdf", Settings: ProtectPdfSettings }],
   ["unlock-pdf", { accept: ".pdf", Settings: UnlockPdfSettings }],
+  ["unlock-office", { accept: ".xlsx,.docx,.pptx", Settings: UnlockOfficeSettings }],
   ["repair-pdf", { accept: ".pdf", Settings: RepairPdfSettings }],
   ["crop-pdf", { accept: ".pdf", Settings: CropPdfSettings }],
   ["resize-pdf-pages", { accept: ".pdf", Settings: ResizePdfPagesSettings }],

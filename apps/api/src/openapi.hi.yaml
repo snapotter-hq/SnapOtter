@@ -15287,6 +15287,65 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/unlock-office:
+    post:
+      operationId: unlockOffice
+      tags:
+        - Files
+      summary: Office फ़ाइल अनलॉक करें
+      description: .xlsx, .docx या .pptx फ़ाइल से शीट और वर्कबुक सुरक्षा हटाएँ, या ज्ञात पासवर्ड से उसे डिक्रिप्ट करें। पासवर्ड ऑडिट लॉग से हटा दिए जाते हैं।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Office फ़ाइल (.xlsx, .docx या .pptx)
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `password` (1-256 अक्षरों की स्ट्रिंग, वैकल्पिक) - एन्क्रिप्टेड फ़ाइल डिक्रिप्ट करने का पासवर्ड
+            example:
+              file: budget.xlsx
+              settings: '{}'
+      responses:
+        '200':
+          description: अनलॉक की गई Office फ़ाइल
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.xlsx
+                originalSize: 18200
+                processedSize: 18140
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/repair-pdf:
     post:
       operationId: repairPdf
@@ -34099,6 +34158,14 @@ x-i18n:
       sourceHash: 1d199055f386
       provenance: machine
       outputHash: f5fb34a02e44
+    paths./api/v1/tools/files/unlock-office.post.summary:
+      sourceHash: 5f8d0d0bd550
+      provenance: machine
+      outputHash: 7b03408af289
+    paths./api/v1/tools/files/unlock-office.post.description:
+      sourceHash: dfae54c3b3b3
+      provenance: machine
+      outputHash: b8d0815322b1
     paths./api/v1/tools/pdf/repair-pdf.post.summary:
       sourceHash: 43faa052d4cf
       provenance: machine
@@ -41072,6 +41139,26 @@ x-i18n:
       provenance: machine
       outputHash: 793a6b875fe9
     ptr:/paths/~1api~1v1~1tools~1pdf~1unlock-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: c494987768da
+      provenance: machine
+      outputHash: aeb78dd457e8
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 0e84f63b9da4
+      provenance: machine
+      outputHash: 8b5ef08700f3
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/200/description:
+      sourceHash: bdc6d9fba802
+      provenance: machine
+      outputHash: 1f445dceba84
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: c2cc14123e88

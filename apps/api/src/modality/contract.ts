@@ -62,6 +62,8 @@ export interface InputHandler {
       lenient?: boolean;
       /** Reject encrypted PDFs when the consuming tool has no password input. */
       rejectPasswordProtected?: boolean;
+      /** Accept an encrypted OOXML container (an OLE2 file) for a tool that decrypts it. */
+      allowEncryptedOffice?: boolean;
       /** Reject images whose decoded dimensions exceed this pixel count. */
       maxPixels?: number;
       /** Reject images whose decoded width or height exceeds this side length. */

@@ -104,6 +104,7 @@ DOCS_SCRIPTS = {
     "doc_sign",
     "doc_scrub_meta",
     "doc_extract_images",
+    "doc_unlock_office",
     "font_convert",
 }
 

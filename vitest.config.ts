@@ -189,6 +189,7 @@ export default defineConfig({
       pg: path.join(apiNodeModules, "pg"),
       "drizzle-orm": path.join(apiNodeModules, "drizzle-orm"),
       archiver: path.join(apiNodeModules, "archiver"),
+      fflate: path.join(apiNodeModules, "fflate"),
       "p-queue": path.join(apiNodeModules, "p-queue"),
       dotenv: path.join(apiNodeModules, "dotenv"),
       potrace: path.join(apiNodeModules, "potrace"),

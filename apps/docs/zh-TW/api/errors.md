@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 6663eb6afd31
+i18n_output_hash: 5cf6ae3e0b70
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 無法開啟該文件。文件可能已損毀、受密碼保護，或實際格式與副檔名不符。 | 請確認檔案能在辦公室軟體中開啟，然後重新傳送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎發現文件結構損毀。 | 請先以修復 PDF 處理該檔案，然後重試。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 此 PDF 已加密，這個工具無法開啟。 | 請先以解鎖 PDF 解鎖。 |
+| `PASSWORD_REQUIRED` | 400 | Office 檔案已加密，但未提供密碼。 | 輸入用於開啟檔案的密碼，然後重試。 |
+| `NOT_OFFICE_PACKAGE` | 400 | 檔案不是有效的 .xlsx、.docx 或 .pptx 套件，或其項目已損毀。 | 確認檔案能在 Office 應用程式中開啟，保留原始副檔名後重新上傳。 |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office 套件解壓縮後超過 512 MB 的限制。 | 傳送較小的檔案，或移除內嵌媒體後重試。 |
+| `ENCRYPTION_UNSUPPORTED` | 400 | 不支援此 Office 檔案的加密配置。 | 在 Office 應用程式中另存為現代的 .xlsx、.docx 或 .pptx，然後重試。 |
 | `NO_AUDIO_TRACK` | 400 | 檔案沒有音訊工具可使用的音訊串流。 | 請傳送含有音訊的檔案。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 無法讀取該音訊或影片：找不到封包、找不到編碼參數、找不到 `moov` atom，或資料無法解析。 | 請確認檔案能在媒體播放器中播放，或重新匯出，然後重試。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 無法讀取音訊長度，因此無法規劃目標檔案大小。 | 請改用位元率模式，或重新匯出檔案後再試。 |

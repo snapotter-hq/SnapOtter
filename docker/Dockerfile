@@ -569,7 +569,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         PyMuPDF==1.27.2.3 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
-        markdown==3.10.2 && \
+        markdown==3.10.2 \
+        msoffcrypto-tool==6.1.0 && \
     # Trivy scans setuptools' vendored dist-info metadata, so replace the
     # vulnerable vendored copies with the fixed packages pinned above.
     rm -rf "$SITE_PACKAGES/setuptools/_vendor/wheel" \

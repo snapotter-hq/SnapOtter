@@ -1271,6 +1271,10 @@ export const en = {
       name: "Unlock PDF",
       description: "Remove password protection from a PDF",
     },
+    "unlock-office": {
+      name: "Unlock Office File",
+      description: "Remove sheet and workbook protection, or decrypt with a known password",
+    },
     "repair-pdf": {
       name: "Repair PDF",
       description: "Attempt to repair a damaged or corrupted PDF",
@@ -4300,6 +4304,14 @@ export const en = {
       submit: "Unlock",
       submitBatch: "Unlock ({count} files)",
       progressLabel: "Decrypting",
+    },
+    "unlock-office": {
+      password: "Password (only if the file is encrypted)",
+      passwordHint:
+        "Leave this blank to remove sheet or workbook protection. Entering a password decrypts a file encrypted with that password.",
+      submit: "Unlock file",
+      submitBatch: "Unlock ({count} files)",
+      progressLabel: "Unlocking",
     },
     "repair-pdf": {
       submit: "Repair",

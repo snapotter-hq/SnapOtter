@@ -271,6 +271,8 @@
 /tools/protect-pdf /tools/pdf/protect-pdf/ 301
 /tools/unlock-pdf/ /tools/pdf/unlock-pdf/ 301
 /tools/unlock-pdf /tools/pdf/unlock-pdf/ 301
+/tools/unlock-office/ /tools/files/unlock-office/ 301
+/tools/unlock-office /tools/files/unlock-office/ 301
 /tools/repair-pdf/ /tools/pdf/repair-pdf/ 301
 /tools/repair-pdf /tools/pdf/repair-pdf/ 301
 /tools/linearize-pdf/ /tools/pdf/linearize-pdf/ 301

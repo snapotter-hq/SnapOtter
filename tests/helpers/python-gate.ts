@@ -69,11 +69,13 @@ export const hasPython = pythonBin !== null;
 export const hasFitz = hasPython && pythonWith("fitz");
 export const hasPikepdf = hasPython && pythonWith("pikepdf");
 export const hasWeasyprint = hasPython && weasyprintUsable();
+export const hasMsoffcrypto = hasPython && pythonWith("msoffcrypto");
 
 export interface GeneratedPythonCapabilities {
   fitz: boolean;
   fontTools: boolean;
   markdown: boolean;
+  msoffcrypto: boolean;
   pdf2docx: boolean;
   pikepdf: boolean;
   weasyprint: boolean;
@@ -83,6 +85,7 @@ const GENERATED_PYTHON_CAPABILITIES: GeneratedPythonCapabilities = {
   fitz: hasFitz,
   fontTools: hasPython && pythonWith("fontTools.ttLib") && pythonWith("brotli"),
   markdown: hasPython && pythonWith("markdown"),
+  msoffcrypto: hasMsoffcrypto,
   pdf2docx: hasPython && pythonWith("pdf2docx"),
   pikepdf: hasPikepdf,
   weasyprint: hasWeasyprint,
@@ -121,6 +124,15 @@ export function findMissingGeneratedPythonPrerequisite(
         ? (settings as { format?: unknown }).format
         : undefined;
     modules = format === "pdf" ? ["weasyprint"] : [];
+  }
+  // unlock-office only needs msoffcrypto when a password is supplied; sheet
+  // protection on a plain package is stripped in TypeScript.
+  if (baseId === "unlock-office") {
+    const password =
+      settings && typeof settings === "object" && "password" in settings
+        ? (settings as { password?: unknown }).password
+        : undefined;
+    modules = typeof password === "string" && password.length > 0 ? ["msoffcrypto"] : [];
   }
 
   const missing = modules?.find((moduleName) => !capabilities[moduleName]);

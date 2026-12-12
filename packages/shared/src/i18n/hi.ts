@@ -1085,6 +1085,10 @@ export const hi: TranslationKeys = {
       name: "PDF अनलॉक",
       description: "PDF से पासवर्ड सुरक्षा हटाएँ",
     },
+    "unlock-office": {
+      name: "Office फ़ाइल अनलॉक करें",
+      description: "शीट और वर्कबुक सुरक्षा हटाएँ, या ज्ञात पासवर्ड से डिक्रिप्ट करें",
+    },
     "repair-pdf": {
       name: "PDF रिपेयर",
       description: "क्षतिग्रस्त या दूषित PDF को रिपेयर करने का प्रयास करें",
@@ -4107,6 +4111,14 @@ export const hi: TranslationKeys = {
       submit: "अनलॉक करें",
       submitBatch: "अनलॉक करें ({count} फ़ाइलें)",
       progressLabel: "डिक्रिप्ट हो रहा है",
+    },
+    "unlock-office": {
+      password: "पासवर्ड (केवल तभी जब फ़ाइल एन्क्रिप्टेड हो)",
+      passwordHint:
+        "शीट या वर्कबुक सुरक्षा हटाने के लिए इसे खाली छोड़ें। पासवर्ड डालने पर उस पासवर्ड से एन्क्रिप्टेड फ़ाइल डिक्रिप्ट होती है।",
+      submit: "फ़ाइल अनलॉक करें",
+      submitBatch: "अनलॉक करें ({count} फ़ाइलें)",
+      progressLabel: "अनलॉक हो रहा है",
     },
     "repair-pdf": {
       submit: "मरम्मत करें",

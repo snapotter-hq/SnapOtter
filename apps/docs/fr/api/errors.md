@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 567b9df32dbf
+i18n_output_hash: 05ab51219aa8
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice ou pandoc n'a pas pu ouvrir le document. Il est peut-être endommagé, protégé par mot de passe, ou n'est pas au format indiqué par son extension. | Vérifiez que le fichier s'ouvre dans une application bureautique, puis renvoyez-le. |
 | `PDF_DAMAGED` | 400 | Le moteur PDF a trouvé une structure de document corrompue. | Passez le fichier dans Repair PDF, puis réessayez. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Le PDF est chiffré et cet outil ne peut pas l'ouvrir. | Déverrouillez-le d'abord avec Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Le fichier Office est chiffré et aucun mot de passe n'a été fourni. | Saisissez le mot de passe utilisé pour ouvrir le fichier, puis réessayez. |
+| `NOT_OFFICE_PACKAGE` | 400 | Le fichier n'est pas un package .xlsx, .docx ou .pptx valide, ou ses entrées sont malformées. | Vérifiez que le fichier s'ouvre dans une application Office, conservez son extension d'origine et renvoyez-le. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Le package Office dépasse la limite de 512 Mo non compressés. | Envoyez un fichier plus petit, ou supprimez les médias intégrés, puis réessayez. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Le schéma de chiffrement de ce fichier Office n'est pas pris en charge. | Enregistrez-le à nouveau au format .xlsx, .docx ou .pptx moderne dans une application Office, puis réessayez. |
 | `NO_AUDIO_TRACK` | 400 | Le fichier n'a pas de flux audio utilisable par un outil audio. | Envoyez un fichier qui contient de l'audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg n'a pas pu lire l'audio ou la vidéo : il n'a trouvé aucun paquet, aucun paramètre de codec, aucun atome `moov`, ou des données qu'il ne sait pas analyser. | Vérifiez que le fichier se lit dans un lecteur multimédia, ou réexportez-le, puis réessayez. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | La durée de l'audio n'a pas pu être lue, donc une taille de fichier cible ne peut pas être planifiée. | Utilisez plutôt le mode débit, ou réexportez le fichier puis réessayez. |

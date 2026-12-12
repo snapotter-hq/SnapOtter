@@ -100,6 +100,12 @@ const GATED_MODULES: readonly GatedModule[] = [
     nightly: false,
   },
   { pkg: "markdown", module: "markdown", require: "REQUIRE_PYTHON_MARKDOWN", nightly: false },
+  {
+    pkg: "msoffcrypto-tool",
+    module: "msoffcrypto",
+    require: "REQUIRE_PYTHON_MSOFFCRYPTO",
+    nightly: false,
+  },
 ];
 
 const NIGHTLY_GATED_MODULES = GATED_MODULES.filter((entry) => entry.nightly);

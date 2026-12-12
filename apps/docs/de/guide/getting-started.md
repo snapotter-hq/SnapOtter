@@ -1,9 +1,9 @@
 ---
 description: "Installieren Sie SnapOtter mit Docker in einem Befehl, melden Sie sich an und öffnen Sie Ihr erstes Werkzeug. Behandelt GPU-Beschleunigung, kleine Rechner, Docker Compose und den Build aus dem Quellcode."
+i18n_source_hash: 6d8f33e160c2
 i18n_provenance: machine
-i18n_output_hash: 89cdb9959503
+i18n_output_hash: 6805eb0ee65c
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Erste Schritte {#getting-started}
@@ -147,7 +147,7 @@ pnpm dev
 | **Video** | 63 | Kürzen, Zuschneiden, Komprimieren, Konvertieren, Zusammenführen, Audio extrahieren, Automatische Untertitel, Video zu GIF, Größe ändern, Stabilisieren, Formatvorgaben |
 | **Audio** | 57 | Kürzen, Zusammenführen, Konvertieren, Normalisieren, Rauschreduzierung, Transkribieren, Tonhöhe ändern, Überblenden, Klingelton-Ersteller, Formatvorgaben |
 | **PDF / Dokument** | 40 | Zusammenführen, Teilen, Komprimieren, OCR, Wasserzeichen, Schwärzen, Word zu PDF, Excel zu PDF, Drehen, Schützen, Reparieren |
-| **Dateien** | 33 | CSV zu JSON, JSON zu XML, CSVs zusammenführen, CSV teilen, ZIP erstellen, ZIP extrahieren, Diagramm-Ersteller, YAML/JSON, Schriftart konvertieren, Proportionsrechner, Base64, CSV / Excel zu SQL, Formatvorgaben |
+| **Dateien** | 34 | CSV zu JSON, JSON zu XML, CSVs zusammenführen, CSV teilen, ZIP erstellen, ZIP extrahieren, Diagramm-Ersteller, YAML/JSON, Schriftart konvertieren, Proportionsrechner, Base64, CSV / Excel zu SQL, Formatvorgaben |
 
 ### Pipelines {#pipelines}
 

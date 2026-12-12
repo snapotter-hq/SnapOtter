@@ -1,9 +1,9 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
+i18n_source_hash: 6d8f33e160c2
 i18n_provenance: machine
-i18n_output_hash: d00ac0fad2de
+i18n_output_hash: d3efac67bc8c
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Prise en main {#getting-started}
@@ -147,7 +147,7 @@ pnpm dev
 | **Vidéo** | 63 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 57 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF / Document** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
-| **Fichiers** | 33 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, préréglages de format |
+| **Fichiers** | 34 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, préréglages de format |
 
 ### Pipelines {#pipelines}
 

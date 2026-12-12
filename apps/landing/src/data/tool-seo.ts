@@ -8479,6 +8479,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "unlock-office": {
+    searchTitle: "Unlock an Excel, Word, or PowerPoint File",
+    longDescription:
+      "Remove sheet and workbook protection from an Excel file, or decrypt an Office file when you know the password. SnapOtter edits the package XML directly, so formatting, formulas, and relationships in the rest of the file stay as they were.",
+    useCases: [
+      "Editing a spreadsheet whose sheet or workbook protection password was lost",
+      "Removing the read-only editing lock from a Word document you own",
+      "Opening an encrypted Excel file after the password was shared with you",
+      "Unprotecting a presentation so the slide master can be changed again",
+    ],
+    features: [
+      "Removes sheet and workbook protection from .xlsx files",
+      "Removes document protection from .docx and modify restrictions from .pptx",
+      "Decrypts .xlsx, .docx, and .pptx files when you supply the password",
+      "Edits only the protection elements, leaving the rest of the package intact",
+      "Runs on your own server, so the password and file stay private",
+    ],
+    faqs: [
+      {
+        q: "Does this crack a lost Excel password?",
+        a: "No. Sheet and workbook protection is not encryption, so removing that element unlocks editing without the password. A file encrypted with an open password still needs that password, and SnapOtter does not guess it.",
+      },
+      {
+        q: "Which file types are supported?",
+        a: "The modern Office formats .xlsx, .docx, and .pptx. Legacy .xls, .doc, and .ppt files use a different binary format and are not supported yet.",
+      },
+      {
+        q: "Will removing protection change my data?",
+        a: "No. The tool removes the protection element from the package XML and rezips it. Cell values, formulas, styles, and relationships are untouched.",
+      },
+    ],
+  },
   "repair-pdf": {
     searchTitle: "Repair Damaged or Corrupted PDF",
     longDescription:

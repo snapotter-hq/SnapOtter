@@ -184,6 +184,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "multi-tool-pdf": "document",
   "protect-pdf": "no-comparison",
   "unlock-pdf": "document",
+  "unlock-office": "no-comparison",
   "repair-pdf": "document",
   "crop-pdf": "document",
   "resize-pdf-pages": "document",

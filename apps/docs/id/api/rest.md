@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: a49976250d88
+i18n_output_hash: d3fb62edb8bd
 i18n_hash_version: 2
 ---
 
@@ -374,6 +374,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `convert-spreadsheet` | Convert Spreadsheet | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel to PDF | - |
 | `word-to-pdf` | Word to PDF | - |
+| `unlock-office` | Buka Kunci File Office | `password` (kata sandi (string, opsional)) |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (sumber daya jarak jauh dinonaktifkan) |
 | `markdown-to-docx` | Markdown to Word | - |

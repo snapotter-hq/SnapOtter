@@ -1315,6 +1315,11 @@ export const ptBR: TranslationKeys = {
       name: "Desbloquear PDF",
       description: "Remova a proteção por senha de um PDF",
     },
+    "unlock-office": {
+      name: "Desbloquear arquivo do Office",
+      description:
+        "Remova a proteção de planilha e pasta de trabalho, ou descriptografe com uma senha conhecida",
+    },
     "repair-pdf": {
       name: "Reparar PDF",
       description: "Tente reparar um PDF danificado ou corrompido",
@@ -4377,6 +4382,14 @@ export const ptBR: TranslationKeys = {
       submit: "Desbloquear",
       submitBatch: "Desbloquear ({count} arquivos)",
       progressLabel: "Descriptografando",
+    },
+    "unlock-office": {
+      password: "Senha (somente se o arquivo estiver criptografado)",
+      passwordHint:
+        "Deixe em branco para remover a proteção de planilha ou pasta de trabalho. Uma senha descriptografa um arquivo criptografado com ela.",
+      submit: "Desbloquear arquivo",
+      submitBatch: "Desbloquear ({count} arquivos)",
+      progressLabel: "Desbloqueando",
     },
     "repair-pdf": {
       submit: "Reparar",

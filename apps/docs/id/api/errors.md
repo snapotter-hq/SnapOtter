@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 6b4def2a86df
+i18n_output_hash: bf9111e29d96
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |
+| `PASSWORD_REQUIRED` | 400 | File Office terenkripsi dan tidak ada kata sandi yang diberikan. | Masukkan kata sandi yang dipakai untuk membuka file, lalu coba lagi. |
+| `NOT_OFFICE_PACKAGE` | 400 | File ini bukan paket .xlsx, .docx, atau .pptx yang valid, atau entrinya rusak. | Pastikan file terbuka di aplikasi Office, pertahankan ekstensi aslinya, lalu unggah lagi. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Paket Office melebihi batas 512 MB tanpa kompresi. | Kirim file yang lebih kecil, atau hapus media tersemat lalu coba lagi. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Skema enkripsi file Office ini tidak didukung. | Simpan ulang sebagai .xlsx, .docx, atau .pptx modern di aplikasi Office, lalu coba lagi. |
 | `NO_AUDIO_TRACK` | 400 | File tidak memiliki aliran audio yang dapat digunakan alat audio. | Kirim file yang memiliki audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg tidak dapat membaca audio atau video: tidak menemukan paket, parameter codec, atom `moov`, atau data yang dapat diurai. | Pastikan file dapat diputar di pemutar media, atau ekspor ulang, lalu coba lagi. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Durasi audio tidak dapat dibaca, jadi ukuran file target tidak dapat direncanakan. | Gunakan mode bitrate sebagai gantinya, atau ekspor ulang file lalu coba lagi. |

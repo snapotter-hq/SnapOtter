@@ -1315,6 +1315,11 @@ export const sv: TranslationKeys = {
       name: "Lås upp PDF",
       description: "Ta bort lösenordsskyddet från en PDF",
     },
+    "unlock-office": {
+      name: "Lås upp Office-fil",
+      description:
+        "Ta bort kalkylblads- och arbetsboksskydd, eller dekryptera med ett känt lösenord",
+    },
     "repair-pdf": {
       name: "Reparera PDF",
       description: "Försök att reparera en skadad eller korrupt PDF",
@@ -4366,6 +4371,14 @@ export const sv: TranslationKeys = {
       submit: "Lås upp",
       submitBatch: "Lås upp ({count} filer)",
       progressLabel: "Dekrypterar",
+    },
+    "unlock-office": {
+      password: "Lösenord (endast om filen är krypterad)",
+      passwordHint:
+        "Lämna tomt för att ta bort kalkylblads- eller arbetsboksskydd. Ett lösenord dekrypterar en fil som krypterats med det.",
+      submit: "Lås upp fil",
+      submitBatch: "Lås upp ({count} filer)",
+      progressLabel: "Låser upp",
     },
     "repair-pdf": {
       submit: "Reparera",

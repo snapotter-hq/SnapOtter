@@ -15217,6 +15217,65 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/unlock-office:
+    post:
+      operationId: unlockOffice
+      tags:
+        - Files
+      summary: 解鎖 Office 檔案
+      description: 從 .xlsx、.docx 或 .pptx 檔案中移除工作表和活頁簿保護，或用已知密碼解密。密碼會從稽核記錄中刪除。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Office 檔案（.xlsx、.docx 或 .pptx）
+                settings:
+                  type: string
+                  description: |
+                    包含選項的 JSON 字串:
+                    - `password`（1-256 個字元的字串，選用） - 用於解密加密檔案的密碼
+            example:
+              file: budget.xlsx
+              settings: '{}'
+      responses:
+        '200':
+          description: 已解鎖的 Office 檔案
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.xlsx
+                originalSize: 18200
+                processedSize: 18140
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/repair-pdf:
     post:
       operationId: repairPdf
@@ -34015,6 +34074,14 @@ x-i18n:
       sourceHash: 1d199055f386
       provenance: machine
       outputHash: 415dc9334940
+    paths./api/v1/tools/files/unlock-office.post.summary:
+      sourceHash: 5f8d0d0bd550
+      provenance: machine
+      outputHash: 72b3158ba0da
+    paths./api/v1/tools/files/unlock-office.post.description:
+      sourceHash: dfae54c3b3b3
+      provenance: machine
+      outputHash: e111679905c8
     paths./api/v1/tools/pdf/repair-pdf.post.summary:
       sourceHash: 43faa052d4cf
       provenance: machine
@@ -40988,6 +41055,26 @@ x-i18n:
       provenance: machine
       outputHash: a215d4323d44
     ptr:/paths/~1api~1v1~1tools~1pdf~1unlock-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: c494987768da
+      provenance: machine
+      outputHash: 3b8ee0d25eba
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 0e84f63b9da4
+      provenance: machine
+      outputHash: 640e7b4fd7cf
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/200/description:
+      sourceHash: bdc6d9fba802
+      provenance: machine
+      outputHash: 9e88acbc1d5f
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6a06a757cbea

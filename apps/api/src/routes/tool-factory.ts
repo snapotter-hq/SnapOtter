@@ -205,6 +205,12 @@ export interface ToolRouteConfig<T> {
    */
   allowPasswordProtectedPdf?: boolean;
   /**
+   * When set, the document input handler accepts an OLE2 compound file for an
+   * Office extension in addition to a zip. An encrypted .xlsx/.docx/.pptx is
+   * one of those, and only unlock-office can make use of it.
+   */
+  allowEncryptedOffice?: boolean;
+  /**
    * Pixels per inch to rasterize an SVG input at before the tool sees it.
    * Every SVG becomes a PNG at intake (#5153); this defaults to sharp's 72.
    */
@@ -635,6 +641,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
                 lenient: config.skipStructuralValidation,
                 svgDensity: config.svgDensity,
                 keepSvgVector: config.keepSvgVector,
+                allowEncryptedOffice: config.allowEncryptedOffice,
                 // Reject encrypted PDFs up front only for PDF-only tools (qpdf
                 // page ops etc.). Scoped to acceptedInputs === [".pdf"] so the
                 // flag never forces a %PDF- header on non-PDF document tools

@@ -1319,6 +1319,11 @@ export const nl: TranslationKeys = {
       name: "PDF ontgrendelen",
       description: "Verwijder wachtwoordbeveiliging van een PDF",
     },
+    "unlock-office": {
+      name: "Office-bestand ontgrendelen",
+      description:
+        "Werkblad- en werkmapbeveiliging verwijderen, of ontsleutelen met een bekend wachtwoord",
+    },
     "repair-pdf": {
       name: "PDF repareren",
       description: "Probeer een beschadigd of corrupt PDF-bestand te repareren",
@@ -4391,6 +4396,14 @@ export const nl: TranslationKeys = {
       submit: "Ontgrendelen",
       submitBatch: "Ontgrendelen ({count} bestanden)",
       progressLabel: "Ontsleutelen",
+    },
+    "unlock-office": {
+      password: "Wachtwoord (alleen als het bestand versleuteld is)",
+      passwordHint:
+        "Laat dit leeg om werkblad- of werkmapbeveiliging te verwijderen. Een wachtwoord ontsleutelt een bestand dat ermee versleuteld is.",
+      submit: "Bestand ontgrendelen",
+      submitBatch: "Ontgrendelen ({count} bestanden)",
+      progressLabel: "Ontgrendelen",
     },
     "repair-pdf": {
       submit: "Herstellen",

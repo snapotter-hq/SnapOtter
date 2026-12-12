@@ -163,6 +163,7 @@ import { registerTranscribeAudio } from "./transcribe-audio.js";
 import { registerTransparencyFixer } from "./transparency-fixer.js";
 import { registerTrimAudio } from "./trim-audio.js";
 import { registerTrimVideo } from "./trim-video.js";
+import { registerUnlockOffice } from "./unlock-office.js";
 import { registerUnlockPdf } from "./unlock-pdf.js";
 import { registerUpscale } from "./upscale.js";
 import { registerVectorize } from "./vectorize.js";
@@ -380,6 +381,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "multi-tool-pdf", register: registerMultiToolPdf },
     { id: "protect-pdf", register: registerProtectPdf },
     { id: "unlock-pdf", register: registerUnlockPdf },
+    { id: "unlock-office", register: registerUnlockOffice },
     { id: "repair-pdf", register: registerRepairPdf },
     { id: "linearize-pdf", register: registerLinearizePdf },
     { id: "grayscale-pdf", register: registerGrayscalePdf },

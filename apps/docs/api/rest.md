@@ -370,6 +370,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `convert-spreadsheet` | Convert Spreadsheet | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel to PDF | - |
 | `word-to-pdf` | Word to PDF | - |
+| `unlock-office` | Unlock Office File | `password` (string, optional) |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (remote resources disabled) |
 | `markdown-to-docx` | Markdown to Word | - |

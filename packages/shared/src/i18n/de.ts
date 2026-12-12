@@ -1321,6 +1321,11 @@ export const de: TranslationKeys = {
       name: "PDF entsperren",
       description: "Passwortschutz von einem PDF entfernen",
     },
+    "unlock-office": {
+      name: "Office-Datei entsperren",
+      description:
+        "Arbeitsblatt- und Arbeitsmappenschutz entfernen oder mit bekanntem Passwort entschlüsseln",
+    },
     "repair-pdf": {
       name: "PDF reparieren",
       description: "Beschädigtes oder fehlerhaftes PDF reparieren",
@@ -4400,6 +4405,14 @@ export const de: TranslationKeys = {
       submit: "Entsperren",
       submitBatch: "Entsperren ({count} Dateien)",
       progressLabel: "Wird entschlüsselt",
+    },
+    "unlock-office": {
+      password: "Passwort (nur bei verschlüsselter Datei)",
+      passwordHint:
+        "Leer lassen, um Blatt- oder Arbeitsmappenschutz zu entfernen. Ein Passwort entschlüsselt eine damit verschlüsselte Datei.",
+      submit: "Datei entsperren",
+      submitBatch: "Entsperren ({count} Dateien)",
+      progressLabel: "Wird entsperrt",
     },
     "repair-pdf": {
       submit: "Reparieren",

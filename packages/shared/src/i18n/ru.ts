@@ -1317,6 +1317,10 @@ export const ru: TranslationKeys = {
       name: "Снятие защиты PDF",
       description: "Удаление парольной защиты из PDF",
     },
+    "unlock-office": {
+      name: "Разблокировать файл Office",
+      description: "Снять защиту листа и книги или расшифровать известным паролем",
+    },
     "repair-pdf": {
       name: "Восстановление PDF",
       description: "Попытка восстановления повреждённого PDF",
@@ -4410,6 +4414,14 @@ export const ru: TranslationKeys = {
       submit: "Разблокировать",
       submitBatch: "Разблокировать ({count} файлов)",
       progressLabel: "Дешифрование",
+    },
+    "unlock-office": {
+      password: "Пароль (только если файл зашифрован)",
+      passwordHint:
+        "Оставьте пустым, чтобы снять защиту листа или книги. Пароль расшифровывает файл, зашифрованный этим паролем.",
+      submit: "Разблокировать файл",
+      submitBatch: "Разблокировать ({count} файлов)",
+      progressLabel: "Разблокировка",
     },
     "repair-pdf": {
       submit: "Восстановить",

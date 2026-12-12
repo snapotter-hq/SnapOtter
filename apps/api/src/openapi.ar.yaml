@@ -15290,6 +15290,65 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/unlock-office:
+    post:
+      operationId: unlockOffice
+      tags:
+        - Files
+      summary: فتح قفل ملف Office
+      description: إزالة حماية ورقة العمل والمصنف من ملف .xlsx أو .docx أو .pptx، أو فك تشفيره بكلمة مرور معروفة. تُحذف كلمات المرور من سجلات التدقيق.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ملف Office ‏(.xlsx أو .docx أو .pptx)
+                settings:
+                  type: string
+                  description: |
+                    سلسلة JSON بخيارات:
+                    - `password` (سلسلة من 1 إلى 256 حرفًا، اختيارية) - كلمة مرور لفك تشفير ملف مشفر
+            example:
+              file: budget.xlsx
+              settings: '{}'
+      responses:
+        '200':
+          description: ملف Office مفتوح القفل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.xlsx
+                originalSize: 18200
+                processedSize: 18140
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: إدخال غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/repair-pdf:
     post:
       operationId: repairPdf
@@ -34105,6 +34164,14 @@ x-i18n:
       sourceHash: 1d199055f386
       provenance: machine
       outputHash: 8bd9b7514f25
+    paths./api/v1/tools/files/unlock-office.post.summary:
+      sourceHash: 5f8d0d0bd550
+      provenance: machine
+      outputHash: 1c7b8ad3c887
+    paths./api/v1/tools/files/unlock-office.post.description:
+      sourceHash: dfae54c3b3b3
+      provenance: machine
+      outputHash: 77c30c0c3831
     paths./api/v1/tools/pdf/repair-pdf.post.summary:
       sourceHash: 43faa052d4cf
       provenance: machine
@@ -41078,6 +41145,26 @@ x-i18n:
       provenance: machine
       outputHash: d9ea4a3bff3d
     ptr:/paths/~1api~1v1~1tools~1pdf~1unlock-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: c494987768da
+      provenance: machine
+      outputHash: c70a580a56e4
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 0e84f63b9da4
+      provenance: machine
+      outputHash: ec5f9c32e154
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/200/description:
+      sourceHash: bdc6d9fba802
+      provenance: machine
+      outputHash: 873c8dee956c
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: d9ea4a3bff3d
+    ptr:/paths/~1api~1v1~1tools~1files~1unlock-office/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0bd6546c4ecf

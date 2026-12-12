@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 618cc38a88e1
+i18n_output_hash: 0be125837bac
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `DOCUMENT_UNREADABLE` | 400 | O LibreOffice ou o pandoc não conseguiu abrir o documento. Ele pode estar danificado, protegido por senha ou não estar no formato indicado pela extensão. | Verifique se o arquivo abre em um aplicativo de escritório e envie novamente. |
 | `PDF_DAMAGED` | 400 | O mecanismo de PDF encontrou uma estrutura de documento corrompida. | Passe o arquivo pelo Repair PDF e tente novamente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | O PDF está criptografado e esta ferramenta não consegue abri-lo. | Desbloqueie-o primeiro com o Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | O arquivo do Office está criptografado e nenhuma senha foi fornecida. | Informe a senha usada para abrir o arquivo e tente novamente. |
+| `NOT_OFFICE_PACKAGE` | 400 | O arquivo não é um pacote .xlsx, .docx ou .pptx válido, ou suas entradas estão corrompidas. | Verifique se o arquivo abre em um aplicativo do Office, mantenha a extensão original e envie novamente. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | O pacote do Office ultrapassa o limite de 512 MB descompactado. | Envie um arquivo menor ou remova mídias incorporadas e tente novamente. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | O esquema de criptografia deste arquivo do Office não é compatível. | Salve novamente como .xlsx, .docx ou .pptx moderno em um aplicativo do Office e tente de novo. |
 | `NO_AUDIO_TRACK` | 400 | O arquivo não tem fluxo de áudio para uma ferramenta de áudio usar. | Envie um arquivo que tenha áudio. |
 | `MEDIA_UNDECODABLE` | 400 | O ffmpeg não conseguiu ler o áudio ou o vídeo: não encontrou pacotes, nem parâmetros de codec, nem o átomo `moov`, ou encontrou dados que não consegue interpretar. | Verifique se o arquivo toca em um reprodutor de mídia ou exporte-o novamente, e tente de novo. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Não foi possível ler a duração do áudio, então um tamanho de arquivo alvo não pode ser planejado. | Use o modo de taxa de bits, ou exporte o arquivo novamente e tente outra vez. |

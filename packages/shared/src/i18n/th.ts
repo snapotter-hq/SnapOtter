@@ -1299,6 +1299,10 @@ export const th: TranslationKeys = {
       name: "ปลดล็อก PDF",
       description: "ลบการป้องกันด้วยรหัสผ่านออกจาก PDF",
     },
+    "unlock-office": {
+      name: "ปลดล็อกไฟล์ Office",
+      description: "ลบการป้องกันชีตและสมุดงาน หรือถอดรหัสด้วยรหัสผ่านที่ทราบ",
+    },
     "repair-pdf": {
       name: "ซ่อม PDF",
       description: "พยายามซ่อมไฟล์ PDF ที่เสียหาย",
@@ -4295,6 +4299,13 @@ export const th: TranslationKeys = {
       submit: "ปลดล็อก",
       submitBatch: "ปลดล็อก ({count} ไฟล์)",
       progressLabel: "กำลังถอดรหัส",
+    },
+    "unlock-office": {
+      password: "รหัสผ่าน (เฉพาะเมื่อไฟล์ถูกเข้ารหัส)",
+      passwordHint: "เว้นว่างไว้เพื่อลบการป้องกันชีตหรือสมุดงาน การใส่รหัสผ่านจะถอดรหัสไฟล์ที่เข้ารหัสด้วยรหัสนั้น",
+      submit: "ปลดล็อกไฟล์",
+      submitBatch: "ปลดล็อก ({count} ไฟล์)",
+      progressLabel: "กำลังปลดล็อก",
     },
     "repair-pdf": {
       submit: "ซ่อมแซม",

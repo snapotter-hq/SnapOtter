@@ -1303,6 +1303,10 @@ export const es: TranslationKeys = {
       name: "Desbloquear PDF",
       description: "Elimina la protección con contraseña de un PDF",
     },
+    "unlock-office": {
+      name: "Desbloquear archivo de Office",
+      description: "Quita la protección de hoja y libro, o descifra con una contraseña conocida",
+    },
     "repair-pdf": {
       name: "Reparar PDF",
       description: "Intenta reparar un PDF dañado o corrupto",
@@ -4370,6 +4374,14 @@ export const es: TranslationKeys = {
       submit: "Desbloquear",
       submitBatch: "Desbloquear ({count} archivos)",
       progressLabel: "Descifrando",
+    },
+    "unlock-office": {
+      password: "Contraseña (solo si el archivo está cifrado)",
+      passwordHint:
+        "Déjalo vacío para quitar la protección de hoja o libro. Una contraseña descifra un archivo cifrado con ella.",
+      submit: "Desbloquear archivo",
+      submitBatch: "Desbloquear ({count} archivos)",
+      progressLabel: "Desbloqueando",
     },
     "repair-pdf": {
       submit: "Reparar",

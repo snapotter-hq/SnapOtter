@@ -1303,6 +1303,10 @@ export const ar: TranslationKeys = {
       name: "فتح قفل PDF",
       description: "إزالة حماية كلمة المرور من ملف PDF",
     },
+    "unlock-office": {
+      name: "فتح قفل ملفات Office",
+      description: "إزالة حماية ورقة العمل والمصنف، أو فك التشفير بكلمة مرور معروفة",
+    },
     "repair-pdf": {
       name: "إصلاح PDF",
       description: "محاولة إصلاح ملف PDF تالف أو معطوب",
@@ -4396,6 +4400,14 @@ export const ar: TranslationKeys = {
       submit: "إلغاء القفل",
       submitBatch: "إلغاء القفل ({count} ملفات)",
       progressLabel: "جارٍ فك التشفير",
+    },
+    "unlock-office": {
+      password: "كلمة المرور (فقط إذا كان الملف مشفرًا)",
+      passwordHint:
+        "اتركه فارغًا لإزالة حماية ورقة العمل أو المصنف. إدخال كلمة مرور يفك تشفير ملف مشفر بها.",
+      submit: "فتح قفل الملف",
+      submitBatch: "فتح القفل ({count} ملفات)",
+      progressLabel: "جارٍ فتح القفل",
     },
     "repair-pdf": {
       submit: "إصلاح",

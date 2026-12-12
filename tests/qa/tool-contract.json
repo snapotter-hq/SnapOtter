@@ -12271,6 +12271,18 @@
     "invalidProbes": []
   },
   {
+    "id": "unlock-office",
+    "name": "Unlock Office File",
+    "modality": "document",
+    "section": "files",
+    "acceptedInputs": [".xlsx", ".docx", ".pptx"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
     "id": "repair-pdf",
     "name": "Repair PDF",
     "modality": "document",

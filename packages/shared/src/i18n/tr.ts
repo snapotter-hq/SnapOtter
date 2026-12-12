@@ -1319,6 +1319,11 @@ export const tr: TranslationKeys = {
       name: "PDF Kilidini Aç",
       description: "PDF'den parola korumasını kaldır",
     },
+    "unlock-office": {
+      name: "Office Dosyasının Kilidini Aç",
+      description:
+        "Sayfa ve çalışma kitabı korumasını kaldırın veya bilinen bir parolayla şifresini çözün",
+    },
     "repair-pdf": {
       name: "PDF Onar",
       description: "Hasarlı veya bozuk bir PDF'i onarmayı dene",
@@ -4379,6 +4384,14 @@ export const tr: TranslationKeys = {
       submit: "Kilidini Aç",
       submitBatch: "Kilidini Aç ({count} dosya)",
       progressLabel: "Şifre çözülüyor",
+    },
+    "unlock-office": {
+      password: "Parola (yalnızca dosya şifreliyse)",
+      passwordHint:
+        "Sayfa veya çalışma kitabı korumasını kaldırmak için boş bırakın. Parola girildiğinde, o parolayla şifrelenmiş dosyanın şifresini çözer.",
+      submit: "Dosyanın kilidini aç",
+      submitBatch: "Kilidi aç ({count} dosya)",
+      progressLabel: "Kilit açılıyor",
     },
     "repair-pdf": {
       submit: "Onar",
