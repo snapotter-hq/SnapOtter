@@ -230,8 +230,10 @@ describe("script entry guards", () => {
         },
       );
 
+      // Carry the child's output so a wrong exit status says why it exited.
+      const output = `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`;
       expect(result.error).toBeUndefined();
-      expect(result.status).toBe(entry.status);
+      expect(result.status, output).toBe(entry.status);
       expect(result[entry.stream]).toContain(entry.contains);
     }, 30_000);
   }
