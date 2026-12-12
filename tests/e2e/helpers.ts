@@ -123,21 +123,7 @@ export function getTestHeicPath(): string {
 // uploadTestImage(): upload a test image via the file chooser on a tool page
 // ---------------------------------------------------------------------------
 export async function uploadTestImage(page: Page): Promise<void> {
-  const testImagePath = getTestImagePath();
-
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  // click() auto-waits for the button. The old isVisible({ timeout }) check
-  // never waited (Playwright ignores that option and returns immediately), so
-  // calls made right after goto raced the first React render and fell into a
-  // border-dashed fallback that clicked the drag-only dropzone section, where
-  // no file chooser can ever open. Every upload flow renders this button, so
-  // waiting for it is always correct and the fallback is gone.
-  await page
-    .getByRole("button", { name: /upload from computer/i })
-    .first()
-    .click();
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(testImagePath);
+  await uploadViaDropzone(page, getTestImagePath());
 
   // Wait for React state to update
   await page.waitForTimeout(500);
