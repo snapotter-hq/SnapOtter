@@ -261,6 +261,10 @@ cat ~/snapotter.creds
 
 The same value sits in `DEFAULT_PASSWORD` in `/opt/snapotter_data/.env`. That variable only seeds the account on first run, so if you've since changed the password in the app, the file no longer matches it.
 
+## Managed PostgreSQL with the in-container Redis {#managed-postgres-embedded-redis}
+
+Some platforms cannot host the embedded PostgreSQL: its data directory needs a local POSIX filesystem, and an SMB or NFS volume fails or corrupts it. Azure Container Apps is one. On those, run the single container with `DATABASE_URL` pointing at a managed PostgreSQL and leave `REDIS_URL` unset. The container starts only Redis and the app, skips `initdb`, and never writes `/data/postgres`, while the volume still holds files, logs, and the AI venv. A boot that finds its data directory on SMB/CIFS stops with an error that names `DATABASE_URL`.
+
 ## Hardware Requirements {#hardware-requirements}
 
 These numbers come from benchmarks across a range of systems, from a modern amd64 workstation with an NVIDIA RTX 4070 down to a Raspberry Pi, running the whole tool catalog on each and sweeping Docker resource limits to find the real floor.

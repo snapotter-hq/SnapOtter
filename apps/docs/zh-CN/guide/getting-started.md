@@ -1,9 +1,9 @@
 ---
 description: "使用 Docker 一条命令安装 SnapOtter，登录并打开你的第一个工具。涵盖 GPU 加速、小型机器、Docker Compose 以及从源码构建。"
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 3b496d2f7979
+i18n_output_hash: 29c914eddcc1
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # 快速入门 {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 接下来打开一个工具。可以从侧边栏中选择，也可以直接进入[缩放](http://localhost:1349/image/resize)，放入一张图像，然后下载结果。
 
-安装到此就完成了。这个单一容器包含运行所需的一切：未设置 [`DATABASE_URL`](/zh-CN/guide/configuration#env-database-url) 时，它会在回环接口上启动自己的 PostgreSQL 和 Redis（内嵌模式），并将所有数据保存在 `SnapOtter-data` 卷中。这是试用 SnapOtter 或在家庭实验室中自托管的最快方式。内嵌模式以 root 身份运行（默认），并且一旦你设置 `DATABASE_URL` 就会自动关闭。对于生产环境，请使用 [Docker Compose 堆栈](#docker-compose)，它将 PostgreSQL 和 Redis 放在各自的容器中。
+安装到此就完成了。这个单一容器包含运行所需的一切：未设置 [`DATABASE_URL`](/zh-CN/guide/configuration#env-database-url) 时，它会在回环接口上启动自己的 PostgreSQL 和 Redis（内嵌模式），并将所有数据保存在 `SnapOtter-data` 卷中。这是试用 SnapOtter 或在家庭实验室中自托管的最快方式。内嵌模式以 root 身份运行（默认），并会在你设置 `DATABASE_URL` 或 `REDIS_URL` 时按服务关闭，因此托管 PostgreSQL 可以留在容器外，而 Redis 仍在这里运行。对于生产环境，请使用 [Docker Compose 堆栈](#docker-compose)，它将 PostgreSQL 和 Redis 放在各自的容器中。
 
 任务结果不会保存在数据卷中，因此容器被替换时（例如升级镜像）它们会消失，对应的下载链接也会失效。部署指南中的[保留任务输出](/zh-CN/guide/deployment#keeping-job-output)说明了如何保留它们。
 

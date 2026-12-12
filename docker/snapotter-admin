@@ -3,10 +3,13 @@
 # Docs: https://docs.snapotter.com/guide/account-recovery
 # A `docker exec` shell never sees what the entrypoint exported, so on the
 # all-in-one image this derives the embedded database URLs the same way. The
-# check keeps a checkout without the image's lib (a native install) working.
+# container records which databases it runs in EMBEDDED_SERVICE_STATE_FILE, so
+# a shell in a mixed-mode container does not swap an external URL for loopback.
+# The check keeps a checkout without the image's lib (a native install) working.
 if [ -r /usr/local/bin/embedded-lib.sh ]; then
   . /usr/local/bin/embedded-lib.sh
   if [ "$(decide_run_mode 2>/dev/null)" = "embedded" ]; then
+    embedded_apply_service_flags "$(read_embedded_service_state "$EMBEDDED_SERVICE_STATE_FILE")"
     export_embedded_db_env "$EMBEDDED_DB_SECRETS_DIR" || exit 1
   fi
 fi

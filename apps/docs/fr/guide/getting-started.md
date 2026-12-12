@@ -1,9 +1,9 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: d00ac0fad2de
+i18n_output_hash: e52f23552b51
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Prise en main {#getting-started}
@@ -24,7 +24,7 @@ Ouvrez ensuite [http://localhost:1349](http://localhost:1349) et connectez-vous 
 
 Ouvrez maintenant un outil. Choisissez-en un dans la barre latérale, ou allez directement à [Redimensionner](http://localhost:1349/image/resize), déposez une image et téléchargez le résultat.
 
-Voilà toute l'installation. Ce conteneur unique exécute tout ce dont il a besoin : sans [`DATABASE_URL`](/fr/guide/configuration#env-database-url) défini, il démarre son propre PostgreSQL et son propre Redis sur l'interface de bouclage (mode embarqué) et conserve toutes les données dans le volume `SnapOtter-data`. C'est le moyen le plus rapide d'essayer SnapOtter ou de l'auto-héberger sur un homelab. Le mode embarqué s'exécute en tant que root (comportement par défaut) et se désactive automatiquement dès que vous définissez `DATABASE_URL`. Pour la production, utilisez la [pile Docker Compose](#docker-compose), qui garde PostgreSQL et Redis dans leurs propres conteneurs.
+Voilà toute l'installation. Ce conteneur unique exécute tout ce dont il a besoin : sans [`DATABASE_URL`](/fr/guide/configuration#env-database-url) défini, il démarre son propre PostgreSQL et son propre Redis sur l'interface de bouclage (mode embarqué) et conserve toutes les données dans le volume `SnapOtter-data`. C'est le moyen le plus rapide d'essayer SnapOtter ou de l'auto-héberger sur un homelab. Le mode embarqué s'exécute en tant que root (comportement par défaut) et se désactive service par service dès que vous définissez `DATABASE_URL` ou `REDIS_URL` : un PostgreSQL géré peut donc rester à l'extérieur tandis que Redis reste ici. Pour la production, utilisez la [pile Docker Compose](#docker-compose), qui garde PostgreSQL et Redis dans leurs propres conteneurs.
 
 Les résultats des tâches ne sont pas conservés dans le volume de données : ils disparaissent quand le conteneur est remplacé (lors d'une mise à jour de l'image, par exemple) et leurs liens de téléchargement cessent de fonctionner. [Conserver les résultats des tâches](/fr/guide/deployment#keeping-job-output) dans le guide de déploiement explique comment les garder.
 

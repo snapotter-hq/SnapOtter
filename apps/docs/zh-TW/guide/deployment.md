@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 165829ff8315
+i18n_output_hash: a8ae76eb0883
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 相同的值存放在 `DEFAULT_PASSWORD`（位於 `/opt/snapotter_data/.env`）。該變數只會在首次執行時建立帳號，因此如果您之後已在應用程式中變更密碼，該檔案就不會再與之相符。
+
+## 託管 PostgreSQL 與容器內 Redis {#managed-postgres-embedded-redis}
+
+有些平台無法承載內建 PostgreSQL：它的資料目錄需要本機 POSIX 檔案系統，SMB 或 NFS 磁碟區會失敗或損毀資料。Azure Container Apps 就是其中之一。在這些平台上，執行單一容器並將 `DATABASE_URL` 指向託管 PostgreSQL，同時保持 `REDIS_URL` 未設定：容器接著只啟動 Redis 與應用程式，跳過 `initdb`，也不會寫入 `/data/postgres`。
 
 ## 硬體需求 {#hardware-requirements}
 

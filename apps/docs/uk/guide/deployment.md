@@ -1,8 +1,8 @@
 ---
 description: "Розгортання SnapOtter у продакшені з Docker. Вимоги до апаратного забезпечення, налаштування GPU та конфігурації зворотного проксі для Nginx, Traefik і Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 4d580c404199
+i18n_output_hash: 0ca7137d57e2
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 Те саме значення міститься в `DEFAULT_PASSWORD` у `/opt/snapotter_data/.env`. Ця змінна лише задає початковий обліковий запис під час першого запуску, тож якщо ви відтоді змінили пароль у застосунку, файл більше йому не відповідає.
+
+## Керований PostgreSQL із Redis у контейнері {#managed-postgres-embedded-redis}
+
+Деякі платформи не можуть розмістити вбудований PostgreSQL: його каталогу даних потрібна локальна файлова система POSIX, а том SMB або NFS дає збій чи пошкоджує його. Azure Container Apps є однією з них. Там запускайте єдиний контейнер із `DATABASE_URL`, спрямованим на керований PostgreSQL, і залиште `REDIS_URL` незаданою: тоді контейнер запустить лише Redis і застосунок, пропустить `initdb` і ніколи не запише `/data/postgres`.
 
 ## Вимоги до апаратного забезпечення {#hardware-requirements}
 

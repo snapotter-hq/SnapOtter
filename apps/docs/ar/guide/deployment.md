@@ -1,8 +1,8 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 842fca295697
+i18n_output_hash: cf61c9fcf05a
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 توجد القيمة نفسها في `DEFAULT_PASSWORD` داخل `/opt/snapotter_data/.env`. هذا المتغير لا يُنشئ الحساب إلا عند أول تشغيل، فإذا غيّرت كلمة المرور في التطبيق منذ ذلك الحين، فلن يطابقها الملف بعد الآن.
+
+## PostgreSQL مُدار مع Redis داخل الحاوية {#managed-postgres-embedded-redis}
+
+بعض المنصات لا تستطيع استضافة PostgreSQL المدمج: دليل بياناته يحتاج نظام ملفات POSIX محليًا، ووحدة SMB أو NFS تفشل أو تفسد البيانات. Azure Container Apps واحدة منها. على تلك المنصات، شغّل الحاوية الواحدة مع توجيه `DATABASE_URL` إلى PostgreSQL مُدار واترك `REDIS_URL` غير مضبوط: عندها تشغّل الحاوية Redis والتطبيق فقط، وتتخطى `initdb`، ولا تكتب `/data/postgres` أبدًا.
 
 ## متطلبات العتاد {#hardware-requirements}
 

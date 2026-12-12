@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -51,10 +52,19 @@ describe("embedded-lib.sh decide_run_mode", () => {
     expect(r.stdout).toBe("embedded");
   });
 
-  it("fails fast when only DATABASE_URL is set (partial config)", () => {
+  // The coupled switch this issue removed: DATABASE_URL alone now means an
+  // external Postgres with the in-container Redis, which is the shape Azure
+  // Container Apps needs (#1104, #730).
+  it("embedded when only DATABASE_URL is set, so Redis still runs here", () => {
     const r = runLib("decide_run_mode", { DATABASE_URL: "postgres://x@db/y" });
-    expect(r.status).toBe(2);
-    expect(r.stderr).toContain("BOTH");
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("embedded");
+  });
+
+  it("embedded when only REDIS_URL is set, so Postgres still runs here", () => {
+    const r = runLib("decide_run_mode", { REDIS_URL: "redis://r" });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("embedded");
   });
 
   it("external when both URLs are set", () => {
@@ -66,16 +76,168 @@ describe("embedded-lib.sh decide_run_mode", () => {
     expect(r.stdout).toBe("external");
   });
 
-  it("external (not embedded) when EMBEDDED=0 even with no URLs", () => {
-    const r = runLib("decide_run_mode", { EMBEDDED: "0" });
+  it.each([
+    ["no URLs", {}],
+    ["one URL", { DATABASE_URL: "postgres://x@db/y" }],
+    ["both URLs", { DATABASE_URL: "postgres://x@db/y", REDIS_URL: "redis://r" }],
+  ])("external when EMBEDDED=0 even with %s", (_label, env) => {
+    // The verification images run a command with no database at all, so this
+    // must stay a plain "external" rather than a fatal config error.
+    const r = runLib("decide_run_mode", { ...env, EMBEDDED: "0" });
     expect(r.status).toBe(0);
     expect(r.stdout).toBe("external");
   });
+});
 
-  it("fails fast when exactly one URL is set (partial config)", () => {
-    const r = runLib("decide_run_mode", { REDIS_URL: "redis://r" });
-    expect(r.status).toBe(2);
-    expect(r.stderr).toContain("BOTH");
+describe("embedded-lib.sh embedded_services_from_urls", () => {
+  it.each([
+    ["both", {}, "postgres redis"],
+    ["external Postgres", { DATABASE_URL: "postgres://x@db/y" }, "redis"],
+    ["external Redis", { REDIS_URL: "redis://r" }, "postgres"],
+    ["both external", { DATABASE_URL: "postgres://x@db/y", REDIS_URL: "redis://r" }, ""],
+  ])("reads %s from the URLs", (_label, env, expected) => {
+    expect(runLib("embedded_services_from_urls", env).stdout).toBe(expected);
+  });
+
+  it("names the services for the boot banner", () => {
+    expect(runLib("embedded_service_names 'postgres redis'").stdout).toBe("Postgres + Redis");
+    expect(runLib("embedded_service_names redis").stdout).toBe("Redis");
+    expect(runLib("embedded_service_names ''").stdout).toBe("nothing");
+  });
+});
+
+describe("embedded-lib.sh embedded_apply_service_flags", () => {
+  const flags = (env: Record<string, string> = {}, arg = "") =>
+    runLib(
+      `embedded_apply_service_flags ${arg}\nprintf '%s|%s' "$EMBEDDED_POSTGRES" "$EMBEDDED_REDIS"`,
+      env,
+    );
+
+  it("derives both flags from the URLs when called without a service list", () => {
+    expect(flags().stdout).toBe("1|1");
+    expect(flags({ DATABASE_URL: "postgres://x@db/y" }).stdout).toBe("0|1");
+    expect(flags({ REDIS_URL: "redis://r" }).stdout).toBe("1|0");
+    expect(flags({ DATABASE_URL: "postgres://x@db/y", REDIS_URL: "redis://r" }).stdout).toBe("0|0");
+  });
+
+  it("takes an explicit list, which is what a docker exec shell hands it", () => {
+    // The caller's own environment has no URLs at all, so only the argument can
+    // say that Postgres is external.
+    expect(flags({}, "redis").stdout).toBe("0|1");
+    expect(flags({}, "postgres").stdout).toBe("1|0");
+    expect(flags({}, "''").stdout).toBe("0|0");
+  });
+});
+
+describe("embedded-lib.sh embedded service state file", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "embedded-state-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const state = () => join(dir, "services");
+
+  it("records the services and reads them back for a docker exec shell", () => {
+    expect(runLib(`embedded_service_state_write "${state()}" "redis"`).status).toBe(0);
+    expect(readFileSync(state(), "utf8")).toBe("redis\n");
+    // The reader's own environment has no URLs, so a missing file would answer
+    // "postgres redis"; the record is what makes it answer "redis".
+    expect(runLib(`read_embedded_service_state "${state()}"`).stdout).toBe("redis");
+  });
+
+  it("falls back to the URLs when no record exists", () => {
+    expect(runLib(`read_embedded_service_state "${state()}"`).stdout).toBe("postgres redis");
+    expect(
+      runLib(`read_embedded_service_state "${state()}"`, { DATABASE_URL: "postgres://x@db/y" })
+        .stdout,
+    ).toBe("redis");
+  });
+
+  it("warns but does not fail the boot when the record cannot be written", () => {
+    const r = runLib(`embedded_service_state_write "${join(dir, "missing", "services")}" "redis"`);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain("WARNING: could not record the in-container services");
+  });
+});
+
+describe("embedded-lib.sh embedded_prune_s6_services", () => {
+  // A copy of the real tree, so the test can prove the image is untouched and
+  // run twice against the same directory.
+  const source = resolve(here, "../../../docker/s6/s6-rc.d");
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "s6-tree-"));
+    cpSync(source, join(dir, "s6-rc.d"), { recursive: true });
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const tree = () => join(dir, "s6-rc.d");
+  const prune = (env: Record<string, string> = {}) =>
+    runLib(`embedded_prune_s6_services "${tree()}"`, env);
+  const exists = (rel: string) => existsSync(join(tree(), rel));
+
+  it("keeps the whole tree when both databases run in the container", () => {
+    expect(prune().status).toBe(0);
+    for (const service of [
+      "postgres",
+      "postgres-init",
+      "postgres-ready",
+      "redis",
+      "redis-ready",
+      "snapotter",
+    ]) {
+      expect(exists(service), service).toBe(true);
+      expect(exists(`user/contents.d/${service}`), service).toBe(true);
+    }
+  });
+
+  it("detaches Postgres for an external DATABASE_URL and leaves Redis alone", () => {
+    expect(prune({ EMBEDDED_POSTGRES: "0", EMBEDDED_REDIS: "1" }).status).toBe(0);
+    for (const service of ["postgres", "postgres-init", "postgres-ready"]) {
+      expect(exists(service), service).toBe(false);
+      expect(exists(`user/contents.d/${service}`), service).toBe(false);
+    }
+    // s6-rc pulls a dependency in even when the bundle does not name it, so
+    // this link is the difference between "not in the bundle" and "not started".
+    expect(exists("snapotter/dependencies.d/postgres-ready")).toBe(false);
+    expect(exists("redis")).toBe(true);
+    expect(exists("redis-ready")).toBe(true);
+    expect(exists("snapotter/dependencies.d/redis-ready")).toBe(true);
+  });
+
+  it("detaches Redis for an external REDIS_URL and leaves Postgres alone", () => {
+    expect(prune({ EMBEDDED_POSTGRES: "1", EMBEDDED_REDIS: "0" }).status).toBe(0);
+    expect(exists("redis")).toBe(false);
+    expect(exists("redis-ready")).toBe(false);
+    expect(exists("snapotter/dependencies.d/redis-ready")).toBe(false);
+    expect(exists("postgres")).toBe(true);
+    expect(exists("postgres-ready")).toBe(true);
+    expect(exists("snapotter/dependencies.d/postgres-ready")).toBe(true);
+  });
+
+  it("detaches both when both URLs are set, leaving only the app", () => {
+    expect(prune({ EMBEDDED_POSTGRES: "0", EMBEDDED_REDIS: "0" }).status).toBe(0);
+    expect(exists("user/contents.d/snapotter")).toBe(true);
+    expect(exists("snapotter/dependencies.d")).toBe(true);
+    expect(exists("snapotter/run")).toBe(true);
+    // No dependency file may be left pointing at a service that no longer
+    // exists, or s6-rc-compile fails and the container never starts.
+    for (const dep of ["postgres-ready", "redis-ready"]) {
+      expect(exists(`snapotter/dependencies.d/${dep}`), dep).toBe(false);
+    }
+  });
+
+  it("fails loudly on a path that is not an s6 tree instead of starting the wrong service", () => {
+    const r = runLib(`embedded_prune_s6_services "${join(dir, "absent")}"`, {
+      EMBEDDED_POSTGRES: "0",
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("is not an s6 service tree");
   });
 });
 
@@ -144,6 +306,71 @@ describe("embedded-lib.sh check_pg_version", () => {
 
   it("succeeds (no-op) when PG_VERSION is absent (fresh data dir)", () => {
     expect(runLib(`check_pg_version '${dir}' 17`).status).toBe(0);
+  });
+});
+
+describe("embedded-lib.sh check_pgdata_filesystem", () => {
+  let bin: ReturnType<typeof probeBin>;
+  beforeEach(() => {
+    bin = probeBin();
+  });
+  afterEach(() => {
+    rmSync(bin.dir, { recursive: true, force: true });
+  });
+
+  const withType = (type: string, path = "/data/postgres") => {
+    bin.write("stat", `printf '%s\\n' '${type}'`);
+    return bin.run(`check_pgdata_filesystem '${path}'`);
+  };
+
+  it.each(["ext4", "xfs", "btrfs", "overlay", "tmpfs", "zfs"])(
+    "allows the local filesystem type %s",
+    (type) => {
+      const r = withType(type);
+      expect(r.status).toBe(0);
+      expect(r.stderr).toBe("");
+    },
+  );
+
+  it.each(["smb3", "cifs", "smbfs"])("refuses %s with the way out (#1104)", (type) => {
+    // Azure Container Apps mounts persistent storage over SMB. initdb fails
+    // there with no hint about the cause, which is what this check replaces.
+    const r = withType(type);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('is on the "');
+    expect(r.stderr).toContain("SMB/CIFS");
+    expect(r.stderr).toContain("DATABASE_URL");
+    expect(r.stderr).toContain("Redis can stay");
+  });
+
+  it.each(["nfs", "nfs4", "9p", "fuse.smbnetfs"])(
+    "warns but boots on the network filesystem %s",
+    (type) => {
+      // NFS is unsupported for PGDATA too, but some setups do work. A refusal
+      // here would be a regression for them; the warning still points at the
+      // managed database that removes the risk.
+      const r = withType(type);
+      expect(r.status).toBe(0);
+      expect(r.stderr).toContain("WARNING");
+      expect(r.stderr).toContain("DATABASE_URL");
+    },
+  );
+
+  it("probes the parent when the data directory does not exist yet", () => {
+    const parent = join(bin.dir, "data");
+    mkdirSync(parent);
+    bin.write("stat", `printf '%s' "$4" > "${join(bin.dir, "stat.path")}"; printf 'ext4\\n'`);
+    const r = bin.run(`check_pgdata_filesystem '${join(parent, "postgres")}'`);
+    expect(r.status).toBe(0);
+    expect(readFileSync(join(bin.dir, "stat.path"), "utf8")).toBe(parent);
+  });
+
+  it("boots when the platform cannot report a filesystem type", () => {
+    // BusyBox and some systems lack GNU stat's -f. An unknown type is not a
+    // reason to refuse a volume that may be perfectly local.
+    const r = runLib(`check_pgdata_filesystem '${bin.dir}'`, { PATH: bin.dir });
+    expect(r.status).toBe(0);
+    expect(r.stderr).toBe("");
   });
 });
 
@@ -226,6 +453,90 @@ describe("embedded-lib.sh export_embedded_db_env", () => {
     });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("EMBEDDED_PG_PORT and EMBEDDED_REDIS_PORT are both 16379");
+  });
+});
+
+describe("embedded-lib.sh export_embedded_db_env per service", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "db-env-mixed-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const secrets = () => join(dir, "secrets");
+  const show = (env: Record<string, string>) =>
+    runLib(
+      `export_embedded_db_env "${secrets()}"\n` +
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion
+        'printf "%s\\n" "$DATABASE_URL" "${DATABASE_MIGRATION_URL-unset}" "$REDIS_URL" "${REDISCLI_AUTH-unset}"',
+      env,
+    );
+
+  it("keeps the external DATABASE_URL and exports only the in-container Redis", () => {
+    // The requested shape (#1104): a managed Postgres plus the container's own
+    // Redis. The operator's URL is left exactly as given, so the app reaches
+    // the managed instance rather than a loopback that is not listening.
+    const r = show({
+      DATABASE_URL: "postgres://app@managed:5432/snapotter",
+      DATABASE_MIGRATION_URL: "postgres://owner@managed:5432/snapotter",
+    });
+    expect(r.status).toBe(0);
+    expect(r.stdout.split("\n")).toEqual([
+      "postgres://app@managed:5432/snapotter",
+      "postgres://owner@managed:5432/snapotter",
+      "redis://127.0.0.1:6379",
+      "unset",
+    ]);
+  });
+
+  it("keeps the external REDIS_URL and exports only the in-container Postgres", () => {
+    const r = show({ REDIS_URL: "redis://:pw@managed:6379" });
+    expect(r.status).toBe(0);
+    expect(r.stdout.split("\n")).toEqual([
+      "postgres://snapotter_app:snapotter_app@127.0.0.1:5432/snapotter",
+      "postgres://snapotter:snapotter@127.0.0.1:5432/snapotter",
+      "redis://:pw@managed:6379",
+      "unset",
+    ]);
+  });
+
+  it("honors the ports of the databases it does run here", () => {
+    const r = show({
+      DATABASE_URL: "postgres://app@managed/snapotter",
+      EMBEDDED_REDIS_PORT: "16379",
+    });
+    expect(r.status).toBe(0);
+    expect(r.stdout.split("\n")[2]).toBe("redis://127.0.0.1:16379");
+  });
+
+  it("does not validate settings the external service does not use", () => {
+    // EMBEDDED_PG_PORT is meaningless with an external Postgres; refusing the
+    // boot over it would make a working deployment unfixable.
+    const r = show({ DATABASE_URL: "postgres://app@managed/snapotter", EMBEDDED_PG_PORT: "nope" });
+    expect(r.status).toBe(0);
+  });
+
+  it("reads only the secrets the in-container service needs", () => {
+    // A secured install means all three secret files exist, but a mixed boot
+    // that does not use one must not fail when it is missing.
+    mkdirSync(secrets());
+    writeFileSync(join(secrets(), "redis"), "a".repeat(64));
+    const redisOnly = show({ DATABASE_URL: "postgres://app@managed/snapotter" });
+    expect(redisOnly.status).toBe(0);
+    expect(redisOnly.stdout.split("\n")[2]).toBe(`redis://:${"a".repeat(64)}@127.0.0.1:6379`);
+    expect(redisOnly.stdout.split("\n")[3]).toBe("a".repeat(64));
+
+    rmSync(join(secrets(), "redis"));
+    writeFileSync(join(secrets(), "pg-owner"), "b".repeat(64));
+    writeFileSync(join(secrets(), "pg-app"), "c".repeat(64));
+    const postgresOnly = show({ REDIS_URL: "redis://managed:6379" });
+    expect(postgresOnly.status).toBe(0);
+    expect(postgresOnly.stdout.split("\n")[0]).toBe(
+      `postgres://snapotter_app:${"c".repeat(64)}@127.0.0.1:5432/snapotter`,
+    );
+    expect(postgresOnly.stdout.split("\n")[2]).toBe("redis://managed:6379");
   });
 });
 
@@ -1026,6 +1337,11 @@ describe("embedded-lib.sh embedded_setup_db_env", () => {
 
 describe("entrypoint.sh uses the shared boot steps", () => {
   const entrypoint = readFileSync(resolve(here, "../../../docker/entrypoint.sh"), "utf8");
+  const bootstrap = readFileSync(
+    resolve(here, "../../../docker/embedded/postgres-bootstrap.sh"),
+    "utf8",
+  );
+
   it("calls embedded_setup_db_env and bootstrap_ai_venv instead of inlining them", () => {
     expect(entrypoint).toMatch(/^\s+embedded_setup_db_env \|\| exit 1$/mu);
     expect(entrypoint).toMatch(
@@ -1033,5 +1349,45 @@ describe("entrypoint.sh uses the shared boot steps", () => {
     );
     expect(entrypoint).not.toContain("NEED_BOOTSTRAP");
     expect(entrypoint).not.toContain("ensure_embedded_db_secrets");
+  });
+
+  it("detaches the external database before s6 compiles its tree", () => {
+    expect(entrypoint).toMatch(
+      /^\s+embedded_prune_s6_services \/etc\/s6-overlay\/s6-rc\.d \|\| exit 1$/mu,
+    );
+    expect(entrypoint).toMatch(
+      /^\s+embedded_service_state_write .*EMBEDDED_SERVICE_STATE_FILE.*$/mu,
+    );
+  });
+
+  it("names the services from the operator's URLs, before they are rewritten", () => {
+    // embedded_setup_db_env turns the unset URL into a loopback one, after which
+    // both look embedded. The banner and the state file have to use the list
+    // captured first, or a mixed-mode boot reports and records both.
+    const capture = entrypoint.indexOf('EMBEDDED_SERVICES="$(embedded_services_from_urls)"');
+    const setup = entrypoint.indexOf("embedded_setup_db_env || exit 1");
+    expect(capture).toBeGreaterThanOrEqual(0);
+    expect(setup).toBeGreaterThan(capture);
+    expect(entrypoint).toContain('"$EMBEDDED_SERVICE_STATE_FILE" "$EMBEDDED_SERVICES"');
+    expect(entrypoint).toContain('embedded_service_names "$EMBEDDED_SERVICES"');
+  });
+
+  it("waits for an external Postgres in either run mode, and only then", () => {
+    // An in-container Postgres is gated by its s6 readiness oneshot; an external
+    // one has no such gate, whether or not the Redis runs here.
+    expect(entrypoint).toMatch(
+      /^if \[ "\$\{EMBEDDED_POSTGRES:-0\}" != "1" \] && \[ -n "\$\{DATABASE_URL:-\}" \]; then$/mu,
+    );
+  });
+
+  it("creates /data/redis only when Redis actually runs here", () => {
+    expect(entrypoint).toMatch(/\[ "\$\{EMBEDDED_REDIS:-0\}" = "1" \] && mkdir -p \/data\/redis/u);
+  });
+
+  it("checks the Postgres data directory filesystem before the first initdb", () => {
+    const checkIndex = bootstrap.indexOf('check_pgdata_filesystem "$PGDATA"');
+    const initIndex = bootstrap.indexOf("first-boot initdb");
+    expect(checkIndex).toBeGreaterThanOrEqual(0);
+    expect(initIndex).toBeGreaterThan(checkIndex);
   });
 });

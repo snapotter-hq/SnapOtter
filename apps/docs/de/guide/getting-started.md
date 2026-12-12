@@ -1,9 +1,9 @@
 ---
 description: "Installieren Sie SnapOtter mit Docker in einem Befehl, melden Sie sich an und öffnen Sie Ihr erstes Werkzeug. Behandelt GPU-Beschleunigung, kleine Rechner, Docker Compose und den Build aus dem Quellcode."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 89cdb9959503
+i18n_output_hash: 68aff469f6e1
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Erste Schritte {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Öffnen Sie jetzt ein Werkzeug. Wählen Sie eines in der Seitenleiste aus oder gehen Sie direkt zu [Größe ändern](http://localhost:1349/image/resize), legen Sie ein Bild ab und laden Sie das Ergebnis herunter.
 
-Das ist die gesamte Installation. Dieser einzelne Container führt alles aus, was er benötigt: Wenn [`DATABASE_URL`](/de/guide/configuration#env-database-url) nicht gesetzt ist, startet er sein eigenes PostgreSQL und Redis auf der Loopback-Schnittstelle (eingebetteter Modus) und hält alle Daten im Volume `SnapOtter-data`. Das ist der schnellste Weg, SnapOtter auszuprobieren oder im Homelab selbst zu hosten. Der eingebettete Modus läuft als root (Standard) und schaltet sich automatisch ab, sobald Sie `DATABASE_URL` setzen. Für den Produktivbetrieb verwenden Sie den [Docker-Compose-Stack](#docker-compose), der PostgreSQL und Redis in eigenen Containern hält.
+Das ist die gesamte Installation. Dieser einzelne Container führt alles aus, was er benötigt: Wenn [`DATABASE_URL`](/de/guide/configuration#env-database-url) nicht gesetzt ist, startet er sein eigenes PostgreSQL und Redis auf der Loopback-Schnittstelle (eingebetteter Modus) und hält alle Daten im Volume `SnapOtter-data`. Das ist der schnellste Weg, SnapOtter auszuprobieren oder im Homelab selbst zu hosten. Der eingebettete Modus läuft als root (Standard) und schaltet sich pro Dienst ab, sobald Sie `DATABASE_URL` oder `REDIS_URL` setzen; ein verwaltetes PostgreSQL kann also außerhalb liegen, während Redis hier bleibt. Für den Produktivbetrieb verwenden Sie den [Docker-Compose-Stack](#docker-compose), der PostgreSQL und Redis in eigenen Containern hält.
 
 Auftragsergebnisse werden nicht im Daten-Volume gespeichert. Sie gehen verloren, wenn der Container ersetzt wird (zum Beispiel bei einem Image-Upgrade), und ihre Download-Links funktionieren dann nicht mehr. [Auftragsausgaben behalten](/de/guide/deployment#keeping-job-output) im Leitfaden zur Bereitstellung zeigt, wie Sie sie aufbewahren.
 

@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: 45f5b320d5be
+i18n_output_hash: 36fa8f0c179a
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 `DEFAULT_PASSWORD` と同じ値が `/opt/snapotter_data/.env` にもあります。この変数は初回起動時にアカウントを作成するときだけ使われるため、その後アプリ内でパスワードを変更した場合、このファイルの内容はもう一致しません。
+
+## マネージド PostgreSQL とコンテナ内 Redis {#managed-postgres-embedded-redis}
+
+組み込み PostgreSQL をホストできないプラットフォームがあります。データディレクトリにはローカルの POSIX ファイルシステムが必要で、SMB や NFS のボリュームでは失敗するか破損します。Azure Container Apps はその一例です。その場合は単一コンテナを `DATABASE_URL` でマネージド PostgreSQL に向け、`REDIS_URL` を未設定のまま実行してください。コンテナは Redis とアプリだけを起動し、`initdb` を省略して `/data/postgres` を書き込みません。
 
 ## ハードウェア要件 {#hardware-requirements}
 

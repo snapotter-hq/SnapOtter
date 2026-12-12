@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: e9ed10e847f9
+i18n_output_hash: 9301d26adc7c
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 यही मान `DEFAULT_PASSWORD` के रूप में `/opt/snapotter_data/.env` में मौजूद है। वह वेरिएबल केवल पहले रन पर खाता बनाता है, इसलिए यदि आपने ऐप में पासवर्ड बाद में बदल दिया है, तो फ़ाइल अब उससे मेल नहीं खाती।
+
+## प्रबंधित PostgreSQL के साथ कंटेनर में Redis {#managed-postgres-embedded-redis}
+
+कुछ प्लेटफ़ॉर्म embedded PostgreSQL को होस्ट नहीं कर सकते: इसकी डेटा डायरेक्टरी को स्थानीय POSIX फ़ाइल सिस्टम चाहिए, और SMB या NFS वॉल्यूम विफल होता है या उसे खराब कर देता है। Azure Container Apps इनमें से एक है। वहाँ एकल कंटेनर को `DATABASE_URL` प्रबंधित PostgreSQL पर सेट करके और `REDIS_URL` अनसेट छोड़कर चलाएँ: तब कंटेनर केवल Redis और ऐप शुरू करता है, `initdb` छोड़ देता है, और कभी `/data/postgres` नहीं लिखता।
 
 ## हार्डवेयर आवश्यकताएँ {#hardware-requirements}
 

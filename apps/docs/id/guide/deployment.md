@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 11bc0708b817
 i18n_provenance: machine
-i18n_output_hash: a68125ce84c1
+i18n_output_hash: accb12a0accc
 i18n_hash_version: 2
 ---
 
@@ -264,6 +264,10 @@ cat ~/snapotter.creds
 ```
 
 Nilai yang sama ada di `DEFAULT_PASSWORD` pada `/opt/snapotter_data/.env`. Variabel itu hanya mengisi akun saat pertama kali dijalankan, jadi jika Anda sudah mengganti kata sandi di aplikasi, isi file tersebut tidak lagi cocok.
+
+## PostgreSQL terkelola dengan Redis di dalam container {#managed-postgres-embedded-redis}
+
+Sebagian platform tidak dapat menjalankan PostgreSQL embedded: direktori datanya memerlukan filesystem POSIX lokal, dan volume SMB atau NFS gagal atau merusaknya. Azure Container Apps adalah salah satunya. Di sana, jalankan container tunggal dengan `DATABASE_URL` mengarah ke PostgreSQL terkelola dan biarkan `REDIS_URL` tidak diatur: container lalu hanya menjalankan Redis dan aplikasi, melewati `initdb`, dan tidak pernah menulis `/data/postgres`.
 
 ## Kebutuhan Perangkat Keras {#hardware-requirements}
 
