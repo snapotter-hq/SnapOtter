@@ -321,8 +321,8 @@ describe("self-hosted fleet runner routing (#4965)", () => {
     // Hosted capacity for this account can drop to a single job; any job left
     // hosted, an aggregator included, would hold every merge behind it.
     // The one exception is the PR visual comparison: the committed linux
-    // baselines were rendered on ubuntu-latest, and the fleet's Ubuntu release
-    // draws fonts differently, so it has to stay hosted (#1873).
+    // baselines were rendered on the hosted Ubuntu 24.04 image, and the fleet's
+    // Ubuntu release draws fonts differently, so it has to stay hosted (#1873).
     const HOSTED_ONLY = new Set(["e2e-visual-pr"]);
     expect(
       routedJobs(ci)

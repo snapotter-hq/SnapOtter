@@ -8,8 +8,9 @@ import { describe, expect, it } from "vitest";
  * caught the morning after it landed, not on the PR that made it stale (#1873).
  * Every PR that adds a tool moves the home-page shots. This check runs the same
  * two lanes on a PR, path-filtered to what can move a screenshot and left out
- * of branch protection. It stays on ubuntu-latest because that is where the
- * committed linux baselines were rendered.
+ * of branch protection. It stays on ubuntu-24.04 because that is where the
+ * committed linux baselines were rendered (and ubuntu-latest is 26.04, where
+ * playwright install-deps fails, #5958).
  */
 
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -57,7 +58,7 @@ describe("visual comparison on pull requests (#1873)", () => {
 
   it("renders on the image the linux baselines were made on, not the fleet", () => {
     // The fleet's Ubuntu release draws fonts differently and fails every shot.
-    expect(job["runs-on"]).toBe("ubuntu-latest");
+    expect(job["runs-on"]).toBe("ubuntu-24.04");
   });
 
   it("path-filters on the surfaces that change a screenshot", () => {
