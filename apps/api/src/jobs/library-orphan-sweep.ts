@@ -13,7 +13,9 @@
  * with no matching row once it is older than `LIBRARY_ORPHAN_SWEEP_GRACE_HOURS`
  * (default 24, 0 disables). The grace period is what makes it safe against an
  * in-flight upload, which exists as a blob before its row is inserted. The
- * thumbnail is deleted with its blob.
+ * thumbnail is deleted with its blob. A thumbnail's own staging file (the
+ * `.tmp` a write renames into place) has no row by design, so an aged one goes
+ * too (#6054).
  *
  * Safety rules:
  *   - a referenced stored_name is never deleted, thumbnail included
@@ -29,13 +31,15 @@ import { db, schema } from "../db/index.js";
 import {
   deleteStoredFile,
   deleteThumbnail,
+  deleteThumbnailStaging,
   listStoredFiles,
+  listStoredThumbnailStaging,
   listStoredThumbnails,
 } from "../lib/file-storage.js";
 import { logger } from "../lib/logger.js";
 
 export interface LibraryOrphanSweepResult {
-  /** Objects inspected: blobs plus thumbnails. */
+  /** Objects inspected: blobs, thumbnails, and thumbnail staging files. */
   scanned: number;
   /** Blobs whose stored_name a user_files row still points at. */
   referenced: number;
@@ -92,14 +96,19 @@ export async function sweepLibraryOrphans(
   let referenced: Set<string>;
   let files: Awaited<ReturnType<typeof listStoredFiles>>;
   let thumbnails: Awaited<ReturnType<typeof listStoredThumbnails>>;
+  let staging: Awaited<ReturnType<typeof listStoredThumbnailStaging>>;
   try {
     const rows = await db
       .select({ storedName: schema.userFiles.storedName })
       .from(schema.userFiles);
     referenced = new Set(rows.map((row) => row.storedName));
-    // Both listings up front: a fault on the second must also abort before the
-    // first object is deleted.
-    [files, thumbnails] = await Promise.all([listStoredFiles(), listStoredThumbnails()]);
+    // Every listing up front: a fault on any must abort before the first
+    // object is deleted.
+    [files, thumbnails, staging] = await Promise.all([
+      listStoredFiles(),
+      listStoredThumbnails(),
+      listStoredThumbnailStaging(),
+    ]);
   } catch (err) {
     logger.error(
       { err },
@@ -134,8 +143,16 @@ export async function sweepLibraryOrphans(
     orphanThumbnails.add(thumb.storedName);
   }
 
-  const scanned = files.length + thumbnails.length;
-  const orphaned = orphanBlobs.size + orphanThumbnails.size;
+  // A staging file's name is never written to a row, so there is nothing to
+  // match; only its age decides.
+  const orphanStaging = new Set<string>();
+  for (const staged of staging) {
+    if (staged.mtimeMs <= 0 || staged.mtimeMs >= cutoffMs) continue;
+    orphanStaging.add(staged.fileName);
+  }
+
+  const scanned = files.length + thumbnails.length + staging.length;
+  const orphaned = orphanBlobs.size + orphanThumbnails.size + orphanStaging.size;
   const result: LibraryOrphanSweepResult = {
     scanned,
     referenced: referencedBlobs,
@@ -170,6 +187,17 @@ export async function sweepLibraryOrphans(
       result.deleted++;
     } catch (err) {
       errors.push(`${storedName} (thumbnail): ${err instanceof Error ? err.message : String(err)}`);
+      result.failed++;
+    }
+  }
+  for (const fileName of orphanStaging) {
+    try {
+      await deleteThumbnailStaging(fileName);
+      result.deleted++;
+    } catch (err) {
+      errors.push(
+        `${fileName} (thumbnail staging): ${err instanceof Error ? err.message : String(err)}`,
+      );
       result.failed++;
     }
   }

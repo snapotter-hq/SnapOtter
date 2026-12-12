@@ -489,3 +489,56 @@ export async function listStoredThumbnails(): Promise<StoredLibraryObject[]> {
     name.endsWith(THUMB_SUFFIX) ? name.slice(0, -THUMB_SUFFIX.length) : null,
   );
 }
+
+const THUMB_STAGING_SUFFIX = ".tmp";
+const THUMB_STAGING_MARKER = `${THUMB_SUFFIX}.`;
+const STAGING_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/**
+ * A staging file's own name: `<storedName>.thumb.jpg.<uuid>.tmp`, the sibling
+ * saveThumbnail writes before renaming it into place. Match on the last marker
+ * because a stored name may itself contain `.thumb.jpg.`.
+ */
+function isThumbnailStagingName(name: string): boolean {
+  if (!name.endsWith(THUMB_STAGING_SUFFIX)) return false;
+  const marker = name.lastIndexOf(THUMB_STAGING_MARKER);
+  if (marker <= 0) return false;
+  return STAGING_UUID_RE.test(
+    name.slice(marker + THUMB_STAGING_MARKER.length, -THUMB_STAGING_SUFFIX.length),
+  );
+}
+
+/** One partial thumbnail write left in `.thumbs` by an interrupted saveThumbnail. */
+export interface StoredThumbnailStagingObject {
+  /** The staging file's own name inside `.thumbs`; never a value a row stores. */
+  fileName: string;
+  size: number;
+  mtimeMs: number;
+}
+
+/**
+ * Every partial thumbnail write a crash, OOM kill, or deploy left behind
+ * between saveThumbnail's create and its rename (#6054). The S3 backend writes
+ * a thumbnail in one put and has no staging files, so this is empty there.
+ */
+export async function listStoredThumbnailStaging(): Promise<StoredThumbnailStagingObject[]> {
+  if (isS3Enabled()) return [];
+  const staged = await listLocalLibraryDir(join(env.FILES_STORAGE_PATH, THUMB_DIR), (name) =>
+    isThumbnailStagingName(name) ? name : null,
+  );
+  return staged.map(({ storedName, size, mtimeMs }) => ({
+    fileName: storedName,
+    size,
+    mtimeMs,
+  }));
+}
+
+/**
+ * Remove one partial thumbnail write by its own name inside `.thumbs`. It is
+ * not a stored name, so deleteThumbnail would build the wrong path from it.
+ */
+export async function deleteThumbnailStaging(fileName: string): Promise<void> {
+  assertSafeStoredName(fileName);
+  if (isS3Enabled()) return;
+  await unlinkStored(join(env.FILES_STORAGE_PATH, THUMB_DIR, fileName));
+}
