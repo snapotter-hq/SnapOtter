@@ -34,8 +34,9 @@ describe("MobileBottomNav", () => {
 
     const nav = document.querySelector("nav");
     expect(nav).not.toBeNull();
-    expect(nav!.className).toContain("fixed");
-    expect(nav!.className).toContain("bottom-0");
+    if (!nav) throw new Error("the bottom nav should render");
+    expect(nav.className).toContain("fixed");
+    expect(nav.className).toContain("bottom-0");
   });
 
   it("navigation links have correct href targets", () => {

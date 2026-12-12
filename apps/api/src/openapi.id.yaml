@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Layanan peramban tidak tersedia
+          description: Layanan peramban tidak tersedia (`BROWSER_NOT_AVAILABLE` saat Chromium tidak terpasang), atau server tidak dapat menyimpan masukan atau hasil tangkapan (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, atau `storage-unavailable`). Coba lagi setelah beberapa saat; kesalahan penyimpanan hilang saat ruang dibebaskan atau layanan penyimpanan pulih.
           content:
             application/json:
               schema:
@@ -10996,7 +11000,7 @@ paths:
       tags:
         - Video
       summary: Kompres Video
-      description: Perkecil ukuran file video dengan kontrol kualitas.
+      description: Perkecil ukuran file video dengan kontrol kualitas, atau kompres ke ukuran file target.
       security:
         - bearerAuth: []
       requestBody:
@@ -11016,8 +11020,10 @@ paths:
                   type: string
                   description: |
                     String JSON dengan opsi:
-                    - `quality` (string, default "balanced") - Salah satu dari: light, balanced, strong
+                    - `mode` (string, default "quality") - Salah satu dari: quality, targetSize
+                    - `quality` (string, default "balanced") - Salah satu dari: light, balanced, strong. Dipakai saat mode "quality"
                     - `resolution` (string, default "original") - Salah satu dari: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (angka, wajib dengan mode "targetSize") - Ukuran file target dalam KB, di mana 1 KB = 1000 byte. Mode target selalu menulis MP4 H.264, menurunkan bitrate video dari durasi yang dipindai dikurangi trek audio, dan mencoba sekali lagi dengan bitrate lebih rendah; respons lalu menambahkan `targetKb` dan `targetMet`. Target yang terlalu kecil untuk gambar yang layak ditonton ditolak dengan TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13022,7 +13028,7 @@ paths:
       tags:
         - Audio
       summary: Konversi Audio
-      description: Konversi audio antara MP3, WAV, OGG, dan lainnya.
+      description: Konversi audio antara MP3, WAV, OGG, dan lainnya, atau kompres ke ukuran file target.
       security:
         - bearerAuth: []
       requestBody:
@@ -13043,7 +13049,10 @@ paths:
                   description: |
                     String JSON dengan opsi:
                     - `format` (string, default "mp3") - Salah satu dari: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (bilangan bulat 32-320, default 192) - Bitrate keluaran dalam kbps
+                    - `mode` (string, default "bitrate") - Salah satu dari: bitrate, targetSize
+                    - `bitrateKbps` (bilangan bulat 32-320, default 192) - Bitrate keluaran dalam kbps. Dipakai saat mode "bitrate"
+                    - `targetSizeKb` (angka, wajib dengan mode "targetSize") - Ukuran file target dalam KB, di mana 1 KB = 1000 byte. Mode target memerlukan keluaran mp3 atau m4a dan menurunkan bitrate konstan dari durasi yang dipindai, tidak pernah di bawah 32 kbps; respons lalu menambahkan `targetKb`, `targetMet`, dan `bitrateKbps` yang dipilih. Format lain ditolak dengan AUDIO_TARGET_FORMAT_UNSUPPORTED, dan target di bawah batas minimum dengan AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (bilangan bulat, salah satu dari 8000, 16000, 22050, 32000, 44100, 48000, 96000; default laju sumber) - Laju sampel output dalam Hz. 96000 tersedia untuk format selain mp3; mp3 maksimal 48000. Kosongkan untuk mempertahankan laju sumber
             example:
               file: photo.png
               settings: '{}'
@@ -18158,8 +18167,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18312,8 +18319,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18389,8 +18394,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18776,6 +18779,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32023,9 +32028,9 @@ x-i18n:
       provenance: machine
       outputHash: 26be68a3ebe7
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 94ad0572bf02
+      outputHash: d2ae8902cae0
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32263,9 +32268,9 @@ x-i18n:
       provenance: machine
       outputHash: edc67a3a10f4
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: a24c401cb741
+      outputHash: 8059193f8e72
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36691,9 +36696,9 @@ x-i18n:
       provenance: machine
       outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: d109c072b346
+      outputHash: f81718b53094
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38143,9 +38148,9 @@ x-i18n:
       provenance: machine
       outputHash: b77dc8151757
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 4aa16cca28b7
+      outputHash: 3f3dcbbf41bc
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38811,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: 0f30155cc839
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: 3b3675b9d877
+      outputHash: f70ee3053b0b
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

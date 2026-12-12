@@ -62,6 +62,37 @@ describe("compressDetailed (#1272)", () => {
     expect({ width: meta.width, height: meta.height }).toEqual(result.resizedTo);
   });
 
+  it("refuses instead of shrinking when the caller forbids a resize (#6015)", async () => {
+    // Same noise as above: 5 KB is only reachable by scaling down.
+    const noise = await noisyPng(1200, 900);
+
+    const attempt = compressDetailed(sharp(noise), {
+      targetSizeBytes: 5_000,
+      format: "jpg",
+      allowResize: false,
+    });
+
+    await expect(attempt).rejects.toMatchObject({ code: "TARGET_SIZE_UNREACHABLE" });
+    await expect(attempt).rejects.toThrow("Couldn't get this image under 5 KB at its full size.");
+  });
+
+  it("still returns the full-size result when resizing is forbidden but not needed", async () => {
+    const flat = await sharp({
+      create: { width: 400, height: 300, channels: 3, background: "#884422" },
+    })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+
+    const result = await compressDetailed(sharp(flat), {
+      targetSizeBytes: 20_000,
+      format: "jpg",
+      allowResize: false,
+    });
+
+    expect(result.resizedTo).toBeUndefined();
+    expect(result.buffer?.length).toBeLessThanOrEqual(20_000);
+  });
+
   it("leaves buffer undefined in quality mode so the Sharp pipeline stays lazy (#1379)", async () => {
     const flat = await sharp({
       create: { width: 100, height: 100, channels: 3, background: "#884422" },

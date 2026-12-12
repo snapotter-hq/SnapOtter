@@ -55,6 +55,8 @@ jobs:
       aipython: ${{ steps.filter.outputs.aipython }}
       i18n: ${{ steps.filter.outputs.i18n }}
       docker: ${{ steps.filter.outputs.docker }}
+      # Whether a PR touched a surface that can move a screenshot (#1873).
+      visual: ${{ steps.filter.outputs.visual }}
       # Whether the routed jobs may use the self-hosted `snapotter-fleet`
       # runners (#4965). This repo is public: only a push to main or a PR from
       # a branch of this repo qualifies, never a fork. Dependabot PRs stay
@@ -104,6 +106,7 @@ jobs:
           aipython=true
           i18n=true
           docker=true
+          visual=true
           if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
             if git fetch --no-tags --depth=1 origin "$base" && git cat-file -e "$base" 2>/dev/null; then
               changed=$(git diff --name-only "$base" HEAD)
@@ -153,6 +156,12 @@ jobs:
                   docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|scripts/install-image-codecs.sh|packages/ai/python/*) docker=true; break ;;
                 esac
               done
+              visual=false
+              for f in $changed; do
+                case "$f" in
+                  apps/web/*|packages/shared/*|tests/e2e/*|playwright.config.ts) visual=true; break ;;
+                esac
+              done
             else
               echo "Base commit unavailable; running the full pipeline"
             fi
@@ -166,6 +175,7 @@ jobs:
           echo "aipython=$aipython" >> "$GITHUB_OUTPUT"
           echo "i18n=$i18n" >> "$GITHUB_OUTPUT"
           echo "docker=$docker" >> "$GITHUB_OUTPUT"
+          echo "visual=$visual" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -672,6 +682,107 @@ jobs:
           name: e2e-docs-report
           path: test-results/e2e-runs/e2e-docs/docs/playwright-report/
           retention-days: 7
+
+  # Non-required visual comparison on a PR that can move a screenshot (#1873).
+  # It runs on ubuntu-latest because that is where the committed linux baselines
+  # were rendered; the fleet's Ubuntu release draws fonts differently and fails
+  # every shot. Same two lanes as nightly.yml's e2e-visual.
+  e2e-visual-pr:
+    name: E2E Visual Comparison (PR)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'
+    env:
+      ARTIFACT_NAME: e2e-visual-pr-report-${{ github.run_id }}-${{ github.run_attempt }}
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: snapotter
+          POSTGRES_PASSWORD: snapotter
+          POSTGRES_DB: snapotter
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U snapotter"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+      - name: Install Playwright Chromium
+        uses: ./.github/actions/playwright-install
+      # --update-snapshots=none so a missing baseline fails instead of being
+      # written and then passing the retry. --fail-on-flaky-tests so a shot
+      # that differs once and matches on the retry is reported, not swallowed.
+      - name: Compare desktop screenshots
+        id: desktop
+        run: pnpm playwright test --project=chromium-visual --update-snapshots=none --fail-on-flaky-tests
+        env:
+          PW_WORKERS: "2"
+          PLAYWRIGHT_RUN_ID: visual-desktop
+      - name: Compare device screenshots
+        id: device
+        if: ${{ !cancelled() }}
+        run: pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests
+        env:
+          PW_WORKERS: "2"
+          PLAYWRIGHT_RUN_ID: visual-device
+      - name: Upload diff report on failure
+        if: ${{ !cancelled() && (steps.desktop.outcome == 'failure' || steps.device.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: |
+            test-results/e2e-runs/visual-desktop/playwright-report/
+            test-results/e2e-runs/visual-device/playwright-report/
+            test-results/e2e-runs/visual-desktop/playwright-output/
+            test-results/e2e-runs/visual-device/playwright-output/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Summarize
+        if: ${{ !cancelled() }}
+        env:
+          DESKTOP: ${{ steps.desktop.outcome }}
+          DEVICE: ${{ steps.device.outcome }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.head_ref }}
+        run: |
+          {
+            echo "## Visual comparison against the linux baselines"
+            echo
+            echo "| Lane | Result |"
+            echo "| --- | --- |"
+            echo "| Desktop (chromium-visual) | $DESKTOP |"
+            echo "| Devices (mobile-chromium, tablet-chromium @visual) | $DEVICE |"
+            echo
+            if [ "$DESKTOP" != success ] || [ "$DEVICE" != success ]; then
+              echo "A screenshot no longer matches its committed linux baseline, or has none. The \`$ARTIFACT_NAME\` artifact holds the Playwright report with the expected, actual and diff image for each failing shot (open it with \`pnpm exec playwright show-report <dir>\`)."
+              echo
+            fi
+            echo "If the new rendering is intended, refresh the baselines for this branch: \`gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all\`, then take the PNGs from each \`visual-baselines-<os>-...\` artifact and commit them here. If the new rendering isn't intended, the diff is the regression."
+            echo
+            echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). See the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   pip-audit:
     name: Python Dependency Audit

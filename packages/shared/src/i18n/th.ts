@@ -3456,6 +3456,7 @@ export const th: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ขนาดบล็อก",
+      clampedHint: "จำกัดไว้ที่ครึ่งหนึ่งของด้านที่สั้นกว่าของพื้นที่ที่เลือก เพื่อให้โมเสกยังคงเป็นตาราง 2x2",
       mode: "โหมด",
       wholeImage: "ทั้งภาพ",
       selection: "พื้นที่ที่เลือก",
@@ -4971,6 +4972,8 @@ export const th: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "การถอดรหัสจากเซิร์ฟเวอร์ล้มเหลว",
+      imageTooLarge: "รูปภาพนี้ใหญ่เกินไปสำหรับแก้ไขในเบราว์เซอร์ ย่อขนาดก่อน",
+      corsBlocked: "โฮสต์รูปภาพบล็อกการเข้าถึงข้ามต้นทาง อนุญาต CORS บนโฮสต์แล้วลองอีกครั้ง",
     },
     shapes: {
       shape: "รูปทรง",
@@ -6284,6 +6287,7 @@ export const th: TranslationKeys = {
       goToImageInfo: "ไปที่ข้อมูลภาพ",
       processFile: "ประมวลผลไฟล์",
       downloadResult: "ดาวน์โหลดผลลัพธ์",
+      showShortcuts: "แสดงแป้นพิมพ์ลัด",
     },
     resources: {
       heading: "แหล่งข้อมูล",

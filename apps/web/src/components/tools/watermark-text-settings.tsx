@@ -1,5 +1,6 @@
 import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { useEffect, useRef, useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -62,23 +63,15 @@ export function WatermarkTextControls({
         />
       </div>
 
-      <div>
-        <div className="flex justify-between items-center">
-          <label htmlFor="watermark-text-font-size" className="text-xs text-muted-foreground">
-            {t.toolSettings["watermark-text"].fontSize}
-          </label>
-          <span className="text-xs font-mono text-foreground">{fontSize}px</span>
-        </div>
-        <input
-          id="watermark-text-font-size"
-          type="range"
-          min={8}
-          max={TOOL_SETTING_LIMITS["watermark-text"].fontSize}
-          value={fontSize}
-          onChange={(e) => setFontSize(Number(e.target.value))}
-          className="w-full mt-1"
-        />
-      </div>
+      <NumberSlider
+        id="watermark-text-font-size"
+        label={t.toolSettings["watermark-text"].fontSize}
+        value={fontSize}
+        onChange={setFontSize}
+        min={8}
+        max={TOOL_SETTING_LIMITS["watermark-text"].fontSize}
+        unit="px"
+      />
 
       <div className="flex gap-2">
         <div className="flex-1">

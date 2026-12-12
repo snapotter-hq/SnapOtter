@@ -3516,6 +3516,8 @@ export const sv: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blockstorlek",
+      clampedHint:
+        "Begränsad till halva den kortare sidan av markeringen så att mosaiken behåller ett 2x2-rutnät.",
       mode: "Läge",
       wholeImage: "Hela bilden",
       selection: "Markering",
@@ -5050,6 +5052,9 @@ export const sv: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Serveravkodning misslyckades",
+      imageTooLarge: "Bilden är för stor för att redigeras i webbläsaren. Minska den först.",
+      corsBlocked:
+        "Bildvärden blockerar åtkomst från andra ursprung. Tillåt CORS på värden och försök igen.",
     },
     shapes: {
       shape: "Form",
@@ -6404,6 +6409,7 @@ export const sv: TranslationKeys = {
       goToImageInfo: "Gå till Bildinformation",
       processFile: "Bearbeta fil",
       downloadResult: "Ladda ner resultat",
+      showShortcuts: "Visa kortkommandon",
     },
     resources: {
       heading: "Resurser",

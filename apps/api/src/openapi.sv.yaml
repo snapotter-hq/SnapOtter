@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Webbläsartjänsten är inte tillgänglig
+          description: Webbläsartjänsten är inte tillgänglig (`BROWSER_NOT_AVAILABLE` när Chromium inte är installerat), eller så kan servern inte lagra indata eller resultat för skärmbilden (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` eller `storage-unavailable`). Försök igen efter en kort stund; ett lagringsfel försvinner när utrymme frigörs eller lagringstjänsten återhämtar sig.
           content:
             application/json:
               schema:
@@ -10995,7 +10999,7 @@ paths:
       tags:
         - Video
       summary: Komprimera video
-      description: Minska videofilstorleken med kvalitetskontroll.
+      description: Minska videofilstorleken med kvalitetskontroll eller komprimera till en målfilstorlek.
       security:
         - bearerAuth: []
       requestBody:
@@ -11015,8 +11019,10 @@ paths:
                   type: string
                   description: |
                     JSON-sträng med alternativ:
-                    - `quality` (string, standard "balanced") - Ett av: light, balanced, strong
+                    - `mode` (string, standard "quality") - Ett av: quality, targetSize
+                    - `quality` (string, standard "balanced") - Ett av: light, balanced, strong. Används när läget är "quality"
                     - `resolution` (string, standard "original") - Ett av: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (tal, krävs med läget "targetSize") - Målfilstorlek i KB, där 1 KB = 1000 byte. Målläget skriver alltid H.264 MP4, härleder en videobitrate från den avlästa längden minus ljudspåret och försöker en gång till med lägre bitrate; svaret lägger då till `targetKb` och `targetMet`. Ett mål som är för litet för en tittbar bild avvisas med TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13021,7 +13027,7 @@ paths:
       tags:
         - Audio
       summary: Konvertera ljud
-      description: Konvertera ljud mellan MP3, WAV, OGG med mera.
+      description: Konvertera ljud mellan MP3, WAV, OGG med mera eller komprimera till en målfilstorlek.
       security:
         - bearerAuth: []
       requestBody:
@@ -13042,7 +13048,10 @@ paths:
                   description: |
                     JSON-sträng med alternativ:
                     - `format` (string, standard "mp3") - Ett av: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (heltal 32-320, standard 192) - Utdatabithastighet i kbps
+                    - `mode` (string, standard "bitrate") - Ett av: bitrate, targetSize
+                    - `bitrateKbps` (heltal 32-320, standard 192) - Utdatabithastighet i kbps. Används när läget är "bitrate"
+                    - `targetSizeKb` (tal, krävs med läget "targetSize") - Målfilstorlek i KB, där 1 KB = 1000 byte. Målläget kräver mp3- eller m4a-utdata och räknar ut en konstant bitrate från den avlästa längden, aldrig under 32 kbps; svaret lägger då till `targetKb`, `targetMet` och den valda `bitrateKbps`. Andra format avvisas med AUDIO_TARGET_FORMAT_UNSUPPORTED, och ett mål under golvet med AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (heltal, ett av 8000, 16000, 22050, 32000, 44100, 48000, 96000; standard är källans frekvens) - Utdatasamplingsfrekvens i Hz. 96000 är tillgängligt för andra format än mp3; mp3 går som högst till 48000. Utelämna för att behålla källans frekvens
             example:
               file: photo.png
               settings: '{}'
@@ -18154,8 +18163,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18308,8 +18315,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18385,8 +18390,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18772,6 +18775,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32018,9 +32023,9 @@ x-i18n:
       provenance: machine
       outputHash: 6bb67d94df95
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 20d6a9c05a43
+      outputHash: ce5814b32648
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32258,9 +32263,9 @@ x-i18n:
       provenance: machine
       outputHash: 25f376e3ae18
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: e54d96f1cc7c
+      outputHash: be13c9b54305
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36686,9 +36691,9 @@ x-i18n:
       provenance: machine
       outputHash: 3fba9baf5f68
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: d54b25501b5c
+      outputHash: a98801822aa5
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38138,9 +38143,9 @@ x-i18n:
       provenance: machine
       outputHash: 7030d6dd00b8
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: d6223826a242
+      outputHash: 3bb45ca2f8be
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38806,9 +38811,9 @@ x-i18n:
       provenance: machine
       outputHash: 10f84db4f602
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: 5edc0d1ab625
+      outputHash: b553d7e7b6a6
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

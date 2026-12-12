@@ -4,6 +4,7 @@ import { convertDocument } from "@snapotter/doc-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { env } from "../../config.js";
+import { neutralizeCsvFile } from "../../lib/csv-neutralize.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -48,6 +49,8 @@ export function registerConvertSpreadsheet(app: FastifyInstance) {
         timeoutMs: env.LIBREOFFICE_TIMEOUT_S * 1000,
         signal: ctx.signal,
       });
+      // LibreOffice writes text cells verbatim, so a "=..." cell would open as a formula (#6023).
+      if (settings.format === "csv") await neutralizeCsvFile(outPath);
       ctx.report(90, "Done");
 
       return {

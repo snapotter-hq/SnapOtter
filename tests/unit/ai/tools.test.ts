@@ -62,6 +62,20 @@ import { upscale } from "../../../packages/ai/src/upscaling.js";
 const FAKE_INPUT = Buffer.from("fake-image-data");
 const FAKE_OUTPUT_DIR = "/tmp/test-output";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
+/** The options argument of a Tesseract mock call, or a failure when it never ran. */
+function tesseractOptions(callIndex = 0) {
+  const options = vi.mocked(runAdaptiveTesseract).mock.calls[callIndex]?.[1];
+  if (!options) throw new Error(`runAdaptiveTesseract call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
 
@@ -181,7 +195,7 @@ describe("removeBackground", () => {
       model: "birefnet-general",
     });
 
-    const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+    const options = bridgeOptions();
     // birefnet base timeout is 600000 vs 300000 for others
     expect(options.timeout).toBeGreaterThanOrEqual(600000);
   });
@@ -1659,7 +1673,7 @@ describe("OCR dynamic timeout", () => {
 
     // sharp metadata returns 800x600 = 0.48MP
     // timeout = max(600_000, 0.48 * 30 * 1000) = 600_000
-    const options = vi.mocked(runAdaptiveTesseract).mock.calls[0][1]!;
+    const options = tesseractOptions();
     expect(options.timeoutMs).toBeGreaterThanOrEqual(600_000);
   });
 });
@@ -1674,7 +1688,7 @@ describe("removeBackground dynamic timeout", () => {
 
     // sharp metadata returns 800x600 = 0.48MP; isGpuAvailable is mocked false
     // baseTimeout = 600000 (CPU), timeout = max(600000, 0.48 * 180 * 1000)
-    const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+    const options = bridgeOptions();
     expect(options.timeout).toBe(600000);
   });
 });

@@ -3521,6 +3521,8 @@ export const id: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Ukuran Blok",
+      clampedHint:
+        "Dibatasi hingga setengah sisi terpendek pilihan agar mosaik tetap membentuk kisi 2x2.",
       mode: "Mode",
       wholeImage: "Seluruh gambar",
       selection: "Seleksi",
@@ -5054,6 +5056,9 @@ export const id: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Dekoding server gagal",
+      imageTooLarge: "Gambar ini terlalu besar untuk diedit di browser. Kecilkan dulu.",
+      corsBlocked:
+        "Host gambar memblokir akses lintas origin. Izinkan CORS di host lalu coba lagi.",
     },
     shapes: {
       shape: "Bentuk",
@@ -6410,6 +6415,7 @@ export const id: TranslationKeys = {
       goToImageInfo: "Ke Info Gambar",
       processFile: "Proses file",
       downloadResult: "Unduh hasil",
+      showShortcuts: "Tampilkan pintasan keyboard",
     },
     resources: {
       heading: "Sumber Daya",

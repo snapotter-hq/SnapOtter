@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
 i18n_hash_version: 2
-i18n_output_hash: 211881e6ff33
-i18n_source_hash: 5b7df0eec66f
+i18n_output_hash: 0eb12891256d
+i18n_source_hash: ce5056a834fa
 i18n_provenance: human
 ---
 
@@ -282,7 +282,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
 | `convert-video` | Converti video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Comprimi video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Comprimi video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Taglia video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, taglio preciso al frame) |
 | `mute-video` | Silenzia video | - |
 | `video-to-gif` | Video in GIF | `fps` (1-30), `width`, `startS`, `durationS` (max 60s) |
@@ -317,7 +317,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `convert-audio` | Converti audio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Converti audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Taglia audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Regola volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizza audio | - (EBU R128, -16 LUFS) |

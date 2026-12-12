@@ -3511,6 +3511,7 @@ export const vi: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Kích thước ô",
+      clampedHint: "Giới hạn ở một nửa cạnh ngắn hơn của vùng chọn để ảnh khảm giữ lưới 2x2.",
       mode: "Chế độ",
       wholeImage: "Toàn bộ ảnh",
       selection: "Vùng chọn",
@@ -5040,6 +5041,8 @@ export const vi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Máy chủ giải mã thất bại",
+      imageTooLarge: "Ảnh này quá lớn để chỉnh sửa trong trình duyệt. Hãy thu nhỏ ảnh trước.",
+      corsBlocked: "Máy chủ ảnh chặn truy cập khác nguồn. Cho phép CORS trên máy chủ rồi thử lại.",
     },
     shapes: {
       shape: "Hình",
@@ -6385,6 +6388,7 @@ export const vi: TranslationKeys = {
       goToImageInfo: "Đến Thông tin ảnh",
       processFile: "Xử lý tệp",
       downloadResult: "Tải kết quả",
+      showShortcuts: "Hiển thị phím tắt",
     },
     resources: {
       heading: "Tài nguyên",

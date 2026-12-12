@@ -25,6 +25,7 @@ carry no third-party copyright. They are deterministic and reproducible.
 | `content/multipage-6.pdf` | A | PDF byte generator | Minimal 6-page PDF with text |
 | `content/cid-font-not-embedded.pdf` | A | Hand-written PDF bytes | One line of Japanese in a non-embedded CID font (HeiseiMin-W3, UniJIS-UCS2-H), for #1084 |
 | `document/valid/form-acroform.pdf` | A | gen-acroform-pdf.py (PyMuPDF + pikepdf) | Two-page AcroForm with text, checkbox, radio, choice, multiline and read-only fields |
+| `document/valid/ruled-table.pdf` | A | gen-ruled-table-pdf.py (PyMuPDF) | One page with a 3x3 ruled table and a text layer, pdf-to-excel's positive control |
 | `content/audio-with-tags.mp3` | A | ffmpeg sine 440Hz | 1.2s MP3, ID3: "Test Song" / "Test Artist" |
 | `content/video-with-meta.mp4` | A | ffmpeg color frame | 1s, 64x64, solid orange H.264 |
 | `content/media-30s.wav` | A | ffmpeg sine 440Hz | 30s, 44100Hz, mono PCM |

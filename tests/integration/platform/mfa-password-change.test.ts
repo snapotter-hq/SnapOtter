@@ -658,7 +658,7 @@ describe("session-insert transactions check role under FOR SHARE (#2823)", () =>
         });
         expect(res.statusCode).toBe(403);
         expect(res.headers["set-cookie"]).toBeUndefined();
-        expect(JSON.parse(res.body)).toEqual({
+        expect(JSON.parse(res.body)).toMatchObject({
           error: "User is disabled",
           code: "USER_DISABLED",
         });
@@ -709,7 +709,7 @@ describe("session-insert transactions check role under FOR SHARE (#2823)", () =>
       });
       expect(res.statusCode).toBe(401);
       expect(res.headers["set-cookie"]).toBeUndefined();
-      expect(JSON.parse(res.body)).toEqual({ error: "Invalid credentials" });
+      expect(JSON.parse(res.body)).toMatchObject({ error: "Invalid credentials" });
     } finally {
       txSpy.mockRestore();
     }
@@ -820,7 +820,7 @@ describe("session-insert transactions check role under FOR SHARE (#2823)", () =>
         });
         expect(completeRes.statusCode).toBe(403);
         expect(completeRes.headers["set-cookie"]).toBeUndefined();
-        expect(JSON.parse(completeRes.body)).toEqual({
+        expect(JSON.parse(completeRes.body)).toMatchObject({
           error: "User is disabled",
           code: "USER_DISABLED",
         });
@@ -1008,7 +1008,7 @@ describe("session-insert transactions check role under FOR SHARE (#2823)", () =>
           });
           expect(completeRes.statusCode).toBe(403);
           expect(completeRes.headers["set-cookie"]).toBeUndefined();
-          expect(JSON.parse(completeRes.body)).toEqual({
+          expect(JSON.parse(completeRes.body)).toMatchObject({
             error: "User is disabled",
             code: "USER_DISABLED",
           });

@@ -23,6 +23,37 @@ afterAll(async () => {
 });
 
 describe("merge-csvs (pure JS, no skipIf)", () => {
+  it("neutralises cells that start a formula in the merged file (#5914)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "a.csv",
+        contentType: "text/csv",
+        content: Buffer.from('note,amount\n"=1+1",-3\n'),
+      },
+      {
+        name: "file",
+        filename: "b.csv",
+        contentType: "text/csv",
+        content: Buffer.from('note,amount\n"@SUM(A1)",4\n'),
+      },
+      { name: "settings", content: JSON.stringify({}) },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/files/merge-csvs",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+    expect(res.statusCode).toBe(200);
+    const dl = await testApp.app.inject({
+      method: "GET",
+      url: JSON.parse(res.body).downloadUrl,
+    });
+    expect(dl.payload).toContain(`"'=1+1",-3`);
+    expect(dl.payload).toContain(`"'@SUM(A1)",4`);
+  }, 30_000);
+
   it("merges tiny-a.csv and tiny-b.csv into one file with both rows", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "tiny-a.csv", contentType: "text/csv", content: CSV_A },

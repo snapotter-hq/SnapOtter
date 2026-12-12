@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Serviço de navegador indisponível
+          description: Serviço de navegador indisponível (`BROWSER_NOT_AVAILABLE` quando o Chromium não está instalado), ou o servidor não consegue armazenar a entrada ou o resultado da captura (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` ou `storage-unavailable`). Tente novamente após uma breve espera; uma falha de armazenamento desaparece quando espaço é liberado ou o serviço de armazenamento se recupera.
           content:
             application/json:
               schema:
@@ -10996,7 +11000,7 @@ paths:
       tags:
         - Video
       summary: Comprimir Vídeo
-      description: Reduz o tamanho do arquivo de vídeo com controle de qualidade.
+      description: Reduz o tamanho do arquivo de vídeo com controle de qualidade, ou comprime para um tamanho de arquivo alvo.
       security:
         - bearerAuth: []
       requestBody:
@@ -11016,8 +11020,10 @@ paths:
                   type: string
                   description: |
                     String JSON com as opções:
-                    - `quality` (string, padrão "balanced") - Um de: light, balanced, strong
+                    - `mode` (string, padrão "quality") - Um de: quality, targetSize
+                    - `quality` (string, padrão "balanced") - Um de: light, balanced, strong. Usado quando o modo é "quality"
                     - `resolution` (string, padrão "original") - Um de: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (número, obrigatório com o modo "targetSize") - Tamanho de arquivo alvo em KB, onde 1 KB = 1000 bytes. O modo alvo sempre grava MP4 H.264, calcula uma taxa de bits de vídeo a partir da duração detectada menos a faixa de áudio e tenta novamente uma vez com uma taxa menor; a resposta então adiciona `targetKb` e `targetMet`. Um alvo pequeno demais para uma imagem assistível é recusado com TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13022,7 +13028,7 @@ paths:
       tags:
         - Audio
       summary: Converter Áudio
-      description: Converte áudio entre MP3, WAV, OGG e outros.
+      description: Converte áudio entre MP3, WAV, OGG e outros, ou comprime para um tamanho de arquivo alvo.
       security:
         - bearerAuth: []
       requestBody:
@@ -13043,7 +13049,10 @@ paths:
                   description: |
                     String JSON com as opções:
                     - `format` (string, padrão "mp3") - Um de: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (inteiro de 32 a 320, padrão 192) - Taxa de bits de saída em kbps
+                    - `mode` (string, padrão "bitrate") - Um de: bitrate, targetSize
+                    - `bitrateKbps` (inteiro de 32 a 320, padrão 192) - Taxa de bits de saída em kbps. Usado quando o modo é "bitrate"
+                    - `targetSizeKb` (número, obrigatório com o modo "targetSize") - Tamanho de arquivo alvo em KB, onde 1 KB = 1000 bytes. O modo alvo exige saída mp3 ou m4a e calcula uma taxa de bits constante a partir da duração detectada, nunca abaixo de 32 kbps; a resposta então adiciona `targetKb`, `targetMet` e a `bitrateKbps` escolhida. Outros formatos são recusados com AUDIO_TARGET_FORMAT_UNSUPPORTED, e um alvo abaixo do piso com AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (inteiro, um de 8000, 16000, 22050, 32000, 44100, 48000, 96000; padrão da taxa original) - Taxa de amostragem de saída em Hz. 96000 está disponível para formatos diferentes de mp3; o mp3 vai até 48000. Omita para manter a taxa original
             example:
               file: photo.png
               settings: '{}'
@@ -18158,8 +18167,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18312,8 +18319,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18389,8 +18394,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18776,6 +18779,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32023,9 +32028,9 @@ x-i18n:
       provenance: machine
       outputHash: 0a1de7efd8cd
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: e914b898ce0d
+      outputHash: 2e2820ae735c
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32263,9 +32268,9 @@ x-i18n:
       provenance: machine
       outputHash: f600377181d5
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: caa3e9fc265f
+      outputHash: 433ae5ba3f4b
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36691,9 +36696,9 @@ x-i18n:
       provenance: machine
       outputHash: 6e87ce8a1e5f
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: 1510886f3c3a
+      outputHash: 21da4da140f0
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38143,9 +38148,9 @@ x-i18n:
       provenance: machine
       outputHash: a54c5b12f15a
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: db916e2eb24a
+      outputHash: 30b1cd46cdee
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38811,9 +38816,9 @@ x-i18n:
       provenance: machine
       outputHash: 29f339cef274
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: 5138315f65a0
+      outputHash: a61247373c55
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

@@ -51,6 +51,10 @@ pnpm i18n:translate --export
 # Scope by surface and/or locale (comma lists).
 pnpm i18n:translate --export --surface=docs --locale=de,fr
 
+# Also re-export stale human-provenance pages whose English source changed
+# (importing the refreshed output stamps them `machine`).
+pnpm i18n:translate --export --refresh-stale --surface=docs --locale=de,fr
+
 # 2. Translate each .pending.json into a .done.json (Claude Code session or human).
 
 # 3. Import the done batches back through the adapters.
@@ -96,8 +100,11 @@ translation by the adapter, not in a central manifest. Per unit, on export:
 - Missing translation: include it in the pending batch.
 - Stored hash matches the current English hash: skip it.
 - Hash differs and the unit is machine-translated: include it (re-translate).
-- Hash differs and the unit was human-refined: mark it `stale` for review and
-  keep the human text. The pipeline never overwrites human work.
+- Hash differs and the unit was human-refined: by default, mark it `stale` for
+  review and keep the human text so the pipeline does not overwrite human work.
+  Pass `--refresh-stale` to override this and include stale `human`-provenance
+  units in the pending batch; importing the refreshed translation stamps the
+  unit `machine`.
 
 ## Resumability
 

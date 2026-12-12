@@ -3456,6 +3456,7 @@ export const en = {
     },
     pixelate: {
       blockSize: "Block Size",
+      clampedHint: "Capped to half the selection's shorter side so the mosaic keeps a 2x2 grid.",
       mode: "Mode",
       wholeImage: "Whole image",
       selection: "Selection",
@@ -4981,6 +4982,9 @@ export const en = {
     },
     errors: {
       serverDecodeFailed: "Server decode failed",
+      imageTooLarge: "This image is too large for the browser to edit. Shrink it first.",
+      corsBlocked:
+        "The image host blocks cross-origin access. Allow CORS on the host and try again.",
     },
     shapes: {
       shape: "Shape",
@@ -6322,6 +6326,7 @@ export const en = {
       goToImageInfo: "Go to Image Info",
       processFile: "Process file",
       downloadResult: "Download result",
+      showShortcuts: "Show keyboard shortcuts",
     },
     resources: {
       heading: "Resources",

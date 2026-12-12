@@ -3188,6 +3188,7 @@ export const zhTW: TranslationKeys = {
     },
     pixelate: {
       blockSize: "區塊大小",
+      clampedHint: "限制為選取範圍較短邊的一半，以保持馬賽克為 2x2 網格。",
       mode: "模式",
       wholeImage: "整張影像",
       selection: "選取範圍",
@@ -4702,6 +4703,8 @@ export const zhTW: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "伺服器解碼失敗",
+      imageTooLarge: "此圖片太大，瀏覽器無法編輯。請先縮小圖片。",
+      corsBlocked: "圖片主機封鎖了跨來源存取。請在主機上允許 CORS 後再試一次。",
     },
     shapes: {
       shape: "形狀",
@@ -6015,6 +6018,7 @@ export const zhTW: TranslationKeys = {
       goToImageInfo: "前往影像資訊",
       processFile: "處理檔案",
       downloadResult: "下載結果",
+      showShortcuts: "顯示鍵盤快速鍵",
     },
     resources: {
       heading: "資源",

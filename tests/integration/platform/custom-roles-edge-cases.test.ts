@@ -290,7 +290,7 @@ describe("CRUD edge cases", () => {
       payload: { permissions: [] },
     });
     expect(res.statusCode).toBe(400);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "At least one permission is required",
       code: "VALIDATION_ERROR",
     });

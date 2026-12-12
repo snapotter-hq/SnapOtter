@@ -575,6 +575,17 @@ describe("landing searchTools with real catalog metadata", () => {
     expect(wider.results.map((r) => r.item.id)).toEqual(
       expect.arrayContaining(["rotate-pdf", "sign-pdf"]),
     );
+    // Base PDF tools stay ahead of generated compress and conversion presets (#5922).
+    const allPdf = searchTools(realTools, { query: "pdf", modality: "all", limit: 50 });
+    const firstPresetIndex = allPdf.results.findIndex(
+      (r) => r.item.id === "compress-pdf-to-100kb" || r.item.id === "pdf-to-jpg",
+    );
+    const signIndex = allPdf.results.findIndex((r) => r.item.id === "sign-pdf");
+    const rotateIndex = allPdf.results.findIndex((r) => r.item.id === "rotate-pdf");
+    expect(firstPresetIndex).toBeGreaterThan(-1);
+    expect(signIndex).toBeGreaterThan(-1);
+    expect(signIndex).toBeLessThan(firstPresetIndex);
+    expect(rotateIndex).toBeLessThan(firstPresetIndex);
 
     const xls = searchTools(realTools, { query: "xls", modality: "all", limit: 8 });
     expect(xls.results[0]?.item.id).toBe("convert-spreadsheet");

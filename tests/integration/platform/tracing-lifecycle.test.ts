@@ -10,6 +10,7 @@ import {
 } from "@opentelemetry/api";
 import { core } from "@opentelemetry/sdk-node";
 import { afterEach, describe, expect, it } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 /**
  * Minimal AsyncLocalStorage-based context manager for tests.
@@ -103,10 +104,16 @@ describe("tracing lifecycle", () => {
 
     // OTel SDK v2: parent reference is parentSpanContext (SpanContext object),
     // not parentSpanId (string).
-    const jobFinished = spans.find((s) => s.name === "job.process")!;
+    const jobFinished = required(
+      spans.find((s) => s.name === "job.process"),
+      'a "job.process" span',
+    );
     expect(jobFinished.parentSpanContext?.spanId).toBe(httpSpan.spanContext().spanId);
 
-    const toolFinished = spans.find((s) => s.name === "tool.process")!;
+    const toolFinished = required(
+      spans.find((s) => s.name === "tool.process"),
+      'a "tool.process" span',
+    );
     expect(toolFinished.parentSpanContext?.spanId).toBe(jobSpan.spanContext().spanId);
 
     await provider.shutdown();
@@ -136,7 +143,10 @@ describe("tracing lifecycle", () => {
     span.end();
 
     const spans = exporter.getFinishedSpans();
-    const finished = spans.find((s) => s.name === "job.process")!;
+    const finished = required(
+      spans.find((s) => s.name === "job.process"),
+      'a "job.process" span',
+    );
 
     expect(finished.status.code).toBe(SpanStatusCode.ERROR);
     expect(finished.status.message).toBe("Tool processing failed");

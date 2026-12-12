@@ -189,7 +189,10 @@ export function HistoryPanel() {
   const jumpToState = useCallback(
     (entry: HistoryEntry) => {
       if (entry.index === 0 || entry.state === undefined) return;
-      runEditorAction(jumpEditorToHistoryState(entry.state), t.common.somethingWentWrong);
+      runEditorAction(jumpEditorToHistoryState(entry.state), t.common.somethingWentWrong, {
+        tooLarge: t.editor.errors.imageTooLarge,
+        tainted: t.editor.errors.corsBlocked,
+      });
     },
     [t],
   );

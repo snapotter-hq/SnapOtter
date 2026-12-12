@@ -14,6 +14,7 @@ import {
 import QRCodeStyling from "qr-code-styling";
 import { useCallback, useRef } from "react";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
+import { NumberSlider } from "@/components/common/number-slider";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import {
@@ -823,24 +824,16 @@ export function QrGenerateSettings() {
             </div>
           </div>
 
-          <div>
-            <div className="flex justify-between items-center">
-              <label htmlFor="qr-size" className="text-xs text-muted-foreground">
-                {t.toolSettings["qr-generate"].size}
-              </label>
-              <span className="text-xs font-mono text-foreground">{store.size}px</span>
-            </div>
-            <input
-              id="qr-size"
-              type="range"
-              min={200}
-              max={TOOL_SETTING_LIMITS["qr-generate"].size}
-              step={100}
-              value={store.size}
-              onChange={(e) => store.setSize(Number(e.target.value))}
-              className="w-full mt-0.5"
-            />
-          </div>
+          <NumberSlider
+            id="qr-size"
+            label={t.toolSettings["qr-generate"].size}
+            value={store.size}
+            onChange={store.setSize}
+            min={100}
+            max={TOOL_SETTING_LIMITS["qr-generate"].size}
+            step={100}
+            unit="px"
+          />
 
           <div>
             <label htmlFor="qr-error-correction" className="text-xs text-muted-foreground">

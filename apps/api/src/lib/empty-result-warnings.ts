@@ -3,8 +3,10 @@
 // harness accepts a zero-byte download only when the result carries one.
 export const NO_SPEECH_DETECTED_WARNING = "No speech was detected in this file.";
 export const NO_TEXT_DETECTED_WARNING = "No text was detected in this image.";
+export const NO_TEXT_DETECTED_PDF_WARNING = "No text was detected in this document.";
 
 export const EMPTY_RESULT_WARNINGS: ReadonlySet<string> = new Set([
   NO_SPEECH_DETECTED_WARNING,
   NO_TEXT_DETECTED_WARNING,
+  NO_TEXT_DETECTED_PDF_WARNING,
 ]);

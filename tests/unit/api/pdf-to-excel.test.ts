@@ -102,4 +102,15 @@ describe("rowsToCsv", () => {
       '"He said ""no""",2',
     ]);
   });
+
+  it("keeps a formula-looking cell as text and leaves negative numbers usable (#5914)", () => {
+    const csv = rowsToCsv([
+      ["note", "amount"],
+      ['=HYPERLINK("http://evil.test","x")', "-3"],
+    ]);
+    expect(csv.split("\n")).toEqual([
+      "note,amount",
+      `"'=HYPERLINK(""http://evil.test"",""x"")",-3`,
+    ]);
+  });
 });

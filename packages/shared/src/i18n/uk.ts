@@ -3559,6 +3559,8 @@ export const uk: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Розмір блоку",
+      clampedHint:
+        "Обмежено половиною коротшої сторони виділення, щоб мозаїка зберігала сітку 2x2.",
       mode: "Режим",
       wholeImage: "Усе зображення",
       selection: "Виділення",
@@ -5093,6 +5095,9 @@ export const uk: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Помилка декодування на сервері",
+      imageTooLarge: "Це зображення завелике для редагування в браузері. Спочатку зменште його.",
+      corsBlocked:
+        "Хост зображення блокує доступ з інших джерел. Дозвольте CORS на хості та повторіть спробу.",
     },
     shapes: {
       shape: "Фігура",
@@ -6465,6 +6470,7 @@ export const uk: TranslationKeys = {
       goToImageInfo: "Перейти до інформації про зображення",
       processFile: "Обробити файл",
       downloadResult: "Завантажити результат",
+      showShortcuts: "Показати комбінації клавіш",
     },
     resources: {
       heading: "Ресурси",

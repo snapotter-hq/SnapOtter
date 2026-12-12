@@ -1,8 +1,9 @@
 ---
 description: "Snijd een afbeelding bij tot een gecentreerde cirkel met transparante hoeken."
-i18n_source_hash: c84f6759837b
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 96e61f0578d1
+i18n_output_hash: cab3b8c4e1a5
+i18n_hash_version: 2
 ---
 
 # Cirkelvormig bijsnijden {#circle-crop}
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Opmerkingen {#notes}
 
-- De uitvoer is altijd PNG om de transparante hoeken te behouden (tenzij `background` is ingesteld op een effen kleur).
+- De uitvoer is PNG (`_circle.png`) voor stilstaande beelden en geanimeerde WebP (`_circle.webp`) voor invoer met meerdere frames: beide behouden 8-bits alfa voor de transparante hoeken, terwijl WebP ook elk animatieframe behoudt (de bestandsextensie volgt het aantal frames van de invoer).
 - De cirkel wordt ingeschreven binnen de kortste afmeting van de afbeelding. Gebruik `zoom` om strakker bij te snijden en `offsetX`/`offsetY` om het zichtbare gebied te verschuiven.
 - Wanneer `outputSize` is opgegeven, wordt het resultaat na het bijsnijden naar die vierkante afmeting geschaald.
 - HEIC-, RAW-, PSD- en SVG-invoer wordt automatisch gedecodeerd vóór de verwerking.

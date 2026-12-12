@@ -3547,6 +3547,8 @@ export const de: TranslationKeys = {
     },
     pixelate: {
       blockSize: "Blockgröße",
+      clampedHint:
+        "Auf die Hälfte der kürzeren Seite der Auswahl begrenzt, damit das Mosaik ein 2x2-Raster behält.",
       mode: "Modus",
       wholeImage: "Ganzes Bild",
       selection: "Auswahl",
@@ -5088,6 +5090,10 @@ export const de: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "Server-Dekodierung fehlgeschlagen",
+      imageTooLarge:
+        "Dieses Bild ist zu groß, um es im Browser zu bearbeiten. Verkleinern Sie es zuerst.",
+      corsBlocked:
+        "Der Bildhost blockiert Zugriffe von anderen Ursprüngen. Erlauben Sie CORS auf dem Host und versuchen Sie es erneut.",
     },
     shapes: {
       shape: "Form",
@@ -6464,6 +6470,7 @@ export const de: TranslationKeys = {
       goToImageInfo: "Zu Bildinformationen",
       processFile: "Datei verarbeiten",
       downloadResult: "Ergebnis herunterladen",
+      showShortcuts: "Tastenkürzel anzeigen",
     },
     resources: {
       heading: "Ressourcen",

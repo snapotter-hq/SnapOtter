@@ -1,8 +1,8 @@
 ---
 description: "Ekstrak tabel PDF ke buku kerja Excel atau file CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 8bd78f043d10
+i18n_output_hash: e4ef7d6d4024
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Ini alat berdurasi panjang: satu file mengembalikan `202` dengan `jobId`, dan progres dialirkan dari `/api/v1/jobs/{jobId}/progress`.
 - Deteksi tabel membaca garis yang digambar PDF di sekitar sel. Tabel yang hanya dipisahkan spasi bisa kembali dengan sel tergabung atau terpecah, atau tidak kembali sama sekali; mode `text` adalah jalan keluar yang jujur untuk halaman seperti itu. OCR bukan bagian dari alat ini, jadi halaman hasil pindai harus melalui [PDF OCR](./ocr-pdf) lebih dulu.
 - Sel ditulis sebagai teks, sehingga nol di depan dan nomor rekening panjang tetap utuh. Setelah file dibuka, Excel mungkin menawarkan mengonversi sel yang tampak berupa angka.
+- Pada keluaran `csv`, sel yang diawali `=`, `+`, `-`, atau `@` ditulis dengan apostrof di depannya, sehingga Excel dan LibreOffice menampilkannya sebagai teks, bukan menjalankannya sebagai rumus. Angka biasa seperti `-3` dibiarkan apa adanya. Keluaran `xlsx` sudah menyimpan setiap sel sebagai teks.
 - Hanya halaman dengan lapisan teks dan tabel terdeteksi yang menjadi lembar. Bila setiap halaman hasil pindai, permintaan gagal dengan 422 `NO_TEXT_LAYER` yang menawarkan OCR; bila halaman punya teks tetapi tidak ada tabel bergaris, permintaan gagal dengan 422 yang menyebut mode `text`. Halaman yang dilewati dalam dokumen campuran dihitung di kolom `scannedPages`.
 - Kolom `sheets`, `tables`, dan `pages` pada respons menyebut berapa banyak yang diekstrak.

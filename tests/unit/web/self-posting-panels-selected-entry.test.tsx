@@ -33,6 +33,12 @@ import { WatermarkImageSettings } from "@/components/tools/watermark-image-setti
 import { format } from "@/lib/format";
 import { useFileStore } from "@/stores/file-store";
 
+/** Fails the test when the mocked request never captured its body. */
+function capturedBody(value: FormData | null): FormData {
+  if (!value) throw new Error("the upload was not captured");
+  return value;
+}
+
 class FakeXhr {
   static instances: FakeXhr[] = [];
 
@@ -139,8 +145,8 @@ describe("self-posting tool panels: upload selected entry and land result by cap
     chooseSecondaryFile(container, overlay);
     fireEvent.click(screen.getByTestId("compose-submit"));
 
-    expect(capturedFormData).not.toBeNull();
-    expect((capturedFormData!.get("file") as File).name).toBe("b.png");
+    const formData = capturedBody(capturedFormData);
+    expect((formData.get("file") as File).name).toBe("b.png");
 
     // Switch selection to a.png (index 0) while the compose request is in flight.
     act(() => {
@@ -225,8 +231,8 @@ describe("self-posting tool panels: upload selected entry and land result by cap
     chooseSecondaryFile(container, second);
     fireEvent.click(screen.getByTestId("compare-submit"));
 
-    expect(capturedFormData).not.toBeNull();
-    const uploadedFiles = capturedFormData!.getAll("file") as File[];
+    const formData = capturedBody(capturedFormData);
+    const uploadedFiles = formData.getAll("file") as File[];
     expect(uploadedFiles.map((f) => f.name)).toEqual(["b.png", "second.png"]);
 
     // Switch selection to a.png (index 0) while the compare request is in flight.
@@ -298,8 +304,8 @@ describe("self-posting tool panels: upload selected entry and land result by cap
     chooseSecondaryFile(container, bgFile);
     fireEvent.click(screen.getByTestId("beautify-submit"));
 
-    expect(capturedFormData).not.toBeNull();
-    expect((capturedFormData!.get("file") as File).name).toBe("b.png");
+    const formData = capturedBody(capturedFormData);
+    expect((formData.get("file") as File).name).toBe("b.png");
 
     // Switch selection to a.png (index 0) while the beautify request is in flight.
     act(() => {
@@ -366,8 +372,8 @@ describe("self-posting tool panels: upload selected entry and land result by cap
     chooseSecondaryFile(container, mark);
     fireEvent.click(screen.getByTestId("watermark-image-submit"));
 
-    expect(capturedFormData).not.toBeNull();
-    expect((capturedFormData!.get("file") as File).name).toBe("a.png");
+    const formData = capturedBody(capturedFormData);
+    expect((formData.get("file") as File).name).toBe("a.png");
 
     // Add a second file and select it while the single-file request is in flight.
     act(() => {

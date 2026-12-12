@@ -1,8 +1,9 @@
 ---
 description: "Añade bordes, relleno, esquinas redondeadas y sombras paralelas a las imágenes en un orden predecible y controlable."
-i18n_source_hash: 4ab0ed2853bd
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 2605f8c6463f
+i18n_output_hash: 0990c84ea732
+i18n_hash_version: 2
 ---
 
 # Borde y marco {#border-frame}
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Usa la fábrica estándar `createToolRoute`. Acepta un único archivo de imagen mediante subida multipart.
 - Admite los formatos de entrada HEIC, RAW, PSD y SVG (se decodifican automáticamente).
 - Orden de procesamiento: primero se añade el relleno, luego el borde lo envuelve, después se aplica el radio de esquina y por último se compone la sombra.
-- Cuando `cornerRadius` o `shadow` está habilitado, la salida se fuerza a PNG (independientemente del formato de entrada) para conservar la transparencia. Los formatos que admiten alfa (PNG, WebP, AVIF) mantienen su formato original.
+- Cuando `cornerRadius` o `shadow` están habilitados en un formato sin canal alfa completo, las imágenes fijas se convierten a PNG y las entradas animadas se convierten a WebP animado para preservar tanto el canal alfa de 8 bits como los fotogramas de la animación. Los formatos que ya admiten alfa (PNG, WebP, AVIF y TIFF multipágina) mantienen su formato original.
 - La sombra tiene en cuenta la forma: sigue las esquinas redondeadas en lugar de crear una sombra rectangular.
 - Ajustar `borderWidth` a 0 y usar solo `cornerRadius` + `shadow` crea un efecto de sombra redondeada sin marco.

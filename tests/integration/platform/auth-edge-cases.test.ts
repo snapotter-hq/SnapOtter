@@ -571,7 +571,7 @@ describe("Register validation", () => {
         },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "UNKNOWN_TEAM",
       });
@@ -608,7 +608,7 @@ describe("Register validation", () => {
         payload: { username: raceUsername, password: "ValidPass1", team: raceTeam },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "UNKNOWN_TEAM",
       });
@@ -685,7 +685,7 @@ describe("Register validation", () => {
         payload: { username, password: "ValidPass1", role: badRole },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Role not found",
         code: "UNKNOWN_ROLE",
       });
@@ -722,7 +722,7 @@ describe("Register validation", () => {
         payload: { username: raceUsername, password: "ValidPass1", role: raceRole },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Role not found",
         code: "UNKNOWN_ROLE",
       });
@@ -745,7 +745,7 @@ describe("Register validation", () => {
       payload: { username, password: "ValidPass1" },
     });
     expect(res.statusCode).toBe(409);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "Username already exists",
       code: "CONFLICT",
     });
@@ -769,7 +769,7 @@ describe("Register validation", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = first.statusCode === 409 ? first : second;
-    expect(JSON.parse(conflict.body)).toEqual({
+    expect(JSON.parse(conflict.body)).toMatchObject({
       error: "Username already exists",
       code: "CONFLICT",
     });
@@ -922,7 +922,11 @@ describe("Disabled user paths", () => {
 
     for (const res of responses) {
       expect(res.statusCode).toBe(401);
-      expect(res.body).toBe(JSON.stringify({ error: "Invalid credentials" }));
+      // The envelope stamps a per-request id and the status fallback code; the
+      // body an attacker reads is otherwise identical for all three payloads.
+      const body = JSON.parse(res.body);
+      delete body.requestId;
+      expect(body).toEqual({ error: "Invalid credentials", code: "AUTH_REQUIRED" });
     }
   });
 
@@ -958,7 +962,9 @@ describe("Disabled user paths", () => {
     // No password on file means no way to prove ownership: the response must
     // stay generic, but the audit trail keeps the more precise reason.
     expect(res.statusCode).toBe(401);
-    expect(res.body).toBe(JSON.stringify({ error: "Invalid credentials" }));
+    const body = JSON.parse(res.body);
+    delete body.requestId;
+    expect(body).toEqual({ error: "Invalid credentials", code: "AUTH_REQUIRED" });
     const details = await findLoginFailedAudit(username);
     expect(details?.reason).toBe("disabled_user");
   });
@@ -1738,7 +1744,7 @@ describe("Team resolution by id", () => {
         payload: { role: "editor", team: badTeam },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "UNKNOWN_TEAM",
       });
@@ -1775,7 +1781,7 @@ describe("Team resolution by id", () => {
         payload: { role: "editor", team: raceTeam },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "UNKNOWN_TEAM",
       });
@@ -1835,7 +1841,7 @@ describe("Admin user-management guards", () => {
         payload: { role: badRole, team: otherTeamName },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Role not found",
         code: "UNKNOWN_ROLE",
       });
@@ -1874,7 +1880,7 @@ describe("Admin user-management guards", () => {
         payload: { role: raceRole, team: otherTeamName },
       });
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Role not found",
         code: "UNKNOWN_ROLE",
       });

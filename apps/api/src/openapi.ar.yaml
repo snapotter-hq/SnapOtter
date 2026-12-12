@@ -2741,6 +2741,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6411,6 +6413,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6544,7 +6548,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: خدمة المتصفح غير متاحة
+          description: خدمة المتصفح غير متاحة (`BROWSER_NOT_AVAILABLE` عندما لا يكون Chromium مثبتاً)، أو لا يمكن للخادم تخزين مدخلات الالتقاط أو نتيجته (`workspace-cap` أو `disk-free-floor` أو `storage-full` أو `storage-not-writable` أو `storage-write-failed` أو `storage-unavailable`). أعد المحاولة بعد انتظار قصير؛ يزول عطل التخزين عند تحرير مساحة أو تعافي خدمة التخزين.
           content:
             application/json:
               schema:
@@ -10998,7 +11002,7 @@ paths:
       tags:
         - Video
       summary: ضغط الفيديو
-      description: تقليل حجم ملف الفيديو مع التحكم في الجودة.
+      description: تقليل حجم ملف الفيديو مع التحكم في الجودة، أو الضغط إلى حجم ملف مستهدف.
       security:
         - bearerAuth: []
       requestBody:
@@ -11018,8 +11022,10 @@ paths:
                   type: string
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
-                    - `quality` (نص، الافتراضي "balanced") - واحد من: light، balanced، strong
+                    - `mode` (نص، الافتراضي "quality") - واحد من: quality، targetSize
+                    - `quality` (نص، الافتراضي "balanced") - واحد من: light، balanced، strong. يُستخدم عندما يكون الوضع "quality"
                     - `resolution` (نص، الافتراضي "original") - واحد من: original، 1080p، 720p، 480p
+                    - `targetSizeKb` (رقم، مطلوب مع الوضع "targetSize") - حجم الملف المستهدف بالكيلوبايت، حيث 1 كيلوبايت = 1000 بايت. يكتب وضع الهدف دائمًا MP4 بترميز H.264، ويشتق معدل بت الفيديو من المدة المكتشفة ناقص المسار الصوتي، ويعيد المحاولة مرة واحدة بمعدل أقل إذا تجاوز الملف الهدف؛ حينها يضيف الرد `targetKb` و`targetMet`. الهدف الأصغر من أن يتسع لصورة قابلة للمشاهدة يُرفض بالرمز TARGET_SIZE_EXCEEDED
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13024,7 +13030,7 @@ paths:
       tags:
         - Audio
       summary: تحويل الصوت
-      description: تحويل الصوت بين MP3 وWAV وOGG والمزيد.
+      description: تحويل الصوت بين MP3 وWAV وOGG والمزيد، أو ضغطه إلى حجم ملف مستهدف.
       security:
         - bearerAuth: []
       requestBody:
@@ -13045,7 +13051,10 @@ paths:
                   description: |
                     سلسلة JSON تحتوي على الخيارات:
                     - `format` (نص، الافتراضي "mp3") - واحد من: mp3، wav، ogg، flac، m4a
-                    - `bitrateKbps` (عدد صحيح من 32 إلى 320، الافتراضي 192) - معدل البت للمخرجات بالكيلوبت في الثانية
+                    - `mode` (نص، الافتراضي "bitrate") - واحد من: bitrate، targetSize
+                    - `bitrateKbps` (عدد صحيح من 32 إلى 320، الافتراضي 192) - معدل البت للمخرجات بالكيلوبت في الثانية. يُستخدم عندما يكون الوضع "bitrate"
+                    - `targetSizeKb` (رقم، مطلوب مع الوضع "targetSize") - حجم الملف المستهدف بالكيلوبايت، حيث 1 كيلوبايت = 1000 بايت. يتطلب وضع الهدف خرجًا بصيغة mp3 أو m4a، ويحسب معدل بت ثابتًا من المدة المكتشفة، ولا ينزل أبدًا عن 32 kbps؛ حينها يضيف الرد `targetKb` و`targetMet` و`bitrateKbps` المختار. تُرفض الصيغ الأخرى بالرمز AUDIO_TARGET_FORMAT_UNSUPPORTED، والهدف الأدنى من الحد بالرمز AUDIO_TARGET_UNREACHABLE
+                    - `sampleRate` (عدد صحيح، واحد من 8000، 16000، 22050، 32000، 44100، 48000، 96000؛ الافتراضي معدل المصدر) - معدل أخذ العينات للإخراج بوحدة Hz. 96000 متاح للتنسيقات بخلاف mp3، بينما يصل mp3 إلى 48000 كحد أقصى. أغفله للاحتفاظ بمعدل المصدر
             example:
               file: photo.png
               settings: '{}'
@@ -18160,8 +18169,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18314,8 +18321,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18391,8 +18396,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18778,6 +18781,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32025,9 +32030,9 @@ x-i18n:
       provenance: machine
       outputHash: 58d33712eda7
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: a717a71c61fd
+      outputHash: b3152be25952
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32265,9 +32270,9 @@ x-i18n:
       provenance: machine
       outputHash: 206fc8da9706
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: c402abbbb3b3
+      outputHash: d1a2bca5ed91
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36693,9 +36698,9 @@ x-i18n:
       provenance: machine
       outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: d6488491ded2
+      outputHash: a907c2f3b728
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38145,9 +38150,9 @@ x-i18n:
       provenance: machine
       outputHash: 48edf4199a05
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 8e3229866f72
+      outputHash: 76bd42ae81c1
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38813,9 +38818,9 @@ x-i18n:
       provenance: machine
       outputHash: c0d63eeaa38f
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: b34abba7e221
+      outputHash: 36e8effa4da6
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

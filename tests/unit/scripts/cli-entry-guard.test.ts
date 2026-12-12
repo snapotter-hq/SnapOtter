@@ -4,7 +4,7 @@
 // The fixture path also carries a space and a "#" so the old `file://${argv[1]}`
 // form cannot match either.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -20,12 +20,21 @@ type EntryCase = {
   status: number;
   stream: "stdout" | "stderr";
   contains: string;
+  /** Needs every workspace's dependencies, which the lean docker test image never installs. */
+  fullInstall?: boolean;
 };
+
+// The docker test image (docker/Dockerfile.test) installs only the workspaces
+// the suite imports, so a script that inventories every package cannot run
+// there. Host CI runs these cases on every PR.
+const inLeanTestImage = existsSync("/.dockerenv");
 
 const cases: EntryCase[] = [
   {
     script: "scripts/check-production-licenses.mjs",
     args: [],
+    // `pnpm licenses list` fails on the landing and docs packages it can't find (#5820).
+    fullInstall: true,
     status: 0,
     stream: "stdout",
     contains: "Production Node license policy passed",
@@ -219,20 +228,26 @@ afterAll(() => {
 
 describe("script entry guards", () => {
   for (const entry of cases) {
-    it(`runs ${entry.script} when the path goes through a symlink`, () => {
-      const result = spawnSync(
-        entry.command ?? process.execPath,
-        [path.join(linkedRoot, entry.script), ...entry.args],
-        {
-          cwd: linkedRoot,
-          encoding: "utf8",
-          env: { ...process.env, ...entry.env },
-        },
-      );
+    it.skipIf(entry.fullInstall && inLeanTestImage)(
+      `runs ${entry.script} when the path goes through a symlink`,
+      () => {
+        const result = spawnSync(
+          entry.command ?? process.execPath,
+          [path.join(linkedRoot, entry.script), ...entry.args],
+          {
+            cwd: linkedRoot,
+            encoding: "utf8",
+            env: { ...process.env, ...entry.env },
+          },
+        );
 
-      expect(result.error).toBeUndefined();
-      expect(result.status).toBe(entry.status);
-      expect(result[entry.stream]).toContain(entry.contains);
-    }, 30_000);
+        // Carry the child's output so a wrong exit status says why it exited.
+        const output = `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`;
+        expect(result.error).toBeUndefined();
+        expect(result.status, output).toBe(entry.status);
+        expect(result[entry.stream]).toContain(entry.contains);
+      },
+      30_000,
+    );
   }
 });

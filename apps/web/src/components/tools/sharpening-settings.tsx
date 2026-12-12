@@ -2,6 +2,7 @@ import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -182,9 +183,9 @@ export function SharpeningSettings() {
           />
         )}
         {method === "unsharp-mask" && (
-          <SliderControl
+          <NumberSlider
+            id="sharpen-slider-amount"
             label={t.toolSettings.sharpening.amount}
-            id="amount"
             value={amount}
             onChange={(v) => {
               setAmount(v);
@@ -193,7 +194,7 @@ export function SharpeningSettings() {
             min={0}
             max={TOOL_SETTING_LIMITS.sharpening.amount}
             step={1}
-            hint="%"
+            unit="%"
           />
         )}
         {method === "high-pass" && (

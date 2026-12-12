@@ -3264,6 +3264,7 @@ export const hi: TranslationKeys = {
     },
     pixelate: {
       blockSize: "ब्लॉक साइज़",
+      clampedHint: "चयन के छोटे किनारे के आधे तक सीमित, ताकि मोज़ेक 2x2 ग्रिड बनाए रखे।",
       mode: "मोड",
       wholeImage: "पूरी छवि",
       selection: "चयन",
@@ -4787,6 +4788,9 @@ export const hi: TranslationKeys = {
     },
     errors: {
       serverDecodeFailed: "सर्वर डीकोड विफल",
+      imageTooLarge: "यह छवि ब्राउज़र में संपादित करने के लिए बहुत बड़ी है। पहले इसे छोटा करें।",
+      corsBlocked:
+        "छवि होस्ट क्रॉस-ओरिजिन एक्सेस को रोकता है। होस्ट पर CORS की अनुमति दें और फिर से प्रयास करें।",
     },
     shapes: {
       shape: "आकृति",
@@ -6120,6 +6124,7 @@ export const hi: TranslationKeys = {
       goToImageInfo: "इमेज जानकारी पर जाएं",
       processFile: "फ़ाइल प्रोसेस करें",
       downloadResult: "परिणाम डाउनलोड करें",
+      showShortcuts: "कीबोर्ड शॉर्टकट दिखाएँ",
     },
     resources: {
       heading: "संसाधन",

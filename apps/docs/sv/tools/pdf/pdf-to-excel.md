@@ -1,8 +1,8 @@
 ---
 description: "Extrahera tabellerna i en PDF till en Excel-arbetsbok eller CSV-filer."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: e1da09613b21
+i18n_output_hash: c5ee1865e2c7
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Det här är ett långvarigt verktyg: en enskild fil ger `202` med ett `jobId`, och förloppet strömmas från `/api/v1/jobs/{jobId}/progress`.
 - Tabelldetekteringen läser de linjer som PDF:en ritar runt celler. En tabell som bara skiljs av blanksteg kan komma tillbaka med sammanfogade eller delade celler, eller inte alls; läget `text` är den ärliga reservlösningen för sådana sidor. OCR ingår inte i det här verktyget, så en skannad sida måste först gå genom [PDF OCR](./ocr-pdf).
 - Celler skrivs som text, så inledande nollor och långa kontonummer överlever. Efter att filen öppnats kan Excel erbjuda att konvertera celler som ser numeriska ut.
+- Vid utdata `csv` skrivs en cell som börjar med `=`, `+`, `-` eller `@` med ett inledande apostrof, så att Excel och LibreOffice visar den som text i stället för att köra den som en formel. Vanliga tal som `-3` lämnas som de är. Utdata `xlsx` lagrar redan varje cell som text.
 - Bara sidor med textlager och hittade tabeller blir blad. När varje sida är en skanning misslyckas begäran med en `NO_TEXT_LAYER`-422 som erbjuder OCR; när sidorna har text men inga tabeller med linjer misslyckas den med en 422 som nämner läget `text`. Sidor som hoppades över i ett blandat dokument räknas i fältet `scannedPages`.
 - Svarens fält `sheets`, `tables` och `pages` anger hur mycket som extraherades.

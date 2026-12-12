@@ -12,6 +12,13 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 type AnyEvent = Record<string, any>;
 // The scrubber is typed over `unknown` payloads; tests drill into the result, so widen it.
 type Sender = (event: AnyEvent, hint: AnyEvent) => AnyEvent | null;
+// Every assertion below needs the scrubbed event; a dropped event is a test bug.
+const scrubbed = (send: Sender, event: AnyEvent, hint: AnyEvent = {}): AnyEvent => {
+  const out = send(event, hint);
+  if (!out) throw new Error("expected the scrubber to keep the event");
+  return out;
+};
+
 const evt = (over: AnyEvent = {}): AnyEvent => ({
   message: "raw message",
   server_name: "users-macbook",
@@ -66,7 +73,7 @@ describe("buildBeforeSend (api)", () => {
     const hint = {
       originalException: Object.assign(new Error("x"), { code: "EACCES", syscall: "mkdir" }),
     };
-    const out = send(evt(), hint)!;
+    const out = scrubbed(send, evt(), hint);
     // Still dropped: these can carry user data / PII.
     expect(out.message).toBeUndefined();
     expect(out.server_name).toBeUndefined();
@@ -82,7 +89,8 @@ describe("buildBeforeSend (api)", () => {
     expect(out.exception.values[0].stacktrace.frames[0].abs_path).toBe("/app/x");
   });
   it("keeps the breadcrumb trail, redacting urls but keeping safe http status/method", () => {
-    const out = send(
+    const out = scrubbed(
+      send,
       evt({
         breadcrumbs: [
           {
@@ -94,14 +102,14 @@ describe("buildBeforeSend (api)", () => {
         ],
       }),
       {},
-    )!;
+    );
     expect(out.breadcrumbs).toEqual([
       { message: "GET <url> 500", category: "http", data: { status_code: 500, method: "GET" } },
       { message: "reading <path>", category: "console", level: "info" },
     ]);
   });
   it("keeps a redacted message for unknown errors", () => {
-    const out = send(evt(), { originalException: new Error("user path /tmp/z") })!;
+    const out = scrubbed(send, evt(), { originalException: new Error("user path /tmp/z") });
     expect(out.exception.values[0].value).toBe("user path <path>");
   });
   it("applies the rebuilt value to the last (original) exception entry only", () => {
@@ -114,12 +122,12 @@ describe("buildBeforeSend (api)", () => {
       },
     });
     const hint = { originalException: Object.assign(new Error("x"), { code: "ENOSPC" }) };
-    const out = send(event, hint)!;
+    const out = scrubbed(send, event, hint);
     expect(out.exception.values[0].value).toBe("WrapperError");
     expect(out.exception.values[1].value).toBe("ENOSPC");
   });
   it("keeps only allowlisted contexts and tags", () => {
-    const out = send(evt(), {})!;
+    const out = scrubbed(send, evt(), {});
     expect(out.contexts).toEqual({
       os: { name: "Ubuntu", version: "24.04" },
       runtime: { name: "node", version: "22.1.0" },
@@ -129,13 +137,17 @@ describe("buildBeforeSend (api)", () => {
     expect(out.tags.secret_tag).toBeUndefined();
   });
   it("keeps job_id and instance_id tags for cross-referencing and blast-radius triage", () => {
-    const out = send(evt({ tags: { job_id: "j1", instance_id: "i1", secret_tag: "x" } }), {})!;
+    const out = scrubbed(
+      send,
+      evt({ tags: { job_id: "j1", instance_id: "i1", secret_tag: "x" } }),
+      {},
+    );
     expect(out.tags.job_id).toBe("j1");
     expect(out.tags.instance_id).toBe("i1");
     expect(out.tags.secret_tag).toBeUndefined();
   });
   it("keeps the job_age bucket reportError sets on job failures (#4662)", () => {
-    const out = send(evt({ tags: { job_age: "lt_24h" } }), {})!;
+    const out = scrubbed(send, evt({ tags: { job_age: "lt_24h" } }), {});
     expect(out.tags.job_age).toBe("lt_24h");
   });
   it("keeps every tag the API sets, so none is silently scrubbed (#4662)", () => {
@@ -153,20 +165,21 @@ describe("buildBeforeSend (api)", () => {
     }
     expect(keys.size).toBeGreaterThan(10);
     const tags = Object.fromEntries([...keys].map((k) => [k, "v"]));
-    const out = send(evt({ tags }), {})!;
+    const out = scrubbed(send, evt({ tags }), {});
     expect(Object.keys(out.tags).sort()).toEqual([...keys].sort());
   });
   it("keeps a vetted tool context (primitives) and drops non-primitive fields", () => {
-    const out = send(
+    const out = scrubbed(
+      send,
       evt({
         contexts: { tool: { format: "png", quality: 80, blob: { x: 1 }, long: "x".repeat(40) } },
       }),
       {},
-    )!;
+    );
     expect(out.contexts.tool).toEqual({ format: "png", quality: 80 });
   });
   it("drops contexts entirely when nothing allowlisted survives", () => {
-    const out = send(evt({ contexts: { device: { hostname: "leak" } } }), {})!;
+    const out = scrubbed(send, evt({ contexts: { device: { hostname: "leak" } } }), {});
     expect(out.contexts).toBeUndefined();
   });
   it("keeps a vetted python context of frame strings and drops overlong ones", () => {
@@ -179,7 +192,7 @@ describe("buildBeforeSend (api)", () => {
         },
       },
     };
-    const out = send(event, { originalException: new Error("x") })!;
+    const out = scrubbed(send, event, { originalException: new Error("x") });
     expect(out.contexts.python.type).toBe("RuntimeError");
     expect(out.contexts.python.frames).toHaveLength(2);
     expect(out.contexts.python.frames[0]).toBe("remove_bg.py:88 run");
@@ -198,7 +211,7 @@ describe("buildBeforeSend (api)", () => {
   // arrive as a bare "Error" with no frames, so Sentry collapses every distinct
   // one into a single ungroupable issue (NODE-1Y). Group them by safe identity.
   const frameless = (msg: string, hint: AnyEvent, over: AnyEvent = {}) =>
-    send(evt({ exception: { values: [{ type: "Error", value: msg, ...over }] } }), hint)!;
+    scrubbed(send, evt({ exception: { values: [{ type: "Error", value: msg, ...over }] } }), hint);
 
   it("groups stackless errors by a stable fingerprint: same message groups, different separates", () => {
     const fp = (msg: string) => frameless(msg, { originalException: new Error(msg) }).fingerprint;
@@ -219,7 +232,7 @@ describe("buildBeforeSend (api)", () => {
   });
   it("leaves framed errors on Sentry's default grouping (no custom fingerprint)", () => {
     // evt() carries a real frame; those already group well and must be untouched.
-    const out = send(evt(), { originalException: new Error("x") })!;
+    const out = scrubbed(send, evt(), { originalException: new Error("x") });
     expect(out.fingerprint).toBeUndefined();
   });
   it("never overrides a fingerprint already set upstream (e.g. an operational one)", () => {
@@ -231,13 +244,14 @@ describe("buildBeforeSend (api)", () => {
       {},
     );
     // set it upstream this time:
-    const out2 = send(
+    const out2 = scrubbed(
+      send,
       evt({
         exception: { values: [{ type: "Error", value: "x" }] },
         fingerprint: ["operational", "ENOSPC"],
       }),
       { originalException: Object.assign(new Error("x"), { code: "ENOSPC" }) },
-    )!;
+    );
     expect(out.fingerprint[0]).toBe("uncaught");
     expect(out2.fingerprint).toEqual(["operational", "ENOSPC"]);
   });

@@ -2742,6 +2742,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/colorize:
     post:
       operationId: colorizeImage
@@ -6412,6 +6414,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/html-to-image:
     post:
       operationId: captureWebpage
@@ -6545,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Tarayıcı servisi kullanılamıyor
+          description: Tarayıcı servisi kullanılamıyor (Chromium kurulu değilse `BROWSER_NOT_AVAILABLE`) ya da sunucu yakalama girdisini veya sonucunu saklayamıyor (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` veya `storage-unavailable`). Kısa bir süre sonra yeniden deneyin; depolama hatası alan açıldığında veya depolama hizmeti düzeldiğinde ortadan kalkar.
           content:
             application/json:
               schema:
@@ -10996,7 +11000,7 @@ paths:
       tags:
         - Video
       summary: Video Sıkıştır
-      description: Kalite kontrolüyle video dosya boyutunu küçültün.
+      description: Video dosya boyutunu kalite kontrolüyle veya hedef dosya boyutuna göre küçültün.
       security:
         - bearerAuth: []
       requestBody:
@@ -11016,8 +11020,10 @@ paths:
                   type: string
                   description: |
                     Seçenekleri içeren JSON dizgesi:
-                    - `quality` (dizgi, varsayılan "balanced") - Şunlardan biri: light, balanced, strong
+                    - `mode` (dizgi, varsayılan "quality") - Şunlardan biri: quality, targetSize
+                    - `quality` (dizgi, varsayılan "balanced") - Şunlardan biri: light, balanced, strong. Mod "quality" olduğunda kullanılır
                     - `resolution` (dizgi, varsayılan "original") - Şunlardan biri: original, 1080p, 720p, 480p
+                    - `targetSizeKb` (sayı, "targetSize" modunda gerekli) - KB cinsinden hedef dosya boyutu; burada 1 KB = 1000 bayt. Hedef mod her zaman H.264 MP4 yazar, algılanan süreden ses kanalını çıkararak bir video bit hızı hesaplar ve dosya hâlâ hedefin üzerindeyse daha düşük bir hızla bir kez daha dener; yanıt ardından `targetKb` ve `targetMet` ekler. İzlenebilir bir görüntü için fazla küçük olan hedef TARGET_SIZE_EXCEEDED ile reddedilir
                 clientJobId:
                   type: string
                   pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
@@ -13022,7 +13028,7 @@ paths:
       tags:
         - Audio
       summary: Ses Dönüştür
-      description: Sesi MP3, WAV, OGG ve daha fazlası arasında dönüştürün.
+      description: Sesi MP3, WAV, OGG ve daha fazlası arasında dönüştürün veya hedef dosya boyutuna sıkıştırın.
       security:
         - bearerAuth: []
       requestBody:
@@ -13043,7 +13049,10 @@ paths:
                   description: |
                     Seçenekleri içeren JSON dizgesi:
                     - `format` (dizgi, varsayılan "mp3") - Şunlardan biri: mp3, wav, ogg, flac, m4a
-                    - `bitrateKbps` (tam sayı 32-320, varsayılan 192) - kbps cinsinden çıktı bit hızı
+                    - `mode` (dizgi, varsayılan "bitrate") - Şunlardan biri: bitrate, targetSize
+                    - `bitrateKbps` (tam sayı 32-320, varsayılan 192) - kbps cinsinden çıktı bit hızı. Mod "bitrate" olduğunda kullanılır
+                    - `targetSizeKb` (sayı, "targetSize" modunda gerekli) - KB cinsinden hedef dosya boyutu; burada 1 KB = 1000 bayt. Hedef mod mp3 veya m4a çıktısı gerektirir ve algılanan süreden sabit bir bit hızı hesaplar, asla 32 kbps'nin altına inmez; yanıt ardından `targetKb`, `targetMet` ve seçilen `bitrateKbps` ekler. Diğer biçimler AUDIO_TARGET_FORMAT_UNSUPPORTED ile, alt sınırın altındaki hedefler AUDIO_TARGET_UNREACHABLE ile reddedilir
+                    - `sampleRate` (tam sayı, 8000, 16000, 22050, 32000, 44100, 48000, 96000 değerlerinden biri; varsayılan kaynak hızı) - Hz cinsinden çıktı örnekleme hızı. 96000, mp3 dışındaki formatlarda kullanılabilir; mp3 en fazla 48000 destekler. Kaynak hızını korumak için atlayın
             example:
               file: photo.png
               settings: '{}'
@@ -18158,8 +18167,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/convert-font:
     post:
       operationId: convertFont
@@ -18312,8 +18319,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/base64:
     post:
       operationId: base64Text
@@ -18389,8 +18394,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
   /api/v1/tools/files/create-zip:
     post:
       operationId: createZip
@@ -18776,6 +18779,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
       operationId: calculateAspectRatio
@@ -32022,9 +32027,9 @@ x-i18n:
       provenance: machine
       outputHash: c297e9b3156c
     paths./api/v1/tools/video/compress-video.post.description:
-      sourceHash: 7f517e885483
+      sourceHash: a9fd1f70ba7c
       provenance: machine
-      outputHash: 5ee95995d91e
+      outputHash: 66498072683b
     paths./api/v1/tools/video/trim-video.post.summary:
       sourceHash: af6ed946e090
       provenance: machine
@@ -32262,9 +32267,9 @@ x-i18n:
       provenance: machine
       outputHash: dc4ed1b3468a
     paths./api/v1/tools/audio/convert-audio.post.description:
-      sourceHash: db7c32326757
+      sourceHash: c870f1799a58
       provenance: machine
-      outputHash: f80504697322
+      outputHash: 580e14a8d829
     paths./api/v1/tools/audio/trim-audio.post.summary:
       sourceHash: 6fdc83d79136
       provenance: machine
@@ -36690,9 +36695,9 @@ x-i18n:
       provenance: machine
       outputHash: 71487691d646
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: 319b4e97866a
+      sourceHash: cb150e6714fd
       provenance: machine
-      outputHash: 074180ae81a3
+      outputHash: f7089a11dbfc
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
@@ -38142,9 +38147,9 @@ x-i18n:
       provenance: machine
       outputHash: 068e57a87830
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 132511a1447c
+      sourceHash: 0c35012a35f5
       provenance: machine
-      outputHash: 44020a6b79bd
+      outputHash: 1a1d824ac7eb
     ptr:/paths/~1api~1v1~1tools~1video~1compress-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -38810,9 +38815,9 @@ x-i18n:
       provenance: machine
       outputHash: 57271af033ed
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 1443e470de03
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: 8ae4be983305
+      outputHash: 95fb144ce083
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

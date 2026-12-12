@@ -1,8 +1,8 @@
 ---
 description: "Réduisez la taille du fichier image par niveau de qualité ou vers une taille de fichier cible."
-i18n_source_hash: 83bbc6cba054
+i18n_source_hash: 78419f49d52c
 i18n_provenance: human
-i18n_output_hash: 49bfff1a2078
+i18n_output_hash: 969cfca6b43d
 i18n_hash_version: 2
 ---
 
@@ -10,7 +10,7 @@ i18n_hash_version: 2
 
 Réduisez la taille du fichier image en spécifiant un niveau de qualité ou une taille de fichier cible en kilo-octets. L'outil utilise une recherche binaire itérative pour atteindre précisément les cibles de taille.
 
-Les tailles cibles comptent 1 Ko comme 1000 octets, à la manière des formulaires d'envoi, si bien une cible de 20 Ko ne renvoie jamais plus de 20 000 octets. L'outil baisse d'abord la qualité. Si cela ne suffit pas, il réduit l'image progressivement, et la réponse contient alors `resizedTo` avec la largeur et la hauteur finales. Si même le plus petit palier n'atteint pas la cible, la requête échoue avec un message qui l'indique.
+Les tailles cibles comptent 1 Ko comme 1000 octets, à la manière des formulaires d'envoi, si bien une cible de 20 Ko ne renvoie jamais plus de 20 000 octets. Pour les formats dotés d'un réglage de qualité, l'outil baisse d'abord la qualité puis réduit l'image progressivement, en indiquant la largeur et la hauteur finales dans `resizedTo`. Le PNG animé (APNG) n'a pas de réglage de qualité : le mode taille cible conserve donc d'abord moins d'images (en reportant les délais supprimés sur les images conservées afin que la durée totale reste inchangée), puis ne redimensionne les images qu'ensuite ; le GIF n'a pas non plus de réglage de qualité et est directement redimensionné. Si même le plus petit palier n'atteint pas la cible, la requête échoue avec un message qui l'indique.
 
 Le mode de taille minimale fonctionne à l'inverse. Certains formulaires d'envoi rejettent un fichier trop petit. Définissez `mode` sur `minSize` et `minSizeKb` sur le plancher : l'outil conserve un fichier qui le dépasse déjà, puis augmente la qualité, puis agrandit l'image dans les limites de dimensions, et enfin complète un JPEG avec un segment de commentaire. La réponse indique `minSizeAlreadyAbove` lorsque l'entrée était déjà assez grande, `minSizeUpscaledTo` lorsqu'elle a été agrandie, et `minSizePadded` lorsqu'elle a été complétée.
 
@@ -63,7 +63,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/compress \
 ## Notes {#notes}
 
 - En mode `quality`, les valeurs plus basses produisent des fichiers plus petits avec davantage d'artefacts de compression. Une valeur de 80 est une bonne valeur par défaut pour le web.
-- En mode `targetSize`, le moteur effectue une compression itérative pour se rapprocher le plus possible de la cible sans la dépasser.
+- En mode `targetSize`, le moteur effectue une compression itérative pour se rapprocher le plus possible de la cible sans la dépasser. Pour le PNG animé (APNG), qui ne possède pas de réglage de qualité, il réduit d'abord le nombre d'images en conservant la durée totale inchangée (en reportant les délais supprimés sur les images conservées), puis ne réduit la taille des images qu'ensuite ; `resizedTo` n'est renseigné que lorsque les dimensions sont réduites.
 - En mode `minSize`, l'outil porte le fichier à au moins `minSizeKb`. Un fichier déjà égal ou supérieur au plancher est renvoyé tel quel. Si aucun réglage ne permet d'atteindre le plancher, la requête échoue avec `MIN_SIZE_UNREACHABLE`.
 - Le format de sortie correspond au format d'entrée. La compression s'applique à l'encodage natif du format (par ex. qualité JPEG pour les fichiers JPEG, qualité WebP pour les fichiers WebP).
 - Si la qualité par défaut (80) convient, vous pouvez omettre entièrement le paramètre `quality`.
