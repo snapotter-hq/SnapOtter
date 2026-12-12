@@ -1,6 +1,6 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: 1b01f738829d
 i18n_provenance: human
 i18n_output_hash: 61a53a51ba49
 i18n_hash_version: 2
@@ -102,7 +102,7 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 
 När MFA är aktiverat för en användare returnerar `POST /api/auth/login` `{"requiresMfa":true,"mfaToken":"..."}` istället för en sessionstoken. Skicka den `mfaToken` plus en TOTP- eller återställningskod till `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returnerar `authEnabled` och `ssoEnforced` på varje instans. OIDC lägger till `oidcEnabled`, `oidcProviderName` (null när det inte är angett) och `oidcLoginUrl` endast när OIDC är aktiverat. SAML lägger till `samlEnabled`, `samlProviderName` och `samlLoginUrl` endast när SAML är aktiverat och licensierat. `defaultCredentialsActive` finns endast när autentisering är aktiverad. `ssoEnforced` förblir false om instansen inte är licensierad för att framtvinga SSO.
+`GET /api/v1/config/auth` returnerar `authEnabled`, `libraryEnabled` och `ssoEnforced` på varje instans. OIDC lägger till `oidcEnabled`, `oidcProviderName` (null när det inte är angett) och `oidcLoginUrl` endast när OIDC är aktiverat. SAML lägger till `samlEnabled`, `samlProviderName` och `samlLoginUrl` endast när SAML är aktiverat och licensierat. `defaultCredentialsActive` finns endast när autentisering är aktiverad. `ssoEnforced` förblir false om instansen inte är licensierad för att framtvinga SSO. `libraryEnabled` är false på en inloggningsfri instans vars begränsade anonyma roll inte har något delat filbibliotek. `anonymousRole` och `anonymousPermissions` visas bara när autentiseringen är avstängd, så att webbappen känner till den syntetiska användarens riktiga roll och behörigheter.
 
 ### Behörigheter {#permissions}
 

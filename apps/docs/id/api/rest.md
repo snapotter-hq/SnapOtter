@@ -1,6 +1,6 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: 1b01f738829d
 i18n_provenance: human
 i18n_output_hash: a49976250d88
 i18n_hash_version: 2
@@ -102,7 +102,7 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 
 Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalikan `{"requiresMfa":true,"mfaToken":"..."}` alih-alih token sesi. Kirim `mfaToken` tersebut ditambah kode TOTP atau kode pemulihan ke `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` mengembalikan `authEnabled` dan `ssoEnforced` pada setiap instance. OIDC menambahkan `oidcEnabled`, `oidcProviderName` (null bila belum ditetapkan) dan `oidcLoginUrl` hanya saat OIDC diaktifkan. SAML menambahkan `samlEnabled`, `samlProviderName` dan `samlLoginUrl` hanya saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya ada saat autentikasi diaktifkan. `ssoEnforced` tetap false kecuali instance berlisensi untuk penegakan SSO.
+`GET /api/v1/config/auth` mengembalikan `authEnabled`, `libraryEnabled` dan `ssoEnforced` pada setiap instance. OIDC menambahkan `oidcEnabled`, `oidcProviderName` (null bila belum ditetapkan) dan `oidcLoginUrl` hanya saat OIDC diaktifkan. SAML menambahkan `samlEnabled`, `samlProviderName` dan `samlLoginUrl` hanya saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya ada saat autentikasi diaktifkan. `ssoEnforced` tetap false kecuali instance berlisensi untuk penegakan SSO. `libraryEnabled` bernilai false pada instans tanpa login yang peran anonim terbatasnya tidak memiliki pustaka file bersama. `anonymousRole` dan `anonymousPermissions` hanya muncul saat autentikasi mati, agar aplikasi web mengetahui peran dan izin sebenarnya dari pengguna sintetis.
 
 ### Izin {#permissions}
 

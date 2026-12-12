@@ -1,6 +1,6 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: 1b01f738829d
 i18n_provenance: human
 i18n_output_hash: 952d1b4850db
 i18n_hash_version: 2
@@ -102,7 +102,7 @@ As chaves têm o prefixo `si_` e são armazenadas como hashes scrypt. A chave br
 
 Quando o MFA está habilitado para um usuário, `POST /api/auth/login` retorna `{"requiresMfa":true,"mfaToken":"..."}` em vez de um token de sessão. Envie esse `mfaToken` junto com um código TOTP ou de recuperação para `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` retorna `authEnabled` e `ssoEnforced` em todas as instâncias. O OIDC adiciona `oidcEnabled`, `oidcProviderName` (null quando não definido) e `oidcLoginUrl` apenas quando o OIDC está habilitado. O SAML adiciona `samlEnabled`, `samlProviderName` e `samlLoginUrl` apenas quando o SAML está habilitado e licenciado. `defaultCredentialsActive` está presente apenas quando a autenticação está habilitada. `ssoEnforced` permanece false, a menos que a instância tenha licença para aplicar o SSO.
+`GET /api/v1/config/auth` retorna `authEnabled`, `libraryEnabled` e `ssoEnforced` em todas as instâncias. O OIDC adiciona `oidcEnabled`, `oidcProviderName` (null quando não definido) e `oidcLoginUrl` apenas quando o OIDC está habilitado. O SAML adiciona `samlEnabled`, `samlProviderName` e `samlLoginUrl` apenas quando o SAML está habilitado e licenciado. `defaultCredentialsActive` está presente apenas quando a autenticação está habilitada. `ssoEnforced` permanece false, a menos que a instância tenha licença para aplicar o SSO. `libraryEnabled` é false em uma instância sem login cujo papel anônimo restrito não tem biblioteca de arquivos compartilhada. `anonymousRole` e `anonymousPermissions` aparecem apenas quando a autenticação está desativada, para que o app web conheça o papel real do usuário sintético e suas permissões.
 
 ### Permissões {#permissions}
 

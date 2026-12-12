@@ -9542,7 +9542,7 @@ paths:
       description: |-
         このインスタンスで認証が有効かどうかを確認します。ログインフローを判断するためにフロントエンドが使用するパブリックエンドポイントです。
 
-        `authEnabled` と `ssoEnforced` は常に含まれます。OIDC のキー (`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`) は OIDC が有効な場合にのみ現れ、プロバイダー名が設定されていない場合 `oidcProviderName` は null になります。SAML のキー (`samlEnabled`、`samlProviderName`、`samlLoginUrl`) は SAML が有効かつライセンス済みの場合にのみ現れます。`defaultCredentialsActive` は認証が有効な場合にのみ現れます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false です。
+        `authEnabled`, `libraryEnabled` と `ssoEnforced` は常に含まれます。OIDC のキー (`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`) は OIDC が有効な場合にのみ現れ、プロバイダー名が設定されていない場合 `oidcProviderName` は null になります。SAML のキー (`samlEnabled`、`samlProviderName`、`samlLoginUrl`) は SAML が有効かつライセンス済みの場合にのみ現れます。`defaultCredentialsActive` は認証が有効な場合にのみ現れます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false です。 `libraryEnabled` は、制限付きの匿名ロールが共有ファイルライブラリを持たないログイン不要のインスタンスでは false になります。`anonymousRole` と `anonymousPermissions` は認証が無効な場合にのみ含まれ、ウェブアプリが合成ユーザーの実際のロールと権限を把握できます。
       security: []
       responses:
         '200':
@@ -9553,10 +9553,19 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  libraryEnabled:
+                    type: boolean
+                  anonymousRole:
+                    type: string
+                  anonymousPermissions:
+                    type: array
+                    items:
+                      type: string
                   oidcEnabled:
                     type: boolean
                   oidcProviderName:
@@ -9577,6 +9586,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -33567,9 +33577,9 @@ x-i18n:
       provenance: machine
       outputHash: 3724c1b98ff9
     paths./api/v1/config/auth.get.description:
-      sourceHash: 3e372f99b08b
+      sourceHash: afae8131ae25
       provenance: machine
-      outputHash: 22c11a028b87
+      outputHash: 59abf0de0fe5
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

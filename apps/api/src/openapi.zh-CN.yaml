@@ -9541,7 +9541,7 @@ paths:
       description: |-
         检查此实例是否启用了身份验证。前端用于确定登录流程的公开端点。
 
-        `authEnabled` 和 `ssoEnforced` 始终存在。OIDC 密钥（`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`）仅在启用 OIDC 时出现；未设置提供商名称时 `oidcProviderName` 为 null。SAML 密钥（`samlEnabled`、`samlProviderName`、`samlLoginUrl`）仅在启用 SAML 并获得许可时出现。`defaultCredentialsActive` 仅在启用身份验证时出现。除非实例获得强制 SSO 的许可，否则 `ssoEnforced` 为 false。
+        `authEnabled`, `libraryEnabled` 和 `ssoEnforced` 始终存在。OIDC 密钥（`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`）仅在启用 OIDC 时出现；未设置提供商名称时 `oidcProviderName` 为 null。SAML 密钥（`samlEnabled`、`samlProviderName`、`samlLoginUrl`）仅在启用 SAML 并获得许可时出现。`defaultCredentialsActive` 仅在启用身份验证时出现。除非实例获得强制 SSO 的许可，否则 `ssoEnforced` 为 false。 在没有登录、且受限匿名角色没有共享文件库的实例上，`libraryEnabled` 为 false。仅当身份验证关闭时才会出现 `anonymousRole` 和 `anonymousPermissions`，以便 Web 应用了解合成用户的真实角色和权限。
       security: []
       responses:
         '200':
@@ -9552,10 +9552,19 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  libraryEnabled:
+                    type: boolean
+                  anonymousRole:
+                    type: string
+                  anonymousPermissions:
+                    type: array
+                    items:
+                      type: string
                   oidcEnabled:
                     type: boolean
                   oidcProviderName:
@@ -9576,6 +9585,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -33561,9 +33571,9 @@ x-i18n:
       provenance: machine
       outputHash: 97b70d70dd29
     paths./api/v1/config/auth.get.description:
-      sourceHash: 3e372f99b08b
+      sourceHash: afae8131ae25
       provenance: machine
-      outputHash: 0f24ee7edd27
+      outputHash: fa8c239bb4ad
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine
