@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -244,14 +245,17 @@ export function ColorControls({
           hint="green / magenta"
         />
         {/* Hue is periodic: the route wraps any integer into -180..180, so this
-            one-period slider reaches every distinct rotation (#5766). */}
-        <SliderControl
+            one-period slider reaches every distinct rotation (#5766). The
+            number entry stays unwrapped, so 540 can be typed and the route
+            normalises it (#5808). */}
+        <NumberSlider
           label={t.toolSettings.color.hue}
-          id="hue"
+          id="color-slider-hue"
           value={hue}
           onChange={setHue}
           min={-180}
           max={180}
+          clampInput={false}
         />
       </div>
 
