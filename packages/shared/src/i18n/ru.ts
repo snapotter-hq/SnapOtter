@@ -1401,6 +1401,11 @@ export const ru: TranslationKeys = {
       name: "HTML в PDF",
       description: "Конвертация HTML-файла в PDF. Внешние ресурсы отключены для безопасности.",
     },
+    "docx-to-markdown": {
+      name: "Word в Markdown",
+      description:
+        "Преобразуйте документ Word в Markdown. Документы с изображениями возвращаются архивом ZIP с папкой media",
+    },
     "markdown-to-docx": {
       name: "Markdown в Word",
       description: "Конвертация Markdown-файла в документ Word (DOCX)",
@@ -4651,6 +4656,12 @@ export const ru: TranslationKeys = {
       hint: "Внешние ресурсы отключены для конфиденциальности.",
       submit: "Конвертировать в PDF",
       submitBatch: "Конвертировать в PDF ({count} файлов)",
+      progressLabel: "Конвертация",
+    },
+    "docx-to-markdown": {
+      hint: "Документы с изображениями возвращаются архивом ZIP с файлом Markdown и папкой media. Документы только с текстом возвращаются одним файлом .md.",
+      submit: "Конвертировать в Markdown",
+      submitBatch: "Конвертировать в Markdown ({count} файлов)",
       progressLabel: "Конвертация",
     },
     "markdown-to-docx": {

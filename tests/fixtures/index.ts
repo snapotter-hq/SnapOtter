@@ -162,6 +162,7 @@ export const fixtures = {
     coloredBlock: p("document/edge/colored-block.pdf"),
     pdfWithImages: p("document/edge/pdf-with-images.pdf"),
     tiny: (ext: string) => p(`document/formats/tiny.${ext}`),
+    docxWithImage: p("document/formats/with-image.docx"),
     remoteImgHtml: p("document/edge/remote-img.html"),
     hostile: {
       truncatedDocx: p("document/hostile/truncated.docx"),

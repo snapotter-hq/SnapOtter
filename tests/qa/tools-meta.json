@@ -5849,6 +5849,15 @@
     "isAI": false
   },
   {
+    "id": "docx-to-markdown",
+    "name": "Word to Markdown",
+    "modality": "document",
+    "route": "/files/docx-to-markdown",
+    "acceptedInputs": [".docx"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "markdown-to-docx",
     "name": "Markdown to Word",
     "modality": "document",

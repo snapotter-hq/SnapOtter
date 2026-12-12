@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: faab1a87d468
+i18n_output_hash: ba3c786b2241
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `word-to-pdf` | Word إلى PDF | - |
 | `powerpoint-to-pdf` | PowerPoint إلى PDF | - |
 | `html-to-pdf` | HTML إلى PDF | - (الموارد البعيدة مُعطَّلة) |
+| `docx-to-markdown` | Word إلى Markdown | - (ملف ZIP عندما يحتوي المستند على صور) |
 | `markdown-to-docx` | Markdown إلى Word | - |
 | `markdown-to-html` | Markdown إلى HTML | - |
 | `markdown-to-pdf` | Markdown إلى PDF | - (الموارد البعيدة مُعطَّلة) |

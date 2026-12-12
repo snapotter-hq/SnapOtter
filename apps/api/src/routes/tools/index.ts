@@ -54,6 +54,7 @@ import { registerCsvExcel } from "./csv-excel.js";
 import { registerCsvJson } from "./csv-json.js";
 import { registerCsvToSql } from "./csv-to-sql.js";
 import { registerDocumentScanner } from "./document-scanner.js";
+import { registerDocxToMarkdown } from "./docx-to-markdown.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
 import { registerEmbedSubtitles } from "./embed-subtitles.js";
@@ -401,6 +402,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "pdf-metadata", register: registerPdfMetadata },
     { id: "powerpoint-to-pdf", register: registerPowerpointToPdf },
     { id: "html-to-pdf", register: registerHtmlToPdf },
+    { id: "docx-to-markdown", register: registerDocxToMarkdown },
     { id: "markdown-to-docx", register: registerMarkdownToDocx },
     { id: "markdown-to-html", register: registerMarkdownToHtml },
     { id: "markdown-to-pdf", register: registerMarkdownToPdf },

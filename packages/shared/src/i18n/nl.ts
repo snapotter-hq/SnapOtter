@@ -1404,6 +1404,11 @@ export const nl: TranslationKeys = {
       description:
         "Converteer een HTML-bestand naar PDF. Externe bronnen zijn uitgeschakeld voor privacy.",
     },
+    "docx-to-markdown": {
+      name: "Word naar Markdown",
+      description:
+        "Zet een Word-document om naar Markdown. Documenten met afbeeldingen komen terug als ZIP met een mediamap",
+    },
     "markdown-to-docx": {
       name: "Markdown naar Word",
       description: "Converteer een Markdown-bestand naar een Word-document (DOCX)",
@@ -4632,6 +4637,12 @@ export const nl: TranslationKeys = {
       hint: "Externe bronnen zijn uitgeschakeld voor privacy.",
       submit: "Converteren naar PDF",
       submitBatch: "Converteren naar PDF ({count} bestanden)",
+      progressLabel: "Converteren",
+    },
+    "docx-to-markdown": {
+      hint: "Documenten met afbeeldingen komen terug als ZIP met het Markdown-bestand en een mediamap. Documenten met alleen tekst komen terug als één .md-bestand.",
+      submit: "Converteren naar Markdown",
+      submitBatch: "Converteren naar Markdown ({count} bestanden)",
       progressLabel: "Converteren",
     },
     "markdown-to-docx": {

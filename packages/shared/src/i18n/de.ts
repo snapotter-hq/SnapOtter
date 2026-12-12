@@ -1406,6 +1406,11 @@ export const de: TranslationKeys = {
       description:
         "HTML-Datei zu PDF konvertieren. Externe Ressourcen sind aus Datenschutzgründen deaktiviert.",
     },
+    "docx-to-markdown": {
+      name: "Word zu Markdown",
+      description:
+        "Wandelt ein Word-Dokument in Markdown um. Dokumente mit Bildern kommen als ZIP mit einem Medienordner zurück",
+    },
     "markdown-to-docx": {
       name: "Markdown zu Word",
       description: "Markdown-Datei in ein Word-Dokument (DOCX) konvertieren",
@@ -4642,6 +4647,12 @@ export const de: TranslationKeys = {
       hint: "Externe Ressourcen sind aus Datenschutzgründen deaktiviert.",
       submit: "In PDF konvertieren",
       submitBatch: "In PDF konvertieren ({count} Dateien)",
+      progressLabel: "Wird konvertiert",
+    },
+    "docx-to-markdown": {
+      hint: "Dokumente mit Bildern kommen als ZIP mit der Markdown-Datei und einem Medienordner zurück. Reine Textdokumente kommen als einzelne .md-Datei zurück.",
+      submit: "In Markdown konvertieren",
+      submitBatch: "In Markdown konvertieren ({count} Dateien)",
       progressLabel: "Wird konvertiert",
     },
     "markdown-to-docx": {

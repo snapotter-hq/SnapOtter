@@ -315,6 +315,8 @@
 /tools/powerpoint-to-pdf /tools/files/powerpoint-to-pdf/ 301
 /tools/html-to-pdf/ /tools/files/html-to-pdf/ 301
 /tools/html-to-pdf /tools/files/html-to-pdf/ 301
+/tools/docx-to-markdown/ /tools/files/docx-to-markdown/ 301
+/tools/docx-to-markdown /tools/files/docx-to-markdown/ 301
 /tools/markdown-to-docx/ /tools/files/markdown-to-docx/ 301
 /tools/markdown-to-docx /tools/files/markdown-to-docx/ 301
 /tools/markdown-to-html/ /tools/files/markdown-to-html/ 301

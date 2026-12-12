@@ -1363,6 +1363,11 @@ export const ja: TranslationKeys = {
       name: "HTML を PDF に変換",
       description: "HTML ファイルを PDF に変換。プライバシー保護のため外部リソースは無効です。",
     },
+    "docx-to-markdown": {
+      name: "Word を Markdown に変換",
+      description:
+        "Word 文書を Markdown に変換します。画像を含む文書は media フォルダー付きの ZIP で返ります",
+    },
     "markdown-to-docx": {
       name: "Markdown を Word に変換",
       description: "Markdown ファイルを Word 文書 (DOCX) に変換",
@@ -4558,6 +4563,12 @@ export const ja: TranslationKeys = {
       hint: "プライバシー保護のため外部リソースは無効です。",
       submit: "PDFに変換",
       submitBatch: "PDFに変換 ({count}ファイル)",
+      progressLabel: "変換中",
+    },
+    "docx-to-markdown": {
+      hint: "画像を含む文書は、Markdown ファイルと media フォルダーを含む ZIP で返ります。テキストだけの文書は .md ファイル 1 つで返ります。",
+      submit: "Markdownに変換",
+      submitBatch: "Markdownに変換 ({count}ファイル)",
       progressLabel: "変換中",
     },
     "markdown-to-docx": {

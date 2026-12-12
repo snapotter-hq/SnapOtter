@@ -649,6 +649,7 @@ function buildBaseTheme() {
               { text: "PowerPoint to PDF", link: "/tools/files/powerpoint-to-pdf" },
               { text: "HTML to PDF", link: "/tools/files/html-to-pdf" },
               { text: "Markdown to Word", link: "/tools/files/markdown-to-docx" },
+              { text: "Word to Markdown", link: "/tools/files/docx-to-markdown" },
               { text: "Markdown to HTML", link: "/tools/files/markdown-to-html" },
               { text: "Markdown to PDF", link: "/tools/files/markdown-to-pdf" },
               { text: "Convert from EPUB", link: "/tools/files/epub-convert" },

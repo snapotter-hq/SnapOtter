@@ -1403,6 +1403,11 @@ export const tr: TranslationKeys = {
       name: "HTML'den PDF'e",
       description: "HTML dosyasını PDF'e dönüştür. Gizlilik için uzak kaynaklar devre dışıdır.",
     },
+    "docx-to-markdown": {
+      name: "Word'den Markdown'a",
+      description:
+        "Bir Word belgesini Markdown'a dönüştürün. Görsel içeren belgeler media klasörüyle birlikte ZIP olarak döner",
+    },
     "markdown-to-docx": {
       name: "Markdown'dan Word'e",
       description: "Markdown dosyasını Word belgesine (DOCX) dönüştür",
@@ -4618,6 +4623,12 @@ export const tr: TranslationKeys = {
       hint: "Gizlilik için uzak kaynaklar devre dışıdır.",
       submit: "PDF'ye Dönüştür",
       submitBatch: "PDF'ye Dönüştür ({count} dosya)",
+      progressLabel: "Dönüştürülüyor",
+    },
+    "docx-to-markdown": {
+      hint: "Görsel içeren belgeler Markdown dosyası ve media klasörüyle birlikte ZIP olarak döner. Yalnızca metin içeren belgeler tek bir .md dosyası olarak döner.",
+      submit: "Markdown'a Dönüştür",
+      submitBatch: "Markdown'a Dönüştür ({count} dosya)",
       progressLabel: "Dönüştürülüyor",
     },
     "markdown-to-docx": {

@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: e0568e03a4ef
+i18n_output_hash: f9c4ab0b8099
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `word-to-pdf` | Word zu PDF | - |
 | `powerpoint-to-pdf` | PowerPoint zu PDF | - |
 | `html-to-pdf` | HTML zu PDF | - (Remote-Ressourcen deaktiviert) |
+| `docx-to-markdown` | Word zu Markdown | - (ZIP, wenn das Dokument Bilder enthält) |
 | `markdown-to-docx` | Markdown zu Word | - |
 | `markdown-to-html` | Markdown zu HTML | - |
 | `markdown-to-pdf` | Markdown zu PDF | - (Remote-Ressourcen deaktiviert) |

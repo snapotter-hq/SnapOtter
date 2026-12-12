@@ -16368,6 +16368,60 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/files/docx-to-markdown:
+    post:
+      operationId: docxToMarkdown
+      tags:
+        - Files
+      summary: Word を Markdown に変換
+      description: Word 文書（.docx）を Markdown に変換します。画像を含む文書は Markdown ファイルと media フォルダーを含む ZIP で返り、画像のない文書は .md ファイル 1 つで返ります。壊れた DOCX は 400 とコード DOCUMENT_UNREADABLE で拒否されます。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 変換する Word 文書（.docx）
+            example:
+              file: photo.png
+      responses:
+        '200':
+          description: Markdown ファイル。文書に画像がある場合は ZIP ファイル
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/files/markdown-to-docx:
     post:
       operationId: markdownToDocx
@@ -34354,6 +34408,14 @@ x-i18n:
       sourceHash: e189b21c7bed
       provenance: machine
       outputHash: ef44e40d95ce
+    paths./api/v1/tools/files/docx-to-markdown.post.summary:
+      sourceHash: a8b0feb4c51c
+      provenance: human
+      outputHash: b4c2879d8c55
+    paths./api/v1/tools/files/docx-to-markdown.post.description:
+      sourceHash: 9e01847129eb
+      provenance: human
+      outputHash: 225b6fad314f
     paths./api/v1/tools/files/markdown-to-docx.post.summary:
       sourceHash: 1162393274fa
       provenance: machine
@@ -41557,6 +41619,22 @@ x-i18n:
     ptr:/paths/~1api~1v1~1tools~1files~1html-to-pdf/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: bfa1d9209182
+      provenance: human
+      outputHash: e05f6a5267cc
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/200/description:
+      sourceHash: acb126a3177c
+      provenance: human
+      outputHash: 4f3a2d27bc50
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1files~1docx-to-markdown/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
       outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1files~1markdown-to-docx/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 03f22c374358

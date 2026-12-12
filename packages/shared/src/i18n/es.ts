@@ -1388,6 +1388,11 @@ export const es: TranslationKeys = {
       description:
         "Convierte un archivo HTML a PDF. Los recursos remotos están deshabilitados por privacidad.",
     },
+    "docx-to-markdown": {
+      name: "Word a Markdown",
+      description:
+        "Convierte un documento Word en Markdown. Los documentos con imágenes vuelven como un ZIP con una carpeta media",
+    },
     "markdown-to-docx": {
       name: "Markdown a Word",
       description: "Convierte un archivo Markdown a un documento Word (DOCX)",
@@ -4610,6 +4615,12 @@ export const es: TranslationKeys = {
       hint: "Los recursos remotos están deshabilitados por privacidad.",
       submit: "Convertir a PDF",
       submitBatch: "Convertir a PDF ({count} archivos)",
+      progressLabel: "Convirtiendo",
+    },
+    "docx-to-markdown": {
+      hint: "Los documentos con imágenes vuelven como un ZIP con el archivo Markdown y una carpeta media. Los documentos solo de texto vuelven como un único archivo .md.",
+      submit: "Convertir a Markdown",
+      submitBatch: "Convertir a Markdown ({count} archivos)",
       progressLabel: "Convirtiendo",
     },
     "markdown-to-docx": {

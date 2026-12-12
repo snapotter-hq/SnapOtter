@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 88fc451b59c9
+i18n_output_hash: 770562eeb881
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `word-to-pdf` | Word naar PDF | - |
 | `powerpoint-to-pdf` | PowerPoint naar PDF | - |
 | `html-to-pdf` | HTML naar PDF | - (externe resources uitgeschakeld) |
+| `docx-to-markdown` | Word naar Markdown | - (ZIP wanneer het document afbeeldingen bevat) |
 | `markdown-to-docx` | Markdown naar Word | - |
 | `markdown-to-html` | Markdown naar HTML | - |
 | `markdown-to-pdf` | Markdown naar PDF | - (externe resources uitgeschakeld) |

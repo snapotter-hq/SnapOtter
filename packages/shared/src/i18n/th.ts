@@ -1383,6 +1383,10 @@ export const th: TranslationKeys = {
       name: "HTML เป็น PDF",
       description: "แปลงไฟล์ HTML เป็น PDF ทรัพยากรภายนอกถูกปิดเพื่อความเป็นส่วนตัว",
     },
+    "docx-to-markdown": {
+      name: "Word เป็น Markdown",
+      description: "แปลงเอกสาร Word เป็น Markdown เอกสารที่มีรูปภาพจะกลับมาเป็น ZIP พร้อมโฟลเดอร์ media",
+    },
     "markdown-to-docx": {
       name: "Markdown เป็น Word",
       description: "แปลงไฟล์ Markdown เป็นเอกสาร Word (DOCX)",
@@ -4529,6 +4533,12 @@ export const th: TranslationKeys = {
       hint: "ทรัพยากรระยะไกลถูกปิดใช้งานเพื่อความเป็นส่วนตัว",
       submit: "แปลงเป็น PDF",
       submitBatch: "แปลงเป็น PDF ({count} ไฟล์)",
+      progressLabel: "กำลังแปลง",
+    },
+    "docx-to-markdown": {
+      hint: "เอกสารที่มีรูปภาพจะกลับมาเป็น ZIP ที่มีไฟล์ Markdown และโฟลเดอร์ media ส่วนเอกสารที่มีแต่ข้อความจะกลับมาเป็นไฟล์ .md ไฟล์เดียว",
+      submit: "แปลงเป็น Markdown",
+      submitBatch: "แปลงเป็น Markdown ({count} ไฟล์)",
       progressLabel: "กำลังแปลง",
     },
     "markdown-to-docx": {

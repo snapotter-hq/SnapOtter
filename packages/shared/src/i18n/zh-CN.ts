@@ -1123,6 +1123,10 @@ export const zhCN: TranslationKeys = {
       name: "HTML 转 PDF",
       description: "将 HTML 文件转换为 PDF。出于隐私考虑，远程资源已禁用。",
     },
+    "docx-to-markdown": {
+      name: "Word 转 Markdown",
+      description: "将 Word 文档转换为 Markdown。含图片的文档会以带 media 文件夹的 ZIP 返回",
+    },
     "markdown-to-docx": {
       name: "Markdown 转 Word",
       description: "将 Markdown 文件转换为 Word 文档 (DOCX)",
@@ -4263,6 +4267,12 @@ export const zhCN: TranslationKeys = {
       hint: "出于隐私考虑，已禁用远程资源。",
       submit: "转换为 PDF",
       submitBatch: "转换为 PDF（{count} 个文件）",
+      progressLabel: "正在转换",
+    },
+    "docx-to-markdown": {
+      hint: "含图片的文档会以 ZIP 返回，内含 Markdown 文件和 media 文件夹。纯文本文档则以单个 .md 文件返回。",
+      submit: "转换为 Markdown",
+      submitBatch: "转换为 Markdown（{count} 个文件）",
       progressLabel: "正在转换",
     },
     "markdown-to-docx": {

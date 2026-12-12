@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 952d1b4850db
+i18n_output_hash: f6b289813214
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `word-to-pdf` | Word para PDF | - |
 | `powerpoint-to-pdf` | PowerPoint para PDF | - |
 | `html-to-pdf` | HTML para PDF | - (recursos remotos desabilitados) |
+| `docx-to-markdown` | Word para Markdown | - (ZIP quando o documento tem imagens) |
 | `markdown-to-docx` | Markdown para Word | - |
 | `markdown-to-html` | Markdown para HTML | - |
 | `markdown-to-pdf` | Markdown para PDF | - (recursos remotos desabilitados) |

@@ -1401,6 +1401,11 @@ export const uk: TranslationKeys = {
       name: "HTML у PDF",
       description: "Конвертувати HTML-файл у PDF. Зовнішні ресурси вимкнені для конфіденційності.",
     },
+    "docx-to-markdown": {
+      name: "Word у Markdown",
+      description:
+        "Перетворіть документ Word на Markdown. Документи із зображеннями повертаються архівом ZIP із папкою media",
+    },
     "markdown-to-docx": {
       name: "Markdown у Word",
       description: "Конвертувати файл Markdown у документ Word (DOCX)",
@@ -4649,6 +4654,12 @@ export const uk: TranslationKeys = {
       hint: "Віддалені ресурси вимкнено для конфіденційності.",
       submit: "Конвертувати у PDF",
       submitBatch: "Конвертувати у PDF ({count} файлів)",
+      progressLabel: "Конвертація",
+    },
+    "docx-to-markdown": {
+      hint: "Документи із зображеннями повертаються архівом ZIP із файлом Markdown і папкою media. Документи лише з текстом повертаються одним файлом .md.",
+      submit: "Конвертувати у Markdown",
+      submitBatch: "Конвертувати у Markdown ({count} файлів)",
       progressLabel: "Конвертація",
     },
     "markdown-to-docx": {

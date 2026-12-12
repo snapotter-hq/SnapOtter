@@ -9088,6 +9088,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "docx-to-markdown": {
+    searchTitle: "Convert Word to Markdown Free",
+    longDescription:
+      "Turn a Word document into Markdown with headings, lists, links, code blocks and tables kept as Markdown. A document that contains images comes back as a ZIP with the Markdown file and a media folder, so nothing is lost. A document without images comes back as a single .md file. It runs on your self-hosted SnapOtter instance, so the document never leaves your server.",
+    useCases: [
+      "Moving Word manuals and handbooks into a wiki or docs site",
+      "Feeding Word reports to an LLM or RAG pipeline as clean Markdown",
+      "Turning a Word draft into an editable file you can keep in Git",
+      "Keeping the images from a Word document alongside its Markdown",
+    ],
+    features: [
+      "Keeps headings, lists, bold, italic and links as Markdown",
+      "Carries code blocks and tables across",
+      "Returns a ZIP with a media folder when the document has images",
+      "Returns a single .md file when the document has none",
+      "Rejects a corrupt DOCX with a clear error instead of an empty file",
+    ],
+    faqs: [
+      {
+        q: "What happens to the images in my document?",
+        a: "They come back as files in a media folder inside a ZIP, and the Markdown links to them with relative paths. Keep the folder beside the .md file and the images render. A document with no images comes back as a single .md file.",
+      },
+      {
+        q: "Do I have to unzip the result?",
+        a: "Only when the document has images. Without images the tool returns the .md file directly, which is the common case for text documents.",
+      },
+      {
+        q: "Which Word files are supported?",
+        a: "Modern Word documents (.docx). A corrupt or unreadable file is refused with the code DOCUMENT_UNREADABLE instead of an empty result.",
+      },
+    ],
+  },
   "markdown-to-docx": {
     searchTitle: "Convert Markdown to Word Document",
     longDescription:

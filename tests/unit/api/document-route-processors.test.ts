@@ -1,7 +1,8 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
+import AdmZip from "adm-zip";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({
@@ -44,6 +45,7 @@ vi.mock("@snapotter/doc-engine", () => ({
   MAX_NUP_MARGIN_POINTS: 72,
   assertCropFits: vi.fn(),
   convertDocument: vi.fn(),
+  docxToMarkdown: vi.fn(),
   gsCompressPdfTuned: vi.fn(),
   gsGrayscalePdf: vi.fn(),
   gsPdfaConvert: vi.fn(),
@@ -103,6 +105,7 @@ import { writeFile } from "node:fs/promises";
 import {
   assertCropFits,
   convertDocument,
+  docxToMarkdown,
   gsCompressPdfTuned,
   gsGrayscalePdf,
   gsPdfaConvert,
@@ -150,6 +153,7 @@ import { registerConvertDocument } from "../../../apps/api/src/routes/tools/conv
 import { registerConvertPresentation } from "../../../apps/api/src/routes/tools/convert-presentation.js";
 import { registerConvertSpreadsheet } from "../../../apps/api/src/routes/tools/convert-spreadsheet.js";
 import { registerCropPdf } from "../../../apps/api/src/routes/tools/crop-pdf.js";
+import { registerDocxToMarkdown } from "../../../apps/api/src/routes/tools/docx-to-markdown.js";
 import { registerEpubConvert } from "../../../apps/api/src/routes/tools/epub-convert.js";
 import { registerExcelToPdf } from "../../../apps/api/src/routes/tools/excel-to-pdf.js";
 import { registerExtractPages } from "../../../apps/api/src/routes/tools/extract-pages.js";
@@ -714,6 +718,66 @@ describe("document route processors", () => {
         report: vi.fn(),
       }),
     ).rejects.toThrow("markdown-to-html is v2-only");
+  });
+
+  it("docx-to-markdown returns a single .md, or a ZIP when pandoc extracted images", async () => {
+    registerDocxToMarkdown(createMockApp());
+    const config = getToolConfig("docx-to-markdown");
+
+    await withScratch(async (scratchDir) => {
+      vi.mocked(docxToMarkdown).mockImplementationOnce(async (_in, workDir) => {
+        const markdownPath = join(workDir, "out.md");
+        await writeFile(markdownPath, "SnapOtter test document\n");
+        return { markdownPath, mediaDir: join(workDir, "media"), mediaFiles: [] };
+      });
+      const plainCtx = createCtx(scratchDir, "Report.docx");
+      const plainResult = await config?.processV2?.(plainCtx);
+      expect(docxToMarkdown).toHaveBeenLastCalledWith(
+        join(scratchDir, "in-Report.docx"),
+        scratchDir,
+        {
+          signal: plainCtx.signal,
+        },
+      );
+      expect(await readFile(join(scratchDir, "in-Report.docx"))).toEqual(Buffer.from("input"));
+      expect(plainResult).toEqual({
+        scratchPath: join(scratchDir, "out.md"),
+        filename: "Report.md",
+        contentType: "text/markdown",
+      });
+    });
+
+    await withScratch(async (scratchDir) => {
+      vi.mocked(docxToMarkdown).mockImplementationOnce(async (_in, workDir) => {
+        const markdownPath = join(workDir, "out.md");
+        const mediaDir = join(workDir, "media");
+        await mkdir(join(mediaDir, "media"), { recursive: true });
+        await writeFile(join(mediaDir, "media", "rId9.png"), "png");
+        await writeFile(markdownPath, "# Report\n\n![dot](media/rId9.png)\n");
+        return { markdownPath, mediaDir, mediaFiles: ["media/rId9.png"] };
+      });
+      const zipCtx = createCtx(scratchDir, "Report.docx");
+      const zipResult = await config?.processV2?.(zipCtx);
+      expect(zipResult).toEqual({
+        scratchPath: join(scratchDir, "Report.zip"),
+        filename: "Report.zip",
+        contentType: "application/zip",
+      });
+      const entries = new AdmZip(join(scratchDir, "Report.zip"))
+        .getEntries()
+        .map((entry) => entry.entryName)
+        .sort();
+      expect(entries).toEqual(["Report.md", "media/rId9.png"]);
+      expect(zipCtx.report).toHaveBeenCalledWith(75, "Packing images");
+    });
+
+    await expect(
+      config?.process?.(Buffer.from("x"), {}, "Report.docx", {
+        signal: new AbortController().signal,
+        scratchDir: "/tmp",
+        report: vi.fn(),
+      }),
+    ).rejects.toThrow("docx-to-markdown is v2-only");
   });
 
   it("converts PDFs to Word through pdfToWordPy with ctx.signal", async () => {

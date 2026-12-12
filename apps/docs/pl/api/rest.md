@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: bfff23a68ff2
+i18n_output_hash: 54da22bd228d
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `word-to-pdf` | Word do PDF | - |
 | `powerpoint-to-pdf` | PowerPoint do PDF | - |
 | `html-to-pdf` | HTML do PDF | - (zdalne zasoby wyłączone) |
+| `docx-to-markdown` | Word na Markdown | - (ZIP, gdy dokument zawiera obrazy) |
 | `markdown-to-docx` | Markdown do Word | - |
 | `markdown-to-html` | Markdown do HTML | - |
 | `markdown-to-pdf` | Markdown do PDF | - (zdalne zasoby wyłączone) |

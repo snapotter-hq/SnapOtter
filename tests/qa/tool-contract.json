@@ -13079,6 +13079,19 @@
     "invalidProbes": []
   },
   {
+    "id": "docx-to-markdown",
+    "name": "Word to Markdown",
+    "modality": "document",
+    "section": "files",
+    "acceptedInputs": [".docx"],
+    "executionHint": "fast",
+    "outputModality": "file",
+    "isAI": false,
+    "registered": true,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
     "id": "markdown-to-docx",
     "name": "Markdown to Word",
     "modality": "document",

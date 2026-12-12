@@ -1400,6 +1400,11 @@ export const sv: TranslationKeys = {
       description:
         "Konvertera en HTML-fil till PDF. Externa resurser är inaktiverade av integritetsskäl.",
     },
+    "docx-to-markdown": {
+      name: "Word till Markdown",
+      description:
+        "Gör om ett Word-dokument till Markdown. Dokument med bilder kommer tillbaka som en ZIP med en mediamapp",
+    },
     "markdown-to-docx": {
       name: "Markdown till Word",
       description: "Konvertera en Markdown-fil till ett Word-dokument (DOCX)",
@@ -4607,6 +4612,12 @@ export const sv: TranslationKeys = {
       hint: "Externa resurser är inaktiverade av integritetsskäl.",
       submit: "Konvertera till PDF",
       submitBatch: "Konvertera till PDF ({count} filer)",
+      progressLabel: "Konverterar",
+    },
+    "docx-to-markdown": {
+      hint: "Dokument med bilder kommer tillbaka som en ZIP med Markdown-filen och en mediamapp. Dokument med bara text kommer tillbaka som en enda .md-fil.",
+      submit: "Konvertera till Markdown",
+      submitBatch: "Konvertera till Markdown ({count} filer)",
       progressLabel: "Konverterar",
     },
     "markdown-to-docx": {

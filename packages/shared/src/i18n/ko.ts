@@ -1348,6 +1348,11 @@ export const ko: TranslationKeys = {
       name: "HTML을 PDF로",
       description: "HTML 파일을 PDF로 변환. 개인정보 보호를 위해 외부 리소스는 비활성화됩니다.",
     },
+    "docx-to-markdown": {
+      name: "Word를 Markdown으로",
+      description:
+        "Word 문서를 Markdown으로 변환합니다. 이미지가 있는 문서는 media 폴더와 함께 ZIP으로 반환됩니다",
+    },
     "markdown-to-docx": {
       name: "Markdown을 Word로",
       description: "Markdown 파일을 Word 문서(DOCX)로 변환",
@@ -4535,6 +4540,12 @@ export const ko: TranslationKeys = {
       hint: "개인 정보 보호를 위해 외부 리소스가 비활성화되어 있습니다.",
       submit: "PDF로 변환",
       submitBatch: "PDF로 변환 ({count}개 파일)",
+      progressLabel: "변환 중",
+    },
+    "docx-to-markdown": {
+      hint: "이미지가 있는 문서는 Markdown 파일과 media 폴더를 담은 ZIP으로 반환됩니다. 텍스트만 있는 문서는 .md 파일 하나로 반환됩니다.",
+      submit: "Markdown으로 변환",
+      submitBatch: "Markdown으로 변환 ({count}개 파일)",
       progressLabel: "변환 중",
     },
     "markdown-to-docx": {

@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: e45fa5858dbf
 i18n_provenance: human
-i18n_output_hash: 61a53a51ba49
+i18n_output_hash: 8cf590d43ba5
 i18n_hash_version: 2
 ---
 
@@ -376,6 +376,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `word-to-pdf` | Word till PDF | - |
 | `powerpoint-to-pdf` | PowerPoint till PDF | - |
 | `html-to-pdf` | HTML till PDF | - (fjärresurser inaktiverade) |
+| `docx-to-markdown` | Word till Markdown | - (ZIP när dokumentet innehåller bilder) |
 | `markdown-to-docx` | Markdown till Word | - |
 | `markdown-to-html` | Markdown till HTML | - |
 | `markdown-to-pdf` | Markdown till PDF | - (fjärresurser inaktiverade) |
