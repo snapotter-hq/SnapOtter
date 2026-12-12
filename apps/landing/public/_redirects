@@ -239,6 +239,8 @@
 /tools/ringtone-maker /tools/audio/ringtone-maker/ 301
 /tools/waveform-image/ /tools/audio/waveform-image/ 301
 /tools/waveform-image /tools/audio/waveform-image/ 301
+/tools/waveform-to-audio/ /tools/audio/waveform-to-audio/ 301
+/tools/waveform-to-audio /tools/audio/waveform-to-audio/ 301
 /tools/audio-metadata/ /tools/audio/audio-metadata/ 301
 /tools/audio-metadata /tools/audio/audio-metadata/ 301
 /tools/merge-pdf/ /tools/pdf/merge-pdf/ 301

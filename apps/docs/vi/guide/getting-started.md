@@ -1,9 +1,9 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
+i18n_source_hash: 85eeab876a92
 i18n_provenance: machine
-i18n_output_hash: e7bcbb4aa509
+i18n_output_hash: d1dff2b26b8b
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Bắt đầu {#getting-started}
@@ -145,7 +145,7 @@ pnpm dev
 |----------|-------|---------------|
 | **Ảnh** | 117 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
 | **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
-| **Âm thanh** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
+| **Âm thanh** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF / Tài liệu** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
 | **Tệp** | 33 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel sang SQL, format presets |
 

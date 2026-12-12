@@ -13878,6 +13878,69 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/audio/waveform-to-audio:
+    post:
+      operationId: waveformToAudio
+      tags: [Audio]
+      summary: Waveform to Audio
+      description: Rebuild an audio envelope from a waveform image.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file holding the waveform
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `duration` (number 0.5-120, default 5) - Output length in seconds
+                    - `carrier` (string, default "tone") - One of: tone, noise
+                    - `frequency` (number 40-12000, default 220) - Tone pitch in Hz, ignored for noise
+                    - `gainDb` (number -30 to 24, default 0) - Gain in dB
+                    - `channelMode` (string, default "mono") - One of: mono, stereo
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed audio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.wav
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/audio/audio-metadata:
     post:
       operationId: audioMetadata

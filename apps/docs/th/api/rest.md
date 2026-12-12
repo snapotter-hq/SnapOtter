@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: ffb44447eb84
 i18n_provenance: human
-i18n_output_hash: 5f8523433b1b
+i18n_output_hash: 0837c0156842
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | แยกเสียง | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | ตัวสร้างริงโทน | `startS`, `durationS` (1-30) |
 | `waveform-image` | รูปภาพเวฟฟอร์ม | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | รูปคลื่นเป็นเสียง | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | เมทาดาทาเสียง | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | ถอดเสียงเป็นข้อความ (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 

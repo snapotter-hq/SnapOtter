@@ -1227,6 +1227,10 @@ export const id: TranslationKeys = {
       name: "Gambar Gelombang",
       description: "Buat visualisasi gelombang sebagai gambar PNG",
     },
+    "waveform-to-audio": {
+      name: "Gelombang ke Audio",
+      description: "Ubah gambar gelombang kembali menjadi selubung audio",
+    },
     "audio-metadata": {
       name: "Metadata Audio",
       description: "Lihat, edit, atau hapus tag audio (ID3)",
@@ -4223,6 +4227,22 @@ export const id: TranslationKeys = {
       submit: "Buat Gelombang",
       submitBatch: "Buat Gelombang ({count} file)",
       progressLabel: "Membuat gelombang",
+    },
+    "waveform-to-audio": {
+      note: "Ini membangun ulang selubung, bukan rekaman aslinya. Gambar gelombang menyimpan amplitudo seiring waktu dan kehilangan fase serta isi frekuensi aslinya.",
+      duration: "Durasi (detik)",
+      carrier: "Pembawa",
+      carrierTone: "Nada",
+      carrierNoise: "Derau",
+      frequency: "Frekuensi nada (Hz)",
+      gain: "Penguatan (dB)",
+      channelMode: "Kanal",
+      channelModeMono: "Mono (satu gelombang)",
+      channelModeStereo: "Stereo (dua gelombang bertumpuk)",
+      channelModeHint: "Stereo membaca gelombang atas sebagai kiri dan bawah sebagai kanan.",
+      submit: "Buat Audio",
+      submitBatch: "Buat Audio ({count} berkas)",
+      progressLabel: "Membuat audio",
     },
     "audio-metadata": {
       strip: "Hapus semua metadata",

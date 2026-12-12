@@ -167,6 +167,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "trim-audio": "media-player",
   "volume-adjust": "media-player",
   "waveform-image": "no-comparison",
+  "waveform-to-audio": "media-player",
 
   // PDF & Document tools
   "convert-document": "no-comparison",

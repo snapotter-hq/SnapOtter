@@ -1193,6 +1193,10 @@ export const ja: TranslationKeys = {
       name: "波形画像",
       description: "波形ビジュアライゼーションを PNG 画像として生成",
     },
+    "waveform-to-audio": {
+      name: "波形から音声",
+      description: "波形画像を音声エンベロープに戻す",
+    },
     "audio-metadata": {
       name: "音声メタデータ",
       description: "音声タグ (ID3) の表示、編集、削除",
@@ -4173,6 +4177,22 @@ export const ja: TranslationKeys = {
       submit: "波形を生成",
       submitBatch: "波形を生成 ({count}ファイル)",
       progressLabel: "波形生成中",
+    },
+    "waveform-to-audio": {
+      note: "これはエンベロープを再構築するもので、元の録音ではありません。波形画像は時間ごとの振幅を保ちますが、元の位相と周波数成分は失われています。",
+      duration: "長さ（秒）",
+      carrier: "キャリア",
+      carrierTone: "音程のあるトーン",
+      carrierNoise: "ノイズ",
+      frequency: "トーン周波数（Hz）",
+      gain: "ゲイン（dB）",
+      channelMode: "チャンネル",
+      channelModeMono: "モノラル（波形1つ）",
+      channelModeStereo: "ステレオ（波形2つを上下に配置）",
+      channelModeHint: "ステレオでは上の波形を左、下の波形を右として読み取ります。",
+      submit: "音声を作成",
+      submitBatch: "音声を作成（{count}ファイル）",
+      progressLabel: "音声を作成中",
     },
     "audio-metadata": {
       strip: "すべてのメタデータを削除",

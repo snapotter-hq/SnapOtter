@@ -1236,6 +1236,10 @@ export const fr: TranslationKeys = {
       name: "Image de forme d’onde",
       description: "Générez une visualisation de forme d’onde en image PNG",
     },
+    "waveform-to-audio": {
+      name: "Forme d'onde vers audio",
+      description: "Reconvertir une image de forme d'onde en enveloppe audio",
+    },
     "audio-metadata": {
       name: "Métadonnées audio",
       description: "Consultez, modifiez ou supprimez les tags audio (ID3)",
@@ -4249,6 +4253,23 @@ export const fr: TranslationKeys = {
       submit: "Générer la forme d'onde",
       submitBatch: "Générer la forme d'onde ({count} fichiers)",
       progressLabel: "Génération de la forme d'onde",
+    },
+    "waveform-to-audio": {
+      note: "Ceci reconstruit l'enveloppe, pas l'enregistrement d'origine. Une image de forme d'onde conserve l'amplitude dans le temps et perd la phase et le contenu fréquentiel de l'original.",
+      duration: "Durée (secondes)",
+      carrier: "Porteuse",
+      carrierTone: "Ton pur",
+      carrierNoise: "Bruit",
+      frequency: "Fréquence du ton (Hz)",
+      gain: "Gain (dB)",
+      channelMode: "Canaux",
+      channelModeMono: "Mono (une forme d'onde)",
+      channelModeStereo: "Stéréo (deux formes d'onde empilées)",
+      channelModeHint:
+        "La stéréo lit la forme d'onde du haut comme canal gauche et celle du bas comme canal droit.",
+      submit: "Créer l'audio",
+      submitBatch: "Créer l'audio ({count} fichiers)",
+      progressLabel: "Création de l'audio",
     },
     "audio-metadata": {
       strip: "Supprimer toutes les métadonnées",

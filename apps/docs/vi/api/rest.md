@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 00a7a9da6483
+i18n_source_hash: ffb44447eb84
 i18n_provenance: human
-i18n_output_hash: a5a52e3a7515
+i18n_output_hash: 466ff314ba1a
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `split-audio` | Chia âm thanh | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Trình tạo nhạc chuông | `startS`, `durationS` (1-30) |
 | `waveform-image` | Ảnh dạng sóng | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Dạng sóng thành âm thanh | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadata âm thanh | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Chuyển giọng nói thành văn bản (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
