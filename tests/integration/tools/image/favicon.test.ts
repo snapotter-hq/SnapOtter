@@ -11,6 +11,7 @@ import AdmZip from "adm-zip";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
+import { required } from "../../../helpers/narrow.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -594,9 +595,8 @@ describe("favicon", () => {
 
     expect(res.statusCode).toBe(200);
     const zip = new AdmZip(Buffer.from(res.rawPayload));
-    const icoEntry = zip.getEntry("favicon.ico");
-    expect(icoEntry).toBeDefined();
-    const icoData = icoEntry!.getData();
+    const icoEntry = required(zip.getEntry("favicon.ico"), "favicon.ico in the archive");
+    const icoData = icoEntry.getData();
     expect(icoData.length).toBeGreaterThan(0);
   });
 
@@ -709,9 +709,8 @@ describe("favicon", () => {
 
     expect(res.statusCode).toBe(200);
     const zip = new AdmZip(Buffer.from(res.rawPayload));
-    const icoEntry = zip.getEntry("favicon.ico");
-    expect(icoEntry).toBeDefined();
-    const icoData = icoEntry!.getData();
+    const icoEntry = required(zip.getEntry("favicon.ico"), "favicon.ico in the archive");
+    const icoData = icoEntry.getData();
     expect(icoData.length).toBeGreaterThan(0);
 
     if (HAS_MAGICK) {
@@ -883,9 +882,8 @@ describe("favicon", () => {
 
     expect(res.statusCode).toBe(200);
     const zip = new AdmZip(Buffer.from(res.rawPayload));
-    const icoEntry = zip.getEntry("favicon.ico");
-    expect(icoEntry).toBeDefined();
-    const icoData = icoEntry!.getData();
+    const icoEntry = required(zip.getEntry("favicon.ico"), "favicon.ico in the archive");
+    const icoData = icoEntry.getData();
 
     // Real ICO header: bytes 0-1 = 0x0000 (reserved), bytes 2-3 = 0x0100 (type 1 = ICO)
     expect(icoData[0]).toBe(0x00);
@@ -914,10 +912,9 @@ describe("favicon", () => {
 
     expect(res.statusCode).toBe(200);
     const zip = new AdmZip(Buffer.from(res.rawPayload));
-    const icoEntry = zip.getEntry("favicon.ico");
-    expect(icoEntry).toBeDefined();
+    const icoEntry = required(zip.getEntry("favicon.ico"), "favicon.ico in the archive");
 
-    const icoData = icoEntry!.getData();
+    const icoData = icoEntry.getData();
     expect(icoData.length).toBeGreaterThan(0);
 
     if (HAS_MAGICK) {

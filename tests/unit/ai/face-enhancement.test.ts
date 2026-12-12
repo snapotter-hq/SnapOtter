@@ -31,6 +31,13 @@ import { enhanceFaces } from "../../../packages/ai/src/face-enhancement.js";
 const FAKE_INPUT = Buffer.from("fake-image-data");
 const FAKE_OUTPUT_DIR = "/tmp/test-enhance";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readFile).mockResolvedValue(Buffer.from("mock-output-data"));
@@ -234,7 +241,7 @@ describe("enhanceFaces", () => {
     it("omits onProgress when not provided", async () => {
       await enhanceFaces(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 

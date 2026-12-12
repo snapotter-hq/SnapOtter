@@ -16,10 +16,14 @@ function createMockMql(query: string): MediaQueryList {
     media: query,
     onchange: null,
     addEventListener: (_: string, handler: (e: MediaQueryListEvent) => void) => {
-      listeners.get(query)!.add(handler);
+      const handlers = listeners.get(query);
+      if (!handlers) throw new Error(`no listener set for ${query}`);
+      handlers.add(handler);
     },
     removeEventListener: (_: string, handler: (e: MediaQueryListEvent) => void) => {
-      listeners.get(query)!.delete(handler);
+      const handlers = listeners.get(query);
+      if (!handlers) throw new Error(`no listener set for ${query}`);
+      handlers.delete(handler);
     },
     addListener: vi.fn(),
     removeListener: vi.fn(),

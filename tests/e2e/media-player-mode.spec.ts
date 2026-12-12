@@ -37,8 +37,8 @@ test.describe("Media-player display mode (mute-video)", () => {
     // The media player should still be visible and now show the processed result
     await expect(videoEl).toBeVisible();
     const src = await videoEl.getAttribute("src");
-    expect(src).toBeTruthy();
-    expect(src!.length).toBeGreaterThan(0);
+    if (!src) throw new Error("the processed video has no src attribute");
+    expect(src.length).toBeGreaterThan(0);
   });
 
   test("media player video element has controls attribute", async ({ loggedInPage: page }) => {

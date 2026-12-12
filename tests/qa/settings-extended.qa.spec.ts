@@ -589,8 +589,8 @@ test.describe("VIDEO: aspect-pad", () => {
     }
     const probe = probeMedia(dl.path);
     const vs = probe.streams?.find((s) => s.codec_type === "video");
-    if (vs) {
-      const ratio = vs.width! / vs.height!;
+    if (vs?.width && vs.height) {
+      const ratio = vs.width / vs.height;
       if (Math.abs(ratio - 16 / 9) > 0.1)
         bug({
           tool: "aspect-pad",

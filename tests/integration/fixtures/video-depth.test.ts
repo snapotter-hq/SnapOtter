@@ -13,6 +13,7 @@ import { ffmpegAvailable, probeMedia } from "@snapotter/media-engine";
 import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -116,9 +117,11 @@ describe.skipIf(!ffmpegAvailable())("Video depth: convert-video hero", () => {
     expect(payload.length).toBeGreaterThan(100);
 
     const info = await probeBuffer(payload, "webm");
-    const video = info.streams.find((s) => s.type === "video");
-    expect(video).toBeDefined();
-    expect(video!.codec).toMatch(/vp[89]/i);
+    const video = required(
+      info.streams.find((s) => s.type === "video"),
+      "a video stream in the output",
+    );
+    expect(video.codec).toMatch(/vp[89]/i);
     expect(info.durationS).toBeGreaterThan(0);
   }, 120_000);
 

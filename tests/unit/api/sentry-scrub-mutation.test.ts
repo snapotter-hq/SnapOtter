@@ -12,6 +12,12 @@ import { buildBeforeSend } from "../../../apps/api/src/lib/sentry-scrub.js";
 type AnyEvent = Record<string, any>;
 // The scrubber is typed over `unknown` payloads; tests drill into the result, so widen it.
 type Sender = (event: AnyEvent, hint: AnyEvent) => AnyEvent | null;
+// Every assertion below needs the scrubbed event; a dropped event is a test bug.
+const scrubbed = (send: Sender, event: AnyEvent, hint: AnyEvent = {}): AnyEvent => {
+  const out = send(event, hint);
+  if (!out) throw new Error("expected the scrubber to keep the event");
+  return out;
+};
 
 // FNV-1a 32-bit hex, mirrored from the module, so the tests can assert the exact
 // digest a given input must produce (and, by mismatch, that a different input
@@ -34,7 +40,7 @@ const framelessEvt = (over: AnyEvent = {}): AnyEvent => ({
 
 // One breadcrumb through the scrubber; returns the scrubbed message string.
 const scrubMessage = (send: Sender, message: string, extra: AnyEvent = {}): string => {
-  const out = send({ breadcrumbs: [{ message, ...extra }] } as AnyEvent, {})!;
+  const out = scrubbed(send, { breadcrumbs: [{ message, ...extra }] } as AnyEvent, {});
   return out.breadcrumbs[0].message;
 };
 
@@ -125,7 +131,8 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
 
   it("preserves each of type/category/level/timestamp verbatim", () => {
     // Kills mutants that shorten the copied-key list at L60 or the assignment.
-    const out = send(
+    const out = scrubbed(
+      send,
       {
         breadcrumbs: [
           {
@@ -138,7 +145,7 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
         ],
       } as AnyEvent,
       {},
-    )!;
+    );
     expect(out.breadcrumbs[0]).toEqual({
       type: "navigation",
       category: "ui.click",
@@ -150,7 +157,8 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
 
   it("keeps http status_code and method but never the url in breadcrumb data", () => {
     // Kills the data-projection mutants: url must be gone, status_code+method kept.
-    const out = send(
+    const out = scrubbed(
+      send,
       {
         breadcrumbs: [
           {
@@ -160,7 +168,7 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
         ],
       } as AnyEvent,
       {},
-    )!;
+    );
     expect(out.breadcrumbs[0].data).toEqual({ status_code: 404, method: "POST" });
     expect(JSON.stringify(out.breadcrumbs[0])).not.toContain("secret.jpg");
   });
@@ -168,35 +176,38 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
   it("omits breadcrumb data entirely for a non-http category", () => {
     // A console breadcrumb with data must not gain a `data` key (the http-only
     // block at L67 must be gated on category === 'http').
-    const out = send(
+    const out = scrubbed(
+      send,
       {
         breadcrumbs: [{ category: "console", message: "hi", data: { status_code: 200 } }],
       } as AnyEvent,
       {},
-    )!;
+    );
     expect(out.breadcrumbs[0]).toEqual({ category: "console", message: "hi" });
   });
 
   it("drops http data when it holds only a url (no safe status_code/method to keep)", () => {
     // Object.keys(safe).length is 0, so no `data` key should be emitted at all.
-    const out = send(
+    const out = scrubbed(
+      send,
       {
         breadcrumbs: [{ category: "http", data: { url: "https://host/x" } }],
       } as AnyEvent,
       {},
-    )!;
+    );
     expect(out.breadcrumbs[0].data).toBeUndefined();
     expect(out.breadcrumbs[0]).toEqual({ category: "http" });
   });
 
   it("accepts the {values:[...]} breadcrumb shape as well as a bare array", () => {
     // Kills the block-removal mutant on the wrapped-shape branch (L81-83).
-    const out = send(
+    const out = scrubbed(
+      send,
       {
         breadcrumbs: { values: [{ message: "see /data/x.png", category: "console" }] },
       } as AnyEvent,
       {},
-    )!;
+    );
     expect(out.breadcrumbs).toEqual({
       values: [{ message: "see <path>", category: "console" }],
     });
@@ -204,13 +215,13 @@ describe("sentry-scrub breadcrumb field handling (scrubBreadcrumb)", () => {
 
   it("returns undefined breadcrumbs for a non-array, non-{values} shape", () => {
     // The final `return undefined` fallthrough (a string breadcrumbs field).
-    const out = send({ breadcrumbs: "not-a-list" } as AnyEvent, {})!;
+    const out = scrubbed(send, { breadcrumbs: "not-a-list" } as AnyEvent, {});
     expect(out.breadcrumbs).toBeUndefined();
   });
 
   it("drops a null breadcrumb entry (asObj fail-closed) while keeping valid ones", () => {
     // scrubBreadcrumb(null) -> null -> filtered out; the valid entry survives.
-    const out = send({ breadcrumbs: [null, { message: "ok" }] } as AnyEvent, {})!;
+    const out = scrubbed(send, { breadcrumbs: [null, { message: "ok" }] } as AnyEvent, {});
     expect(out.breadcrumbs).toEqual([{ message: "ok" }]);
   });
 });
@@ -221,7 +232,7 @@ describe("sentry-scrub stackless fingerprint digest/name/code", () => {
     send = buildBeforeSend(() => true);
   });
 
-  const fp = (hint: AnyEvent): any[] => send(framelessEvt(), hint)!.fingerprint;
+  const fp = (hint: AnyEvent): any[] => scrubbed(send, framelessEvt(), hint).fingerprint;
 
   it("digests an Error by its message to the exact FNV-1a hex (kills the hash mutants)", () => {
     // fingerprint[3] must equal fnv("alpha"); any StringLiteral/arithmetic mutant
@@ -336,9 +347,9 @@ describe("sentry-scrub tags fallback on the frameless path (L223)", () => {
     // event.tags already exists (asObj is truthy), so the `event.tags = {}`
     // fallback must NOT run: the allowlisted tool_id survives AND error_name is
     // added alongside it. Kills the mutant that always reassigns tags to {}.
-    const out = send(framelessEvt({ tags: { tool_id: "resize", secret_tag: "leak" } }), {
+    const out = scrubbed(send, framelessEvt({ tags: { tool_id: "resize", secret_tag: "leak" } }), {
       originalException: new TypeError("x"),
-    })!;
+    });
     expect(out.tags.tool_id).toBe("resize");
     expect(out.tags.error_name).toBe("TypeError");
     expect(out.tags.secret_tag).toBeUndefined();
@@ -346,7 +357,7 @@ describe("sentry-scrub tags fallback on the frameless path (L223)", () => {
 
   it("creates a tags object when the frameless event has none", () => {
     // No tags present: the `if (!asObj(event.tags)) event.tags = {}` branch runs.
-    const out = send(framelessEvt(), { originalException: new TypeError("x") })!;
+    const out = scrubbed(send, framelessEvt(), { originalException: new TypeError("x") });
     expect(out.tags).toEqual({ error_name: "TypeError" });
   });
 });
@@ -388,7 +399,7 @@ describe("sentry-scrub asObj array/primitive rejection (L48)", () => {
   it("ignores an array supplied where an object context is expected", () => {
     // contexts is an array: asObj must return null (the !Array.isArray guard),
     // so no os/runtime/tool is kept and contexts collapses to undefined.
-    const out = send({ contexts: [{ os: { name: "x" } }] } as AnyEvent, {})!;
+    const out = scrubbed(send, { contexts: [{ os: { name: "x" } }] } as AnyEvent, {});
     expect(out.contexts).toBeUndefined();
   });
 
@@ -401,7 +412,7 @@ describe("sentry-scrub asObj array/primitive rejection (L48)", () => {
         values: [{ type: "Error", value: "v", stacktrace: { frames: [{ filename: "a.ts" }] } }],
       },
     } as AnyEvent;
-    const out = send(framed, { originalException: new Error("x") })!;
+    const out = scrubbed(send, framed, { originalException: new Error("x") });
     expect(Array.isArray(out.tags)).toBe(true);
   });
 
@@ -409,7 +420,11 @@ describe("sentry-scrub asObj array/primitive rejection (L48)", () => {
     // tool value that is an array is neither number/boolean nor a short string,
     // so it is dropped; a sibling primitive is kept. Proves targeted filtering
     // survives one level of nesting.
-    const out = send({ contexts: { tool: { format: "png", arr: [1, 2, 3] } } } as AnyEvent, {})!;
+    const out = scrubbed(
+      send,
+      { contexts: { tool: { format: "png", arr: [1, 2, 3] } } } as AnyEvent,
+      {},
+    );
     expect(out.contexts.tool).toEqual({ format: "png" });
   });
 });
