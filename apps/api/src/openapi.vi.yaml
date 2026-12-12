@@ -13047,7 +13047,7 @@ paths:
                     - `mode` (chuỗi, mặc định "bitrate") - Một trong: bitrate, targetSize
                     - `bitrateKbps` (số nguyên 32-320, mặc định 192) - Tốc độ bit đầu ra tính bằng kbps. Dùng khi chế độ là "bitrate"
                     - `targetSizeKb` (số, bắt buộc với chế độ "targetSize") - Kích thước tệp mục tiêu tính bằng KB, trong đó 1 KB = 1000 byte. Chế độ mục tiêu cần đầu ra mp3 hoặc m4a và tính tốc độ bit không đổi từ thời lượng đã dò, không bao giờ dưới 32 kbps; phản hồi sau đó thêm `targetKb`, `targetMet` và `bitrateKbps` đã chọn. Các định dạng khác bị từ chối với AUDIO_TARGET_FORMAT_UNSUPPORTED, và mục tiêu dưới ngưỡng tối thiểu với AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (số nguyên, một trong 8000, 16000, 22050, 32000, 44100, 48000, 96000; mặc định là tần số gốc) - Tần số lấy mẫu đầu ra tính bằng Hz. Bỏ qua để giữ nguyên tần số gốc
+                    - `sampleRate` (số nguyên, một trong 8000, 16000, 22050, 32000, 44100, 48000, 96000; mặc định là tần số gốc) - Tần số lấy mẫu đầu ra tính bằng Hz. 96000 khả dụng cho các định dạng khác mp3; mp3 tối đa 48000. Bỏ qua để giữ nguyên tần số gốc
             example:
               file: photo.png
               settings: '{}'
@@ -38814,9 +38814,9 @@ x-i18n:
       provenance: machine
       outputHash: c121a73616e7
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: bdf557fa6ef5
+      outputHash: e7686011367f
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

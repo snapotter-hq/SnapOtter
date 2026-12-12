@@ -1,8 +1,8 @@
 ---
 description: "Chuyển đổi âm thanh giữa các định dạng MP3, WAV, OGG, FLAC và M4A, hoặc đến kích thước tệp mục tiêu."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 2b1f848064bd
+i18n_output_hash: cf788d5cef6a
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Chấp nhận dữ liệu form multipart với một tệp âm thanh và một t
 | mode | string | Không | `"bitrate"` | Chế độ chuyển đổi: `bitrate` hoặc `targetSize` |
 | bitrateKbps | integer | Không | `192` | Bitrate đầu ra tính bằng kbps (32 đến 320). Dùng khi chế độ là `bitrate` |
 | targetSizeKb | number | Không | - | Kích thước tệp mục tiêu tính bằng KB (1 KB = 1000 byte). Bắt buộc khi chế độ là `targetSize`. Chỉ `mp3` và `m4a` mới đáp ứng được |
-| sampleRate | integer | Không | tần số gốc | Tần số lấy mẫu đầu ra tính bằng Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` hoặc `96000`. Bỏ qua để giữ nguyên tần số gốc |
+| sampleRate | integer | Không | tần số gốc | Tần số lấy mẫu đầu ra tính bằng Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` hoặc `96000`. 96000 khả dụng cho các định dạng khác mp3; mp3 tối đa 48000. Bỏ qua để giữ nguyên tần số gốc |
 
 ## Yêu cầu ví dụ {#example-request}
 

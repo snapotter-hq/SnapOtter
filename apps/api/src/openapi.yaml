@@ -12873,7 +12873,7 @@ paths:
                     - `mode` (string, default "bitrate") - One of: bitrate, targetSize
                     - `bitrateKbps` (integer 32-320, default 192) - Output bitrate in kbps. Used when mode is "bitrate"
                     - `targetSizeKb` (number, required with mode "targetSize") - Target file size in KB, where 1 KB = 1000 bytes. Target mode needs mp3 or m4a output and derives a constant bitrate from the probed duration, never below 32 kbps; the response then adds `targetKb`, `targetMet`, and the chosen `bitrateKbps`. Other formats are refused with AUDIO_TARGET_FORMAT_UNSUPPORTED, and a target below the floor with AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (integer, one of 8000, 16000, 22050, 32000, 44100, 48000, 96000; default source rate) - Output sample rate in Hz. Omit to keep the source rate.
+                    - `sampleRate` (integer, one of 8000, 16000, 22050, 32000, 44100, 48000, 96000; default source rate) - Output sample rate in Hz. 96000 is available for formats other than mp3; mp3 tops out at 48000. Omit to keep the source rate.
             example:
               file: photo.png
               settings: '{}'

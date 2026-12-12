@@ -1,8 +1,8 @@
 ---
 description: "在 MP3、WAV、OGG、FLAC 與 M4A 格式之間轉換音訊，或轉換至目標檔案大小。"
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 2c00cc7ab694
+i18n_output_hash: 88aa78f66007
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ i18n_hash_version: 2
 | mode | string | No | `"bitrate"` | 轉換模式：`bitrate` 或 `targetSize` |
 | bitrateKbps | integer | No | `192` | 輸出位元率（kbps）（32 至 320）。模式為 `bitrate` 時使用 |
 | targetSizeKb | number | No | - | 目標檔案大小（KB）（1 KB = 1000 位元組）。模式為 `targetSize` 時必填。只有 `mp3` 與 `m4a` 能符合 |
-| sampleRate | integer | No | 原始取樣率 | 輸出取樣率（Hz）：`8000`、`16000`、`22050`、`32000`、`44100`、`48000` 或 `96000`。省略則保留原始取樣率 |
+| sampleRate | integer | No | 原始取樣率 | 輸出取樣率（Hz）：`8000`、`16000`、`22050`、`32000`、`44100`、`48000` 或 `96000`。96000 適用於 mp3 以外的格式；mp3 最高為 48000。省略則保留原始取樣率 |
 
 ## 範例請求 {#example-request}
 

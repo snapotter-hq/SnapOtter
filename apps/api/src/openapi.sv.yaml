@@ -13047,7 +13047,7 @@ paths:
                     - `mode` (string, standard "bitrate") - Ett av: bitrate, targetSize
                     - `bitrateKbps` (heltal 32-320, standard 192) - Utdatabithastighet i kbps. Används när läget är "bitrate"
                     - `targetSizeKb` (tal, krävs med läget "targetSize") - Målfilstorlek i KB, där 1 KB = 1000 byte. Målläget kräver mp3- eller m4a-utdata och räknar ut en konstant bitrate från den avlästa längden, aldrig under 32 kbps; svaret lägger då till `targetKb`, `targetMet` och den valda `bitrateKbps`. Andra format avvisas med AUDIO_TARGET_FORMAT_UNSUPPORTED, och ett mål under golvet med AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (heltal, ett av 8000, 16000, 22050, 32000, 44100, 48000, 96000; standard är källans frekvens) - Utdatasamplingsfrekvens i Hz. Utelämna för att behålla källans frekvens
+                    - `sampleRate` (heltal, ett av 8000, 16000, 22050, 32000, 44100, 48000, 96000; standard är källans frekvens) - Utdatasamplingsfrekvens i Hz. 96000 är tillgängligt för andra format än mp3; mp3 går som högst till 48000. Utelämna för att behålla källans frekvens
             example:
               file: photo.png
               settings: '{}'
@@ -38811,9 +38811,9 @@ x-i18n:
       provenance: machine
       outputHash: 10f84db4f602
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: c5daac4a81fa
+      sourceHash: 25507cd888bf
       provenance: machine
-      outputHash: f624f2b33e8e
+      outputHash: b553d7e7b6a6
     ptr:/paths/~1api~1v1~1tools~1audio~1convert-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine

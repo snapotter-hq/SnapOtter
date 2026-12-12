@@ -1,8 +1,8 @@
 ---
 description: "Converteer audio tussen de formaten MP3, WAV, OGG, FLAC en M4A, of naar een doelbestandsgrootte."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: b6c70bfbe02d
+i18n_output_hash: dce6091f11ac
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Accepteert multipart-formuliergegevens met een audiobestand en een JSON `setting
 | mode | string | Nee | `"bitrate"` | Conversiemodus: `bitrate` of `targetSize` |
 | bitrateKbps | integer | Nee | `192` | Uitvoerbitrate in kbps (32 tot 320). Gebruikt wanneer de modus `bitrate` is |
 | targetSizeKb | number | Nee | - | Doelbestandsgrootte in KB (1 KB = 1000 bytes). Vereist wanneer de modus `targetSize` is. Alleen `mp3` en `m4a` kunnen die halen |
-| sampleRate | integer | Nee | bronfrequentie | Uitvoersamplefrequentie in Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` of `96000`. Laat weg om de samplefrequentie van de bron te behouden |
+| sampleRate | integer | Nee | bronfrequentie | Uitvoersamplefrequentie in Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` of `96000`. 96000 is beschikbaar voor andere formaten dan mp3; mp3 gaat tot maximaal 48000. Laat weg om de samplefrequentie van de bron te behouden |
 
 ## Voorbeeldverzoek {#example-request}
 
