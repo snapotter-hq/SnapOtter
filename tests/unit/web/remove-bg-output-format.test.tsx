@@ -1085,3 +1085,62 @@ describe("remove-background effects after the stored cutout expired (#2119)", ()
     },
   );
 });
+
+// The review panel's Save to Files link uploaded the Phase 1 PNG whatever
+// output format was chosen (#6014). The settings panel owns the link now and
+// saves what Download would hand over.
+describe("remove-background Save to Files (#6014)", () => {
+  function stubSaveFetch() {
+    const upload = vi.fn();
+    const fetch = vi.fn(async (url: string, init?: { body?: FormData }) => {
+      if (url.includes("/remove-background/effects")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            jobId: "OUT1",
+            downloadUrl: "/api/v1/download/OUT1/pic_nobg.webp",
+          }),
+        };
+      }
+      if (url.includes("/api/v1/files/upload")) {
+        upload(init?.body);
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        blob: async () => new Blob([new Uint8Array([1])], { type: "image/webp" }),
+      };
+    });
+    vi.stubGlobal("fetch", fetch);
+    return { fetch, upload };
+  }
+
+  it("saves the effects output in the chosen format", async () => {
+    const { fetch, upload } = stubSaveFetch();
+    render(<RemoveBgSettings />);
+    await screen.findByTestId("remove-background-download");
+    fireEvent.click(screen.getByTestId("remove-background-format-webp"));
+    fireEvent.click(await screen.findByTestId("remove-background-save-to-files"));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const urls = fetch.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.includes("/remove-background/effects"))).toBe(true);
+    expect(urls.some((u) => u.includes("/api/v1/download/OUT1/pic_nobg.webp"))).toBe(true);
+    const form = upload.mock.calls[0][0] as FormData;
+    expect((form.get("file") as File).name).toBe("pic_nobg.webp");
+    expect(form.get("toolId")).toBe("remove-background");
+  });
+
+  it("saves the Phase 1 PNG when the output is a plain PNG", async () => {
+    const { fetch, upload } = stubSaveFetch();
+    render(<RemoveBgSettings />);
+    fireEvent.click(await screen.findByTestId("remove-background-save-to-files"));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const urls = fetch.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.includes("/remove-background/effects"))).toBe(false);
+    expect(urls.some((u) => u.includes("/api/v1/download/JOB123/pic_mask.png"))).toBe(true);
+  });
+});
