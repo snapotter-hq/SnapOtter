@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 101f994c36d5
+i18n_output_hash: 6b5d0d99cb0c
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `unlock-office` | Déverrouiller un fichier Office | `password` (facultatif) |
 | `powerpoint-to-pdf` | PowerPoint vers PDF | - |
 | `html-to-pdf` | HTML vers PDF | - (ressources distantes désactivées) |
+| `docx-to-markdown` | Word vers Markdown | - (ZIP lorsque le document contient des images) |
 | `markdown-to-docx` | Markdown vers Word | - |
 | `markdown-to-html` | Markdown vers HTML | - |
 | `markdown-to-pdf` | Markdown vers PDF | - (ressources distantes désactivées) |

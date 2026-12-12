@@ -1,8 +1,8 @@
 ---
 description: "Installa SnapOtter con Docker in un solo comando, accedi e apri il tuo primo strumento. Copre accelerazione GPU, macchine piccole, Docker Compose e compilazione dai sorgenti."
-i18n_source_hash: bc95d6b01a17
+i18n_source_hash: 7e981acf3788
 i18n_provenance: machine
-i18n_output_hash: 9f6f3a842889
+i18n_output_hash: 0dc037d7fddb
 i18n_hash_version: 2
 ---
 
@@ -147,7 +147,7 @@ pnpm dev
 | **Video** | 63 | Taglia, Ritaglia, Comprimi, Converti, Unisci, Estrai audio, Sottotitoli automatici, Video in GIF, Ridimensiona, Stabilizza, preset di formato |
 | **Audio** | 58 | Taglia, Unisci, Converti, Normalizza, Riduzione del rumore, Trascrivi, Cambio di tonalità, Dissolvenza, Creatore di suonerie, preset di formato |
 | **PDF / Documento** | 40 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Word in PDF, Excel in PDF, Ruota, Proteggi, Ripara |
-| **File** | 34 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, CSV / Excel in SQL, preset di formato |
+| **File** | 35 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, CSV / Excel in SQL, preset di formato |
 
 ### Pipeline {#pipelines}
 

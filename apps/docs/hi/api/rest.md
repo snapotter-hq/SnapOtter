@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 51a35a49830c
+i18n_output_hash: b0785fceefa7
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `unlock-office` | Office फ़ाइल अनलॉक करें | `password` (वैकल्पिक) |
 | `powerpoint-to-pdf` | PowerPoint से PDF | - |
 | `html-to-pdf` | HTML से PDF | - (रिमोट संसाधन अक्षम) |
+| `docx-to-markdown` | Word से Markdown | - (ZIP जब डॉक्यूमेंट में छवियाँ हों) |
 | `markdown-to-docx` | Markdown से Word | - |
 | `markdown-to-html` | Markdown से HTML | - |
 | `markdown-to-pdf` | Markdown से PDF | - (रिमोट संसाधन अक्षम) |

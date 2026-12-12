@@ -86,6 +86,8 @@
 /tools/csv-excel.html /tools/files/csv-excel 301
 /tools/csv-json /tools/files/csv-json 301
 /tools/csv-json.html /tools/files/csv-json 301
+/tools/docx-to-markdown /tools/files/docx-to-markdown 301
+/tools/docx-to-markdown.html /tools/files/docx-to-markdown 301
 /tools/duotone /tools/image/duotone 301
 /tools/duotone.html /tools/image/duotone 301
 /tools/edit-metadata /tools/image/edit-metadata 301

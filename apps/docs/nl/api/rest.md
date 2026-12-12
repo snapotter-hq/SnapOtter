@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 9e37e9632f2f
+i18n_output_hash: bf19709e1b65
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `unlock-office` | Office-bestand ontgrendelen | `password` (optioneel) |
 | `powerpoint-to-pdf` | PowerPoint naar PDF | - |
 | `html-to-pdf` | HTML naar PDF | - (externe resources uitgeschakeld) |
+| `docx-to-markdown` | Word naar Markdown | - (ZIP wanneer het document afbeeldingen bevat) |
 | `markdown-to-docx` | Markdown naar Word | - |
 | `markdown-to-html` | Markdown naar HTML | - |
 | `markdown-to-pdf` | Markdown naar PDF | - (externe resources uitgeschakeld) |

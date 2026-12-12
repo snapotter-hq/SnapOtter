@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 08feb74b68e4
+i18n_output_hash: de3f36821e93
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `unlock-office` | Office Dosyasının Kilidini Aç | `password` (isteğe bağlı) |
 | `powerpoint-to-pdf` | PowerPoint'ten PDF'ye | - |
 | `html-to-pdf` | HTML'den PDF'ye | - (uzak kaynaklar devre dışı) |
+| `docx-to-markdown` | Word'den Markdown'a | - (belge görsel içeriyorsa ZIP) |
 | `markdown-to-docx` | Markdown'dan Word'e | - |
 | `markdown-to-html` | Markdown'dan HTML'ye | - |
 | `markdown-to-pdf` | Markdown'dan PDF'ye | - (uzak kaynaklar devre dışı) |

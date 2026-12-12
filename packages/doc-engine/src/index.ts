@@ -9,6 +9,11 @@ export {
   sofficeAvailable,
 } from "./binaries.js";
 export {
+  type DocxMarkdownResult,
+  docxToMarkdown,
+  relativizeMediaLinks,
+} from "./docx-markdown.js";
+export {
   type GsOptions,
   gsCompressPdf,
   gsCompressPdfTuned,

@@ -1412,6 +1412,11 @@ export const ar: TranslationKeys = {
       name: "HTML إلى PDF",
       description: "تحويل ملف HTML إلى PDF. الموارد الخارجية معطّلة لحماية الخصوصية.",
     },
+    "docx-to-markdown": {
+      name: "Word إلى Markdown",
+      description:
+        "تحويل مستند Word إلى Markdown. تأتي المستندات التي تحتوي على صور في ملف ZIP مع مجلد وسائط",
+    },
     "markdown-to-docx": {
       name: "Markdown إلى Word",
       description: "تحويل ملف Markdown إلى مستند Word (DOCX)",
@@ -4713,6 +4718,12 @@ export const ar: TranslationKeys = {
       hint: "الموارد الخارجية معطّلة لأسباب تتعلق بالخصوصية.",
       submit: "تحويل إلى PDF",
       submitBatch: "تحويل إلى PDF ({count} ملفات)",
+      progressLabel: "جارٍ التحويل",
+    },
+    "docx-to-markdown": {
+      hint: "تأتي المستندات التي تحتوي على صور في ملف ZIP يضم ملف Markdown ومجلد وسائط. أما المستندات النصية فتأتي في ملف .md واحد.",
+      submit: "تحويل إلى Markdown",
+      submitBatch: "تحويل إلى Markdown ({count} ملفات)",
       progressLabel: "جارٍ التحويل",
     },
     "markdown-to-docx": {
