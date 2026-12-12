@@ -163,6 +163,15 @@ const envSchema = z
     SNAPOTTER_LICENSE_KEY: z.string().default(""),
     FILE_MAX_AGE_HOURS: z.coerce.number().default(72),
     CLEANUP_INTERVAL_MINUTES: z.coerce.number().default(60),
+    // How old a library blob with no user_files row must be before the orphan
+    // sweep may delete it. The default covers an in-flight upload between the
+    // blob write and the row insert. 0 disables the sweep.
+    LIBRARY_ORPHAN_SWEEP_GRACE_HOURS: z.coerce.number().default(24),
+    // Log the orphan sweep's candidates without deleting them.
+    LIBRARY_ORPHAN_SWEEP_DRY_RUN: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
     // These two defaults apply only to source and dev runs. docker/Dockerfile and
     // the published Compose files set both to 0 (unlimited), which is what the
     // image ships. apps/docs/guide/configuration.md states both values, so change

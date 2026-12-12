@@ -26,6 +26,7 @@ const s3Mocks = vi.hoisted(() => ({
   putThumbnail: vi.fn(),
   deleteObject: vi.fn(),
   deleteThumbnail: vi.fn(),
+  listGenericObjects: vi.fn(),
   isMissingObjectError: vi.fn<(_err: unknown) => boolean>(() => false),
 }));
 
@@ -146,6 +147,8 @@ beforeEach(async () => {
   s3Mocks.deleteObject.mockResolvedValue(undefined);
   s3Mocks.deleteThumbnail.mockReset();
   s3Mocks.deleteThumbnail.mockResolvedValue(undefined);
+  s3Mocks.listGenericObjects.mockReset();
+  s3Mocks.listGenericObjects.mockResolvedValue([]);
   s3Mocks.isMissingObjectError.mockReset();
   s3Mocks.isMissingObjectError.mockReturnValue(false);
   s3Mocks.load.mockReset();
@@ -156,6 +159,7 @@ beforeEach(async () => {
     putThumbnail: s3Mocks.putThumbnail,
     deleteObject: s3Mocks.deleteObject,
     deleteThumbnail: s3Mocks.deleteThumbnail,
+    listGenericObjects: s3Mocks.listGenericObjects,
     isMissingObjectError: s3Mocks.isMissingObjectError,
   });
   vi.resetModules();
@@ -1835,5 +1839,65 @@ describe("isStorageServiceFault (#3410)", () => {
     s3Mocks.isMissingObjectError.mockImplementation((err: unknown) => err === noSuchKey);
     expect(isStorageServiceFault(noSuchKey)).toBe(false);
     expect(isStorageServiceFault(rawFault)).toBe(true);
+  });
+});
+
+// The orphan sweep lists the library store before it deletes anything, so the
+// enumeration seam must return stored names and mtimes on both backends (#1626).
+describe("library storage listings", () => {
+  it("lists local blobs and skips the thumbnail directory", async () => {
+    const { saveFile, saveThumbnail, listStoredFiles } = await importModule();
+    const name = await saveFile(Buffer.from("blob"), "photo.png");
+    await saveThumbnail(name, Buffer.from("thumb"));
+
+    const files = await listStoredFiles();
+
+    expect(files.map((f) => f.storedName)).toEqual([name]);
+    expect(files[0]?.size).toBe(4);
+    expect(files[0]?.mtimeMs).toBeGreaterThan(0);
+  });
+
+  it("returns no blobs when the storage root does not exist yet", async () => {
+    config.FILES_STORAGE_PATH = join(tmpdir(), `snapotter-fs-missing-${randomUUID().slice(0, 8)}`);
+    const { listStoredFiles, listStoredThumbnails } = await importModule();
+
+    await expect(listStoredFiles()).resolves.toEqual([]);
+    await expect(listStoredThumbnails()).resolves.toEqual([]);
+  });
+
+  it("lists local thumbnails under the stored name they belong to", async () => {
+    const { saveThumbnail, listStoredThumbnails } = await importModule();
+    await saveThumbnail("photo.png", Buffer.from("thumb"));
+    await writeFile(join(testDir, ".thumbs", "notes.txt"), "not a thumbnail");
+
+    const thumbs = await listStoredThumbnails();
+
+    expect(thumbs.map((t) => t.storedName)).toEqual(["photo.png"]);
+    expect(thumbs[0]?.mtimeMs).toBeGreaterThan(0);
+  });
+
+  it("delegates to S3's files/ and thumbs/ listings and strips the prefixes", async () => {
+    config.STORAGE_MODE = "s3";
+    s3Mocks.listGenericObjects.mockImplementation(async (prefix: string) =>
+      prefix === "files/"
+        ? [
+            { key: "files/a.png", size: 3, mtimeMs: 111 },
+            { key: "files/nested/b.png", size: 4, mtimeMs: 112 },
+          ]
+        : [
+            { key: "thumbs/a.png.thumb.jpg", size: 5, mtimeMs: 113 },
+            { key: "thumbs/notes.txt", size: 6, mtimeMs: 114 },
+          ],
+    );
+    const { listStoredFiles, listStoredThumbnails } = await importModule();
+
+    await expect(listStoredFiles()).resolves.toEqual([
+      { storedName: "a.png", size: 3, mtimeMs: 111 },
+    ]);
+    await expect(listStoredThumbnails()).resolves.toEqual([
+      { storedName: "a.png", size: 5, mtimeMs: 113 },
+    ]);
+    expect(s3Mocks.listGenericObjects).toHaveBeenCalledWith("files/");
+    expect(s3Mocks.listGenericObjects).toHaveBeenCalledWith("thumbs/");
   });
 });

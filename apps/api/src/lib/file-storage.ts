@@ -1,5 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { type FileHandle, mkdir, open, readFile, rename, statfs, unlink } from "node:fs/promises";
+import {
+  type FileHandle,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  stat,
+  statfs,
+  unlink,
+} from "node:fs/promises";
 import { basename, extname, isAbsolute, join } from "node:path";
 import type { Readable } from "node:stream";
 import type { S3StorageModule } from "@snapotter/enterprise";
@@ -305,6 +315,7 @@ export function getStoredFilePath(storedName: string): string {
 // ── Thumbnail cache ─────────────────────────────────────────────────
 
 const THUMB_DIR = ".thumbs";
+const THUMB_SUFFIX = ".thumb.jpg";
 let thumbDirReady = false;
 
 async function ensureThumbDir(): Promise<void> {
@@ -322,7 +333,7 @@ async function ensureThumbDir(): Promise<void> {
 }
 
 function thumbPath(storedName: string): string {
-  return join(env.FILES_STORAGE_PATH, THUMB_DIR, `${storedName}.thumb.jpg`);
+  return join(env.FILES_STORAGE_PATH, THUMB_DIR, `${storedName}${THUMB_SUFFIX}`);
 }
 
 export async function getCachedThumbnail(storedName: string): Promise<Buffer | null> {
@@ -386,4 +397,95 @@ export async function deleteThumbnail(storedName: string): Promise<void> {
     return;
   }
   await unlinkStored(thumbPath(storedName));
+}
+
+// ── Orphan sweep listings ───────────────────────────────────────────
+
+/**
+ * One library object as stored, without any DB context. `storedName` is the
+ * value a `user_files` row would carry; the orphan sweep matches on it.
+ */
+export interface StoredLibraryObject {
+  storedName: string;
+  size: number;
+  /**
+   * Last-modified time in epoch milliseconds. 0 means UNKNOWN: a caller must
+   * not time-expire it. The S3 backend reports LastModified, so 0 only appears
+   * for a store that cannot answer, and keeping it is the data-safe choice.
+   */
+  mtimeMs: number;
+}
+
+async function listLocalLibraryDir(
+  dir: string,
+  toStoredName: (name: string) => string | null,
+): Promise<StoredLibraryObject[]> {
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException | null)?.code === "ENOENT") return [];
+    throw err;
+  }
+  const out: StoredLibraryObject[] = [];
+  for (const name of names) {
+    const storedName = toStoredName(name);
+    if (storedName === null) continue;
+    const s = await stat(join(dir, name)).catch((err: unknown) => {
+      if ((err as NodeJS.ErrnoException | null)?.code === "ENOENT") return null;
+      throw err;
+    });
+    if (s?.isFile()) out.push({ storedName, size: s.size, mtimeMs: s.mtimeMs });
+  }
+  return out;
+}
+
+const S3_FILES_PREFIX = "files/";
+const S3_THUMBS_PREFIX = "thumbs/";
+
+/**
+ * Every library blob, on the local backend or under S3's `files/` prefix. The
+ * orphan sweep lists this before reading rows, so a listing fault can abort the
+ * whole run without having deleted anything. Throws when the store cannot be
+ * enumerated.
+ */
+export async function listStoredFiles(): Promise<StoredLibraryObject[]> {
+  if (isS3Enabled()) {
+    const s3 = await getS3();
+    const objects = await s3.listGenericObjects(S3_FILES_PREFIX);
+    return objects.flatMap((o) => {
+      if (!o.key.startsWith(S3_FILES_PREFIX)) return [];
+      const storedName = o.key.slice(S3_FILES_PREFIX.length);
+      if (storedName === "" || storedName.includes("/")) return [];
+      return [{ storedName, size: o.size, mtimeMs: o.mtimeMs }];
+    });
+  }
+  return listLocalLibraryDir(env.FILES_STORAGE_PATH, (name) => (name === THUMB_DIR ? null : name));
+}
+
+/**
+ * Every cached library thumbnail, returning the stored name it belongs to (the
+ * filename minus the `.thumb.jpg` suffix). The orphan sweep treats a thumbnail
+ * as an orphan only when that name has no row and no live blob.
+ */
+export async function listStoredThumbnails(): Promise<StoredLibraryObject[]> {
+  if (isS3Enabled()) {
+    const s3 = await getS3();
+    const objects = await s3.listGenericObjects(S3_THUMBS_PREFIX);
+    return objects.flatMap((o) => {
+      if (!o.key.startsWith(S3_THUMBS_PREFIX)) return [];
+      const name = o.key.slice(S3_THUMBS_PREFIX.length);
+      if (!name.endsWith(THUMB_SUFFIX) || name.includes("/")) return [];
+      return [
+        {
+          storedName: name.slice(0, -THUMB_SUFFIX.length),
+          size: o.size,
+          mtimeMs: o.mtimeMs,
+        },
+      ];
+    });
+  }
+  return listLocalLibraryDir(join(env.FILES_STORAGE_PATH, THUMB_DIR), (name) =>
+    name.endsWith(THUMB_SUFFIX) ? name.slice(0, -THUMB_SUFFIX.length) : null,
+  );
 }
