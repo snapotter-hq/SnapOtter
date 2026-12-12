@@ -2,7 +2,7 @@
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: 1033ec2e7724
+i18n_output_hash: 89a4d3f3beab
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `convert-spreadsheet` | Convertir une feuille de calcul | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel vers PDF | - |
 | `word-to-pdf` | Word vers PDF | - |
-| `unlock-office` | Déverrouiller un fichier Office | `password` (mot de passe (chaîne, facultatif)) |
+| `unlock-office` | Déverrouiller un fichier Office | `password` (facultatif) |
 | `powerpoint-to-pdf` | PowerPoint vers PDF | - |
 | `html-to-pdf` | HTML vers PDF | - (ressources distantes désactivées) |
 | `markdown-to-docx` | Markdown vers Word | - |

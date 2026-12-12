@@ -2,7 +2,7 @@
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: c7c66346fb6e
+i18n_output_hash: 134e0467808a
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | スプレッドシートの変換 | `format`（xlsx/ods/csv） |
 | `excel-to-pdf` | Excel から PDF | - |
 | `word-to-pdf` | Word から PDF | - |
-| `unlock-office` | Office ファイルのロック解除 | `password` (パスワード（文字列、省略可）) |
+| `unlock-office` | Office ファイルのロック解除 | `password` (省略可) |
 | `powerpoint-to-pdf` | PowerPoint から PDF | - |
 | `html-to-pdf` | HTML から PDF | -（リモートリソースは無効） |
 | `markdown-to-docx` | Markdown から Word | - |

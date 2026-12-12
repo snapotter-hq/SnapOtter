@@ -2,7 +2,7 @@
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: b040f11e356e
+i18n_output_hash: fde11e261494
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | 转换电子表格 | `format`（xlsx/ods/csv） |
 | `excel-to-pdf` | Excel 转 PDF | - |
 | `word-to-pdf` | Word 转 PDF | - |
-| `unlock-office` | 解锁 Office 文件 | `password` (密码（字符串，可选）) |
+| `unlock-office` | 解锁 Office 文件 | `password` (可选) |
 | `powerpoint-to-pdf` | PowerPoint 转 PDF | - |
 | `html-to-pdf` | HTML 转 PDF | -（已禁用远程资源） |
 | `markdown-to-docx` | Markdown 转 Word | - |

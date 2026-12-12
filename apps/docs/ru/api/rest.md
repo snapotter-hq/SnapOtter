@@ -2,7 +2,7 @@
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: 974ff2e8d202
+i18n_output_hash: 2e08460e1104
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | Конвертация таблицы | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel в PDF | - |
 | `word-to-pdf` | Word в PDF | - |
-| `unlock-office` | Разблокировать файл Office | `password` (пароль (строка, необязательно)) |
+| `unlock-office` | Разблокировать файл Office | `password` (необязательно) |
 | `powerpoint-to-pdf` | PowerPoint в PDF | - |
 | `html-to-pdf` | HTML в PDF | - (удалённые ресурсы отключены) |
 | `markdown-to-docx` | Markdown в Word | - |

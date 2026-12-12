@@ -2,7 +2,7 @@
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: 66d50b244375
+i18n_output_hash: 003cce9145e6
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | Конвертація електронної таблиці | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel у PDF | - |
 | `word-to-pdf` | Word у PDF | - |
-| `unlock-office` | Розблокувати файл Office | `password` (пароль (рядок, необов'язково)) |
+| `unlock-office` | Розблокувати файл Office | `password` (необов'язково) |
 | `powerpoint-to-pdf` | PowerPoint у PDF | - |
 | `html-to-pdf` | HTML у PDF | - (віддалені ресурси вимкнено) |
 | `markdown-to-docx` | Markdown у Word | - |

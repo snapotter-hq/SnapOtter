@@ -2,7 +2,7 @@
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
 i18n_source_hash: d66ca0f66a95
 i18n_provenance: human
-i18n_output_hash: 6f6afdacc1d2
+i18n_output_hash: c9883ddec218
 i18n_hash_version: 2
 ---
 
@@ -374,7 +374,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `convert-spreadsheet` | Konvertera kalkylark | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel till PDF | - |
 | `word-to-pdf` | Word till PDF | - |
-| `unlock-office` | Lås upp Office-fil | `password` (lösenord (sträng, valfritt)) |
+| `unlock-office` | Lås upp Office-fil | `password` (valfritt) |
 | `powerpoint-to-pdf` | PowerPoint till PDF | - |
 | `html-to-pdf` | HTML till PDF | - (fjärresurser inaktiverade) |
 | `markdown-to-docx` | Markdown till Word | - |
