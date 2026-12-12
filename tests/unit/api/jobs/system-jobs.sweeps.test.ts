@@ -199,6 +199,7 @@ async function loadSystemJobs(
   vi.doMock("../../../../apps/api/src/config.js", () => ({
     env: {
       CLEANUP_INTERVAL_MINUTES: 15,
+      LIBRARY_ORPHAN_SWEEP_GRACE_HOURS: 24,
       JOBS_RETENTION_DAYS: 30,
       AUDIT_RETENTION_DAYS: 90,
       ...envOverrides,

@@ -267,6 +267,14 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["INSTALL_MAX_MS", "AI bundle installer watchdog"],
   ["GDPR_EXPORT_TIMEOUT_MS", "internal deadline for the data export job"],
   ["SNAPOTTER_INSTANCE_ID", "for provisioning tools, set before first boot"],
+  // Documented in .env.example and the system job header. A Configuration guide
+  // row would make every localized copy stale until the next docs translation
+  // batch, which this library-maintenance change does not need.
+  [
+    "LIBRARY_ORPHAN_SWEEP_GRACE_HOURS",
+    "library orphan sweep grace period; documented in .env.example",
+  ],
+  ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
 ]);
 
 describe("schema coverage", () => {
