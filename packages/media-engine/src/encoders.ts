@@ -477,6 +477,14 @@ export function videoCodecArgs(target: RateControlledTarget, crf: number): strin
 }
 
 /**
+ * Ceiling for {@link videoBitrateArgs}. ffmpeg stores `-bufsize` in a 32-bit
+ * int, so a doubled rate above ~1.07 Gbit/s overflowed it and failed the
+ * encode (#6008). 200 Mbit/s is above any real H.264 delivery rate, so a byte
+ * budget that asks for more lands under target instead.
+ */
+const MAX_VIDEO_BITRATE_BPS = 200_000_000;
+
+/**
  * `-c:v <encoder>` plus average-bitrate rate control, for tools that must land
  * under a byte budget (#1060). CRF targets a quality and cannot promise a
  * size, so a target-size tool has to spend its budget as a bitrate instead.
@@ -498,7 +506,8 @@ export function videoBitrateArgs(target: RateControlledTarget, bitsPerSecond: nu
   }
   // Round to whole kbps: sub-kilobit precision buys nothing and makes the
   // command line harder to read in a log.
-  const kbps = (factor: number) => String(Math.round((bitsPerSecond * factor) / 1000) * 1000);
+  const rate = Math.min(bitsPerSecond, MAX_VIDEO_BITRATE_BPS);
+  const kbps = (factor: number) => String(Math.round((rate * factor) / 1000) * 1000);
   const args = ["-b:v", kbps(1), "-maxrate", kbps(1.25), "-bufsize", kbps(2)];
   if (family === "software") args.push("-preset", "medium");
   return ["-c:v", encoder, ...args];
