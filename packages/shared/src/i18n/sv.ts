@@ -1100,6 +1100,10 @@ export const sv: TranslationKeys = {
       name: "Ändra FPS",
       description: "Ändra bildfrekvensen för en video",
     },
+    "interpolate-video": {
+      name: "Interpolera video",
+      description: "Höj bildfrekvensen genom att skapa nya mellanbilder",
+    },
     "video-color": {
       name: "Videofärg",
       description: "Justera ljusstyrka, kontrast, mättnad och gamma",
@@ -3920,6 +3924,20 @@ export const sv: TranslationKeys = {
       submitBatch: "Ändra FPS ({count} filer)",
       progressLabel: "Ändrar FPS",
     },
+    "interpolate-video": {
+      mode: "Bildfrekvens",
+      modeFps: "Mål-FPS",
+      modeMultiplier: "Multiplikator",
+      fps: "Målbilder per sekund",
+      multiplier: "Bildfrekvensmultiplikator",
+      quality: "Kvalitet",
+      qualityStandard: "Standard",
+      qualityHigh: "Hög (långsammare)",
+      hint: "Skapar riktiga mellanbilder med rörelsekompensation. Betydligt långsammare än Ändra FPS.",
+      submit: "Interpolera",
+      submitBatch: "Interpolera ({count} filer)",
+      progressLabel: "Interpolerar bilder",
+    },
     "video-color": {
       brightness: "Ljusstyrka",
       contrast: "Kontrast",
@@ -6704,6 +6722,8 @@ export const sv: TranslationKeys = {
       SELF_DELETE: "Du kan inte radera ditt eget konto.",
       SELF_DEMOTE: "Du kan inte ta bort din egen administratörsroll.",
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
+      SOURCE_FPS_UNKNOWN:
+        "Källans bildfrekvens kunde inte läsas. Välj en målbildfrekvens i stället för en multiplikator.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
       STAGED_DISCARD_FAILED:
         "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",

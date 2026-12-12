@@ -1,9 +1,9 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
+i18n_source_hash: 1a337814f6c8
+i18n_provenance: machine
+i18n_output_hash: d0d6fc63cfd0
 i18n_hash_version: 2
-i18n_source_hash: 7e981acf3788
-i18n_provenance: human
-i18n_output_hash: 4d63b61b3e57
 ---
 
 # Prise en main {#getting-started}
@@ -144,7 +144,7 @@ pnpm dev
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
 | **Image** | 117 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
-| **Vidéo** | 63 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
+| **Vidéo** | 64 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 58 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF / Document** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
 | **Fichiers** | 35 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, préréglages de format |

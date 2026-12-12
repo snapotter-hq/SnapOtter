@@ -86,6 +86,7 @@ import { registerImageToBase64 } from "./image-to-base64.js";
 import { registerImageToPdf } from "./image-to-pdf.js";
 import { registerImagesToVideo } from "./images-to-video.js";
 import { registerInfo } from "./info.js";
+import { registerInterpolateVideo } from "./interpolate-video.js";
 import { registerJsonXml } from "./json-xml.js";
 import { registerLinearizePdf } from "./linearize-pdf.js";
 import { registerLqipPlaceholder } from "./lqip-placeholder.js";
@@ -329,6 +330,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "extract-subtitles", register: registerExtractSubtitles },
     { id: "gif-to-video", register: registerGifToVideo },
     { id: "images-to-video", register: registerImagesToVideo },
+    { id: "interpolate-video", register: registerInterpolateVideo },
     { id: "merge-videos", register: registerMergeVideos },
     { id: "mute-video", register: registerMuteVideo },
     { id: "replace-audio", register: registerReplaceAudio },

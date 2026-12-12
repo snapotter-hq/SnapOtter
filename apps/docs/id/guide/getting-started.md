@@ -1,9 +1,9 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
+i18n_source_hash: 1a337814f6c8
+i18n_provenance: machine
+i18n_output_hash: 239e8f4b24e8
 i18n_hash_version: 2
-i18n_source_hash: 7e981acf3788
-i18n_provenance: human
-i18n_output_hash: 8ea880e4f4a7
 ---
 
 # Memulai {#getting-started}
@@ -144,7 +144,7 @@ pnpm dev
 | Modalitas | Jumlah | Contoh Alat |
 |----------|-------|---------------|
 | **Gambar** | 117 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
-| **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, preset format |
+| **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, preset format |
 | **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, preset format |
 | **PDF / Dokumen** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
 | **File** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel ke SQL, preset format |

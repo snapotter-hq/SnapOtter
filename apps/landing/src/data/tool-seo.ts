@@ -6667,6 +6667,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "interpolate-video": {
+    searchTitle: "Interpolate Video: Raise Frame Rate to 60 or 120 FPS",
+    longDescription:
+      "Raise a video's frame rate by generating real in-between frames with motion estimation. A 30 fps clip becomes 60 fps, or a 60 fps clip becomes 120, without the duplicated pairs that plain frame-rate conversion leaves behind. Pick an absolute target rate or a 2x/4x multiplier, and keep or raise the quality preset for harder motion. Audio is copied unchanged, so its duration and sync stay put. Interpolation runs on your own SnapOtter server.",
+    useCases: [
+      "Turn 24 or 30 fps footage into 60 fps for smoother slow motion",
+      "Lift a 60 fps game capture to 120 fps for a high refresh display",
+      "Make an animation or stop-motion clip read smoother without re-timing the audio",
+      "Even out motion in a screen recording before a presentation",
+    ],
+    features: [
+      "Motion-compensated interpolation with a standard or high quality preset",
+      "Absolute target frame rate from 1 to 240 fps",
+      "2x and 4x multipliers that read the source frame rate for you",
+      "Keeps the source container and copies the audio track, so sync does not move",
+      "Batch several clips at once",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Change FPS?",
+        a: "Change FPS drops or duplicates whole frames, which is instant and exact but adds no motion detail. Interpolation estimates motion between frames and creates new ones, so 30 to 60 looks smoother. It costs far more CPU.",
+      },
+      {
+        q: "Will the audio stay in sync?",
+        a: "Yes. The audio stream is copied, not resampled, and the output keeps the source duration. The video timeline is resampled in place, so nothing shifts.",
+      },
+      {
+        q: "Why does interpolation smear around some edges?",
+        a: "Motion estimation has no reliable answer where one object passes in front of another or at a hard cut. The high preset searches wider and often helps, but occlusion and fast cuts can still ghost.",
+      },
+    ],
+  },
   "video-color": {
     searchTitle: "Adjust Video Brightness Contrast Saturation",
     longDescription:

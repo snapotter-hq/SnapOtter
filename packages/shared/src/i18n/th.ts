@@ -1088,6 +1088,10 @@ export const th: TranslationKeys = {
       name: "เปลี่ยน FPS",
       description: "เปลี่ยนอัตราเฟรมของวิดีโอ",
     },
+    "interpolate-video": {
+      name: "แทรกเฟรมวิดีโอ",
+      description: "เพิ่มอัตราเฟรมด้วยการสร้างเฟรมคั่นกลางใหม่",
+    },
     "video-color": {
       name: "สีวิดีโอ",
       description: "ปรับความสว่าง คอนทราสต์ ความอิ่มตัวของสี และแกมมา",
@@ -3852,6 +3856,20 @@ export const th: TranslationKeys = {
       submitBatch: "เปลี่ยน FPS ({count} ไฟล์)",
       progressLabel: "กำลังเปลี่ยน FPS",
     },
+    "interpolate-video": {
+      mode: "อัตราเฟรม",
+      modeFps: "FPS เป้าหมาย",
+      modeMultiplier: "ตัวคูณ",
+      fps: "เฟรมต่อวินาทีเป้าหมาย",
+      multiplier: "ตัวคูณอัตราเฟรม",
+      quality: "คุณภาพ",
+      qualityStandard: "มาตรฐาน",
+      qualityHigh: "สูง (ช้ากว่า)",
+      hint: "สร้างเฟรมคั่นกลางจริงพร้อมชดเชยการเคลื่อนไหว ช้ากว่าการเปลี่ยน FPS มาก",
+      submit: "แทรกเฟรม",
+      submitBatch: "แทรกเฟรม ({count} ไฟล์)",
+      progressLabel: "กำลังแทรกเฟรม",
+    },
     "video-color": {
       brightness: "ความสว่าง",
       contrast: "คอนทราสต์",
@@ -6564,6 +6582,7 @@ export const th: TranslationKeys = {
       SELF_DELETE: "คุณลบบัญชีของตัวเองไม่ได้",
       SELF_DEMOTE: "คุณถอนบทบาทผู้ดูแลระบบของตัวเองไม่ได้",
       SELF_LOCKOUT: "การเปลี่ยนแปลงนี้จะทำให้คุณเข้าใช้งานไม่ได้",
+      SOURCE_FPS_UNKNOWN: "อ่านอัตราเฟรมต้นฉบับไม่ได้ เลือกอัตราเป้าหมายแทนตัวคูณ",
       SETTING_DECRYPTION_FAILED: "อ่านการตั้งค่านี้ไม่ได้ ใส่ค่าอีกครั้ง",
       STAGED_DISCARD_FAILED:
         "ทิ้งไฟล์ที่พักไว้ไม่สำเร็จ รีเฟรชหน้าแล้วลองอีกครั้ง หากยังล้มเหลว ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบบันทึก",

@@ -1101,6 +1101,10 @@ export const ptBR: TranslationKeys = {
       name: "Alterar FPS",
       description: "Altere a taxa de quadros de um vídeo",
     },
+    "interpolate-video": {
+      name: "Interpolar vídeo",
+      description: "Aumente a taxa de quadros gerando novos quadros intermediários",
+    },
     "video-color": {
       name: "Cor do Vídeo",
       description: "Ajuste brilho, contraste, saturação e gama",
@@ -3931,6 +3935,20 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Alterar FPS ({count} arquivos)",
       progressLabel: "Alterando FPS",
     },
+    "interpolate-video": {
+      mode: "Taxa de quadros",
+      modeFps: "FPS de destino",
+      modeMultiplier: "Multiplicador",
+      fps: "Quadros por segundo de destino",
+      multiplier: "Multiplicador da taxa de quadros",
+      quality: "Qualidade",
+      qualityStandard: "Padrão",
+      qualityHigh: "Alta (mais lento)",
+      hint: "Gera quadros intermediários reais com compensação de movimento. Muito mais lento que Alterar FPS.",
+      submit: "Interpolar",
+      submitBatch: "Interpolar ({count} arquivos)",
+      progressLabel: "Interpolando quadros",
+    },
     "video-color": {
       brightness: "Brilho",
       contrast: "Contraste",
@@ -6729,6 +6747,8 @@ export const ptBR: TranslationKeys = {
       SELF_DELETE: "Você não pode excluir sua própria conta.",
       SELF_DEMOTE: "Você não pode remover sua própria função de administrador.",
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
+      SOURCE_FPS_UNKNOWN:
+        "Não foi possível ler a taxa de quadros de origem. Escolha uma taxa alvo em vez de um multiplicador.",
       SETTING_DECRYPTION_FAILED: "Não foi possível ler esta configuração. Insira-a novamente.",
       STAGED_DISCARD_FAILED:
         "Não foi possível descartar o arquivo preparado. Atualize a página e tente de novo; se o problema continuar, peça ao administrador do servidor para verificar os registros.",

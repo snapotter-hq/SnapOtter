@@ -87,6 +87,9 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
   "change-fps": lazy(() =>
     import("./change-fps-settings").then((m) => ({ default: m.ChangeFpsControls })),
   ),
+  "interpolate-video": lazy(() =>
+    import("./interpolate-video-settings").then((m) => ({ default: m.InterpolateVideoControls })),
+  ),
   "video-color": lazy(() =>
     import("./video-color-settings").then((m) => ({ default: m.VideoColorControls })),
   ),

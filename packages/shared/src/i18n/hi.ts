@@ -872,6 +872,10 @@ export const hi: TranslationKeys = {
       name: "FPS बदलें",
       description: "वीडियो की फ़्रेम रेट बदलें",
     },
+    "interpolate-video": {
+      name: "वीडियो इंटरपोलेशन",
+      description: "नए बीच के फ़्रेम बनाकर फ़्रेम दर बढ़ाएँ",
+    },
     "video-color": {
       name: "वीडियो रंग",
       description: "ब्राइटनेस, कंट्रास्ट, सैचुरेशन, और गामा समायोजित करें",
@@ -3663,6 +3667,20 @@ export const hi: TranslationKeys = {
       submitBatch: "FPS बदलें ({count} फ़ाइलें)",
       progressLabel: "FPS बदल रहा है",
     },
+    "interpolate-video": {
+      mode: "फ़्रेम दर",
+      modeFps: "लक्ष्य FPS",
+      modeMultiplier: "गुणक",
+      fps: "लक्ष्य फ़्रेम प्रति सेकंड",
+      multiplier: "फ़्रेम दर गुणक",
+      quality: "गुणवत्ता",
+      qualityStandard: "मानक",
+      qualityHigh: "उच्च (धीमा)",
+      hint: "गति क्षतिपूर्ति के साथ असली बीच के फ़्रेम बनाता है। FPS बदलें की तुलना में बहुत धीमा है।",
+      submit: "इंटरपोलेट करें",
+      submitBatch: "इंटरपोलेट करें ({count} फ़ाइलें)",
+      progressLabel: "फ़्रेम इंटरपोलेट हो रहे हैं",
+    },
     "video-color": {
       brightness: "चमक",
       contrast: "कंट्रास्ट",
@@ -6409,6 +6427,7 @@ export const hi: TranslationKeys = {
       SELF_DELETE: "आप अपना खुद का खाता नहीं हटा सकते।",
       SELF_DEMOTE: "आप अपनी खुद की एडमिनिस्ट्रेटर भूमिका नहीं हटा सकते।",
       SELF_LOCKOUT: "इस बदलाव से आप खुद लॉक आउट हो जाएँगे।",
+      SOURCE_FPS_UNKNOWN: "स्रोत फ़्रेम दर पढ़ी नहीं जा सकी। गुणक के बजाय लक्ष्य फ़्रेम दर चुनें।",
       SETTING_DECRYPTION_FAILED: "यह सेटिंग पढ़ी नहीं जा सकी। इसे फिर से दर्ज करें।",
       STAGED_DISCARD_FAILED:
         "स्टेज की गई फ़ाइल को छोड़ा नहीं जा सका। पेज रीफ़्रेश करें और फिर से कोशिश करें; अगर समस्या बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जाँचने के लिए कहें।",

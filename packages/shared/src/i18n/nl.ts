@@ -1104,6 +1104,10 @@ export const nl: TranslationKeys = {
       name: "FPS wijzigen",
       description: "Wijzig de framesnelheid van een video",
     },
+    "interpolate-video": {
+      name: "Video interpoleren",
+      description: "Verhoog de framerate met nieuw berekende tussenframes",
+    },
     "video-color": {
       name: "Videokleur",
       description: "Pas helderheid, contrast, verzadiging en gamma aan",
@@ -3946,6 +3950,20 @@ export const nl: TranslationKeys = {
       submitBatch: "FPS wijzigen ({count} bestanden)",
       progressLabel: "FPS wijzigen",
     },
+    "interpolate-video": {
+      mode: "Framerate",
+      modeFps: "Doel-FPS",
+      modeMultiplier: "Vermenigvuldiger",
+      fps: "Doel frames per seconde",
+      multiplier: "Framerate-vermenigvuldiger",
+      quality: "Kwaliteit",
+      qualityStandard: "Standaard",
+      qualityHigh: "Hoog (langzamer)",
+      hint: "Maakt echte tussenframes met bewegingscompensatie. Veel langzamer dan FPS wijzigen.",
+      submit: "Interpoleren",
+      submitBatch: "Interpoleren ({count} bestanden)",
+      progressLabel: "Frames interpoleren",
+    },
     "video-color": {
       brightness: "Helderheid",
       contrast: "Contrast",
@@ -6741,6 +6759,8 @@ export const nl: TranslationKeys = {
       SELF_DELETE: "Je kunt je eigen account niet verwijderen.",
       SELF_DEMOTE: "Je kunt je eigen beheerdersrol niet verwijderen.",
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
+      SOURCE_FPS_UNKNOWN:
+        "De framerate van de bron kon niet worden gelezen. Kies een doelframerate in plaats van een vermenigvuldiger.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
       STAGED_DISCARD_FAILED:
         "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",

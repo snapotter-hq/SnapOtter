@@ -1109,6 +1109,10 @@ export const fr: TranslationKeys = {
       name: "Modifier les fps",
       description: "Modifiez la fréquence d’images d’une vidéo",
     },
+    "interpolate-video": {
+      name: "Interpoler une vidéo",
+      description: "Augmenter la fréquence d’images en générant de nouvelles images intermédiaires",
+    },
     "video-color": {
       name: "Couleur vidéo",
       description: "Ajustez la luminosité, le contraste, la saturation et le gamma",
@@ -3951,6 +3955,20 @@ export const fr: TranslationKeys = {
       submitBatch: "Modifier le FPS ({count} fichiers)",
       progressLabel: "Modification du FPS",
     },
+    "interpolate-video": {
+      mode: "Fréquence d’images",
+      modeFps: "Images par seconde cible",
+      modeMultiplier: "Multiplicateur",
+      fps: "Images par seconde cibles",
+      multiplier: "Multiplicateur de fréquence",
+      quality: "Qualité",
+      qualityStandard: "Standard",
+      qualityHigh: "Élevée (plus lent)",
+      hint: "Génère de vraies images intermédiaires avec compensation de mouvement. Bien plus lent que Modifier le FPS.",
+      submit: "Interpoler",
+      submitBatch: "Interpoler ({count} fichiers)",
+      progressLabel: "Interpolation des images",
+    },
     "video-color": {
       brightness: "Luminosité",
       contrast: "Contraste",
@@ -6763,6 +6781,8 @@ export const fr: TranslationKeys = {
       SELF_DELETE: "Vous ne pouvez pas supprimer votre propre compte.",
       SELF_DEMOTE: "Vous ne pouvez pas retirer votre propre rôle d'administrateur.",
       SELF_LOCKOUT: "Cette modification vous verrouillerait l'accès.",
+      SOURCE_FPS_UNKNOWN:
+        "La cadence source n’a pas pu être lue. Choisissez une fréquence d’images cible au lieu d’un multiplicateur.",
       SETTING_DECRYPTION_FAILED: "Ce paramètre n'a pas pu être lu. Saisissez-le à nouveau.",
       STAGED_DISCARD_FAILED:
         "Le fichier en attente n'a pas pu être supprimé. Actualisez la page et réessayez ; si le problème persiste, demandez à l'administrateur de votre serveur de consulter les journaux.",

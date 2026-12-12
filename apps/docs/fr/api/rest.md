@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 0ec58776972b
-i18n_provenance: human
-i18n_output_hash: 6b5d0d99cb0c
+i18n_source_hash: 1a091ab27f44
+i18n_provenance: machine
+i18n_output_hash: fc9f3af8759b
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Les clés sont préfixées par `si_` et stockées sous forme de hachages scrypt 
 
 Lorsque l'authentification multifacteur est activée pour un utilisateur, `POST /api/auth/login` renvoie `{"requiresMfa":true,"mfaToken":"..."}` au lieu d'un jeton de session. Envoyez ce `mfaToken` accompagné d'un code TOTP ou d'un code de récupération à `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` renvoie `authEnabled`, `libraryEnabled` et `ssoEnforced` sur chaque instance. OIDC ajoute `oidcEnabled`, `oidcProviderName` (null s'il n'est pas défini) et `oidcLoginUrl` uniquement lorsque OIDC est activé. SAML ajoute `samlEnabled`, `samlProviderName` et `samlLoginUrl` uniquement lorsque SAML est activé et sous licence. `defaultCredentialsActive` n'est présent que lorsque l'authentification est activée. `ssoEnforced` reste false sauf si l'instance est sous licence pour l'application du SSO. `libraryEnabled` vaut false sur une instance sans connexion dont le rôle anonyme restreint n'a pas de bibliothèque de fichiers partagée. `anonymousRole` et `anonymousPermissions` n'apparaissent que lorsque l'authentification est désactivée, pour que l'application web connaisse le rôle réel de l'utilisateur synthétique et ses permissions. `authOptional` vaut true lorsque l'application reste ouverte sans connexion et affiche toujours une entrée de connexion ; sur une instance optionnelle, `anonymousRole` et `anonymousPermissions` décrivent l'utilisateur anonyme jusqu'à ce que quelqu'un se connecte.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Autorisations {#permissions}
 
@@ -290,6 +290,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `crop-video` | Rogner une vidéo | `width`, `height`, `x`, `y` |
 | `rotate-video` | Pivoter une vidéo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Modifier les images par seconde | `fps` (1-120) |
+| `interpolate-video` | Interpoler une vidéo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Couleur de la vidéo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Vitesse de la vidéo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverser une vidéo | - (max 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S`) |

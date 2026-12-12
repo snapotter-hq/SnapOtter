@@ -1052,6 +1052,10 @@ export const ko: TranslationKeys = {
       name: "프레임 레이트 변경",
       description: "동영상의 프레임 레이트 변경",
     },
+    "interpolate-video": {
+      name: "비디오 보간",
+      description: "새 중간 프레임을 생성해 프레임 레이트를 높입니다",
+    },
     "video-color": {
       name: "동영상 색상",
       description: "밝기, 대비, 채도, 감마 조정",
@@ -3850,6 +3854,20 @@ export const ko: TranslationKeys = {
       submitBatch: "FPS 변경 ({count}개 파일)",
       progressLabel: "FPS 변경 중",
     },
+    "interpolate-video": {
+      mode: "프레임 레이트",
+      modeFps: "목표 FPS",
+      modeMultiplier: "배율",
+      fps: "목표 초당 프레임",
+      multiplier: "프레임 레이트 배율",
+      quality: "품질",
+      qualityStandard: "표준",
+      qualityHigh: "높음 (느림)",
+      hint: "움직임 보정으로 실제 중간 프레임을 만듭니다. FPS 변경보다 훨씬 느립니다.",
+      submit: "보간",
+      submitBatch: "보간 ({count}개 파일)",
+      progressLabel: "프레임 보간 중",
+    },
     "video-color": {
       brightness: "밝기",
       contrast: "대비",
@@ -6608,6 +6626,8 @@ export const ko: TranslationKeys = {
       SELF_DELETE: "자신의 계정은 삭제할 수 없습니다.",
       SELF_DEMOTE: "자신의 관리자 역할은 제거할 수 없습니다.",
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
+      SOURCE_FPS_UNKNOWN:
+        "원본 프레임 레이트를 읽을 수 없습니다. 배율 대신 목표 프레임 레이트를 선택하세요.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
       STAGED_DISCARD_FAILED:
         "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",

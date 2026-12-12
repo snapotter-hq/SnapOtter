@@ -1089,6 +1089,10 @@ export const es: TranslationKeys = {
       name: "Cambiar FPS",
       description: "Cambia la velocidad de fotogramas de un vídeo",
     },
+    "interpolate-video": {
+      name: "Interpolar video",
+      description: "Aumenta la tasa de fotogramas generando fotogramas intermedios nuevos",
+    },
     "video-color": {
       name: "Color de vídeo",
       description: "Ajusta brillo, contraste, saturación y gamma",
@@ -3923,6 +3927,20 @@ export const es: TranslationKeys = {
       submitBatch: "Cambiar FPS ({count} archivos)",
       progressLabel: "Cambiando FPS",
     },
+    "interpolate-video": {
+      mode: "Tasa de fotogramas",
+      modeFps: "FPS de destino",
+      modeMultiplier: "Multiplicador",
+      fps: "Fotogramas por segundo de destino",
+      multiplier: "Multiplicador de tasa de fotogramas",
+      quality: "Calidad",
+      qualityStandard: "Estándar",
+      qualityHigh: "Alta (más lento)",
+      hint: "Genera fotogramas intermedios reales con compensación de movimiento. Es mucho más lento que Cambiar FPS.",
+      submit: "Interpolar",
+      submitBatch: "Interpolar ({count} archivos)",
+      progressLabel: "Interpolando fotogramas",
+    },
     "video-color": {
       brightness: "Brillo",
       contrast: "Contraste",
@@ -6731,6 +6749,8 @@ export const es: TranslationKeys = {
       SELF_DELETE: "No puedes eliminar tu propia cuenta.",
       SELF_DEMOTE: "No puedes quitarte a ti mismo el rol de administrador.",
       SELF_LOCKOUT: "Este cambio te bloquearía el acceso.",
+      SOURCE_FPS_UNKNOWN:
+        "No se pudo leer la tasa de fotogramas de origen. Elige una tasa de destino en lugar de un multiplicador.",
       SETTING_DECRYPTION_FAILED: "No se pudo leer este ajuste. Introdúcelo de nuevo.",
       STAGED_DISCARD_FAILED:
         "No se pudo descartar el archivo preparado. Actualiza la página y vuelve a intentarlo; si sigue fallando, pide al administrador de tu servidor que revise los registros.",
