@@ -71,8 +71,10 @@ If `RELEASE_TOKEN` is missing, the workflow falls back to the default token, the
    If the release changes the image's base Python packages or interpreter version, the `/opt/venv/.venv-version` stamp moves, and the first start reseeds `/data/ai/venv` and resets installed AI bundles. Call that out in the release's Upgrade Notes so upgraders know to reinstall their bundles from Settings → AI Features, and point at the deployment guide's "AI bundles after an image upgrade" section (`apps/docs/guide/deployment.md`).
 3. Dispatch the workflow:
    ```bash
-   gh workflow run release.yml --repo snapotter-hq/SnapOtter
+   gh workflow run release.yml --repo snapotter-hq/SnapOtter \
+     -f expected_version=2.5.0
    ```
+   `expected_version` is optional. When you pass it, the run first computes the version from the commits with a dry run and stops before any tag if they differ. Omit it to accept whatever Conventional Commits produces. A `!` before the colon (`feat!:`, `fix!:`) counts as a breaking change and bumps the major version.
    Or from the Actions tab: **Release → Run workflow**.
 4. Watch the run. Once `release` finishes, the run pauses at `publish-approval` while `prebuilt` and `archive-security` carry on without intervention.
 
