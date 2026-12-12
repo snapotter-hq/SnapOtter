@@ -1,6 +1,5 @@
 import path from "node:path";
-import type { Page } from "@playwright/test";
-import { expect, test, uploadTestImage, waitForProcessing } from "./helpers";
+import { expect, test, uploadTestImage, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // GUI E2E: Format & Conversion Tools
@@ -11,7 +10,7 @@ import { expect, test, uploadTestImage, waitForProcessing } from "./helpers";
 // A tool page renders its settings panel (and submit button) only after a file
 // is present; before upload it shows just the full-width dropzone. svg-to-raster
 // accepts only SVG and pdf-to-image only PDF, so the default PNG from
-// uploadTestImage gets filtered out. uploadFixture uploads a matching file.
+// uploadTestImage gets filtered out. uploadViaDropzone uploads a matching file.
 const SVG_FIXTURE = path.join(
   process.cwd(),
   "tests",
@@ -29,19 +28,6 @@ const PDF_FIXTURE = path.join(
   "test-3page.pdf",
 );
 
-async function uploadFixture(page: Page, filePath: string): Promise<void> {
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-  if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await uploadButton.click();
-  } else {
-    await page.locator("[class*='border-dashed']").first().click();
-  }
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(filePath);
-  await page.waitForTimeout(500);
-}
-
 test.describe("GUI Format & Conversion Tools", () => {
   // ========================================================================
   // SVG TO RASTER
@@ -55,14 +41,14 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows settings section", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
       await expect(page.getByText("Settings").first()).toBeVisible();
     });
 
     test("submit button uses data-testid", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
       // Settings (and the submit button) render only after an SVG is uploaded.
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
       await expect(page.getByTestId("svg-to-raster-submit")).toBeVisible();
     });
 
@@ -70,7 +56,7 @@ test.describe("GUI Format & Conversion Tools", () => {
       loggedInPage: page,
     }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await expect(page.getByRole("button", { name: "Scale Factor" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Custom Size" })).toBeVisible();
@@ -78,7 +64,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows DPI preset buttons", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await expect(page.getByRole("button", { name: "72" })).toBeVisible();
       await expect(page.getByRole("button", { name: "96" })).toBeVisible();
@@ -88,7 +74,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows format buttons (png, jpg, webp, avif, etc.)", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await expect(page.getByRole("button", { name: /^png$/i })).toBeVisible();
       await expect(page.getByRole("button", { name: /^jpg$/i })).toBeVisible();
@@ -97,7 +83,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows background mode buttons (Transparent / Color)", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await expect(page.getByRole("button", { name: "Transparent" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Color" })).toBeVisible();
@@ -105,7 +91,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("color mode shows color presets when selected", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Color" }).click();
       // Should show white and black color buttons
@@ -115,7 +101,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("custom size mode shows width and height inputs", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Custom Size" }).click();
       await expect(page.locator("#svg-custom-width")).toBeVisible();
@@ -126,7 +112,7 @@ test.describe("GUI Format & Conversion Tools", () => {
       await page.goto("/image/svg-to-raster");
 
       // Scale presets require an SVG file to detect dimensions; upload a test SVG
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Scale Factor" }).click();
       // Scale presets should be visible (0.5x, 1x, 2x, 3x, 4x)
@@ -335,13 +321,10 @@ test.describe("GUI Format & Conversion Tools", () => {
       await page.goto("/image/gif-tools");
 
       // Speed mode requires an animated GIF (disabled for static images)
-      const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.locator("[class*='border-dashed']").first().click();
-      const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles(
+      await uploadViaDropzone(
+        page,
         path.join(process.cwd(), "tests", "fixtures", "image", "valid", "animated.gif"),
       );
-      await page.waitForTimeout(500);
 
       await page.getByRole("button", { name: "Speed" }).first().click();
       await expect(page.getByText(/speed/i).first()).toBeVisible();
@@ -351,13 +334,10 @@ test.describe("GUI Format & Conversion Tools", () => {
       await page.goto("/image/gif-tools");
 
       // Extract mode requires an animated GIF (disabled for static images)
-      const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.locator("[class*='border-dashed']").first().click();
-      const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles(
+      await uploadViaDropzone(
+        page,
         path.join(process.cwd(), "tests", "fixtures", "image", "valid", "animated.gif"),
       );
-      await page.waitForTimeout(500);
 
       await page.getByRole("button", { name: "Extract" }).first().click();
       await expect(page.getByText(/format/i).first()).toBeVisible();
@@ -495,13 +475,13 @@ test.describe("GUI Format & Conversion Tools", () => {
 
       // pdf-to-image uses the custom-results display mode: the settings panel
       // mounts only after a PDF is uploaded (before that it shows the dropzone).
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
       await expect(page.getByText("Settings").first()).toBeVisible();
     });
 
     test("shows format options", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       // Format options from pdf-to-image-settings.tsx
       await expect(page.getByText(/format/i).first()).toBeVisible();
@@ -509,7 +489,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows DPI presets", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       // DPI buttons from pdf-to-image-settings.tsx
       await expect(page.getByText(/dpi|resolution/i).first()).toBeVisible();
@@ -517,14 +497,14 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("submit button uses data-testid", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.getByTestId("pdf-to-image-submit")).toBeVisible();
     });
 
     test("shows all format buttons", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.getByText("Output Format")).toBeVisible();
       await expect(page.getByRole("button", { name: "PNG" }).first()).toBeVisible();
@@ -534,7 +514,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows DPI preset buttons", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.getByText("Resolution (DPI)")).toBeVisible();
       await expect(page.getByRole("button", { name: "72" }).first()).toBeVisible();
@@ -545,7 +525,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows color mode buttons", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.getByText("Color Mode")).toBeVisible();
       await expect(page.getByRole("button", { name: "Color" }).first()).toBeVisible();
@@ -555,7 +535,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows pages input field", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.locator("#pdf-pages")).toBeVisible();
     });
@@ -578,7 +558,7 @@ test.describe("GUI Format & Conversion Tools", () => {
 
     test("shows Custom DPI button", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await expect(page.getByRole("button", { name: "Custom" }).first()).toBeVisible();
     });
