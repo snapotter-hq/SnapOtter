@@ -1,9 +1,9 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_hash_version: 2
-i18n_output_hash: 147eb10dd0a1
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 936e0e46e961
+i18n_hash_version: 2
 ---
 
 # REST API 레퍼런스 {#rest-api-reference}
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | 도구 ID | 이름 | 주요 설정 |
 |---------|------|-------------|
-| `resize` | 크기 조정 | `width`, `height`, `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset`(소셜 미디어 캔버스 ID 23개), `background`(contain용 16진수 여백 색상) |
+| `resize` | 크기 조정 | `width`, `height`(픽셀 또는 `unit`이 `cm`/`mm`/`in`일 때 실제 크기), `unit`(`px`/`cm`/`mm`/`in`), `dpi`(1-2400, 기본 300), `fit`(cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset`(소셜 미디어 캔버스 ID 23개), `background`(contain용 16진수 여백 색상) |
 | `crop` | 자르기 | `left`, `top`, `width`, `height`, `unit`(px/percent) |
 | `document-scanner` | 문서 스캔 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 회전 및 뒤집기 | `angle`, `horizontal`(bool), `vertical`(bool), `transparent`(bool; PNG/WebP/AVIF/TIFF/JXL만, JPEG/GIF는 검정 유지) |

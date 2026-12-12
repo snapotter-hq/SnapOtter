@@ -1,14 +1,14 @@
 ---
-description: "ピクセル、パーセンテージ、またはフィットモードで画像をリサイズします。"
-i18n_source_hash: 156bd44896ea
+description: "ピクセル、パーセンテージ、選択した DPI での物理サイズ、またはフィットモードで画像をリサイズします。"
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 0f447e00c6c2
+i18n_output_hash: ee070a7a7920
 i18n_hash_version: 2
 ---
 
 # 画像リサイズ {#resize}
 
-正確なピクセル寸法、パーセンテージによる拡大縮小率、または画像をターゲット寸法にどう適応させるかを制御するフィットモードを指定して、画像をリサイズします。
+正確なピクセル寸法、選択した DPI でのセンチメートル・ミリメートル・インチ単位の物理サイズ、パーセンテージによる拡大縮小率、または画像をターゲット寸法にどう適応させるかを制御するフィットモードを指定して、画像をリサイズします。
 
 ## API エンドポイント {#api-endpoint}
 
@@ -20,8 +20,10 @@ i18n_hash_version: 2
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | ターゲット幅（ピクセル、最大 16383） |
-| height | integer | No | - | ターゲット高さ（ピクセル、最大 16383） |
+| width | number | No | - | `unit` が `px` の場合はピクセル単位のターゲット幅（最大 16383）、それ以外は選択した単位の物理サイズ |
+| height | number | No | - | `unit` が `px` の場合はピクセル単位のターゲット高さ（最大 16383）、それ以外は選択した単位の物理サイズ |
+| unit | string | No | `"px"` | `width` と `height` の単位: `px`、`cm`、`mm`、`in`。物理単位は `dpi` でピクセルに変換され、`percentage` や `preset` とは組み合わせられません |
+| dpi | integer | No | `300` | 物理単位の変換に使用され、出力に書き込まれる印刷解像度（1〜2400） |
 | fit | string | No | `"contain"` | 画像を寸法にどう合わせるか: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | 画像がターゲットより小さい場合に拡大を防ぐ |
 | percentage | number | No | - | パーセンテージでスケールする（例: 半分のサイズなら 50） |
@@ -52,6 +54,14 @@ i18n_hash_version: 2
 - Pinterest: `pinterest-pin`
 - Threads: `threads-post-image`
 
+### 物理サイズ {#physical-sizes}
+
+`unit` を `cm`、`mm`、`in` に設定すると、`width` と `height` をピクセルグリッドではなく印刷サイズとして指定できます。各辺は `dpi` で `Math.round` によりピクセルに変換されるため、300 DPI の 3.5 cm は 413 px になります。一方の寸法を指定すると、もう一方はピクセルモードと同様に元画像のアスペクト比に従います。
+
+物理モードでは、16383 ピクセルの辺の上限と合計ピクセル上限を、送信した数値ではなく変換後のサイズに適用します。DPI を出力の密度タグに書き込むため、ファイルは指定したサイズで印刷されます。`dpi` のデフォルトは 300 で、1〜2400 の整数を受け付けます。
+
+物理サイズは `percentage` や `preset` と組み合わせられません。また、アニメーション APNG、複数ページの TIFF、密度タグを保存できない出力形式（WebP、GIF、AVIF、JXL）では拒否されます。先にファイルを PNG、JPEG、TIFF に変換するか、ピクセルでリサイズしてください。
+
 ## リクエスト例 {#example-request}
 
 ```bash
@@ -68,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+印刷サイズにリサイズ:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## レスポンス例 {#example-response}

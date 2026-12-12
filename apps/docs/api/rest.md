@@ -164,7 +164,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media canvas ids), `background` (hex padding colour for contain) |
+| `resize` | Resize | `width`, `height` (pixels, or a physical size when `unit` is `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, default 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media canvas ids), `background` (hex padding colour for contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Scan Document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; PNG/WebP/AVIF/TIFF/JXL only, JPEG/GIF stay black) |

@@ -1,9 +1,9 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_hash_version: 2
-i18n_output_hash: 8c739fd37e00
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: e0568e03a4ef
+i18n_hash_version: 2
 ---
 
 # REST-API-Referenz {#rest-api-reference}
@@ -168,7 +168,7 @@ Kompressions-Presets funktionieren genauso. `compress-image-to-20kb`, `compress-
 
 | Tool-ID | Name | Wichtige Einstellungen |
 |---------|------|-------------|
-| `resize` | Größe ändern | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 Social-Media-Zeichenflächen-IDs), `background` (Hex-Farbe für den Rand bei contain) |
+| `resize` | Größe ändern | `width`, `height` (Pixel oder eine physische Größe, wenn `unit` gleich `cm`/`mm`/`in` ist), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, Standard 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 Social-Media-Zeichenflächen-IDs), `background` (Hex-Farbe für den Rand bei contain) |
 | `crop` | Zuschneiden | `left`, `top`, `width`, `height`, `unit` (px/Prozent) |
 | `document-scanner` | Dokument scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Drehen & Spiegeln | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; nur PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF bleiben schwarz) |

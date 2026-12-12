@@ -1,9 +1,9 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_hash_version: 2
-i18n_output_hash: 6b89bf32fa77
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: eb1f2ad07854
+i18n_hash_version: 2
 ---
 
 # REST API 參考 {#rest-api-reference}
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `resize` | 調整大小 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 個社群媒體畫布 ID）、`background`（contain 用的十六進位填充顏色） |
+| `resize` | 調整大小 | `width`、`height`（像素，或當 `unit` 為 `cm`/`mm`/`in` 時的實體尺寸）、`unit`（`px`/`cm`/`mm`/`in`）、`dpi`（1-2400，預設 300）、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 個社群媒體畫布 ID）、`background`（contain 用的十六進位填充顏色） |
 | `crop` | 裁切 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
 | `document-scanner` | 掃描文件 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 旋轉與翻轉 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；僅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |

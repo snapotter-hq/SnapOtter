@@ -1,9 +1,9 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_hash_version: 2
-i18n_output_hash: d2a1ccfc2ed3
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: a5a52e3a7515
+i18n_hash_version: 2
 ---
 
 # Tài liệu tham khảo REST API {#rest-api-reference}
@@ -168,7 +168,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID canvas mạng xã hội), `background` (màu đệm hex cho contain) |
+| `resize` | Đổi kích thước | `width`, `height` (pixel, hoặc kích thước vật lý khi `unit` là `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, mặc định 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID canvas mạng xã hội), `background` (màu đệm hex cho contain) |
 | `crop` | Cắt | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Quét tài liệu | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; chỉ PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF vẫn đen) |

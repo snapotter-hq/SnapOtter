@@ -1,14 +1,14 @@
 ---
-description: "Ubah ukuran gambar berdasarkan piksel, persentase, atau dengan mode fit."
-i18n_source_hash: 156bd44896ea
+description: "Ubah ukuran gambar berdasarkan piksel, persentase, ukuran fisik pada DPI pilihan, atau dengan mode fit."
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 1239aea9fc48
+i18n_output_hash: c0051149530a
 i18n_hash_version: 2
 ---
 
 # Ubah Ukuran Gambar {#resize}
 
-Ubah ukuran gambar dengan menentukan dimensi piksel persis, faktor skala persentase, atau mode fit yang mengontrol bagaimana gambar menyesuaikan dengan dimensi target.
+Ubah ukuran gambar dengan menentukan dimensi piksel persis, ukuran fisik dalam sentimeter, milimeter, atau inci pada DPI pilihan, faktor skala persentase, atau mode fit yang mengontrol bagaimana gambar menyesuaikan dengan dimensi target.
 
 ## API Endpoint {#api-endpoint}
 
@@ -20,8 +20,10 @@ Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Lebar target dalam piksel (maks 16383) |
-| height | integer | No | - | Tinggi target dalam piksel (maks 16383) |
+| width | number | No | - | Lebar target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| height | number | No | - | Tinggi target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| unit | string | No | `"px"` | Unit untuk `width` dan `height`: `px`, `cm`, `mm`, atau `in`. Unit fisik dikonversi ke piksel pada `dpi` dan tidak dapat digabungkan dengan `percentage` atau `preset` |
+| dpi | integer | No | `300` | Resolusi cetak yang digunakan untuk mengonversi unit fisik dan ditulis ke output, dari 1 hingga 2400 |
 | fit | string | No | `"contain"` | Bagaimana gambar disesuaikan dengan dimensi: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Cegah pembesaran jika gambar lebih kecil dari target |
 | percentage | number | No | - | Skalakan berdasarkan persentase (mis. 50 untuk setengah ukuran) |
@@ -52,6 +54,14 @@ Setidaknya salah satu dari `width`, `height`, `percentage`, atau `preset` harus 
 - Pinterest: `pinterest-pin`
 - Threads: `threads-post-image`
 
+### Ukuran Fisik {#physical-sizes}
+
+Atur `unit` ke `cm`, `mm`, atau `in` untuk memberikan `width` dan `height` sebagai ukuran cetak, bukan kisi piksel. Setiap sisi dikonversi ke piksel pada `dpi` dengan `Math.round`, jadi 3,5 cm pada 300 DPI menjadi 413 px. Berikan satu dimensi dan dimensi lainnya mengikuti rasio aspek sumber, persis seperti pada mode piksel.
+
+Mode fisik menerapkan batas sisi 16383 piksel dan batas total piksel pada ukuran yang dikonversi, bukan pada angka yang Anda kirim. Mode ini menulis DPI ke tag kepadatan output, sehingga file tercetak pada ukuran yang diminta. `dpi` defaultnya 300 dan menerima bilangan bulat dari 1 hingga 2400.
+
+Ukuran fisik tidak dapat digabungkan dengan `percentage` atau `preset`. Ukuran ini juga ditolak untuk APNG animasi, TIFF multi-halaman, dan format output yang tidak dapat menyimpan tag kepadatan (WebP, GIF, AVIF, JXL). Konversi file ke PNG, JPEG, atau TIFF terlebih dahulu, atau ubah ukuran berdasarkan piksel.
+
 ## Example Request {#example-request}
 
 ```bash
@@ -68,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+Ubah ukuran ke ukuran cetak:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## Example Response {#example-response}

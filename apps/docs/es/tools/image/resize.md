@@ -1,14 +1,14 @@
 ---
-description: "Redimensiona imágenes por píxeles, porcentaje o con modos de ajuste."
-i18n_source_hash: 156bd44896ea
+description: "Redimensiona imágenes por píxeles, porcentaje, tamaño físico con un DPI elegido o con modos de ajuste."
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 309dfa995f17
+i18n_output_hash: a934ae10d8f1
 i18n_hash_version: 2
 ---
 
 # Redimensionar imagen {#resize}
 
-Redimensiona imágenes especificando dimensiones exactas en píxeles, un factor de escala en porcentaje o un modo de ajuste que controla cómo se adapta la imagen a las dimensiones de destino.
+Redimensiona imágenes especificando dimensiones exactas en píxeles, un tamaño físico en centímetros, milímetros o pulgadas con un DPI elegido, un factor de escala en porcentaje o un modo de ajuste que controla cómo se adapta la imagen a las dimensiones de destino.
 
 ## Endpoint de la API {#api-endpoint}
 
@@ -20,8 +20,10 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Ancho de destino en píxeles (máximo 16383) |
-| height | integer | No | - | Alto de destino en píxeles (máximo 16383) |
+| width | number | No | - | Ancho de destino en píxeles cuando `unit` es `px` (máximo 16383), o un tamaño físico en la unidad elegida |
+| height | number | No | - | Alto de destino en píxeles cuando `unit` es `px` (máximo 16383), o un tamaño físico en la unidad elegida |
+| unit | string | No | `"px"` | Unidad para `width` y `height`: `px`, `cm`, `mm` o `in`. Las unidades físicas se convierten a píxeles con `dpi` y no se pueden combinar con `percentage` ni `preset` |
+| dpi | integer | No | `300` | Resolución de impresión usada para convertir las unidades físicas y escrita en la salida, de 1 a 2400 |
 | fit | string | No | `"contain"` | Cómo se ajusta la imagen a las dimensiones: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Evitar el escalado hacia arriba si la imagen es más pequeña que el destino |
 | percentage | number | No | - | Escalar por porcentaje (por ejemplo, 50 para la mitad del tamaño) |
@@ -52,6 +54,14 @@ Un `preset` nombra un lienzo de plataforma y aporta su ancho y alto exactos, as�
 - Pinterest: `pinterest-pin`
 - Threads: `threads-post-image`
 
+### Tamaños físicos {#physical-sizes}
+
+Establece `unit` en `cm`, `mm` o `in` para dar `width` y `height` como un tamaño impreso en lugar de una cuadrícula de píxeles. Cada lado se convierte a píxeles con `dpi` mediante `Math.round`, así que 3,5 cm a 300 DPI son 413 px. Da una dimensión y la otra sigue la relación de aspecto original, igual que en el modo píxeles.
+
+El modo físico aplica el límite de 16383 píxeles por lado y el tope total de píxeles al tamaño convertido, no al número que enviaste. Escribe el DPI en la etiqueta de densidad de la salida, para que el archivo se imprima al tamaño solicitado. `dpi` es 300 por defecto y acepta números enteros de 1 a 2400.
+
+Un tamaño físico no se puede combinar con `percentage` ni `preset`. También se rechaza para APNG animados, TIFF de varias páginas y formatos de salida que no pueden guardar una etiqueta de densidad (WebP, GIF, AVIF, JXL). Convierte el archivo a PNG, JPEG o TIFF primero, o redimensiona por píxeles.
+
 ## Ejemplo de solicitud {#example-request}
 
 ```bash
@@ -68,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+Redimensionar a un tamaño impreso:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## Ejemplo de respuesta {#example-response}

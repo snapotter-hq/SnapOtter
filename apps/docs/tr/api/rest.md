@@ -1,9 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_hash_version: 2
-i18n_output_hash: 7c170618f89e
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 69be49e30202
+i18n_hash_version: 2
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -168,7 +168,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
+| `resize` | Yeniden Boyutlandır | `width`, `height` (piksel veya `unit` `cm`/`mm`/`in` olduğunda fiziksel boyut), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, varsayılan 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
 | `crop` | Kırp | `left`, `top`, `width`, `height`, `unit` (px/yüzde) |
 | `document-scanner` | Belge Tara | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; yalnızca PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siyah kalır) |

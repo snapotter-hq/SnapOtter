@@ -1,9 +1,9 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_hash_version: 2
-i18n_output_hash: f932460b729a
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 61a53a51ba49
+i18n_hash_version: 2
 ---
 
 # REST API-referens {#rest-api-reference}
@@ -168,7 +168,7 @@ Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20k
 
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
-| `resize` | Ändra storlek | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 canvas-ID:n för sociala medier), `background` (hexfärg för utfyllnad vid contain) |
+| `resize` | Ändra storlek | `width`, `height` (pixlar, eller en fysisk storlek när `unit` är `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, standard 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 canvas-ID:n för sociala medier), `background` (hexfärg för utfyllnad vid contain) |
 | `crop` | Beskär | `left`, `top`, `width`, `height`, `unit` (px/procent) |
 | `document-scanner` | Skanna dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotera och vänd | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; endast PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF förblir svarta) |

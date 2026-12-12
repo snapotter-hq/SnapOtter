@@ -1,9 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_hash_version: 2
-i18n_output_hash: d4aae6d4123c
-i18n_source_hash: ce5056a834fa
+i18n_source_hash: 00a7a9da6483
 i18n_provenance: human
+i18n_output_hash: 88fc451b59c9
+i18n_hash_version: 2
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -168,7 +168,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
+| `resize` | Formaat wijzigen | `width`, `height` (pixels, of een fysieke afmeting wanneer `unit` `cm`/`mm`/`in` is), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, standaard 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
 | `crop` | Bijsnijden | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Document scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; alleen PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF blijven zwart) |
