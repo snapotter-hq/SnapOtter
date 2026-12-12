@@ -12,6 +12,7 @@
  *   - a storage listing failure aborts before any delete
  *   - dry run reports candidates and deletes nothing
  *   - 0 grace hours disables the sweep
+ *   - a stale thumbnail staging file is swept regardless of rows (#6054)
  */
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -101,6 +102,14 @@ async function makeBlob(storedName: string, mtimeMs: number): Promise<void> {
 async function makeThumbnail(storedName: string, mtimeMs: number): Promise<void> {
   await mkdir(join(testDir, ".thumbs"), { recursive: true });
   await writeAged(join(testDir, ".thumbs", `${storedName}.thumb.jpg`), mtimeMs);
+}
+
+/** A partial thumbnail write: `<storedName>.thumb.jpg.<uuid>.tmp`. */
+async function makeStagingThumbnail(storedName: string, mtimeMs: number): Promise<string> {
+  await mkdir(join(testDir, ".thumbs"), { recursive: true });
+  const name = `${storedName}.thumb.jpg.${randomUUID()}.tmp`;
+  await writeAged(join(testDir, ".thumbs", name), mtimeMs);
+  return name;
 }
 
 describe("library orphan sweep", () => {
@@ -261,5 +270,43 @@ describe("library orphan sweep", () => {
 
     expect(result).toMatchObject({ orphaned: 1, deleted: 1 });
     expect(existsSync(join(testDir, ".thumbs", "stranded.png.thumb.jpg"))).toBe(false);
+  });
+
+  // #6054: a crash between writing the staging file and renaming it leaves
+  // `<storedName>.thumb.jpg.<uuid>.tmp` behind, and listStoredThumbnails never
+  // saw it because it has no `.thumb.jpg` ending.
+  it("deletes a staging thumbnail older than the grace period", async () => {
+    const name = await makeStagingThumbnail("photo.png", NOW - 25 * HOUR);
+
+    const { sweepLibraryOrphans } = await importSweep();
+    const result = await sweepLibraryOrphans({ now: NOW });
+
+    expect(result).toMatchObject({ scanned: 1, orphaned: 1, deleted: 1, failed: 0 });
+    expect(existsSync(join(testDir, ".thumbs", name))).toBe(false);
+  });
+
+  it("keeps a staging thumbnail inside the grace period", async () => {
+    const name = await makeStagingThumbnail("photo.png", NOW - 1 * HOUR);
+
+    const { sweepLibraryOrphans } = await importSweep();
+    const result = await sweepLibraryOrphans({ now: NOW });
+
+    expect(result).toMatchObject({ scanned: 1, orphaned: 0, deleted: 0 });
+    expect(existsSync(join(testDir, ".thumbs", name))).toBe(true);
+  });
+
+  it("deletes an old staging file even when a row references its intended name", async () => {
+    const name = await makeStagingThumbnail("photo.png", NOW - 30 * HOUR);
+    await makeBlob("photo.png", NOW - 30 * HOUR);
+    await makeThumbnail("photo.png", NOW - 30 * HOUR);
+    dbState.rows = [{ storedName: "photo.png" }];
+
+    const { sweepLibraryOrphans } = await importSweep();
+    const result = await sweepLibraryOrphans({ now: NOW });
+
+    expect(result).toMatchObject({ scanned: 3, referenced: 1, orphaned: 1, deleted: 1 });
+    expect(existsSync(join(testDir, ".thumbs", name))).toBe(false);
+    expect(existsSync(join(testDir, ".thumbs", "photo.png.thumb.jpg"))).toBe(true);
+    expect(existsSync(join(testDir, "photo.png"))).toBe(true);
   });
 });
