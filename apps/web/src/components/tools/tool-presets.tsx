@@ -94,7 +94,8 @@ export function useToolPresetBridge(
 }
 
 function isNameTaken(err: unknown): boolean {
-  return err instanceof ToolPresetRequestError && err.code === "PRESET_NAME_TAKEN";
+  // A duplicate name is the one 409 this surface raises.
+  return err instanceof ToolPresetRequestError && err.status === 409;
 }
 
 export function ToolPresetsBar() {

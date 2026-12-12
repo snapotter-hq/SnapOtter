@@ -152,7 +152,7 @@ export async function toolPresetRoutes(app: FastifyInstance): Promise<void> {
       if (isUniqueViolation(err)) {
         return reply.status(409).send({
           error: "A preset with that name already exists for this tool",
-          code: "PRESET_NAME_TAKEN",
+          code: "CONFLICT",
         });
       }
       throw err;
@@ -176,7 +176,7 @@ export async function toolPresetRoutes(app: FastifyInstance): Promise<void> {
 
       const row = await findReachablePreset(user, request.params.id);
       if (!row) {
-        return reply.status(404).send({ error: "Preset not found", code: "PRESET_NOT_FOUND" });
+        return reply.status(404).send({ error: "Preset not found", code: "NOT_FOUND" });
       }
 
       try {
@@ -193,7 +193,7 @@ export async function toolPresetRoutes(app: FastifyInstance): Promise<void> {
         if (isUniqueViolation(err)) {
           return reply.status(409).send({
             error: "A preset with that name already exists for this tool",
-            code: "PRESET_NAME_TAKEN",
+            code: "CONFLICT",
           });
         }
         throw err;
@@ -209,7 +209,7 @@ export async function toolPresetRoutes(app: FastifyInstance): Promise<void> {
 
       const row = await findReachablePreset(user, request.params.id);
       if (!row) {
-        return reply.status(404).send({ error: "Preset not found", code: "PRESET_NOT_FOUND" });
+        return reply.status(404).send({ error: "Preset not found", code: "NOT_FOUND" });
       }
 
       await db.delete(schema.toolPresets).where(eq(schema.toolPresets.id, row.id));

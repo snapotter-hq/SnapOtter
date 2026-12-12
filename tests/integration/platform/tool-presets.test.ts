@@ -261,7 +261,7 @@ describe("tool presets", () => {
     expect(first.status).toBe(201);
     const second = await createPreset(userAToken, body);
     expect(second.status).toBe(409);
-    expect(second.body.code).toBe("PRESET_NAME_TAKEN");
+    expect(second.body.code).toBe("CONFLICT");
   });
 
   it("rejects renaming onto another preset's name", async () => {
@@ -282,7 +282,7 @@ describe("tool presets", () => {
       payload: { name: "One" },
     });
     expect(res.statusCode).toBe(409);
-    expect(JSON.parse(res.body).code).toBe("PRESET_NAME_TAKEN");
+    expect(JSON.parse(res.body).code).toBe("CONFLICT");
     expect((one.body.preset as { id: string }).id).toBeTruthy();
   });
 

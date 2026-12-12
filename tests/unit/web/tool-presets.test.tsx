@@ -150,7 +150,7 @@ describe("ToolPresetsBar", () => {
   });
 
   it("explains a duplicate name instead of the generic save failure", async () => {
-    createMock.mockRejectedValue(new ToolPresetRequestError("taken", 409, "PRESET_NAME_TAKEN"));
+    createMock.mockRejectedValue(new ToolPresetRequestError("taken", 409));
     renderBar();
 
     fireEvent.click(await screen.findByText("Presets"));
