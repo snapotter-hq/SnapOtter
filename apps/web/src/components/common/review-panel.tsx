@@ -71,6 +71,13 @@ const DATA_OUTPUT_TOOLS = new Set([
   "video-metadata",
 ]);
 
+/**
+ * Tools whose single-file result is a Phase 1 intermediate. Their settings
+ * panel owns the real download (it re-encodes to the chosen output format), so
+ * the panel's own Download and Copy would hand over the wrong file (#5712).
+ */
+const SETTINGS_OWNED_DOWNLOAD_TOOLS = new Set(["remove-background"]);
+
 /** Tools that produce multiple output files bundled as a ZIP. */
 const MULTI_OUTPUT_TOOLS = new Set([
   "split",
@@ -246,6 +253,7 @@ export function ReviewPanel({
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
+  const settingsOwnsDownload = SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch;
   const copyMode = clipboardImageMode(fileType);
   // Copy is only meaningful for one image: batch results and multi-file ZIPs
   // have no single image, and non-image or non-decodable formats would need a
@@ -256,6 +264,7 @@ export function ReviewPanel({
     downloadUrl != null &&
     !isDataOutput &&
     !isMultiOutput &&
+    !settingsOwnsDownload &&
     (totalCount == null || totalCount <= 1) &&
     canCopyImagesToClipboard();
 
@@ -489,7 +498,7 @@ export function ReviewPanel({
       )}
 
       {/* Download button -- primary for non-data tools */}
-      {!isDataOutput && downloadUrl != null && (
+      {!isDataOutput && !settingsOwnsDownload && downloadUrl != null && (
         <div className="flex items-stretch gap-2">
           <button
             type="button"
