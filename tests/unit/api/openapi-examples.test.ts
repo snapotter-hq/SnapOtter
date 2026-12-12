@@ -8,11 +8,14 @@ interface Node {
   schema?: unknown;
   example?: unknown;
   examples?: unknown;
+  $ref?: string;
+  content?: Record<string, Node>;
+  headers?: Record<string, Node>;
 }
 interface Operation {
   operationId: string;
   requestBody?: { content?: Record<string, Node> };
-  responses?: Record<string, { content?: Record<string, Node> }>;
+  responses?: Record<string, Node>;
   parameters?: Array<Node & { name: string }>;
 }
 
@@ -23,14 +26,40 @@ const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
   METHODS.filter((m) => item[m]).map((m) => ({ id: `${m.toUpperCase()} ${path}`, op: item[m] })),
 );
 
+const lookup = (pointer: string): Node => {
+  let current: unknown = spec;
+  for (const key of pointer.split("/")) current = (current as Record<string, unknown>)?.[key];
+  return (current as Node | undefined) ?? {};
+};
+const resolve = (node: Node | undefined): Node => {
+  let current = node;
+  const seen = new Set<string>();
+  while (current?.$ref) {
+    if (seen.has(current.$ref)) return {};
+    seen.add(current.$ref);
+    current = lookup(current.$ref.slice(2));
+  }
+  return current ?? {};
+};
+
 const hasExample = (node: Node) => node.example !== undefined || node.examples !== undefined;
-const successMedia = (op: Operation): Node[] =>
+const successResponses = (op: Operation): Array<[string, Node]> =>
   Object.entries(op.responses ?? {})
-    .filter(([code]) => /^2\d\d$/.test(code))
-    .flatMap(([, r]) => Object.values(r.content ?? {}));
-// An operation with no 2xx body (redirects, 204s, guidance-only routes) has nothing
-// a schema can exemplify, so it is exempt from the success-example rule.
-const hasSuccessBody = (op: Operation) => successMedia(op).length > 0;
+    .filter(([code]) => /^[23]\d\d$/.test(code))
+    .map(([code, response]) => [code, resolve(response)]);
+const successMedia = (op: Operation): Node[] =>
+  successResponses(op).flatMap(([code, response]) =>
+    code.startsWith("2") ? Object.values(response.content ?? {}) : [],
+  );
+const redirectLocations = (op: Operation): Node[] =>
+  successResponses(op).flatMap(([code, response]) =>
+    code.startsWith("3") && response.headers?.Location ? [response.headers.Location] : [],
+  );
+// A 204 has no body, and an operation with no 2xx/3xx response (passport-photo's
+// guidance route always answers 400 or 409) has no success response to
+// exemplify. A 200/201 with no content is caught by the skipped-operations test.
+const needsSuccessExample = (op: Operation) =>
+  successMedia(op).length > 0 || redirectLocations(op).length > 0;
 
 describe("openapi.yaml operation examples", () => {
   it.each(operations.filter(({ op }) => op.requestBody))("$id has a request example", ({ op }) => {
@@ -38,10 +67,10 @@ describe("openapi.yaml operation examples", () => {
     expect(media.some(hasExample)).toBe(true);
   });
 
-  it.each(operations.filter(({ op }) => hasSuccessBody(op)))(
+  it.each(operations.filter(({ op }) => needsSuccessExample(op)))(
     "$id has a success example",
     ({ op }) => {
-      expect(successMedia(op).some(hasExample)).toBe(true);
+      expect([...successMedia(op), ...redirectLocations(op)].some(hasExample)).toBe(true);
     },
   );
 
@@ -51,6 +80,7 @@ describe("openapi.yaml operation examples", () => {
       const nodes = [
         ...Object.values(op.requestBody?.content ?? {}),
         ...successMedia(op),
+        ...redirectLocations(op),
         ...(op.parameters ?? []),
       ];
       for (const node of nodes) {
@@ -64,5 +94,11 @@ describe("openapi.yaml operation examples", () => {
 
   it("the committed spec is fully generated, so the generator has nothing left to add", () => {
     expect(addExamples(text, spec).added).toBe(0);
+  });
+
+  it("no operation with a success response is skipped", () => {
+    const plan = addExamples(text, spec);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.unfilled).toEqual([]);
   });
 });

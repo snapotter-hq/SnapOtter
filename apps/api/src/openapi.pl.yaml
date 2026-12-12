@@ -129,6 +129,7 @@ components:
           schema:
             type: string
             format: binary
+          example: (binary data)
   schemas:
     Error:
       type: object
@@ -423,6 +424,159 @@ components:
               type: string
             plan:
               type: string
+    ScimUser:
+      type: object
+      required:
+        - schemas
+        - id
+        - userName
+        - active
+        - emails
+        - name
+        - groups
+        - meta
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        userName:
+          type: string
+        externalId:
+          type: string
+        active:
+          type: boolean
+        emails:
+          type: array
+          items:
+            type: object
+            required:
+              - value
+              - primary
+            properties:
+              value:
+                type: string
+              primary:
+                type: boolean
+        name:
+          type: object
+          required:
+            - formatted
+          properties:
+            formatted:
+              type: string
+        groups:
+          type: array
+          items:
+            type: object
+            required:
+              - value
+              - display
+            properties:
+              value:
+                type: string
+              display:
+                type: string
+        meta:
+          type: object
+          required:
+            - resourceType
+          properties:
+            resourceType:
+              type: string
+            created:
+              type: string
+              format: date-time
+            lastModified:
+              type: string
+              format: date-time
+    ScimGroup:
+      type: object
+      required:
+        - schemas
+        - id
+        - displayName
+        - members
+        - meta
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        displayName:
+          type: string
+        members:
+          type: array
+          items:
+            type: object
+            required:
+              - value
+              - display
+            properties:
+              value:
+                type: string
+              display:
+                type: string
+        meta:
+          type: object
+          required:
+            - resourceType
+          properties:
+            resourceType:
+              type: string
+            created:
+              type: string
+              format: date-time
+    ScimUserListResponse:
+      type: object
+      required:
+        - schemas
+        - totalResults
+        - startIndex
+        - itemsPerPage
+        - Resources
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        totalResults:
+          type: integer
+        startIndex:
+          type: integer
+        itemsPerPage:
+          type: integer
+        Resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimUser'
+    ScimGroupListResponse:
+      type: object
+      required:
+        - schemas
+        - totalResults
+        - startIndex
+        - itemsPerPage
+        - Resources
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        totalResults:
+          type: integer
+        startIndex:
+          type: integer
+        itemsPerPage:
+          type: integer
+        Resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimGroup'
 security:
   - bearerAuth: []
 paths:
@@ -29350,6 +29504,33 @@ paths:
       responses:
         '200':
           description: Instancja jest gotowa do przyjmowania ruchu
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - postgres
+                  - redis
+                  - disk
+                  - s3
+                properties:
+                  ok:
+                    type: boolean
+                  postgres:
+                    type: boolean
+                  redis:
+                    type: boolean
+                  disk:
+                    type: boolean
+                  s3:
+                    type: boolean
+              example:
+                ok: true
+                postgres: true
+                redis: true
+                disk: true
+                s3: true
         '503':
           description: Instancja nie jest gotowa do przyjmowania ruchu
   /api/v1/jobs/{jobId}/cancel:
@@ -29371,6 +29552,17 @@ paths:
       responses:
         '200':
           description: Wynik żądania anulowania
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - canceled
+                properties:
+                  canceled:
+                    type: boolean
+              example:
+                canceled: true
         '401':
           description: Wymagane uwierzytelnienie
         '429':
@@ -29387,6 +29579,18 @@ paths:
       responses:
         '200':
           description: Mapa preferencji
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preferences
+                properties:
+                  preferences:
+                    type: object
+                    additionalProperties: true
+              example:
+                preferences: {}
         '401':
           description: Wymagane uwierzytelnienie
         '429':
@@ -29409,6 +29613,17 @@ paths:
       responses:
         '200':
           description: Preferencje zaktualizowane
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: Nieprawidłowa treść preferencji
         '401':
@@ -29427,6 +29642,24 @@ paths:
       responses:
         '200':
           description: URI rejestracji i kody odzyskiwania
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - uri
+                  - recoveryCodes
+                properties:
+                  uri:
+                    type: string
+                  recoveryCodes:
+                    type: array
+                    items:
+                      type: string
+              example:
+                uri: example
+                recoveryCodes:
+                  - example
         '401':
           description: Wymagane uwierzytelnienie
         '403':
@@ -29458,6 +29691,17 @@ paths:
       responses:
         '200':
           description: MFA włączone
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: Brak oczekującej rejestracji lub nieprawidłowa treść
         '401':
@@ -29547,6 +29791,51 @@ paths:
       responses:
         '200':
           description: Token sesji i profil użytkownika
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                  - user
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    required:
+                      - id
+                      - username
+                      - role
+                    properties:
+                      id:
+                        type: string
+                      username:
+                        type: string
+                      role:
+                        type: string
+                      mustChangePassword:
+                        type: boolean
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                      teamName:
+                        type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                token: example
+                user:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  username: example
+                  role: example
+                  mustChangePassword: true
+                  permissions:
+                    - example
+                  teamName: example
+                expiresAt: '2026-11-04T09:00:00.000Z'
         '400':
           description: Nieprawidłowa treść żądania
         '401':
@@ -29576,6 +29865,17 @@ paths:
       responses:
         '200':
           description: MFA wyłączone
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: MFA nie jest włączone lub treść jest nieprawidłowa
         '401':
@@ -29600,6 +29900,17 @@ paths:
       responses:
         '200':
           description: Zresetowano MFA
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '401':
           description: Wymagane uwierzytelnienie
         '403':
@@ -29617,6 +29928,12 @@ paths:
       responses:
         '302':
           description: Przekierowanie do dostawcy tożsamości
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
         '500':
           description: Nie udało się wykryć dostawcy OIDC
   /api/auth/oidc/callback:
@@ -29630,6 +29947,12 @@ paths:
       responses:
         '302':
           description: Przekierowanie do aplikacji
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
   /api/auth/saml/metadata:
     get:
       operationId: samlMetadata
@@ -29641,6 +29964,11 @@ paths:
       responses:
         '200':
           description: XML metadanych SAML
+          content:
+            application/xml:
+              schema:
+                type: string
+              example: example
   /api/auth/saml/login:
     get:
       operationId: samlLogin
@@ -29652,6 +29980,12 @@ paths:
       responses:
         '302':
           description: Przekierowanie do dostawcy tożsamości
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
   /api/auth/saml/callback:
     post:
       operationId: samlCallback
@@ -29663,6 +29997,12 @@ paths:
       responses:
         '302':
           description: Przekierowanie do aplikacji
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
   /api/v1/files/{id}/preview:
     get:
       operationId: getFilePreview
@@ -29682,6 +30022,22 @@ paths:
       responses:
         '200':
           description: Dane binarne podglądu
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         '400':
           description: Podgląd nie jest obsługiwany
         '401':
@@ -29718,6 +30074,17 @@ paths:
       responses:
         '200':
           description: Dane binarne podglądu
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         '400':
           description: Nieobsługiwany typ pliku lub brak pliku
         '413':
@@ -29740,6 +30107,25 @@ paths:
       responses:
         '200':
           description: Bieżący poziom logowania
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - level
+                properties:
+                  level:
+                    type: string
+                    enum:
+                      - fatal
+                      - error
+                      - warn
+                      - info
+                      - debug
+                      - trace
+                      - silent
+              example:
+                level: fatal
         '403':
           description: Brak wystarczających uprawnień
     post:
@@ -29774,6 +30160,25 @@ paths:
       responses:
         '200':
           description: Nowy poziom logowania
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - level
+                properties:
+                  level:
+                    type: string
+                    enum:
+                      - fatal
+                      - error
+                      - warn
+                      - info
+                      - debug
+                      - trace
+                      - silent
+              example:
+                level: fatal
         '400':
           description: Nieprawidłowy poziom logowania
         '403':
@@ -29790,6 +30195,11 @@ paths:
       responses:
         '200':
           description: Format tekstowy Prometheus
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: example
         '403':
           description: Brak wystarczających uprawnień
   /api/v1/admin/support-bundle:
@@ -29804,6 +30214,12 @@ paths:
       responses:
         '200':
           description: Archiwum ZIP z pakietem wsparcia
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         '403':
           description: Brak wystarczających uprawnień
   /api/v1/admin/usage:
@@ -29825,6 +30241,137 @@ paths:
       responses:
         '200':
           description: Dane panelu użycia
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - days
+                  - jobsPerDay
+                  - topTools
+                  - perUser
+                  - durations
+                  - storage
+                  - teamStorage
+                properties:
+                  days:
+                    type: integer
+                  jobsPerDay:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - day
+                        - total
+                        - completed
+                        - failed
+                      properties:
+                        day:
+                          type: string
+                        total:
+                          type: integer
+                        completed:
+                          type: integer
+                        failed:
+                          type: integer
+                  topTools:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - toolId
+                        - runs
+                      properties:
+                        toolId:
+                          type: string
+                        runs:
+                          type: integer
+                  perUser:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - username
+                        - runs
+                        - bytesIn
+                      properties:
+                        username:
+                          type:
+                            - string
+                            - 'null'
+                        runs:
+                          type: integer
+                        bytesIn:
+                          type: string
+                  durations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - pool
+                        - p50Ms
+                        - p95Ms
+                      properties:
+                        pool:
+                          type: string
+                        p50Ms:
+                          type:
+                            - integer
+                            - 'null'
+                        p95Ms:
+                          type:
+                            - integer
+                            - 'null'
+                  storage:
+                    type: object
+                    required:
+                      - libraryBytes
+                      - libraryFiles
+                    properties:
+                      libraryBytes:
+                        type: string
+                      libraryFiles:
+                        type: integer
+                  teamStorage:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - teamName
+                        - totalBytes
+                        - userCount
+                      properties:
+                        teamName:
+                          type: string
+                        totalBytes:
+                          type: string
+                        userCount:
+                          type: integer
+              example:
+                days: 1
+                jobsPerDay:
+                  - day: example
+                    total: 1
+                    completed: 1
+                    failed: 1
+                topTools:
+                  - toolId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    runs: 1
+                perUser:
+                  - username: example
+                    runs: 1
+                    bytesIn: example
+                durations:
+                  - pool: example
+                    p50Ms: 1
+                    p95Ms: 1
+                storage:
+                  libraryBytes: example
+                  libraryFiles: 1
+                teamStorage:
+                  - teamName: example
+                    totalBytes: example
+                    userCount: 1
         '400':
           description: Nieprawidłowe parametry zapytania
         '403':
@@ -29841,6 +30388,49 @@ paths:
       responses:
         '200':
           description: Stan kopii zapasowej
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - lastBackup
+                  - status
+                  - ageHours
+                properties:
+                  lastBackup:
+                    type:
+                      - object
+                      - 'null'
+                    properties:
+                      timestamp:
+                        type: string
+                        format: date-time
+                      type:
+                        type: string
+                      sizeBytes:
+                        type:
+                          - integer
+                          - 'null'
+                      notes:
+                        type: string
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - warning
+                      - critical
+                  ageHours:
+                    type:
+                      - number
+                      - 'null'
+              example:
+                lastBackup:
+                  timestamp: '2026-11-04T09:00:00.000Z'
+                  type: example
+                  sizeBytes: 1
+                  notes: example
+                status: ok
+                ageHours: 1
         '403':
           description: Brak wystarczających uprawnień
     post:
@@ -29873,6 +30463,22 @@ paths:
       responses:
         '200':
           description: Stan kopii zapasowej zapisany
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - timestamp
+                properties:
+                  success:
+                    type: boolean
+                  timestamp:
+                    type: string
+                    format: date-time
+              example:
+                success: true
+                timestamp: '2026-11-04T09:00:00.000Z'
         '400':
           description: Nieprawidłowy stan kopii zapasowej
         '403':
@@ -29922,6 +30528,21 @@ paths:
       responses:
         '200':
           description: Pakiet zweryfikowany, zaimportowany i aktywowany
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - bundleId
+                  - version
+                properties:
+                  bundleId:
+                    type: string
+                  version:
+                    type: string
+              example:
+                bundleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                version: example
         '400':
           description: Nieprawidłowe archiwum
         '403':
@@ -29949,6 +30570,21 @@ paths:
       responses:
         '201':
           description: Token SCIM utworzony
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                  - message
+                properties:
+                  token:
+                    type: string
+                  message:
+                    type: string
+              example:
+                token: example
+                message: example
         '403':
           description: Funkcja SCIM nie jest objęta licencją lub brak wystarczających uprawnień
     delete:
@@ -29976,6 +30612,140 @@ paths:
       responses:
         '200':
           description: Możliwości dostawcy usług SCIM
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - documentationUri
+                  - patch
+                  - bulk
+                  - filter
+                  - changePassword
+                  - sort
+                  - etag
+                  - authenticationSchemes
+                  - meta
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  documentationUri:
+                    type: string
+                    format: uri
+                  patch:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  bulk:
+                    type: object
+                    required:
+                      - supported
+                      - maxOperations
+                      - maxPayloadSize
+                    properties:
+                      supported:
+                        type: boolean
+                      maxOperations:
+                        type: integer
+                      maxPayloadSize:
+                        type: integer
+                  filter:
+                    type: object
+                    required:
+                      - supported
+                      - maxResults
+                    properties:
+                      supported:
+                        type: boolean
+                      maxResults:
+                        type: integer
+                  changePassword:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  sort:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  etag:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  authenticationSchemes:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - type
+                        - name
+                        - description
+                        - specUri
+                        - primary
+                      properties:
+                        type:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        specUri:
+                          type: string
+                          format: uri
+                        primary:
+                          type: boolean
+                  meta:
+                    type: object
+                    required:
+                      - resourceType
+                      - location
+                    properties:
+                      resourceType:
+                        type: string
+                      location:
+                        type: string
+              example:
+                schemas:
+                  - example
+                documentationUri: https://example.com/
+                patch:
+                  supported: true
+                bulk:
+                  supported: true
+                  maxOperations: 1
+                  maxPayloadSize: 1
+                filter:
+                  supported: true
+                  maxResults: 1
+                changePassword:
+                  supported: true
+                sort:
+                  supported: true
+                etag:
+                  supported: true
+                authenticationSchemes:
+                  - type: example
+                    name: example
+                    description: example
+                    specUri: https://example.com/
+                    primary: true
+                meta:
+                  resourceType: example
+                  location: example
   /api/v1/scim/v2/Schemas:
     get:
       operationId: getScimSchemas
@@ -29987,6 +30757,40 @@ paths:
       responses:
         '200':
           description: Schematy SCIM
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - totalResults
+                  - startIndex
+                  - itemsPerPage
+                  - Resources
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  totalResults:
+                    type: integer
+                  startIndex:
+                    type: integer
+                  itemsPerPage:
+                    type: integer
+                  Resources:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - {}
   /api/v1/scim/v2/ResourceTypes:
     get:
       operationId: getScimResourceTypes
@@ -29998,6 +30802,40 @@ paths:
       responses:
         '200':
           description: Typy zasobów SCIM
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - totalResults
+                  - startIndex
+                  - itemsPerPage
+                  - Resources
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  totalResults:
+                    type: integer
+                  startIndex:
+                    type: integer
+                  itemsPerPage:
+                    type: integer
+                  Resources:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - {}
   /api/v1/scim/v2/Users:
     get:
       operationId: listScimUsers
@@ -30010,6 +30848,35 @@ paths:
       responses:
         '200':
           description: Lista użytkowników SCIM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUserListResponse'
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - schemas:
+                      - example
+                    id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    userName: example
+                    externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    active: true
+                    emails:
+                      - value: example
+                        primary: true
+                    name:
+                      formatted: example
+                    groups:
+                      - value: example
+                        display: example
+                    meta:
+                      resourceType: example
+                      created: '2026-11-04T09:00:00.000Z'
+                      lastModified: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     post:
@@ -30023,6 +30890,29 @@ paths:
       responses:
         '201':
           description: Użytkownik SCIM utworzony
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/scim/v2/Users/{id}:
@@ -30044,6 +30934,29 @@ paths:
       responses:
         '200':
           description: Użytkownik SCIM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     put:
@@ -30064,6 +30977,29 @@ paths:
       responses:
         '200':
           description: Użytkownik SCIM zaktualizowany
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
@@ -30082,7 +31018,7 @@ paths:
             type: string
           example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
-        '200':
+        '204':
           description: Użytkownik SCIM dezaktywowany
         '429':
           $ref: '#/components/responses/RateLimited'
@@ -30172,6 +31108,27 @@ paths:
       responses:
         '200':
           description: Lista grup SCIM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroupListResponse'
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - schemas:
+                      - example
+                    id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    displayName: example
+                    members:
+                      - value: example
+                        display: example
+                    meta:
+                      resourceType: example
+                      created: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     post:
@@ -30185,6 +31142,21 @@ paths:
       responses:
         '201':
           description: Grupa SCIM utworzona
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/scim/v2/Groups/{id}:
@@ -30206,6 +31178,21 @@ paths:
       responses:
         '200':
           description: Grupa SCIM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     put:
@@ -30226,6 +31213,21 @@ paths:
       responses:
         '200':
           description: Grupa SCIM zaktualizowana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
@@ -30334,6 +31336,53 @@ paths:
       responses:
         '200':
           description: Eksport audytu
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - action
+                    - createdAt
+                  properties:
+                    id:
+                      type: string
+                    actorId:
+                      type: string
+                    actorUsername:
+                      type: string
+                    action:
+                      type: string
+                    targetType:
+                      type: string
+                    targetId:
+                      type: string
+                    details:
+                      type: string
+                    ipAddress:
+                      type: string
+                    requestId:
+                      type: string
+                    createdAt:
+                      type: string
+                      format: date-time
+              example:
+                - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  actorId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  actorUsername: example
+                  action: example
+                  targetType: example
+                  targetId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  details: example
+                  ipAddress: example
+                  requestId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  createdAt: '2026-11-04T09:00:00.000Z'
+            text/csv:
+              schema:
+                type: string
+              example: example
         '400':
           description: Nieprawidłowe parametry zapytania
         '403':
@@ -30351,6 +31400,77 @@ paths:
       responses:
         '200':
           description: Eksport konfiguracji
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - configSchemaVersion
+                  - appVersion
+                  - exportedAt
+                  - settings
+                  - roles
+                  - teams
+                properties:
+                  configSchemaVersion:
+                    type: integer
+                  appVersion:
+                    type: string
+                  exportedAt:
+                    type: string
+                    format: date-time
+                  settings:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  roles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        permissions:
+                          type: array
+                          items:
+                            type: string
+                        toolPermissions:
+                          type:
+                            - object
+                            - 'null'
+                          additionalProperties: true
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        storageQuota:
+                          type:
+                            - integer
+                            - 'null'
+                        retentionHours:
+                          type:
+                            - integer
+                            - 'null'
+              example:
+                configSchemaVersion: 1
+                appVersion: example
+                exportedAt: '2026-11-04T09:00:00.000Z'
+                settings: {}
+                roles:
+                  - name: example
+                    description: example
+                    permissions:
+                      - example
+                    toolPermissions: {}
+                teams:
+                  - name: example
+                    storageQuota: 1
+                    retentionHours: 1
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
   /api/v1/enterprise/config/import:
@@ -30366,6 +31486,56 @@ paths:
       responses:
         '200':
           description: Wynik importu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applied:
+                    type: boolean
+                  dryRun:
+                    type: boolean
+                  changes:
+                    type: object
+                    properties:
+                      settings:
+                        type: integer
+                      roles:
+                        type: integer
+                      teams:
+                        type: integer
+                  details:
+                    type: object
+                    properties:
+                      settings:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      roles:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      teams:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+              example:
+                applied: true
+                dryRun: true
+                changes:
+                  settings: 1
+                  roles: 1
+                  teams: 1
+                details:
+                  settings:
+                    - {}
+                  roles:
+                    - {}
+                  teams:
+                    - {}
         '400':
           description: Nieprawidłowa treść importu
         '403':
@@ -30382,6 +31552,20 @@ paths:
       responses:
         '200':
           description: Lista dozwolonych adresów IP
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - cidrs
+                properties:
+                  cidrs:
+                    type: array
+                    items:
+                      type: string
+              example:
+                cidrs:
+                  - example
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
     put:
@@ -30395,6 +31579,21 @@ paths:
       responses:
         '200':
           description: Lista dozwolonych adresów IP zaktualizowana
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - count
+                properties:
+                  ok:
+                    type: boolean
+                  count:
+                    type: integer
+              example:
+                ok: true
+                count: 1
         '400':
           description: Nieprawidłowe wpisy CIDR
         '403':
@@ -30411,6 +31610,45 @@ paths:
       responses:
         '200':
           description: Blokady prawne
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - users
+                  - teams
+                properties:
+                  users:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - username
+                      properties:
+                        id:
+                          type: string
+                        username:
+                          type: string
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - name
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+              example:
+                users:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    username: example
+                teams:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
     put:
@@ -30424,6 +31662,29 @@ paths:
       responses:
         '200':
           description: Blokada prawna zaktualizowana
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - targetType
+                  - targetId
+                  - hold
+                properties:
+                  success:
+                    type: boolean
+                  targetType:
+                    type: string
+                  targetId:
+                    type: string
+                  hold:
+                    type: boolean
+              example:
+                success: true
+                targetType: example
+                targetId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                hold: true
         '400':
           description: Nieprawidłowa treść żądania
         '403':
@@ -30440,6 +31701,29 @@ paths:
       responses:
         '200':
           description: Konfiguracja SIEM
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - webhookUrl
+                  - authHeader
+                  - flushIntervalSeconds
+                  - enabled
+                properties:
+                  webhookUrl:
+                    type: string
+                  authHeader:
+                    type: string
+                  flushIntervalSeconds:
+                    type: integer
+                  enabled:
+                    type: boolean
+              example:
+                webhookUrl: example
+                authHeader: example
+                flushIntervalSeconds: 1
+                enabled: true
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
     put:
@@ -30453,6 +31737,17 @@ paths:
       responses:
         '200':
           description: Konfiguracja SIEM zaktualizowana
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: Nieprawidłowa konfiguracja SIEM
         '403':
@@ -30469,6 +31764,50 @@ paths:
       responses:
         '200':
           description: Miejsca docelowe webhooków
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - destinations
+                properties:
+                  destinations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - url
+                      properties:
+                        name:
+                          type: string
+                        url:
+                          type: string
+                        authHeader:
+                          type: string
+                        eventFilter:
+                          type: array
+                          items:
+                            type: string
+                        batchIntervalSeconds:
+                          type: integer
+                        enabled:
+                          type: boolean
+                        type:
+                          type: string
+                          enum:
+                            - siem
+                            - alerts
+              example:
+                destinations:
+                  - name: example
+                    url: example
+                    authHeader: example
+                    eventFilter:
+                      - example
+                    batchIntervalSeconds: 1
+                    enabled: true
+                    type: siem
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
     post:
@@ -30482,6 +31821,21 @@ paths:
       responses:
         '201':
           description: Webhook utworzony
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - index
+                properties:
+                  ok:
+                    type: boolean
+                  index:
+                    type: integer
+              example:
+                ok: true
+                index: 1
         '400':
           description: Nieprawidłowe miejsce docelowe webhooka
         '403':
@@ -30505,6 +31859,17 @@ paths:
       responses:
         '200':
           description: Webhook zaktualizowany
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: Nieprawidłowy indeks lub miejsce docelowe
         '404':
@@ -30527,6 +31892,17 @@ paths:
       responses:
         '200':
           description: Webhook usunięty
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         '400':
           description: Nieprawidłowy indeks
         '404':
@@ -30550,6 +31926,27 @@ paths:
       responses:
         '200':
           description: Wynik testu
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+                  statusCode:
+                    type:
+                      - integer
+                      - 'null'
+                  error:
+                    type:
+                      - string
+                      - 'null'
+              example:
+                ok: true
+                statusCode: 1
+                error: example
         '400':
           description: Nieprawidłowy indeks
         '404':
@@ -30628,6 +32025,24 @@ paths:
       responses:
         '200':
           description: Stan eksportu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  downloadUrl:
+                    type: string
+                  error:
+                    type: string
+                  progress:
+                    type: number
+              example:
+                status: example
+                downloadUrl: example
+                error: example
+                progress: 1
         '404':
           description: Nie znaleziono zadania eksportu
   /api/v1/enterprise/users/{id}/purge:
@@ -30650,6 +32065,21 @@ paths:
       responses:
         '200':
           description: Użytkownik trwale usunięty
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - purgedUserId
+                properties:
+                  success:
+                    type: boolean
+                  purgedUserId:
+                    type: string
+              example:
+                success: true
+                purgedUserId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
           description: Wymagane potwierdzenie
         '403':
@@ -30676,6 +32106,25 @@ paths:
       responses:
         '200':
           description: Zespół trwale usunięty
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - purgedTeamId
+                  - purgedUsers
+                properties:
+                  success:
+                    type: boolean
+                  purgedTeamId:
+                    type: string
+                  purgedUsers:
+                    type: integer
+              example:
+                success: true
+                purgedTeamId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                purgedUsers: 1
         '400':
           description: Wymagane potwierdzenie
         '403':
@@ -30694,6 +32143,35 @@ paths:
       responses:
         '200':
           description: Metadane wersji
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - version
+                  - nodeVersion
+                  - pendingMigrations
+                properties:
+                  version:
+                    type: string
+                  buildDate:
+                    type:
+                      - string
+                      - 'null'
+                  nodeVersion:
+                    type: string
+                  schemaVersion:
+                    type:
+                      - string
+                      - 'null'
+                  pendingMigrations:
+                    type: integer
+              example:
+                version: example
+                buildDate: example
+                nodeVersion: example
+                schemaVersion: example
+                pendingMigrations: 1
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
   /api/v1/admin/migrations/pending:
@@ -30708,6 +32186,45 @@ paths:
       responses:
         '200':
           description: Stan migracji
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - migrations
+                  - appliedCount
+                  - totalCount
+                properties:
+                  migrations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - idx
+                        - tag
+                        - when
+                        - applied
+                      properties:
+                        idx:
+                          type: integer
+                        tag:
+                          type: string
+                        when:
+                          type: number
+                        applied:
+                          type: boolean
+                  appliedCount:
+                    type: integer
+                  totalCount:
+                    type: integer
+              example:
+                migrations:
+                  - idx: 1
+                    tag: example
+                    when: 1
+                    applied: true
+                appliedCount: 1
+                totalCount: 1
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
   /api/v1/admin/upgrade-check:
@@ -30722,6 +32239,71 @@ paths:
       responses:
         '200':
           description: Wynik gotowości do aktualizacji
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ready
+                  - checks
+                properties:
+                  ready:
+                    type: boolean
+                  checks:
+                    type: object
+                    required:
+                      - diskSpace
+                      - inFlightJobs
+                      - databaseConnected
+                      - redisConnected
+                    properties:
+                      diskSpace:
+                        type: object
+                        required:
+                          - ok
+                          - freeGb
+                        properties:
+                          ok:
+                            type: boolean
+                          freeGb:
+                            type: number
+                      inFlightJobs:
+                        type: object
+                        required:
+                          - ok
+                          - activeCount
+                        properties:
+                          ok:
+                            type: boolean
+                          activeCount:
+                            type: integer
+                      databaseConnected:
+                        type: object
+                        required:
+                          - ok
+                        properties:
+                          ok:
+                            type: boolean
+                      redisConnected:
+                        type: object
+                        required:
+                          - ok
+                        properties:
+                          ok:
+                            type: boolean
+              example:
+                ready: true
+                checks:
+                  diskSpace:
+                    ok: true
+                    freeGb: 1
+                  inFlightJobs:
+                    ok: true
+                    activeCount: 1
+                  databaseConnected:
+                    ok: true
+                  redisConnected:
+                    ok: true
         '403':
           description: Funkcja nie jest objęta licencją lub brak wystarczających uprawnień
         '429':
@@ -44993,7 +46575,7 @@ x-i18n:
       sourceHash: 4764472d1b77
       provenance: machine
       outputHash: 7f788a05f3e2
-    ptr:/paths/~1api~1v1~1scim~1v2~1Users~1{id}/delete/responses/200/description:
+    ptr:/paths/~1api~1v1~1scim~1v2~1Users~1{id}/delete/responses/204/description:
       sourceHash: f4dea73b29b6
       provenance: machine
       outputHash: 16d1229234a2
