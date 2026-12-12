@@ -271,8 +271,8 @@ export const vi: TranslationKeys = {
     image: "Hình ảnh",
     video: "Video",
     audio: "Âm thanh",
-    pdf: "PDF",
-    files: "Tệp",
+    pdf: "PDF và tài liệu",
+    files: "Tệp khác",
   },
   tools: {
     "alt-text": {

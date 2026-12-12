@@ -273,8 +273,8 @@ export const de: TranslationKeys = {
     image: "Bild",
     video: "Video",
     audio: "Audio",
-    pdf: "PDF",
-    files: "Dateien",
+    pdf: "PDF & Dokumente",
+    files: "Andere Dateien",
   },
   tools: {
     "alt-text": {

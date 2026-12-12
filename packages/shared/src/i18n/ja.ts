@@ -271,8 +271,8 @@ export const ja: TranslationKeys = {
     image: "画像",
     video: "動画",
     audio: "オーディオ",
-    pdf: "PDF",
-    files: "ファイル",
+    pdf: "PDF・ドキュメント",
+    files: "その他のファイル",
   },
   tools: {
     "alt-text": {

@@ -265,8 +265,8 @@ export const th: TranslationKeys = {
     image: "รูปภาพ",
     video: "วิดีโอ",
     audio: "เสียง",
-    pdf: "PDF",
-    files: "ไฟล์",
+    pdf: "PDF และเอกสาร",
+    files: "ไฟล์อื่นๆ",
   },
   tools: {
     "alt-text": {

@@ -270,8 +270,8 @@ export const uk: TranslationKeys = {
     image: "Зображення",
     video: "Відео",
     audio: "Аудіо",
-    pdf: "PDF",
-    files: "Файли",
+    pdf: "PDF і документи",
+    files: "Інші файли",
   },
   tools: {
     "alt-text": {

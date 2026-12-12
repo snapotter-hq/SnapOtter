@@ -266,8 +266,8 @@ export const hi: TranslationKeys = {
     image: "इमेज",
     video: "वीडियो",
     audio: "ऑडियो",
-    pdf: "PDF",
-    files: "फ़ाइल्स",
+    pdf: "PDF और दस्तावेज़",
+    files: "अन्य फ़ाइलें",
   },
   tools: {
     "alt-text": {

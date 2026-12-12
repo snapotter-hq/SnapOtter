@@ -271,8 +271,8 @@ export const tr: TranslationKeys = {
     image: "Görsel",
     video: "Video",
     audio: "Ses",
-    pdf: "PDF",
-    files: "Dosyalar",
+    pdf: "PDF ve belgeler",
+    files: "Diğer dosyalar",
   },
   tools: {
     "alt-text": {

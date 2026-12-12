@@ -272,8 +272,8 @@ export const ptBR: TranslationKeys = {
     image: "Imagem",
     video: "Vídeo",
     audio: "Áudio",
-    pdf: "PDF",
-    files: "Arquivos",
+    pdf: "PDF e documentos",
+    files: "Outros arquivos",
   },
   tools: {
     "alt-text": {
