@@ -166,3 +166,9 @@ def test_prepare_codeformer_raises_offline_when_missing(tmp_path, monkeypatch):
     monkeypatch.setenv("SNAPOTTER_ALLOW_MODEL_DOWNLOAD", "0")
     with pytest.raises(RuntimeError):
         offline_guard.prepare_codeformer_weights(str(models))
+
+
+def test_tmp_5847_ruleset_gate_check():
+    # Throwaway PR for #5847: forces the Python sidecar job red to prove the
+    # new required "Python sidecar" context blocks the merge. Delete with the PR.
+    assert False, "temporary ruleset gate verification"
