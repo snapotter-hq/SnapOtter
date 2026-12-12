@@ -93,6 +93,7 @@ function fakeStage(toBlob: FakeCanvas["toBlob"] = (cb) => cb(PNG())) {
       state.y = y;
     }),
     draw: vi.fn(),
+    find: vi.fn(() => []),
     toCanvas: vi.fn(() => {
       capturedAt = { ...state };
       return canvas;

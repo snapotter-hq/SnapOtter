@@ -342,6 +342,7 @@ export function TransformToolTransformer({
   return (
     <Transformer
       ref={transformerRef}
+      name="editor-transformer"
       rotateEnabled
       flipEnabled
       keepRatio={false}
