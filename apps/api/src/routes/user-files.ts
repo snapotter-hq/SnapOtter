@@ -1126,55 +1126,52 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    * Undo a delete. Body: { ids: string[] }, the same ids the delete took.
    * Restores the whole version chain each id belongs to, under the same
    * ownership rule as delete. Answers 413 when charging the bytes back would
-   * put an owner over quota, and restores nothing in that case.
+   * put an owner over quota, and restores nothing in that case. It uses the
+   * global limiter: a route limit would replace it with a fixed cap (#5623).
    */
-  app.post(
-    "/api/v1/files/restore",
-    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
-      if (!user) return reply;
+  app.post("/api/v1/files/restore", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await requireFileAccess(request, reply);
+    if (!user) return reply;
 
-      const parsed = deleteFilesSchema.safeParse(request.body);
-      if (!parsed.success) {
-        return reply.status(400).send({
-          error: parsed.error.issues.map((i) => i.message).join("; "),
-        });
-      }
-      const { ids } = parsed.data;
-
-      const canRestoreAll = await hasEffectivePermission(user, "files:all");
-
-      const candidates = await db
-        .select({ id: schema.userFiles.id, userId: schema.userFiles.userId })
-        .from(schema.userFiles)
-        .where(and(inArray(schema.userFiles.id, ids), isNotNull(schema.userFiles.deletedAt)));
-
-      const validIds = candidates
-        .filter((f) => f.userId === user.id || canRestoreAll)
-        .map((f) => f.id);
-
-      let restored = 0;
-      if (validIds.length > 0) {
-        const chainRows = await selectChainRows(validIds);
-        const restorableRows = canRestoreAll
-          ? chainRows
-          : chainRows.filter((row) => row.user_id === user.id);
-        const result = await restoreFiles(restorableRows.map((r) => r.id));
-        if ("overQuota" in result) return sendOverQuota(reply, result.overQuota);
-        restored = result.restored;
-      }
-
-      await auditFromRequest(request)("FILE_RESTORED", {
-        userId: user.id,
-        username: user.username,
-        count: restored,
-        ids,
+    const parsed = deleteFilesSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: parsed.error.issues.map((i) => i.message).join("; "),
       });
+    }
+    const { ids } = parsed.data;
 
-      return reply.send({ restored });
-    },
-  );
+    const canRestoreAll = await hasEffectivePermission(user, "files:all");
+
+    const candidates = await db
+      .select({ id: schema.userFiles.id, userId: schema.userFiles.userId })
+      .from(schema.userFiles)
+      .where(and(inArray(schema.userFiles.id, ids), isNotNull(schema.userFiles.deletedAt)));
+
+    const validIds = candidates
+      .filter((f) => f.userId === user.id || canRestoreAll)
+      .map((f) => f.id);
+
+    let restored = 0;
+    if (validIds.length > 0) {
+      const chainRows = await selectChainRows(validIds);
+      const restorableRows = canRestoreAll
+        ? chainRows
+        : chainRows.filter((row) => row.user_id === user.id);
+      const result = await restoreFiles(restorableRows.map((r) => r.id));
+      if ("overQuota" in result) return sendOverQuota(reply, result.overQuota);
+      restored = result.restored;
+    }
+
+    await auditFromRequest(request)("FILE_RESTORED", {
+      userId: user.id,
+      username: user.username,
+      count: restored,
+      ids,
+    });
+
+    return reply.send({ restored });
+  });
 
   /**
    * POST /api/v1/files/save-result

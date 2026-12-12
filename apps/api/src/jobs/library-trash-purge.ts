@@ -47,7 +47,7 @@ export async function libraryTrashPurgeJob(
         failed.add(file.id);
         void reportError(err, {
           source: "cron",
-          subsystem: "library-trash",
+          subsystem: "trash-purge",
           jobId: file.id,
           periodic: true,
           job: SYSTEM_JOBS.libraryTrashPurge,
