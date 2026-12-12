@@ -6,6 +6,7 @@ vi.mock("@snapotter/ai", () => ({
   runDocsScriptWithWarnings: vi.fn(),
 }));
 
+import { SafeError } from "@snapotter/shared";
 import { decryptOfficePy } from "../../../packages/doc-engine/src/python-docs.js";
 
 beforeEach(() => {
@@ -42,7 +43,9 @@ describe("decryptOfficePy", () => {
   });
 
   it("reports a build without msoffcrypto as an engine problem, not a bad file", async () => {
-    runDocsScript.mockResolvedValueOnce('{"error": "msoffcrypto-tool not installed"}');
+    runDocsScript.mockRejectedValueOnce(
+      new SafeError("msoffcrypto-tool not installed", { kind: "bug", code: "exit-1" }),
+    );
     await expect(decryptOfficePy("/in.xlsx", "/out.xlsx", "pw")).rejects.toMatchObject({
       name: "SafeError",
       code: "ENGINE_UNAVAILABLE",

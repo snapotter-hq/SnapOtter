@@ -747,7 +747,19 @@ export async function decryptOfficePy(
     "doc_unlock_office",
     { path: inPath, out: outPath, password },
     ...(runOpts ? [runOpts] : []),
-  );
+  ).catch((err: unknown) => {
+    // The missing-module branch prints its envelope and exits 1, so the
+    // dispatcher rejects before parseDocsJson can see it. Answer 503 here the
+    // same way a resolved envelope would.
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("msoffcrypto-tool not installed")) {
+      throw new SafeError(
+        "Office decryption is unavailable on this server because msoffcrypto-tool is not installed.",
+        { kind: "operational", code: "ENGINE_UNAVAILABLE", statusCode: 503 },
+      );
+    }
+    throw err;
+  });
   const parsed = parseDocsJson<{
     ok?: boolean;
     decrypted?: boolean;
@@ -758,12 +770,6 @@ export async function decryptOfficePy(
     return { decrypted: parsed.decrypted === true };
   }
   const detail = formatDocsError(parsed.error, stdout);
-  if (detail.includes("msoffcrypto-tool not installed")) {
-    throw new SafeError(
-      "Office decryption is unavailable on this server because msoffcrypto-tool is not installed.",
-      { kind: "operational", code: "ENGINE_UNAVAILABLE", statusCode: 503 },
-    );
-  }
   if (parsed.code === "INVALID_PASSWORD") {
     throw new ToolInputError("The password for this Office file isn't correct.", {
       code: "INVALID_PASSWORD",
