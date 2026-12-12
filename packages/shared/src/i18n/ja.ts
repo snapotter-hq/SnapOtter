@@ -6325,6 +6325,8 @@ export const ja: TranslationKeys = {
     downloadFilesZipSize: "{count} 件のファイルをダウンロード（ZIP、{size}）",
     downloadTypeSize: "{type} をダウンロード（{size}）",
     copyImage: "画像をコピー",
+    useAsInput: "結果を入力として使用",
+    useAsInputActive: "入力は前回の結果です",
     nextSteps: "次へ",
     nextStepsHint: "同じファイルで続ける",
     automationPromptTitle: "この手順を保存しますか？",

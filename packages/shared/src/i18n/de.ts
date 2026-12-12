@@ -6435,6 +6435,8 @@ export const de: TranslationKeys = {
     downloadFilesZipSize: "{count} Dateien herunterladen (ZIP, {size})",
     downloadTypeSize: "{type} herunterladen ({size})",
     copyImage: "Bild kopieren",
+    useAsInput: "Ergebnis als Eingabe verwenden",
+    useAsInputActive: "Eingabe ist das vorherige Ergebnis",
     nextSteps: "Weiter",
     nextStepsHint: "Mit derselben Datei fortfahren",
     automationPromptTitle: "Diese Abfolge behalten?",

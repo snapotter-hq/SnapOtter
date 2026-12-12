@@ -6408,6 +6408,8 @@ export const nl: TranslationKeys = {
     downloadFilesZipSize: "{count} bestanden downloaden (ZIP, {size})",
     downloadTypeSize: "{type} downloaden ({size})",
     copyImage: "Afbeelding kopiëren",
+    useAsInput: "Resultaat als invoer gebruiken",
+    useAsInputActive: "De invoer is het vorige resultaat",
     nextSteps: "Volgende",
     nextStepsHint: "Doorgaan met hetzelfde bestand",
     automationPromptTitle: "Deze volgorde bewaren?",

@@ -6283,6 +6283,8 @@ export const ko: TranslationKeys = {
     downloadFilesZipSize: "{count}개 파일 다운로드 (ZIP, {size})",
     downloadTypeSize: "{type} 다운로드 ({size})",
     copyImage: "이미지 복사",
+    useAsInput: "결과를 입력으로 사용",
+    useAsInputActive: "입력은 이전 결과입니다",
     nextSteps: "다음",
     nextStepsHint: "같은 파일로 계속하기",
     automationPromptTitle: "이 순서를 저장할까요?",

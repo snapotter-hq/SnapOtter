@@ -5984,6 +5984,8 @@ export const zhTW: TranslationKeys = {
     downloadFilesZipSize: "下載 {count} 個檔案（ZIP，{size}）",
     downloadTypeSize: "下載 {type}（{size}）",
     copyImage: "複製圖片",
+    useAsInput: "將結果用作輸入",
+    useAsInputActive: "輸入為上一次的結果",
     nextSteps: "下一步",
     nextStepsHint: "繼續使用同一個檔案",
     automationPromptTitle: "儲存這個流程？",

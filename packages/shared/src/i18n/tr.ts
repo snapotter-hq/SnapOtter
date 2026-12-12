@@ -6389,6 +6389,8 @@ export const tr: TranslationKeys = {
     downloadFilesZipSize: "{count} dosya indir (ZIP, {size})",
     downloadTypeSize: "{type} indir ({size})",
     copyImage: "Resmi kopyala",
+    useAsInput: "Sonucu girdi olarak kullan",
+    useAsInputActive: "Girdi önceki sonuç",
     nextSteps: "Sonraki",
     nextStepsHint: "Aynı dosyayla devam et",
     automationPromptTitle: "Bu sıra kaydedilsin mi?",

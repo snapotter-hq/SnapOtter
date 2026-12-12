@@ -6435,6 +6435,8 @@ export const uk: TranslationKeys = {
     downloadFilesZipSize: "Завантажити {count} файлів (ZIP, {size})",
     downloadTypeSize: "Завантажити {type} ({size})",
     copyImage: "Копіювати зображення",
+    useAsInput: "Використати результат як вхідні дані",
+    useAsInputActive: "Вхідні дані: попередній результат",
     nextSteps: "Далі",
     nextStepsHint: "Продовжити з тим самим файлом",
     automationPromptTitle: "Зберегти цю послідовність?",

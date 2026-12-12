@@ -6354,6 +6354,8 @@ export const vi: TranslationKeys = {
     downloadFilesZipSize: "Tải xuống {count} tệp (ZIP, {size})",
     downloadTypeSize: "Tải xuống {type} ({size})",
     copyImage: "Sao chép ảnh",
+    useAsInput: "Dùng kết quả làm đầu vào",
+    useAsInputActive: "Đầu vào là kết quả trước đó",
     nextSteps: "Tiếp theo",
     nextStepsHint: "Tiếp tục với tệp này",
     automationPromptTitle: "Lưu chuỗi này?",

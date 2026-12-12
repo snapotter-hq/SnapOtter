@@ -6396,6 +6396,8 @@ export const ptBR: TranslationKeys = {
     downloadFilesZipSize: "Baixar {count} arquivos (ZIP, {size})",
     downloadTypeSize: "Baixar {type} ({size})",
     copyImage: "Copiar imagem",
+    useAsInput: "Usar o resultado como entrada",
+    useAsInputActive: "A entrada é o resultado anterior",
     nextSteps: "Próximo",
     nextStepsHint: "Continuar com o mesmo arquivo",
     automationPromptTitle: "Manter esta sequência?",

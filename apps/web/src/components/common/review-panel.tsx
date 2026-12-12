@@ -15,6 +15,7 @@ import {
   Download,
   FileText,
   FolderPlus,
+  RotateCcw,
   Workflow,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -333,6 +334,45 @@ export function ReviewPanel({
   const hasBatchStats =
     totalCount != null && totalCount > 1 && successCount != null && failedCount != null;
 
+  // Single-file results only: a batch is one result per input, so there is no
+  // one result to promote. Data-output and multi-file tools have no single
+  // source file to swap in either (#5411).
+  const canUseAsInput =
+    downloadUrl != null &&
+    !processing &&
+    !isDataOutput &&
+    !isMultiOutput &&
+    !settingsOwnsDownload &&
+    (totalCount == null || totalCount <= 1);
+
+  const [promotingResult, setPromotingResult] = useState(false);
+  const handleUseAsInput = useCallback(async () => {
+    const url = downloadUrl;
+    if (!url) return;
+    const entry = useFileStore
+      .getState()
+      .entries.find((candidate) => candidate.processedUrl === url);
+    if (!entry) return;
+    setPromotingResult(true);
+    try {
+      const [promoted] = await buildHandoffFiles([entry]);
+      if (!promoted) return;
+      // The fetch can outlive the result it started from: a re-run replaces
+      // processedUrl, and removing the file drops the entry entirely.
+      const current = useFileStore
+        .getState()
+        .entries.find((candidate) => candidate.id === entry.id);
+      if (!current || current.processedUrl !== url) return;
+      // An auto-saved result keeps its library id, so the next run's save
+      // derives from the same file instead of treating the input as unknown.
+      useFileStore.getState().promoteResult(entry.id, promoted.file, {
+        ...(savedLibraryFileId ? { serverFileId: savedLibraryFileId } : {}),
+      });
+    } finally {
+      setPromotingResult(false);
+    }
+  }, [downloadUrl, savedLibraryFileId]);
+
   const copyLabel =
     copyStatus === "copied"
       ? t.common.copied
@@ -488,6 +528,25 @@ export function ReviewPanel({
         </div>
       )}
       <CopyFeedback status={copyStatus} nonce={copyNonce} />
+
+      {/* Another pass on this result without a download and re-upload (#5411) */}
+      {canUseAsInput && (
+        <button
+          type="button"
+          data-testid="use-result-as-input"
+          disabled={promotingResult}
+          aria-busy={promotingResult}
+          onClick={() => void handleUseAsInput()}
+          className="w-full py-2 rounded-lg border border-border text-foreground hover:bg-muted text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+        >
+          {promotingResult ? (
+            <div className="h-3.5 w-3.5 border-1.5 border-current border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+          )}
+          {t.reviewPanel.useAsInput}
+        </button>
+      )}
 
       {/* Result already auto-saved to the library: show where it went
           instead of the manual save link (avoids duplicate saves). */}

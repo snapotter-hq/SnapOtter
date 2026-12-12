@@ -6380,6 +6380,8 @@ export const id: TranslationKeys = {
     downloadFilesZipSize: "Unduh {count} file (ZIP, {size})",
     downloadTypeSize: "Unduh {type} ({size})",
     copyImage: "Salin gambar",
+    useAsInput: "Gunakan hasil sebagai input",
+    useAsInputActive: "Input adalah hasil sebelumnya",
     nextSteps: "Berikutnya",
     nextStepsHint: "Lanjutkan dengan file yang sama",
     automationPromptTitle: "Simpan urutan ini?",

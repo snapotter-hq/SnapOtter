@@ -6090,6 +6090,8 @@ export const hi: TranslationKeys = {
     downloadFilesZipSize: "{count} फ़ाइलें डाउनलोड करें (ZIP, {size})",
     downloadTypeSize: "{type} डाउनलोड करें ({size})",
     copyImage: "छवि कॉपी करें",
+    useAsInput: "परिणाम को इनपुट के रूप में उपयोग करें",
+    useAsInputActive: "इनपुट पिछला परिणाम है।",
     nextSteps: "अगला",
     nextStepsHint: "उसी फ़ाइल के साथ जारी रखें",
     automationPromptTitle: "यह क्रम सहेजें?",

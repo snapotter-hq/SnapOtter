@@ -6403,6 +6403,8 @@ export const it: TranslationKeys = {
     downloadFilesZipSize: "Scarica {count} file (ZIP, {size})",
     downloadTypeSize: "Scarica {type} ({size})",
     copyImage: "Copia immagine",
+    useAsInput: "Usa il risultato come input",
+    useAsInputActive: "L'input è il risultato precedente",
     nextSteps: "Avanti",
     nextStepsHint: "Continua con lo stesso file",
     automationPromptTitle: "Vuoi conservare questa sequenza?",
