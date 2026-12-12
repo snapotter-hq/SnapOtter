@@ -135,9 +135,12 @@ describe("REST guide convert-audio sampleRate (#5998)", () => {
   });
 });
 
-// A human-provenance page keeps prose the pipeline will not overwrite, so the
-// stamps are the only proof the copy was revisited after the English changed
-// (#5981, restamped again by #5998).
+// rest.md carries human-refined copy, so the stamps are the only proof the copy
+// was revisited after the English changed (#5981, restamped again by #5998).
+// Either provenance is valid: a refresh through the documented --refresh-stale
+// batch re-translates a stale human page and stamps it `machine` (#6080). What
+// the stamps must show is a current source hash and an output hash matching the
+// text, which also proves nobody hand-edited the copy after the last write.
 describe("REST guide i18n stamps", () => {
   const adapter = createDocsAdapter();
   const unitId = "api/rest.md";
@@ -152,7 +155,7 @@ describe("REST guide i18n stamps", () => {
   it.each(LOCALES)("%s was restamped from the current English", async (locale) => {
     const entry = (await adapter.load(locale)).get(unitId);
     expect(entry).toBeDefined();
-    expect(entry?.provenance).toBe("human");
+    expect(["human", "machine"]).toContain(entry?.provenance);
     expect(entry?.sourceHash).toBe(englishHash);
     expect(entry?.outputHash).toBe(hash(entry?.text ?? ""));
   });
