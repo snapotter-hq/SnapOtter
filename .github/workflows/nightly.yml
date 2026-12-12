@@ -24,7 +24,9 @@ env:
 jobs:
   e2e-full:
     name: E2E Full (${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_RUN_ID: e2e-full-${{ matrix.shard }}
     timeout-minutes: 60
@@ -86,7 +88,9 @@ jobs:
 
   e2e-serial:
     name: E2E Serial Bucket
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_RUN_ID: e2e-serial
     timeout-minutes: 60
@@ -151,7 +155,9 @@ jobs:
   # Postgres and Redis and build the web app themselves, so they share a runner.
   e2e-surfaces:
     name: E2E Editor + Analytics Opt-Out + No-Auth
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_RUN_ID: e2e-surfaces
     # The editor suite is 174 tests pinned to workers: 1 by its own config and
@@ -228,7 +234,9 @@ jobs:
 
   e2e-cross-browser:
     name: E2E Cross-Browser (Firefox + WebKit)
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_RUN_ID: e2e-cross-browser
     timeout-minutes: 30
@@ -284,7 +292,9 @@ jobs:
 
   e2e-device-matrix:
     name: E2E Device Matrix (mobile + tablet)
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_RUN_ID: e2e-device-matrix
     timeout-minutes: 30
@@ -346,12 +356,14 @@ jobs:
   # update-visual-baselines.yml renders the same shots with --update-snapshots,
   # so it rewrites a stale baseline instead of reporting it, and the device
   # matrix above grep-inverts @visual: until this job, no workflow ever failed
-  # on a stale or missing baseline (#1507). It runs on ubuntu-latest because
-  # that's where the linux baselines are rendered; another Ubuntu release (the
-  # test fleet's, say) draws fonts differently and fails every shot.
+  # on a stale or missing baseline (#1507). It runs on ubuntu-24.04 because
+  # that's where the linux baselines are rendered (and ubuntu-latest is 26.04,
+  # where playwright install-deps cannot find its font packages, #5958); another
+  # Ubuntu release (the test fleet's, say) draws fonts differently and fails
+  # every shot.
   e2e-visual:
     name: E2E Visual Comparison
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       ARTIFACT_NAME: e2e-visual-report-${{ github.run_id }}-${{ github.run_attempt }}

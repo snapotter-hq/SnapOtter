@@ -1,8 +1,8 @@
 ---
 description: "本地开发环境搭建、命令、代码约定，以及如何为 SnapOtter 添加新工具。"
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 306c872febd4
+i18n_output_hash: cacb395f53ce
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 截图测试不允许任何像素发生变化，而新工具会改变它们渲染的内容：首页和目录中的工具数量、网格中的新卡片，以及工具自己的页面。在该页面有基线之前，`tests/e2e/gui-visual-tools.spec.ts` 会以 "snapshot doesn't exist" 失败。请在添加工具的同一个 PR 中刷新基线，让夜间视觉对比保持绿色。
 
-CI 会同时生成 `linux`（`ubuntu-latest`）和 `darwin`（`macos-latest`）基线。推送你的分支，然后在该分支上触发刷新：
+CI 会同时生成 `linux`（`ubuntu-24.04`）和 `darwin`（`macos-latest`）基线。推送你的分支，然后在该分支上触发刷新：
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

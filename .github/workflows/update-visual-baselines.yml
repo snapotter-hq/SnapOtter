@@ -34,7 +34,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot
+          # find its font packages (#5958), and existing linux baselines come from 24.04.
+          - os: ubuntu-24.04
             os-label: linux
           - os: macos-latest
             os-label: darwin

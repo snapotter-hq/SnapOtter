@@ -1,8 +1,8 @@
 ---
 description: "Yerel geliştirme kurulumu, komutlar, kod kuralları ve SnapOtter'a yeni bir aracın nasıl ekleneceği."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 28e5c5e8c38b
+i18n_output_hash: 8aaf80995f54
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ E2e testlerin güvenilir biçimde hedefleyebilmesi için eylem düğmenize bir `
 
 Ekran görüntüsü testleri hiçbir pikselin değişmesine izin vermez ve yeni bir araç, testlerin oluşturduğu görüntüyü değiştirir: ana sayfadaki ve katalogdaki araç sayıları, ızgaradaki yeni bir kart ve referansı olana kadar `tests/e2e/gui-visual-tools.spec.ts` dosyasının "snapshot doesn't exist" hatasıyla başarısız olduğu kendi sayfası. Gece çalışan görsel karşılaştırmanın yeşil kalması için referansları araçla aynı PR'da yenileyin.
 
-CI hem `linux` (`ubuntu-latest`) hem de `darwin` (`macos-latest`) referanslarını oluşturur. Dalınızı gönderin, ardından yenilemeyi o dal üzerinde başlatın:
+CI hem `linux` (`ubuntu-24.04`) hem de `darwin` (`macos-latest`) referanslarını oluşturur. Dalınızı gönderin, ardından yenilemeyi o dal üzerinde başlatın:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

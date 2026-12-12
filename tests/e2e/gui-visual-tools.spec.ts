@@ -6,7 +6,7 @@ import { expect, test } from "./helpers";
 // Visual baseline per tool page, generated from the shared TOOLS catalog.
 //
 // Runs in the chromium-visual project only. Baselines are platform-suffixed:
-// the update-visual-baselines workflow regenerates both linux (ubuntu-latest)
+// the update-visual-baselines workflow regenerates both linux (ubuntu-24.04)
 // and darwin (macos-latest) baselines and opens per-OS PRs with refreshed
 // goldens; darwin baselines can also be regenerated locally on macOS.
 // AI tool pages capture whatever the default install state shows, which in CI

@@ -684,12 +684,13 @@ jobs:
           retention-days: 7
 
   # Non-required visual comparison on a PR that can move a screenshot (#1873).
-  # It runs on ubuntu-latest because that is where the committed linux baselines
-  # were rendered; the fleet's Ubuntu release draws fonts differently and fails
-  # every shot. Same two lanes as nightly.yml's e2e-visual.
+  # It runs on ubuntu-24.04 because that is where the committed linux baselines
+  # were rendered; another Ubuntu release draws fonts differently and fails
+  # every shot. ubuntu-latest is now 26.04, where playwright install-deps also
+  # fails (#5958). Same two lanes as nightly.yml's e2e-visual.
   e2e-visual-pr:
     name: E2E Visual Comparison (PR)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'

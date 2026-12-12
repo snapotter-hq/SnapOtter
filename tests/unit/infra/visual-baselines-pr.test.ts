@@ -569,7 +569,7 @@ describe("update-visual-baselines.yml", () => {
     expect(job["runs-on"]).toBe(expr("matrix.os"));
     expect(job.strategy?.["fail-fast"]).toBe(false);
     expect(job.strategy?.matrix?.include).toEqual([
-      { os: "ubuntu-latest", "os-label": "linux" },
+      { os: "ubuntu-24.04", "os-label": "linux" },
       { os: "macos-latest", "os-label": "darwin" },
     ]);
     expect(job.env?.OS_LABEL).toBe(expr("matrix.os-label"));

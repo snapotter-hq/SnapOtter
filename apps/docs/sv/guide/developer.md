@@ -1,8 +1,8 @@
 ---
 description: "Lokal utvecklingskonfiguration, kommandon, kodkonventioner och hur du lägger till ett nytt verktyg i SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: c186e04f6e1c
+i18n_output_hash: 64fed075c121
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Lägg till ett `data-testid`-attribut till din åtgärdsknapp (som visas ovan) s
 
 Skärmdumpstesterna tillåter noll ändrade pixlar, och ett nytt verktyg ändrar vad de renderar: antalet verktyg på startsidan och i katalogen, ett nytt kort i rutnätet och en egen sida där `tests/e2e/gui-visual-tools.spec.ts` misslyckas med "snapshot doesn't exist" tills den har en baslinje. Uppdatera baslinjerna i samma PR som verktyget, så att den nattliga visuella jämförelsen förblir grön.
 
-CI genererar både `linux`- (`ubuntu-latest`) och `darwin`-baslinjerna (`macos-latest`). Pusha din gren och starta uppdateringen på den:
+CI genererar både `linux`- (`ubuntu-24.04`) och `darwin`-baslinjerna (`macos-latest`). Pusha din gren och starta uppdateringen på den:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed
