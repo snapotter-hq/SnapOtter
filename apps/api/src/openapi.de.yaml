@@ -6545,7 +6545,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Browser-Dienst nicht verfügbar (`BROWSER_NOT_AVAILABLE`, wenn Chromium nicht installiert ist), oder der Server kann die Aufnahme-Eingabe oder das Ergebnis nicht speichern (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` oder `storage-unavailable`). Versuchen Sie es nach kurzer Wartezeit erneut; ein Speicherfehler verschwindet, wenn Speicher freigegeben wird oder sich der Speicherdienst erholt.
+          description: Browser-Dienst nicht verfügbar (`BROWSER_NOT_AVAILABLE`, wenn Chromium nicht installiert ist, `BROWSER_CRASHED`, wenn der Browser dauerhaft deaktiviert oder nach wiederholten Render-Abstürzen vorübergehend nicht verfügbar ist), oder der Server kann die Aufnahme-Eingabe oder das Ergebnis nicht speichern (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` oder `storage-unavailable`). Versuchen Sie es nach kurzer Wartezeit erneut; ein Speicherfehler verschwindet, wenn Speicher freigegeben wird oder sich der Speicherdienst erholt.
           content:
             application/json:
               schema:
@@ -36692,9 +36692,9 @@ x-i18n:
       provenance: machine
       outputHash: aebd3f1702dc
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: aa9b5d287099
+      outputHash: 5a7178c5b460
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

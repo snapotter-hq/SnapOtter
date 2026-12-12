@@ -6549,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Service de navigateur indisponible (`BROWSER_NOT_AVAILABLE` lorsque Chromium n'est pas installé), ou le serveur ne peut pas stocker l'entrée ou le résultat de la capture (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` ou `storage-unavailable`). Réessayez après un court délai ; une panne de stockage disparaît lorsque de l'espace est libéré ou que le service de stockage se rétablit.
+          description: Service de navigateur indisponible (`BROWSER_NOT_AVAILABLE` lorsque Chromium n'est pas installé, `BROWSER_CRASHED` lorsque le navigateur a été désactivé définitivement ou est devenu temporairement indisponible après des plantages de rendu répétés), ou le serveur ne peut pas stocker l'entrée ou le résultat de la capture (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` ou `storage-unavailable`). Réessayez après un court délai ; une panne de stockage disparaît lorsque de l'espace est libéré ou que le service de stockage se rétablit.
           content:
             application/json:
               schema:
@@ -36670,9 +36670,9 @@ x-i18n:
       provenance: machine
       outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 1d16809680c6
+      outputHash: 9d39cae7605f
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

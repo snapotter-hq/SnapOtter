@@ -6518,7 +6518,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Browserservice niet beschikbaar (`BROWSER_NOT_AVAILABLE` wanneer Chromium niet is geïnstalleerd), of de server kan de invoer of het resultaat van de opname niet opslaan (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` of `storage-unavailable`). Probeer het na een korte wachttijd opnieuw; een opslagfout verdwijnt wanneer ruimte vrijkomt of de opslagdienst herstelt.
+          description: Browserservice niet beschikbaar (`BROWSER_NOT_AVAILABLE` wanneer Chromium niet is geïnstalleerd, `BROWSER_CRASHED` wanneer de browser permanent is uitgeschakeld of na herhaalde render-crashes tijdelijk niet beschikbaar is), of de server kan de invoer of het resultaat van de opname niet opslaan (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` of `storage-unavailable`). Probeer het na een korte wachttijd opnieuw; een opslagfout verdwijnt wanneer ruimte vrijkomt of de opslagdienst herstelt.
           content:
             application/json:
               schema:
@@ -36626,9 +36626,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f8ca1b3be80
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 61f9f138208c
+      outputHash: dc0bcd1dd147
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

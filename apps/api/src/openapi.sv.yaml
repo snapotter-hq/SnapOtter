@@ -6549,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Webbläsartjänsten är inte tillgänglig (`BROWSER_NOT_AVAILABLE` när Chromium inte är installerat), eller så kan servern inte lagra indata eller resultat för skärmbilden (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` eller `storage-unavailable`). Försök igen efter en kort stund; ett lagringsfel försvinner när utrymme frigörs eller lagringstjänsten återhämtar sig.
+          description: Webbläsartjänsten är inte tillgänglig (`BROWSER_NOT_AVAILABLE` när Chromium inte är installerat, `BROWSER_CRASHED` när webbläsaren har inaktiverats permanent eller tillfälligt blivit otillgänglig efter upprepade renderingskrascher), eller så kan servern inte lagra indata eller resultat för skärmbilden (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` eller `storage-unavailable`). Försök igen efter en kort stund; ett lagringsfel försvinner när utrymme frigörs eller lagringstjänsten återhämtar sig.
           content:
             application/json:
               schema:
@@ -36691,9 +36691,9 @@ x-i18n:
       provenance: machine
       outputHash: 3fba9baf5f68
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: a98801822aa5
+      outputHash: 25f45279baf5
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

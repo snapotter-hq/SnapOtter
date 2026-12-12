@@ -6517,7 +6517,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: 瀏覽器服務無法使用（未安裝 Chromium 時回傳 `BROWSER_NOT_AVAILABLE`），或伺服器無法儲存擷取輸入或結果（`workspace-cap`、`disk-free-floor`、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`）。請稍後再試；儲存故障會在釋出空間或儲存服務恢復後消失。
+          description: 瀏覽器服務無法使用（未安裝 Chromium 時回傳 `BROWSER_NOT_AVAILABLE`，瀏覽器因反覆轉譯崩潰而被永久停用或暫時無法使用時回傳 `BROWSER_CRASHED`），或伺服器無法儲存擷取輸入或結果（`workspace-cap`、`disk-free-floor`、`storage-full`、`storage-not-writable`、`storage-write-failed` 或 `storage-unavailable`）。請稍後再試；儲存故障會在釋出空間或儲存服務恢復後消失。
           content:
             application/json:
               schema:
@@ -36608,9 +36608,9 @@ x-i18n:
       provenance: machine
       outputHash: 6a06a757cbea
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: b3ae001d93a9
+      outputHash: e9960c238d30
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

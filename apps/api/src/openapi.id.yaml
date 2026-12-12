@@ -6549,7 +6549,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Layanan peramban tidak tersedia (`BROWSER_NOT_AVAILABLE` saat Chromium tidak terpasang), atau server tidak dapat menyimpan masukan atau hasil tangkapan (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, atau `storage-unavailable`). Coba lagi setelah beberapa saat; kesalahan penyimpanan hilang saat ruang dibebaskan atau layanan penyimpanan pulih.
+          description: Layanan peramban tidak tersedia (`BROWSER_NOT_AVAILABLE` saat Chromium tidak terpasang, `BROWSER_CRASHED` saat peramban dinonaktifkan permanen atau sementara tidak tersedia setelah crash render berulang), atau server tidak dapat menyimpan masukan atau hasil tangkapan (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, atau `storage-unavailable`). Coba lagi setelah beberapa saat; kesalahan penyimpanan hilang saat ruang dibebaskan atau layanan penyimpanan pulih.
           content:
             application/json:
               schema:
@@ -36696,9 +36696,9 @@ x-i18n:
       provenance: machine
       outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: f81718b53094
+      outputHash: 889e97474158
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

@@ -6548,7 +6548,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Dịch vụ trình duyệt không khả dụng (`BROWSER_NOT_AVAILABLE` khi Chromium chưa được cài đặt), hoặc máy chủ không thể lưu dữ liệu đầu vào hoặc kết quả chụp (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` hoặc `storage-unavailable`). Hãy thử lại sau một lát; lỗi lưu trữ sẽ hết khi dung lượng được giải phóng hoặc dịch vụ lưu trữ phục hồi.
+          description: Dịch vụ trình duyệt không khả dụng (`BROWSER_NOT_AVAILABLE` khi Chromium chưa được cài đặt, `BROWSER_CRASHED` khi trình duyệt bị vô hiệu hóa vĩnh viễn hoặc tạm thời không khả dụng sau nhiều lần lỗi kết xuất), hoặc máy chủ không thể lưu dữ liệu đầu vào hoặc kết quả chụp (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` hoặc `storage-unavailable`). Hãy thử lại sau một lát; lỗi lưu trữ sẽ hết khi dung lượng được giải phóng hoặc dịch vụ lưu trữ phục hồi.
           content:
             application/json:
               schema:
@@ -36694,9 +36694,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 87d3317464a4
+      outputHash: 8e611f588eaf
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

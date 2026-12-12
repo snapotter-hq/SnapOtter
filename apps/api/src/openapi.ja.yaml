@@ -6518,7 +6518,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: ブラウザサービスが利用できない（Chromium がインストールされていない場合は `BROWSER_NOT_AVAILABLE`）か、サーバーがキャプチャの入力または結果を保存できません（`workspace-cap`、`disk-free-floor`、`storage-full`、`storage-not-writable`、`storage-write-failed`、または `storage-unavailable`）。しばらく待ってから再試行してください。ストレージ障害は容量が解放されるかストレージサービスが復旧すると解消されます。
+          description: ブラウザサービスが利用できない（Chromium がインストールされていない場合は `BROWSER_NOT_AVAILABLE`、レンダリングのクラッシュが繰り返されてブラウザが恒久的に無効化された場合、または一時的に利用できなくなった場合は `BROWSER_CRASHED`）か、サーバーがキャプチャの入力または結果を保存できません（`workspace-cap`、`disk-free-floor`、`storage-full`、`storage-not-writable`、`storage-write-failed`、または `storage-unavailable`）。しばらく待ってから再試行してください。ストレージ障害は容量が解放されるかストレージサービスが復旧すると解消されます。
           content:
             application/json:
               schema:
@@ -36627,9 +36627,9 @@ x-i18n:
       provenance: machine
       outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: 8281be32aa25
+      outputHash: 13dcc570d55a
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine

@@ -6550,7 +6550,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: Сервис браузера недоступен (`BROWSER_NOT_AVAILABLE`, если Chromium не установлен) либо сервер не может сохранить входные данные или результат снимка (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` или `storage-unavailable`). Повторите попытку через короткое время; сбой хранилища исчезает, когда освобождается место или служба хранилища восстанавливается.
+          description: Сервис браузера недоступен (`BROWSER_NOT_AVAILABLE`, если Chromium не установлен, `BROWSER_CRASHED`, если браузер был окончательно отключён или стал временно недоступен после повторных сбоев рендеринга) либо сервер не может сохранить входные данные или результат снимка (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed` или `storage-unavailable`). Повторите попытку через короткое время; сбой хранилища исчезает, когда освобождается место или служба хранилища восстанавливается.
           content:
             application/json:
               schema:
@@ -36698,9 +36698,9 @@ x-i18n:
       provenance: machine
       outputHash: 5541b9519f82
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/503/description:
-      sourceHash: cb150e6714fd
+      sourceHash: fd6729df65d2
       provenance: machine
-      outputHash: b35929c13da4
+      outputHash: 08e8b7af290b
     ptr:/paths/~1api~1v1~1tools~1image~1html-to-image/post/responses/504/description:
       sourceHash: 46ded5d3e23e
       provenance: machine
