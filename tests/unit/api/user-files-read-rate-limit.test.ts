@@ -36,6 +36,7 @@ async function buildApp(perMinute: number) {
     desc: (col: unknown) => ({ op: "desc", col }),
     eq: (col: unknown, val: unknown) => ({ op: "eq", col, val }),
     inArray: (col: unknown, vals: unknown) => ({ op: "inArray", col, vals }),
+    isNull: (col: unknown) => ({ op: "isNull", col }),
     like: (col: unknown, pattern: string) => ({ op: "like", col, pattern }),
     sql: (strings: TemplateStringsArray) => strings.join("?"),
   }));
@@ -69,6 +70,7 @@ async function buildApp(perMinute: number) {
         mimeType: "user_files.mime_type",
         parentId: "user_files.parent_id",
         createdAt: "user_files.created_at",
+        deletedAt: "user_files.deleted_at",
       },
     },
   }));

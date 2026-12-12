@@ -103,7 +103,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("drizzle-orm", () => ({
+  and: (first: unknown) => first,
   eq: (_col: unknown, val: string) => val,
+  isNull: () => true,
 }));
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({
@@ -117,7 +119,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
       }),
     }),
   },
-  schema: { userFiles: { id: "id" } },
+  schema: { userFiles: { id: "id", deletedAt: "deletedAt" } },
 }));
 
 vi.mock("../../../apps/api/src/plugins/auth.js", () => ({

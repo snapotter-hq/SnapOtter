@@ -87,14 +87,16 @@ vi.mock("../../../apps/api/src/db/index.js", () => {
     },
     schema: {
       jobs: {},
-      userFiles: { id: "id" },
+      userFiles: { id: "id", deletedAt: "deletedAt" },
       users: { id: "id", storageUsed: "storageUsed" },
     },
   };
 });
 
 vi.mock("drizzle-orm", () => ({
+  and: vi.fn(() => "and"),
   eq: vi.fn(() => "eq"),
+  isNull: vi.fn(() => "isNull"),
   sql: vi.fn((strings: TemplateStringsArray) => strings.join("?")),
 }));
 

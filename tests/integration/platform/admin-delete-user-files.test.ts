@@ -197,9 +197,8 @@ describe("a storage delete that fails stops the delete (#1455)", () => {
     });
     expect(res.statusCode, res.body).toBe(200);
     await expireTrash(file.id);
-    // The purge rejects with whatever the storage layer threw, and stops
-    // before dropping the row.
-    await expect(libraryTrashPurgeJob()).rejects.toBeDefined();
+    // The purge reports the file it couldn't clear and keeps its row.
+    expect(await libraryTrashPurgeJob()).toMatchObject({ failed: 1 });
     const rows = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, file.id));
     expect(rows, "the row still points at the file, so a retry can finish").toHaveLength(1);
   });
