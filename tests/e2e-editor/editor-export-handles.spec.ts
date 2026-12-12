@@ -5,23 +5,18 @@ import { createNewDocument, expect, test } from "./helpers";
 // The Transformer draws in #E07832. On a white document those pixels blend
 // toward white at fractional coordinates, so match the family rather than one
 // exact RGB value: black text and the white page never get close.
-function isHandleOrange(r: number, g: number, b: number): boolean {
-  return r > 200 && g < 210 && b < 180 && r - g > 30 && g - b > 20;
-}
-
 async function countHandlePixels(page: Page, source: "canvas" | "png", data?: string) {
   return page.evaluate(
     async ({ kind, payload }) => {
-      let width = 0;
-      let height = 0;
+      const isHandleOrange = (r: number, g: number, b: number) =>
+        r > 200 && g < 210 && b < 180 && r - g > 30 && g - b > 20;
+
       let pixels: Uint8ClampedArray;
       if (kind === "canvas") {
         const el = document.querySelector("canvas");
         const ctx = el?.getContext("2d");
         if (!el || !ctx) return -1;
-        width = el.width;
-        height = el.height;
-        pixels = ctx.getImageData(0, 0, width, height).data;
+        pixels = ctx.getImageData(0, 0, el.width, el.height).data;
       } else {
         const img = new Image();
         img.src = `data:image/png;base64,${payload}`;
@@ -32,10 +27,9 @@ async function countHandlePixels(page: Page, source: "canvas" | "png", data?: st
         const ctx = probe.getContext("2d");
         if (!ctx) return -1;
         ctx.drawImage(img, 0, 0);
-        width = probe.width;
-        height = probe.height;
-        pixels = ctx.getImageData(0, 0, width, height).data;
+        pixels = ctx.getImageData(0, 0, probe.width, probe.height).data;
       }
+
       let count = 0;
       for (let i = 0; i < pixels.length; i += 4) {
         if (pixels[i + 3] > 0 && isHandleOrange(pixels[i], pixels[i + 1], pixels[i + 2])) {
