@@ -235,9 +235,11 @@ print_security_warnings() {
   if [ "${DEFAULT_PASSWORD}" = "admin" ]; then
     printf '  \033[33mWARNING:%b DEFAULT_PASSWORD is "admin": the first admin account is seeded with it. Change it after first login.\n' '\033[0m' >&2
   fi
-  # Embedded Postgres/Redis are loopback-only and never network-exposed, so the
-  # default-credential warnings below only apply to external (Compose) mode.
-  if [ -z "${EMBEDDED_MODE:-}" ]; then
+  # Embedded Postgres and Redis are loopback-only and never network-exposed, so
+  # the default-credential warnings below only apply to a service that points at
+  # an external URL. In pure external mode both flags are unset, which reads as
+  # 0, so both warnings still run there.
+  if [ "${EMBEDDED_POSTGRES:-0}" = 0 ]; then
     # Both URLs, because the Compose stack now splits them: DATABASE_URL carries
     # the runtime role (POSTGRES_APP_*) and DATABASE_MIGRATION_URL the owner
     # (POSTGRES_*). Checking only the first would let a default owner password
@@ -246,6 +248,8 @@ print_security_warnings() {
       grep -qE "snapotter:snapotter@|snapotter_app:snapotter_app@"; then
       printf '  \033[33mWARNING:%b Default Postgres credentials in use. Set POSTGRES_PASSWORD and POSTGRES_APP_PASSWORD for production.\n' '\033[0m' >&2
     fi
+  fi
+  if [ "${EMBEDDED_REDIS:-0}" = 0 ]; then
     if echo "${REDIS_URL:-}" | grep -q ":snapotter@"; then
       printf '  \033[33mWARNING:%b Default Redis password in use. Set REDIS_PASSWORD for production.\n' '\033[0m' >&2
     fi

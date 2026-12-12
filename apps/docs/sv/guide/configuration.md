@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 1a12f1fd8c49
+i18n_source_hash: 80c1a913d858
 i18n_provenance: machine
-i18n_output_hash: b6068b81b353
+i18n_output_hash: a613d10c0904
 i18n_hash_version: 2
 ---
 
@@ -48,7 +48,7 @@ De två booleska värdena nedan accepterar bara `true` och `false`. Allt annat, 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` eller `s3`. S3 och MinIO kräver en licens med funktionen s3_storage samt variablerna `S3_*` nedan. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Anslutningssträng till PostgreSQL, och anslutningen som alla förfrågningar betjänas på. Från och med 2.3.0, ange även `DATABASE_MIGRATION_URL` så blir detta rollen med lägst behörighet vid körning, med DML på appens tabeller och inget annat. Compose-stacken pekar den mot sin tjänst `postgres`; lämna den osatt (tillsammans med `REDIS_URL`) för att få inbäddat läge. För att ansluta över en unix-socket, ange socketkatalogen i `host`, som i `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, och montera den katalogen i containern. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Anslutningssträng till PostgreSQL, och anslutningen som alla förfrågningar betjänas på. Från och med 2.3.0, ange även `DATABASE_MIGRATION_URL` så blir detta rollen med lägst behörighet vid körning, med DML på appens tabeller och inget annat. Compose-stacken pekar den mot sin tjänst `postgres`; lämna den osatt så startar PostgreSQL i containern; `REDIS_URL` bestämmer Redis separat. För att ansluta över en unix-socket, ange socketkatalogen i `host`, som i `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, och montera den katalogen i containern. |
 | `DATABASE_MIGRATION_URL` | (tom) | Privilegierad anslutning, används bara under uppstart för att köra migreringar och ge behörigheter till körningsrollen, och stängs sedan före den första förfrågan. Lämnas den tom kör SnapOtter med en enda roll, där `DATABASE_URL` gör båda jobben. Se [Roller med lägst behörighet](/sv/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Anslutningssträng till Redis (används för BullMQ-jobbköer). Compose pekar den mot sin tjänst `redis`. För en unix-socket, använd `unix:///run/redis/redis.sock?db=5` (lägg till `&password=...` om Redis behöver ett) och montera socketen i containern. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Katalog för temporära filer under bearbetning. Rensas automatiskt. Avbilden sätter `/tmp/workspace`. |
@@ -78,11 +78,11 @@ Läses bara när `STORAGE_MODE=s3`. Saknas någon av de tre obligatoriska missly
 
 ### Inbäddat läge {#embedded-mode}
 
-Kör avbilden utan `DATABASE_URL` och utan `REDIS_URL` så startar den sin egen PostgreSQL 17 och Redis inuti containern, bundna till loopback, med all data på volymen `/data`. Detta återställer upplevelsen av ett enda kommando, `docker run`, för snabbstart, hemmalabb och uppgraderingar från 1.x. Det är en bekvämlighetsväg, inte en produktionsdistribution: kör i produktion den tre containrar stora Compose-stacken med separata PostgreSQL och Redis. Inbäddat läge kräver att containern körs som root och är inkompatibelt med körmiljöer med godtyckligt UID (OpenShift, Kubernetes `runAsNonRoot`); använd Compose där.
+Kör avbilden utan `DATABASE_URL` och utan `REDIS_URL` så startar den sin egen PostgreSQL 17 och Redis inuti containern, bundna till loopback, med all data på volymen `/data`. Varje tjänst följer sin egen variabel: peka `DATABASE_URL` mot en hanterad PostgreSQL och lämna `REDIS_URL` osatt för att bara behålla Redis i containern, eller tvärtom. Det är formen som en plattform med SMB-volymer behöver, som Azure Container Apps, där PostgreSQL inte kan lägga sin datakatalog men Redis inte har den begränsningen; starten vägrar en datakatalog på SMB/CIFS med ett fel som namnger `DATABASE_URL`. Detta återställer upplevelsen av ett enda kommando, `docker run`, för snabbstart, hemmalabb och uppgraderingar från 1.x. Det är en bekvämlighetsväg, inte en produktionsdistribution: kör i produktion den tre containrar stora Compose-stacken med separata PostgreSQL och Redis. Inbäddat läge kräver att containern körs som root och är inkompatibelt med körmiljöer med godtyckligt UID (OpenShift, Kubernetes `runAsNonRoot`); använd Compose där.
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `EMBEDDED` | `auto` | Aktiveras automatiskt när både `DATABASE_URL` och `REDIS_URL` är osatta. Ange `0` för att inaktivera det (appen avslutas då direkt om ingen extern `DATABASE_URL`/`REDIS_URL` är satt, i stället för att tyst starta en databas i containern). |
+| `EMBEDDED` | `auto` | Startar databasen i containern vars URL inte är satt: utan båda körs båda, och med en satt stannar den andra tjänsten här. Ange `0` för att inaktivera det (appen avslutas då direkt om ingen extern `DATABASE_URL`/`REDIS_URL` är satt, i stället för att tyst starta en databas i containern). |
 | `REDIS_MAXMEMORY` | `512mb` | Minnestak för den inbäddade Redis (endast inbäddat läge). Sänk det på minnesbegränsade värdar som en Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopback-port för den inbäddade PostgreSQL (endast inbäddat läge). Ändra den bara när containern delar ett nätverk där 5432 är upptagen, till exempel `--network host`. Den måste skilja sig från `EMBEDDED_REDIS_PORT` och vara över 1023, eftersom PostgreSQL körs som en oprivilegierad användare som inte kan binda en privilegierad port i värdens nätverk. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Samma sak, för den inbäddade Redis, som också körs som en oprivilegierad användare. |

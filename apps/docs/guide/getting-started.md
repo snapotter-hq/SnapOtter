@@ -20,7 +20,7 @@ Then open [http://localhost:1349](http://localhost:1349) and sign in with `admin
 
 Now open a tool. Pick one from the sidebar, or go straight to [Resize](http://localhost:1349/image/resize), drop in an image, and download the result.
 
-That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off automatically as soon as you set `DATABASE_URL`. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
+That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off per service as you set `DATABASE_URL` or `REDIS_URL`, so a managed PostgreSQL can sit outside while Redis stays here. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
 
 Job results are not kept in the data volume, so they disappear when the container is replaced (an image upgrade, for example) and their download links stop working. [Keeping job output](/guide/deployment#keeping-job-output) in the Deployment guide shows how to keep them.
 

@@ -1,9 +1,9 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 87519e7a36b5
+i18n_output_hash: 461cd6752e55
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # はじめに {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 次はツールを開きます。サイドバーから選ぶか、[リサイズ](http://localhost:1349/image/resize)に直接移動して画像をドロップし、結果をダウンロードしてください。
 
-インストールはこれだけです。この 1 つのコンテナだけで、必要なものがすべて動きます。[`DATABASE_URL`](/ja/guide/configuration#env-database-url) を設定しない場合、独自の PostgreSQL と Redis をループバックインターフェースで起動し（組み込みモード）、すべてのデータを `SnapOtter-data` ボリュームに保存します。SnapOtter を手早く試したり、ホームラボでセルフホストしたりするのに最適な方法です。組み込みモードは root（デフォルト）で動作し、`DATABASE_URL` を設定すると自動的に無効になります。本番環境では、PostgreSQL と Redis を別々のコンテナで動かす [Docker Compose スタック](#docker-compose)を使ってください。
+インストールはこれだけです。この 1 つのコンテナだけで、必要なものがすべて動きます。[`DATABASE_URL`](/ja/guide/configuration#env-database-url) を設定しない場合、独自の PostgreSQL と Redis をループバックインターフェースで起動し（組み込みモード）、すべてのデータを `SnapOtter-data` ボリュームに保存します。SnapOtter を手早く試したり、ホームラボでセルフホストしたりするのに最適な方法です。組み込みモードは root（デフォルト）で動作し、`DATABASE_URL` または `REDIS_URL` を設定するとサービス単位で無効になります。マネージド PostgreSQL を外に出したまま Redis だけをここで動かせます。本番環境では、PostgreSQL と Redis を別々のコンテナで動かす [Docker Compose スタック](#docker-compose)を使ってください。
 
 ジョブの結果はデータボリュームに保存されないため、コンテナが置き換えられると (たとえばイメージのアップグレード時に) 消え、ダウンロードリンクも使えなくなります。保持する方法はデプロイガイドの[ジョブ出力の保持](/ja/guide/deployment#keeping-job-output)で説明しています。
 

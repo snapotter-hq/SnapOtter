@@ -61,15 +61,25 @@ export AUTH_ENABLED="${AUTH_ENABLED:-true}"
 export DEFAULT_USERNAME="${DEFAULT_USERNAME:-admin}"
 export DEFAULT_PASSWORD="${DEFAULT_PASSWORD:-admin}"
 
-# Embedded mode detection (in-container Postgres + Redis). Decide the run mode
-# before any DB-dependent step. EMBEDDED_MODE is exported so later branches (the
-# wait loop, security warnings, chown, final exec) can key off it.
-RUN_MODE="$(decide_run_mode)" || exit $?   # exits 2 on ambiguous partial config
+# Embedded mode detection (an in-container Postgres, Redis, or both). Decide the
+# run mode before any DB-dependent step. Each service follows its own URL, so
+# DATABASE_URL alone gives external Postgres with the in-container Redis and the
+# reverse. EMBEDDED_MODE and the per-service flags are exported so later steps
+# (the wait loop, security warnings, chown, final exec) can key off them.
+RUN_MODE="$(decide_run_mode)" || exit $?
 if [ "$RUN_MODE" = "embedded" ]; then
   embedded_requires_root "$(id -u)" || exit 1
+  # The operator's URLs are the only record of which service is external:
+  # embedded_setup_db_env rewrites the embedded one to loopback below.
+  EMBEDDED_SERVICES="$(embedded_services_from_urls)"
   embedded_setup_db_env || exit 1
+  # s6-overlay compiles its service tree at container start, so detach the
+  # in-container database that an external URL replaces before handing over.
+  embedded_prune_s6_services /etc/s6-overlay/s6-rc.d || exit 1
+  embedded_service_state_write "$EMBEDDED_SERVICE_STATE_FILE" "$EMBEDDED_SERVICES"
   printf '\n  \033[1;33m🦦 SnapOtter embedded mode\033[0m\n' >&2
-  printf '  \033[2mRunning an in-container Postgres + Redis for quick start.\033[0m\n' >&2
+  printf '  \033[2mIn-container services: %s.\033[0m\n' \
+    "$(embedded_service_names "$EMBEDDED_SERVICES")" >&2
   printf '  \033[2mFor production, use the Compose 3-container stack. See docs.\033[0m\n\n' >&2
 fi
 
@@ -92,9 +102,9 @@ fi
 # Seed or refresh the AI venv from the image's base venv (first run or upgrade).
 bootstrap_ai_venv /opt/venv /data/ai /usr/local/bin/reseed-ai-venv.sh || exit 1
 
-# Wait for Postgres to be reachable before starting the app (external mode only;
-# in embedded mode s6 starts Postgres and gates the app on a pg_isready oneshot).
-if [ -z "${EMBEDDED_MODE:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+# Wait for Postgres to be reachable before starting the app (external Postgres
+# only; an in-container Postgres is gated by the s6 readiness oneshot).
+if [ "${EMBEDDED_POSTGRES:-0}" != "1" ] && [ -n "${DATABASE_URL:-}" ]; then
   echo "Waiting for Postgres..."
   i=0
   until node /app/docker/wait-for-postgres.mjs; do
@@ -144,7 +154,7 @@ if [ "$(id -u)" = "0" ]; then
 
   # Ensure all writable subdirectories exist before chown
   mkdir -p /data/files /data/logs /data/ai/models /data/ai/pip-cache /data/ai/venv /tmp/workspace /data/.home
-  [ -n "${EMBEDDED_MODE:-}" ] && mkdir -p /data/redis
+  [ "${EMBEDDED_REDIS:-0}" = "1" ] && mkdir -p /data/redis
 
   # Chown writable directories (/data is the persistent volume, /tmp/workspace is
   # ephemeral). /app and /opt/venv are read-only at runtime, so no chown needed.

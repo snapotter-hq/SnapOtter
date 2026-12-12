@@ -1,9 +1,9 @@
 ---
 description: "Docker로 명령 한 줄에 SnapOtter를 설치하고, 로그인한 뒤 첫 번째 도구를 열어 봅니다. GPU 가속, 저사양 장비, Docker Compose, 소스 빌드도 다룹니다."
+i18n_source_hash: 13c0a18a4387
 i18n_provenance: machine
-i18n_output_hash: 50e414ea44b7
+i18n_output_hash: 9859770fd16b
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # 시작하기 {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 이제 도구를 열어 보세요. 사이드바에서 하나를 고르거나 [크기 조정](http://localhost:1349/image/resize)으로 바로 이동해 이미지를 넣고 결과를 내려받으면 됩니다.
 
-설치는 이게 전부입니다. 이 컨테이너 하나로 필요한 모든 것이 실행됩니다. [`DATABASE_URL`](/ko/guide/configuration#env-database-url)를 설정하지 않으면 루프백 인터페이스에서 자체 PostgreSQL과 Redis를 시작하고(내장 모드) 모든 데이터를 `SnapOtter-data` 볼륨에 보관합니다. SnapOtter를 가장 빠르게 사용해 보거나 홈랩에서 셀프 호스팅하기에 좋은 방법입니다. 내장 모드는 root(기본값)로 실행되며 `DATABASE_URL`를 설정하는 즉시 자동으로 꺼집니다. 프로덕션에서는 PostgreSQL과 Redis를 각자의 컨테이너에 두는 [Docker Compose 스택](#docker-compose)을 사용하세요.
+설치는 이게 전부입니다. 이 컨테이너 하나로 필요한 모든 것이 실행됩니다. [`DATABASE_URL`](/ko/guide/configuration#env-database-url)를 설정하지 않으면 루프백 인터페이스에서 자체 PostgreSQL과 Redis를 시작하고(내장 모드) 모든 데이터를 `SnapOtter-data` 볼륨에 보관합니다. SnapOtter를 가장 빠르게 사용해 보거나 홈랩에서 셀프 호스팅하기에 좋은 방법입니다. 내장 모드는 root(기본값)로 실행되며 `DATABASE_URL` 또는 `REDIS_URL`을 설정하면 서비스별로 꺼집니다. 따라서 관리형 PostgreSQL은 외부에 두고 Redis만 여기서 실행할 수 있습니다. 프로덕션에서는 PostgreSQL과 Redis를 각자의 컨테이너에 두는 [Docker Compose 스택](#docker-compose)을 사용하세요.
 
 작업 결과는 데이터 볼륨에 보관되지 않으므로 컨테이너가 교체되면 (예: 이미지 업그레이드) 사라지고, 다운로드 링크도 더 이상 작동하지 않습니다. 배포 가이드의 [작업 출력 보존](/ko/guide/deployment#keeping-job-output)에서 보존하는 방법을 안내합니다.
 
