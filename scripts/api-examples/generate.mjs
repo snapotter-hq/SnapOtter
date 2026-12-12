@@ -34,6 +34,18 @@ function resolveRef(root, ref) {
     .reduce((node, key) => node?.[key], root);
 }
 
+/** Follow `$ref` chains on any node, not just a schema, so response components resolve. */
+function resolveNode(root, node) {
+  let current = node;
+  const seen = new Set();
+  while (current && typeof current === "object" && current.$ref) {
+    if (seen.has(current.$ref)) return undefined;
+    seen.add(current.$ref);
+    current = resolveRef(root, current.$ref);
+  }
+  return current;
+}
+
 function stringFor(name, schema, role) {
   if (schema.format === "binary") return role === "response" ? "(binary data)" : "photo.png";
   if (schema.format === "date-time") return "2026-11-04T09:00:00.000Z";
@@ -196,17 +208,31 @@ function collectTargets(lines, spec) {
 
       const respEntry = child(lines, opIdx, "responses");
       for (const code of respEntry ? childrenOf(lines, respEntry.idx) : []) {
-        if (!/^2\d\d$/.test(code.key)) continue;
-        const response = op.responses[code.key];
-        const content = child(lines, code.idx, "content");
-        if (!content || !response.content) continue;
-        for (const media of childrenOf(lines, content.idx)) {
+        const response = op.responses?.[code.key];
+        if (!response) continue;
+        if (/^2\d\d$/.test(code.key)) {
+          const content = child(lines, code.idx, "content");
+          if (!content || !response.content) continue;
+          for (const media of childrenOf(lines, content.idx)) {
+            targets.push({
+              opId,
+              mediaIdx: media.idx,
+              role: "response",
+              node: response.content[media.key],
+              label: `${opId} ${code.key} ${media.key}`,
+            });
+          }
+        } else if (/^3\d\d$/.test(code.key)) {
+          // A redirect has no body; its success example is the Location target.
+          const headers = child(lines, code.idx, "headers");
+          const location = headers ? child(lines, headers.idx, "Location") : undefined;
+          if (!location || !response.headers?.Location) continue;
           targets.push({
             opId,
-            mediaIdx: media.idx,
+            mediaIdx: location.idx,
             role: "response",
-            node: response.content[media.key],
-            label: `${opId} ${code.key} ${media.key}`,
+            node: response.headers.Location,
+            label: `${opId} ${code.key} Location`,
           });
         }
       }
@@ -229,7 +255,35 @@ function collectTargets(lines, spec) {
 }
 
 /**
- * Plan the insertions for one spec. Returns { lines, added, unfilled }.
+ * Operations with a success response that cannot carry an example: a 200, 201,
+ * or 202 with no content and no Location header, or a redirect with no Location
+ * header. 204 responses have no body by definition and an operation with no
+ * 2xx/3xx response has no success response to document, so neither is listed.
+ */
+export function skippedOperations(spec) {
+  const skipped = [];
+  for (const [path, item] of Object.entries(spec.paths ?? {})) {
+    for (const method of METHODS) {
+      const op = item[method];
+      if (!op) continue;
+      let missing = false;
+      for (const [code, raw] of Object.entries(op.responses ?? {})) {
+        const response = resolveNode(spec, raw) ?? {};
+        if (/^20[012]$/.test(code)) {
+          const hasContent = Object.keys(response.content ?? {}).length > 0;
+          if (!hasContent && !response.headers?.Location) missing = true;
+        } else if (/^3\d\d$/.test(code) && !response.headers?.Location) {
+          missing = true;
+        }
+      }
+      if (missing) skipped.push(op.operationId ?? `${method.toUpperCase()} ${path}`);
+    }
+  }
+  return skipped;
+}
+
+/**
+ * Plan the insertions for one spec. Returns { lines, added, unfilled, skipped }.
  * `unfilled` lists targets that have no schema to build from.
  */
 export function addExamples(text, spec) {
@@ -261,16 +315,16 @@ export function addExamples(text, spec) {
   insertions.sort((a, b) => b.at - a.at);
   for (const ins of insertions)
     lines.splice(ins.at + 1, 0, ...renderExample(ins.value, ins.indent));
-  return { text: lines.join("\n"), added, unfilled };
+  return { text: lines.join("\n"), added, unfilled, skipped: skippedOperations(spec) };
 }
 
 function main() {
   const check = process.argv.includes("--check");
   const text = readFileSync(SPEC_PATH, "utf8");
   const spec = yaml.load(text);
-  const { text: next, added, unfilled } = addExamples(text, spec);
+  const { text: next, added, unfilled, skipped } = addExamples(text, spec);
   if (!check) writeFileSync(SPEC_PATH, next, "utf8");
-  console.log(JSON.stringify({ added, unfilled }, null, 2));
+  console.log(JSON.stringify({ added, unfilled, skipped }, null, 2));
 }
 
 if (
