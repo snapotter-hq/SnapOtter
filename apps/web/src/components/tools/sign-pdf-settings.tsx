@@ -1,4 +1,5 @@
 import { ANALYTICS_EVENTS, type FeedbackErrorCategory, SafeError } from "@snapotter/shared";
+import { Smartphone } from "lucide-react";
 import type React from "react";
 import { useRef, useState } from "react";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -30,6 +31,7 @@ import { safeRandomUUID } from "@/lib/uuid";
 import { createXhrWatchdog, type XhrWatchdog } from "@/lib/xhr-watchdog";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
 import type { SignCanvasRef } from "./sign-canvas";
+import { SignPdfHandoff } from "./sign-pdf-handoff";
 import { SignaturePad } from "./signature-pad";
 
 const SSE_STALL_TIMEOUT_MS = 5 * 60_000;
@@ -227,6 +229,7 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
   const { currentEntry, error: storeError } = useFileStore();
   const [sigs, setSigs] = useState<SavedSignature[]>(() => listSignatures());
   const [padOpen, setPadOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [localError, setLocalError] = useState<{
@@ -298,6 +301,14 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
     signProps?.canvasRef.current?.addSignature(sig);
     markPlacementsEdited();
     setPadOpen(false);
+  };
+
+  // A signature captured on the phone is a one-off like an unremembered pad
+  // signature: it goes straight onto the page and never into saved signatures.
+  const handlePhoneSignature = (signature: SavedSignature) => {
+    signProps?.canvasRef.current?.addSignature(signature);
+    markPlacementsEdited();
+    setPhoneOpen(false);
   };
 
   const handleApply = async () => {
@@ -770,6 +781,26 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
           </button>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">{sp.clickToPlace}</p>
+        {currentEntry && (
+          <div className="mt-2">
+            {phoneOpen ? (
+              <SignPdfHandoff
+                jobId={currentEntry.id}
+                onSignature={handlePhoneSignature}
+                onClose={() => setPhoneOpen(false)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPhoneOpen(true)}
+                className="flex items-center gap-1.5 rounded border border-border px-2 py-1 text-xs text-muted-foreground"
+              >
+                <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                {sp.handoff.open}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="border-t border-border" />

@@ -2145,6 +2145,9 @@ export const PUBLIC_PATHS = [
   "/api/v1/openapi.yaml",
   "/api/v1/openapi.json",
   "/api/v1/meme-templates/",
+  // The phone's half of the sign-pdf QR handoff. The token is the whole
+  // capability; see apps/api/src/routes/sign-pdf-handoff.ts (#1102).
+  "/api/v1/sign-pdf-handoff/",
   "/api/v1/scim/",
 ];
 
