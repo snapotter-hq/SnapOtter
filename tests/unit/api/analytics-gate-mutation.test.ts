@@ -65,17 +65,15 @@ vi.mock("../../../apps/api/src/jobs/types.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
-  createRedisSubscriberConnection: (name?: string) => {
+  subscribeChannel: async (channel: string, handler: () => void) => {
     redisState.createdSubscribers += 1;
-    redisState.subscriberLabels.push(name);
-    return {
-      on: (event: string, handler: () => void) => {
-        redisState.subscriberOn(event, handler);
-        if (event === "message") redisState.messageHandler = handler;
-      },
-      subscribe: redisState.subscriberSubscribe,
-      quit: redisState.subscriberQuit,
-    };
+    redisState.subscriberLabels.push("pubsub");
+    await redisState.subscriberSubscribe(channel);
+    redisState.subscriberOn("message", handler);
+    redisState.messageHandler = handler;
+  },
+  unsubscribeChannel: async () => {
+    await redisState.subscriberQuit();
   },
   sharedRedis: () => ({ publish: redisState.sharedPublish }),
 }));
@@ -355,7 +353,7 @@ describe("Redis gate listener wiring", () => {
     expect(redisState.subscriberSubscribe).toHaveBeenCalledWith("test_prefix:analytics-gate");
     // createRedisSubscriberConnection already logs connection errors under
     // this name; a second listener here would log every reconnect twice (#4552).
-    expect(redisState.subscriberLabels).toEqual(["analytics-gate"]);
+    expect(redisState.subscriberLabels).toEqual(["pubsub"]);
     expect(redisState.subscriberOn).not.toHaveBeenCalledWith("error", expect.any(Function));
     // L116: a message handler is registered.
     expect(redisState.subscriberOn).toHaveBeenCalledWith("message", expect.any(Function));

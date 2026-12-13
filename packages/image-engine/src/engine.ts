@@ -48,6 +48,12 @@ export function configureSharpConcurrency(threads: number): number {
   return sharp.concurrency(threads);
 }
 
+export function configureSharpCache(
+  options: boolean | { memory?: number; files?: number; items?: number },
+): ReturnType<typeof sharp.cache> {
+  return sharp.cache(options);
+}
+
 /**
  * Handlers for `processImage` only. This is not the production dispatch seam:
  * image tools call the operations in `./operations/` directly from their route

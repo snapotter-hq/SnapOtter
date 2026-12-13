@@ -5,18 +5,29 @@
  * default job options (retry policy, TTL-based cleanup).
  */
 import { Queue } from "bullmq";
+import type Redis from "ioredis";
 import { logger } from "../lib/logger.js";
-import { createBullMQConnection } from "./connection.js";
+import { createRedisConnection } from "./connection.js";
 import { POOLS, type Pool, queueName, type ToolJobData, type ToolJobResult } from "./types.js";
 
 const queues = new Map<Pool, Queue<ToolJobData, ToolJobResult>>();
+let queueConnection: Redis | null = null;
+
+function getQueueConnection(): Redis {
+  if (!queueConnection) {
+    queueConnection = createRedisConnection("queues");
+  }
+  return queueConnection;
+}
 
 /** Get (or lazily create) the BullMQ Queue for a pool. */
 export function getQueue(pool: Pool): Queue<ToolJobData, ToolJobResult> {
   let q = queues.get(pool);
   if (!q) {
+    // BullMQ Queue only runs non-blocking commands, so all pools share one
+    // ioredis connection instead of opening five idle sockets (#2707).
     q = new Queue<ToolJobData, ToolJobResult>(queueName(pool), {
-      connection: createBullMQConnection(),
+      connection: getQueueConnection(),
       defaultJobOptions: {
         attempts: pool === "ai" ? 1 : 2,
         backoff: { type: "exponential", delay: 1000 },
@@ -37,6 +48,22 @@ export async function closeQueues(): Promise<void> {
   const entries = [...queues.values()];
   queues.clear();
   await Promise.all(entries.map((q) => q.close()));
+  if (queueConnection) {
+    const conn = queueConnection;
+    queueConnection = null;
+    await conn.quit().catch(() => {});
+    conn.disconnect?.();
+    if (conn.status !== "end" && typeof conn.once === "function") {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 100);
+        timer.unref?.();
+        conn.once("end", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+  }
 }
 
 /**

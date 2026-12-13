@@ -41,11 +41,15 @@ async function loadQueuesModule() {
     }),
   }));
 
+  const mockConn = { mocked: "connection", quit: vi.fn().mockResolvedValue("OK") };
+  const createRedisConnection = vi.fn(() => mockConn);
+
   vi.doMock("../../../../apps/api/src/jobs/connection.js", () => ({
-    createBullMQConnection: vi.fn(() => ({ mocked: "connection" })),
+    createRedisConnection,
   }));
 
-  return import("../../../../apps/api/src/jobs/queues.js");
+  const mod = await import("../../../../apps/api/src/jobs/queues.js");
+  return { ...mod, createRedisConnection, mockConn };
 }
 
 describe("job queues", () => {
@@ -76,6 +80,7 @@ describe("job queues", () => {
     expect(queueInstances[1].options).toMatchObject({
       defaultJobOptions: { attempts: 1 },
     });
+    expect(queueInstances[0].options.connection).toBe(queueInstances[1].options.connection);
   });
 
   it("aggregates counts only from queues that have been created", async () => {

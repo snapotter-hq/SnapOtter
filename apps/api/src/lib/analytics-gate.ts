@@ -1,5 +1,4 @@
 import { ANALYTICS_BAKED } from "@snapotter/shared";
-import type Redis from "ioredis";
 
 const TTL_MS = 30_000;
 const SETTING_KEY = "analyticsEnabled";
@@ -154,7 +153,8 @@ export function __resetGateForTests(): void {
   reader = defaultReader;
 }
 
-let gateSubscriber: Redis | null = null;
+let gateHandler: (() => void) | null = null;
+let gateChannelName: string | null = null;
 const CHANNEL = async () => {
   const { bullPrefix } = await import("../jobs/types.js");
   return `${bullPrefix()}:analytics-gate`;
@@ -162,14 +162,15 @@ const CHANNEL = async () => {
 
 /** Subscribe so a setting change on any replica refreshes this process's cache. */
 export async function startAnalyticsGateListener(): Promise<void> {
-  const { createRedisSubscriberConnection } = await import("../jobs/connection.js");
-  // createRedisSubscriberConnection already logs connection errors under this
-  // name; a listener here would log every reconnect attempt twice.
-  gateSubscriber = createRedisSubscriberConnection("analytics-gate");
-  await gateSubscriber.subscribe(await CHANNEL());
-  gateSubscriber.on("message", () => {
+  if (gateHandler) return;
+  const { subscribeChannel } = await import("../jobs/connection.js");
+  const channel = await CHANNEL();
+  const handler = () => {
     void refreshAnalyticsGate();
-  });
+  };
+  await subscribeChannel(channel, handler);
+  gateHandler = handler;
+  gateChannelName = channel;
 }
 
 /** Publish so every replica drops its cache after a toggle write. */
@@ -179,8 +180,12 @@ export async function publishAnalyticsGateInvalidation(): Promise<void> {
 }
 
 export async function stopAnalyticsGateListener(): Promise<void> {
-  if (gateSubscriber) {
-    await gateSubscriber.quit();
-    gateSubscriber = null;
+  if (gateHandler && gateChannelName) {
+    const { unsubscribeChannel } = await import("../jobs/connection.js");
+    const handler = gateHandler;
+    const channel = gateChannelName;
+    gateHandler = null;
+    gateChannelName = null;
+    await unsubscribeChannel(channel, handler);
   }
 }
