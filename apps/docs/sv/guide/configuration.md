@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: b26bba10e0d6
+i18n_output_hash: 0ac67c5b7715
 i18n_hash_version: 2
 ---
 
@@ -158,7 +158,7 @@ Dessa läses av Python-sidecaren. Ställ in dem i containermiljön (eller i `.en
 | `SD15_INPAINT_PROMPT` | (tom) | Text som beskriver vad som ska målas in i det raderade området. Tomt fungerar bäst för borttagning, eftersom modellen då fortsätter omgivningen. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text som beskriver vad som ska hållas utanför det raderade området. Standardvärdet styr bort från att måla ett nytt objekt i luckan. |
 | `SD15_INPAINT_SEED` | `0` | Slumpfrö. Ett fast frö raderar samma bild och mask på samma sätt varje gång. Ändra det för att få ett annat resultat. |
-| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
+| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
 
 ### Motorer {#engines}
 

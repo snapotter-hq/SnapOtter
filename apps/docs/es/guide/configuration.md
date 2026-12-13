@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 70bf83f52b45
+i18n_output_hash: 85061674ea8e
 i18n_hash_version: 2
 ---
 
@@ -158,7 +158,7 @@ Las lee el sidecar de Python. Defínelas en el entorno del contenedor (o en `.en
 | `SD15_INPAINT_PROMPT` | (vacío) | Texto que describe qué pintar en el área borrada. Vacío funciona mejor para eliminar, porque entonces el modelo continúa el entorno. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texto que describe qué mantener fuera del área borrada. El valor predeterminado evita que se pinte un objeto nuevo en el hueco. |
 | `SD15_INPAINT_SEED` | `0` | Semilla aleatoria. Una semilla fija hace que la misma imagen y la misma máscara se borren siempre de la misma manera. Cámbiala para obtener un resultado distinto. |
-| `AI_PRELOAD_BUNDLES` | (vacío) | Instala estos paquetes de funciones de IA al arrancar, sin iniciar sesión como administrador. Usa `all` o una lista de ids separados por comas de la [tabla de paquetes](/api/ai#feature-bundles). Un id desconocido detiene el arranque, y un paquete ya instalado no hace nada en el siguiente arranque. Para una instalación puntual en un servidor en marcha, ejecuta `snapotter-features preload --bundles all` dentro del contenedor. |
+| `AI_PRELOAD_BUNDLES` | (vacío) | Instala estos paquetes de funciones de IA al arrancar, sin iniciar sesión como administrador. Usa `all` o una lista de ids separados por comas de la [tabla de paquetes](/es/api/ai#feature-bundles). Un id desconocido detiene el arranque, y un paquete ya instalado no hace nada en el siguiente arranque. Para una instalación puntual en un servidor en marcha, ejecuta `snapotter-features preload --bundles all` dentro del contenedor. |
 
 ### Motores {#engines}
 

@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 5007d5a68b5c
+i18n_output_hash: 9dbcc5c1d4f6
 i18n_hash_version: 2
 ---
 
@@ -158,7 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | (비어 있음) | 지워진 영역에 무엇을 그릴지 설명하는 텍스트입니다. 모델이 주변을 이어 그리므로, 제거에는 비워 두는 것이 가장 좋습니다. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 지워진 영역에 넣지 않을 것을 설명하는 텍스트입니다. 기본값은 빈 곳에 새로운 개체를 그리지 않도록 유도합니다. |
 | `SD15_INPAINT_SEED` | `0` | 난수 시드입니다. 시드를 고정하면 같은 이미지와 마스크가 매번 같은 방식으로 지워집니다. 다른 결과를 얻으려면 값을 바꾸세요. |
-| `AI_PRELOAD_BUNDLES` | (비어 있음) | 관리자 로그인 없이 부팅 시 이 AI 기능 번들을 설치합니다. `all` 또는 [번들 표](/api/ai#feature-bundles)의 id를 쉼표로 구분한 목록을 설정합니다. 알 수 없는 id는 부팅을 중단하며, 이미 설치된 번들은 다음 부팅에서 건너뜁니다. 실행 중인 서버에서 한 번만 설치하려면 컨테이너 안에서 `snapotter-features preload --bundles all`을 실행합니다. |
+| `AI_PRELOAD_BUNDLES` | (비어 있음) | 관리자 로그인 없이 부팅 시 이 AI 기능 번들을 설치합니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 id를 쉼표로 구분한 목록을 설정합니다. 알 수 없는 id는 부팅을 중단하며, 이미 설치된 번들은 다음 부팅에서 건너뜁니다. 실행 중인 서버에서 한 번만 설치하려면 컨테이너 안에서 `snapotter-features preload --bundles all`을 실행합니다. |
 
 ### 엔진 {#engines}
 

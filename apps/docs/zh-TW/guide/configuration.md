@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 41698a08e7bd
+i18n_output_hash: 948cd8d1a4c3
 i18n_hash_version: 2
 ---
 
@@ -158,7 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | （空） | 描述要在被擦除區域繪製什麼內容的文字。擦除時留空效果最好，因為模型會延續周圍的內容。 |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出現在被擦除區域的內容的文字。預設值會避免在空缺處繪製新物件。 |
 | `SD15_INPAINT_SEED` | `0` | 隨機種子。固定種子可使同一張圖片與遮罩每次都以相同方式擦除。變更它可得到不同的結果。 |
-| `AI_PRELOAD_BUNDLES` | (空) | 在啟動時安裝這些 AI 功能套件包，無需管理員登入。設為 `all`，或以逗號分隔的 id 清單，取值來自[功能套件包表](/api/ai#feature-bundles)。未知 id 會中止啟動，已安裝的功能套件包在下次啟動時略過。若要在執行中的伺服器上一次性安裝，請在容器內執行 `snapotter-features preload --bundles all`。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在啟動時安裝這些 AI 功能套件包，無需管理員登入。設為 `all`，或以逗號分隔的 id 清單，取值來自[功能套件包表](/zh-TW/api/ai#feature-bundles)。未知 id 會中止啟動，已安裝的功能套件包在下次啟動時略過。若要在執行中的伺服器上一次性安裝，請在容器內執行 `snapotter-features preload --bundles all`。 |
 
 ### 引擎 {#engines}
 
