@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: d11401e9c526
+i18n_source_hash: 82bb96cd0b57
 i18n_provenance: machine
-i18n_output_hash: bf1ec6a2e6be
+i18n_output_hash: 0271f6f8ac18
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,11 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 
 ### Authentication {#authentication}
 
-Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
+Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. |
+| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. Atur ke `optional` agar aplikasi tetap terbuka tanpa login sementara entri login di bilah atas tetap memungkinkan admin masuk dan keluar. Padukan dengan `ANONYMOUS_ROLE` terbatas, seperti user, agar pengunjung anonim tidak dapat mengubah pengaturan instans. |
 | `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna, dan pustaka file bersama dimatikan agar pengunjung tidak pernah melihat file satu sama lain. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
 | `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
 | `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |

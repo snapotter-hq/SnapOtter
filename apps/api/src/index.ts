@@ -41,6 +41,7 @@ import { ensureCookieSecret } from "./lib/cookie-secret.js";
 import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
 import {
+  isAuthOptional,
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
   warnIfDisabledToolsUnknown,
@@ -255,7 +256,10 @@ await ensureDefaultTeam();
 try {
   if (env.AUTH_ENABLED) {
     await ensureDefaultAdmin();
-  } else {
+  }
+  if (!env.AUTH_ENABLED || isAuthOptional(env)) {
+    // Optional auth keeps the anonymous row too: a visitor can use the app
+    // before signing in, and the sign-in entry upgrades that same browser (#132).
     await ensureAnonymousUser();
   }
 } catch (err) {
@@ -264,7 +268,7 @@ try {
   process.exit(1);
 }
 
-if (!env.AUTH_ENABLED) {
+if (!env.AUTH_ENABLED || isAuthOptional(env)) {
   // A no-login instance is only usable when the configured anonymous role can
   // stage an input and run a tool. A typo or a role row that no longer exists
   // would otherwise leave every visitor with 403s and no explanation (#778).

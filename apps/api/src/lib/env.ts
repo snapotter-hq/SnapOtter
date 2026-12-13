@@ -149,7 +149,7 @@ function normalizeExternalUrl(raw: string): string {
 // Lowercase only, so one instance never shows up in analytics under two spellings.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const envSchema = z
+const validatedEnvSchema = z
   .object({
     PORT: z.coerce.number().default(1349),
     // The address the API binds. Containers keep 0.0.0.0 so published ports
@@ -193,11 +193,12 @@ const envSchema = z
       .refine((value) => !/^\/(api|assets)(\/|$)/.test(value), {
         message: "BASE_PATH cannot start with /api or /assets; those are SnapOtter's own paths",
       }),
-    AUTH_ENABLED: z
-      .enum(["true", "false"])
-      .default("true")
-      .transform((v) => v === "true"),
-    // The role the synthetic anonymous user gets while AUTH_ENABLED=false. The
+    // true requires a login; false runs every request as the anonymous user;
+    // optional lets anyone use the app as that anonymous user while a visible
+    // sign-in entry still reaches an admin account (#132).
+    AUTH_ENABLED: z.enum(["true", "false", "optional"]).default("true"),
+    // The role the synthetic anonymous user gets while AUTH_ENABLED=false, and
+    // while nobody is signed in on an AUTH_ENABLED=optional instance. The
     // default keeps every existing no-login install on admin; a restricted role
     // lets a public instance run tools without handing out instance settings or
     // a shared file library (#778). Blank counts as unset.
@@ -682,7 +683,34 @@ const envSchema = z
     }
   });
 
+export type AuthMode = "required" | "optional" | "disabled";
+
+const envSchema = validatedEnvSchema.transform((data) => {
+  const mode: AuthMode =
+    data.AUTH_ENABLED === "false"
+      ? "disabled"
+      : data.AUTH_ENABLED === "optional"
+        ? "optional"
+        : "required";
+  return {
+    ...data,
+    // The rest of the API keeps reading one boolean: true whenever a session
+    // can exist (required or optional), false only when auth is off.
+    AUTH_ENABLED: data.AUTH_ENABLED !== "false",
+    AUTH_MODE: mode,
+  };
+});
+
 export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Whether anyone may use the app without a session while a visible sign-in
+ * entry still reaches an account. A partial test mock without AUTH_MODE reads
+ * as required, matching the historical behavior.
+ */
+export function isAuthOptional(parsed: Pick<Env, "AUTH_ENABLED" | "AUTH_MODE">): boolean {
+  return parsed.AUTH_ENABLED && parsed.AUTH_MODE === "optional";
+}
 
 /** Whether a field's schema parses a number, looking through default/optional/effects wrappers. */
 function parsesNumber(field: z.ZodTypeAny): boolean {
@@ -704,7 +732,7 @@ function parsesNumber(field: z.ZodTypeAny): boolean {
 }
 
 // Read from the schema, so a new numeric variable is covered without a second list.
-const NUMERIC_ENV_KEYS = Object.entries(envSchema.innerType().shape)
+const NUMERIC_ENV_KEYS = Object.entries(validatedEnvSchema.innerType().shape)
   .filter(([, field]) => parsesNumber(field))
   .map(([name]) => name);
 

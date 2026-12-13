@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: ec7f5aaef58e
+i18n_output_hash: 25b70a620ba6
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 
 Cuando MFA está habilitado para un usuario, `POST /api/auth/login` devuelve `{"requiresMfa":true,"mfaToken":"..."}` en lugar de un token de sesión. Envía ese `mfaToken` junto con un código TOTP o de recuperación a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` devuelve `authEnabled`, `libraryEnabled` y `ssoEnforced` en todas las instancias. OIDC añade `oidcEnabled`, `oidcProviderName` (null si no se define) y `oidcLoginUrl` solo cuando OIDC está habilitado. SAML añade `samlEnabled`, `samlProviderName` y `samlLoginUrl` solo cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo está presente cuando la autenticación está habilitada. `ssoEnforced` permanece en false salvo que la instancia tenga licencia para la aplicación de SSO. `libraryEnabled` es false en una instancia sin inicio de sesión cuyo rol anónimo restringido no tiene biblioteca de archivos compartida. `anonymousRole` y `anonymousPermissions` aparecen solo cuando la autenticación está desactivada, para que la aplicación web conozca el rol real del usuario sintético y sus permisos.
+`GET /api/v1/config/auth` devuelve `authEnabled`, `libraryEnabled` y `ssoEnforced` en todas las instancias. OIDC añade `oidcEnabled`, `oidcProviderName` (null si no se define) y `oidcLoginUrl` solo cuando OIDC está habilitado. SAML añade `samlEnabled`, `samlProviderName` y `samlLoginUrl` solo cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo está presente cuando la autenticación está habilitada. `ssoEnforced` permanece en false salvo que la instancia tenga licencia para la aplicación de SSO. `libraryEnabled` es false en una instancia sin inicio de sesión cuyo rol anónimo restringido no tiene biblioteca de archivos compartida. `anonymousRole` y `anonymousPermissions` aparecen solo cuando la autenticación está desactivada, para que la aplicación web conozca el rol real del usuario sintético y sus permisos. `authOptional` es true cuando la aplicación permanece abierta sin inicio de sesión y sigue mostrando una entrada de inicio de sesión; en una instancia opcional, `anonymousRole` y `anonymousPermissions` describen al usuario anónimo hasta que alguien inicie sesión.
 
 ### Permisos {#permissions}
 

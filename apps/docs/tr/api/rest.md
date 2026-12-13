@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: 775c627ad761
+i18n_output_hash: f77d172bca1c
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 
 Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir oturum belirteci yerine `{"requiresMfa":true,"mfaToken":"..."}` döndürür. Bu `mfaToken` değerini bir TOTP veya kurtarma kodu ile birlikte `/api/auth/mfa/complete` adresine gönderin.
 
-`GET /api/v1/config/auth`, her örnekte `authEnabled`, `libraryEnabled` ve `ssoEnforced` döndürür. OIDC, yalnızca OIDC etkinleştirildiğinde `oidcEnabled`, `oidcProviderName` (ayarlanmadığında null) ve `oidcLoginUrl` ekler. SAML, yalnızca SAML etkinleştirildiğinde ve lisanslandığında `samlEnabled`, `samlProviderName` ve `samlLoginUrl` ekler. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde bulunur. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false kalır. `libraryEnabled`, kısıtlı anonim rolünün paylaşılan dosya kitaplığı olmadığı girişsiz bir örnekte false olur. `anonymousRole` ve `anonymousPermissions` yalnızca kimlik doğrulama kapalıyken görünür; böylece web uygulaması yapay kullanıcının gerçek rolünü ve izinlerini bilir.
+`GET /api/v1/config/auth`, her örnekte `authEnabled`, `libraryEnabled` ve `ssoEnforced` döndürür. OIDC, yalnızca OIDC etkinleştirildiğinde `oidcEnabled`, `oidcProviderName` (ayarlanmadığında null) ve `oidcLoginUrl` ekler. SAML, yalnızca SAML etkinleştirildiğinde ve lisanslandığında `samlEnabled`, `samlProviderName` ve `samlLoginUrl` ekler. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde bulunur. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false kalır. `libraryEnabled`, kısıtlı anonim rolünün paylaşılan dosya kitaplığı olmadığı girişsiz bir örnekte false olur. `anonymousRole` ve `anonymousPermissions` yalnızca kimlik doğrulama kapalıyken görünür; böylece web uygulaması yapay kullanıcının gerçek rolünü ve izinlerini bilir. `authOptional`, uygulama oturum açmadan açık kaldığında ve yine de bir oturum açma girişi gösterdiğinde true olur; isteğe bağlı bir örnekte, biri oturum açana kadar `anonymousRole` ve `anonymousPermissions` anonim kullanıcıyı tanımlar.
 
 ### İzinler {#permissions}
 

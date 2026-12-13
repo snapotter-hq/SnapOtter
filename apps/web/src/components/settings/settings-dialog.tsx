@@ -212,7 +212,7 @@ function useNavItems() {
 
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [section, setSection] = useState<Section>("general");
-  const { hasPermission, authEnabled } = useAuth();
+  const { hasPermission, authEnabled, isAnonymous } = useAuth();
   const { t } = useTranslation();
   const isMobile = useMobile();
   const NAV_ITEMS = useNavItems();
@@ -226,7 +226,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       (!item.requiredPermission || hasPermission(item.requiredPermission)) &&
       (!item.requiredPermissions || item.requiredPermissions.every((p) => hasPermission(p))) &&
       (!item.requiredAnyPermission || item.requiredAnyPermission.some((p) => hasPermission(p)));
-    return permitted && (!item.authRequired || authEnabled);
+    // Account-owned sections need a real session, so an optional-auth visitor
+    // running as the anonymous user does not see Security, People, or Teams.
+    return permitted && (!item.authRequired || (authEnabled && !isAnonymous));
   });
 
   const activeSection: Section = visibleNavItems.some((item) => item.id === section)
@@ -591,7 +593,7 @@ function readStoredUsername(): string {
 
 export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t, locale, setLocale, supportedLocales } = useTranslation();
-  const { authEnabled } = useAuth();
+  const { authEnabled, isAnonymous } = useAuth();
   const hideSponsor = useSettingsStore((s) => s.hideSponsor);
   const setHideSponsor = useSettingsStore((s) => s.setHideSponsor);
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -698,7 +700,7 @@ export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionPr
     setSaveMsg((prev) => (prev?.type === "success" ? null : prev));
   }, []);
 
-  const username = user?.username || "admin";
+  const username = user?.username || (isAnonymous ? "anonymous" : "admin");
   const role = user?.role || t.settings.general.roleUnknown;
 
   return (
@@ -723,7 +725,7 @@ export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionPr
             <p className="text-xs text-muted-foreground capitalize">{role}</p>
           </div>
         </div>
-        {authEnabled && (
+        {authEnabled && !isAnonymous && (
           <div className="flex flex-col items-end gap-1">
             <button
               type="button"

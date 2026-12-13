@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: de20a9855655
+i18n_output_hash: 895daee94d95
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Le chiavi hanno il prefisso `si_` e sono memorizzate come hash scrypt: la chiave
 
 Quando l'MFA è abilitato per un utente, `POST /api/auth/login` restituisce `{"requiresMfa":true,"mfaToken":"..."}` invece di un token di sessione. Invia quel `mfaToken` più un codice TOTP o di recupero a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` restituisce `authEnabled`, `libraryEnabled` e `ssoEnforced` su ogni istanza. OIDC aggiunge `oidcEnabled`, `oidcProviderName` (null se non impostato) e `oidcLoginUrl` solo quando OIDC è abilitato. SAML aggiunge `samlEnabled`, `samlProviderName` e `samlLoginUrl` solo quando SAML è abilitato e con licenza. `defaultCredentialsActive` è presente solo quando l'autenticazione è abilitata. `ssoEnforced` resta false a meno che l'istanza non sia concessa in licenza per l'applicazione dell'SSO. `libraryEnabled` è false su un'istanza senza login il cui ruolo anonimo limitato non ha una libreria di file condivisa. `anonymousRole` e `anonymousPermissions` compaiono solo quando l'autenticazione è disattivata, così l'app web conosce il ruolo reale dell'utente sintetico e i suoi permessi.
+`GET /api/v1/config/auth` restituisce `authEnabled`, `libraryEnabled` e `ssoEnforced` su ogni istanza. OIDC aggiunge `oidcEnabled`, `oidcProviderName` (null se non impostato) e `oidcLoginUrl` solo quando OIDC è abilitato. SAML aggiunge `samlEnabled`, `samlProviderName` e `samlLoginUrl` solo quando SAML è abilitato e con licenza. `defaultCredentialsActive` è presente solo quando l'autenticazione è abilitata. `ssoEnforced` resta false a meno che l'istanza non sia concessa in licenza per l'applicazione dell'SSO. `libraryEnabled` è false su un'istanza senza login il cui ruolo anonimo limitato non ha una libreria di file condivisa. `anonymousRole` e `anonymousPermissions` compaiono solo quando l'autenticazione è disattivata, così l'app web conosce il ruolo reale dell'utente sintetico e i suoi permessi. `authOptional` è true quando l'app resta aperta senza login e continua a mostrare una voce di accesso; su un'istanza opzionale, `anonymousRole` e `anonymousPermissions` descrivono l'utente anonimo finché qualcuno non effettua l'accesso.
 
 ### Permessi {#permissions}
 

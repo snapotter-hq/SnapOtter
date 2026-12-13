@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: bba26fea44a0
+i18n_output_hash: 4bcb449be399
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Когда для пользователя включён MFA, `POST /api/auth/login` возвращает `{"requiresMfa":true,"mfaToken":"..."}` вместо токена сессии. Отправьте этот `mfaToken` вместе с кодом TOTP или кодом восстановления на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` возвращает `authEnabled`, `libraryEnabled` и `ssoEnforced` на каждом экземпляре. OIDC добавляет `oidcEnabled`, `oidcProviderName` (null, если не задано) и `oidcLoginUrl` только при включённом OIDC. SAML добавляет `samlEnabled`, `samlProviderName` и `samlLoginUrl` только при включённом и лицензированном SAML. `defaultCredentialsActive` присутствует только при включённой аутентификации. `ssoEnforced` остаётся false, если экземпляр не лицензирован для принудительного SSO. `libraryEnabled` равно false на экземпляре без входа, у ограниченной анонимной роли которого нет общей библиотеки файлов. `anonymousRole` и `anonymousPermissions` появляются только при отключенной аутентификации, чтобы веб-приложение знало настоящую роль синтетического пользователя и его права.
+`GET /api/v1/config/auth` возвращает `authEnabled`, `libraryEnabled` и `ssoEnforced` на каждом экземпляре. OIDC добавляет `oidcEnabled`, `oidcProviderName` (null, если не задано) и `oidcLoginUrl` только при включённом OIDC. SAML добавляет `samlEnabled`, `samlProviderName` и `samlLoginUrl` только при включённом и лицензированном SAML. `defaultCredentialsActive` присутствует только при включённой аутентификации. `ssoEnforced` остаётся false, если экземпляр не лицензирован для принудительного SSO. `libraryEnabled` равно false на экземпляре без входа, у ограниченной анонимной роли которого нет общей библиотеки файлов. `anonymousRole` и `anonymousPermissions` появляются только при отключенной аутентификации, чтобы веб-приложение знало настоящую роль синтетического пользователя и его права. `authOptional` равен true, когда приложение остаётся открытым без входа и по-прежнему показывает кнопку входа; на экземпляре с необязательной аутентификацией `anonymousRole` и `anonymousPermissions` описывают анонимного пользователя, пока кто-нибудь не войдёт.
 
 ### Разрешения {#permissions}
 

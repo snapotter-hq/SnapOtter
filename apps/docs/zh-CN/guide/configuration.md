@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: d11401e9c526
+i18n_source_hash: 82bb96cd0b57
 i18n_provenance: machine
-i18n_output_hash: a5e26de7bbae
+i18n_output_hash: f41f4eefde98
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,11 @@ i18n_hash_version: 2
 
 ### 认证 {#authentication}
 
-下面两个布尔值只接受 `true` 和 `false`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
+下面这些布尔值只接受 `true` 和 `false`，但 `AUTH_ENABLED` 还接受 `optional`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。 |
+| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。设为 `optional` 时应用无需登录即可使用，同时顶部栏中的登录入口仍允许管理员登录和退出。请搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名访客更改实例设置。 |
 | `ANONYMOUS_ROLE` | `admin` | 关闭身份验证时授予合成匿名用户的角色。默认值 `admin` 保留对每个请求的完整访问权限，即原有行为。像 `user` 这样的受限角色可以运行工具，但无法更改实例设置或管理用户，共享文件库也会关闭，访客永远看不到彼此的文件。该角色必须存在并保留 `tools:use` 和 `files:own`，否则访客无法运行任何内容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理员账户的用户名。仅在首次运行时使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理员账户的密码。请在首次登录后修改。 |

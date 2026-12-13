@@ -10,6 +10,7 @@ import { HelpDialog } from "../help/help-dialog";
 import { SettingsDialog } from "../settings/settings-dialog";
 import { AiInstallIndicator } from "./ai-install-indicator";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { SignInDialog } from "./sign-in-dialog";
 import { TopNav } from "./top-nav.js";
 import { UpdateNotice } from "./update-notice";
 
@@ -100,6 +101,9 @@ export function AppLayout({ children, breadcrumb, navVariant }: AppLayoutProps) 
 
       {/* Mobile bottom nav */}
       {isMobile && <MobileBottomNav onSettingsClick={() => setSettingsOpen(true)} />}
+
+      {/* In-place sign-in for optional-auth instances (#132) */}
+      <SignInDialog />
 
       {/* Settings dialog */}
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />

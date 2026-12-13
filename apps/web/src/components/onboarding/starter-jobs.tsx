@@ -29,7 +29,7 @@ export const STARTER_JOBS: ReadonlyArray<{ key: StarterJobKey; toolIds: readonly
 
 export function StarterJobs({ visibleTools }: { visibleTools: Tool[] }) {
   const { t } = useTranslation();
-  const { authEnabled, loading: authLoading } = useAuth();
+  const { authEnabled, isAnonymous, loading: authLoading } = useAuth();
   const instanceHasProcessed = useSettingsStore((s) => s.instanceHasProcessed);
   const recentToolIds = useRecentTools();
   const prefDismissed = useStarterJobsStore((s) => s.dismissed);
@@ -42,8 +42,10 @@ export function StarterJobs({ visibleTools }: { visibleTools: Tool[] }) {
 
   useEffect(() => {
     if (authLoading) return;
-    void fetchDismissal(authEnabled);
-  }, [authEnabled, authLoading, fetchDismissal]);
+    // An optional-auth visitor shares the anonymous identity with everyone
+    // else, so the dismissal stays in this browser until someone signs in.
+    void fetchDismissal(authEnabled && !isAnonymous);
+  }, [authEnabled, isAnonymous, authLoading, fetchDismissal]);
 
   const hasRecentTools = recentToolIds.length > 0;
   // A returning user past first-run guidance (recents, a processed instance, or

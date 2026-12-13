@@ -9574,7 +9574,7 @@ paths:
       description: |-
         जाँचें कि इस instance पर authentication सक्षम है या नहीं। login फ़्लो निर्धारित करने के लिए frontend द्वारा उपयोग किया जाने वाला सार्वजनिक endpoint।
 
-        `authEnabled`, `libraryEnabled` और `ssoEnforced` हमेशा मौजूद रहते हैं। OIDC कुंजियाँ (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) केवल तब दिखती हैं जब OIDC सक्षम हो, और जब कोई provider नाम सेट न हो तो `oidcProviderName` null होता है। SAML कुंजियाँ (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) केवल तब दिखती हैं जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब दिखता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो। `libraryEnabled` उस नो-लॉगिन इंस्टेंस पर false होता है जिसकी प्रतिबंधित अनाम भूमिका के पास साझा फ़ाइल लाइब्रेरी नहीं होती। `anonymousRole` और `anonymousPermissions` केवल तब दिखते हैं जब प्रमाणीकरण बंद हो, ताकि वेब ऐप सिंथेटिक उपयोगकर्ता की वास्तविक भूमिका और अनुमतियाँ जान सके।
+        `authEnabled`, `libraryEnabled` और `ssoEnforced` हमेशा मौजूद रहते हैं। OIDC कुंजियाँ (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) केवल तब दिखती हैं जब OIDC सक्षम हो, और जब कोई provider नाम सेट न हो तो `oidcProviderName` null होता है। SAML कुंजियाँ (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) केवल तब दिखती हैं जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब दिखता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो। `libraryEnabled` उस नो-लॉगिन इंस्टेंस पर false होता है जिसकी प्रतिबंधित अनाम भूमिका के पास साझा फ़ाइल लाइब्रेरी नहीं होती। `anonymousRole` और `anonymousPermissions` केवल तब दिखते हैं जब प्रमाणीकरण बंद हो, ताकि वेब ऐप सिंथेटिक उपयोगकर्ता की वास्तविक भूमिका और अनुमतियाँ जान सके। `authOptional` तब true होता है जब ऐप बिना लॉगिन के खुला रहता है और लॉगिन प्रविष्टि भी दिखाता है, ताकि वेब ऐप उसे दिखाना जान सके। वैकल्पिक इंस्टेंस पर अनाम भूमिका और उसकी अनुमतियाँ भी तब दिखती हैं जब कोई लॉगिन नहीं है।
       security: []
       responses:
         '200':
@@ -9585,10 +9585,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9618,6 +9621,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33765,9 +33769,9 @@ x-i18n:
       provenance: machine
       outputHash: 1d78acd4739b
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: f409d0caacbe
+      outputHash: ec9b236c63a8
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

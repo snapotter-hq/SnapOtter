@@ -72,11 +72,13 @@ const ADMIN_PERMISSIONS = [
   "security:manage",
 ];
 
-function mockAuth(permissions: string[], authEnabled = true) {
+function mockAuth(permissions: string[], authEnabled = true, extra: Record<string, unknown> = {}) {
   const set = new Set(permissions);
   useAuth.mockReturnValue({
     loading: false,
     authEnabled,
+    authOptional: false,
+    isAnonymous: false,
     isAuthenticated: true,
     mustChangePassword: false,
     username: "testuser",
@@ -85,6 +87,7 @@ function mockAuth(permissions: string[], authEnabled = true) {
     hasPermission: (p: string) => set.has(p),
     hasLocalPassword: true,
     totpEnabled: false,
+    ...extra,
   });
 }
 
@@ -160,6 +163,18 @@ describe("settings nav filtering", () => {
         nav.tools,
         nav.about,
       ]);
+    });
+  });
+
+  describe("auth optional + anonymous (#132)", () => {
+    it("hides account-owned sections even when the anonymous role carries admin permissions", async () => {
+      mockAuth(ADMIN_PERMISSIONS, true, { authOptional: true, isAnonymous: true });
+      const visible = await renderedNavLabels();
+      expect(visible).not.toContain(nav.security);
+      expect(visible).not.toContain(nav.people);
+      expect(visible).not.toContain(nav.teams);
+      expect(visible).not.toContain(nav.roles);
+      expect(visible).toContain(nav.general);
     });
   });
 

@@ -117,7 +117,10 @@ describe("guide env-var tables", () => {
     expect(SCHEMA.size).toBeGreaterThan(80);
     expect(IMAGE.size).toBeGreaterThan(20);
     expect(ROWS.length).toBeGreaterThan(50);
-    expect(SCHEMA.get("AUTH_ENABLED")).toEqual({ default: "true", enum: ["true", "false"] });
+    expect(SCHEMA.get("AUTH_ENABLED")).toEqual({
+      default: "true",
+      enum: ["true", "false", "optional"],
+    });
     expect(APP_SRC.length).toBeGreaterThan(1_000_000);
   });
 

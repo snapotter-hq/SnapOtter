@@ -9541,7 +9541,7 @@ paths:
       description: |-
         檢查此執行個體是否啟用驗證。前端用於判斷登入流程的公開端點。
 
-        `authEnabled`, `libraryEnabled` 與 `ssoEnforced` 一律存在。OIDC 金鑰（`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`）僅在啟用 OIDC 時出現；未設定提供者名稱時 `oidcProviderName` 為 null。SAML 金鑰（`samlEnabled`、`samlProviderName`、`samlLoginUrl`）僅在啟用 SAML 並取得授權時出現。`defaultCredentialsActive` 僅在啟用驗證時出現。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 為 false。 在沒有登入、且受限匿名角色沒有共用檔案庫的執行個體上，`libraryEnabled` 為 false。僅當驗證關閉時才會出現 `anonymousRole` 與 `anonymousPermissions`，讓 Web 應用程式得知合成使用者的實際角色與權限。
+        `authEnabled`, `libraryEnabled` 與 `ssoEnforced` 一律存在。OIDC 金鑰（`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`）僅在啟用 OIDC 時出現；未設定提供者名稱時 `oidcProviderName` 為 null。SAML 金鑰（`samlEnabled`、`samlProviderName`、`samlLoginUrl`）僅在啟用 SAML 並取得授權時出現。`defaultCredentialsActive` 僅在啟用驗證時出現。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 為 false。 在沒有登入、且受限匿名角色沒有共用檔案庫的執行個體上，`libraryEnabled` 為 false。僅當驗證關閉時才會出現 `anonymousRole` 與 `anonymousPermissions`，讓 Web 應用程式得知合成使用者的實際角色與權限。 當應用程式無需登入即可使用並仍顯示登入項目時，`authOptional` 為 true，以便 Web 應用程式知道要顯示它。在可選執行個體上，只要無人登入，也會顯示匿名角色及其權限。
       security: []
       responses:
         '200':
@@ -9552,10 +9552,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9585,6 +9588,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33681,9 +33685,9 @@ x-i18n:
       provenance: machine
       outputHash: d2c111d61f35
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 63a679152bef
+      outputHash: e33aa86ffe2f
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

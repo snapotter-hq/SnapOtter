@@ -870,6 +870,29 @@ describe("loadEnv", () => {
     expect(loadEnv().AUTH_ENABLED).toBe(false);
   });
 
+  it("parses AUTH_ENABLED=optional as optional mode with login still available", async () => {
+    process.env.AUTH_ENABLED = "optional";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.AUTH_ENABLED).toBe(true);
+    expect(parsed.AUTH_MODE).toBe("optional");
+  });
+
+  it("reports the auth mode for the two historical values", async () => {
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+
+    // Reflect rather than `delete process.env.X`, which trips the undeclared
+    // env var lint rule; this is the same unset the process starts with.
+    Reflect.deleteProperty(process.env, "AUTH_ENABLED");
+    expect(loadEnv().AUTH_MODE).toBe("required");
+
+    process.env.AUTH_ENABLED = "true";
+    expect(loadEnv().AUTH_MODE).toBe("required");
+
+    process.env.AUTH_ENABLED = "false";
+    expect(loadEnv().AUTH_MODE).toBe("disabled");
+  });
+
   it("rejects AUTH_ENABLED with a non-enum value", async () => {
     process.env.AUTH_ENABLED = "yes";
     const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
