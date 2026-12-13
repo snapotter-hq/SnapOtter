@@ -2,6 +2,7 @@ import type { Tool } from "@snapotter/shared";
 import {
   ANALYTICS_EVENTS,
   CATEGORIES,
+  isCompressPresetId,
   isConversionPresetId,
   isToolDisabled,
   SECTIONS,
@@ -136,10 +137,12 @@ export function HomePage() {
     });
   }, [disabledTools, experimentalEnabled, loaded]);
 
-  // Format-pair presets keep their routes and search results, but the browse
-  // grid shows each base converter once instead of every pair (#5434).
+  // Format-pair and target-size presets keep their routes and search results,
+  // but the browse grid shows each base tool once instead of every variant
+  // (#5434, #6067).
   const browseTools = useMemo(
-    () => visibleTools.filter((tool) => !isConversionPresetId(tool.id)),
+    () =>
+      visibleTools.filter((tool) => !isConversionPresetId(tool.id) && !isCompressPresetId(tool.id)),
     [visibleTools],
   );
 
