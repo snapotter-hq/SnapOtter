@@ -1124,6 +1124,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "docx-to-markdown",
+    name: "Word to Markdown",
+    section: "files",
+    modality: "document",
+    executionHint: "fast",
+  },
+  {
     id: "markdown-to-docx",
     name: "Markdown to Word",
     section: "files",
