@@ -85,7 +85,8 @@ class OcrPdfLayerTest(unittest.TestCase):
         finally:
             doc.close()
 
-    def test_uses_the_legacy_fitz_import_name_when_pymupdf_is_absent(self):
-        # The requirement pins PyMuPDF >= 1.24, where the module is `pymupdf`,
-        # but the loader also accepts the older `fitz` import name.
-        self.assertTrue(callable(ocr_pdf_layer._pymupdf()))
+    def test_loads_the_pymupdf_module(self):
+        module = ocr_pdf_layer._pymupdf()
+
+        self.assertTrue(hasattr(module, "open"))
+        self.assertTrue(hasattr(module, "Font"))
