@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { SECTIONS, TOOLS, toolSection } from "@snapotter/shared";
+import { SECTIONS, SUPPORTED_LOCALES, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -23,6 +23,17 @@ const read = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 const HEADLINE_SURFACES = ["README.md", "DOCKERHUB.md"] as const;
 const COUNT_SURFACES = ["DOCKERHUB.md"] as const;
 
+/**
+ * getting-started.md repeats the same five counts in every locale, and each row
+ * is hand-edited when a tool lands. The rows follow SECTIONS order and keep the
+ * English anchor, so one parse covers all 21 files.
+ */
+const GETTING_STARTED = SUPPORTED_LOCALES.map(({ code }) =>
+  code === "en"
+    ? "apps/docs/guide/getting-started.md"
+    : `apps/docs/${code}/guide/getting-started.md`,
+);
+
 /** DOCKERHUB writes "Image (107)" and "Documents / PDF (29)". */
 const SECTION_LABELS: Record<string, RegExp> = {
   image: /\*\*Image \((\d+)\)/,
@@ -34,6 +45,19 @@ const SECTION_LABELS: Record<string, RegExp> = {
 
 function liveSectionCount(sectionId: string): number {
   return TOOLS.filter((t) => toolSection(t) === sectionId).length;
+}
+
+function docsSectionCounts(file: string): number[] {
+  const text = read(file);
+  const anchor = text.indexOf("{#file-processing-200-tools}");
+  if (anchor === -1) throw new Error(`no file-processing-200-tools anchor in ${file}`);
+  const counts: number[] = [];
+  for (const line of text.slice(anchor).split("\n")) {
+    const match = line.match(/^\| \*\*[^*]+\*\* \| (\d+) \|/);
+    if (match) counts.push(Number(match[1]));
+    else if (counts.length > 0 && line.trim() === "") break;
+  }
+  return counts;
 }
 
 /** The convert tool's output enum is the real answer to "how many output formats". */
@@ -72,6 +96,13 @@ describe("public per-section tool counts", () => {
     const text = read(file);
     expect(text).toContain("200+ tools");
     expect(text.replaceAll("200+ tools", "")).not.toMatch(/\b\d+\+? tools\b/);
+  });
+
+  it.each(GETTING_STARTED)("%s states the live per-section counts", (file) => {
+    const counts = docsSectionCounts(file);
+    expect(counts, `expected ${SECTIONS.length} section rows in ${file}`).toEqual(
+      SECTIONS.map((s) => liveSectionCount(s.id)),
+    );
   });
 
   it("README leaves the exact per-section counts to DOCKERHUB", () => {
