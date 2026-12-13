@@ -6670,19 +6670,19 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   "change-fps": {
     searchTitle: "Change Video Frame Rate FPS",
     longDescription:
-      "Adjust the frame rate of a video to a specific FPS value, converting between cinema, broadcast, gaming, and web standards. Useful for matching delivery requirements or creating slow-motion and time-lapse effects. All processing runs on your self-hosted server.",
+      "Set a video's frame rate to any value from 1 to 120 fps. Lowering the target drops the extra frames, raising it duplicates frames to fill the gap, and the audio track is copied through untouched. The output keeps the input container format. All processing runs on your self-hosted server.",
     useCases: [
       "Converting 60fps gaming footage to 30fps for consistent YouTube upload standards",
       "Reducing frame rate of security camera footage to save storage on archival drives",
       "Converting 24fps cinema content to 30fps for broadcast television requirements",
-      "Increasing apparent frame rate of stop-motion content for smoother playback",
+      "Matching a 12fps stop-motion clip to a 24fps timeline by duplicating frames",
     ],
     features: [
-      "Custom FPS target with common presets for 24, 25, 30, 48, and 60 fps",
-      "Frame blending option for smoother motion when reducing frame rate",
-      "Frame duplication option for increasing frame rate without interpolation",
-      "Preserves audio sync across frame rate changes",
-      "Handles variable frame rate sources by normalizing to constant FPS",
+      "Custom frame rate from 1 to 120 fps, with 30 fps as the default",
+      "Drops frames when the target is below the source rate",
+      "Duplicates frames when the target is above the source rate",
+      "Copies the audio track through without re-encoding",
+      "Keeps the input container format in the output",
     ],
     faqs: [
       {
@@ -6691,11 +6691,11 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
       {
         q: "Will changing FPS affect audio sync?",
-        a: "No, the audio track is adjusted to maintain perfect synchronization with the new frame rate. Both audio and video timelines stay aligned. Processing happens entirely on your local server.",
+        a: "No, the audio track is copied through untouched, so its duration and sync do not change. Processing happens entirely on your local server.",
       },
       {
         q: "Can I use this to create slow-motion effects?",
-        a: "Reducing FPS can create a choppy slow-motion look. For smooth slow motion, dedicated slow-motion tools with frame interpolation are better suited. This tool focuses on frame rate conversion for delivery standards, all processed locally.",
+        a: "Reducing FPS can create a choppy slow-motion look. For real in-between frames, use Interpolate Video, which generates motion-estimated frames. This tool only resamples the frames already in the file, all processed locally.",
       },
     ],
   },
