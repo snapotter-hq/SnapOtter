@@ -35,6 +35,16 @@ import {
 let zxingModule: typeof import("zxing-wasm/reader") | null = null;
 let zxingConfigured = false;
 
+async function ensureZXingReader(): Promise<typeof import("zxing-wasm/reader")> {
+  if (!zxingConfigured || !zxingModule) {
+    await initZXingReader();
+  }
+  if (!zxingModule) {
+    throw new Error("barcode-read: zxing-wasm reader failed to initialize");
+  }
+  return zxingModule;
+}
+
 /**
  * Hand zxing-wasm the packaged binary. Also how the route resets a failed
  * decoder (#1402): zxing compares overrides value by value and keeps its
@@ -322,16 +332,14 @@ export function registerBarcodeRead(app: FastifyInstance) {
         const rawData = await image.ensureAlpha().raw().toBuffer();
 
         // --- Detect barcodes via zxing-wasm ---
-        if (!zxingConfigured || !zxingModule) {
-          await initZXingReader();
-        }
+        const { readBarcodes } = await ensureZXingReader();
         const imageData = {
           data: new Uint8ClampedArray(rawData.buffer, rawData.byteOffset, rawData.length),
           width,
           height,
         } as ImageData;
 
-        const results = await zxingModule!.readBarcodes(imageData, {
+        const results = await readBarcodes(imageData, {
           tryHarder,
           maxNumberOfSymbols: 255,
         });
