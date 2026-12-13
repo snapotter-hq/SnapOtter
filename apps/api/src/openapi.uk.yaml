@@ -641,7 +641,7 @@ paths:
                     - `background` (рядок, необов'язково) - Шестизначний hex-колір заливки для `fit: "contain"`, наприклад #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Оброблене зображення
@@ -713,7 +713,7 @@ paths:
                   description: ID завдання від клієнта для відстеження прогресу через SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (рядок, необов'язково) - Одне з: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Оброблене зображення
@@ -979,7 +979,7 @@ paths:
                     - `quality` (число 1-100, необов'язково) - Якість результату
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Оброблене зображення
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (число від -360 до 360, за замовчуванням 0) - Кут повороту тексту
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Оброблене зображення
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (логічне значення, за замовчуванням true) - Додати тінь тексту
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Оброблене зображення
@@ -11566,7 +11566,7 @@ paths:
                     - `precise` (логічне значення, за замовчуванням false) - Перекодувати весь діапазон заради точних початкового й кінцевого кадрів замість копіювання з наступного ключового кадру
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Оброблене відео
@@ -11772,7 +11772,7 @@ paths:
                     - `preset` (рядок, за замовчуванням "custom") - Одне з: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Якщо "custom", обов'язково потрібна хоча б ширина або висота
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Оброблене відео
@@ -11835,7 +11835,7 @@ paths:
                     - `y` (ціле число >= 0, за замовчуванням 0) - Вертикальний зсув від верхнього лівого кута
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Оброблене відео
@@ -11895,7 +11895,7 @@ paths:
                     - `transform` (рядок, обов'язково) - Одне з: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Оброблене відео
@@ -12444,7 +12444,7 @@ paths:
                     - `color` (рядок, за замовчуванням "#ffffff") - Колір тексту у hex (наприклад, "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Оброблене відео
@@ -13634,7 +13634,7 @@ paths:
                     - `endS` (число, обов'язково) - Час завершення в секундах (має бути пізніше за початок)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Оброблене аудіо
@@ -14044,7 +14044,7 @@ paths:
                     - `mode` (рядок, обов'язково) - Одне з: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Оброблене аудіо
@@ -14766,7 +14766,7 @@ paths:
                     - `everyN` (ціле число 1-500, необов'язково) - Розбити на частини по N сторінок (обов'язковий, коли mode має значення "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: Розділений PDF або ZIP-архів частин
@@ -15378,7 +15378,7 @@ paths:
                     - `range` (рядок, обов'язково) - Діапазон сторінок у синтаксисі qpdf, наприклад "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Вилучені сторінки як новий PDF
@@ -15438,7 +15438,7 @@ paths:
                     - `pages` (рядок, обов'язково) - Діапазон сторінок для видалення в синтаксисі qpdf, наприклад "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF без видалених сторінок
@@ -15498,7 +15498,7 @@ paths:
                     - `order` (рядок, обов'язково) - Бажаний порядок сторінок у синтаксисі qpdf, наприклад "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: Переупорядкований PDF
@@ -15562,7 +15562,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: Зібраний PDF
@@ -15623,7 +15623,7 @@ paths:
                     - `ownerPassword` (рядок від 1 до 256 символів, необов'язково) - Пароль власника для дозволів; якщо не вказано, береться userPassword
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: Зашифрований PDF
@@ -15683,7 +15683,7 @@ paths:
                     - `password` (рядок від 1 до 256 символів, обов'язково) - Пароль для розшифрування PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: Розшифрований PDF
@@ -16272,7 +16272,7 @@ paths:
                     - `rotation` (число від -180 до 180, за замовчуванням 45) - Кут повороту в градусах
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF із водяним знаком
@@ -16398,7 +16398,7 @@ paths:
                   description: ID завдання від клієнта для відстеження прогресу через SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16479,7 +16479,7 @@ paths:
                   description: ID завдання від клієнта для відстеження прогресу через SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16560,7 +16560,7 @@ paths:
                   description: ID завдання від клієнта для відстеження прогресу через SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17178,7 +17178,7 @@ paths:
                   description: ID завдання від клієнта для відстеження прогресу через SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17445,7 +17445,7 @@ paths:
                     - `caseSensitive` (логічне значення, за замовчуванням false) - Чи враховувати регістр під час пошуку
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: Оброблений PDF

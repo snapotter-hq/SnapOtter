@@ -641,7 +641,7 @@ paths:
                     - `background` (string, 省略可) - `fit: "contain"` の 6 桁の 16 進数パディング色（例: #ffffff）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: 処理済み画像
@@ -713,7 +713,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (string, 省略可) - 次のいずれか: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: 処理済み画像
@@ -979,7 +979,7 @@ paths:
                     - `quality` (number 1-100, 省略可) - 出力品質
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: 処理済み画像
@@ -3316,7 +3316,7 @@ paths:
                     - `rotation` (number -360 to 360, デフォルト 0) - 文字の回転角度
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 処理済み画像
@@ -3386,7 +3386,7 @@ paths:
                     - `shadow` (boolean, デフォルト true) - 文字にシャドウを付加
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: 処理済み画像
@@ -11525,7 +11525,7 @@ paths:
                     - `precise` (boolean, デフォルト false) - 次のキーフレームからコピーするのではなく、範囲全体を再エンコードして開始・終了フレームを正確に切る
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 処理済みの動画
@@ -11731,7 +11731,7 @@ paths:
                     - `preset` (string, デフォルト "custom") - 次のいずれか: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p。"custom" の場合は幅または高さの少なくとも一方が必要です
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: 処理済みの動画
@@ -11794,7 +11794,7 @@ paths:
                     - `y` (integer >= 0, デフォルト 0) - 左上からの垂直オフセット
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: 処理済みの動画
@@ -11854,7 +11854,7 @@ paths:
                     - `transform` (string, 必須) - 次のいずれか: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: 処理済みの動画
@@ -12403,7 +12403,7 @@ paths:
                     - `color` (string, デフォルト "#ffffff") - 文字の 16 進数カラー（例: "#ffffff"）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 処理済みの動画
@@ -13590,7 +13590,7 @@ paths:
                     - `endS` (number, 必須) - 終了時刻（秒、開始時刻より後である必要があります）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 処理済みの音声
@@ -14000,7 +14000,7 @@ paths:
                     - `mode` (string, 必須) - 次のいずれか: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: 処理済みの音声
@@ -14715,7 +14715,7 @@ paths:
                     - `everyN` (integer 1-500, 省略可) - N ページごとのチャンクに分割（mode が "every" の場合は必須）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: 分割された PDF、または分割された部分の ZIP アーカイブ
@@ -15324,7 +15324,7 @@ paths:
                     - `range` (string, 必須) - qpdf 構文でのページ範囲。例: "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: 抽出したページを含む新しい PDF
@@ -15384,7 +15384,7 @@ paths:
                     - `pages` (string, 必須) - qpdf 構文で削除するページ範囲。例: "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: ページを削除した PDF
@@ -15444,7 +15444,7 @@ paths:
                     - `order` (string, 必須) - qpdf 構文で指定する目的のページ順。例: "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: 並べ替えた PDF
@@ -15508,7 +15508,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: 組み立てた PDF
@@ -15569,7 +15569,7 @@ paths:
                     - `ownerPassword` (string 1-256 文字, 省略可) - 権限のためのオーナーパスワード。省略した場合は userPassword を使用
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: 暗号化された PDF
@@ -15629,7 +15629,7 @@ paths:
                     - `password` (string 1-256 文字, 必須) - PDF を復号するためのパスワード
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: 復号された PDF
@@ -16218,7 +16218,7 @@ paths:
                     - `rotation` (number -180 to 180, デフォルト 45) - 回転角度（度）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: ウォーターマークを入れた PDF
@@ -16344,7 +16344,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16425,7 +16425,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16506,7 +16506,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17124,7 +17124,7 @@ paths:
                   description: SSE による進捗追跡用にクライアントが指定するジョブ ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17391,7 +17391,7 @@ paths:
                     - `caseSensitive` (boolean, デフォルト false) - 大文字と小文字を区別して一致させるかどうか
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: 処理済みの PDF

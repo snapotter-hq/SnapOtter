@@ -641,7 +641,7 @@ paths:
                     - `background` (สตริง, ไม่บังคับ) - สีเติมช่องว่างแบบ hex หกหลักสำหรับ `fit: "contain"` เช่น #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: ภาพที่ประมวลผลแล้ว
@@ -713,7 +713,7 @@ paths:
                   description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (สตริง, ไม่บังคับ) - หนึ่งใน: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: ภาพที่ประมวลผลแล้ว
@@ -979,7 +979,7 @@ paths:
                     - `quality` (ตัวเลข 1-100, ไม่บังคับ) - คุณภาพของไฟล์ผลลัพธ์
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: ภาพที่ประมวลผลแล้ว
@@ -3316,7 +3316,7 @@ paths:
                     - `rotation` (ตัวเลข -360 ถึง 360, ค่าเริ่มต้น 0) - มุมการหมุนของข้อความ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: ภาพที่ประมวลผลแล้ว
@@ -3386,7 +3386,7 @@ paths:
                     - `shadow` (บูลีน, ค่าเริ่มต้น true) - เพิ่มเงาให้ข้อความ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: ภาพที่ประมวลผลแล้ว
@@ -11523,7 +11523,7 @@ paths:
                     - `precise` (บูลีน, ค่าเริ่มต้น false) - เข้ารหัสช่วงทั้งหมดใหม่เพื่อให้เฟรมเริ่มต้นและสิ้นสุดตรงเป๊ะ แทนการคัดลอกจากคีย์เฟรมถัดไป
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: วิดีโอที่ประมวลผลแล้ว
@@ -11729,7 +11729,7 @@ paths:
                     - `preset` (สตริง, ค่าเริ่มต้น "custom") - หนึ่งใน: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p เมื่อเป็น "custom" ต้องระบุความกว้างหรือความสูงอย่างน้อยหนึ่งค่า
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: วิดีโอที่ประมวลผลแล้ว
@@ -11792,7 +11792,7 @@ paths:
                     - `y` (จำนวนเต็ม >= 0, ค่าเริ่มต้น 0) - ระยะเลื่อนในแนวตั้งจากมุมซ้ายบน
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: วิดีโอที่ประมวลผลแล้ว
@@ -11852,7 +11852,7 @@ paths:
                     - `transform` (สตริง, จำเป็น) - หนึ่งใน: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: วิดีโอที่ประมวลผลแล้ว
@@ -12401,7 +12401,7 @@ paths:
                     - `color` (สตริง, ค่าเริ่มต้น "#ffffff") - สีเลขฐานสิบหกของข้อความ (เช่น "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: วิดีโอที่ประมวลผลแล้ว
@@ -13588,7 +13588,7 @@ paths:
                     - `endS` (ตัวเลข, จำเป็น) - เวลาสิ้นสุดเป็นวินาที (ต้องมากกว่าเวลาเริ่มต้น)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: เสียงที่ประมวลผลแล้ว
@@ -13998,7 +13998,7 @@ paths:
                     - `mode` (สตริง, จำเป็น) - หนึ่งใน: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: เสียงที่ประมวลผลแล้ว
@@ -14713,7 +14713,7 @@ paths:
                     - `everyN` (จำนวนเต็ม 1-500, ไม่บังคับ) - แบ่งเป็นชุดละ N หน้า (จำเป็นเมื่อ mode เป็น "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: PDF ที่แบ่งแล้วหรือไฟล์ ZIP ของส่วนย่อย
@@ -15322,7 +15322,7 @@ paths:
                     - `range` (สตริง, จำเป็น) - ช่วงหน้าตามไวยากรณ์ qpdf เช่น "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: หน้าที่ดึงออกมาเป็น PDF ใหม่
@@ -15382,7 +15382,7 @@ paths:
                     - `pages` (สตริง, จำเป็น) - ช่วงหน้าที่ต้องการลบตามไวยากรณ์ qpdf เช่น "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF ที่ลบหน้าออกแล้ว
@@ -15442,7 +15442,7 @@ paths:
                     - `order` (สตริง, จำเป็น) - ลำดับหน้าที่ต้องการตามไวยากรณ์ qpdf เช่น "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: PDF ที่จัดลำดับใหม่แล้ว
@@ -15506,7 +15506,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: PDF ที่ประกอบแล้ว
@@ -15567,7 +15567,7 @@ paths:
                     - `ownerPassword` (สตริง 1-256 อักขระ, ไม่บังคับ) - รหัสผ่านเจ้าของสำหรับสิทธิ์การใช้งาน ค่าเริ่มต้นคือ userPassword หากไม่ระบุ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: PDF ที่เข้ารหัสแล้ว
@@ -15627,7 +15627,7 @@ paths:
                     - `password` (สตริง 1-256 อักขระ, จำเป็น) - รหัสผ่านสำหรับถอดรหัส PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: PDF ที่ถอดรหัสแล้ว
@@ -16216,7 +16216,7 @@ paths:
                     - `rotation` (ตัวเลข -180 ถึง 180, ค่าเริ่มต้น 45) - มุมการหมุนเป็นองศา
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF ที่ใส่ลายน้ำแล้ว
@@ -16342,7 +16342,7 @@ paths:
                   description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16423,7 +16423,7 @@ paths:
                   description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16504,7 +16504,7 @@ paths:
                   description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17122,7 +17122,7 @@ paths:
                   description: รหัสงานที่ไคลเอนต์กำหนดเองสำหรับติดตามความคืบหน้า SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17389,7 +17389,7 @@ paths:
                     - `caseSensitive` (boolean, ค่าเริ่มต้น false) - ว่าการจับคู่จะแยกตัวพิมพ์เล็กใหญ่หรือไม่
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: PDF ที่ประมวลผลแล้ว

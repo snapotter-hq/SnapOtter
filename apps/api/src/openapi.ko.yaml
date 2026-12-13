@@ -641,7 +641,7 @@ paths:
                     - `background` (문자열, 선택) - `fit: "contain"`의 6자리 16진수 패딩 색상(예: #ffffff)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: 처리된 이미지
@@ -713,7 +713,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (문자열, 선택) - 다음 중 하나: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: 처리된 이미지
@@ -979,7 +979,7 @@ paths:
                     - `quality` (숫자 1-100, 선택) - 출력 품질
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -3339,7 +3339,7 @@ paths:
                     - `rotation` (숫자 -360~360, 기본값 0) - 텍스트 회전 각도
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -3409,7 +3409,7 @@ paths:
                     - `shadow` (불리언, 기본값 true) - 텍스트 그림자 추가
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -11560,7 +11560,7 @@ paths:
                     - `precise` (불리언, 기본값 false) - 다음 키프레임부터 복사하는 대신 전체 구간을 다시 인코딩해 시작과 끝 프레임을 정확히 자르기
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11766,7 +11766,7 @@ paths:
                     - `preset` (문자열, 기본값 "custom") - 다음 중 하나: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. "custom"이면 너비 또는 높이 중 하나가 필요합니다
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11829,7 +11829,7 @@ paths:
                     - `y` (정수 0 이상, 기본값 0) - 왼쪽 위에서부터의 세로 오프셋
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11889,7 +11889,7 @@ paths:
                     - `transform` (문자열, 필수) - 다음 중 하나: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -12438,7 +12438,7 @@ paths:
                     - `color` (문자열, 기본값 "#ffffff") - 텍스트의 16진수 색상(예: "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -13628,7 +13628,7 @@ paths:
                     - `endS` (숫자, 필수) - 끝 시간(초, 시작보다 커야 함)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 처리된 오디오
@@ -14038,7 +14038,7 @@ paths:
                     - `mode` (문자열, 필수) - 다음 중 하나: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: 처리된 오디오
@@ -14760,7 +14760,7 @@ paths:
                     - `everyN` (정수 1-500, 선택) - N페이지 단위 덩어리로 나누기(mode가 "every"일 때 필수)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: 나눈 PDF 또는 조각의 ZIP 아카이브
@@ -15372,7 +15372,7 @@ paths:
                     - `range` (문자열, 필수) - qpdf 문법의 페이지 범위(예: "1-5,8,10-z")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: 새 PDF로 추출한 페이지
@@ -15432,7 +15432,7 @@ paths:
                     - `pages` (문자열, 필수) - qpdf 문법으로 제거할 페이지 범위(예: "3,5-7")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: 페이지가 제거된 PDF
@@ -15492,7 +15492,7 @@ paths:
                     - `order` (문자열, 필수) - qpdf 문법의 원하는 페이지 순서(예: "3,1,2,5-z")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: 재구성된 PDF
@@ -15556,7 +15556,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: 조합된 PDF
@@ -15617,7 +15617,7 @@ paths:
                     - `ownerPassword` (문자열 1-256자, 선택) - 권한용 소유자 암호. 생략하면 userPassword를 사용합니다
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: 암호화된 PDF
@@ -15677,7 +15677,7 @@ paths:
                     - `password` (문자열 1-256자, 필수) - PDF 복호화에 쓸 암호
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: 복호화된 PDF
@@ -16266,7 +16266,7 @@ paths:
                     - `rotation` (숫자 -180~180, 기본값 45) - 회전 각도(도)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 워터마크가 적용된 PDF
@@ -16392,7 +16392,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16473,7 +16473,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16554,7 +16554,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17172,7 +17172,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17439,7 +17439,7 @@ paths:
                     - `caseSensitive` (불리언, 기본값 false) - 대소문자 구분 여부
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: 처리된 PDF

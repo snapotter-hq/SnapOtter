@@ -641,7 +641,7 @@ paths:
                     - `background` (string, optioneel) - Zescijferige hex-opvulkleur voor `fit: "contain"`, zoals #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Verwerkte afbeelding
@@ -713,7 +713,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (string, optioneel) - Een van: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Verwerkte afbeelding
@@ -979,7 +979,7 @@ paths:
                     - `quality` (number 1-100, optioneel) - Uitvoerkwaliteit
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Verwerkte afbeelding
@@ -3316,7 +3316,7 @@ paths:
                     - `rotation` (number -360 tot 360, standaard 0) - Draaihoek van de tekst
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Verwerkte afbeelding
@@ -3386,7 +3386,7 @@ paths:
                     - `shadow` (boolean, standaard true) - Tekstschaduw toevoegen
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Verwerkte afbeelding
@@ -11524,7 +11524,7 @@ paths:
                     - `precise` (boolean, standaard false) - Het hele bereik opnieuw coderen voor exacte begin- en eindframes, in plaats van te kopiëren vanaf het volgende keyframe
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Verwerkte video
@@ -11730,7 +11730,7 @@ paths:
                     - `preset` (string, standaard "custom") - Een van: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Bij "custom" is minimaal breedte of hoogte verplicht
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Verwerkte video
@@ -11793,7 +11793,7 @@ paths:
                     - `y` (integer >= 0, standaard 0) - Verticale verschuiving vanaf linksboven
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Verwerkte video
@@ -11853,7 +11853,7 @@ paths:
                     - `transform` (string, verplicht) - Een van: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Verwerkte video
@@ -12402,7 +12402,7 @@ paths:
                     - `color` (string, standaard "#ffffff") - Hexkleur voor de tekst (bijv. "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Verwerkte video
@@ -13589,7 +13589,7 @@ paths:
                     - `endS` (number, verplicht) - Eindtijd in seconden (moet na start liggen)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Verwerkte audio
@@ -13999,7 +13999,7 @@ paths:
                     - `mode` (string, verplicht) - Een van: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Verwerkte audio
@@ -14714,7 +14714,7 @@ paths:
                     - `everyN` (integer 1-500, optioneel) - Splitsen in delen van N pagina's (verplicht wanneer mode "every" is)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: Gesplitste PDF of ZIP-archief met delen
@@ -15323,7 +15323,7 @@ paths:
                     - `range` (string, verplicht) - Paginabereik in qpdf-syntaxis, bijv. "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Geëxtraheerde pagina's als nieuwe PDF
@@ -15383,7 +15383,7 @@ paths:
                     - `pages` (string, verplicht) - Te verwijderen paginabereik in qpdf-syntaxis, bijv. "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF met verwijderde pagina's
@@ -15443,7 +15443,7 @@ paths:
                     - `order` (string, verplicht) - Gewenste paginavolgorde in qpdf-syntaxis, bijv. "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: Geherordende PDF
@@ -15507,7 +15507,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: Samengestelde PDF
@@ -15568,7 +15568,7 @@ paths:
                     - `ownerPassword` (string 1-256 tekens, optioneel) - Eigenaarswachtwoord voor rechten; standaard userPassword als dit wordt weggelaten
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: Versleutelde PDF
@@ -15628,7 +15628,7 @@ paths:
                     - `password` (string 1-256 tekens, verplicht) - Wachtwoord om de PDF te ontgrendelen
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: Ontgrendelde PDF
@@ -16217,7 +16217,7 @@ paths:
                     - `rotation` (number -180 tot 180, standaard 45) - Draaihoek in graden
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF met watermerk
@@ -16343,7 +16343,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16424,7 +16424,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16505,7 +16505,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17123,7 +17123,7 @@ paths:
                   description: Door de client opgegeven job-ID voor SSE-voortgangsregistratie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17390,7 +17390,7 @@ paths:
                     - `caseSensitive` (boolean, standaard false) - Of hoofdlettergevoelig wordt gezocht
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: Verwerkte PDF

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
-import { addExamples, SPEC_PATH } from "../../../scripts/api-examples/generate.mjs";
+import { addExamples, SPEC_PATH, specFiles } from "../../../scripts/api-examples/generate.mjs";
 import { checkValue } from "../../../scripts/api-examples/schema-check.mjs";
 
 interface Node {
@@ -216,8 +216,17 @@ describe("openapi.yaml operation examples", () => {
     expect(failures).toEqual([]);
   });
 
-  it("the committed spec is fully generated, so the generator has nothing left to add", () => {
-    expect(addExamples(text, spec).added).toBe(0);
+  it("every committed spec is fully generated, so the generator has nothing left to add", () => {
+    const files: string[] = specFiles();
+    const stale = files.flatMap((file) => {
+      const fileText = readFileSync(file, "utf8");
+      const plan = addExamples(fileText, load(fileText) as typeof spec);
+      const relative = file.split("/").pop();
+      return plan.added === 0 && plan.updated === 0
+        ? []
+        : [`${relative}: ${plan.added} added, ${plan.updated} updated`];
+    });
+    expect(stale).toEqual([]);
   });
 
   it("no operation with a success response is skipped", () => {

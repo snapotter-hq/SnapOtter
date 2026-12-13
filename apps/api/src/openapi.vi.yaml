@@ -641,7 +641,7 @@ paths:
                     - `background` (chuỗi, tùy chọn) - Màu đệm hex sáu chữ số cho `fit: "contain"`, ví dụ #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Ảnh đã xử lý
@@ -713,7 +713,7 @@ paths:
                   description: ID tác vụ do client cung cấp để theo dõi tiến trình SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (chuỗi, tùy chọn) - Một trong: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Ảnh đã xử lý
@@ -979,7 +979,7 @@ paths:
                     - `quality` (số 1-100, tùy chọn) - Chất lượng đầu ra
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Ảnh đã xử lý
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (số -360 đến 360, mặc định 0) - Góc xoay của chữ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Ảnh đã xử lý
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (boolean, mặc định true) - Thêm bóng cho chữ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Ảnh đã xử lý
@@ -11565,7 +11565,7 @@ paths:
                     - `precise` (boolean, mặc định false) - Mã hóa lại toàn bộ đoạn để có khung hình bắt đầu và kết thúc chính xác, thay vì sao chép từ khung khóa kế tiếp
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Video đã xử lý
@@ -11771,7 +11771,7 @@ paths:
                     - `preset` (chuỗi, mặc định "custom") - Một trong: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Khi là "custom", bắt buộc có ít nhất chiều rộng hoặc chiều cao
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Video đã xử lý
@@ -11834,7 +11834,7 @@ paths:
                     - `y` (số nguyên >= 0, mặc định 0) - Độ lệch dọc tính từ góc trên bên trái
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Video đã xử lý
@@ -11894,7 +11894,7 @@ paths:
                     - `transform` (chuỗi, bắt buộc) - Một trong: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Video đã xử lý
@@ -12443,7 +12443,7 @@ paths:
                     - `color` (chuỗi, mặc định "#ffffff") - Màu hex cho chữ (ví dụ "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Video đã xử lý
@@ -13633,7 +13633,7 @@ paths:
                     - `endS` (số, bắt buộc) - Thời điểm kết thúc tính bằng giây (phải sau start)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Âm thanh đã xử lý
@@ -14043,7 +14043,7 @@ paths:
                     - `mode` (chuỗi, bắt buộc) - Một trong: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Âm thanh đã xử lý
@@ -14765,7 +14765,7 @@ paths:
                     - `everyN` (số nguyên 1-500, tùy chọn) - Chia thành các đoạn N trang (bắt buộc khi mode là "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: PDF đã tách hoặc tệp ZIP chứa các phần
@@ -15377,7 +15377,7 @@ paths:
                     - `range` (chuỗi, bắt buộc) - Dải trang theo cú pháp qpdf, ví dụ "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Các trang đã trích xuất thành PDF mới
@@ -15437,7 +15437,7 @@ paths:
                     - `pages` (chuỗi, bắt buộc) - Dải trang cần xóa theo cú pháp qpdf, ví dụ "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF đã xóa các trang
@@ -15497,7 +15497,7 @@ paths:
                     - `order` (chuỗi, bắt buộc) - Thứ tự trang mong muốn theo cú pháp qpdf, ví dụ "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: PDF đã sắp xếp lại
@@ -15561,7 +15561,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: PDF đã ghép
@@ -15622,7 +15622,7 @@ paths:
                     - `ownerPassword` (chuỗi 1-256 ký tự, tùy chọn) - Mật khẩu chủ sở hữu để đặt quyền; mặc định là userPassword nếu bỏ qua
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: PDF đã mã hóa
@@ -15682,7 +15682,7 @@ paths:
                     - `password` (chuỗi 1-256 ký tự, bắt buộc) - Mật khẩu để giải mã PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: PDF đã giải mã
@@ -16271,7 +16271,7 @@ paths:
                     - `rotation` (số -180 đến 180, mặc định 45) - Góc xoay tính bằng độ
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF đã đóng hình mờ
@@ -16397,7 +16397,7 @@ paths:
                   description: ID tác vụ do client cung cấp để theo dõi tiến trình SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16478,7 +16478,7 @@ paths:
                   description: ID tác vụ do client cung cấp để theo dõi tiến trình SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16559,7 +16559,7 @@ paths:
                   description: ID tác vụ do client cung cấp để theo dõi tiến trình SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17177,7 +17177,7 @@ paths:
                   description: ID tác vụ do client cung cấp để theo dõi tiến trình SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17444,7 +17444,7 @@ paths:
                     - `caseSensitive` (boolean, mặc định false) - Có phân biệt chữ hoa chữ thường khi khớp hay không
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: PDF đã xử lý
