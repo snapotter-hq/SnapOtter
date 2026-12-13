@@ -638,6 +638,10 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/api/v1/tools/pdf/sign-pdf/handoff/some-id")).toBe(false);
   });
 
+  it("treats a shared result link as public", () => {
+    expect(isPublicRoute("/api/v1/shares/abcdefghijklmnopqrstuvwxyz0123456789_-abc")).toBe(true);
+  });
+
   it("treats docs as public", () => {
     expect(isPublicRoute("/api/docs")).toBe(true);
     expect(isPublicRoute("/api/v1/openapi.yaml")).toBe(true);
@@ -670,6 +674,7 @@ describe("isPublicRoute", () => {
       "/api/auth/",
       "/api/v1/download/",
       "/api/v1/jobs/",
+      "/api/v1/shares/",
       "/api/docs",
       "/api/v1/openapi.yaml",
       "/api/v1/openapi.json",

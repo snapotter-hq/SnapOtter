@@ -181,6 +181,7 @@ export function deriveTargetType(event: string): string | null {
     return "setting";
   if (event.startsWith("TOOL_") || event.startsWith("BATCH_") || event.startsWith("PIPELINE_"))
     return "tool";
+  if (event.startsWith("RESULT_SHARE")) return "share";
   if (event.startsWith("LEGAL_HOLD") || event.startsWith("GDPR_")) return "compliance";
   if (event.startsWith("SIEM_") || event.startsWith("WEBHOOK_")) return "integration";
   return null;

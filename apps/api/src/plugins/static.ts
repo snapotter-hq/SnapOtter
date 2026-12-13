@@ -25,8 +25,15 @@ export async function registerStatic(app: FastifyInstance, root?: string) {
     );
   }
   const html = builtHtml.replace('<base href="/"', `<base href="${env.BASE_PATH}/"`);
-  const sendHtml = (_request: FastifyRequest, reply: FastifyReply) =>
-    reply.header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(html);
+  const sendHtml = (request: FastifyRequest, reply: FastifyReply) => {
+    // A shared result page carries its capability token in the URL. Keep it out
+    // of search indexes and out of Referer headers sent to any external origin.
+    if (request.url.split(/[?#]/)[0].startsWith("/s/")) {
+      reply.header("X-Robots-Tag", "noindex, nofollow");
+      reply.header("Referrer-Policy", "no-referrer");
+    }
+    return reply.header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(html);
+  };
   app.get("/", sendHtml);
   app.get("/index.html", sendHtml);
 

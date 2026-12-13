@@ -14,7 +14,7 @@
  */
 import { SafeError } from "@snapotter/shared";
 import type { Job } from "bullmq";
-import { and, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
@@ -863,5 +863,21 @@ async function retentionSweep(): Promise<void> {
         logger.error({ err }, "Retention: audit_log sweep failed");
       }
     }
+  }
+
+  // Dead share links carry no bytes but still name a job and an owner. Remove
+  // them a week after they expire or are revoked; job-row deletion cascades the
+  // rest. This never shortens a live link's own expiry.
+  try {
+    await db
+      .delete(schema.resultShares)
+      .where(
+        or(
+          lt(schema.resultShares.expiresAt, sql`now() - interval '7 days'`),
+          lt(schema.resultShares.revokedAt, sql`now() - interval '7 days'`),
+        ),
+      );
+  } catch (err) {
+    logger.error({ err }, "Retention: result_shares sweep failed");
   }
 }

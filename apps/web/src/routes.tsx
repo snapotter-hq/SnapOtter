@@ -10,7 +10,7 @@ import { RouteAnnouncer } from "./components/common/route-announcer";
 import { UsageSurveyOverlay } from "./components/onboarding/usage-survey-overlay";
 import { useAuth } from "./hooks/use-auth";
 import { fetchRecentTools } from "./hooks/use-recent-tools";
-import { AUTH_GUARD_UNGATED_PATHS } from "./lib/auth-routes";
+import { isAuthGuardUngatedPath } from "./lib/auth-routes";
 
 // Lazy-load all pages so each page's JS (and its icons/deps) is only
 // downloaded when the user navigates there, shrinking the main bundle.
@@ -26,6 +26,7 @@ const LoginPage = lazy(() => import("./pages/login-page").then((m) => ({ default
 const PrivacyPolicyPage = lazy(() =>
   import("./pages/privacy-policy-page").then((m) => ({ default: m.PrivacyPolicyPage })),
 );
+const SharePage = lazy(() => import("./pages/share-page").then((m) => ({ default: m.SharePage })));
 const EditorPage = lazy(() =>
   import("./pages/editor-page").then((m) => ({ default: m.EditorPage })),
 );
@@ -60,7 +61,7 @@ function AuthGuard({ children }: { children: ReactNode }) {
   }
 
   // Don't guard the login or change-password pages
-  if (AUTH_GUARD_UNGATED_PATHS.has(location.pathname)) {
+  if (isAuthGuardUngatedPath(location.pathname)) {
     return <>{children}</>;
   }
 
@@ -142,7 +143,7 @@ function RootLayout() {
           <NavigationGuard />
           <MigrationBanner />
           <UsageSurveyOverlay />
-          {!AUTH_GUARD_UNGATED_PATHS.has(pathname) && <CommandPalette />}
+          {!isAuthGuardUngatedPath(pathname) && <CommandPalette />}
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
@@ -183,6 +184,7 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: "/privacy", element: <PrivacyPolicyPage /> },
+      { path: "/s/:token", element: <SharePage /> },
       { path: "/editor", element: <EditorPage /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section

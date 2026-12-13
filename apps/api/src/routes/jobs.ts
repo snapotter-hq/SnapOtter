@@ -21,6 +21,7 @@ import { batchAliasTarget } from "../jobs/batch-alias.js";
 import { requestCancel } from "../jobs/cancel.js";
 import { getMaxAgeMs } from "../lib/cleanup.js";
 import { formatZodErrors, stripInternalPaths } from "../lib/errors.js";
+import { jobRetentionDeadline } from "../lib/retention.js";
 import { hasEffectivePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
 import { canReadJob } from "./progress.js";
@@ -67,21 +68,6 @@ function storedResult(progress: unknown): {
     ...(typeof record.originalSize === "number" && { originalSize: record.originalSize }),
     ...(typeof record.processedSize === "number" && { processedSize: record.processedSize }),
   };
-}
-
-/**
- * The retention deadline for a finished row. `deleteAfter` is set only when an
- * enterprise team override applies, so an ordinary instance reads the shared
- * temp-file age (DB setting, env fallback) instead. 0 means never expires.
- */
-function expiresAtFor(
-  row: { deleteAfter: Date | null; completedAt: Date | null; createdAt: Date },
-  maxAgeMs: number,
-): Date | null {
-  if (row.deleteAfter) return row.deleteAfter;
-  if (maxAgeMs <= 0) return null;
-  const finishedAt = row.completedAt ?? row.createdAt;
-  return new Date(finishedAt.getTime() + maxAgeMs);
 }
 
 export function registerJobRoutes(app: FastifyInstance): void {
@@ -177,7 +163,7 @@ export function registerJobRoutes(app: FastifyInstance): void {
             status: row.status,
             createdAt: row.createdAt,
             completedAt: row.completedAt,
-            expiresAt: expiresAtFor(row, maxAgeMs),
+            expiresAt: jobRetentionDeadline(row, maxAgeMs),
             progress: {
               percent: progress.percent ?? 0,
               ...(progress.stage && { stage: progress.stage }),

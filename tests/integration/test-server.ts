@@ -88,6 +88,7 @@ import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
+import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
 import { registerSignPdfHandoff } from "../../apps/api/src/routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "../../apps/api/src/routes/teams.js";
 import { toolPresetRoutes } from "../../apps/api/src/routes/tool-presets.js";
@@ -308,6 +309,7 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // Job control routes (cancel) -- shares the production handler so the
   // ownership check is exercised by integration tests, not a divergent copy.
   registerJobRoutes(app);
+  registerShareRoutes(app);
 
   // API key management routes
   await apiKeyRoutes(app);

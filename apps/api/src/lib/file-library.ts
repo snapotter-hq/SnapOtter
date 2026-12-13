@@ -1,4 +1,5 @@
 import { env } from "../config.js";
+import { isAnonymousRoleShared } from "./anonymous-user.js";
 
 /**
  * Whether the shared file library is available. A no-login instance runs every
@@ -15,12 +16,10 @@ export function isFileLibraryEnabled(): boolean {
   // `!== false` rather than `!env.AUTH_ENABLED`: the parsed env always carries a
   // boolean, and a partial test mock without the key must not look like a
   // no-login instance.
-  // Read AUTH_MODE here rather than importing isAuthOptional: worker tests
-  // partial-mock lib/env.js, and a missing export would break the library check
-  // in a module graph that never loads the auth plugin.
-  const anonymousIsShared =
-    env.AUTH_ENABLED === false || (env.AUTH_ENABLED && env.AUTH_MODE === "optional");
-  return !anonymousIsShared || env.ANONYMOUS_ROLE === "admin";
+  // Read AUTH_MODE in the shared helper rather than importing isAuthOptional:
+  // worker tests partial-mock lib/env.js, and a missing export would break the
+  // library check in a module graph that never loads the auth plugin.
+  return !isAnonymousRoleShared() || env.ANONYMOUS_ROLE === "admin";
 }
 
 export const FILE_LIBRARY_DISABLED_CODE = "FILE_LIBRARY_DISABLED";
