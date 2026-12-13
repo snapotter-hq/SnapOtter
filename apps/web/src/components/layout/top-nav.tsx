@@ -7,6 +7,7 @@ import {
   Heart,
   HelpCircle,
   LayoutGrid,
+  ListChecks,
   MessageSquare,
   Moon,
   Search,
@@ -50,6 +51,7 @@ function useNavLinks(): NavLinkItem[] {
     { label: t.sidebar.tools, href: "/", icon: LayoutGrid },
     { label: t.sidebar.automate, href: "/automate", icon: Workflow },
     { label: t.sidebar.editor, href: "/editor", icon: ImageEditIcon, badge: t.sidebar.editorBadge },
+    { label: t.sidebar.jobs, href: "/jobs", icon: ListChecks },
     // A restricted no-login instance has no shared file library (#778).
     ...(libraryEnabled ? [{ label: t.sidebar.files, href: "/files", icon: FolderOpen }] : []),
   ];
