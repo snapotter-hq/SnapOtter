@@ -641,7 +641,7 @@ paths:
                     - `background` (chaîne, facultatif) - Couleur de remplissage hexadécimale à six chiffres pour `fit: "contain"`, par exemple #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Image traitée
@@ -713,7 +713,7 @@ paths:
                   description: Identifiant de tâche fourni par le client pour le suivi de progression SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (chaîne, facultatif) - Une valeur parmi : px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Image traitée
@@ -979,7 +979,7 @@ paths:
                     - `quality` (nombre de 1 à 100, facultatif) - Qualité de sortie
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Image traitée
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (nombre de -360 à 360, par défaut 0) - Angle de rotation du texte
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Image traitée
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (booléen, par défaut true) - Ajouter une ombre au texte
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Image traitée
@@ -11542,7 +11542,7 @@ paths:
                     - `precise` (booléen, par défaut false) - Réencoder toute la plage pour obtenir des images de début et de fin exactes, au lieu de copier à partir de la prochaine image clé
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Vidéo traitée
@@ -11748,7 +11748,7 @@ paths:
                     - `preset` (chaîne, par défaut "custom") - Une valeur parmi : custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Avec "custom", la largeur ou la hauteur est obligatoire
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Vidéo traitée
@@ -11811,7 +11811,7 @@ paths:
                     - `y` (entier >= 0, par défaut 0) - Décalage vertical depuis le coin supérieur gauche
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Vidéo traitée
@@ -11871,7 +11871,7 @@ paths:
                     - `transform` (chaîne, obligatoire) - Une valeur parmi : cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Vidéo traitée
@@ -12420,7 +12420,7 @@ paths:
                     - `color` (chaîne, par défaut "#ffffff") - Couleur hexadécimale du texte (par exemple "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Vidéo traitée
@@ -13610,7 +13610,7 @@ paths:
                     - `endS` (nombre, obligatoire) - Temps de fin en secondes (doit être postérieur au début)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Audio traité
@@ -14020,7 +14020,7 @@ paths:
                     - `mode` (chaîne, obligatoire) - Une valeur parmi : stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Audio traité
@@ -14742,7 +14742,7 @@ paths:
                     - `everyN` (entier de 1 à 500, facultatif) - Découper en blocs de N pages (obligatoire lorsque mode vaut "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: PDF découpé ou archive ZIP des parties
@@ -15354,7 +15354,7 @@ paths:
                     - `range` (chaîne, obligatoire) - Plage de pages au format qpdf, par exemple "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Pages extraites sous forme de nouveau PDF
@@ -15414,7 +15414,7 @@ paths:
                     - `pages` (chaîne, obligatoire) - Plage de pages à supprimer au format qpdf, par exemple "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF sans les pages supprimées
@@ -15474,7 +15474,7 @@ paths:
                     - `order` (chaîne, obligatoire) - Ordre de pages souhaité au format qpdf, par exemple "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: PDF réorganisé
@@ -15538,7 +15538,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: PDF assemblé
@@ -15599,7 +15599,7 @@ paths:
                     - `ownerPassword` (chaîne de 1 à 256 caractères, facultatif) - Mot de passe propriétaire pour les permissions ; vaut userPassword s'il est omis
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: PDF chiffré
@@ -15659,7 +15659,7 @@ paths:
                     - `password` (chaîne de 1 à 256 caractères, obligatoire) - Mot de passe pour déchiffrer le PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: PDF déchiffré
@@ -16248,7 +16248,7 @@ paths:
                     - `rotation` (nombre de -180 à 180, par défaut 45) - Angle de rotation en degrés
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF avec filigrane
@@ -16374,7 +16374,7 @@ paths:
                   description: Identifiant de tâche fourni par le client pour le suivi de progression SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16455,7 +16455,7 @@ paths:
                   description: Identifiant de tâche fourni par le client pour le suivi de progression SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16536,7 +16536,7 @@ paths:
                   description: Identifiant de tâche fourni par le client pour le suivi de progression SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17154,7 +17154,7 @@ paths:
                   description: Identifiant de tâche fourni par le client pour le suivi de progression SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17421,7 +17421,7 @@ paths:
                     - `caseSensitive` (booléen, par défaut false) - Indique si la recherche tient compte de la casse
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: PDF traité

@@ -641,7 +641,7 @@ paths:
                     - `background` (string, opsional) - Warna isian heksadesimal enam digit untuk `fit: "contain"`, seperti #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Gambar yang telah diproses
@@ -713,7 +713,7 @@ paths:
                   description: ID pekerjaan yang disediakan klien untuk pelacakan progres SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (string, opsional) - Salah satu dari: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Gambar yang telah diproses
@@ -979,7 +979,7 @@ paths:
                     - `quality` (angka 1-100, opsional) - Kualitas keluaran
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Gambar yang telah diproses
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (angka -360 sampai 360, default 0) - Sudut rotasi teks
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Gambar yang telah diproses
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (boolean, default true) - Tambahkan bayangan teks
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Gambar yang telah diproses
@@ -11566,7 +11566,7 @@ paths:
                     - `precise` (boolean, default false) - Enkode ulang seluruh rentang agar frame awal dan akhir tepat, alih-alih menyalin dari keyframe berikutnya
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Video yang telah diproses
@@ -11772,7 +11772,7 @@ paths:
                     - `preset` (string, default "custom") - Salah satu dari: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Jika "custom", lebar atau tinggi wajib diisi
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Video yang telah diproses
@@ -11835,7 +11835,7 @@ paths:
                     - `y` (bilangan bulat >= 0, default 0) - Offset vertikal dari kiri atas
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Video yang telah diproses
@@ -11895,7 +11895,7 @@ paths:
                     - `transform` (string, wajib) - Salah satu dari: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Video yang telah diproses
@@ -12444,7 +12444,7 @@ paths:
                     - `color` (string, default "#ffffff") - Warna heksadesimal untuk teks (misalnya "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Video yang telah diproses
@@ -13634,7 +13634,7 @@ paths:
                     - `endS` (angka, wajib) - Waktu akhir dalam detik (harus setelah mulai)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Audio yang telah diproses
@@ -14044,7 +14044,7 @@ paths:
                     - `mode` (string, wajib) - Salah satu dari: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Audio yang telah diproses
@@ -14766,7 +14766,7 @@ paths:
                     - `everyN` (bilangan bulat 1-500, opsional) - Bagi menjadi potongan N halaman (wajib saat mode adalah "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: PDF hasil bagi atau arsip ZIP berisi bagian-bagiannya
@@ -15378,7 +15378,7 @@ paths:
                     - `range` (string, wajib) - Rentang halaman dalam sintaks qpdf, misalnya "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Halaman yang diekstrak sebagai PDF baru
@@ -15438,7 +15438,7 @@ paths:
                     - `pages` (string, wajib) - Rentang halaman yang akan dihapus dalam sintaks qpdf, misalnya "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF tanpa halaman yang dihapus
@@ -15498,7 +15498,7 @@ paths:
                     - `order` (string, wajib) - Urutan halaman yang diinginkan dalam sintaks qpdf, misalnya "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: PDF yang telah diatur ulang
@@ -15562,7 +15562,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: PDF hasil rakitan
@@ -15623,7 +15623,7 @@ paths:
                     - `ownerPassword` (string 1-256 karakter, opsional) - Kata sandi pemilik untuk izin; default ke userPassword jika dihilangkan
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: PDF terenkripsi
@@ -15683,7 +15683,7 @@ paths:
                     - `password` (string 1-256 karakter, wajib) - Kata sandi untuk mendekripsi PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: PDF yang telah didekripsi
@@ -16272,7 +16272,7 @@ paths:
                     - `rotation` (angka -180 sampai 180, default 45) - Sudut rotasi dalam derajat
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF yang diberi watermark
@@ -16398,7 +16398,7 @@ paths:
                   description: ID pekerjaan yang disediakan klien untuk pelacakan progres SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16479,7 +16479,7 @@ paths:
                   description: ID pekerjaan yang disediakan klien untuk pelacakan progres SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16560,7 +16560,7 @@ paths:
                   description: ID pekerjaan yang disediakan klien untuk pelacakan progres SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17178,7 +17178,7 @@ paths:
                   description: ID pekerjaan yang disediakan klien untuk pelacakan progres SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17445,7 +17445,7 @@ paths:
                     - `caseSensitive` (boolean, default false) - Apakah pencocokan membedakan huruf besar dan kecil
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: PDF yang telah diproses

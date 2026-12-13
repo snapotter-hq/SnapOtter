@@ -641,7 +641,7 @@ paths:
                     - `background` (string, optional) - `fit: "contain"` के लिए छह अंकों वाला हेक्स पैडिंग रंग, जैसे #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: प्रोसेस की गई इमेज
@@ -713,7 +713,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (string, optional) - इनमें से एक: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: प्रोसेस की गई इमेज
@@ -979,7 +979,7 @@ paths:
                     - `quality` (number 1-100, optional) - आउटपुट गुणवत्ता
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: प्रोसेस की गई इमेज
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (number -360 से 360, default 0) - टेक्स्ट घुमाव का कोण
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: प्रोसेस की गई इमेज
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (बूलियन, डिफ़ॉल्ट true) - टेक्स्ट शैडो जोड़ें
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: प्रोसेस की गई इमेज
@@ -11565,7 +11565,7 @@ paths:
                     - `precise` (बूलियन, डिफ़ॉल्ट false) - अगले कीफ़्रेम से कॉपी करने के बजाय, सटीक प्रारंभ और समाप्ति फ़्रेम के लिए पूरी रेंज को दोबारा एन्कोड करें
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: प्रोसेस किया गया वीडियो
@@ -11771,7 +11771,7 @@ paths:
                     - `preset` (string, default "custom") - इनमें से एक: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p। "custom" होने पर चौड़ाई या ऊंचाई में से कम से कम एक आवश्यक है
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: प्रोसेस किया गया वीडियो
@@ -11834,7 +11834,7 @@ paths:
                     - `y` (integer >= 0, default 0) - ऊपर-बाएं कोने से लंबवत ऑफ़सेट
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: प्रोसेस किया गया वीडियो
@@ -11894,7 +11894,7 @@ paths:
                     - `transform` (string, required) - इनमें से एक: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: प्रोसेस किया गया वीडियो
@@ -12443,7 +12443,7 @@ paths:
                     - `color` (string, default "#ffffff") - टेक्स्ट के लिए hex रंग (जैसे "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: प्रोसेस किया गया वीडियो
@@ -13633,7 +13633,7 @@ paths:
                     - `endS` (number, required) - सेकंड में अंतिम समय (शुरुआत के बाद होना चाहिए)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: प्रोसेस की गई ऑडियो
@@ -14043,7 +14043,7 @@ paths:
                     - `mode` (string, required) - इनमें से एक: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: प्रोसेस की गई ऑडियो
@@ -14765,7 +14765,7 @@ paths:
                     - `everyN` (integer 1-500, optional) - N पेजों के भागों में बांटें (mode "every" होने पर आवश्यक)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: विभाजित PDF या भागों का ZIP आर्काइव
@@ -15377,7 +15377,7 @@ paths:
                     - `range` (string, required) - qpdf सिंटैक्स में पेज रेंज, जैसे "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: निकाले गए पेज नई PDF के रूप में
@@ -15437,7 +15437,7 @@ paths:
                     - `pages` (string, required) - qpdf सिंटैक्स में हटाने वाली पेज रेंज, जैसे "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: पेज हटाने के बाद PDF
@@ -15497,7 +15497,7 @@ paths:
                     - `order` (string, required) - qpdf सिंटैक्स में वांछित पेज क्रम, जैसे "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: पुनर्व्यवस्थित PDF
@@ -15561,7 +15561,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: जोड़ी गई PDF
@@ -15622,7 +15622,7 @@ paths:
                     - `ownerPassword` (string 1-256 अक्षर, optional) - अनुमतियों के लिए ओनर पासवर्ड; न दिए जाने पर userPassword उपयोग होता है
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: एन्क्रिप्टेड PDF
@@ -15682,7 +15682,7 @@ paths:
                     - `password` (string 1-256 अक्षर, required) - PDF को डिक्रिप्ट करने का पासवर्ड
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: डिक्रिप्ट की गई PDF
@@ -16271,7 +16271,7 @@ paths:
                     - `rotation` (number -180 से 180, default 45) - डिग्री में घुमाव कोण
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: वॉटरमार्क वाली PDF
@@ -16397,7 +16397,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16478,7 +16478,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16559,7 +16559,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17177,7 +17177,7 @@ paths:
                   description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17444,7 +17444,7 @@ paths:
                     - `caseSensitive` (boolean, default false) - क्या मिलान केस-सेंसिटिव हो
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: प्रोसेस की गई PDF

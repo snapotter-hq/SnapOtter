@@ -641,7 +641,7 @@ paths:
                     - `background` （字符串，可选）- `fit: "contain"` 的六位十六进制填充颜色，例如 #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: 处理后的图片
@@ -713,7 +713,7 @@ paths:
                   description: 客户端提供的任务 ID，用于 SSE 进度跟踪
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit`（字符串，可选）- 可选值：px、percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: 处理后的图片
@@ -979,7 +979,7 @@ paths:
                     - `quality`（数字 1-100，可选）- 输出质量
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: 处理后的图片
@@ -3316,7 +3316,7 @@ paths:
                     - `rotation`（数字 -360 至 360，默认 0）- 文字旋转角度
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 处理后的图片
@@ -3386,7 +3386,7 @@ paths:
                     - `shadow`（布尔值，默认 true）- 添加文字阴影
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: 处理后的图片
@@ -11521,7 +11521,7 @@ paths:
                     - `precise`（布尔值，默认 false）- 重新编码整个区间，以获得精确的起止帧，而不是从下一个关键帧开始复制
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 处理后的视频
@@ -11727,7 +11727,7 @@ paths:
                     - `preset`（字符串，默认 "custom"）- 可选值：custom、2160p、1440p、1080p、720p、480p、360p。为 "custom" 时，宽度或高度至少需要提供一个
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: 处理后的视频
@@ -11790,7 +11790,7 @@ paths:
                     - `y`（整数 ≥ 0，默认 0）- 距左上角的垂直偏移
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: 处理后的视频
@@ -11850,7 +11850,7 @@ paths:
                     - `transform`（字符串，必填）- 可选值：cw90、ccw90、180、hflip、vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: 处理后的视频
@@ -12399,7 +12399,7 @@ paths:
                     - `color`（字符串，默认 "#ffffff"）- 文字的十六进制颜色（例如 "#ffffff"）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 处理后的视频
@@ -13586,7 +13586,7 @@ paths:
                     - `endS`（数字，必填）- 结束时间（秒，必须晚于开始时间）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 处理后的音频
@@ -13996,7 +13996,7 @@ paths:
                     - `mode`（字符串，必填）- 可选值：stereo-to-mono、mono-to-stereo、swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: 处理后的音频
@@ -14711,7 +14711,7 @@ paths:
                     - `everyN`（整数 1-500，可选）- 每 N 页切分为一个文件（mode 为 "every" 时必填）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: 切分后的 PDF，或包含各部分的 ZIP 压缩包
@@ -15320,7 +15320,7 @@ paths:
                     - `range`（字符串，必填）- qpdf 语法的页码范围，例如 "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: 提取的页面组成的新 PDF
@@ -15380,7 +15380,7 @@ paths:
                     - `pages`（字符串，必填）- 要删除的页码范围（qpdf 语法），例如 "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: 删除页面后的 PDF
@@ -15440,7 +15440,7 @@ paths:
                     - `order`（字符串，必填）- qpdf 语法的目标页序，例如 "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: 重新排列后的 PDF
@@ -15504,7 +15504,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: 组装后的 PDF
@@ -15565,7 +15565,7 @@ paths:
                     - `ownerPassword`（字符串，1-256 个字符，可选）- 权限所有者密码；省略时默认使用 userPassword
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: 加密后的 PDF
@@ -15625,7 +15625,7 @@ paths:
                     - `password`（字符串，1-256 个字符，必填）- 用于解密 PDF 的密码
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: 解密后的 PDF
@@ -16214,7 +16214,7 @@ paths:
                     - `rotation`（数字 -180 至 180，默认 45）- 旋转角度（度）
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 添加水印后的 PDF
@@ -16340,7 +16340,7 @@ paths:
                   description: 客户端提供的任务 ID，用于 SSE 进度跟踪
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16421,7 +16421,7 @@ paths:
                   description: 客户端提供的任务 ID，用于 SSE 进度跟踪
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16502,7 +16502,7 @@ paths:
                   description: 客户端提供的任务 ID，用于 SSE 进度跟踪
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17120,7 +17120,7 @@ paths:
                   description: 客户端提供的任务 ID，用于 SSE 进度跟踪
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17387,7 +17387,7 @@ paths:
                     - `caseSensitive`（布尔值，默认 false）- 匹配是否区分大小写
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: 处理后的 PDF

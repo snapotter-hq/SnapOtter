@@ -216,6 +216,257 @@ function parseDisabledTools(raw: string): string[] {
   return parsed;
 }
 
+const TOOL_REGISTRATIONS: ReadonlyArray<{
+  id: string;
+  register: (app: FastifyInstance) => void;
+}> = [
+  // Essentials
+  { id: "resize", register: registerResize },
+  { id: "crop", register: registerCrop },
+  { id: "document-scanner", register: registerDocumentScanner },
+  { id: "rotate", register: registerRotate },
+  { id: "convert", register: registerConvert },
+  { id: "compress", register: registerCompress },
+  { id: "signature-for-forms", register: registerSignatureForForms },
+  { id: "strip-metadata", register: registerStripMetadata },
+  { id: "edit-metadata", register: registerEditMetadata },
+  { id: "image-dpi", register: registerImageDpi },
+  { id: "adjust-colors", register: registerColorAdjustments },
+  { id: "sharpening", register: registerSharpening },
+
+  // Watermark & Overlay
+  { id: "watermark-text", register: registerWatermarkText },
+  { id: "watermark-image", register: registerWatermarkImage },
+  { id: "text-overlay", register: registerTextOverlay },
+  { id: "compose", register: registerCompose },
+  { id: "meme-generator", register: registerMemeGenerator },
+
+  // Utilities
+  { id: "info", register: registerInfo },
+  { id: "compare", register: registerCompare },
+  { id: "find-duplicates", register: registerFindDuplicates },
+  { id: "color-palette", register: registerColorPalette },
+  { id: "qr-generate", register: registerQrGenerate },
+  { id: "html-to-image", register: registerHtmlToImage },
+  { id: "barcode-generate", register: registerBarcodeGenerate },
+  { id: "aspect-ratio-calculator", register: registerAspectRatioCalculator },
+  { id: "barcode-read", register: registerBarcodeRead },
+  { id: "image-to-base64", register: registerImageToBase64 },
+
+  // Layout & Composition
+  { id: "collage", register: registerCollage },
+  { id: "stitch", register: registerStitch },
+  { id: "split", register: registerSplit },
+  { id: "multi-photo-extract", register: registerMultiPhotoExtract },
+  { id: "border", register: registerBorder },
+  { id: "beautify", register: registerBeautify },
+  { id: "circle-crop", register: registerCircleCrop },
+  { id: "rounded-crop", register: registerRoundedCrop },
+  { id: "duotone", register: registerDuotone },
+  { id: "histogram", register: registerHistogram },
+  { id: "image-pad", register: registerImagePad },
+  { id: "lqip-placeholder", register: registerLqipPlaceholder },
+  { id: "pixelate", register: registerPixelate },
+  { id: "sprite-sheet", register: registerSpriteSheet },
+  { id: "vignette", register: registerVignette },
+
+  // Format & Conversion
+  { id: "svg-to-raster", register: registerSvgToRaster },
+  { id: "vectorize", register: registerVectorize },
+  { id: "gif-tools", register: registerGifTools },
+  { id: "gif-webp", register: registerGifWebp },
+  { id: "pdf-to-image", register: registerPdfToImage },
+
+  // Optimization extras
+  { id: "bulk-rename", register: registerBulkRename },
+  { id: "favicon", register: registerFavicon },
+  { id: "image-to-pdf", register: registerImageToPdf },
+  { id: "optimize-for-web", register: registerOptimizeForWeb },
+  { id: "optimize-svg", register: registerOptimizeSvg },
+
+  // Adjustments extra
+  { id: "replace-color", register: registerReplaceColor },
+  { id: "color-blindness", register: registerColorBlindness },
+
+  // Video
+  { id: "aspect-pad", register: registerAspectPad },
+  { id: "blur-pad", register: registerBlurPad },
+  { id: "burn-subtitles", register: registerBurnSubtitles },
+  { id: "change-fps", register: registerChangeFps },
+  { id: "compress-video", register: registerCompressVideo },
+  { id: "convert-subtitles", register: registerConvertSubtitles },
+  { id: "convert-video", register: registerConvertVideo },
+  { id: "crop-video", register: registerCropVideo },
+  { id: "embed-subtitles", register: registerEmbedSubtitles },
+  { id: "extract-subtitles", register: registerExtractSubtitles },
+  { id: "gif-to-video", register: registerGifToVideo },
+  { id: "images-to-video", register: registerImagesToVideo },
+  { id: "interpolate-video", register: registerInterpolateVideo },
+  { id: "merge-videos", register: registerMergeVideos },
+  { id: "mute-video", register: registerMuteVideo },
+  { id: "replace-audio", register: registerReplaceAudio },
+  { id: "resize-video", register: registerResizeVideo },
+  { id: "reverse-video", register: registerReverseVideo },
+  { id: "rotate-video", register: registerRotateVideo },
+  { id: "stabilize-video", register: registerStabilizeVideo },
+  { id: "trim-video", register: registerTrimVideo },
+  { id: "video-color", register: registerVideoColor },
+  { id: "video-loudnorm", register: registerVideoLoudnorm },
+  { id: "video-metadata", register: registerVideoMetadata },
+  { id: "video-speed", register: registerVideoSpeed },
+  { id: "video-to-frames", register: registerVideoToFrames },
+  { id: "video-to-gif", register: registerVideoToGif },
+  { id: "video-to-webp", register: registerVideoToWebp },
+  { id: "video-to-avif", register: registerVideoToAvif },
+  { id: "watermark-video", register: registerWatermarkVideo },
+
+  // Audio
+  { id: "audio-channels", register: registerAudioChannels },
+  { id: "audio-metadata", register: registerAudioMetadata },
+  { id: "audio-speed", register: registerAudioSpeed },
+  { id: "convert-audio", register: registerConvertAudio },
+  { id: "extract-audio", register: registerExtractAudio },
+  { id: "fade-audio", register: registerFadeAudio },
+  { id: "merge-audio", register: registerMergeAudio },
+  { id: "noise-reduction", register: registerNoiseReduction },
+  { id: "normalize-audio", register: registerNormalizeAudio },
+  { id: "pitch-shift", register: registerPitchShift },
+  { id: "reverse-audio", register: registerReverseAudio },
+  { id: "ringtone-maker", register: registerRingtoneMaker },
+  { id: "silence-removal", register: registerSilenceRemoval },
+  { id: "split-audio", register: registerSplitAudio },
+  { id: "trim-audio", register: registerTrimAudio },
+  { id: "volume-adjust", register: registerVolumeAdjust },
+  { id: "waveform-image", register: registerWaveformImage },
+  { id: "waveform-to-audio", register: registerWaveformToAudio },
+
+  // PDF & Documents
+  { id: "convert-document", register: registerConvertDocument },
+  { id: "convert-presentation", register: registerConvertPresentation },
+  { id: "convert-spreadsheet", register: registerConvertSpreadsheet },
+  { id: "epub-convert", register: registerEpubConvert },
+  { id: "excel-to-pdf", register: registerExcelToPdf },
+  { id: "merge-pdf", register: registerMergePdf },
+  { id: "split-pdf", register: registerSplitPdf },
+  { id: "compress-pdf", register: registerCompressPdf },
+  { id: "rotate-pdf", register: registerRotatePdf },
+  { id: "word-to-pdf", register: registerWordToPdf },
+  { id: "extract-pages", register: registerExtractPages },
+  { id: "remove-pages", register: registerRemovePages },
+  { id: "organize-pdf", register: registerOrganizePdf },
+  { id: "multi-tool-pdf", register: registerMultiToolPdf },
+  { id: "protect-pdf", register: registerProtectPdf },
+  { id: "unlock-pdf", register: registerUnlockPdf },
+  { id: "unlock-office", register: registerUnlockOffice },
+  { id: "repair-pdf", register: registerRepairPdf },
+  { id: "linearize-pdf", register: registerLinearizePdf },
+  { id: "grayscale-pdf", register: registerGrayscalePdf },
+  { id: "pdfa-convert", register: registerPdfaConvert },
+  { id: "crop-pdf", register: registerCropPdf },
+  { id: "resize-pdf-pages", register: registerResizePdfPages },
+  { id: "nup-pdf", register: registerNupPdf },
+  { id: "booklet-pdf", register: registerBookletPdf },
+  { id: "watermark-pdf", register: registerWatermarkPdf },
+  { id: "pdf-page-numbers", register: registerPdfPageNumbers },
+  { id: "flatten-pdf", register: registerFlattenPdf },
+  { id: "fill-pdf-form", register: registerFillPdfForm },
+  { id: "redact-pdf", register: registerRedactPdf },
+  { id: "pdf-to-excel", register: registerPdfToExcel },
+  { id: "pdf-to-text", register: registerPdfToText },
+  { id: "pdf-to-markdown", register: registerPdfToMarkdown },
+  { id: "pdf-to-word", register: registerPdfToWord },
+  { id: "extract-pdf-images", register: registerExtractPdfImages },
+  { id: "pdf-metadata", register: registerPdfMetadata },
+  { id: "powerpoint-to-pdf", register: registerPowerpointToPdf },
+  { id: "html-to-pdf", register: registerHtmlToPdf },
+  { id: "docx-to-markdown", register: registerDocxToMarkdown },
+  { id: "markdown-to-docx", register: registerMarkdownToDocx },
+  { id: "markdown-to-html", register: registerMarkdownToHtml },
+  { id: "markdown-to-pdf", register: registerMarkdownToPdf },
+  { id: "to-epub", register: registerToEpub },
+
+  // Data Files
+  { id: "chart-maker", register: registerChartMaker },
+  { id: "convert-font", register: registerConvertFont },
+  { id: "create-zip", register: registerCreateZip },
+  { id: "csv-excel", register: registerCsvExcel },
+  { id: "csv-json", register: registerCsvJson },
+  { id: "csv-to-sql", register: registerCsvToSql },
+  { id: "extract-zip", register: registerExtractZip },
+  { id: "json-xml", register: registerJsonXml },
+  { id: "merge-csvs", register: registerMergeCsvs },
+  { id: "merge-text", register: registerMergeText },
+  { id: "split-csv", register: registerSplitCsv },
+  { id: "xml-to-csv", register: registerXmlToCsv },
+  { id: "yaml-json", register: registerYamlJson },
+  { id: "convert-case", register: registerConvertCase },
+  { id: "proportion-calculator", register: registerProportionCalculator },
+  { id: "base64", register: registerBase64 },
+
+  // AI Tools
+  { id: "alt-text", register: registerAltText },
+  { id: "background-replace", register: registerBackgroundReplace },
+  { id: "blur-background", register: registerBlurBackground },
+  { id: "remove-background", register: registerRemoveBackground },
+  { id: "remove-gif-background", register: registerRemoveGifBackground },
+  { id: "upscale", register: registerUpscale },
+  { id: "ocr", register: registerOcr },
+  { id: "ocr-pdf", register: registerOcrPdf },
+  { id: "blur-faces", register: registerBlurFaces },
+  { id: "erase-object", register: registerEraseObject },
+  { id: "sign-pdf", register: registerSignPdf },
+  { id: "smart-crop", register: registerSmartCrop },
+  { id: "image-enhancement", register: registerImageEnhancement },
+  { id: "content-aware-resize", register: registerContentAwareResize },
+  { id: "ai-canvas-expand", register: registerAiCanvasExpand },
+  { id: "auto-subtitles", register: registerAutoSubtitles },
+  { id: "colorize", register: registerColorize },
+  { id: "enhance-faces", register: registerEnhanceFaces },
+  { id: "noise-removal", register: registerNoiseRemoval },
+  { id: "passport-photo", register: registerPassportPhoto },
+  { id: "red-eye-removal", register: registerRedEyeRemoval },
+  { id: "restore-photo", register: registerRestorePhoto },
+  { id: "transcribe-audio", register: registerTranscribeAudio },
+  { id: "transparency-fixer", register: registerTransparencyFixer },
+];
+
+/**
+ * Register every tool route except the ids in `skipTools`, then the conversion
+ * presets that delegate to them. Returns the counts the boot log reports.
+ *
+ * Exported with no database read so a tooling script (the OpenAPI example
+ * generator) can register the whole catalog and inspect each settings schema.
+ */
+export function registerToolSet(
+  app: FastifyInstance,
+  skipTools: ReadonlySet<string>,
+): { registered: number; skipped: number; total: number } {
+  let skipped = 0;
+  for (const { id, register } of TOOL_REGISTRATIONS) {
+    if (skipTools.has(id)) {
+      app.log.info(`Skipping disabled/experimental tool: ${id}`);
+      skipped++;
+      continue;
+    }
+
+    register(app);
+  }
+
+  // Conversion presets delegate to base tools' registered processV2, so they
+  // must be registered after the base loop above has populated the registry.
+  // Logging the boot count also waits until after this call, otherwise it
+  // undercounts by exactly the preset total (registered here, not above).
+  const { registered: presetsRegistered, skippedByPolicy } = registerConversionPresets(
+    app,
+    skipTools,
+  );
+
+  const registered = TOOL_REGISTRATIONS.length - skipped + presetsRegistered;
+  skipped += skippedByPolicy;
+  const total = TOOL_REGISTRATIONS.length + presetsRegistered + skippedByPolicy;
+  return { registered, skipped, total };
+}
+
 /**
  * Registry that imports and registers all tool routes.
  * Each tool uses the createToolRoute factory from tool-factory.ts.
@@ -248,242 +499,6 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
   // Build skip set
   const skipTools = new Set([...disabledTools, ...(enableExperimental ? [] : experimentalToolIds)]);
 
-  const toolRegistrations: Array<{
-    id: string;
-    register: (app: FastifyInstance) => void;
-  }> = [
-    // Essentials
-    { id: "resize", register: registerResize },
-    { id: "crop", register: registerCrop },
-    { id: "document-scanner", register: registerDocumentScanner },
-    { id: "rotate", register: registerRotate },
-    { id: "convert", register: registerConvert },
-    { id: "compress", register: registerCompress },
-    { id: "signature-for-forms", register: registerSignatureForForms },
-    { id: "strip-metadata", register: registerStripMetadata },
-    { id: "edit-metadata", register: registerEditMetadata },
-    { id: "image-dpi", register: registerImageDpi },
-    { id: "adjust-colors", register: registerColorAdjustments },
-    { id: "sharpening", register: registerSharpening },
-
-    // Watermark & Overlay
-    { id: "watermark-text", register: registerWatermarkText },
-    { id: "watermark-image", register: registerWatermarkImage },
-    { id: "text-overlay", register: registerTextOverlay },
-    { id: "compose", register: registerCompose },
-    { id: "meme-generator", register: registerMemeGenerator },
-
-    // Utilities
-    { id: "info", register: registerInfo },
-    { id: "compare", register: registerCompare },
-    { id: "find-duplicates", register: registerFindDuplicates },
-    { id: "color-palette", register: registerColorPalette },
-    { id: "qr-generate", register: registerQrGenerate },
-    { id: "html-to-image", register: registerHtmlToImage },
-    { id: "barcode-generate", register: registerBarcodeGenerate },
-    { id: "aspect-ratio-calculator", register: registerAspectRatioCalculator },
-    { id: "barcode-read", register: registerBarcodeRead },
-    { id: "image-to-base64", register: registerImageToBase64 },
-
-    // Layout & Composition
-    { id: "collage", register: registerCollage },
-    { id: "stitch", register: registerStitch },
-    { id: "split", register: registerSplit },
-    { id: "multi-photo-extract", register: registerMultiPhotoExtract },
-    { id: "border", register: registerBorder },
-    { id: "beautify", register: registerBeautify },
-    { id: "circle-crop", register: registerCircleCrop },
-    { id: "rounded-crop", register: registerRoundedCrop },
-    { id: "duotone", register: registerDuotone },
-    { id: "histogram", register: registerHistogram },
-    { id: "image-pad", register: registerImagePad },
-    { id: "lqip-placeholder", register: registerLqipPlaceholder },
-    { id: "pixelate", register: registerPixelate },
-    { id: "sprite-sheet", register: registerSpriteSheet },
-    { id: "vignette", register: registerVignette },
-
-    // Format & Conversion
-    { id: "svg-to-raster", register: registerSvgToRaster },
-    { id: "vectorize", register: registerVectorize },
-    { id: "gif-tools", register: registerGifTools },
-    { id: "gif-webp", register: registerGifWebp },
-    { id: "pdf-to-image", register: registerPdfToImage },
-
-    // Optimization extras
-    { id: "bulk-rename", register: registerBulkRename },
-    { id: "favicon", register: registerFavicon },
-    { id: "image-to-pdf", register: registerImageToPdf },
-    { id: "optimize-for-web", register: registerOptimizeForWeb },
-    { id: "optimize-svg", register: registerOptimizeSvg },
-
-    // Adjustments extra
-    { id: "replace-color", register: registerReplaceColor },
-    { id: "color-blindness", register: registerColorBlindness },
-
-    // Video
-    { id: "aspect-pad", register: registerAspectPad },
-    { id: "blur-pad", register: registerBlurPad },
-    { id: "burn-subtitles", register: registerBurnSubtitles },
-    { id: "change-fps", register: registerChangeFps },
-    { id: "compress-video", register: registerCompressVideo },
-    { id: "convert-subtitles", register: registerConvertSubtitles },
-    { id: "convert-video", register: registerConvertVideo },
-    { id: "crop-video", register: registerCropVideo },
-    { id: "embed-subtitles", register: registerEmbedSubtitles },
-    { id: "extract-subtitles", register: registerExtractSubtitles },
-    { id: "gif-to-video", register: registerGifToVideo },
-    { id: "images-to-video", register: registerImagesToVideo },
-    { id: "interpolate-video", register: registerInterpolateVideo },
-    { id: "merge-videos", register: registerMergeVideos },
-    { id: "mute-video", register: registerMuteVideo },
-    { id: "replace-audio", register: registerReplaceAudio },
-    { id: "resize-video", register: registerResizeVideo },
-    { id: "reverse-video", register: registerReverseVideo },
-    { id: "rotate-video", register: registerRotateVideo },
-    { id: "stabilize-video", register: registerStabilizeVideo },
-    { id: "trim-video", register: registerTrimVideo },
-    { id: "video-color", register: registerVideoColor },
-    { id: "video-loudnorm", register: registerVideoLoudnorm },
-    { id: "video-metadata", register: registerVideoMetadata },
-    { id: "video-speed", register: registerVideoSpeed },
-    { id: "video-to-frames", register: registerVideoToFrames },
-    { id: "video-to-gif", register: registerVideoToGif },
-    { id: "video-to-webp", register: registerVideoToWebp },
-    { id: "video-to-avif", register: registerVideoToAvif },
-    { id: "watermark-video", register: registerWatermarkVideo },
-
-    // Audio
-    { id: "audio-channels", register: registerAudioChannels },
-    { id: "audio-metadata", register: registerAudioMetadata },
-    { id: "audio-speed", register: registerAudioSpeed },
-    { id: "convert-audio", register: registerConvertAudio },
-    { id: "extract-audio", register: registerExtractAudio },
-    { id: "fade-audio", register: registerFadeAudio },
-    { id: "merge-audio", register: registerMergeAudio },
-    { id: "noise-reduction", register: registerNoiseReduction },
-    { id: "normalize-audio", register: registerNormalizeAudio },
-    { id: "pitch-shift", register: registerPitchShift },
-    { id: "reverse-audio", register: registerReverseAudio },
-    { id: "ringtone-maker", register: registerRingtoneMaker },
-    { id: "silence-removal", register: registerSilenceRemoval },
-    { id: "split-audio", register: registerSplitAudio },
-    { id: "trim-audio", register: registerTrimAudio },
-    { id: "volume-adjust", register: registerVolumeAdjust },
-    { id: "waveform-image", register: registerWaveformImage },
-    { id: "waveform-to-audio", register: registerWaveformToAudio },
-
-    // PDF & Documents
-    { id: "convert-document", register: registerConvertDocument },
-    { id: "convert-presentation", register: registerConvertPresentation },
-    { id: "convert-spreadsheet", register: registerConvertSpreadsheet },
-    { id: "epub-convert", register: registerEpubConvert },
-    { id: "excel-to-pdf", register: registerExcelToPdf },
-    { id: "merge-pdf", register: registerMergePdf },
-    { id: "split-pdf", register: registerSplitPdf },
-    { id: "compress-pdf", register: registerCompressPdf },
-    { id: "rotate-pdf", register: registerRotatePdf },
-    { id: "word-to-pdf", register: registerWordToPdf },
-    { id: "extract-pages", register: registerExtractPages },
-    { id: "remove-pages", register: registerRemovePages },
-    { id: "organize-pdf", register: registerOrganizePdf },
-    { id: "multi-tool-pdf", register: registerMultiToolPdf },
-    { id: "protect-pdf", register: registerProtectPdf },
-    { id: "unlock-pdf", register: registerUnlockPdf },
-    { id: "unlock-office", register: registerUnlockOffice },
-    { id: "repair-pdf", register: registerRepairPdf },
-    { id: "linearize-pdf", register: registerLinearizePdf },
-    { id: "grayscale-pdf", register: registerGrayscalePdf },
-    { id: "pdfa-convert", register: registerPdfaConvert },
-    { id: "crop-pdf", register: registerCropPdf },
-    { id: "resize-pdf-pages", register: registerResizePdfPages },
-    { id: "nup-pdf", register: registerNupPdf },
-    { id: "booklet-pdf", register: registerBookletPdf },
-    { id: "watermark-pdf", register: registerWatermarkPdf },
-    { id: "pdf-page-numbers", register: registerPdfPageNumbers },
-    { id: "flatten-pdf", register: registerFlattenPdf },
-    { id: "fill-pdf-form", register: registerFillPdfForm },
-    { id: "redact-pdf", register: registerRedactPdf },
-    { id: "pdf-to-excel", register: registerPdfToExcel },
-    { id: "pdf-to-text", register: registerPdfToText },
-    { id: "pdf-to-markdown", register: registerPdfToMarkdown },
-    { id: "pdf-to-word", register: registerPdfToWord },
-    { id: "extract-pdf-images", register: registerExtractPdfImages },
-    { id: "pdf-metadata", register: registerPdfMetadata },
-    { id: "powerpoint-to-pdf", register: registerPowerpointToPdf },
-    { id: "html-to-pdf", register: registerHtmlToPdf },
-    { id: "docx-to-markdown", register: registerDocxToMarkdown },
-    { id: "markdown-to-docx", register: registerMarkdownToDocx },
-    { id: "markdown-to-html", register: registerMarkdownToHtml },
-    { id: "markdown-to-pdf", register: registerMarkdownToPdf },
-    { id: "to-epub", register: registerToEpub },
-
-    // Data Files
-    { id: "chart-maker", register: registerChartMaker },
-    { id: "convert-font", register: registerConvertFont },
-    { id: "create-zip", register: registerCreateZip },
-    { id: "csv-excel", register: registerCsvExcel },
-    { id: "csv-json", register: registerCsvJson },
-    { id: "csv-to-sql", register: registerCsvToSql },
-    { id: "extract-zip", register: registerExtractZip },
-    { id: "json-xml", register: registerJsonXml },
-    { id: "merge-csvs", register: registerMergeCsvs },
-    { id: "merge-text", register: registerMergeText },
-    { id: "split-csv", register: registerSplitCsv },
-    { id: "xml-to-csv", register: registerXmlToCsv },
-    { id: "yaml-json", register: registerYamlJson },
-    { id: "convert-case", register: registerConvertCase },
-    { id: "proportion-calculator", register: registerProportionCalculator },
-    { id: "base64", register: registerBase64 },
-
-    // AI Tools
-    { id: "alt-text", register: registerAltText },
-    { id: "background-replace", register: registerBackgroundReplace },
-    { id: "blur-background", register: registerBlurBackground },
-    { id: "remove-background", register: registerRemoveBackground },
-    { id: "remove-gif-background", register: registerRemoveGifBackground },
-    { id: "upscale", register: registerUpscale },
-    { id: "ocr", register: registerOcr },
-    { id: "ocr-pdf", register: registerOcrPdf },
-    { id: "blur-faces", register: registerBlurFaces },
-    { id: "erase-object", register: registerEraseObject },
-    { id: "sign-pdf", register: registerSignPdf },
-    { id: "smart-crop", register: registerSmartCrop },
-    { id: "image-enhancement", register: registerImageEnhancement },
-    { id: "content-aware-resize", register: registerContentAwareResize },
-    { id: "ai-canvas-expand", register: registerAiCanvasExpand },
-    { id: "auto-subtitles", register: registerAutoSubtitles },
-    { id: "colorize", register: registerColorize },
-    { id: "enhance-faces", register: registerEnhanceFaces },
-    { id: "noise-removal", register: registerNoiseRemoval },
-    { id: "passport-photo", register: registerPassportPhoto },
-    { id: "red-eye-removal", register: registerRedEyeRemoval },
-    { id: "restore-photo", register: registerRestorePhoto },
-    { id: "transcribe-audio", register: registerTranscribeAudio },
-    { id: "transparency-fixer", register: registerTransparencyFixer },
-  ];
-
-  let skipped = 0;
-  for (const { id, register } of toolRegistrations) {
-    if (skipTools.has(id)) {
-      app.log.info(`Skipping disabled/experimental tool: ${id}`);
-      skipped++;
-      continue;
-    }
-
-    register(app);
-  }
-
-  // Conversion presets delegate to base tools' registered processV2, so they
-  // must be registered after the base loop above has populated the registry.
-  // Logging the boot count also waits until after this call, otherwise it
-  // undercounts by exactly the preset total (registered here, not above).
-  const { registered: presetsRegistered, skippedByPolicy } = registerConversionPresets(
-    app,
-    skipTools,
-  );
-
-  const registered = toolRegistrations.length - skipped + presetsRegistered;
-  skipped += skippedByPolicy;
-  const total = toolRegistrations.length + presetsRegistered + skippedByPolicy;
+  const { registered, skipped, total } = registerToolSet(app, skipTools);
   app.log.info(`Tool routes: ${registered} active, ${skipped} skipped (${total} total)`);
 }

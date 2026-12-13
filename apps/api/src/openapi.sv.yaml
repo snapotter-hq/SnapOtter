@@ -641,7 +641,7 @@ paths:
                     - `background` (string, valfri) - Sexsiffrig hex-fyllnadsfärg för `fit: "contain"`, till exempel #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: Bearbetad bild
@@ -713,7 +713,7 @@ paths:
                   description: Klientgenererat jobb-ID för SSE-förloppsspårning
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (string, valfri) - Ett av: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: Bearbetad bild
@@ -979,7 +979,7 @@ paths:
                     - `quality` (number 1-100, valfri) - Utdatakvalitet
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: Bearbetad bild
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (number -360 till 360, standard 0) - Textens rotationsvinkel
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Bearbetad bild
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (boolean, standard true) - Lägg till textskugga
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: Bearbetad bild
@@ -11565,7 +11565,7 @@ paths:
                     - `precise` (boolean, standard false) - Koda om hela intervallet för exakta start- och slutbildrutor i stället för att kopiera från nästa nyckelbild
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Bearbetad video
@@ -11771,7 +11771,7 @@ paths:
                     - `preset` (string, standard "custom") - Ett av: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. Vid "custom" krävs minst bredd eller höjd
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: Bearbetad video
@@ -11834,7 +11834,7 @@ paths:
                     - `y` (heltal >= 0, standard 0) - Vertikal förskjutning från övre vänstra hörnet
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: Bearbetad video
@@ -11894,7 +11894,7 @@ paths:
                     - `transform` (string, krävs) - Ett av: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: Bearbetad video
@@ -12443,7 +12443,7 @@ paths:
                     - `color` (string, standard "#ffffff") - Hex-färg för texten (t.ex. "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Bearbetad video
@@ -13633,7 +13633,7 @@ paths:
                     - `endS` (number, krävs) - Sluttid i sekunder (måste vara efter start)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: Bearbetat ljud
@@ -14043,7 +14043,7 @@ paths:
                     - `mode` (string, krävs) - Ett av: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: Bearbetat ljud
@@ -14765,7 +14765,7 @@ paths:
                     - `everyN` (heltal 1-500, valfri) - Dela upp i delar med N sidor (krävs när mode är "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: Delad PDF eller ZIP-arkiv med delarna
@@ -15372,7 +15372,7 @@ paths:
                     - `range` (string, krävs) - Sidintervall i qpdf-syntax, t.ex. "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Extraherade sidor som en ny PDF
@@ -15432,7 +15432,7 @@ paths:
                     - `pages` (string, krävs) - Sidintervall att ta bort i qpdf-syntax, t.ex. "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: PDF utan de borttagna sidorna
@@ -15492,7 +15492,7 @@ paths:
                     - `order` (string, krävs) - Önskad sidordning i qpdf-syntax, t.ex. "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: Omordnad PDF
@@ -15558,7 +15558,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: Sammansatt PDF
@@ -15619,7 +15619,7 @@ paths:
                     - `ownerPassword` (string 1-256 tecken, valfri) - Ägarlösenord för behörigheter; standard är userPassword om det utelämnas
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: Krypterad PDF
@@ -15679,7 +15679,7 @@ paths:
                     - `password` (string 1-256 tecken, krävs) - Lösenord för att dekryptera PDF:en
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: Dekrypterad PDF
@@ -16268,7 +16268,7 @@ paths:
                     - `rotation` (number -180 till 180, standard 45) - Rotationsvinkel i grader
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: PDF med vattenstämpel
@@ -16394,7 +16394,7 @@ paths:
                   description: Klientgenererat jobb-ID för SSE-förloppsspårning
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16475,7 +16475,7 @@ paths:
                   description: Klientgenererat jobb-ID för SSE-förloppsspårning
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16556,7 +16556,7 @@ paths:
                   description: Klientgenererat jobb-ID för SSE-förloppsspårning
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17174,7 +17174,7 @@ paths:
                   description: Klientgenererat jobb-ID för SSE-förloppsspårning
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17441,7 +17441,7 @@ paths:
                     - `caseSensitive` (boolean, standard false) - Om matchningen ska vara versalkänslig
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: Bearbetad PDF

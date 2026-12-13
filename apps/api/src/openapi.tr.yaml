@@ -641,7 +641,7 @@ paths:
                     - `background` (dizgi, isteğe bağlı) - `fit: "contain"` için altı haneli hex dolgu rengi, örneğin #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -713,7 +713,7 @@ paths:
                   description: SSE ile ilerleme takibi için istemci tarafından verilen işlem kimliği
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (dizgi, isteğe bağlı) - Şunlardan biri: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -979,7 +979,7 @@ paths:
                     - `quality` (sayı 1-100, isteğe bağlı) - Çıktı kalitesi
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -3340,7 +3340,7 @@ paths:
                     - `rotation` (sayı -360 ile 360 arası, varsayılan 0) - Metin döndürme açısı
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -3410,7 +3410,7 @@ paths:
                     - `shadow` (boolean, varsayılan true) - Metne gölge ekle
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: İşlenmiş görüntü
@@ -11566,7 +11566,7 @@ paths:
                     - `precise` (boolean, varsayılan false) - Bir sonraki anahtar kareden kopyalamak yerine, tam başlangıç ve bitiş kareleri için tüm aralığı yeniden kodla
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: İşlenmiş video
@@ -11772,7 +11772,7 @@ paths:
                     - `preset` (dizgi, varsayılan "custom") - Şunlardan biri: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. "custom" olduğunda genişlik veya yükseklikten en az biri gereklidir
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: İşlenmiş video
@@ -11835,7 +11835,7 @@ paths:
                     - `y` (tam sayı >= 0, varsayılan 0) - Sol üstten dikey ofset
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: İşlenmiş video
@@ -11895,7 +11895,7 @@ paths:
                     - `transform` (dizgi, zorunlu) - Şunlardan biri: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: İşlenmiş video
@@ -12444,7 +12444,7 @@ paths:
                     - `color` (dizgi, varsayılan "#ffffff") - Metin için onaltılık renk (ör. "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: İşlenmiş video
@@ -13634,7 +13634,7 @@ paths:
                     - `endS` (sayı, zorunlu) - Saniye cinsinden bitiş zamanı (başlangıçtan sonra olmalı)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: İşlenmiş ses
@@ -14044,7 +14044,7 @@ paths:
                     - `mode` (dizgi, zorunlu) - Şunlardan biri: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: İşlenmiş ses
@@ -14766,7 +14766,7 @@ paths:
                     - `everyN` (tam sayı 1-500, isteğe bağlı) - Her parçanın N sayfalık olması (mode "every" iken zorunlu)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: Bölünmüş PDF veya parçalardan oluşan ZIP arşivi
@@ -15378,7 +15378,7 @@ paths:
                     - `range` (dizgi, zorunlu) - qpdf sözdiziminde sayfa aralığı, ör. "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: Yeni bir PDF olarak çıkarılan sayfalar
@@ -15438,7 +15438,7 @@ paths:
                     - `pages` (dizgi, zorunlu) - qpdf sözdiziminde kaldırılacak sayfa aralığı, ör. "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: Sayfaları kaldırılmış PDF
@@ -15498,7 +15498,7 @@ paths:
                     - `order` (dizgi, zorunlu) - qpdf sözdiziminde istenen sayfa sırası, ör. "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: Yeniden düzenlenmiş PDF
@@ -15562,7 +15562,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: Birleştirilmiş PDF
@@ -15623,7 +15623,7 @@ paths:
                     - `ownerPassword` (dizgi 1-256 karakter, isteğe bağlı) - İzinler için sahip parolası; verilmezse userPassword kullanılır
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: Şifrelenmiş PDF
@@ -15683,7 +15683,7 @@ paths:
                     - `password` (dizgi 1-256 karakter, zorunlu) - PDF'in şifresini çözmek için parola
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: Şifresi çözülmüş PDF
@@ -16272,7 +16272,7 @@ paths:
                     - `rotation` (sayı -180 ile 180 arası, varsayılan 45) - Derece cinsinden döndürme açısı
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: Filigranlanmış PDF
@@ -16398,7 +16398,7 @@ paths:
                   description: SSE ile ilerleme takibi için istemci tarafından verilen işlem kimliği
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16479,7 +16479,7 @@ paths:
                   description: SSE ile ilerleme takibi için istemci tarafından verilen işlem kimliği
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16560,7 +16560,7 @@ paths:
                   description: SSE ile ilerleme takibi için istemci tarafından verilen işlem kimliği
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17178,7 +17178,7 @@ paths:
                   description: SSE ile ilerleme takibi için istemci tarafından verilen işlem kimliği
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17445,7 +17445,7 @@ paths:
                     - `caseSensitive` (boolean, varsayılan false) - Eşleştirmenin büyük/küçük harfe duyarlı olup olmayacağı
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: İşlenmiş PDF

@@ -641,7 +641,7 @@ paths:
                     - `background` (نص، اختياري) - لون الحشوة بصيغة ستة أرقام ست عشرية لـ `fit: "contain"`، مثل #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: الصورة المعالجة
@@ -713,7 +713,7 @@ paths:
                   description: معرّف المهمة الذي يحدده العميل لتتبع تقدم SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +793,7 @@ paths:
                     - `unit` (نص، اختياري) - واحد من: px، percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: الصورة المعالجة
@@ -979,7 +979,7 @@ paths:
                     - `quality` (رقم من 1 إلى 100، اختياري) - جودة المخرجات
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: الصورة المعالجة
@@ -3339,7 +3339,7 @@ paths:
                     - `rotation` (رقم من -360 إلى 360، الافتراضي 0) - زاوية دوران النص
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: الصورة المعالجة
@@ -3409,7 +3409,7 @@ paths:
                     - `shadow` (منطقي، الافتراضي true) - إضافة ظل للنص
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: الصورة المعالجة
@@ -11568,7 +11568,7 @@ paths:
                     - `precise` (منطقي، الافتراضي false) - إعادة ترميز النطاق بالكامل للحصول على إطارات بداية ونهاية دقيقة بدلًا من النسخ بدءًا من الإطار المفتاحي التالي
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: الفيديو المعالج
@@ -11774,7 +11774,7 @@ paths:
                     - `preset` (نص، الافتراضي "custom") - واحد من: custom، 2160p، 1440p، 1080p، 720p، 480p، 360p. عند القيمة "custom" يلزم تحديد العرض أو الارتفاع على الأقل
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: الفيديو المعالج
@@ -11837,7 +11837,7 @@ paths:
                     - `y` (عدد صحيح >= 0، الافتراضي 0) - الإزاحة الرأسية من الزاوية العلوية اليسرى
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: الفيديو المعالج
@@ -11897,7 +11897,7 @@ paths:
                     - `transform` (نص، مطلوب) - واحد من: cw90، ccw90، 180، hflip، vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: الفيديو المعالج
@@ -12446,7 +12446,7 @@ paths:
                     - `color` (نص، الافتراضي "#ffffff") - لون سداسي للنص (مثل "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: الفيديو المعالج
@@ -13636,7 +13636,7 @@ paths:
                     - `endS` (رقم، مطلوب) - وقت النهاية بالثواني (يجب أن يكون بعد البداية)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: الصوت المعالج
@@ -14046,7 +14046,7 @@ paths:
                     - `mode` (نص، مطلوب) - واحد من: stereo-to-mono، mono-to-stereo، swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: الصوت المعالج
@@ -14768,7 +14768,7 @@ paths:
                     - `everyN` (عدد صحيح من 1 إلى 500، اختياري) - التقسيم إلى مجموعات من N صفحة (مطلوب عندما يكون الوضع "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: تقسيم ملف PDF أو أرشيف ZIP يحتوي على الأجزاء
@@ -15380,7 +15380,7 @@ paths:
                     - `range` (نص، مطلوب) - نطاق الصفحات بصيغة qpdf، مثل "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: الصفحات المستخرجة كملف PDF جديد
@@ -15440,7 +15440,7 @@ paths:
                     - `pages` (نص، مطلوب) - نطاق الصفحات المراد إزالتها بصيغة qpdf، مثل "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: ملف PDF بعد إزالة الصفحات
@@ -15500,7 +15500,7 @@ paths:
                     - `order` (نص، مطلوب) - ترتيب الصفحات المطلوب بصيغة qpdf، مثل "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: ملف PDF بعد إعادة الترتيب
@@ -15564,7 +15564,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: ملف PDF المجمّع
@@ -15625,7 +15625,7 @@ paths:
                     - `ownerPassword` (نص من 1 إلى 256 حرفًا، اختياري) - كلمة مرور المالك للصلاحيات؛ تُستخدم userPassword إذا حُذفت
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: ملف PDF المشفّر
@@ -15685,7 +15685,7 @@ paths:
                     - `password` (نص من 1 إلى 256 حرفًا، مطلوب) - كلمة المرور لفك تشفير ملف PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: ملف PDF بعد فك التشفير
@@ -16274,7 +16274,7 @@ paths:
                     - `rotation` (رقم من -180 إلى 180، الافتراضي 45) - زاوية الدوران بالدرجات
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: ملف PDF بعلامة مائية
@@ -16400,7 +16400,7 @@ paths:
                   description: معرّف المهمة الذي يحدده العميل لتتبع تقدم SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16481,7 +16481,7 @@ paths:
                   description: معرّف المهمة الذي يحدده العميل لتتبع تقدم SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16562,7 +16562,7 @@ paths:
                   description: معرّف المهمة الذي يحدده العميل لتتبع تقدم SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17180,7 +17180,7 @@ paths:
                   description: معرّف المهمة الذي يحدده العميل لتتبع تقدم SSE
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17447,7 +17447,7 @@ paths:
                     - `caseSensitive` (منطقي، الافتراضي false) - هل المطابقة حساسة لحالة الأحرف
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: ملف PDF المعالج
