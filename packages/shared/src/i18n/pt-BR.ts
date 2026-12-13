@@ -1013,6 +1013,11 @@ export const ptBR: TranslationKeys = {
       name: "Dividir Imagem",
       description: "Divida imagens em grade ou por tamanho em pixels com visualização ao vivo",
     },
+    "multi-photo-extract": {
+      name: "Extrair fotos",
+      description:
+        "Detecta fotos separadas em uma página de álbum digitalizada e recorta cada uma em seu próprio arquivo",
+    },
     border: {
       name: "Borda e moldura",
       description: "Adicione bordas, cantos arredondados e sombras",
@@ -3450,6 +3455,20 @@ export const ptBR: TranslationKeys = {
       auto: "Automático",
       splitFailed: "Falha ao dividir",
       failedToSplit: "Falha ao dividir {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Formato de saída",
+      quality: "Qualidade",
+      backgroundTolerance: "Limite do fundo",
+      backgroundToleranceHint:
+        "O quanto um pixel precisa diferir do fundo da página para contar como parte de uma foto. Aumente em digitalizações escuras ou com ruído, diminua se uma foto clara não for encontrada.",
+      minArea: "Tamanho mínimo da foto (% da página)",
+      maxPhotos: "Máximo de fotos",
+      padding: "Margem (px)",
+      hint: "Funciona melhor com fotos de margens nítidas sobre um fundo claro e uniforme.",
+      extract: "Extrair fotos",
+      extractBatch: "Extrair de {count} páginas",
+      extracting: "Procurando fotos...",
     },
     border: {
       blur: "Desfoque",
@@ -6781,6 +6800,8 @@ export const ptBR: TranslationKeys = {
       NOT_ANIMATED: "Este arquivo não é um GIF animado. Escolha um GIF animado e tente de novo.",
       NO_PENDING_ENROLLMENT:
         "Nenhuma configuração de duas etapas está em andamento. Inicie-a novamente.",
+      NO_PHOTOS_FOUND:
+        "Nenhuma foto separada foi encontrada nesta página. Diminua o limite do fundo ou o tamanho mínimo da foto e tente de novo.",
       NO_SIGNATURE_INK:
         "Nenhuma tinta de assinatura foi encontrada neste limite. Aumente o limite ou envie uma digitalização mais escura.",
       OIDC_DISCOVERY_FAILED: "Não foi possível acessar o provedor de login único.",
