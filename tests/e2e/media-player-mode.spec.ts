@@ -1,12 +1,36 @@
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { expect, test, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 const MP4_FIXTURE = path.join(process.cwd(), "tests", "fixtures", "video", "formats", "tiny.mp4");
 
+// mute-video probes the input with ffprobe and remuxes with ffmpeg. The Docker
+// test image ships the production static build and CI installs the apt package,
+// so every lane runs this. A host with neither skips instead of timing out on a
+// Download button that cannot appear (#6082).
+function hasFfmpeg(): boolean {
+  const binaries = [
+    process.env.FFMPEG_PATH?.trim() || "ffmpeg",
+    process.env.FFPROBE_PATH?.trim() || "ffprobe",
+  ];
+  return binaries.every((binary) => {
+    try {
+      execFileSync(binary, ["-version"], { stdio: "ignore", timeout: 5_000 });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+const HAS_FFMPEG = hasFfmpeg();
+
 test.describe("Media-player display mode (mute-video)", () => {
   test("uploads a video, mutes it, and shows the media player with processed result", async ({
     loggedInPage: page,
   }) => {
+    test.skip(!HAS_FFMPEG, "requires ffmpeg and ffprobe for the mute-video route");
+
     await page.goto("/video/mute-video");
 
     // Upload tiny.mp4 via the file chooser
