@@ -6659,6 +6659,7 @@ export const nl: TranslationKeys = {
     downloadTypeSize: "{type} downloaden ({size})",
     copyImage: "Afbeelding kopiëren",
     useAsInput: "Resultaat als invoer gebruiken",
+    useAsInputSelected: "Dit resultaat als invoer gebruiken",
     useAsInputActive: "De invoer is het vorige resultaat",
     nextSteps: "Volgende",
     nextStepsHint: "Doorgaan met hetzelfde bestand",

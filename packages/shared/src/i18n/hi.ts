@@ -6333,6 +6333,7 @@ export const hi: TranslationKeys = {
     downloadTypeSize: "{type} डाउनलोड करें ({size})",
     copyImage: "छवि कॉपी करें",
     useAsInput: "परिणाम को इनपुट के रूप में उपयोग करें",
+    useAsInputSelected: "इस परिणाम को इनपुट के रूप में उपयोग करें",
     useAsInputActive: "इनपुट पिछला परिणाम है।",
     nextSteps: "अगला",
     nextStepsHint: "उसी फ़ाइल के साथ जारी रखें",

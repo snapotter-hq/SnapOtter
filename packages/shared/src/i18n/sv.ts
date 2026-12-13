@@ -6622,6 +6622,7 @@ export const sv: TranslationKeys = {
     downloadTypeSize: "Ladda ner {type} ({size})",
     copyImage: "Kopiera bild",
     useAsInput: "Använd resultatet som indata",
+    useAsInputSelected: "Använd det här resultatet som indata",
     useAsInputActive: "Indata är föregående resultat",
     nextSteps: "Nästa",
     nextStepsHint: "Fortsätt med samma fil",

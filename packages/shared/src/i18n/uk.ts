@@ -6682,6 +6682,7 @@ export const uk: TranslationKeys = {
     downloadTypeSize: "Завантажити {type} ({size})",
     copyImage: "Копіювати зображення",
     useAsInput: "Використати результат як вхідні дані",
+    useAsInputSelected: "Використати цей результат як вхідні дані",
     useAsInputActive: "Вхідні дані: попередній результат",
     nextSteps: "Далі",
     nextStepsHint: "Продовжити з тим самим файлом",

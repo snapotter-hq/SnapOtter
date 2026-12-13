@@ -6647,6 +6647,7 @@ export const ptBR: TranslationKeys = {
     downloadTypeSize: "Baixar {type} ({size})",
     copyImage: "Copiar imagem",
     useAsInput: "Usar o resultado como entrada",
+    useAsInputSelected: "Usar este resultado como entrada",
     useAsInputActive: "A entrada é o resultado anterior",
     nextSteps: "Próximo",
     nextStepsHint: "Continuar com o mesmo arquivo",

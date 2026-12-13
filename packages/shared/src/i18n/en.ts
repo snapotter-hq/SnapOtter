@@ -6510,6 +6510,7 @@ export const en = {
     downloadTypeSize: "Download {type} ({size})",
     copyImage: "Copy image",
     useAsInput: "Use result as input",
+    useAsInputSelected: "Use this result as input",
     useAsInputActive: "Input is the previous result",
     nextSteps: "Next",
     nextStepsHint: "Continue with the same file",

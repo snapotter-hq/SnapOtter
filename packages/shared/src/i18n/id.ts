@@ -6630,6 +6630,7 @@ export const id: TranslationKeys = {
     downloadTypeSize: "Unduh {type} ({size})",
     copyImage: "Salin gambar",
     useAsInput: "Gunakan hasil sebagai input",
+    useAsInputSelected: "Gunakan hasil ini sebagai input",
     useAsInputActive: "Input adalah hasil sebelumnya",
     nextSteps: "Berikutnya",
     nextStepsHint: "Lanjutkan dengan file yang sama",
