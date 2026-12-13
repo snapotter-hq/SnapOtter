@@ -1,8 +1,9 @@
 import { TOOLS } from "@snapotter/shared";
 import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
-import { type TrayJob, useJobsTray } from "@/hooks/use-jobs-tray";
+import { type JobsListRow, useJobsTray } from "@/hooks/use-jobs-tray";
 import { getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
 
@@ -140,6 +141,21 @@ export function JobsTray({ isDark }: { isDark: boolean }) {
               {t.jobsTray.loadMore}
             </button>
           )}
+
+          {/* The tray is the quick look; the page holds the full list (#1058). */}
+          <Link
+            to="/jobs"
+            onClick={() => setOpen(false)}
+            className={cn(
+              "block w-full border-t px-3 py-2 text-center text-xs font-medium transition-colors",
+              isDark
+                ? "border-[#444] text-[#e0e0e0] hover:bg-[#333]"
+                : "border-border text-primary-ink-strong hover:bg-muted",
+            )}
+            data-testid="jobs-tray-view-all"
+          >
+            {t.jobsTray.viewAll}
+          </Link>
         </section>
       )}
     </div>
@@ -151,7 +167,7 @@ function JobRow({
   isDark,
   onCancel,
 }: {
-  job: TrayJob;
+  job: JobsListRow;
   isDark: boolean;
   onCancel: () => void;
 }) {

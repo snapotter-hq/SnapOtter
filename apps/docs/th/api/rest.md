@@ -1,9 +1,5 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: b0a3096c1f02
-i18n_hash_version: 2
 ---
 
 # เอกสารอ้างอิง REST API {#rest-api-reference}
@@ -102,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 เมื่อเปิดใช้งาน MFA สำหรับผู้ใช้ `POST /api/auth/login` จะคืนค่า `{"requiresMfa":true,"mfaToken":"..."}` แทนโทเคนเซสชัน ส่ง `mfaToken` นั้นพร้อมรหัส TOTP หรือรหัสกู้คืนไปยัง `/api/auth/mfa/complete`
 
-`GET /api/v1/config/auth` ส่งคืน `authEnabled`, `libraryEnabled` และ `ssoEnforced` ในทุก instance OIDC จะเพิ่ม `oidcEnabled`, `oidcProviderName` (เป็น null เมื่อไม่ได้ตั้งค่า) และ `oidcLoginUrl` เฉพาะเมื่อเปิดใช้ OIDC SAML จะเพิ่ม `samlEnabled`, `samlProviderName` และ `samlLoginUrl` เฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะมีเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` ยังคงเป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO `libraryEnabled` เป็น false บนอินสแตนซ์ที่ไม่ต้องเข้าสู่ระบบซึ่งบทบาทนิรนามที่จำกัดไม่มีคลังไฟล์ที่แชร์ร่วมกัน `anonymousRole` และ `anonymousPermissions` จะปรากฏเฉพาะเมื่อปิดการยืนยันตัวตน เพื่อให้เว็บแอปรู้บทบาทและสิทธิ์จริงของผู้ใช้นิรนามสังเคราะห์ `authOptional` เป็น true เมื่อแอปเปิดอยู่โดยไม่ต้องเข้าสู่ระบบและยังแสดงรายการเข้าสู่ระบบ บนอินสแตนซ์แบบเลือกได้ `anonymousRole` และ `anonymousPermissions` จะอธิบายผู้ใช้นิรนามจนกว่าจะมีคนเข้าสู่ระบบ
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### สิทธิ์ {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | ครอปวิดีโอ | `width`, `height`, `x`, `y` |
 | `rotate-video` | หมุนวิดีโอ | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | เปลี่ยน FPS | `fps` (1-120) |
+| `interpolate-video` | แทรกเฟรมวิดีโอ | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | สีวิดีโอ | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | ความเร็ววิดีโอ | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | ย้อนวิดีโอ | - (ค่าเริ่มต้นสูงสุด 5 นาที `REVERSE_VIDEO_MAX_DURATION_S`) |

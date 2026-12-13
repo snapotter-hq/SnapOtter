@@ -1,9 +1,5 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: 9a9ac4b60997
-i18n_hash_version: 2
 ---
 
 # REST API 参考 {#rest-api-reference}
@@ -102,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 当用户启用了 MFA 时，`POST /api/auth/login` 会返回 `{"requiresMfa":true,"mfaToken":"..."}` 而不是会话令牌。将该 `mfaToken` 连同 TOTP 或恢复码一起发送到 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` 在每个实例上返回 `authEnabled`, `libraryEnabled` 和 `ssoEnforced`。OIDC 仅在启用 OIDC 时添加 `oidcEnabled`、`oidcProviderName`（未设置时为 null）和 `oidcLoginUrl`。SAML 仅在启用 SAML 并获得许可时添加 `samlEnabled`、`samlProviderName` 和 `samlLoginUrl`。`defaultCredentialsActive` 仅在启用身份验证时存在。除非实例获得强制 SSO 的许可，否则 `ssoEnforced` 保持 false。 在没有登录、且受限匿名角色没有共享文件库的实例上，`libraryEnabled` 为 false。仅当身份验证关闭时才会出现 `anonymousRole` 和 `anonymousPermissions`，以便 Web 应用了解合成用户的真实角色和权限。 当应用无需登录即可使用并仍显示登录入口时，`authOptional` 为 true；在可选实例上，只要无人登录，`anonymousRole` 和 `anonymousPermissions` 就描述匿名用户。
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### 权限 {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 裁剪视频（画面） | `width`、`height`、`x`、`y` |
 | `rotate-video` | 旋转视频 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 更改帧率 | `fps`（1-120） |
+| `interpolate-video` | 视频补帧 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 视频调色 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 视频速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒放视频 | -（默认最长 5 分钟，`REVERSE_VIDEO_MAX_DURATION_S`） |

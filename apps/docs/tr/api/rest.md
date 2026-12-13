@@ -1,9 +1,5 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: 1df8248285cd
-i18n_hash_version: 2
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -102,7 +98,7 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 
 Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir oturum belirteci yerine `{"requiresMfa":true,"mfaToken":"..."}` döndürür. Bu `mfaToken` değerini bir TOTP veya kurtarma kodu ile birlikte `/api/auth/mfa/complete` adresine gönderin.
 
-`GET /api/v1/config/auth`, her örnekte `authEnabled`, `libraryEnabled` ve `ssoEnforced` döndürür. OIDC, yalnızca OIDC etkinleştirildiğinde `oidcEnabled`, `oidcProviderName` (ayarlanmadığında null) ve `oidcLoginUrl` ekler. SAML, yalnızca SAML etkinleştirildiğinde ve lisanslandığında `samlEnabled`, `samlProviderName` ve `samlLoginUrl` ekler. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde bulunur. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false kalır. `libraryEnabled`, kısıtlı anonim rolünün paylaşılan dosya kitaplığı olmadığı girişsiz bir örnekte false olur. `anonymousRole` ve `anonymousPermissions` yalnızca kimlik doğrulama kapalıyken görünür; böylece web uygulaması yapay kullanıcının gerçek rolünü ve izinlerini bilir. `authOptional`, uygulama oturum açmadan açık kaldığında ve yine de bir oturum açma girişi gösterdiğinde true olur; isteğe bağlı bir örnekte, biri oturum açana kadar `anonymousRole` ve `anonymousPermissions` anonim kullanıcıyı tanımlar.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### İzinler {#permissions}
 
@@ -291,6 +287,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `crop-video` | Video Kırpma | `width`, `height`, `x`, `y` |
 | `rotate-video` | Videoyu Döndür | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS'yi Değiştir | `fps` (1-120) |
+| `interpolate-video` | Video Ara Değerleme | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Video Rengi | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |

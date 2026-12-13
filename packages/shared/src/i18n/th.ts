@@ -77,6 +77,30 @@ export const th: TranslationKeys = {
     expiresIn: "หมดอายุใน {hours} ชั่วโมง",
     pipeline: "ไปป์ไลน์",
     unknownTool: "งาน",
+    viewAll: "ดูงานทั้งหมด",
+  },
+
+  jobsHistory: {
+    title: "ประวัติงาน",
+    intro: "ผลลัพธ์ดาวน์โหลดได้ {hours} ชั่วโมงหลังงานเสร็จ",
+    introNoExpiry: "ผลลัพธ์ดาวน์โหลดได้จนกว่าจะถูกลบ",
+    sharedInstanceNote: "อินสแตนซ์นี้ปิดการเข้าสู่ระบบ รายการจึงแสดงงานของทุกบัญชี",
+    filterStatus: "สถานะ",
+    filterTool: "เครื่องมือ",
+    allStatuses: "ทุกสถานะ",
+    allTools: "เครื่องมือทั้งหมด",
+    statusRunning: "กำลังทำงาน",
+    statusCompleted: "เสร็จแล้ว",
+    statusFailed: "ล้มเหลว",
+    statusCanceled: "ยกเลิกแล้ว",
+    durationSeconds: "{seconds} วินาที",
+    resultDeleted: "ลบผลลัพธ์แล้ว",
+    expiresIn: "หมดอายุใน {hours} ชั่วโมง",
+    empty: "ยังไม่มีงาน งานที่คุณเริ่มจะแสดงที่นี่",
+    emptyFiltered: "ไม่มีงานที่ตรงกับตัวกรองเหล่านี้",
+    previous: "ก่อนหน้า",
+    next: "ถัดไป",
+    pageOf: "หน้า {page} จาก {pages}",
   },
 
   feedback: {
@@ -1091,6 +1115,10 @@ export const th: TranslationKeys = {
     "change-fps": {
       name: "เปลี่ยน FPS",
       description: "เปลี่ยนอัตราเฟรมของวิดีโอ",
+    },
+    "interpolate-video": {
+      name: "แทรกเฟรมวิดีโอ",
+      description: "เพิ่มอัตราเฟรมด้วยการสร้างเฟรมคั่นกลางใหม่",
     },
     "video-color": {
       name: "สีวิดีโอ",
@@ -3876,6 +3904,20 @@ export const th: TranslationKeys = {
       submitBatch: "เปลี่ยน FPS ({count} ไฟล์)",
       progressLabel: "กำลังเปลี่ยน FPS",
     },
+    "interpolate-video": {
+      mode: "อัตราเฟรม",
+      modeFps: "FPS เป้าหมาย",
+      modeMultiplier: "ตัวคูณ",
+      fps: "เฟรมต่อวินาทีเป้าหมาย",
+      multiplier: "ตัวคูณอัตราเฟรม",
+      quality: "คุณภาพ",
+      qualityStandard: "มาตรฐาน",
+      qualityHigh: "สูง (ช้ากว่า)",
+      hint: "สร้างเฟรมคั่นกลางจริงพร้อมชดเชยการเคลื่อนไหว ช้ากว่าการเปลี่ยน FPS มาก",
+      submit: "แทรกเฟรม",
+      submitBatch: "แทรกเฟรม ({count} ไฟล์)",
+      progressLabel: "กำลังแทรกเฟรม",
+    },
     "video-color": {
       brightness: "ความสว่าง",
       contrast: "คอนทราสต์",
@@ -6588,6 +6630,7 @@ export const th: TranslationKeys = {
       SELF_DELETE: "คุณลบบัญชีของตัวเองไม่ได้",
       SELF_DEMOTE: "คุณถอนบทบาทผู้ดูแลระบบของตัวเองไม่ได้",
       SELF_LOCKOUT: "การเปลี่ยนแปลงนี้จะทำให้คุณเข้าใช้งานไม่ได้",
+      SOURCE_FPS_UNKNOWN: "อ่านอัตราเฟรมต้นฉบับไม่ได้ เลือกอัตราเป้าหมายแทนตัวคูณ",
       SETTING_DECRYPTION_FAILED: "อ่านการตั้งค่านี้ไม่ได้ ใส่ค่าอีกครั้ง",
       STAGED_DISCARD_FAILED:
         "ทิ้งไฟล์ที่พักไว้ไม่สำเร็จ รีเฟรชหน้าแล้วลองอีกครั้ง หากยังล้มเหลว ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบบันทึก",
@@ -6721,6 +6764,7 @@ export const th: TranslationKeys = {
     editor: "แก้ไข",
     editorBadge: "เบต้า",
     files: "ไฟล์",
+    jobs: "งาน",
     help: "ช่วยเหลือ",
     settings: "ตั้งค่า",
   },

@@ -77,6 +77,30 @@ export const zhTW: TranslationKeys = {
     expiresIn: "{hours} 小時後過期",
     pipeline: "流水線",
     unknownTool: "任務",
+    viewAll: "查看全部任務",
+  },
+
+  jobsHistory: {
+    title: "任務記錄",
+    intro: "任務完成後，結果可在 {hours} 小時內下載。",
+    introNoExpiry: "結果在刪除前均可下載。",
+    sharedInstanceNote: "此執行個體未啟用登入，因此此清單顯示所有帳號的任務。",
+    filterStatus: "狀態",
+    filterTool: "工具",
+    allStatuses: "所有狀態",
+    allTools: "所有工具",
+    statusRunning: "進行中",
+    statusCompleted: "已完成",
+    statusFailed: "失敗",
+    statusCanceled: "已取消",
+    durationSeconds: "{seconds} 秒",
+    resultDeleted: "結果已刪除",
+    expiresIn: "{hours} 小時後過期",
+    empty: "還沒有任務。你開始的任務會顯示在這裡。",
+    emptyFiltered: "沒有任務符合這些篩選條件。",
+    previous: "上一頁",
+    next: "下一頁",
+    pageOf: "第 {page} 頁，共 {pages} 頁",
   },
 
   feedback: {
@@ -831,6 +855,10 @@ export const zhTW: TranslationKeys = {
     "change-fps": {
       name: "變更幀率",
       description: "變更影片的幀率",
+    },
+    "interpolate-video": {
+      name: "影片補幀",
+      description: "透過產生新的中間影格來提高影格率",
     },
     "video-color": {
       name: "影片色彩",
@@ -3609,6 +3637,20 @@ export const zhTW: TranslationKeys = {
       submitBatch: "變更 fps（{count} 個檔案）",
       progressLabel: "正在變更 fps",
     },
+    "interpolate-video": {
+      mode: "影格率",
+      modeFps: "目標 FPS",
+      modeMultiplier: "倍數",
+      fps: "目標每秒影格數",
+      multiplier: "影格率倍數",
+      quality: "品質",
+      qualityStandard: "標準",
+      qualityHigh: "高（較慢）",
+      hint: "使用動作補償產生真正的中間影格，比「變更影格率」慢很多。",
+      submit: "補幀",
+      submitBatch: "補幀（{count} 個檔案）",
+      progressLabel: "正在補幀",
+    },
     "video-color": {
       brightness: "亮度",
       contrast: "對比度",
@@ -6318,6 +6360,7 @@ export const zhTW: TranslationKeys = {
       SELF_DELETE: "您無法刪除自己的帳號。",
       SELF_DEMOTE: "您無法移除自己的管理員角色。",
       SELF_LOCKOUT: "此變更會讓您無法登入。",
+      SOURCE_FPS_UNKNOWN: "無法讀取來源影格率。請改用目標影格率，而不是倍數。",
       SETTING_DECRYPTION_FAILED: "無法讀取此設定。請重新輸入。",
       STAGED_DISCARD_FAILED:
         "無法捨棄暫存的檔案。請重新整理頁面後重試；如果仍然失敗，請伺服器管理員檢查記錄。",
@@ -6449,6 +6492,7 @@ export const zhTW: TranslationKeys = {
     editor: "編輯器",
     editorBadge: "Beta",
     files: "檔案",
+    jobs: "任務",
     help: "說明",
     settings: "設定",
   },

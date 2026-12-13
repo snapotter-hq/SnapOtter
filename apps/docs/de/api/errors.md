@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: bde944322722
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: 5e5e829adce9
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `ENCRYPTION_UNSUPPORTED` | 400 | Das Verschlüsselungsverfahren dieser Office-Datei wird nicht unterstützt. | Speichern Sie die Datei in einer Office-App als modernes .xlsx, .docx oder .pptx und versuchen Sie es erneut. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Die Bildrate der Quelle konnte nicht gelesen werden, daher ließ sich kein Multiplikator auflösen. | Wählen Sie eine Zielbildrate statt eines Multiplikators oder exportieren Sie den Clip mit lesbarer Bildrate erneut. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Die Zielgröße wurde für ein Ausgabeformat angefordert, dessen Dateigröße nicht seiner Bitrate folgt: Vorbis ist hier VBR, FLAC und WAV sind verlustfrei. | Wählen Sie die Ausgabe MP3 oder M4A, oder wechseln Sie in den Bitraten-Modus. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Das Ziel ist kleiner, als das Audio bei der niedrigsten unterstützten Bitrate erreichen kann. | Wählen Sie ein größeres Ziel, oder kürzen Sie den Abschnitt zuerst. |

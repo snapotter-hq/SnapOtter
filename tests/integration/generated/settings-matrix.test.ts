@@ -96,6 +96,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "crop-video": VIDEO_FIX,
   "rotate-video": VIDEO_FIX,
   "change-fps": VIDEO_FIX,
+  "interpolate-video": VIDEO_FIX,
   "video-color": VIDEO_FIX,
   "video-speed": VIDEO_FIX,
   "stabilize-video": VIDEO_FIX,
@@ -762,6 +763,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "fps 30", settings: { fps: 30 } },
     { label: "fps 60", settings: { fps: 60 } },
     { label: "fps max", settings: { fps: 120 } },
+  ],
+
+  "interpolate-video": [
+    { label: "target 60", settings: { mode: "fps", fps: 60 } },
+    { label: "2x standard", settings: { mode: "multiplier", multiplier: 2 } },
+    { label: "4x high", settings: { mode: "multiplier", multiplier: 4, quality: "high" } },
   ],
 
   "video-color": [

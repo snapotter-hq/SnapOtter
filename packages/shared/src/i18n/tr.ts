@@ -79,6 +79,31 @@ export const tr: TranslationKeys = {
     expiresIn: "{hours} saat içinde sona erer",
     pipeline: "İş akışı",
     unknownTool: "İş",
+    viewAll: "Tüm işleri gör",
+  },
+
+  jobsHistory: {
+    title: "İş geçmişi",
+    intro: "Sonuçlar, iş bittikten sonra {hours} saat boyunca indirilebilir.",
+    introNoExpiry: "Sonuçlar silinene kadar indirilebilir.",
+    sharedInstanceNote:
+      "Bu kurulumda oturum açma kapalı, bu yüzden liste tüm hesapların işlerini gösterir.",
+    filterStatus: "Durum",
+    filterTool: "Araç",
+    allStatuses: "Tüm durumlar",
+    allTools: "Tüm araçlar",
+    statusRunning: "Çalışıyor",
+    statusCompleted: "Tamamlandı",
+    statusFailed: "Başarısız",
+    statusCanceled: "İptal edildi",
+    durationSeconds: "{seconds} sn",
+    resultDeleted: "Sonuç silindi",
+    expiresIn: "{hours} saat içinde sona erer",
+    empty: "Henüz iş yok. Başlattığınız işler burada görünür.",
+    emptyFiltered: "Bu filtrelerle eşleşen iş yok.",
+    previous: "Önceki",
+    next: "Sonraki",
+    pageOf: "Sayfa {page} / {pages}",
   },
 
   feedback: {
@@ -1108,6 +1133,10 @@ export const tr: TranslationKeys = {
     "change-fps": {
       name: "FPS Değiştir",
       description: "Videonun kare hızını değiştir",
+    },
+    "interpolate-video": {
+      name: "Video Ara Değerleme",
+      description: "Yeni ara kareler üreterek kare hızını yükseltin",
     },
     "video-color": {
       name: "Video Renk",
@@ -3959,6 +3988,20 @@ export const tr: TranslationKeys = {
       submitBatch: "FPS Değiştir ({count} dosya)",
       progressLabel: "FPS değiştiriliyor",
     },
+    "interpolate-video": {
+      mode: "Kare hızı",
+      modeFps: "Hedef FPS",
+      modeMultiplier: "Çarpan",
+      fps: "Hedef saniyedeki kare sayısı",
+      multiplier: "Kare hızı çarpanı",
+      quality: "Kalite",
+      qualityStandard: "Standart",
+      qualityHigh: "Yüksek (daha yavaş)",
+      hint: "Hareket telafisiyle gerçek ara kareler üretir. FPS Değiştir aracından çok daha yavaştır.",
+      submit: "Ara değerle",
+      submitBatch: "Ara değerle ({count} dosya)",
+      progressLabel: "Kareler ara değerleniyor",
+    },
     "video-color": {
       brightness: "Parlaklık",
       contrast: "Kontrast",
@@ -6743,6 +6786,7 @@ export const tr: TranslationKeys = {
       SELF_DELETE: "Kendi hesabınızı silemezsiniz.",
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
+      SOURCE_FPS_UNKNOWN: "Kaynak kare hızı okunamadı. Çarpan yerine hedef kare hızı seçin.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
       STAGED_DISCARD_FAILED:
         "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
@@ -6907,6 +6951,7 @@ export const tr: TranslationKeys = {
     editor: "Düzenleyici",
     editorBadge: "Beta",
     files: "Dosyalar",
+    jobs: "İşler",
     help: "Yardım",
     settings: "Ayarlar",
   },

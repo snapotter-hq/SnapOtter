@@ -79,6 +79,31 @@ export const uk: TranslationKeys = {
     expiresIn: "Спливає через {hours} год",
     pipeline: "Конвеєр",
     unknownTool: "Завдання",
+    viewAll: "Усі завдання",
+  },
+
+  jobsHistory: {
+    title: "Історія завдань",
+    intro: "Результати можна завантажити протягом {hours} год після завершення завдання.",
+    introNoExpiry: "Результати можна завантажити, доки їх не видалено.",
+    sharedInstanceNote:
+      "Вхід на цьому сервері вимкнено, тому список показує завдання всіх облікових записів.",
+    filterStatus: "Стан",
+    filterTool: "Інструмент",
+    allStatuses: "Усі стани",
+    allTools: "Усі інструменти",
+    statusRunning: "Виконується",
+    statusCompleted: "Завершено",
+    statusFailed: "Помилка",
+    statusCanceled: "Скасовано",
+    durationSeconds: "{seconds} с",
+    resultDeleted: "Результат видалено",
+    expiresIn: "Спливає через {hours} год",
+    empty: "Завдань ще немає. Запущені завдання з'являться тут.",
+    emptyFiltered: "Жодне завдання не відповідає цим фільтрам.",
+    previous: "Назад",
+    next: "Далі",
+    pageOf: "Сторінка {page} з {pages}",
   },
 
   feedback: {
@@ -1105,6 +1130,10 @@ export const uk: TranslationKeys = {
     "change-fps": {
       name: "Зміна FPS",
       description: "Змінити частоту кадрів відео",
+    },
+    "interpolate-video": {
+      name: "Інтерполяція відео",
+      description: "Підвищує частоту кадрів, створюючи нові проміжні кадри",
     },
     "video-color": {
       name: "Колір відео",
@@ -3989,6 +4018,20 @@ export const uk: TranslationKeys = {
       submitBatch: "Змінити FPS ({count} файлів)",
       progressLabel: "Зміна FPS",
     },
+    "interpolate-video": {
+      mode: "Частота кадрів",
+      modeFps: "Цільові кадри за секунду",
+      modeMultiplier: "Множник",
+      fps: "Цільова частота кадрів",
+      multiplier: "Множник частоти кадрів",
+      quality: "Якість",
+      qualityStandard: "Стандартна",
+      qualityHigh: "Висока (повільніше)",
+      hint: "Створює справжні проміжні кадри з компенсацією руху. Працює значно повільніше, ніж «Змінити FPS».",
+      submit: "Інтерполювати",
+      submitBatch: "Інтерполювати ({count} файлів)",
+      progressLabel: "Інтерполяція кадрів",
+    },
     "video-color": {
       brightness: "Яскравість",
       contrast: "Контраст",
@@ -6788,6 +6831,8 @@ export const uk: TranslationKeys = {
       SELF_DELETE: "Ви не можете видалити власний обліковий запис.",
       SELF_DEMOTE: "Ви не можете забрати власну роль адміністратора.",
       SELF_LOCKOUT: "Ця зміна заблокує вам доступ.",
+      SOURCE_FPS_UNKNOWN:
+        "Не вдалося прочитати частоту кадрів джерела. Укажіть цільову частоту замість множника.",
       SETTING_DECRYPTION_FAILED: "Не вдалося прочитати це налаштування. Введіть його знову.",
       STAGED_DISCARD_FAILED:
         "Не вдалося відкинути підготовлений файл. Оновіть сторінку і спробуйте ще раз; якщо помилка не зникне, попросіть адміністратора сервера перевірити журнали.",
@@ -6960,6 +7005,7 @@ export const uk: TranslationKeys = {
     editor: "Редактор",
     editorBadge: "Бета",
     files: "Файли",
+    jobs: "Завдання",
     help: "Довідка",
     settings: "Налаштування",
   },

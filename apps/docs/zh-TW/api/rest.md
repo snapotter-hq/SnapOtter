@@ -1,9 +1,5 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: 617398816cca
-i18n_hash_version: 2
 ---
 
 # REST API 參考 {#rest-api-reference}
@@ -102,7 +98,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` 在每個執行個體上傳回 `authEnabled`, `libraryEnabled` 與 `ssoEnforced`。OIDC 僅在啟用 OIDC 時加入 `oidcEnabled`、`oidcProviderName`（未設定時為 null）與 `oidcLoginUrl`。SAML 僅在啟用 SAML 並取得授權時加入 `samlEnabled`、`samlProviderName` 與 `samlLoginUrl`。`defaultCredentialsActive` 僅在啟用驗證時存在。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 維持 false。 在沒有登入、且受限匿名角色沒有共用檔案庫的執行個體上，`libraryEnabled` 為 false。僅當驗證關閉時才會出現 `anonymousRole` 與 `anonymousPermissions`，讓 Web 應用程式得知合成使用者的實際角色與權限。 當應用程式無需登入即可使用並仍顯示登入項目時，`authOptional` 為 true；在可選執行個體上，只要無人登入，`anonymousRole` 與 `anonymousPermissions` 就描述匿名使用者。
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### 權限 {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 裁切影片 | `width`、`height`、`x`、`y` |
 | `rotate-video` | 旋轉影片 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 變更 FPS | `fps`（1-120） |
+| `interpolate-video` | 影片補幀 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 影片色彩 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |

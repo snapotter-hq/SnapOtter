@@ -78,6 +78,31 @@ export const ja: TranslationKeys = {
     expiresIn: "あと{hours}時間で期限切れ",
     pipeline: "パイプライン",
     unknownTool: "ジョブ",
+    viewAll: "すべてのジョブを表示",
+  },
+
+  jobsHistory: {
+    title: "ジョブ履歴",
+    intro: "結果はジョブ完了から{hours}時間ダウンロードできます。",
+    introNoExpiry: "結果は削除されるまでダウンロードできます。",
+    sharedInstanceNote:
+      "このインスタンスではサインインが無効なため、すべてのアカウントのジョブが表示されます。",
+    filterStatus: "状態",
+    filterTool: "ツール",
+    allStatuses: "すべての状態",
+    allTools: "すべてのツール",
+    statusRunning: "実行中",
+    statusCompleted: "完了",
+    statusFailed: "失敗",
+    statusCanceled: "キャンセル済み",
+    durationSeconds: "{seconds}秒",
+    resultDeleted: "結果は削除済み",
+    expiresIn: "あと{hours}時間で期限切れ",
+    empty: "まだジョブはありません。開始したジョブがここに表示されます。",
+    emptyFiltered: "このフィルターに一致するジョブはありません。",
+    previous: "前へ",
+    next: "次へ",
+    pageOf: "{page} / {pages} ページ",
   },
 
   feedback: {
@@ -1068,6 +1093,10 @@ export const ja: TranslationKeys = {
     "change-fps": {
       name: "FPS 変更",
       description: "動画のフレームレートを変更",
+    },
+    "interpolate-video": {
+      name: "動画フレーム補間",
+      description: "新しい中間フレームを生成してフレームレートを上げる",
     },
     "video-color": {
       name: "動画カラー調整",
@@ -3899,6 +3928,20 @@ export const ja: TranslationKeys = {
       submitBatch: "FPS を変更 ({count} ファイル)",
       progressLabel: "FPS を変更中",
     },
+    "interpolate-video": {
+      mode: "フレームレート",
+      modeFps: "目標 FPS",
+      modeMultiplier: "倍率",
+      fps: "目標フレーム毎秒",
+      multiplier: "フレームレート倍率",
+      quality: "品質",
+      qualityStandard: "標準",
+      qualityHigh: "高（低速）",
+      hint: "動き補償で実際の中間フレームを生成します。FPS 変更より大幅に時間がかかります。",
+      submit: "補間する",
+      submitBatch: "補間する（{count} ファイル）",
+      progressLabel: "フレームを補間中",
+    },
     "video-color": {
       brightness: "明るさ",
       contrast: "コントラスト",
@@ -6680,6 +6723,8 @@ export const ja: TranslationKeys = {
       SELF_DELETE: "自分のアカウントは削除できません。",
       SELF_DEMOTE: "自分の管理者ロールは解除できません。",
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
+      SOURCE_FPS_UNKNOWN:
+        "元のフレームレートを読み取れませんでした。倍率ではなく目標フレームレートを選んでください。",
       SETTING_DECRYPTION_FAILED: "この設定を読み取れませんでした。もう一度入力してください。",
       STAGED_DISCARD_FAILED:
         "ステージングされたファイルを破棄できませんでした。ページを更新して、もう一度試してください。解決しない場合は、サーバー管理者にログの確認を依頼してください。",
@@ -6853,6 +6898,7 @@ export const ja: TranslationKeys = {
     editor: "エディター",
     editorBadge: "ベータ",
     files: "ファイル",
+    jobs: "ジョブ",
     help: "ヘルプ",
     settings: "設定",
   },

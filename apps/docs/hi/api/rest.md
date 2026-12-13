@@ -1,9 +1,5 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: 4e13236b573c
-i18n_hash_version: 2
 ---
 
 # REST API संदर्भ {#rest-api-reference}
@@ -102,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
 
-`GET /api/v1/config/auth` हर instance पर `authEnabled`, `libraryEnabled` और `ssoEnforced` लौटाता है। OIDC केवल तब `oidcEnabled`, `oidcProviderName` (सेट न होने पर null) और `oidcLoginUrl` जोड़ता है जब OIDC सक्षम हो। SAML केवल तब `samlEnabled`, `samlProviderName` और `samlLoginUrl` जोड़ता है जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब मौजूद होता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो। `libraryEnabled` उस नो-लॉगिन इंस्टेंस पर false होता है जिसकी प्रतिबंधित अनाम भूमिका के पास साझा फ़ाइल लाइब्रेरी नहीं होती। `anonymousRole` और `anonymousPermissions` केवल तब दिखते हैं जब प्रमाणीकरण बंद हो, ताकि वेब ऐप सिंथेटिक उपयोगकर्ता की वास्तविक भूमिका और अनुमतियाँ जान सके। `authOptional` तब true होता है जब ऐप बिना लॉगिन के खुला रहता है और लॉगिन प्रविष्टि भी दिखाता है; वैकल्पिक इंस्टेंस पर `anonymousRole` और `anonymousPermissions` तब तक अनाम उपयोगकर्ता का वर्णन करते हैं जब तक कोई लॉगिन नहीं करता।
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### अनुमतियाँ {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | वीडियो क्रॉप करें | `width`, `height`, `x`, `y` |
 | `rotate-video` | वीडियो रोटेट करें | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS बदलें | `fps` (1-120) |
+| `interpolate-video` | वीडियो इंटरपोलेशन | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | वीडियो रंग | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |

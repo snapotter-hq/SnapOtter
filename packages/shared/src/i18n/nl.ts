@@ -79,6 +79,31 @@ export const nl: TranslationKeys = {
     expiresIn: "Verloopt over {hours} uur",
     pipeline: "Pijplijn",
     unknownTool: "Taak",
+    viewAll: "Alle taken bekijken",
+  },
+
+  jobsHistory: {
+    title: "Taakgeschiedenis",
+    intro: "Resultaten blijven {hours} uur downloadbaar nadat een taak klaar is.",
+    introNoExpiry: "Resultaten blijven downloadbaar tot ze worden verwijderd.",
+    sharedInstanceNote:
+      "Inloggen staat uit op deze instantie, dus deze lijst toont taken van alle accounts.",
+    filterStatus: "Status",
+    filterTool: "Hulpmiddel",
+    allStatuses: "Alle statussen",
+    allTools: "Alle hulpmiddelen",
+    statusRunning: "Bezig",
+    statusCompleted: "Voltooid",
+    statusFailed: "Mislukt",
+    statusCanceled: "Geannuleerd",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Resultaat verwijderd",
+    expiresIn: "Verloopt over {hours} uur",
+    empty: "Nog geen taken. Taken die je start verschijnen hier.",
+    emptyFiltered: "Geen taken komen overeen met deze filters.",
+    previous: "Vorige",
+    next: "Volgende",
+    pageOf: "Pagina {page} van {pages}",
   },
 
   feedback: {
@@ -1107,6 +1132,10 @@ export const nl: TranslationKeys = {
     "change-fps": {
       name: "FPS wijzigen",
       description: "Wijzig de framesnelheid van een video",
+    },
+    "interpolate-video": {
+      name: "Video interpoleren",
+      description: "Verhoog de framerate met nieuw berekende tussenframes",
     },
     "video-color": {
       name: "Videokleur",
@@ -3972,6 +4001,20 @@ export const nl: TranslationKeys = {
       submitBatch: "FPS wijzigen ({count} bestanden)",
       progressLabel: "FPS wijzigen",
     },
+    "interpolate-video": {
+      mode: "Framerate",
+      modeFps: "Doel-FPS",
+      modeMultiplier: "Vermenigvuldiger",
+      fps: "Doel frames per seconde",
+      multiplier: "Framerate-vermenigvuldiger",
+      quality: "Kwaliteit",
+      qualityStandard: "Standaard",
+      qualityHigh: "Hoog (langzamer)",
+      hint: "Maakt echte tussenframes met bewegingscompensatie. Veel langzamer dan FPS wijzigen.",
+      submit: "Interpoleren",
+      submitBatch: "Interpoleren ({count} bestanden)",
+      progressLabel: "Frames interpoleren",
+    },
     "video-color": {
       brightness: "Helderheid",
       contrast: "Contrast",
@@ -6767,6 +6810,8 @@ export const nl: TranslationKeys = {
       SELF_DELETE: "Je kunt je eigen account niet verwijderen.",
       SELF_DEMOTE: "Je kunt je eigen beheerdersrol niet verwijderen.",
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
+      SOURCE_FPS_UNKNOWN:
+        "De framerate van de bron kon niet worden gelezen. Kies een doelframerate in plaats van een vermenigvuldiger.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
       STAGED_DISCARD_FAILED:
         "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",
@@ -6940,6 +6985,7 @@ export const nl: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Bèta",
     files: "Bestanden",
+    jobs: "Taken",
     help: "Help",
     settings: "Instellingen",
   },

@@ -2,15 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiPost } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 
-/** A row in GET /api/v1/jobs, the jobs tray's list. */
-export interface TrayJob {
+/** A row in GET /api/v1/jobs, shared by the jobs tray and the history page. */
+export interface JobsListRow {
   jobId: string;
   toolId: string | null;
   type: string;
   status: "queued" | "processing" | "completed" | "failed" | "canceled";
   createdAt: string;
   completedAt: string | null;
+  durationMs: number | null;
   expiresAt: string | null;
+  /** True once the retention sweep deleted this job's files (#1058). */
+  swept: boolean;
   progress: { percent: number; stage?: string };
   result?: {
     downloadUrl: string;
@@ -22,19 +25,23 @@ export interface TrayJob {
 }
 
 interface JobsListResponse {
-  jobs: TrayJob[];
+  jobs: JobsListRow[];
   total: number;
   page: number;
   limit: number;
+  /** Hours a result stays downloadable. 0 means files are never swept. */
+  retentionHours: number;
+  /** Tool ids present in the caller's history, for the page's filter. */
+  toolIds: string[];
 }
 
-const PAGE_SIZE = 20;
+export const JOBS_PAGE_SIZE = 20;
 // The list poll only discovers rows started on another page, since the badge
 // has to appear while the user is elsewhere. Percent for a running row comes
 // from its SSE stream, not this poll.
 const LIST_REFRESH_MS = 15_000;
 
-export function isRunningJob(job: Pick<TrayJob, "status">): boolean {
+export function isRunningJob(job: Pick<JobsListRow, "status">): boolean {
   return job.status === "queued" || job.status === "processing";
 }
 
@@ -44,7 +51,7 @@ export function isRunningJob(job: Pick<TrayJob, "status">): boolean {
  * refetched once so the download link (written at completion) appears.
  */
 export function useJobsTray() {
-  const [jobs, setJobs] = useState<TrayJob[]>([]);
+  const [jobs, setJobs] = useState<JobsListRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -52,10 +59,10 @@ export function useJobsTray() {
   const mountedRef = useRef(true);
   const streamsRef = useRef(new Map<string, EventSource>());
 
-  const fetchPage = useCallback(async (targetPage: number): Promise<TrayJob[] | null> => {
+  const fetchPage = useCallback(async (targetPage: number): Promise<JobsListRow[] | null> => {
     try {
       const data = resolveServerUrls(
-        await apiGet<JobsListResponse>(`/v1/jobs?page=${targetPage}&limit=${PAGE_SIZE}`),
+        await apiGet<JobsListResponse>(`/v1/jobs?page=${targetPage}&limit=${JOBS_PAGE_SIZE}`),
       );
       if (!mountedRef.current) return null;
       setTotal(data.total);
@@ -151,7 +158,7 @@ export function useJobsTray() {
           phase?: string;
           percent?: number;
           stage?: string;
-          result?: TrayJob["result"];
+          result?: JobsListRow["result"];
         };
         try {
           frame = JSON.parse(event.data);
@@ -204,4 +211,96 @@ export function useJobsTray() {
     loadMore,
     cancelJob,
   };
+}
+
+export type HistoryStatusFilter = "" | "running" | "completed" | "failed" | "canceled";
+
+/**
+ * The history page's data: one page of the caller's jobs with the filters the
+ * route already understands. It reads the same rows as the tray, but asks for
+ * finished runs whose files were swept so the page can say where a result
+ * went (#1058). A running row's percent comes from the periodic refetch.
+ */
+export function useJobsHistory({
+  page,
+  status,
+  toolId,
+}: {
+  page: number;
+  status: HistoryStatusFilter;
+  toolId: string;
+}) {
+  const [jobs, setJobs] = useState<JobsListRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [retentionHours, setRetentionHours] = useState(0);
+  const [toolIds, setToolIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const mountedRef = useRef(true);
+  // A slow early answer must not overwrite a newer query's rows.
+  const requestRef = useRef(0);
+
+  const fetchJobs = useCallback(async () => {
+    const requestId = ++requestRef.current;
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(JOBS_PAGE_SIZE),
+      includeExpired: "true",
+    });
+    if (status) params.set("status", status);
+    if (toolId) params.set("toolId", toolId);
+    try {
+      const data = resolveServerUrls(
+        await apiGet<JobsListResponse>(`/v1/jobs?${params.toString()}`),
+      );
+      if (!mountedRef.current || requestId !== requestRef.current) return;
+      setJobs(data.jobs);
+      setTotal(data.total);
+      setRetentionHours(data.retentionHours);
+      setToolIds(data.toolIds);
+      setError(false);
+    } catch {
+      if (mountedRef.current && requestId === requestRef.current) setError(true);
+    } finally {
+      if (mountedRef.current && requestId === requestRef.current) setLoading(false);
+    }
+  }, [page, status, toolId]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    void fetchJobs();
+  }, [fetchJobs]);
+
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") void fetchJobs();
+    };
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    const timer = setInterval(refreshIfVisible, LIST_REFRESH_MS);
+    return () => {
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+      clearInterval(timer);
+    };
+  }, [fetchJobs]);
+
+  const cancelJob = useCallback(
+    async (jobId: string) => {
+      try {
+        await apiPost(`/v1/jobs/${jobId}/cancel`);
+      } catch {
+        // The refetch below repaints whatever the server actually holds.
+      }
+      await fetchJobs();
+    },
+    [fetchJobs],
+  );
+
+  return { jobs, total, retentionHours, toolIds, loading, error, refresh: fetchJobs, cancelJob };
 }

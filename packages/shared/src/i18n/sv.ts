@@ -77,6 +77,31 @@ export const sv: TranslationKeys = {
     expiresIn: "Går ut om {hours} tim",
     pipeline: "Pipeline",
     unknownTool: "Jobb",
+    viewAll: "Visa alla jobb",
+  },
+
+  jobsHistory: {
+    title: "Jobbhistorik",
+    intro: "Resultat går att ladda ner i {hours} timmar efter att ett jobb är klart.",
+    introNoExpiry: "Resultat går att ladda ner tills de tas bort.",
+    sharedInstanceNote:
+      "Inloggning är av på den här instansen, så listan visar jobb från alla konton.",
+    filterStatus: "Status",
+    filterTool: "Verktyg",
+    allStatuses: "Alla statusar",
+    allTools: "Alla verktyg",
+    statusRunning: "Körs",
+    statusCompleted: "Klart",
+    statusFailed: "Misslyckades",
+    statusCanceled: "Avbrutet",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Resultat borttaget",
+    expiresIn: "Går ut om {hours} tim",
+    empty: "Inga jobb än. Jobb du startar visas här.",
+    emptyFiltered: "Inga jobb matchar dessa filter.",
+    previous: "Föregående",
+    next: "Nästa",
+    pageOf: "Sida {page} av {pages}",
   },
 
   feedback: {
@@ -1103,6 +1128,10 @@ export const sv: TranslationKeys = {
     "change-fps": {
       name: "Ändra FPS",
       description: "Ändra bildfrekvensen för en video",
+    },
+    "interpolate-video": {
+      name: "Interpolera video",
+      description: "Höj bildfrekvensen genom att skapa nya mellanbilder",
     },
     "video-color": {
       name: "Videofärg",
@@ -3945,6 +3974,20 @@ export const sv: TranslationKeys = {
       submitBatch: "Ändra FPS ({count} filer)",
       progressLabel: "Ändrar FPS",
     },
+    "interpolate-video": {
+      mode: "Bildfrekvens",
+      modeFps: "Mål-FPS",
+      modeMultiplier: "Multiplikator",
+      fps: "Målbilder per sekund",
+      multiplier: "Bildfrekvensmultiplikator",
+      quality: "Kvalitet",
+      qualityStandard: "Standard",
+      qualityHigh: "Hög (långsammare)",
+      hint: "Skapar riktiga mellanbilder med rörelsekompensation. Betydligt långsammare än Ändra FPS.",
+      submit: "Interpolera",
+      submitBatch: "Interpolera ({count} filer)",
+      progressLabel: "Interpolerar bilder",
+    },
     "video-color": {
       brightness: "Ljusstyrka",
       contrast: "Kontrast",
@@ -6729,6 +6772,8 @@ export const sv: TranslationKeys = {
       SELF_DELETE: "Du kan inte radera ditt eget konto.",
       SELF_DEMOTE: "Du kan inte ta bort din egen administratörsroll.",
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
+      SOURCE_FPS_UNKNOWN:
+        "Källans bildfrekvens kunde inte läsas. Välj en målbildfrekvens i stället för en multiplikator.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
       STAGED_DISCARD_FAILED:
         "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",
@@ -6897,6 +6942,7 @@ export const sv: TranslationKeys = {
     editor: "Redigerare",
     editorBadge: "Beta",
     files: "Filer",
+    jobs: "Jobb",
     help: "Hjälp",
     settings: "Inställningar",
   },

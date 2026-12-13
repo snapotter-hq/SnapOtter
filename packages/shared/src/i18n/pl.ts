@@ -78,6 +78,31 @@ export const pl: TranslationKeys = {
     expiresIn: "Wygasa za {hours} godz.",
     pipeline: "Potok",
     unknownTool: "Zadanie",
+    viewAll: "Zobacz wszystkie zadania",
+  },
+
+  jobsHistory: {
+    title: "Historia zadań",
+    intro: "Wyniki można pobierać przez {hours} godz. po zakończeniu zadania.",
+    introNoExpiry: "Wyniki można pobierać, dopóki nie zostaną usunięte.",
+    sharedInstanceNote:
+      "Logowanie jest wyłączone w tej instancji, więc lista pokazuje zadania wszystkich kont.",
+    filterStatus: "Stan",
+    filterTool: "Narzędzie",
+    allStatuses: "Wszystkie stany",
+    allTools: "Wszystkie narzędzia",
+    statusRunning: "W toku",
+    statusCompleted: "Ukończone",
+    statusFailed: "Nieudane",
+    statusCanceled: "Anulowane",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Wynik usunięty",
+    expiresIn: "Wygasa za {hours} godz.",
+    empty: "Nie ma jeszcze zadań. Rozpoczęte zadania pojawią się tutaj.",
+    emptyFiltered: "Żadne zadanie nie pasuje do tych filtrów.",
+    previous: "Wstecz",
+    next: "Dalej",
+    pageOf: "Strona {page} z {pages}",
   },
 
   feedback: {
@@ -1100,6 +1125,10 @@ export const pl: TranslationKeys = {
     "change-fps": {
       name: "Zmień FPS",
       description: "Zmień liczbę klatek na sekundę wideo",
+    },
+    "interpolate-video": {
+      name: "Interpolacja wideo",
+      description: "Zwiększ liczbę klatek na sekundę, dodając nowe klatki pośrednie",
     },
     "video-color": {
       name: "Kolor wideo",
@@ -3983,6 +4012,20 @@ export const pl: TranslationKeys = {
       submitBatch: "Zmień FPS ({count} plików)",
       progressLabel: "Zmiana FPS",
     },
+    "interpolate-video": {
+      mode: "Liczba klatek",
+      modeFps: "Docelowe FPS",
+      modeMultiplier: "Mnożnik",
+      fps: "Docelowa liczba klatek na sekundę",
+      multiplier: "Mnożnik liczby klatek",
+      quality: "Jakość",
+      qualityStandard: "Standardowa",
+      qualityHigh: "Wysoka (wolniej)",
+      hint: "Tworzy prawdziwe klatki pośrednie z kompensacją ruchu. Działa znacznie wolniej niż Zmień FPS.",
+      submit: "Interpoluj",
+      submitBatch: "Interpoluj ({count} plików)",
+      progressLabel: "Interpolowanie klatek",
+    },
     "video-color": {
       brightness: "Jasność",
       contrast: "Kontrast",
@@ -6798,6 +6841,8 @@ export const pl: TranslationKeys = {
       SELF_DELETE: "Nie możesz usunąć własnego konta.",
       SELF_DEMOTE: "Nie możesz odebrać sobie roli administratora.",
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
+      SOURCE_FPS_UNKNOWN:
+        "Nie udało się odczytać liczby klatek źródła. Wybierz docelową liczbę klatek zamiast mnożnika.",
       SETTING_DECRYPTION_FAILED: "Nie udało się odczytać tego ustawienia. Wprowadź je ponownie.",
       STAGED_DISCARD_FAILED:
         "Nie udało się odrzucić przygotowanego pliku. Odśwież stronę i spróbuj ponownie; jeśli problem nadal występuje, poproś administratora serwera o sprawdzenie dzienników.",
@@ -6971,6 +7016,7 @@ export const pl: TranslationKeys = {
     editor: "Edytor",
     editorBadge: "Beta",
     files: "Pliki",
+    jobs: "Zadania",
     help: "Pomoc",
     settings: "Ustawienia",
   },

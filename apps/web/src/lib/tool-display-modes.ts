@@ -129,6 +129,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "crop-video": "media-player",
   "rotate-video": "media-player",
   "change-fps": "media-player",
+  "interpolate-video": "media-player",
   "video-color": "media-player",
   "video-speed": "media-player",
   "reverse-video": "media-player",

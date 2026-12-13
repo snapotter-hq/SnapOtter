@@ -77,6 +77,30 @@ export const hi: TranslationKeys = {
     expiresIn: "{hours} घंटे में समाप्त",
     pipeline: "पाइपलाइन",
     unknownTool: "काम",
+    viewAll: "सभी काम देखें",
+  },
+
+  jobsHistory: {
+    title: "कार्य इतिहास",
+    intro: "काम पूरा होने के बाद नतीजे {hours} घंटे तक डाउनलोड किए जा सकते हैं।",
+    introNoExpiry: "नतीजे हटाए जाने तक डाउनलोड किए जा सकते हैं।",
+    sharedInstanceNote: "इस इंस्टेंस पर साइन-इन बंद है, इसलिए यह सूची सभी खातों के काम दिखाती है।",
+    filterStatus: "स्थिति",
+    filterTool: "टूल",
+    allStatuses: "सभी स्थितियाँ",
+    allTools: "सभी टूल",
+    statusRunning: "चल रहा है",
+    statusCompleted: "पूरा हुआ",
+    statusFailed: "विफल",
+    statusCanceled: "रद्द",
+    durationSeconds: "{seconds} सेकंड",
+    resultDeleted: "नतीजा हटाया गया",
+    expiresIn: "{hours} घंटे में समाप्त",
+    empty: "अभी कोई काम नहीं है। आपके शुरू किए काम यहाँ दिखेंगे।",
+    emptyFiltered: "इन फ़िल्टर से कोई काम नहीं मिला।",
+    previous: "पिछला",
+    next: "अगला",
+    pageOf: "पृष्ठ {page} / {pages}",
   },
 
   feedback: {
@@ -875,6 +899,10 @@ export const hi: TranslationKeys = {
     "change-fps": {
       name: "FPS बदलें",
       description: "वीडियो की फ़्रेम रेट बदलें",
+    },
+    "interpolate-video": {
+      name: "वीडियो इंटरपोलेशन",
+      description: "नए बीच के फ़्रेम बनाकर फ़्रेम दर बढ़ाएँ",
     },
     "video-color": {
       name: "वीडियो रंग",
@@ -3687,6 +3715,20 @@ export const hi: TranslationKeys = {
       submitBatch: "FPS बदलें ({count} फ़ाइलें)",
       progressLabel: "FPS बदल रहा है",
     },
+    "interpolate-video": {
+      mode: "फ़्रेम दर",
+      modeFps: "लक्ष्य FPS",
+      modeMultiplier: "गुणक",
+      fps: "लक्ष्य फ़्रेम प्रति सेकंड",
+      multiplier: "फ़्रेम दर गुणक",
+      quality: "गुणवत्ता",
+      qualityStandard: "मानक",
+      qualityHigh: "उच्च (धीमा)",
+      hint: "गति क्षतिपूर्ति के साथ असली बीच के फ़्रेम बनाता है। FPS बदलें की तुलना में बहुत धीमा है।",
+      submit: "इंटरपोलेट करें",
+      submitBatch: "इंटरपोलेट करें ({count} फ़ाइलें)",
+      progressLabel: "फ़्रेम इंटरपोलेट हो रहे हैं",
+    },
     "video-color": {
       brightness: "चमक",
       contrast: "कंट्रास्ट",
@@ -6433,6 +6475,7 @@ export const hi: TranslationKeys = {
       SELF_DELETE: "आप अपना खुद का खाता नहीं हटा सकते।",
       SELF_DEMOTE: "आप अपनी खुद की एडमिनिस्ट्रेटर भूमिका नहीं हटा सकते।",
       SELF_LOCKOUT: "इस बदलाव से आप खुद लॉक आउट हो जाएँगे।",
+      SOURCE_FPS_UNKNOWN: "स्रोत फ़्रेम दर पढ़ी नहीं जा सकी। गुणक के बजाय लक्ष्य फ़्रेम दर चुनें।",
       SETTING_DECRYPTION_FAILED: "यह सेटिंग पढ़ी नहीं जा सकी। इसे फिर से दर्ज करें।",
       STAGED_DISCARD_FAILED:
         "स्टेज की गई फ़ाइल को छोड़ा नहीं जा सका। पेज रीफ़्रेश करें और फिर से कोशिश करें; अगर समस्या बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जाँचने के लिए कहें।",
@@ -6590,6 +6633,7 @@ export const hi: TranslationKeys = {
     editor: "एडिटर",
     editorBadge: "बीटा",
     files: "फाइलें",
+    jobs: "काम",
     help: "सहायता",
     settings: "सेटिंग्स",
   },

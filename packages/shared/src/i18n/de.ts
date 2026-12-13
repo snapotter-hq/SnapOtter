@@ -79,6 +79,31 @@ export const de: TranslationKeys = {
     expiresIn: "Läuft in {hours} Std. ab",
     pipeline: "Pipeline",
     unknownTool: "Job",
+    viewAll: "Alle Jobs ansehen",
+  },
+
+  jobsHistory: {
+    title: "Job-Verlauf",
+    intro: "Ergebnisse bleiben {hours} Stunden nach Abschluss eines Jobs herunterladbar.",
+    introNoExpiry: "Ergebnisse bleiben herunterladbar, bis sie gelöscht werden.",
+    sharedInstanceNote:
+      "Die Anmeldung ist auf dieser Instanz aus, daher zeigt diese Liste Jobs aller Konten.",
+    filterStatus: "Status",
+    filterTool: "Werkzeug",
+    allStatuses: "Alle Status",
+    allTools: "Alle Werkzeuge",
+    statusRunning: "Läuft",
+    statusCompleted: "Abgeschlossen",
+    statusFailed: "Fehlgeschlagen",
+    statusCanceled: "Abgebrochen",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Ergebnis gelöscht",
+    expiresIn: "Läuft in {hours} Std. ab",
+    empty: "Noch keine Jobs. Gestartete Jobs erscheinen hier.",
+    emptyFiltered: "Keine Jobs passen zu diesen Filtern.",
+    previous: "Zurück",
+    next: "Weiter",
+    pageOf: "Seite {page} von {pages}",
   },
 
   feedback: {
@@ -1109,6 +1134,10 @@ export const de: TranslationKeys = {
     "change-fps": {
       name: "FPS ändern",
       description: "Bildrate eines Videos ändern",
+    },
+    "interpolate-video": {
+      name: "Video interpolieren",
+      description: "Bildrate durch neu berechnete Zwischenbilder erhöhen",
     },
     "video-color": {
       name: "Videofarbe",
@@ -3980,6 +4009,20 @@ export const de: TranslationKeys = {
       submitBatch: "FPS ändern ({count} Dateien)",
       progressLabel: "FPS wird geändert",
     },
+    "interpolate-video": {
+      mode: "Bildrate",
+      modeFps: "Zielbildrate (FPS)",
+      modeMultiplier: "Multiplikator",
+      fps: "Zielbilder pro Sekunde",
+      multiplier: "Bildraten-Multiplikator",
+      quality: "Qualität",
+      qualityStandard: "Standard",
+      qualityHigh: "Hoch (langsamer)",
+      hint: "Erzeugt echte Zwischenbilder mit Bewegungsausgleich. Das dauert deutlich länger als FPS ändern.",
+      submit: "Interpolieren",
+      submitBatch: "Interpolieren ({count} Dateien)",
+      progressLabel: "Zwischenbilder werden berechnet",
+    },
     "video-color": {
       brightness: "Helligkeit",
       contrast: "Kontrast",
@@ -6801,6 +6844,8 @@ export const de: TranslationKeys = {
       SELF_DELETE: "Sie können Ihr eigenes Konto nicht löschen.",
       SELF_DEMOTE: "Sie können Ihre eigene Administratorrolle nicht entfernen.",
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
+      SOURCE_FPS_UNKNOWN:
+        "Die Bildrate der Quelle konnte nicht gelesen werden. Wählen Sie eine Zielbildrate statt eines Multiplikators.",
       SETTING_DECRYPTION_FAILED:
         "Diese Einstellung konnte nicht gelesen werden. Geben Sie sie erneut ein.",
       STAGED_DISCARD_FAILED:
@@ -6985,6 +7030,7 @@ export const de: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "Dateien",
+    jobs: "Jobs",
     help: "Hilfe",
     settings: "Einstellungen",
   },

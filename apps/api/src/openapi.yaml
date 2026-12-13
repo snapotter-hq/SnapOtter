@@ -11707,6 +11707,72 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/video/interpolate-video:
+    post:
+      operationId: interpolateVideo
+      tags: [Video]
+      summary: Interpolate Video
+      description: Raise the frame rate of a video by generating new in-between frames.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Video file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `mode` (string, default "fps") - "fps" sets an absolute target rate, "multiplier" multiplies the source rate
+                    - `fps` (number 1-240, default 60) - Target frame rate, used when mode is "fps"
+                    - `multiplier` (number, default 2) - Source-rate multiplier. One of: 2, 4. Used when mode is "multiplier"
+                    - `quality` (string, default "standard") - Motion search preset. One of: standard, high
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file: clip.mp4
+              settings: '{"mode":"multiplier","multiplier":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Processed video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/clip_interpolated.mp4
+                originalSize: 12500000
+                processedSize: 18400000
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor

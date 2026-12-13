@@ -79,6 +79,31 @@ export const it: TranslationKeys = {
     expiresIn: "Scade tra {hours} h",
     pipeline: "Pipeline",
     unknownTool: "Attività",
+    viewAll: "Vedi tutte le attività",
+  },
+
+  jobsHistory: {
+    title: "Cronologia attività",
+    intro: "I risultati restano scaricabili per {hours} ore dopo la fine di un'attività.",
+    introNoExpiry: "I risultati restano scaricabili finché non vengono eliminati.",
+    sharedInstanceNote:
+      "L'accesso è disattivato su questa istanza, quindi questo elenco mostra le attività di tutti gli account.",
+    filterStatus: "Stato",
+    filterTool: "Strumento",
+    allStatuses: "Tutti gli stati",
+    allTools: "Tutti gli strumenti",
+    statusRunning: "In esecuzione",
+    statusCompleted: "Completata",
+    statusFailed: "Non riuscita",
+    statusCanceled: "Annullata",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Risultato eliminato",
+    expiresIn: "Scade tra {hours} h",
+    empty: "Nessuna attività per ora. Le attività avviate compaiono qui.",
+    emptyFiltered: "Nessuna attività corrisponde a questi filtri.",
+    previous: "Precedente",
+    next: "Successivo",
+    pageOf: "Pagina {page} di {pages}",
   },
 
   feedback: {
@@ -1109,6 +1134,10 @@ export const it: TranslationKeys = {
     "change-fps": {
       name: "Cambia FPS",
       description: "Modifica il frame rate di un video",
+    },
+    "interpolate-video": {
+      name: "Interpola video",
+      description: "Aumenta la frequenza dei fotogrammi generando nuovi fotogrammi intermedi",
     },
     "video-color": {
       name: "Colore Video",
@@ -3962,6 +3991,20 @@ export const it: TranslationKeys = {
       submitBatch: "Cambia FPS ({count} file)",
       progressLabel: "Modifica FPS",
     },
+    "interpolate-video": {
+      mode: "Frequenza fotogrammi",
+      modeFps: "FPS di destinazione",
+      modeMultiplier: "Moltiplicatore",
+      fps: "Fotogrammi al secondo di destinazione",
+      multiplier: "Moltiplicatore di frequenza",
+      quality: "Qualità",
+      qualityStandard: "Standard",
+      qualityHigh: "Alta (più lenta)",
+      hint: "Genera veri fotogrammi intermedi con compensazione del movimento. Molto più lento di Cambia FPS.",
+      submit: "Interpola",
+      submitBatch: "Interpola ({count} file)",
+      progressLabel: "Interpolazione fotogrammi",
+    },
     "video-color": {
       brightness: "Luminosità",
       contrast: "Contrasto",
@@ -6760,6 +6803,8 @@ export const it: TranslationKeys = {
       SELF_DELETE: "Non puoi eliminare il tuo account.",
       SELF_DEMOTE: "Non puoi rimuovere il tuo ruolo di amministratore.",
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
+      SOURCE_FPS_UNKNOWN:
+        "Non è stato possibile leggere la frequenza di origine. Scegli una frequenza obiettivo invece di un moltiplicatore.",
       SETTING_DECRYPTION_FAILED:
         "Non è stato possibile leggere questa impostazione. Inseriscila di nuovo.",
       STAGED_DISCARD_FAILED:
@@ -6932,6 +6977,7 @@ export const it: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "File",
+    jobs: "Attività",
     help: "Guida",
     settings: "Impostazioni",
   },

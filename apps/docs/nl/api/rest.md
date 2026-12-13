@@ -1,9 +1,5 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: a164f9496f09
-i18n_hash_version: 2
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -102,7 +98,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` retourneert `authEnabled`, `libraryEnabled` en `ssoEnforced` op elke instantie. OIDC voegt `oidcEnabled`, `oidcProviderName` (null wanneer niet ingesteld) en `oidcLoginUrl` alleen toe wanneer OIDC is ingeschakeld. SAML voegt `samlEnabled`, `samlProviderName` en `samlLoginUrl` alleen toe wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` is alleen aanwezig wanneer authenticatie is ingeschakeld. `ssoEnforced` blijft false tenzij de instantie is gelicentieerd voor SSO-afdwinging. `libraryEnabled` is false op een no-login-instantie waarvan de beperkte anonieme rol geen gedeelde bestandsbibliotheek heeft. `anonymousRole` en `anonymousPermissions` verschijnen alleen wanneer authenticatie uit staat, zodat de webapp de echte rol en rechten van de synthetische gebruiker kent. `authOptional` is true wanneer de app zonder login open blijft en nog steeds een login-item toont; op een optionele instantie beschrijven `anonymousRole` en `anonymousPermissions` de anonieme gebruiker tot iemand inlogt.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permissies {#permissions}
 
@@ -291,6 +287,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `crop-video` | Video bijsnijden | `width`, `height`, `x`, `y` |
 | `rotate-video` | Video roteren | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS wijzigen | `fps` (1-120) |
+| `interpolate-video` | Video interpoleren | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Videokleur | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videosnelheid | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Video omkeren | - (standaard max 5 minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |

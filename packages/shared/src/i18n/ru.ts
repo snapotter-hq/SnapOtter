@@ -79,6 +79,31 @@ export const ru: TranslationKeys = {
     expiresIn: "Истекает через {hours} ч",
     pipeline: "Конвейер",
     unknownTool: "Задача",
+    viewAll: "Все задачи",
+  },
+
+  jobsHistory: {
+    title: "История задач",
+    intro: "Результаты можно скачать в течение {hours} ч после завершения задачи.",
+    introNoExpiry: "Результаты можно скачать, пока они не удалены.",
+    sharedInstanceNote:
+      "Вход на этом сервере отключён, поэтому список показывает задачи всех учётных записей.",
+    filterStatus: "Состояние",
+    filterTool: "Инструмент",
+    allStatuses: "Все состояния",
+    allTools: "Все инструменты",
+    statusRunning: "Выполняется",
+    statusCompleted: "Завершено",
+    statusFailed: "Ошибка",
+    statusCanceled: "Отменено",
+    durationSeconds: "{seconds} с",
+    resultDeleted: "Результат удалён",
+    expiresIn: "Истекает через {hours} ч",
+    empty: "Задач пока нет. Запущенные задачи появятся здесь.",
+    emptyFiltered: "Ни одна задача не подходит под эти фильтры.",
+    previous: "Назад",
+    next: "Далее",
+    pageOf: "Страница {page} из {pages}",
   },
 
   feedback: {
@@ -1106,6 +1131,10 @@ export const ru: TranslationKeys = {
     "change-fps": {
       name: "Изменение FPS",
       description: "Изменение частоты кадров видео",
+    },
+    "interpolate-video": {
+      name: "Интерполяция видео",
+      description: "Повышает частоту кадров, создавая новые промежуточные кадры",
     },
     "video-color": {
       name: "Цвет видео",
@@ -3990,6 +4019,20 @@ export const ru: TranslationKeys = {
       submitBatch: "Изменить fps ({count} файлов)",
       progressLabel: "Изменение fps",
     },
+    "interpolate-video": {
+      mode: "Частота кадров",
+      modeFps: "Целевые кадры в секунду",
+      modeMultiplier: "Множитель",
+      fps: "Целевая частота кадров",
+      multiplier: "Множитель частоты кадров",
+      quality: "Качество",
+      qualityStandard: "Стандартное",
+      qualityHigh: "Высокое (медленнее)",
+      hint: "Создаёт настоящие промежуточные кадры с компенсацией движения. Работает намного медленнее, чем «Изменить FPS».",
+      submit: "Интерполировать",
+      submitBatch: "Интерполировать ({count} файлов)",
+      progressLabel: "Интерполяция кадров",
+    },
     "video-color": {
       brightness: "Яркость",
       contrast: "Контрастность",
@@ -6793,6 +6836,8 @@ export const ru: TranslationKeys = {
       SELF_DELETE: "Нельзя удалить собственную учётную запись.",
       SELF_DEMOTE: "Нельзя снять с себя роль администратора.",
       SELF_LOCKOUT: "Это изменение заблокирует вам доступ.",
+      SOURCE_FPS_UNKNOWN:
+        "Не удалось прочитать частоту кадров источника. Укажите целевую частоту вместо множителя.",
       SETTING_DECRYPTION_FAILED: "Не удалось прочитать этот параметр. Введите его заново.",
       STAGED_DISCARD_FAILED:
         "Не удалось удалить подготовленный файл. Обновите страницу и повторите попытку; если ошибка не исчезнет, попросите администратора сервера проверить журналы.",
@@ -6965,6 +7010,7 @@ export const ru: TranslationKeys = {
     editor: "Редактор",
     editorBadge: "Бета",
     files: "Файлы",
+    jobs: "Задачи",
     help: "Справка",
     settings: "Настройки",
   },

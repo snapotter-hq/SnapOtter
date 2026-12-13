@@ -193,6 +193,7 @@ describe("probeMedia: stream parsing", () => {
       codec: "h264",
       width: 1920,
       height: 1080,
+      fps: undefined,
       sampleRate: undefined,
       channels: undefined,
     });
@@ -207,9 +208,39 @@ describe("probeMedia: stream parsing", () => {
       codec: "aac",
       width: undefined,
       height: undefined,
+      fps: undefined,
       sampleRate: 48000,
       channels: 2,
     });
+  });
+
+  it("reads avg_frame_rate as a decimal frame rate", async () => {
+    const info = await probeWith({
+      streams: [
+        { codec_type: "video", codec_name: "h264", avg_frame_rate: "30000/1001" },
+        { codec_type: "video", codec_name: "h264", avg_frame_rate: "30/1" },
+      ],
+    });
+    expect(info.streams[0].fps).toBeCloseTo(29.97, 2);
+    expect(info.streams[1].fps).toBe(30);
+  });
+
+  it("falls back to r_frame_rate when avg_frame_rate is missing", async () => {
+    const info = await probeWith({
+      streams: [{ codec_type: "video", codec_name: "h264", r_frame_rate: "60/1" }],
+    });
+    expect(info.streams[0].fps).toBe(60);
+  });
+
+  it("drops a 0/0 or non-numeric frame rate to undefined", async () => {
+    const info = await probeWith({
+      streams: [
+        { codec_type: "video", codec_name: "h264", avg_frame_rate: "0/0" },
+        { codec_type: "video", codec_name: "h264", avg_frame_rate: "abc" },
+      ],
+    });
+    expect(info.streams[0].fps).toBeUndefined();
+    expect(info.streams[1].fps).toBeUndefined();
   });
 
   it("marks cover art as an attached picture", async () => {
@@ -237,6 +268,7 @@ describe("probeMedia: stream parsing", () => {
       codec: "unknown",
       width: undefined,
       height: undefined,
+      fps: undefined,
       sampleRate: undefined,
       channels: undefined,
     });

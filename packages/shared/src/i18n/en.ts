@@ -76,6 +76,31 @@ export const en = {
     expiresIn: "Expires in {hours}h",
     pipeline: "Pipeline",
     unknownTool: "Job",
+    viewAll: "View all jobs",
+  },
+
+  jobsHistory: {
+    title: "Job history",
+    intro: "Results stay downloadable for {hours} hours after a run finishes.",
+    introNoExpiry: "Results stay downloadable until they are deleted.",
+    sharedInstanceNote:
+      "Sign-in is off on this instance, so this list shows runs from every account.",
+    filterStatus: "Status",
+    filterTool: "Tool",
+    allStatuses: "All statuses",
+    allTools: "All tools",
+    statusRunning: "Running",
+    statusCompleted: "Completed",
+    statusFailed: "Failed",
+    statusCanceled: "Canceled",
+    durationSeconds: "{seconds}s",
+    resultDeleted: "Result deleted",
+    expiresIn: "Expires in {hours}h",
+    empty: "No runs yet. Jobs you start show up here.",
+    emptyFiltered: "No runs match these filters.",
+    previous: "Previous",
+    next: "Next",
+    pageOf: "Page {page} of {pages}",
   },
 
   feedback: {
@@ -1062,6 +1087,10 @@ export const en = {
     "change-fps": {
       name: "Change FPS",
       description: "Change the frame rate of a video",
+    },
+    "interpolate-video": {
+      name: "Interpolate Video",
+      description: "Raise the frame rate by generating new in-between frames",
     },
     "video-color": {
       name: "Video Color",
@@ -3883,6 +3912,20 @@ export const en = {
       submitBatch: "Change FPS ({count} files)",
       progressLabel: "Changing FPS",
     },
+    "interpolate-video": {
+      mode: "Frame rate",
+      modeFps: "Target FPS",
+      modeMultiplier: "Multiplier",
+      fps: "Target frames per second",
+      multiplier: "Frame rate multiplier",
+      quality: "Quality",
+      qualityStandard: "Standard",
+      qualityHigh: "High (slower)",
+      hint: "Generates real in-between frames with motion compensation. This is much slower than Change FPS.",
+      submit: "Interpolate",
+      submitBatch: "Interpolate ({count} files)",
+      progressLabel: "Interpolating frames",
+    },
     "video-color": {
       brightness: "Brightness",
       contrast: "Contrast",
@@ -6640,6 +6683,8 @@ export const en = {
       SELF_DELETE: "You can't delete your own account.",
       SELF_DEMOTE: "You can't remove your own administrator role.",
       SELF_LOCKOUT: "This change would lock you out.",
+      SOURCE_FPS_UNKNOWN:
+        "The source frame rate couldn't be read. Choose a target frame rate instead of a multiplier.",
       SETTING_DECRYPTION_FAILED: "This setting couldn't be read. Enter it again.",
       STAGED_DISCARD_FAILED:
         "The staged file couldn't be discarded. Refresh the page and try again, and ask your server admin to check the logs if it keeps happening.",
@@ -6802,6 +6847,7 @@ export const en = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "Files",
+    jobs: "Jobs",
     sponsor: "Support us",
     help: "Help",
     settings: "Settings",

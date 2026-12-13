@@ -78,6 +78,32 @@ export const ptBR: TranslationKeys = {
     expiresIn: "Expira em {hours} h",
     pipeline: "Pipeline",
     unknownTool: "Tarefa",
+    viewAll: "Ver todas as tarefas",
+  },
+
+  jobsHistory: {
+    title: "Histórico de tarefas",
+    intro:
+      "Os resultados ficam disponíveis para download por {hours} horas após o fim de uma tarefa.",
+    introNoExpiry: "Os resultados ficam disponíveis para download até serem excluídos.",
+    sharedInstanceNote:
+      "O login está desativado nesta instância, então esta lista mostra tarefas de todas as contas.",
+    filterStatus: "Status",
+    filterTool: "Ferramenta",
+    allStatuses: "Todos os status",
+    allTools: "Todas as ferramentas",
+    statusRunning: "Em execução",
+    statusCompleted: "Concluída",
+    statusFailed: "Falhou",
+    statusCanceled: "Cancelada",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Resultado excluído",
+    expiresIn: "Expira em {hours} h",
+    empty: "Ainda não há tarefas. As tarefas que você iniciar aparecem aqui.",
+    emptyFiltered: "Nenhuma tarefa corresponde a estes filtros.",
+    previous: "Anterior",
+    next: "Próxima",
+    pageOf: "Página {page} de {pages}",
   },
 
   feedback: {
@@ -1104,6 +1130,10 @@ export const ptBR: TranslationKeys = {
     "change-fps": {
       name: "Alterar FPS",
       description: "Altere a taxa de quadros de um vídeo",
+    },
+    "interpolate-video": {
+      name: "Interpolar vídeo",
+      description: "Aumente a taxa de quadros gerando novos quadros intermediários",
     },
     "video-color": {
       name: "Cor do Vídeo",
@@ -3956,6 +3986,20 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Alterar FPS ({count} arquivos)",
       progressLabel: "Alterando FPS",
     },
+    "interpolate-video": {
+      mode: "Taxa de quadros",
+      modeFps: "FPS de destino",
+      modeMultiplier: "Multiplicador",
+      fps: "Quadros por segundo de destino",
+      multiplier: "Multiplicador da taxa de quadros",
+      quality: "Qualidade",
+      qualityStandard: "Padrão",
+      qualityHigh: "Alta (mais lento)",
+      hint: "Gera quadros intermediários reais com compensação de movimento. Muito mais lento que Alterar FPS.",
+      submit: "Interpolar",
+      submitBatch: "Interpolar ({count} arquivos)",
+      progressLabel: "Interpolando quadros",
+    },
     "video-color": {
       brightness: "Brilho",
       contrast: "Contraste",
@@ -6754,6 +6798,8 @@ export const ptBR: TranslationKeys = {
       SELF_DELETE: "Você não pode excluir sua própria conta.",
       SELF_DEMOTE: "Você não pode remover sua própria função de administrador.",
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
+      SOURCE_FPS_UNKNOWN:
+        "Não foi possível ler a taxa de quadros de origem. Escolha uma taxa alvo em vez de um multiplicador.",
       SETTING_DECRYPTION_FAILED: "Não foi possível ler esta configuração. Insira-a novamente.",
       STAGED_DISCARD_FAILED:
         "Não foi possível descartar o arquivo preparado. Atualize a página e tente de novo; se o problema continuar, peça ao administrador do servidor para verificar os registros.",
@@ -6927,6 +6973,7 @@ export const ptBR: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "Arquivos",
+    jobs: "Tarefas",
     help: "Ajuda",
     settings: "Configurações",
   },

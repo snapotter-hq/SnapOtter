@@ -78,6 +78,31 @@ export const id: TranslationKeys = {
     expiresIn: "Kedaluwarsa dalam {hours} jam",
     pipeline: "Pipeline",
     unknownTool: "Tugas",
+    viewAll: "Lihat semua tugas",
+  },
+
+  jobsHistory: {
+    title: "Riwayat tugas",
+    intro: "Hasil tetap bisa diunduh selama {hours} jam setelah tugas selesai.",
+    introNoExpiry: "Hasil tetap bisa diunduh sampai dihapus.",
+    sharedInstanceNote:
+      "Login dimatikan di instans ini, jadi daftar ini menampilkan tugas dari semua akun.",
+    filterStatus: "Status",
+    filterTool: "Alat",
+    allStatuses: "Semua status",
+    allTools: "Semua alat",
+    statusRunning: "Berjalan",
+    statusCompleted: "Selesai",
+    statusFailed: "Gagal",
+    statusCanceled: "Dibatalkan",
+    durationSeconds: "{seconds} dtk",
+    resultDeleted: "Hasil dihapus",
+    expiresIn: "Kedaluwarsa dalam {hours} jam",
+    empty: "Belum ada tugas. Tugas yang Anda mulai muncul di sini.",
+    emptyFiltered: "Tidak ada tugas yang cocok dengan filter ini.",
+    previous: "Sebelumnya",
+    next: "Berikutnya",
+    pageOf: "Halaman {page} dari {pages}",
   },
 
   feedback: {
@@ -1103,6 +1128,10 @@ export const id: TranslationKeys = {
     "change-fps": {
       name: "Ubah FPS",
       description: "Ubah frame rate video",
+    },
+    "interpolate-video": {
+      name: "Interpolasi Video",
+      description: "Tingkatkan laju bingkai dengan membuat bingkai perantara baru",
     },
     "video-color": {
       name: "Warna Video",
@@ -3952,6 +3981,20 @@ export const id: TranslationKeys = {
       submitBatch: "Ubah FPS ({count} file)",
       progressLabel: "Mengubah FPS",
     },
+    "interpolate-video": {
+      mode: "Laju bingkai",
+      modeFps: "FPS target",
+      modeMultiplier: "Pengali",
+      fps: "Bingkai per detik target",
+      multiplier: "Pengali laju bingkai",
+      quality: "Kualitas",
+      qualityStandard: "Standar",
+      qualityHigh: "Tinggi (lebih lambat)",
+      hint: "Membuat bingkai perantara asli dengan kompensasi gerakan. Jauh lebih lambat daripada Ubah FPS.",
+      submit: "Interpolasi",
+      submitBatch: "Interpolasi ({count} file)",
+      progressLabel: "Menginterpolasi bingkai",
+    },
     "video-color": {
       brightness: "Kecerahan",
       contrast: "Kontras",
@@ -6735,6 +6778,8 @@ export const id: TranslationKeys = {
       SELF_DELETE: "Anda tidak dapat menghapus akun Anda sendiri.",
       SELF_DEMOTE: "Anda tidak dapat mencabut peran administrator Anda sendiri.",
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
+      SOURCE_FPS_UNKNOWN:
+        "Laju bingkai sumber tidak bisa dibaca. Pilih laju target daripada pengali.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
       STAGED_DISCARD_FAILED:
         "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",
@@ -6902,6 +6947,7 @@ export const id: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "File",
+    jobs: "Tugas",
     help: "Bantuan",
     settings: "Pengaturan",
   },

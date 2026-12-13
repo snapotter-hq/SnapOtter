@@ -1,9 +1,5 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: 9184300335db
-i18n_hash_version: 2
 ---
 
 # Справочник REST API {#rest-api-reference}
@@ -102,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Когда для пользователя включён MFA, `POST /api/auth/login` возвращает `{"requiresMfa":true,"mfaToken":"..."}` вместо токена сессии. Отправьте этот `mfaToken` вместе с кодом TOTP или кодом восстановления на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` возвращает `authEnabled`, `libraryEnabled` и `ssoEnforced` на каждом экземпляре. OIDC добавляет `oidcEnabled`, `oidcProviderName` (null, если не задано) и `oidcLoginUrl` только при включённом OIDC. SAML добавляет `samlEnabled`, `samlProviderName` и `samlLoginUrl` только при включённом и лицензированном SAML. `defaultCredentialsActive` присутствует только при включённой аутентификации. `ssoEnforced` остаётся false, если экземпляр не лицензирован для принудительного SSO. `libraryEnabled` равно false на экземпляре без входа, у ограниченной анонимной роли которого нет общей библиотеки файлов. `anonymousRole` и `anonymousPermissions` появляются только при отключенной аутентификации, чтобы веб-приложение знало настоящую роль синтетического пользователя и его права. `authOptional` равен true, когда приложение остаётся открытым без входа и по-прежнему показывает кнопку входа; на экземпляре с необязательной аутентификацией `anonymousRole` и `anonymousPermissions` описывают анонимного пользователя, пока кто-нибудь не войдёт.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Разрешения {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | Обрезка кадра видео | `width`, `height`, `x`, `y` |
 | `rotate-video` | Поворот видео | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Изменение FPS | `fps` (1-120) |
+| `interpolate-video` | Интерполяция видео | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Цвет видео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Скорость видео | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Реверс видео | - (по умолчанию макс. 5 минут; `REVERSE_VIDEO_MAX_DURATION_S`) |

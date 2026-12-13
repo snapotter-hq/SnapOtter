@@ -599,6 +599,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "interpolate-video",
+    name: "Interpolate Video",
+    section: "video",
+    modality: "video",
+    executionHint: "long",
+  },
+  {
     id: "video-color",
     name: "Video Color",
     section: "video",

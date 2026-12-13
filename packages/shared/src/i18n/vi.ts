@@ -77,6 +77,31 @@ export const vi: TranslationKeys = {
     expiresIn: "Hết hạn sau {hours} giờ",
     pipeline: "Quy trình",
     unknownTool: "Tác vụ",
+    viewAll: "Xem tất cả tác vụ",
+  },
+
+  jobsHistory: {
+    title: "Lịch sử tác vụ",
+    intro: "Kết quả có thể tải xuống trong {hours} giờ sau khi tác vụ xong.",
+    introNoExpiry: "Kết quả có thể tải xuống cho đến khi bị xóa.",
+    sharedInstanceNote:
+      "Đăng nhập đang tắt trên máy chủ này, nên danh sách hiển thị tác vụ của mọi tài khoản.",
+    filterStatus: "Trạng thái",
+    filterTool: "Công cụ",
+    allStatuses: "Tất cả trạng thái",
+    allTools: "Tất cả công cụ",
+    statusRunning: "Đang chạy",
+    statusCompleted: "Đã xong",
+    statusFailed: "Thất bại",
+    statusCanceled: "Đã hủy",
+    durationSeconds: "{seconds} giây",
+    resultDeleted: "Đã xóa kết quả",
+    expiresIn: "Hết hạn sau {hours} giờ",
+    empty: "Chưa có tác vụ nào. Tác vụ bạn bắt đầu sẽ hiện ở đây.",
+    emptyFiltered: "Không có tác vụ nào khớp với bộ lọc này.",
+    previous: "Trước",
+    next: "Tiếp",
+    pageOf: "Trang {page} / {pages}",
   },
 
   feedback: {
@@ -1104,6 +1129,10 @@ export const vi: TranslationKeys = {
     "change-fps": {
       name: "Thay đổi FPS",
       description: "Thay đổi tốc độ khung hình của video",
+    },
+    "interpolate-video": {
+      name: "Nội suy video",
+      description: "Tăng tốc độ khung hình bằng cách tạo khung hình trung gian mới",
     },
     "video-color": {
       name: "Màu sắc video",
@@ -3938,6 +3967,20 @@ export const vi: TranslationKeys = {
       submitBatch: "Đổi FPS ({count} tệp)",
       progressLabel: "Đang đổi FPS",
     },
+    "interpolate-video": {
+      mode: "Tốc độ khung hình",
+      modeFps: "FPS đích",
+      modeMultiplier: "Hệ số nhân",
+      fps: "Số khung hình mỗi giây đích",
+      multiplier: "Hệ số nhân tốc độ khung hình",
+      quality: "Chất lượng",
+      qualityStandard: "Tiêu chuẩn",
+      qualityHigh: "Cao (chậm hơn)",
+      hint: "Tạo khung hình trung gian thật với bù chuyển động. Chậm hơn nhiều so với Đổi FPS.",
+      submit: "Nội suy",
+      submitBatch: "Nội suy ({count} tệp)",
+      progressLabel: "Đang nội suy khung hình",
+    },
     "video-color": {
       brightness: "Độ sáng",
       contrast: "Độ tương phản",
@@ -6701,6 +6744,8 @@ export const vi: TranslationKeys = {
       SELF_DELETE: "Bạn không thể xóa tài khoản của chính mình.",
       SELF_DEMOTE: "Bạn không thể gỡ vai trò quản trị viên của chính mình.",
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
+      SOURCE_FPS_UNKNOWN:
+        "Không đọc được tốc độ khung hình nguồn. Chọn tốc độ đích thay vì hệ số nhân.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
       STAGED_DISCARD_FAILED:
         "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",
@@ -6867,6 +6912,7 @@ export const vi: TranslationKeys = {
     editor: "Chỉnh sửa",
     editorBadge: "Beta",
     files: "Tệp",
+    jobs: "Tác vụ",
     help: "Trợ giúp",
     settings: "Cài đặt",
   },

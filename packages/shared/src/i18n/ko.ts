@@ -77,6 +77,30 @@ export const ko: TranslationKeys = {
     expiresIn: "{hours}시간 후 만료",
     pipeline: "파이프라인",
     unknownTool: "작업",
+    viewAll: "모든 작업 보기",
+  },
+
+  jobsHistory: {
+    title: "작업 기록",
+    intro: "결과는 작업이 끝난 뒤 {hours}시간 동안 다운로드할 수 있습니다.",
+    introNoExpiry: "결과는 삭제될 때까지 다운로드할 수 있습니다.",
+    sharedInstanceNote: "이 인스턴스에서는 로그인이 꺼져 있어 모든 계정의 작업이 표시됩니다.",
+    filterStatus: "상태",
+    filterTool: "도구",
+    allStatuses: "모든 상태",
+    allTools: "모든 도구",
+    statusRunning: "실행 중",
+    statusCompleted: "완료됨",
+    statusFailed: "실패함",
+    statusCanceled: "취소됨",
+    durationSeconds: "{seconds}초",
+    resultDeleted: "결과 삭제됨",
+    expiresIn: "{hours}시간 후 만료",
+    empty: "아직 작업이 없습니다. 시작한 작업이 여기에 표시됩니다.",
+    emptyFiltered: "이 필터와 일치하는 작업이 없습니다.",
+    previous: "이전",
+    next: "다음",
+    pageOf: "{pages}페이지 중 {page}페이지",
   },
 
   feedback: {
@@ -1055,6 +1079,10 @@ export const ko: TranslationKeys = {
     "change-fps": {
       name: "프레임 레이트 변경",
       description: "동영상의 프레임 레이트 변경",
+    },
+    "interpolate-video": {
+      name: "비디오 보간",
+      description: "새 중간 프레임을 생성해 프레임 레이트를 높입니다",
     },
     "video-color": {
       name: "동영상 색상",
@@ -3874,6 +3902,20 @@ export const ko: TranslationKeys = {
       submitBatch: "FPS 변경 ({count}개 파일)",
       progressLabel: "FPS 변경 중",
     },
+    "interpolate-video": {
+      mode: "프레임 레이트",
+      modeFps: "목표 FPS",
+      modeMultiplier: "배율",
+      fps: "목표 초당 프레임",
+      multiplier: "프레임 레이트 배율",
+      quality: "품질",
+      qualityStandard: "표준",
+      qualityHigh: "높음 (느림)",
+      hint: "움직임 보정으로 실제 중간 프레임을 만듭니다. FPS 변경보다 훨씬 느립니다.",
+      submit: "보간",
+      submitBatch: "보간 ({count}개 파일)",
+      progressLabel: "프레임 보간 중",
+    },
     "video-color": {
       brightness: "밝기",
       contrast: "대비",
@@ -6632,6 +6674,8 @@ export const ko: TranslationKeys = {
       SELF_DELETE: "자신의 계정은 삭제할 수 없습니다.",
       SELF_DEMOTE: "자신의 관리자 역할은 제거할 수 없습니다.",
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
+      SOURCE_FPS_UNKNOWN:
+        "원본 프레임 레이트를 읽을 수 없습니다. 배율 대신 목표 프레임 레이트를 선택하세요.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
       STAGED_DISCARD_FAILED:
         "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
@@ -6797,6 +6841,7 @@ export const ko: TranslationKeys = {
     editor: "에디터",
     editorBadge: "베타",
     files: "파일",
+    jobs: "작업",
     help: "도움말",
     settings: "설정",
   },

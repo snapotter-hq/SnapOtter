@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: ccf1baa9cc87
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: a80136cffa4a
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `ENCRYPTION_UNSUPPORTED` | 400 | Schemat szyfrowania tego pliku Office nie jest obsługiwany. | Zapisz go ponownie jako nowoczesny .xlsx, .docx lub .pptx w aplikacji Office, a następnie spróbuj ponownie. |
 | `NO_AUDIO_TRACK` | 400 | Plik nie ma strumienia audio, którego mogłoby użyć narzędzie audio. | Wysłać plik z dźwiękiem. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg nie mógł odczytać audio ani wideo: nie znalazł pakietów, parametrów kodeka, atomu `moov` ani danych, które potrafi sparsować. | Sprawdzić, czy plik odtwarza się w odtwarzaczu multimediów, lub wyeksportować go ponownie, a następnie spróbować ponownie. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Nie udało się odczytać liczby klatek źródła, więc nie można było wyznaczyć mnożnika. | Wybierz docelową liczbę klatek zamiast mnożnika albo wyeksportuj klip ponownie z czytelną liczbą klatek. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Nie udało się odczytać długości dźwięku, więc nie można zaplanować docelowego rozmiaru pliku. | Użyj zamiast tego trybu bitrate albo wyeksportuj plik ponownie i spróbuj jeszcze raz. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Zażądano docelowego rozmiaru dla formatu wyjściowego, którego rozmiar pliku nie zależy od bitrate: Vorbis jest tutaj VBR, a FLAC i WAV są bezstratne. | Wybierz wyjście MP3 lub M4A albo przełącz na tryb bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Cel jest mniejszy niż to, co dźwięk może osiągnąć przy najniższym obsługiwanym bitrate. | Wybierz większy cel albo najpierw przytnij klip. |

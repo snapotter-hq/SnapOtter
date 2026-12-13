@@ -11864,6 +11864,73 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/interpolate-video:
+    post:
+      operationId: interpolateVideo
+      tags:
+        - Video
+      summary: 비디오 보간
+      description: 새 중간 프레임을 생성해 동영상의 프레임 레이트를 높입니다
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 처리할 비디오 파일
+                settings:
+                  type: string
+                  description: |
+                    옵션이 담긴 JSON 문자열:
+                    - `mode` (문자열, 기본값 "fps") - "fps"는 절대 목표 레이트를 지정하고, "multiplier"는 원본 레이트를 곱합니다
+                    - `fps` (숫자 1-240, 기본값 60) - 목표 프레임 레이트. mode가 "fps"일 때 사용합니다
+                    - `multiplier` (숫자, 기본값 2) - 원본 레이트 배율. 2 또는 4. mode가 "multiplier"일 때 사용합니다
+                    - `quality` (문자열, 기본값 "standard") - 움직임 탐색 프리셋. standard 또는 high
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE 진행 추적용 클라이언트 제공 작업 ID
+            example:
+              file: clip.mp4
+              settings: '{"mode":"multiplier","multiplier":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 처리된 비디오
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/clip_interpolated.mp4
+                originalSize: 12500000
+                processedSize: 18400000
+        '400':
+          description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor
@@ -34221,6 +34288,14 @@ x-i18n:
       sourceHash: 20c9ae3f7c23
       provenance: machine
       outputHash: 65eea395b60c
+    paths./api/v1/tools/video/interpolate-video.post.summary:
+      sourceHash: a83cd41335e2
+      provenance: machine
+      outputHash: cb562390ad43
+    paths./api/v1/tools/video/interpolate-video.post.description:
+      sourceHash: 7da9d66d6bfa
+      provenance: machine
+      outputHash: b85c8d6cb914
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -40542,6 +40617,30 @@ x-i18n:
       provenance: machine
       outputHash: a65096e342c8
     ptr:/paths/~1api~1v1~1tools~1video~1change-fps/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: 17fd224bba8f
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 7d6750b5ea9f
+      provenance: machine
+      outputHash: c644ae52f7e2
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: f8173950b67b
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/200/description:
+      sourceHash: fb43034e42ed
+      provenance: machine
+      outputHash: c6247aa057f7
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11

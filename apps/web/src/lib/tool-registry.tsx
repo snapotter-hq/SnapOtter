@@ -470,6 +470,11 @@ const ChangeFpsSettings = lazy(() =>
     default: m.ChangeFpsSettings,
   })),
 );
+const InterpolateVideoSettings = lazy(() =>
+  import("@/components/tools/interpolate-video-settings").then((m) => ({
+    default: m.InterpolateVideoSettings,
+  })),
+);
 const VideoColorSettings = lazy(() =>
   import("@/components/tools/video-color-settings").then((m) => ({
     default: m.VideoColorSettings,
@@ -1195,6 +1200,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["crop-video", { accept: VIDEO_INPUTS.join(","), Settings: CropVideoSettings }],
   ["rotate-video", { accept: VIDEO_INPUTS.join(","), Settings: RotateVideoSettings }],
   ["change-fps", { accept: VIDEO_INPUTS.join(","), Settings: ChangeFpsSettings }],
+  ["interpolate-video", { accept: VIDEO_INPUTS.join(","), Settings: InterpolateVideoSettings }],
   ["video-color", { accept: VIDEO_INPUTS.join(","), Settings: VideoColorSettings }],
   ["video-speed", { accept: VIDEO_INPUTS.join(","), Settings: VideoSpeedSettings }],
   ["reverse-video", { accept: VIDEO_INPUTS.join(","), Settings: ReverseVideoSettings }],

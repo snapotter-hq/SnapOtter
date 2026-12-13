@@ -1,9 +1,5 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 560b79a0ca63
-i18n_provenance: human
-i18n_output_hash: f51cb0e5c5da
-i18n_hash_version: 2
 ---
 
 # REST API 레퍼런스 {#rest-api-reference}
@@ -102,7 +98,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 사용자에 대해 MFA가 활성화되면 `POST /api/auth/login`는 세션 토큰 대신 `{"requiresMfa":true,"mfaToken":"..."}`를 반환합니다. 해당 `mfaToken`와 함께 TOTP 또는 복구 코드를 `/api/auth/mfa/complete`로 전송하세요.
 
-`GET /api/v1/config/auth`는 모든 인스턴스에서 `authEnabled`, `libraryEnabled`와 `ssoEnforced`를 반환합니다. OIDC는 OIDC가 활성화된 경우에만 `oidcEnabled`, `oidcProviderName`(설정되지 않으면 null), `oidcLoginUrl`을 추가합니다. SAML은 SAML이 활성화되고 라이선스가 있는 경우에만 `samlEnabled`, `samlProviderName`, `samlLoginUrl`을 추가합니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 포함됩니다. `ssoEnforced`는 인스턴스에 SSO 강제 적용 라이선스가 없으면 false로 유지됩니다. `libraryEnabled`은 제한된 익명 역할에 공유 파일 라이브러리가 없는 로그인 없는 인스턴스에서 false입니다. `anonymousRole`과 `anonymousPermissions`는 인증이 꺼져 있을 때만 표시되어 웹 앱이 가상 사용자의 실제 역할과 권한을 알 수 있습니다. `authOptional`는 앱이 로그인 없이 열려 있으면서 로그인 항목을 계속 표시할 때 true가 되며, 선택적 인스턴스에서는 누군가 로그인할 때까지 `anonymousRole`과 `anonymousPermissions`가 익명 사용자를 나타냅니다.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### 권한 {#permissions}
 
@@ -291,6 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 비디오 자르기(크롭) | `width`, `height`, `x`, `y` |
 | `rotate-video` | 비디오 회전 | `transform`(cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS 변경 | `fps`(1-120) |
+| `interpolate-video` | 비디오 보간 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 비디오 색상 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
 | `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |
