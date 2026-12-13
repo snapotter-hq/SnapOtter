@@ -11,8 +11,9 @@ import { fixtureRoot } from "../../fixtures/index.js";
  * media-input caught every probe failure and reported "may be corrupt or in an
  * unsupported format", so an operator whose image lacks ffprobe was told their
  * perfectly good MP4 was broken, with nothing pointing at the real cause. The
- * CI integration shards ship without ffmpeg by design, which is where this
- * surfaced: every media tool failed there for a reason no caller could see.
+ * CI integration shards shipped without ffmpeg until #4444 installed it, which
+ * is where this surfaced: every media tool failed there for a reason no caller
+ * could see.
  *
  * These run without the ffmpegAvailable() gate the sibling media specs use,
  * because the whole point is the behaviour when the binary is gone.

@@ -129,10 +129,12 @@ RUN POLICY_FILE=$(find /etc/ImageMagick* -name policy.xml 2>/dev/null | head -1)
 # (pdf-metadata, the pikepdf block of docs-dispatcher), pdf2docx
 # (pdf-to-word), weasyprint (html-to-pdf, markdown-to-pdf, epub-to-PDF) and
 # markdown (markdown-to-pdf), plus the generated format and settings matrices
-# for those tools. PR CI shards install none of them, so before #1610, #1612
-# and #1174 they skipped in every lane; this lane and the nightly
-# extended-matrix job are the ones that run them. Every pin, numpy and opencv
-# (pdf2docx's heavy deps) included, matches the production image's, and
+# for those tools. Before #1610, #1612 and #1174 they skipped in every lane.
+# This image, the PR Integration shards (#4444) and both nightly integration
+# lanes (#6088) install all five at the production pins; this lane is still
+# the only one that runs the whole suite inside the test image.
+# Every pin, numpy and opencv (pdf2docx's heavy deps) included, matches the
+# production image's, and
 # tests/unit/infra/test-image-python-modules.test.ts keeps it that way. It
 # lives at /app/.venv, the repo-root venv tests/helpers/python-gate.ts and the
 # sidecar bridge try first, rather than /opt/venv plus PYTHON_VENV_PATH: the API

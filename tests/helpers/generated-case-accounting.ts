@@ -18,11 +18,12 @@ export const GENERATED_SKIP_CATEGORIES = [
   "missing-fixture",
   "missing-tool-config",
   "unsupported-generator",
-  // CI integration shards ship qpdf and ghostscript but deliberately not
-  // ffmpeg, so every media tool is unrunnable there for a reason that says
-  // nothing about the product. Without a category for it those cases fall
+  // A host without ffmpeg cannot run any media tool, so every media case is
+  // unrunnable there for a reason that says nothing about the product. The PR
+  // integration shards installed ffmpeg in #4444; the docker test image and
+  // hosts outside CI still lack it. Without a category for it those cases fall
   // outside the accounting, the contract sees zero accepted cases, and the gate
-  // goes red in CI while passing on any machine that has ffmpeg installed.
+  // goes red on the host without the binary while passing on one that has it.
   "missing-host-binary",
 ] as const;
 
@@ -35,7 +36,7 @@ export const GENERATED_SKIP_CATEGORIES = [
  * the worker's detail. And the engine itself words it two ways: "binary not
  * found" when nothing is on PATH, or a spawn ENOENT when a configured path does
  * not exist. Matching only the first is how a local simulation can pass while
- * CI, which has no ffmpeg at all, still fails.
+ * a host with no ffmpeg still fails.
  *
  * Deliberately narrow: a real ffmpeg crash carries an exit code and stderr and
  * has to stay a failure.
@@ -179,7 +180,7 @@ export class GeneratedCaseAccounting {
       );
     }
     // A tool the host cannot run was not tested, but it did not regress either,
-    // and the shard it runs on is documented as shipping no ffmpeg. Demanding
+    // and a host without ffmpeg still skips those tools. Demanding
     // an accepted case there turns a known environment gap into a permanently
     // red gate.
     //
