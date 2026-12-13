@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 80c1a913d858
+i18n_source_hash: d11401e9c526
 i18n_provenance: machine
-i18n_output_hash: d3af1e3b5993
+i18n_output_hash: f90184de283f
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Die beiden folgenden booleschen Werte akzeptieren nur `true` und `false`. Alles 
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Eine Anmeldung verlangen. Auf `false` setzen, um ganz ohne Konten zu arbeiten. Dadurch erhält jede Anfrage Administratorrechte, beschränken Sie das also auf ein vertrauenswürdiges Netzwerk. |
+| `AUTH_ENABLED` | `true` | Eine Anmeldung verlangen. Auf `false` setzen, um ganz ohne Konten zu arbeiten. Der Besucher läuft dann als konfigurierte anonyme Rolle, standardmäßig admin; lassen Sie den Standard also nur in einem vertrauenswürdigen Netzwerk. |
+| `ANONYMOUS_ROLE` | `admin` | Rolle, die der synthetische anonyme Benutzer erhält, während die Authentifizierung aus ist. Der Standard `admin` behält den vollen Zugriff für jede Anfrage, das bisherige Verhalten. Eine eingeschränkte Rolle wie `user` kann Werkzeuge ausführen, aber keine Instanzeinstellungen ändern oder Benutzer verwalten, und die gemeinsame Dateibibliothek ist ausgeschaltet, damit Besucher nie die Dateien anderer sehen. Die Rolle muss existieren und `tools:use` sowie `files:own` behalten, sonst können Besucher nichts ausführen. |
 | `DEFAULT_USERNAME` | `admin` | Benutzername für das anfängliche Administratorkonto. Wird nur beim ersten Start verwendet. |
 | `DEFAULT_PASSWORD` | `admin` | Passwort für das anfängliche Administratorkonto. Ändern Sie es nach der ersten Anmeldung. |
 | `MAX_USERS` | `0` (unbegrenzt) | Maximale Anzahl registrierter Benutzerkonten. Auf 0 setzen für unbegrenzt. |

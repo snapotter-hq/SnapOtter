@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const env = vi.hoisted(() => ({
   AUTH_ENABLED: false,
+  ANONYMOUS_ROLE: "admin",
   DEFAULT_USERNAME: "admin",
   DEFAULT_PASSWORD: "Adminpass1",
   SKIP_MUST_CHANGE_PASSWORD: true,

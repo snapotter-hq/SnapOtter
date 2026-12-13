@@ -9574,7 +9574,7 @@ paths:
       description: |-
         이 인스턴스에서 인증이 활성화되어 있는지 확인합니다. 프론트엔드가 로그인 흐름을 결정하는 데 사용하는 공개 엔드포인트입니다.
 
-        `authEnabled`와 `ssoEnforced`는 항상 포함됩니다. OIDC 키(`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`)는 OIDC가 활성화된 경우에만 나타나며, 공급자 이름이 설정되지 않으면 `oidcProviderName`은 null입니다. SAML 키(`samlEnabled`, `samlProviderName`, `samlLoginUrl`)는 SAML이 활성화되고 라이선스가 있는 경우에만 나타납니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 나타납니다. `ssoEnforced`는 인스턴스에 SSO 강제 적용 라이선스가 없으면 false입니다.
+        `authEnabled`, `libraryEnabled`와 `ssoEnforced`는 항상 포함됩니다. OIDC 키(`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`)는 OIDC가 활성화된 경우에만 나타나며, 공급자 이름이 설정되지 않으면 `oidcProviderName`은 null입니다. SAML 키(`samlEnabled`, `samlProviderName`, `samlLoginUrl`)는 SAML이 활성화되고 라이선스가 있는 경우에만 나타납니다. `defaultCredentialsActive`는 인증이 활성화된 경우에만 나타납니다. `ssoEnforced`는 인스턴스에 SSO 강제 적용 라이선스가 없으면 false입니다. `libraryEnabled`은 제한된 익명 역할에 공유 파일 라이브러리가 없는 로그인 없는 인스턴스에서 false입니다. `anonymousRole`과 `anonymousPermissions`는 인증이 꺼져 있을 때만 표시되어 웹 앱이 가상 사용자의 실제 역할과 권한을 알 수 있습니다.
       security: []
       responses:
         '200':
@@ -9585,10 +9585,19 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  libraryEnabled:
+                    type: boolean
+                  anonymousRole:
+                    type: string
+                  anonymousPermissions:
+                    type: array
+                    items:
+                      type: string
                   oidcEnabled:
                     type: boolean
                   oidcProviderName:
@@ -9609,6 +9618,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -33630,9 +33640,9 @@ x-i18n:
       provenance: machine
       outputHash: 77db3b49df22
     paths./api/v1/config/auth.get.description:
-      sourceHash: 3e372f99b08b
+      sourceHash: afae8131ae25
       provenance: machine
-      outputHash: b59e1d4140c3
+      outputHash: 227062be4590
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

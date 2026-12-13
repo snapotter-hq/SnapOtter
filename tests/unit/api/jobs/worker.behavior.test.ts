@@ -62,9 +62,15 @@ async function loadWorker(basePath = "", extraMocks?: () => void) {
   const { mimeForExt } = await vi.importActual<
     typeof import("../../../../packages/shared/src/file-mime.js")
   >("../../../../packages/shared/src/file-mime.js");
+  // env.ts validates ANONYMOUS_ROLE with the real role-name helpers (#778), so
+  // the partial shared mock has to carry them.
+  const accountNames = await vi.importActual<
+    typeof import("../../../../packages/shared/src/account-names.js")
+  >("../../../../packages/shared/src/account-names.js");
   vi.doMock("@snapotter/shared", () => ({
     ONBOARDING_FIRST_PROCESSED_KEY: "onboarding.firstProcessedAt",
     ...toolErrors,
+    ...accountNames,
     IMAGE_EXT_TO_MIME,
     mimeForExt,
     ANALYTICS_EVENTS: {},

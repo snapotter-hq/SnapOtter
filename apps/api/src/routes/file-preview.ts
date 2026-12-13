@@ -44,6 +44,7 @@ import {
   STORAGE_NOT_WRITABLE_CODES,
 } from "../lib/error-report.js";
 import { friendlyError } from "../lib/errors.js";
+import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabled } from "../lib/file-library.js";
 import { getStoredFilePath, isStorageServiceFault, streamStoredFile } from "../lib/file-storage.js";
 import { logger } from "../lib/logger.js";
 import { mp4TimescaleArgs } from "../lib/media-tool.js";
@@ -374,6 +375,13 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = requireAuth(request, reply);
       if (!user) return reply;
+
+      if (!isFileLibraryEnabled()) {
+        return reply.status(403).send({
+          error: "The file library is disabled on this instance",
+          code: FILE_LIBRARY_DISABLED_CODE,
+        });
+      }
 
       const { id } = request.params;
 

@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理使用者、內建與自訂角色、權限、API 金鑰、團隊、工作階段以及稽核日誌。"
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: bd2edae95796
+i18n_output_hash: e1724bb91667
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ SnapOtter 內建三種角色、17 項細緻權限，並支援具備可選之每�
 
 ### 停用驗證 {#disabling-authentication}
 
-設定 `AUTH_ENABLED=false` 以完全停用驗證。在此模式下，所有請求都會使用一個具備 `admin` 角色的合成匿名使用者。不需要登入。
+設定 `AUTH_ENABLED=false` 可完全停用驗證。在此模式下，每個要求都以合成匿名使用者執行，其角色來自 `ANONYMOUS_ROLE`（預設 `admin`）。若為公開執行個體，請設定像 `user` 這樣的受限角色：訪客可以執行工具，但共用檔案庫會關閉，執行個體設定則依該角色的權限。兩種情況下都不需要登入。
 
 ::: warning 
-停用驗證會授予任何能連上該執行個體的人完整的管理員存取權。僅在受信任的環境中使用。
+將 `ANONYMOUS_ROLE` 保留為 `admin` 會授予任何能連上該執行個體的人完整的管理員權限。請僅在受信任的網路中使用。受限角色仍共用同一個身分，無法區分訪客；因此檔案庫會保持關閉。
 :::
 
 ## 內建角色 {#built-in-roles}

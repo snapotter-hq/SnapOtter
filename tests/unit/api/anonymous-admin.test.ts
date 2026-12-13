@@ -30,6 +30,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
 vi.mock("../../../apps/api/src/config.js", () => ({
   env: {
     AUTH_ENABLED: false,
+    ANONYMOUS_ROLE: "admin",
     DEFAULT_USERNAME: "admin",
     DEFAULT_PASSWORD: "Adminpass1",
     SKIP_MUST_CHANGE_PASSWORD: false,

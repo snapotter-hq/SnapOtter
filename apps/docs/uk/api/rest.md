@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: 00a7a9da6483
-i18n_provenance: human
-i18n_output_hash: 803782d0543f
+i18n_source_hash: 1b01f738829d
+i18n_provenance: machine
+i18n_output_hash: 22e8e372767c
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Коли для користувача ввімкнено MFA, `POST /api/auth/login` повертає `{"requiresMfa":true,"mfaToken":"..."}` замість токена сесії. Надішліть цей `mfaToken` разом із кодом TOTP або кодом відновлення на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` повертає `authEnabled` і `ssoEnforced` на кожному екземплярі. OIDC додає `oidcEnabled`, `oidcProviderName` (null, якщо не задано) і `oidcLoginUrl` лише коли OIDC увімкнено. SAML додає `samlEnabled`, `samlProviderName` і `samlLoginUrl` лише коли SAML увімкнено й ліцензовано. `defaultCredentialsActive` присутній лише коли автентифікацію ввімкнено. `ssoEnforced` залишається false, якщо екземпляр не ліцензовано для примусового SSO.
+`GET /api/v1/config/auth` повертає `authEnabled`, `libraryEnabled` і `ssoEnforced` на кожному екземплярі. OIDC додає `oidcEnabled`, `oidcProviderName` (null, якщо не задано) і `oidcLoginUrl` лише коли OIDC увімкнено. SAML додає `samlEnabled`, `samlProviderName` і `samlLoginUrl` лише коли SAML увімкнено й ліцензовано. `defaultCredentialsActive` присутній лише коли автентифікацію ввімкнено. `ssoEnforced` залишається false, якщо екземпляр не ліцензовано для примусового SSO. `libraryEnabled` має значення false на екземплярі без входу, обмежена анонімна роль якого не має спільної бібліотеки файлів. `anonymousRole` та `anonymousPermissions` з'являються лише коли автентифікацію вимкнено, щоб веб-застосунок знав справжню роль синтетичного користувача та його права.
 
 ### Дозволи {#permissions}
 

@@ -1,8 +1,8 @@
 ---
 description: "Beheer gebruikers, ingebouwde en aangepaste rollen, permissies, API-sleutels, teams, sessies en het auditlogboek in SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: 026bcb49623a
 i18n_provenance: machine
-i18n_output_hash: 93b3b02d52ba
+i18n_output_hash: 04545bb2e03d
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Gebruikers kunnen zich authenticeren via verschillende methoden:
 
 ### Authenticatie uitschakelen {#disabling-authentication}
 
-Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus wordt een synthetische anonieme gebruiker met de rol `admin` gebruikt voor alle verzoeken. Er is geen aanmelding vereist.
+Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus draait elk verzoek als een synthetische anonieme gebruiker wiens rol uit `ANONYMOUS_ROLE` komt (standaard `admin`). Gebruik voor een openbare instantie een beperkte rol zoals `user`: bezoekers kunnen tools uitvoeren, maar de gedeelde bestandsbibliotheek staat uit en de instantie-instellingen volgen de rechten van de rol. Aanmelden is in beide gevallen niet nodig.
 
 ::: warning 
-Het uitschakelen van authenticatie geeft volledige beheerderstoegang aan iedereen die de instantie kan bereiken. Gebruik dit alleen in vertrouwde omgevingen.
+Als `ANONYMOUS_ROLE` op `admin` blijft, krijgt iedereen die de instantie kan bereiken volledige beheerderstoegang. Gebruik dat alleen op een vertrouwd netwerk. Een beperkte rol deelt nog steeds één identiteit en kan bezoekers dus niet onderscheiden; daarom blijft de bibliotheek uit.
 :::
 
 ## Ingebouwde rollen {#built-in-roles}

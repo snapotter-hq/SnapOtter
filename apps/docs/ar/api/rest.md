@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 00a7a9da6483
-i18n_provenance: human
-i18n_output_hash: faab1a87d468
+i18n_source_hash: 1b01f738829d
+i18n_provenance: machine
+i18n_output_hash: f15ec10c2ee4
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
 
-يعيد `GET /api/v1/config/auth` القيمتين `authEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO.
+يعيد `GET /api/v1/config/auth` القيمتين `authEnabled`, `libraryEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO. تكون `libraryEnabled` مساوية لـ false على نسخة بلا تسجيل دخول لا يملك دورها المجهول المقيد مكتبة ملفات مشتركة. تظهر `anonymousRole` و`anonymousPermissions` فقط عند تعطيل المصادقة، ليعرف تطبيق الويب الدور الحقيقي للمستخدم الاصطناعي وصلاحياته.
 
 ### الأذونات {#permissions}
 

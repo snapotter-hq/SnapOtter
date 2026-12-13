@@ -11,6 +11,10 @@ const processor = vi.hoisted(() => ({
   downloadUrl: null as string | null,
 }));
 
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ libraryEnabled: true }),
+}));
+
 vi.mock("@/hooks/use-tool-processor", () => ({
   useToolProcessor: () => ({
     processFiles: processor.processFiles,

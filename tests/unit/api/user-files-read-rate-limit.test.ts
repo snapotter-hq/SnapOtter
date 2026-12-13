@@ -84,6 +84,7 @@ async function buildApp(perMinute: number) {
   vi.doMock("../../../apps/api/src/permissions.js", () => ({
     hasEffectivePermission: async () => true,
     requireFileAccess: async () => ({ id: "user-1", username: "alice", role: "admin" }),
+    requireLibraryAccess: async () => ({ id: "user-1", username: "alice", role: "admin" }),
   }));
 
   const [{ userFileRoutes }, { rateLimitMax }] = await Promise.all([

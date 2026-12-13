@@ -50,6 +50,8 @@ function handlerKeys(): string[] {
 }
 
 const CONDITIONAL_KEYS = [
+  "anonymousPermissions",
+  "anonymousRole",
   "oidcEnabled",
   "oidcProviderName",
   "oidcLoginUrl",

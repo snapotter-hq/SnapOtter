@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 80c1a913d858
+i18n_source_hash: d11401e9c526
 i18n_provenance: machine
-i18n_output_hash: b0268ffde2a0
+i18n_output_hash: 89932b3ab36a
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ De twee booleans hieronder accepteren alleen `true` en `false`. Al het andere, `
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien, waardoor elk verzoek beheerdersrechten krijgt. Beperk dat dus tot een vertrouwd netwerk. |
+| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien. De bezoeker draait dan als de geconfigureerde anonieme rol, standaard admin, dus beperk die standaard tot een vertrouwd netwerk. |
+| `ANONYMOUS_ROLE` | `admin` | Rol die de synthetische anonieme gebruiker krijgt terwijl authenticatie uit staat. De standaard `admin` behoudt volledige toegang voor elk verzoek, het historische gedrag. Een beperkte rol zoals `user` kan tools uitvoeren, maar kan geen instantie-instellingen wijzigen of gebruikers beheren, en de gedeelde bestandsbibliotheek staat uit zodat bezoekers nooit elkaars bestanden zien. De rol moet bestaan en `tools:use` en `files:own` behouden, anders kunnen bezoekers niets uitvoeren. |
 | `DEFAULT_USERNAME` | `admin` | Gebruikersnaam voor het eerste beheerdersaccount. Wordt alleen bij de eerste start gebruikt. |
 | `DEFAULT_PASSWORD` | `admin` | Wachtwoord voor het eerste beheerdersaccount. Wijzig dit na de eerste login. |
 | `MAX_USERS` | `0` (onbeperkt) | Maximaal aantal geregistreerde gebruikersaccounts. Stel in op 0 voor onbeperkt. |

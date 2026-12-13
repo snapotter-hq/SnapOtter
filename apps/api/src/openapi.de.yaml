@@ -9571,7 +9571,7 @@ paths:
       description: |-
         Prüfen, ob die Authentifizierung auf dieser Instanz aktiviert ist. Öffentlicher Endpunkt, den das Frontend nutzt, um den Login-Ablauf zu bestimmen.
 
-        `authEnabled` und `ssoEnforced` sind immer vorhanden. Die OIDC-Schlüssel (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) erscheinen nur, wenn OIDC aktiviert ist; `oidcProviderName` ist null, wenn kein Anbietername gesetzt ist. Die SAML-Schlüssel (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) erscheinen nur, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` erscheint nur, wenn die Authentifizierung aktiviert ist. `ssoEnforced` ist false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist.
+        `authEnabled`, `libraryEnabled` und `ssoEnforced` sind immer vorhanden. Die OIDC-Schlüssel (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) erscheinen nur, wenn OIDC aktiviert ist; `oidcProviderName` ist null, wenn kein Anbietername gesetzt ist. Die SAML-Schlüssel (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) erscheinen nur, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` erscheint nur, wenn die Authentifizierung aktiviert ist. `ssoEnforced` ist false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist. `libraryEnabled` ist false auf einer No-Login-Instanz, deren eingeschränkte anonyme Rolle keine gemeinsame Dateibibliothek hat. `anonymousRole` und `anonymousPermissions` erscheinen nur, wenn die Authentifizierung deaktiviert ist, damit die Web-App die echte Rolle und die Berechtigungen des synthetischen Benutzers kennt.
       security: []
       responses:
         '200':
@@ -9582,10 +9582,19 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  libraryEnabled:
+                    type: boolean
+                  anonymousRole:
+                    type: string
+                  anonymousPermissions:
+                    type: array
+                    items:
+                      type: string
                   oidcEnabled:
                     type: boolean
                   oidcProviderName:
@@ -9606,6 +9615,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -33632,9 +33642,9 @@ x-i18n:
       provenance: machine
       outputHash: b88fec13d49c
     paths./api/v1/config/auth.get.description:
-      sourceHash: 3e372f99b08b
+      sourceHash: afae8131ae25
       provenance: machine
-      outputHash: 1c0b2fee85ea
+      outputHash: 6d58f7a886e0
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

@@ -115,13 +115,13 @@ describe("system health section", () => {
   });
 
   it("appears in the settings dialog only with system:health", async () => {
-    mockAuth([]);
+    mockAuth(["settings:read"]);
     const view = render(<SettingsDialog open onClose={() => {}} />);
     await screen.findByText("testuser");
 
     expect(screen.queryByRole("button", { name: en.settings.nav.systemHealth })).toBeNull();
 
-    mockAuth(["system:health"]);
+    mockAuth(["settings:read", "system:health"]);
     view.rerender(<SettingsDialog open onClose={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: en.settings.nav.systemHealth }));

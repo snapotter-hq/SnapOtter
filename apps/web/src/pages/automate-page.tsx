@@ -41,6 +41,7 @@ import { AppLayout } from "@/components/layout/app-layout";
 import { PipelineBuilder } from "@/components/tools/pipeline-builder";
 import { ToolPalette } from "@/components/tools/tool-palette";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -214,6 +215,7 @@ function AutomatePageContent({
 
   const { processSingle, processAll, processing, error, progress } = usePipelineProcessor();
   const { allowIntake } = useIntakeGuard();
+  const { libraryEnabled } = useAuth();
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
   const isMobile = useMobile();
@@ -409,9 +411,9 @@ function AutomatePageContent({
   }, [savedPipelines.length]);
 
   const handleOpenLibrary = useCallback(() => {
-    if (!allowIntake()) return;
+    if (!libraryEnabled || !allowIntake()) return;
     setLibraryModalOpen(true);
-  }, [allowIntake]);
+  }, [allowIntake, libraryEnabled]);
 
   const handleLibraryImport = useCallback(
     (imported: File[]) => {
@@ -993,14 +995,16 @@ function AutomatePageContent({
                   currentFiles={files}
                   fileFilter={() => true}
                 />
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
-                >
-                  <FolderOpen className="h-4 w-4" />
-                  {t.automate.importFromLibrary}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
+                  >
+                    <FolderOpen className="h-4 w-4" />
+                    {t.automate.importFromLibrary}
+                  </button>
+                )}
               </div>
             )}
 
@@ -1017,13 +1021,15 @@ function AutomatePageContent({
                 >
                   {t.automate.addButton}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong"
-                >
-                  {t.automate.libraryButton}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong"
+                  >
+                    {t.automate.libraryButton}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleClearFiles}
@@ -1397,14 +1403,16 @@ function AutomatePageContent({
                 >
                   {t.automate.addButton}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                >
-                  <FolderOpen className="h-3 w-3" />
-                  {t.automate.libraryButton}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                  >
+                    <FolderOpen className="h-3 w-3" />
+                    {t.automate.libraryButton}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleClearFiles}
@@ -1418,14 +1426,16 @@ function AutomatePageContent({
                 <span className="text-xs text-muted-foreground italic">
                   {t.automate.noFilesLoaded}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                >
-                  <FolderOpen className="h-3 w-3" />
-                  {t.automate.importFromLibrary}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                  >
+                    <FolderOpen className="h-3 w-3" />
+                    {t.automate.importFromLibrary}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -1673,14 +1683,16 @@ function AutomatePageContent({
                             fileFilter={() => true}
                           />
                         </div>
-                        <button
-                          type="button"
-                          onClick={handleOpenLibrary}
-                          className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
-                        >
-                          <FolderOpen className="h-4 w-4" />
-                          {t.automate.importFromLibrary}
-                        </button>
+                        {libraryEnabled && (
+                          <button
+                            type="button"
+                            onClick={handleOpenLibrary}
+                            className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
+                          >
+                            <FolderOpen className="h-4 w-4" />
+                            {t.automate.importFromLibrary}
+                          </button>
+                        )}
                       </div>
                     )}
 

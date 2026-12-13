@@ -49,6 +49,9 @@ const mocks = vi.hoisted(() => ({
   requireFileAccess: vi.fn(() =>
     Promise.resolve({ id: "user-1", username: "alice", role: "admin" }),
   ),
+  requireLibraryAccess: vi.fn(() =>
+    Promise.resolve({ id: "user-1", username: "alice", role: "admin" }),
+  ),
   hasEffectivePermission: vi.fn(() => Promise.resolve(true)),
   auditFn: vi.fn(() => Promise.resolve()),
   validateImageBuffer: vi.fn<
@@ -198,6 +201,7 @@ vi.mock("../../../apps/api/src/lib/quota.js", () => ({
 vi.mock("../../../apps/api/src/permissions.js", () => ({
   hasEffectivePermission: mocks.hasEffectivePermission,
   requireFileAccess: mocks.requireFileAccess,
+  requireLibraryAccess: mocks.requireLibraryAccess,
 }));
 
 vi.mock("../../../apps/api/src/lib/library-cleanup.js", () => ({

@@ -1,6 +1,7 @@
 import { FolderOpen, LayoutGrid, Settings as SettingsIcon, Workflow } from "lucide-react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { ImageEditIcon } from "../common/image-edit-icon";
 
 interface MobileBottomNavProps {
@@ -9,6 +10,9 @@ interface MobileBottomNavProps {
 
 export function MobileBottomNav({ onSettingsClick }: MobileBottomNavProps) {
   const { t } = useTranslation();
+  const { hasPermission, libraryEnabled } = useAuth();
+  // Settings follows the settings:read permission, not the auth flag (#778).
+  const showSettings = onSettingsClick !== undefined && hasPermission("settings:read");
 
   return (
     <nav
@@ -18,8 +22,10 @@ export function MobileBottomNav({ onSettingsClick }: MobileBottomNavProps) {
       <MobileNavItem icon={LayoutGrid} label={t.appLayout.mobileNavTools} href="/" />
       <MobileNavItem icon={Workflow} label={t.appLayout.mobileNavAutomate} href="/automate" />
       <MobileNavItem icon={ImageEditIcon} label={t.appLayout.mobileNavEditor} href="/editor" />
-      <MobileNavItem icon={FolderOpen} label={t.appLayout.mobileNavFiles} href="/files" />
-      {onSettingsClick && (
+      {libraryEnabled && (
+        <MobileNavItem icon={FolderOpen} label={t.appLayout.mobileNavFiles} href="/files" />
+      )}
+      {showSettings && (
         <button
           type="button"
           onClick={onSettingsClick}

@@ -58,6 +58,7 @@ resolve_file_env SNAPOTTER_LICENSE_KEY
 # Apply auth defaults at runtime so they are never baked into image layers.
 # Users can override any of these via -e flags at docker run time.
 export AUTH_ENABLED="${AUTH_ENABLED:-true}"
+export ANONYMOUS_ROLE="${ANONYMOUS_ROLE:-admin}"
 export DEFAULT_USERNAME="${DEFAULT_USERNAME:-admin}"
 export DEFAULT_PASSWORD="${DEFAULT_PASSWORD:-admin}"
 
