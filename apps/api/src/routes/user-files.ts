@@ -1130,7 +1130,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    * global limiter: a route limit would replace it with a fixed cap (#5623).
    */
   app.post("/api/v1/files/restore", async (request: FastifyRequest, reply: FastifyReply) => {
-    const user = await requireFileAccess(request, reply);
+    const user = await requireLibraryAccess(request, reply);
     if (!user) return reply;
 
     const parsed = deleteFilesSchema.safeParse(request.body);
