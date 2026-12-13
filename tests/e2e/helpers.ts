@@ -526,6 +526,7 @@ export async function touchDragCropHandle(page: Page, fraction: number): Promise
 export type AppVersionMask = Pick<PageAssertionsToHaveScreenshotOptions, "mask" | "stylePath">;
 
 const APP_VERSION_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "app-version-mask.css");
+const JOBS_TRAY_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "jobs-tray-mask.css");
 
 export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionMask> {
   const version = scope.getByTestId("app-version");
@@ -534,6 +535,26 @@ export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionM
     'the app version (data-testid="app-version") is missing, so the screenshot can no longer mask it',
   ).toBeVisible();
   return { mask: [version], stylePath: APP_VERSION_STYLESHEET };
+}
+
+// ---------------------------------------------------------------------------
+// hideJobsTrayBadge(): screenshot options that drop the shared jobs badge (#6213)
+// ---------------------------------------------------------------------------
+// The badge counts queued or processing jobs for the one admin every spec
+// shares, and gui-visual-desktop starts a real compress run, so a shot taken
+// while another worker's run is in flight picks up its "1" (#6213). That is
+// server state, not tool layout, and no baseline contains it. jobs-tray-mask.css
+// hides it for the duration of the screenshot; appending to an existing
+// stylePath keeps maskAppVersion()'s stylesheet applied too.
+export function hideJobsTrayBadge(
+  options: PageAssertionsToHaveScreenshotOptions = {},
+): PageAssertionsToHaveScreenshotOptions {
+  const existing = options.stylePath
+    ? Array.isArray(options.stylePath)
+      ? options.stylePath
+      : [options.stylePath]
+    : [];
+  return { ...options, stylePath: [...existing, JOBS_TRAY_STYLESHEET] };
 }
 
 export { expect };

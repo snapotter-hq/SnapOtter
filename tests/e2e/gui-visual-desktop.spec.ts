@@ -3,6 +3,7 @@ import {
   type AppVersionMask,
   expect,
   expectNoPinnedSection,
+  hideJobsTrayBadge,
   hideServerRecentTools,
   maskAppVersion,
   openSettings,
@@ -160,7 +161,7 @@ async function takeThemedScreenshots(
   // applies to a full-page screenshot. `extra` carries masks, such as
   // maskAppVersion()'s.
   const subject = target ?? page;
-  const opts = target ? { ...extra } : { fullPage: false, ...extra };
+  const opts = hideJobsTrayBadge(target ? { ...extra } : { fullPage: false, ...extra });
 
   // Light theme
   await setTheme(page, "light");
