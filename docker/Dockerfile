@@ -353,12 +353,15 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # Pin tags to a stable upstream series; release digests provide artifact provenance.
 # ============================================
 FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 AS base-linux-arm64
-# CUDA base must match the remaining GPU AI bundles' torch/onnxruntime wheels
-# (cu126) and the libcublas-12-6 install below. It also sets the NVIDIA_REQUIRE_CUDA
-# driver gate enforced by nvidia-container-toolkit at container start: a 12.6 base
-# needs driver R560+, vs 12.9 which needs R575+ and fails to start on common
-# production drivers (e.g. 570.x / CUDA 12.8). Keep this at 12.6.x.
-FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356 AS base-linux-amd64
+# CUDA base must match the GPU AI bundles' torch/onnxruntime wheels (cu128) and
+# the libcublas-12-8 install below. CUDA 12.8 is the first toolkit whose cuBLAS
+# and cuFFT ship Blackwell (sm_100/sm_120) kernels, and PyTorch's 2.7.0+cu128
+# wheels carry sm_120 SASS. This also sets NVIDIA_REQUIRE_CUDA, the driver gate
+# nvidia-container-toolkit enforces at container start: the 12.8 GA toolkit
+# ships with driver R570.26 and Blackwell needs R570+ regardless, while a 12.9
+# base raises the floor to R575 and fails to start on common 570.x production
+# drivers. Keep this at 12.8.x; dependabot blocks 12.9+.
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc AS base-linux-amd64
 
 # Node.js donor: provides Node binaries for both Ubuntu runtime images without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
@@ -452,8 +455,8 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
     && install-image-codecs.sh all \
-    && if apt-cache show libcublas-12-6 >/dev/null 2>&1; then \
-         apt-get install -y --no-install-recommends libcublas-12-6; \
+    && if apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
+         apt-get install -y --no-install-recommends libcublas-12-8; \
        fi \
     && case "$TARGETARCH" in \
          amd64) PANDOC_ARCH=amd64; PANDOC_SHA256=d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf ;; \

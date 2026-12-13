@@ -237,12 +237,15 @@ describe("Dockerfile build args", () => {
     );
   });
 
-  it("keeps the amd64 CUDA base on the cu126 runtime family", () => {
+  it("keeps the amd64 CUDA base on the cu128 runtime family for Blackwell", () => {
     const baseLine = dockerfile
       .split(/\r?\n/)
       .find((line) => line.includes(" AS base-linux-amd64"));
 
-    expect(baseLine).toContain("nvidia/cuda:12.6.");
+    // CUDA 12.8 is the first toolkit with sm_120 kernels and matches the
+    // cu128 torch/torchvision pins in docker/feature-manifest.json. CUDA 12.9
+    // raises the driver floor to R575, which strands common 570.x hosts.
+    expect(baseLine).toContain("nvidia/cuda:12.8.");
     expect(baseLine).toContain("cudnn-runtime-ubuntu24.04");
     expect(baseLine).not.toContain("nvidia/cuda:12.9.");
   });
