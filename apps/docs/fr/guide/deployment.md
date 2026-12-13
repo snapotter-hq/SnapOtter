@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: fa92d404c11c
+i18n_output_hash: 44d3ecb13bf5
 i18n_hash_version: 2
 ---
 
@@ -280,7 +280,7 @@ Vous tournez sur la partie basse de ces paliers (un Pi, un vieux portable, un VP
 | Palier | Cas d'usage | CPU | RAM | GPU | Stockage |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Outils sans IA (image, fichiers, PDF léger) plus l'OCR rapide et la détection de visages intégrés ; un seul utilisateur ; petits lots | 2 cœurs | 2 Go | Aucun | ~7 Go |
-| Recommandé | Les cinq modalités, y compris vidéo, PDF et bundles d'IA standard sur CPU ; lots ; quelques utilisateurs | 4 cœurs | 4 Go (8 Go pour l'inpainting HQ) | Aucun | ~25 Go |
+| Recommandé | Les cinq modalités, y compris vidéo, PDF et bundles d'IA standard sur CPU ; lots ; quelques utilisateurs | 4 cœurs | 4 Go (8 Go pour l'inpainting HQ) | Aucun | ~27 Go |
 | Complet | Tout à pleine vitesse, y compris l'IA sur GPU ; gros lots ; nombreux utilisateurs | 6-8 cœurs | 8 Go | NVIDIA 8 Go+ de VRAM (12 Go confortable) | ~35 Go |
 
 **Architecture : 64 bits uniquement** (`linux/amd64` ou `linux/arm64`). SnapOtter fonctionne nativement sur les serveurs Intel/AMD, les Mac Apple Silicon et les cartes ARM 64 bits, y compris les **Raspberry Pi 4 et 5** (4-8 Go). Il ne fonctionne **pas** sur ARM 32 bits (`armv7`/`armhf`), car aucune image n'est construite pour cette architecture, ni sur les cartes de classe 512 Mo comme le Pi Zero, qui sont sous le seuil de mémoire (voir ci-dessous).
@@ -347,8 +347,9 @@ Stockage des packs d'IA optionnels et seuils de mémoire CPU (SnapOtter vérifie
 | Suppression d'arrière-plan | 4-5 Go | 4 Go de RAM hôte (~2,5 Go libres) |
 | Agrandissement + Amélioration des visages + Suppression du bruit | 5-6 Go | 4 Go de RAM hôte (~2,5 Go libres) |
 | Restauration de photos | 4-5 Go | 4 Go de RAM hôte (~3 Go libres) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting haute qualité (`inpaint-hq`) | 5-7 Go | 8 Go de RAM hôte (~6 Go libres) |
-| **Tous les bundles** | **~25 Go installés** | **4 Go (8 Go avec `inpaint-hq`)** |
+| **Tous les bundles** | **~27 Go installés** | **4 Go (8 Go avec `inpaint-hq`)** |
 
 L'OCR rapide est intégré à l'image via Tesseract, ajoute environ 25 MiB et ne nécessite ni le pack d'OCR optionnel ni ses 4 GiB de mémoire. Le mode rapide prend en charge `auto`, `en`, `de`, `es`, `fr`, `zh` et `ja`, mais pas le coréen (`ko`) ni l'arabe (`ar`). Ces deux langues utilisent `balanced` ou `best` et nécessitent donc le pack précis. Le pack précis est disponible dans les conteneurs Linux officiels amd64 et arm64 et exécute ONNX Runtime sur CPU. Les hôtes NVIDIA utilisent ce même runtime d'OCR sur CPU, l'OCR ne dépend donc ni de la version de CUDA ni de l'architecture du GPU. Le runtime précis exige au moins 4 GiB de mémoire effective : la limite cgroup configurée du conteneur, sinon la mémoire de l'hôte. SnapOtter rejette les systèmes sous ce minimum de compatibilité signé avant de télécharger le pack. L'installation du pack précis est aussi rejetée sur les archives bare-metal/précompilées dont la libc et l'ABI Python ne peuvent pas être garanties. Sur ces hôtes non pris en charge, l'OCR du coréen et de l'arabe renvoie une erreur d'incompatibilité explicite et ne bascule jamais silencieusement vers le mode rapide. Une demande explicite en mode rapide pour le coréen renvoie `FEATURE_INCOMPATIBLE` avec la raison `fast-korean-unsupported` avant la mise en file de la tâche.
 

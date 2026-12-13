@@ -2997,6 +2997,102 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/alt-text:
+    post:
+      operationId: altText
+      tags:
+        - Image
+      summary: Создать описание изображения
+      description: |
+        Описывает изображение одной фразой для атрибута `alt`. Локально запускает модель подписей Salesforce BLIP и возвращает обычный текст.
+        Требует пакет `blip-image-captioning`. Подписи создаёт модель, поэтому проверьте их перед публикацией.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл изображения для описания
+                settings:
+                  type: string
+                  description: |
+                    Строка JSON с параметрами:
+                    - `length` (строка, по умолчанию "short") - Одно из: short, medium, detailed
+                    - `style` (строка, по умолчанию "neutral") - Одно из: neutral, descriptive
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Необязательный ID задачи, передаваемый клиентом, для отслеживания прогресса через SSE
+            example:
+              file: photo.jpg
+              settings: '{"length":"short","style":"neutral"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Принято в асинхронную обработку. Отслеживайте прогресс через SSE по адресу /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статуса задачи (то же значение, что и statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Недопустимые данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Функция не установлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Ошибка обработки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/enhance-faces:
     post:
       operationId: enhanceFaces
@@ -33240,6 +33336,14 @@ x-i18n:
       sourceHash: 04d7dc54396a
       provenance: machine
       outputHash: b6a82d055a96
+    paths./api/v1/tools/image/alt-text.post.summary:
+      sourceHash: 203d9de216b1
+      provenance: machine
+      outputHash: 3c35a5fa3380
+    paths./api/v1/tools/image/alt-text.post.description:
+      sourceHash: fa49e38a3647
+      provenance: machine
+      outputHash: 8ba842f1dbb9
     paths./api/v1/tools/image/enhance-faces.post.summary:
       sourceHash: 74f27131fec9
       provenance: machine
@@ -37641,6 +37745,42 @@ x-i18n:
       provenance: machine
       outputHash: 1acfb03cbab5
     ptr:/paths/~1api~1v1~1tools~1image~1colorize/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: dea70993e963
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 9f9a592562c8
+      provenance: machine
+      outputHash: 16b4c4d3e2e0
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 4b986ca22ce3
+      provenance: machine
+      outputHash: 3b4b8b97d5f9
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: b811afebb36f
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: f7bd62bff809
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: c1d050e79827
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: eb22ded67683
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 1acfb03cbab5
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: dea70993e963

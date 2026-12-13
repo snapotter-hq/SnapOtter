@@ -2996,6 +2996,102 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/alt-text:
+    post:
+      operationId: altText
+      tags:
+        - Image
+      summary: 대체 텍스트 생성
+      description: |
+        이미지를 `alt` 속성용으로 한 문장으로 설명합니다. Salesforce BLIP 캡션 모델을 로컬에서 실행하고 일반 텍스트를 반환합니다.
+        `blip-image-captioning` 기능 번들이 필요합니다. 설명은 모델이 생성하므로 게시 전에 검토하세요.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 설명할 이미지 파일
+                settings:
+                  type: string
+                  description: |
+                    옵션이 포함된 JSON 문자열:
+                    - `length` (문자열, 기본값 "short") - short, medium, detailed 중 하나
+                    - `style` (문자열, 기본값 "neutral") - neutral, descriptive 중 하나
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
+            example:
+              file: photo.jpg
+              settings: '{"length":"short","style":"neutral"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 비동기 처리를 위해 접수되었습니다. /api/v1/jobs/{jobId}/progress의 SSE로 진행 상황을 확인하세요.
+          headers:
+            Location:
+              description: 작업의 상태 URL입니다(statusUrl과 같은 값).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 기능이 설치되지 않음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 처리 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/enhance-faces:
     post:
       operationId: enhanceFaces
@@ -33232,6 +33328,14 @@ x-i18n:
       sourceHash: 04d7dc54396a
       provenance: machine
       outputHash: 56e1ca3de258
+    paths./api/v1/tools/image/alt-text.post.summary:
+      sourceHash: 203d9de216b1
+      provenance: machine
+      outputHash: ac2c752f62c5
+    paths./api/v1/tools/image/alt-text.post.description:
+      sourceHash: fa49e38a3647
+      provenance: machine
+      outputHash: 25a32cf594e3
     paths./api/v1/tools/image/enhance-faces.post.summary:
       sourceHash: 74f27131fec9
       provenance: machine
@@ -37633,6 +37737,42 @@ x-i18n:
       provenance: machine
       outputHash: cc726d28e961
     ptr:/paths/~1api~1v1~1tools~1image~1colorize/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 5b493f828da9
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 9f9a592562c8
+      provenance: machine
+      outputHash: e080a39b44bf
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 4b986ca22ce3
+      provenance: machine
+      outputHash: 6e1198422d62
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 3eb524f67cf4
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 9d141b18482d
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 518ec26a4f6d
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: cc726d28e961
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 5b493f828da9

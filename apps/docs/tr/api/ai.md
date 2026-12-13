@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 8113907cbbdf
 i18n_provenance: machine
-i18n_output_hash: 412510503c12
+i18n_output_hash: 6818f77298ae
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA, onu destekleyen çalışma zamanları tarafından otomatik olarak a
 
 VA-API, Quick Sync veya OpenCL üzerinden Intel/AMD iGPU hızlandırma bugün AI çıkarımı için desteklenmiyor. `/dev/dri` öğesini bir konteynere eşlemek, CUDA yeteneğine sahip bir NVIDIA GPU mevcut olmadıkça bu Python sidecar araçlarını hızlandırmaz.
 
-Dört modalite (image, audio, video, document) genelinde 19 Python sidecar AI aracı, artı isteğe bağlı AI yetenekleri olan 2 araç. Tüm modeller yerel olarak çalışır; ilk model indirmesinden sonra internet gerekmez.
+Dört modalite (image, audio, video, document) genelinde 20 Python sidecar AI aracı, artı isteğe bağlı AI yetenekleri olan 2 araç. Tüm modeller yerel olarak çalışır; ilk model indirmesinden sonra internet gerekmez.
 
 ## Mimari {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB boş) | LaMa inpainting/outpainting ve DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB boş) | Stable Diffusion 1.5 yüksek kaliteli inpainting | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB boş) | RealESRGAN, GFPGAN / CodeFormer, gürültü giderme | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB boş) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB boş) | çizik onarımı ve restorasyon hattı | restore-photo |
 | `ocr` | ~208-234 MiB indirme / ~409-488 MiB kurulu | Yapılandırılmış 4 GiB etkin bellek (`fast` 2 GB ile çalışır) | İsteğe bağlı RapidOCR 3.9.1, ONNX Runtime 1.20.1 ve sabitlenmiş PP-OCR modelleri | ocr, ocr-pdf (yalnızca `balanced` ve `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB boş) | faster-whisper konuşmadan metne modelleri | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Settings, AI Features bölümünde, ana bilgisayarın çalıştırabildiği her 
 
 Önce disk bütçesini ayırın. Paketler kurulduğunda birlikte yaklaşık 20-25 GB yer kaplar ve imajın içine değil, veri biriminde `/data/ai` dizinine inerler; böylece `docker compose down` ve konteynerin yeniden oluşturulmasından sonra da kalırlar. Bunları yükseltme başına değil, ana bilgisayar başına bir kez yüklersiniz.
 
-Kimsenin hiçbir şeye tıklamayacağı gözetimsiz sağlama için, her paketi bir yönetici API anahtarıyla yükleme uç noktasına POST edin. Sunucu bunları sıraya koyar, bu yüzden sekizini de beklemeden gönderin:
+Kimsenin hiçbir şeye tıklamayacağı gözetimsiz sağlama için, her paketi bir yönetici API anahtarıyla yükleme uç noktasına POST edin. Sunucu bunları sıraya koyar, bu yüzden dokuzunu da beklemeden gönderin:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 8113907cbbdf
 i18n_provenance: machine
-i18n_output_hash: 399ff4ca6a8f
+i18n_output_hash: c2e2270f1e51
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA được tự động phát hiện và sử dụng bởi các thời
 
 Hiện chưa hỗ trợ tăng tốc iGPU Intel/AMD qua VA-API, Quick Sync hay OpenCL cho suy luận AI. Việc ánh xạ `/dev/dri` vào container không tăng tốc các công cụ sidecar Python này trừ khi có một GPU NVIDIA hỗ trợ CUDA.
 
-19 công cụ AI sidecar Python trên bốn phương thức (ảnh, âm thanh, video, tài liệu), cộng thêm 2 công cụ có khả năng AI tùy chọn. Mọi mô hình đều chạy cục bộ, không cần internet sau khi tải mô hình lần đầu.
+20 công cụ AI sidecar Python trên bốn phương thức (ảnh, âm thanh, video, tài liệu), cộng thêm 2 công cụ có khả năng AI tùy chọn. Mọi mô hình đều chạy cục bộ, không cần internet sau khi tải mô hình lần đầu.
 
 ## Kiến trúc {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Hầu hết các công cụ AI đều yêu cầu một hoặc nhiều gói tính
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB trống) | inpainting/outpainting LaMa và DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB trống) | Inpainting chất lượng cao Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB trống) | RealESRGAN, GFPGAN / CodeFormer, khử nhiễu | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB trống) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB trống) | quy trình sửa vết xước và phục chế | restore-photo |
 | `ocr` | ~208-234 MiB khi tải xuống / ~409-488 MiB khi cài đặt | 4 GiB bộ nhớ hiệu dụng theo cấu hình (`fast` chạy trên 2 GB) | Tùy chọn RapidOCR 3.9.1, ONNX Runtime 1.20.1 và các mẫu PP-OCR được ghim | ocr, ocr-pdf (chỉ `balanced` và `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB trống) | mô hình chuyển giọng nói thành văn bản faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Trong **Cài đặt → Tính năng AI** có nút **Cài đặt tất cả** đ�
 
 Hãy dự trù dung lượng đĩa trước. Tổng cộng các gói chiếm khoảng 20-25 GB khi cài đặt, và chúng nằm trong `/data/ai` trên volume dữ liệu chứ không phải trong image, nên chúng vẫn tồn tại sau `docker compose down` và việc tạo lại container. Bạn cài chúng một lần cho mỗi máy chủ, không phải một lần cho mỗi lần nâng cấp.
 
-Khi cung cấp tự động mà không ai sẽ nhấn vào bất cứ thứ gì, hãy POST từng gói đến endpoint cài đặt bằng khóa API quản trị. Máy chủ sẽ xếp hàng chúng, nên hãy gửi cả tám mà không cần chờ:
+Khi cung cấp tự động mà không ai sẽ nhấn vào bất cứ thứ gì, hãy POST từng gói đến endpoint cài đặt bằng khóa API quản trị. Máy chủ sẽ xếp hàng chúng, nên hãy gửi cả chín mà không cần chờ:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

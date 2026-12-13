@@ -2977,6 +2977,102 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/alt-text:
+    post:
+      operationId: altText
+      tags:
+        - Image
+      summary: 生成替代文本
+      description: |
+        用一句话描述图片，供 `alt` 属性使用。在本地运行 Salesforce BLIP 图像描述模型并返回纯文本。
+        需要 `blip-image-captioning` 功能包。描述由模型生成，发布前请检查。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要描述的图片文件
+                settings:
+                  type: string
+                  description: |
+                    包含选项的 JSON 字符串：
+                    - `length`（字符串，默认 "short"）：short、medium、detailed 之一
+                    - `style`（字符串，默认 "neutral"）：neutral、descriptive 之一
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 客户端提供的任务 ID，用于 SSE 进度跟踪
+            example:
+              file: photo.jpg
+              settings: '{"length":"short","style":"neutral"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 已接受异步处理。可通过 SSE 在 /api/v1/jobs/{jobId}/progress 跟踪进度。
+          headers:
+            Location:
+              description: 任务的状态 URL（与 statusUrl 的值相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 功能未安装
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 处理失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/enhance-faces:
     post:
       operationId: enhanceFaces
@@ -33163,6 +33259,14 @@ x-i18n:
       sourceHash: 04d7dc54396a
       provenance: machine
       outputHash: f4ab30dc982d
+    paths./api/v1/tools/image/alt-text.post.summary:
+      sourceHash: 203d9de216b1
+      provenance: machine
+      outputHash: 38ff628449d8
+    paths./api/v1/tools/image/alt-text.post.description:
+      sourceHash: fa49e38a3647
+      provenance: machine
+      outputHash: e3dbcd492bd1
     paths./api/v1/tools/image/enhance-faces.post.summary:
       sourceHash: 74f27131fec9
       provenance: machine
@@ -37564,6 +37668,42 @@ x-i18n:
       provenance: machine
       outputHash: 75f3d90d1b77
     ptr:/paths/~1api~1v1~1tools~1image~1colorize/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: ae173945fb80
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 9f9a592562c8
+      provenance: machine
+      outputHash: dff0037bc315
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 4b986ca22ce3
+      provenance: machine
+      outputHash: 7f459d0b17c6
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: a6e89c20dc2f
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: d6b58248c775
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 581fd6c43aa2
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 75f3d90d1b77
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ae173945fb80

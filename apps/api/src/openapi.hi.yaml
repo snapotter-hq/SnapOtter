@@ -2997,6 +2997,102 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/alt-text:
+    post:
+      operationId: altText
+      tags:
+        - Image
+      summary: ऑल्ट टेक्स्ट बनाएँ
+      description: |
+        छवि को `alt` विशेषता के लिए एक वाक्य में बताता है। Salesforce BLIP कैप्शन मॉडल को स्थानीय रूप से चलाता है और सादा टेक्स्ट लौटाता है।
+        इसके लिए `blip-image-captioning` फ़ीचर बंडल आवश्यक है। कैप्शन मॉडल से बनते हैं, इसलिए प्रकाशन से पहले उनकी समीक्षा करें।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: वर्णन करने के लिए छवि फ़ाइल
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `length` (स्ट्रिंग, डिफ़ॉल्ट "short") - इनमें से एक: short, medium, detailed
+                    - `style` (स्ट्रिंग, डिफ़ॉल्ट "neutral") - इनमें से एक: neutral, descriptive
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE प्रोग्रेस ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
+            example:
+              file: photo.jpg
+              settings: '{"length":"short","style":"neutral"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: एसिंक प्रोसेसिंग के लिए स्वीकृत। /api/v1/jobs/{jobId}/progress पर SSE से प्रगति देखें।
+          headers:
+            Location:
+              description: इस job के लिए status URL (statusUrl के समान मान)।
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: फ़ीचर इंस्टॉल नहीं है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: प्रोसेसिंग विफल
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/enhance-faces:
     post:
       operationId: enhanceFaces
@@ -33234,6 +33330,14 @@ x-i18n:
       sourceHash: 04d7dc54396a
       provenance: machine
       outputHash: 6b81407f591e
+    paths./api/v1/tools/image/alt-text.post.summary:
+      sourceHash: 203d9de216b1
+      provenance: machine
+      outputHash: ac6869f06036
+    paths./api/v1/tools/image/alt-text.post.description:
+      sourceHash: fa49e38a3647
+      provenance: machine
+      outputHash: ee87f078594b
     paths./api/v1/tools/image/enhance-faces.post.summary:
       sourceHash: 74f27131fec9
       provenance: machine
@@ -37635,6 +37739,42 @@ x-i18n:
       provenance: machine
       outputHash: e163c093596e
     ptr:/paths/~1api~1v1~1tools~1image~1colorize/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: c00ddf368708
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 9f9a592562c8
+      provenance: machine
+      outputHash: d45bee7269e7
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 4b986ca22ce3
+      provenance: machine
+      outputHash: 7123e4b463f1
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 1e2c73f9659e
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 6c6c1e8a1e72
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 0e3e8d2efb12
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: e163c093596e
+    ptr:/paths/~1api~1v1~1tools~1image~1alt-text/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: c00ddf368708

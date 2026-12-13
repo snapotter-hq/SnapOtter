@@ -333,6 +333,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "alt-text",
+    name: "AI Alt Text",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "compare",
     name: "Image Compare",
     section: "image",

@@ -45,13 +45,14 @@ describe("Feature manifest structure", () => {
     expect(manifest.basePackages).toBeInstanceOf(Array);
   });
 
-  it("all 8 bundles are defined", () => {
-    expect(Object.keys(bundles)).toHaveLength(8);
+  it("all 9 bundles are defined", () => {
+    expect(Object.keys(bundles)).toHaveLength(9);
     expect(bundles["background-removal"]).toBeDefined();
     expect(bundles["face-detection"]).toBeDefined();
     expect(bundles["object-eraser-colorize"]).toBeDefined();
     expect(bundles["inpaint-hq"]).toBeDefined();
     expect(bundles["upscale-enhance"]).toBeDefined();
+    expect(bundles["blip-image-captioning"]).toBeDefined();
     expect(bundles["photo-restoration"]).toBeDefined();
     expect(bundles.ocr).toBeDefined();
     expect(bundles.transcription).toBeDefined();
@@ -560,9 +561,13 @@ describe("Manifest v2 archive fields", () => {
     expect(manifest.bundleRepo).toBe("SnapOtter/feature-bundles");
   });
 
-  it("every legacy v2 bundle has archives with both arch variants", () => {
+  it("every legacy v2 bundle has archives with both arch variants, except one prepared for its first publication", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      // A bundle can land its manifest definition before its first archive is
+      // published (#175). `pendingPublication` makes that state explicit, and
+      // the install path refuses it until the archives are filled in.
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, unknown>;
       expect(archives, `${id} missing archives`).toBeDefined();
       for (const arch of ARCH_VARIANTS) {
@@ -571,9 +576,18 @@ describe("Manifest v2 archive fields", () => {
     }
   });
 
+  it("keeps the pending bundle publishable: no archives and an explicit flag", () => {
+    const pending = Object.entries<Record<string, unknown>>(bundles).filter(
+      ([, bundle]) => bundle.pendingPublication,
+    );
+    expect(pending.map(([id]) => id)).toEqual(["blip-image-captioning"]);
+    expect(pending[0][1].archives).toEqual({});
+  });
+
   it("each legacy v2 archive entry has file, sha256, compressedSize, extractedSize", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         const entry = archives[arch];
@@ -618,6 +632,7 @@ describe("Manifest v2 archive fields", () => {
     const version = manifest.imageVersion;
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         expect(

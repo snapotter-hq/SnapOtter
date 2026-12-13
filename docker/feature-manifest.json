@@ -413,6 +413,45 @@
       "smokeImports": ["torch", "torchvision"],
       "enablesTools": ["upscale", "enhance-faces", "noise-removal"]
     },
+    "blip-image-captioning": {
+      "name": "AI Alt Text",
+      "description": "Describe images for alt text with a local vision-language model",
+      "estimatedSize": "2-3 GB",
+      "pendingPublication": true,
+      "archives": {},
+      "packages": {
+        "common": ["transformers==4.46.3", "safetensors==0.4.5", "huggingface-hub[hf_xet]==0.36.2"],
+        "amd64": [
+          "torch==2.7.0+cu128 torchvision==0.22.0+cu128 --index-url https://download.pytorch.org/whl/cu128"
+        ],
+        "arm64": [
+          "torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu"
+        ]
+      },
+      "pipFlags": {},
+      "postInstall": [],
+      "models": [
+        {
+          "id": "blip-image-captioning-base",
+          "downloadFn": "hf_snapshot",
+          "args": ["Salesforce/blip-image-captioning-base", "blip-image-captioning"],
+          "revision": "82a37760796d32b1411fe092ab5d4e227313294b",
+          "allowPatterns": [
+            "config.json",
+            "preprocessor_config.json",
+            "pytorch_model.bin",
+            "special_tokens_map.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "vocab.txt"
+          ],
+          "path": "blip-image-captioning/pytorch_model.bin",
+          "minSize": 900000000
+        }
+      ],
+      "smokeImports": ["torch", "transformers"],
+      "enablesTools": ["alt-text"]
+    },
     "photo-restoration": {
       "name": "Photo Restoration",
       "description": "Restore old or damaged photos",

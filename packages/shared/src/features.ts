@@ -106,6 +106,14 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     enablesTools: ["upscale", "enhance-faces", "noise-removal"],
     smokeImports: ["torch", "torchvision"],
   },
+  "blip-image-captioning": {
+    id: "blip-image-captioning",
+    name: "AI Alt Text",
+    description: "Describe images for alt text with a local vision-language model",
+    estimatedSize: "2-3 GB",
+    enablesTools: ["alt-text"],
+    smokeImports: ["torch", "transformers"],
+  },
   "photo-restoration": {
     id: "photo-restoration",
     name: "Photo Restoration",

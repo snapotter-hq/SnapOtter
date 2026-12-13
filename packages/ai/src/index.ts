@@ -1,4 +1,13 @@
 export {
+  ALT_TEXT_LENGTHS,
+  ALT_TEXT_STYLES,
+  type AltTextLength,
+  type AltTextOptions,
+  type AltTextResult,
+  type AltTextStyle,
+  altText,
+} from "./alt-text.js";
+export {
   isMemoryAllocError,
   type RemoveBackgroundOptions,
   removeBackground,

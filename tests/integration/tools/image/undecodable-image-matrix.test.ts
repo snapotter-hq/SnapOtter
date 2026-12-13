@@ -87,6 +87,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "optimize-svg",
   // AI bundle-gated routes (tested at worker/registry level in image-error.test.ts)
   "smart-crop",
+  "alt-text",
   "remove-background",
   "remove-gif-background",
   "upscale",

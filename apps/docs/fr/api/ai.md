@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 8113907cbbdf
 i18n_provenance: machine
-i18n_output_hash: 203aa90f2379
+i18n_output_hash: 4fc5e3539084
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA est détecté automatiquement et utilisé par les environnements d'e
 
 L'accélération par iGPU Intel/AMD via VA-API, Quick Sync ou OpenCL n'est pas prise en charge pour l'inférence d'IA aujourd'hui. Le mappage de `/dev/dri` dans un conteneur n'accélère pas ces outils du sidecar Python à moins qu'un GPU NVIDIA compatible CUDA ne soit disponible.
 
-19 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
+20 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
 
 
 ## Architecture {#architecture}
@@ -41,6 +41,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -67,6 +68,7 @@ La plupart des outils d'IA nécessitent un ou plusieurs ensembles de fonctionnal
 | `object-eraser-colorize` | 1-2 Go | 4 Go de RAM (~2 Go libres) | remplissage/extension par LaMa et DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 Go | 8 Go de RAM (~6 Go libres) | remplissage de haute qualité par Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 Go | 4 Go de RAM (~2,5 Go libres) | RealESRGAN, GFPGAN / CodeFormer, débruitage | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 Go de RAM (~3 Go libres) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 Go | 4 Go de RAM (~3 Go libres) | pipeline de réparation des rayures et de restauration | restore-photo |
 | `ocr` | ~208-234 MiB téléchargé / ~409-488 MiB installé | 4 GiB de mémoire effective configurée (`fast` fonctionne avec 2 Go) | Modèles RapidOCR 3.9.1, ONNX Runtime 1.20.1 et PP-OCR épinglés en option | ocr, ocr-pdf (`balanced` et `best` uniquement) |
 | `transcription` | 800-900 Mo | 4 Go de RAM (~2 Go libres) | modèles de reconnaissance vocale faster-whisper | transcribe-audio, auto-subtitles |
@@ -90,12 +92,12 @@ Dans **Paramètres → Fonctionnalités IA**, le bouton **Tout installer** met e
 
 Prévoyez d'abord l'espace disque. Ensemble, les bundles occupent environ 20 à 25 Go une fois installés, et ils sont stockés dans `/data/ai` sur le volume de données plutôt que dans l'image, si bien qu'ils survivent à un `docker compose down` et à la recréation du conteneur. Vous les installez une fois par hôte, pas une fois par mise à niveau.
 
-Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les huit sans attendre :
+Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les neuf sans attendre :
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

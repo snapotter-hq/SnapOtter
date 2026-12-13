@@ -93,6 +93,8 @@
 /tools/meme-generator /tools/image/meme-generator/ 301
 /tools/info/ /tools/image/info/ 301
 /tools/info /tools/image/info/ 301
+/tools/alt-text/ /tools/image/alt-text/ 301
+/tools/alt-text /tools/image/alt-text/ 301
 /tools/compare/ /tools/image/compare/ 301
 /tools/compare /tools/image/compare/ 301
 /tools/find-duplicates/ /tools/image/find-duplicates/ 301
