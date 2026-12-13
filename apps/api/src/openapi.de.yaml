@@ -9955,7 +9955,7 @@ paths:
       description: |
         Gibt den gespeicherten Status eines Jobs zurück, ohne eine Verbindung offen zu halten. Fragen Sie ihn nach einer 202-Antwort ab oder verwenden Sie ihn als Ausweichlösung, wenn der Fortschrittsstream abbricht.
 
-        `status` ist einer von `queued`, `processing`, `completed`, `failed` oder `canceled`. `completed`, `failed` und `canceled` sind Endzustände. Ein abgebrochener Job kann weiterhin ein teilweises `result` enthalten (zum Beispiel ein ZIP mit den abgeschlossenen Dateien). Lesen Sie daher `result`, sobald es vorhanden ist.
+        `status` ist einer von `queued`, `processing`, `completed`, `failed` oder `canceled`. `completed`, `failed` und `canceled` sind Endzustände. Ein abgebrochener Job kann weiterhin ein teilweises `result` enthalten (zum Beispiel ein ZIP mit den abgeschlossenen Dateien). Lesen Sie daher `result`, sobald es vorhanden ist. Bei einem abgebrochenen Stapel, der fertige Dateien gepackt hat, schließt der Fortschrittsstream mit einem terminalen `completed`-Frame, das dieses Teil-ZIP als `result` enthält; lesen Sie `status` daher hier statt aus dem Stream, wenn Sie einen Abbruch von einem vollständigen Abschluss unterscheiden müssen.
 
         Der Zugriff folgt dem Fortschrittsstream: Berechtigt sind der Eigentümer des Jobs, ein Benutzer mit `files:all` oder ein Benutzer mit `features:manage` für einen Feature-Installationsjob. Jeder andere Aufrufer erhält 404.
       parameters:
@@ -10004,7 +10004,8 @@ paths:
       tags:
         - System
       summary: Job-Fortschritt (SSE)
-      description: Server-Sent-Events-Stream zur Verfolgung langlaufender Jobs. Er sendet Einzeldatei-, Batch- und Heartbeat-Frames und schließt unmittelbar nach einem terminalen Job-Ereignis.
+      description: |
+        Server-Sent-Events-Stream zur Verfolgung langlaufender Jobs. Er sendet Einzeldatei-, Batch- und Heartbeat-Frames und schließt unmittelbar nach einem terminalen Job-Ereignis. Ein abgebrochener Stapel, der fertige Dateien gepackt hat, schließt den Stream mit einem terminalen `completed`-Frame, das das Teil-ZIP als `result` enthält; verlassen Sie sich auf die Download-URL in `result` und prüfen Sie `GET /api/v1/jobs/{jobId}`, statt einen Abbruch am `status` des Streams abzulesen.
       parameters:
         - name: jobId
           in: path
@@ -34251,17 +34252,17 @@ x-i18n:
       provenance: machine
       outputHash: b08a00c59832
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 283b4144f6aa
+      outputHash: 2552285fb150
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: b97b7c6b5a79
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 170c8141df3e
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 1c9078484f7c
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

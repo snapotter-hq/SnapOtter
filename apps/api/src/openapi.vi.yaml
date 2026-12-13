@@ -9958,7 +9958,7 @@ paths:
       description: |
         Trả về trạng thái đã lưu của một công việc mà không giữ kết nối mở. Hãy gọi lại endpoint này sau phản hồi 202, hoặc dùng nó làm phương án dự phòng khi luồng tiến trình bị ngắt.
 
-        `status` là một trong `queued`, `processing`, `completed`, `failed` hoặc `canceled`. `completed`, `failed` và `canceled` là trạng thái kết thúc. Một công việc đã hủy vẫn có thể mang một `result` một phần (ví dụ một ZIP của các tệp đã xong), nên hãy đọc `result` bất cứ khi nào nó có mặt.
+        `status` là một trong `queued`, `processing`, `completed`, `failed` hoặc `canceled`. `completed`, `failed` và `canceled` là trạng thái kết thúc. Một công việc đã hủy vẫn có thể mang một `result` một phần (ví dụ một ZIP của các tệp đã xong), nên hãy đọc `result` bất cứ khi nào nó có mặt. Đối với một lô bị hủy đã đóng gói các tệp hoàn thành, luồng tiến trình sẽ đóng bằng một frame cuối `completed` mang tệp ZIP một phần đó trong `result`, vì vậy hãy đọc `status` tại đây thay vì từ luồng khi bạn cần phân biệt hủy với hoàn tất.
 
         Quyền truy cập theo luồng tiến trình: chủ công việc, người dùng có `files:all`, hoặc người dùng có `features:manage` đối với công việc cài gói tính năng. Mọi người gọi khác nhận 404.
       parameters:
@@ -10007,7 +10007,8 @@ paths:
       tags:
         - System
       summary: Tiến trình công việc (SSE)
-      description: Luồng Server-Sent Events để theo dõi công việc chạy lâu. Luồng gửi các frame tệp đơn, batch và heartbeat, rồi đóng ngay sau sự kiện cuối của công việc.
+      description: |
+        Luồng Server-Sent Events để theo dõi công việc chạy lâu. Luồng gửi các frame tệp đơn, batch và heartbeat, rồi đóng ngay sau sự kiện cuối của công việc. Một lô bị hủy đã đóng gói các tệp hoàn thành sẽ đóng luồng bằng một frame cuối `completed` mang tệp ZIP một phần trong `result`; hãy tin cậy URL tải xuống trong `result` và kiểm tra `GET /api/v1/jobs/{jobId}` thay vì đọc trạng thái hủy từ `status` của luồng.
       parameters:
         - name: jobId
           in: path
@@ -34253,17 +34254,17 @@ x-i18n:
       provenance: machine
       outputHash: 56212d8d61cb
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 7ec53e66ebcc
+      outputHash: 26e0aace786b
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: bffa1b8acb12
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 8f00a6ea3d53
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: d9ab2cc3484d
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

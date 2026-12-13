@@ -9926,7 +9926,7 @@ paths:
       description: |
         接続を保持せずに、ジョブの保存済みステータスを返します。202 レスポンスの後はこの API をポーリングするか、進捗ストリームが切れた場合の代替として使用してください。
 
-        `status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。`completed`、`failed`、`canceled` は終了状態です。キャンセルされたジョブにも、一部完了した `result` (完了したファイルの ZIP など) が含まれる場合があるため、`result` が存在する場合は必ず確認してください。
+        `status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。`completed`、`failed`、`canceled` は終了状態です。キャンセルされたジョブにも、一部完了した `result` (完了したファイルの ZIP など) が含まれる場合があるため、`result` が存在する場合は必ず確認してください。完了済みのファイルをパッケージしたキャンセル済みバッチでは、進捗ストリームはその部分的な ZIP を `result` に載せた終端の `completed` フレームで閉じるため、キャンセルと完了を区別する必要があるときはストリームではなくここで `status` を確認してください。
 
         アクセス権は進捗ストリームと同じです。ジョブの所有者、`files:all` を持つユーザー、または機能インストールジョブの場合は `features:manage` を持つユーザーが利用できます。それ以外の呼び出し元には 404 が返されます。
       parameters:
@@ -9975,7 +9975,8 @@ paths:
       tags:
         - System
       summary: ジョブ進捗（SSE）
-      description: 長時間実行ジョブを追跡するための Server-Sent Events ストリームです。単一ファイル、バッチ、ハートビートの各フレームを送信し、ジョブの終端イベント直後に閉じます。
+      description: |
+        長時間実行ジョブを追跡するための Server-Sent Events ストリームです。単一ファイル、バッチ、ハートビートの各フレームを送信し、ジョブの終端イベント直後に閉じます。完了済みのファイルをパッケージしたキャンセル済みバッチは、部分的な ZIP を `result` に載せた終端の `completed` フレームでストリームを閉じます。`result` 内のダウンロード URL を信頼し、ストリームの `status` からキャンセルを読み取るのではなく `GET /api/v1/jobs/{jobId}` を確認してください。
       parameters:
         - name: jobId
           in: path
@@ -34186,17 +34187,17 @@ x-i18n:
       provenance: machine
       outputHash: c7c2f305352e
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 056930ca8323
+      outputHash: 0e2c0e742259
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 8b1ce0c02b31
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: dcb6e36358c6
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 5d78430f136f
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

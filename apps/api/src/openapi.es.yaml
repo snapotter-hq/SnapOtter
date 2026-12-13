@@ -9959,7 +9959,7 @@ paths:
       description: |
         Devuelve el estado guardado de un trabajo sin mantener abierta una conexión. Consúltalo después de una respuesta 202, o úsalo como alternativa cuando el flujo de progreso se corte.
 
-        `status` es uno de `queued`, `processing`, `completed`, `failed` o `canceled`. `completed`, `failed` y `canceled` son estados finales. Un trabajo cancelado puede seguir teniendo un `result` parcial (por ejemplo, un ZIP con los archivos que terminaron), así que lee `result` siempre que esté presente.
+        `status` es uno de `queued`, `processing`, `completed`, `failed` o `canceled`. `completed`, `failed` y `canceled` son estados finales. Un trabajo cancelado puede seguir teniendo un `result` parcial (por ejemplo, un ZIP con los archivos que terminaron), así que lee `result` siempre que esté presente. En el caso de un lote cancelado que empaquetó los archivos terminados, el flujo de progreso se cierra con un frame terminal `completed` que incluye ese ZIP parcial como `result`, así que lee `status` aquí y no en el flujo cuando necesites distinguir una cancelación de una finalización.
 
         El acceso sigue al flujo de progreso: el propietario del trabajo, un usuario con `files:all`, o un usuario con `features:manage` en el caso de un trabajo de instalación de un paquete de función. Cualquier otro llamador recibe 404.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: Progreso del trabajo (SSE)
-      description: Flujo de Server-Sent Events para seguir trabajos de larga duración. Envía frames de archivo único, lote y latido, y se cierra inmediatamente después de un evento terminal del trabajo.
+      description: |
+        Flujo de Server-Sent Events para seguir trabajos de larga duración. Envía frames de archivo único, lote y latido, y se cierra inmediatamente después de un evento terminal del trabajo. Un lote cancelado que empaquetó los archivos terminados cierra el flujo con un frame terminal `completed` que lleva el ZIP parcial como `result`; confía en la URL de descarga en `result` y consulta `GET /api/v1/jobs/{jobId}` en lugar de deducir la cancelación desde el `status` del flujo.
       parameters:
         - name: jobId
           in: path
@@ -34257,17 +34258,17 @@ x-i18n:
       provenance: machine
       outputHash: b02361f2059d
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 86cdf9f83053
+      outputHash: 36772ad9467f
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: d474d1e80794
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 46248e54abc9
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 81477e1526c2
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

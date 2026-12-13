@@ -9959,7 +9959,7 @@ paths:
       description: |
         Zwraca zapisany status zadania bez utrzymywania otwartego połączenia. Odpytuj go po odpowiedzi 202 albo używaj jako zapasowego źródła, gdy strumień postępu się rozłączy.
 
-        `status` jest jednym z `queued`, `processing`, `completed`, `failed` lub `canceled`. `completed`, `failed` i `canceled` są stanami końcowymi. Anulowane zadanie może nadal zawierać częściowy `result` (na przykład ZIP z plikami, które się zakończyły), więc odczytuj `result` zawsze, gdy jest obecny.
+        `status` jest jednym z `queued`, `processing`, `completed`, `failed` lub `canceled`. `completed`, `failed` i `canceled` są stanami końcowymi. Anulowane zadanie może nadal zawierać częściowy `result` (na przykład ZIP z plikami, które się zakończyły), więc odczytuj `result` zawsze, gdy jest obecny. W przypadku anulowanej partii, która spakowała ukończone pliki, strumień postępu zamyka się końcową ramką `completed` zawierającą ten częściowy ZIP w `result`, więc czytaj `status` tutaj, a nie ze strumienia, gdy musisz odróżnić anulowanie od pełnego ukończenia.
 
         Dostęp zależy od strumienia postępu: ma go właściciel zadania, użytkownik z `files:all` albo użytkownik z `features:manage` w przypadku zadania instalacji funkcji. Każdy inny wywołujący dostaje 404.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: Postęp zadania (SSE)
-      description: Strumień Server-Sent Events do śledzenia długotrwałych zadań. Wysyła ramki pojedynczego pliku, partii i heartbeat, a następnie zamyka się natychmiast po końcowym zdarzeniu zadania.
+      description: |
+        Strumień Server-Sent Events do śledzenia długotrwałych zadań. Wysyła ramki pojedynczego pliku, partii i heartbeat, a następnie zamyka się natychmiast po końcowym zdarzeniu zadania. Anulowana partia, która spakowała ukończone pliki, zamyka strumień końcową ramką `completed` zawierającą częściowy ZIP w `result`; ufaj adresowi URL pobierania w `result` i sprawdzaj `GET /api/v1/jobs/{jobId}`, zamiast odczytywać anulowanie z pola `status` strumienia.
       parameters:
         - name: jobId
           in: path
@@ -34255,17 +34256,17 @@ x-i18n:
       provenance: machine
       outputHash: ff79a286785f
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 82acd0750a24
+      outputHash: 05b437e28a3c
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 563221f9120c
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 631dc8de2801
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 0f4830d6f2af
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

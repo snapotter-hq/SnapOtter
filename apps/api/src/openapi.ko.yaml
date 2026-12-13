@@ -9958,7 +9958,7 @@ paths:
       description: |
         연결을 열어 두지 않고 작업의 저장된 상태를 반환합니다. 202 응답 후에 폴링하거나, 진행 스트림이 끊기면 대체 수단으로 사용하세요.
 
-        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요.
+        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요. 완료된 파일을 패키징한 취소된 배치의 경우, 진행 스트림은 해당 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 닫히므로 취소와 완료를 구분해야 할 때는 스트림이 아니라 여기에서 `status`를 확인하세요.
 
         접근 권한은 진행 스트림과 같습니다. 작업 소유자, `files:all` 권한이 있는 사용자, 또는 기능 설치 작업의 경우 `features:manage` 권한이 있는 사용자가 조회할 수 있습니다. 그 외 호출자에게는 404가 반환됩니다.
       parameters:
@@ -10007,7 +10007,8 @@ paths:
       tags:
         - System
       summary: 작업 진행 상황(SSE)
-      description: 장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다.
+      description: |
+        장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다. 완료된 파일을 패키징한 취소된 배치는 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 스트림을 닫습니다. `result`의 다운로드 URL을 신뢰하고, 스트림의 `status`에서 취소 여부를 읽는 대신 `GET /api/v1/jobs/{jobId}`를 확인하세요.
       parameters:
         - name: jobId
           in: path
@@ -34249,17 +34250,17 @@ x-i18n:
       provenance: machine
       outputHash: 4dd1558f304f
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 7eabb7df9e54
+      outputHash: 9ba3a70ca052
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 239dc3a96683
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: eab032311532
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 853e77b432e6
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

@@ -9959,7 +9959,7 @@ paths:
       description: |
         Renvoie l'état enregistré d'un job sans garder une connexion ouverte. Interrogez-le après une réponse 202, ou utilisez-le en secours lorsque le flux de progression se coupe.
 
-        `status` prend l'une des valeurs `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` et `canceled` sont des états finaux. Un job annulé peut quand même porter un `result` partiel (par exemple une archive ZIP des fichiers terminés), donc lisez `result` chaque fois qu'il est présent.
+        `status` prend l'une des valeurs `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` et `canceled` sont des états finaux. Un job annulé peut quand même porter un `result` partiel (par exemple une archive ZIP des fichiers terminés), donc lisez `result` chaque fois qu'il est présent. Pour un lot annulé ayant empaqueté des fichiers terminés, le flux de progression se ferme par une trame terminale `completed` portant ce ZIP partiel dans `result` ; lisez donc `status` ici plutôt que dans le flux lorsque vous devez distinguer une annulation d'une fin complète.
 
         L'accès suit le flux de progression : le propriétaire du job, un utilisateur disposant de `files:all`, ou un utilisateur disposant de `features:manage` pour un job d'installation de bundle de fonctionnalité. Tout autre appelant reçoit une réponse 404.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: Progression du job (SSE)
-      description: Flux Server-Sent Events permettant de suivre les tâches de longue durée. Il envoie des trames de fichier unique, de lot et de pulsation, puis se ferme immédiatement après un événement final de la tâche.
+      description: |
+        Flux Server-Sent Events permettant de suivre les tâches de longue durée. Il envoie des trames de fichier unique, de lot et de pulsation, puis se ferme immédiatement après un événement final de la tâche. Un lot annulé ayant empaqueté des fichiers terminés ferme le flux par une trame terminale `completed` portant le ZIP partiel dans `result` ; fiez-vous à l'URL de téléchargement dans `result` et consultez `GET /api/v1/jobs/{jobId}` plutôt que de déduire l'annulation du `status` du flux.
       parameters:
         - name: jobId
           in: path
@@ -34229,17 +34230,17 @@ x-i18n:
       provenance: machine
       outputHash: b42bbdabb973
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 16c1f360e4b3
+      outputHash: 2f5f6724d081
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 7537a442d4fb
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 6ae1fa122e40
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: cd9d46154b62
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

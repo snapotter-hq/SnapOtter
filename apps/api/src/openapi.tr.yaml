@@ -9959,7 +9959,7 @@ paths:
       description: |
         Bağlantıyı açık tutmadan işin kayıtlı durumunu döndürür. 202 yanıtından sonra yoklayın veya ilerleme akışı koptuğunda yedek olarak kullanın.
 
-        `status` şu değerlerden biri olabilir: `queued`, `processing`, `completed`, `failed` veya `canceled`. `completed`, `failed` ve `canceled` son durumlardır. İptal edilmiş bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun.
+        `status` şu değerlerden biri olabilir: `queued`, `processing`, `completed`, `failed` veya `canceled`. `completed`, `failed` ve `canceled` son durumlardır. İptal edilmiş bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun. Tamamlanan dosyaları paketleyen iptal edilmiş bir toplu iş için ilerleme akışı, bu kısmi ZIP'i `result` olarak taşıyan bir terminal `completed` karesiyle kapanır; bu nedenle iptali tamamlanmadan ayırmanız gerektiğinde `status` değerini akıştan değil buradan okuyun.
 
         Erişim ilerleme akışını izler: işin sahibi, `files:all` yetkisine sahip bir kullanıcı veya bir AI özellik paketi kurulum işi için `features:manage` yetkisine sahip bir kullanıcı. Diğer çağrılar 404 alır.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: İş ilerlemesi (SSE)
-      description: Uzun süren işleri izlemek için Server-Sent Events akışı. Tek dosya, toplu iş ve heartbeat kareleri gönderir ve işin terminal olayından hemen sonra kapanır.
+      description: |
+        Uzun süren işleri izlemek için Server-Sent Events akışı. Tek dosya, toplu iş ve heartbeat kareleri gönderir ve işin terminal olayından hemen sonra kapanır. Tamamlanan dosyaları paketleyen iptal edilmiş bir toplu iş, akışı kısmi ZIP'i `result` olarak taşıyan bir terminal `completed` karesiyle kapatır; `result` içindeki indirme URL'sine güvenin ve iptali akışın `status` alanından okumak yerine `GET /api/v1/jobs/{jobId}` uç noktasını kontrol edin.
       parameters:
         - name: jobId
           in: path
@@ -34254,17 +34255,17 @@ x-i18n:
       provenance: machine
       outputHash: 3e7045a95d04
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: b5004985072b
+      outputHash: 7af31af5b567
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 19e4617d3149
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 14c652c387f7
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 4eb9aaa6c4f3
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

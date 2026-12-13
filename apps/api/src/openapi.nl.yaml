@@ -9926,7 +9926,7 @@ paths:
       description: |
         Geeft de opgeslagen status van een job terug zonder een verbinding open te houden. Poll deze na een 202-respons, of gebruik hem als terugvaloptie wanneer de voortgangsstream wegvalt.
 
-        `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. `completed`, `failed` en `canceled` zijn eindstatussen. Een geannuleerde job kan nog steeds een gedeeltelijke `result` bevatten (bijvoorbeeld een ZIP van de bestanden die klaar waren), dus lees `result` wanneer die aanwezig is.
+        `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. `completed`, `failed` en `canceled` zijn eindstatussen. Een geannuleerde job kan nog steeds een gedeeltelijke `result` bevatten (bijvoorbeeld een ZIP van de bestanden die klaar waren), dus lees `result` wanneer die aanwezig is. Voor een geannuleerde batch die voltooide bestanden heeft verpakt, sluit de voortgangsstream met een terminaal `completed`-frame dat die gedeeltelijke ZIP als `result` bevat; lees `status` dus hier in plaats van uit de stream wanneer je annulering van voltooiing wilt onderscheiden.
 
         De toegang volgt de voortgangsstream: de eigenaar van de job, een gebruiker met `files:all`, of een gebruiker met `features:manage` voor een job die een feature installeert. Elke andere aanroeper krijgt 404.
       parameters:
@@ -9975,7 +9975,8 @@ paths:
       tags:
         - System
       summary: Jobvoortgang (SSE)
-      description: Server-Sent Events-stream voor het volgen van langlopende taken. De stream verzendt frames voor één bestand, batches en heartbeats en sluit direct na een terminale taakgebeurtenis.
+      description: |
+        Server-Sent Events-stream voor het volgen van langlopende taken. De stream verzendt frames voor één bestand, batches en heartbeats en sluit direct na een terminale taakgebeurtenis. Een geannuleerde batch die voltooide bestanden heeft verpakt, sluit de stream met een terminaal `completed`-frame dat de gedeeltelijke ZIP als `result` bevat; vertrouw op de download-URL in `result` en controleer `GET /api/v1/jobs/{jobId}` in plaats van annulering af te lezen uit de `status` van de stream.
       parameters:
         - name: jobId
           in: path
@@ -34185,17 +34186,17 @@ x-i18n:
       provenance: machine
       outputHash: eaee34799513
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: bfe35a8ac9be
+      outputHash: dde7c99010dd
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 5cc3d510d311
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: b554670bf725
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 176c09fe41be
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

@@ -9958,7 +9958,7 @@ paths:
       description: |
         تُرجع الحالة المحفوظة للمهمة دون إبقاء اتصال مفتوح. استعلم عنها بعد استجابة 202، أو استخدمها بديلًا عند انقطاع بث التقدم.
 
-        `status` هي إحدى الحالات `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. الحالات `completed` و`failed` و`canceled` نهائية. قد تحمل المهمة الملغاة `result` جزئيًا (مثلًا ملف ZIP يضم الملفات التي اكتملت)، لذا اقرأ `result` كلما كان موجودًا.
+        `status` هي إحدى الحالات `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. الحالات `completed` و`failed` و`canceled` نهائية. قد تحمل المهمة الملغاة `result` جزئيًا (مثلًا ملف ZIP يضم الملفات التي اكتملت)، لذا اقرأ `result` كلما كان موجودًا. بالنسبة لدفعة ملغاة حزمت الملفات المكتملة، يُغلق بث التقدم بإطار نهائي `completed` يحمل ملف ZIP الجزئي نفسه في `result`، لذا اقرأ `status` هنا بدلًا من البث عندما تحتاج إلى التمييز بين الإلغاء والاكتمال.
 
         يتبع الوصول بث التقدم: مالك المهمة، أو مستخدم يملك `files:all`، أو مستخدم يملك `features:manage` لمهمة تثبيت حزمة ميزة. أي طالب آخر يتلقى 404.
       parameters:
@@ -10007,7 +10007,8 @@ paths:
       tags:
         - System
       summary: تقدم المهمة (SSE)
-      description: تدفق Server-Sent Events لتتبع المهام طويلة التشغيل. يرسل إطارات الملفات المفردة والدُفعات ونبضات الاتصال، ويُغلق فوراً بعد حدث نهائي للمهمة.
+      description: |
+        تدفق Server-Sent Events لتتبع المهام طويلة التشغيل. يرسل إطارات الملفات المفردة والدُفعات ونبضات الاتصال، ويُغلق فوراً بعد حدث نهائي للمهمة. تُغلق الدفعة الملغاة التي حزمت الملفات المكتملة التدفق بإطار نهائي `completed` يحمل ملف ZIP الجزئي في `result`؛ اعتمد على رابط التنزيل في `result` وتحقق من `GET /api/v1/jobs/{jobId}` بدلًا من استنتاج الإلغاء من `status` في التدفق.
       parameters:
         - name: jobId
           in: path
@@ -34257,17 +34258,17 @@ x-i18n:
       provenance: machine
       outputHash: c6b8cbcdc64b
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 8ed7e3e16c42
+      outputHash: 7f1bc1dc6647
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 781ac3aa1b11
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: f5146e229c3e
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 6f8bece2a583
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

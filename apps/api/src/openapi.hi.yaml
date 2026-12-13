@@ -9958,7 +9958,7 @@ paths:
       description: |
         बिना कनेक्शन खुला रखे job की संग्रहीत स्थिति लौटाता है। 202 प्रतिक्रिया के बाद इसे poll करें, या progress stream बंद होने पर fallback के रूप में इसका उपयोग करें।
 
-        `status` `queued`, `processing`, `completed`, `failed` या `canceled` में से एक है। `completed`, `failed` और `canceled` terminal हैं। Canceled job में फिर भी आंशिक `result` हो सकता है (जैसे पूरी हुई फ़ाइलों का ZIP), इसलिए `result` मौजूद होने पर उसे ज़रूर पढ़ें।
+        `status` `queued`, `processing`, `completed`, `failed` या `canceled` में से एक है। `completed`, `failed` और `canceled` terminal हैं। Canceled job में फिर भी आंशिक `result` हो सकता है (जैसे पूरी हुई फ़ाइलों का ZIP), इसलिए `result` मौजूद होने पर उसे ज़रूर पढ़ें। पूरी हुई फ़ाइलों को पैकेज करने वाले रद्द बैच के लिए, progress stream उस आंशिक ZIP को `result` के रूप में ले जाने वाले टर्मिनल `completed` फ़्रेम के साथ बंद होता है, इसलिए रद्दीकरण और पूर्णता में अंतर जानने के लिए `status` स्ट्रीम के बजाय यहीं पढ़ें।
 
         पहुँच progress stream के अनुसार होती है: job का owner, `files:all` वाला उपयोगकर्ता, या feature-install job के लिए `features:manage` वाला उपयोगकर्ता। कोई अन्य caller 404 पाता है।
       parameters:
@@ -10007,7 +10007,8 @@ paths:
       tags:
         - System
       summary: Job प्रगति (SSE)
-      description: लंबे समय तक चलने वाले कार्यों को ट्रैक करने के लिए Server-Sent Events स्ट्रीम। यह एकल-फ़ाइल, बैच और हार्टबीट फ़्रेम भेजती है और अंतिम कार्य इवेंट के तुरंत बाद बंद हो जाती है।
+      description: |
+        लंबे समय तक चलने वाले कार्यों को ट्रैक करने के लिए Server-Sent Events स्ट्रीम। यह एकल-फ़ाइल, बैच और हार्टबीट फ़्रेम भेजती है और अंतिम कार्य इवेंट के तुरंत बाद बंद हो जाती है। पूरी हुई फ़ाइलों को पैकेज करने वाला रद्द बैच आंशिक ZIP को `result` के रूप में ले जाने वाले टर्मिनल `completed` फ़्रेम के साथ स्ट्रीम को बंद करता है; `result` में दिए गए डाउनलोड URL पर भरोसा करें और स्ट्रीम के `status` से रद्दीकरण पढ़ने के बजाय `GET /api/v1/jobs/{jobId}` जाँचें।
       parameters:
         - name: jobId
           in: path
@@ -34251,17 +34252,17 @@ x-i18n:
       provenance: machine
       outputHash: cc22982cd8a3
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 714db74cd2a5
+      outputHash: 8cab3e347a42
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 01ebf40a4868
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 4fb6dcbff064
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 8be70700896a
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

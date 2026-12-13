@@ -9959,7 +9959,7 @@ paths:
       description: |
         Returnerar den lagrade statusen för ett jobb utan att hålla en anslutning öppen. Fråga efter status efter ett 202-svar, eller använd det som reserv när förloppsströmmen bryts.
 
-        `status` är ett av `queued`, `processing`, `completed`, `failed` eller `canceled`. `completed`, `failed` och `canceled` är slutliga tillstånd. Ett avbrutet jobb kan fortfarande innehålla en delvis `result` (till exempel en ZIP med de filer som blev klara), så läs `result` när den finns.
+        `status` är ett av `queued`, `processing`, `completed`, `failed` eller `canceled`. `completed`, `failed` och `canceled` är slutliga tillstånd. Ett avbrutet jobb kan fortfarande innehålla en delvis `result` (till exempel en ZIP med de filer som blev klara), så läs `result` när den finns. För ett avbrutet batchjobb som har paketerat färdiga filer stängs förloppsströmmen med en terminal `completed`-ram som innehåller den partiella ZIP-filen som `result`, så läs `status` här i stället för från strömmen när du behöver skilja avbrott från slutförande.
 
         Åtkomst följer förloppsströmmen: jobbets ägare, en användare med `files:all`, eller en användare med `features:manage` för ett jobb som installerar ett funktionspaket. Andra anrop får 404.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: Jobbframsteg (SSE)
-      description: Server-Sent Events-ström för att följa långvariga jobb. Den skickar ramar för enskilda filer, batcher och heartbeat och stängs omedelbart efter en terminal jobbhändelse.
+      description: |
+        Server-Sent Events-ström för att följa långvariga jobb. Den skickar ramar för enskilda filer, batcher och heartbeat och stängs omedelbart efter en terminal jobbhändelse. Ett avbrutet batchjobb som har paketerat färdiga filer stänger strömmen med en terminal `completed`-ram som innehåller den partiella ZIP-filen som `result`; lita på nedladdnings-URL:en i `result` och kontrollera `GET /api/v1/jobs/{jobId}` i stället för att läsa avbrott från strömmens `status`.
       parameters:
         - name: jobId
           in: path
@@ -34250,17 +34251,17 @@ x-i18n:
       provenance: machine
       outputHash: dafc5056a73b
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 200e3a53c0f4
+      outputHash: a00604b9f5e5
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 10522292e42d
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
+      sourceHash: 9024e26b2a3b
       provenance: machine
-      outputHash: 408905655c77
+      outputHash: 76ca03358808
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

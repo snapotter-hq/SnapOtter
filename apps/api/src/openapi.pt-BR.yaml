@@ -9959,7 +9959,7 @@ paths:
       description: |
         Retorna o status armazenado de um job sem manter uma conexão aberta. Consulte-o após uma resposta 202, ou use-o como alternativa quando o stream de progresso for interrompido.
 
-        `status` é um de `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` e `canceled` são estados finais. Um job cancelado ainda pode ter um `result` parcial (por exemplo, um ZIP dos arquivos que terminaram), então leia `result` sempre que ele estiver presente.
+        `status` é um de `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` e `canceled` são estados finais. Um job cancelado ainda pode ter um `result` parcial (por exemplo, um ZIP dos arquivos que terminaram), então leia `result` sempre que ele estiver presente. Para um lote cancelado que empacotou arquivos concluídos, o stream de progresso é fechado com um frame terminal `completed` carregando esse ZIP parcial em `result`; portanto, leia `status` aqui, e não no stream, quando precisar diferenciar cancelamento de conclusão.
 
         O acesso segue o stream de progresso: o dono do job, um usuário com `files:all` ou um usuário com `features:manage` para um job de instalação de recurso. Qualquer outro chamador recebe 404.
       parameters:
@@ -10008,7 +10008,8 @@ paths:
       tags:
         - System
       summary: Progresso do job (SSE)
-      description: Stream de Server-Sent Events para acompanhar tarefas de longa duração. Envia frames de arquivo único, lote e heartbeat e fecha imediatamente após um evento terminal da tarefa.
+      description: |
+        Stream de Server-Sent Events para acompanhar tarefas de longa duração. Envia frames de arquivo único, lote e heartbeat e fecha imediatamente após um evento terminal da tarefa. Um lote cancelado que empacotou arquivos concluídos fecha o stream com um frame terminal `completed` carregando o ZIP parcial em `result`; confie na URL de download em `result` e consulte `GET /api/v1/jobs/{jobId}` em vez de ler o cancelamento a partir do `status` do stream.
       parameters:
         - name: jobId
           in: path
@@ -34255,17 +34256,17 @@ x-i18n:
       provenance: machine
       outputHash: cb521b15fb16
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: f1ac1e25c899
+      outputHash: 8534aa8e6b5f
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: e9e36feeec9f
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: cfb5327a040b
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: faf823d71e2d
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

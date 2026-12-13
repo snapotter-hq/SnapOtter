@@ -9925,7 +9925,7 @@ paths:
       description: |
         回傳工作的已儲存狀態，不會保持連線開啟。收到 202 回應後可輪詢此端點，或在進度串流中斷時作為備援。
 
-        `status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。`completed`、`failed` 與 `canceled` 為終止狀態。已取消的工作仍可能帶有部分 `result`（例如已完成檔案的 ZIP），因此只要 `result` 存在，就應讀取它。
+        `status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。`completed`、`failed` 與 `canceled` 為終止狀態。已取消的工作仍可能帶有部分 `result`（例如已完成檔案的 ZIP），因此只要 `result` 存在，就應讀取它。對於已封裝已完成檔案的已取消批次工作，進度串流會以攜帶該部分 ZIP（作為 `result`）的終止 `completed` 訊框關閉，因此需要區分取消與完成時，請在此處讀取 `status`，而非從串流讀取。
 
         存取權限與進度串流相同：工作擁有者、具有 `files:all` 的使用者，或具有 `features:manage` 的使用者（用於功能套件安裝工作）。其他呼叫者會收到 404。
       parameters:
@@ -9974,7 +9974,8 @@ paths:
       tags:
         - System
       summary: 工作進度（SSE）
-      description: 用於追蹤長時間執行工作的 Server-Sent Events 串流。它會傳送單一檔案、批次和 heartbeat 框架，並在工作的最終事件後立即關閉。
+      description: |
+        用於追蹤長時間執行工作的 Server-Sent Events 串流。它會傳送單一檔案、批次和 heartbeat 框架，並在工作的最終事件後立即關閉。已封裝已完成檔案的已取消批次工作會以攜帶部分 ZIP（作為 `result`）的終止 `completed` 訊框關閉串流；請信任 `result` 中的下載 URL，並查看 `GET /api/v1/jobs/{jobId}`，而非從串流的 `status` 判斷是否已取消。
       parameters:
         - name: jobId
           in: path
@@ -34167,17 +34168,17 @@ x-i18n:
       provenance: machine
       outputHash: 963ea598813b
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: bf1a179d7842
+      outputHash: bdd9dfac2721
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 127e63366e6e
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 96e965eba064
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: ca5362f81471
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
