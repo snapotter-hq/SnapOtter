@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: f59d0df6d85a
+i18n_output_hash: 1f6e87addbcc
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Telemetry नोट: embedded मोड इमेज का analytics डिफ�
 | `SD15_INPAINT_PROMPT` | (खाली) | मिटाए गए क्षेत्र में क्या पेंट करना है इसका वर्णन करने वाला टेक्स्ट। हटाने के लिए खाली रखना सबसे अच्छा है, क्योंकि तब मॉडल आसपास को ही आगे बढ़ाता है। |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | मिटाए गए क्षेत्र से क्या बाहर रखना है इसका वर्णन करने वाला टेक्स्ट। डिफ़ॉल्ट खाली जगह में नई वस्तु पेंट करने से बचाता है। |
 | `SD15_INPAINT_SEED` | `0` | रैंडम seed। निश्चित seed पर वही इमेज और मास्क हर बार एक ही तरह से मिटते हैं। अलग नतीजे के लिए इसे बदलें। |
+| `AI_PRELOAD_BUNDLES` | (खाली) | इस AI फ़ीचर बंडल को बिना एडमिन लॉगिन के बूट पर इंस्टॉल करता है। `all` या [बंडल तालिका](/api/ai#feature-bundles) से अल्पविराम से अलग किए गए id की सूची सेट करें। अज्ञात id बूट रोक देता है, और पहले से इंस्टॉल बंडल अगले बूट पर छोड़ दिया जाता है। चल रहे सर्वर पर एक बार इंस्टॉल करने के लिए कंटेनर के अंदर `snapotter-features preload --bundles all` चलाएँ। |
 
 ### इंजन {#engines}
 

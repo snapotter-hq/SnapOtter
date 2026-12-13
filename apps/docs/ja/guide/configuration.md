@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: d3f61cade392
+i18n_output_hash: 84b9a3137080
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | (空) | 消去した領域に何を描くかを記述するテキストです。モデルが周囲を延長するため、削除には空のままが最も適しています。 |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 消去した領域に入れたくないものを記述するテキストです。デフォルトでは、空いた部分に新しいオブジェクトを描かないように誘導します。 |
 | `SD15_INPAINT_SEED` | `0` | 乱数シードです。シードを固定すると、同じ画像とマスクは毎回同じように消去されます。別の結果を得るには値を変更してください。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 管理者ログインなしで、起動時にこれらの AI フィーチャーバンドルをインストールします。`all` または[バンドル一覧](/api/ai#feature-bundles)の id をカンマ区切りで指定します。不明な id は起動を停止し、インストール済みのバンドルは次回の起動時にスキップされます。稼働中のサーバーで一度だけインストールするには、コンテナ内で `snapotter-features preload --bundles all` を実行します。 |
 
 ### エンジン {#engines}
 

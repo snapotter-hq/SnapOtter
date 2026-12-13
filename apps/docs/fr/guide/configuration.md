@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: b48553e7dd63
+i18n_output_hash: 2f8912e5f362
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Ces variables sont lues par le sidecar Python. Définissez-les dans l'environnem
 | `SD15_INPAINT_PROMPT` | (vide) | Texte décrivant ce qu'il faut peindre dans la zone effacée. Vide donne les meilleurs résultats pour une suppression, car le modèle prolonge alors l'environnement. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texte décrivant ce qu'il faut tenir hors de la zone effacée. La valeur par défaut évite qu'un nouvel objet soit peint dans le trou. |
 | `SD15_INPAINT_SEED` | `0` | Graine aléatoire. Une graine fixe fait effacer de la même façon la même image avec le même masque à chaque fois. Changez-la pour obtenir un autre résultat. |
+| `AI_PRELOAD_BUNDLES` | (vide) | Installe ces groupes de fonctionnalités IA au démarrage, sans connexion administrateur. Définissez `all` ou une liste d'identifiants séparés par des virgules issue du [tableau des groupes](/api/ai#feature-bundles). Un identifiant inconnu bloque le démarrage, et un groupe déjà installé est ignoré au démarrage suivant. Pour une installation ponctuelle sur un serveur en marche, exécutez `snapotter-features preload --bundles all` dans le conteneur. |
 
 ### Moteurs {#engines}
 

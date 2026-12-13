@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: a19c55c387cc
+i18n_output_hash: d4401610a641
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Deze worden gelezen door de Python-sidecar. Stel ze in via de containeromgeving 
 | `SD15_INPAINT_PROMPT` | (leeg) | Tekst die beschrijft wat in het verwijderde gebied moet worden geschilderd. Leeg werkt het best voor verwijderen, omdat het model dan de omgeving voortzet. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst die beschrijft wat uit het verwijderde gebied moet blijven. De standaardwaarde zorgt ervoor dat er geen nieuw object in de opening wordt geschilderd. |
 | `SD15_INPAINT_SEED` | `0` | Willekeurige seed. Met een vaste seed worden dezelfde afbeelding en hetzelfde masker elke keer op dezelfde manier verwijderd. Wijzig hem voor een ander resultaat. |
+| `AI_PRELOAD_BUNDLES` | (leeg) | Installeert deze AI-featurebundels bij het opstarten, zonder beheerdersaanmelding. Stel `all` in, of een door komma's gescheiden lijst met id's uit de [bundeltabel](/api/ai#feature-bundles). Een onbekende id stopt het opstarten, en een bundel die al is geïnstalleerd wordt bij de volgende start overgeslagen. Voor een eenmalige installatie op een draaiende server voert u `snapotter-features preload --bundles all` uit in de container. |
 
 ### Engines {#engines}
 

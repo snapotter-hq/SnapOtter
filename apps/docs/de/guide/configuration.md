@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: 9fc6a32ac7c2
+i18n_output_hash: b72d58a86ee2
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Diese Variablen liest der Python-Sidecar. Setzen Sie sie in der Container-Umgebu
 | `SD15_INPAINT_PROMPT` | (leer) | Text, der beschreibt, was in den entfernten Bereich gemalt werden soll. Leer funktioniert beim Entfernen am besten, weil das Modell dann die Umgebung fortsetzt. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text, der beschreibt, was im entfernten Bereich nicht vorkommen soll. Der Standardwert hält das Modell davon ab, ein neues Objekt in die Lücke zu malen. |
 | `SD15_INPAINT_SEED` | `0` | Zufalls-Seed. Mit einem festen Seed werden dasselbe Bild und dieselbe Maske jedes Mal gleich entfernt. Ändern Sie ihn, um ein anderes Ergebnis zu erhalten. |
+| `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles beim Start, ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/api/ai#feature-bundles). Eine unbekannte ID stoppt den Start, und ein bereits installiertes Bundle wird beim nächsten Start übersprungen. Für eine einmalige Installation auf einem laufenden Server führen Sie `snapotter-features preload --bundles all` im Container aus. |
 
 ### Engines {#engines}
 

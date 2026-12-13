@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: 2bea2d89d244
+i18n_output_hash: 0cb5a991105c
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Bunları Python sidecar okur. Kapsayıcı ortamında (veya yayımlanan Compose d
 | `SD15_INPAINT_PROMPT` | (boş) | Silinen alana ne çizileceğini anlatan metin. Silme için boş bırakmak en iyisidir, çünkü model o zaman çevreyi sürdürür. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Silinen alanın dışında tutulacakları anlatan metin. Varsayılan değer, boşluğa yeni bir nesne çizilmesini engeller. |
 | `SD15_INPAINT_SEED` | `0` | Rastgele tohum değeri. Sabit bir tohum, aynı görsel ve maskenin her seferinde aynı şekilde silinmesini sağlar. Farklı bir sonuç için değiştirin. |
+| `AI_PRELOAD_BUNDLES` | (boş) | Bu AI özellik paketlerini yönetici girişi olmadan önyükleme sırasında kurar. `all` veya [paket tablosundan](/api/ai#feature-bundles) virgülle ayrılmış bir kimlik listesi ayarlayın. Bilinmeyen bir kimlik önyüklemeyi durdurur ve zaten kurulu olan bir paket sonraki önyüklemede atlanır. Çalışan bir sunucuda tek seferlik kurulum için kapsayıcı içinde `snapotter-features preload --bundles all` komutunu çalıştırın. |
 
 ### Motorlar {#engines}
 
