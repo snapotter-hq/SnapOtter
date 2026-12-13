@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 7ed09e8d9a1c
+i18n_output_hash: 90b4f104a86d
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `unlock-office` | Office ファイルのロック解除 | `password` (省略可) |
 | `powerpoint-to-pdf` | PowerPoint から PDF | - |
 | `html-to-pdf` | HTML から PDF | -（リモートリソースは無効） |
+| `docx-to-markdown` | Word から Markdown | -（文書に画像がある場合は ZIP） |
 | `markdown-to-docx` | Markdown から Word | - |
 | `markdown-to-html` | Markdown から HTML | - |
 | `markdown-to-pdf` | Markdown から PDF | -（リモートリソースは無効） |

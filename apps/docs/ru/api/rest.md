@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 69f0f76eaf35
+i18n_output_hash: b1a8589d3d31
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `unlock-office` | Разблокировать файл Office | `password` (необязательно) |
 | `powerpoint-to-pdf` | PowerPoint в PDF | - |
 | `html-to-pdf` | HTML в PDF | - (удалённые ресурсы отключены) |
+| `docx-to-markdown` | Word в Markdown | - (ZIP, если в документе есть изображения) |
 | `markdown-to-docx` | Markdown в Word | - |
 | `markdown-to-html` | Markdown в HTML | - |
 | `markdown-to-pdf` | Markdown в PDF | - (удалённые ресурсы отключены) |

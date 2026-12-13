@@ -209,6 +209,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "powerpoint-to-pdf": "document",
   "html-to-pdf": "document",
   "markdown-to-docx": "no-comparison",
+  "docx-to-markdown": "no-comparison",
   "markdown-to-html": "no-comparison",
   "markdown-to-pdf": "document",
   "epub-convert": "no-comparison",

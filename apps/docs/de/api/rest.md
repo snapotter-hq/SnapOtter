@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 3ac3af6d6424
+i18n_source_hash: 0ec58776972b
 i18n_provenance: human
-i18n_output_hash: 9bc8498d4833
+i18n_output_hash: f8b8d228de9c
 i18n_hash_version: 2
 ---
 
@@ -378,6 +378,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `unlock-office` | Office-Datei entsperren | `password` (optional) |
 | `powerpoint-to-pdf` | PowerPoint zu PDF | - |
 | `html-to-pdf` | HTML zu PDF | - (Remote-Ressourcen deaktiviert) |
+| `docx-to-markdown` | Word zu Markdown | - (ZIP, wenn das Dokument Bilder enthält) |
 | `markdown-to-docx` | Markdown zu Word | - |
 | `markdown-to-html` | Markdown zu HTML | - |
 | `markdown-to-pdf` | Markdown zu PDF | - (Remote-Ressourcen deaktiviert) |
