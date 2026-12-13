@@ -963,6 +963,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "unlock-office",
+    name: "Unlock Office File",
+    section: "files",
+    modality: "document",
+    executionHint: "fast",
+  },
+  {
     id: "repair-pdf",
     name: "Repair PDF",
     section: "pdf",

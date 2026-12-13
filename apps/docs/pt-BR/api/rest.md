@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: 1f37f56754bd
+i18n_output_hash: c16cd84bf18a
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `convert-spreadsheet` | Converter Planilha | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel para PDF | - |
 | `word-to-pdf` | Word para PDF | - |
+| `unlock-office` | Desbloquear arquivo do Office | `password` (opcional) |
 | `powerpoint-to-pdf` | PowerPoint para PDF | - |
 | `html-to-pdf` | HTML para PDF | - (recursos remotos desabilitados) |
 | `markdown-to-docx` | Markdown para Word | - |

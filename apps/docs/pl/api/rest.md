@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: a36f7449879e
+i18n_output_hash: cee164920f04
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `convert-spreadsheet` | Konwersja arkusza kalkulacyjnego | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel do PDF | - |
 | `word-to-pdf` | Word do PDF | - |
+| `unlock-office` | Odblokuj plik Office | `password` (opcjonalne) |
 | `powerpoint-to-pdf` | PowerPoint do PDF | - |
 | `html-to-pdf` | HTML do PDF | - (zdalne zasoby wyłączone) |
 | `markdown-to-docx` | Markdown do Word | - |

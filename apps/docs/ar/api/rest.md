@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: 5ecc6f0b29a9
+i18n_output_hash: 64a5eb1fa2cc
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | تحويل جدول بيانات | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel إلى PDF | - |
 | `word-to-pdf` | Word إلى PDF | - |
+| `unlock-office` | فتح قفل ملفات Office | `password` (اختياري) |
 | `powerpoint-to-pdf` | PowerPoint إلى PDF | - |
 | `html-to-pdf` | HTML إلى PDF | - (الموارد البعيدة مُعطَّلة) |
 | `markdown-to-docx` | Markdown إلى Word | - |

@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: 5f3328c9bb7b
+i18n_output_hash: 64e1afa22068
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `convert-spreadsheet` | Spreadsheet converteren | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel naar PDF | - |
 | `word-to-pdf` | Word naar PDF | - |
+| `unlock-office` | Office-bestand ontgrendelen | `password` (optioneel) |
 | `powerpoint-to-pdf` | PowerPoint naar PDF | - |
 | `html-to-pdf` | HTML naar PDF | - (externe resources uitgeschakeld) |
 | `markdown-to-docx` | Markdown naar Word | - |
