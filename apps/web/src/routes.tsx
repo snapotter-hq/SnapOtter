@@ -22,6 +22,7 @@ const ChangePasswordPage = lazy(() =>
 );
 const FilesPage = lazy(() => import("./pages/files-page").then((m) => ({ default: m.FilesPage })));
 const HomePage = lazy(() => import("./pages/home-page").then((m) => ({ default: m.HomePage })));
+const JobsPage = lazy(() => import("./pages/jobs-page").then((m) => ({ default: m.JobsPage })));
 const LoginPage = lazy(() => import("./pages/login-page").then((m) => ({ default: m.LoginPage })));
 const PrivacyPolicyPage = lazy(() =>
   import("./pages/privacy-policy-page").then((m) => ({ default: m.PrivacyPolicyPage })),
@@ -185,6 +186,9 @@ export const routes: RouteObject[] = [
       },
       { path: "/privacy", element: <PrivacyPolicyPage /> },
       { path: "/s/:token", element: <SharePage /> },
+      // Per-user run history (#1058). Not behind LibraryGuard: it is the
+      // caller's own jobs, and AUTH_ENABLED=false still has a user row.
+      { path: "/jobs", element: <JobsPage /> },
       { path: "/editor", element: <EditorPage /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section

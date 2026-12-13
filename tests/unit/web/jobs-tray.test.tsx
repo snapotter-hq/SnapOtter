@@ -12,7 +12,16 @@ vi.mock("@/lib/api", async (importOriginal) => {
   return { ...actual, apiGet: apiGetMock, apiPost: apiPostMock };
 });
 
+import { MemoryRouter } from "react-router";
 import { JobsTray } from "@/components/layout/jobs-tray";
+
+function renderTray() {
+  return render(
+    <MemoryRouter>
+      <JobsTray isDark={false} />
+    </MemoryRouter>,
+  );
+}
 
 class FakeEventSource {
   static instances: FakeEventSource[] = [];
@@ -70,7 +79,7 @@ afterEach(() => {
 
 describe("JobsTray", () => {
   it("badges the running count and lists running and downloadable finished rows", async () => {
-    render(<JobsTray isDark={false} />);
+    renderTray();
 
     expect(await screen.findByTestId("jobs-tray-badge")).toHaveTextContent("1");
     fireEvent.click(screen.getByTestId("jobs-tray-button"));
@@ -82,10 +91,12 @@ describe("JobsTray", () => {
       "href",
       "/api/v1/download/job-finished/out%20one.png",
     );
+    // The tray stays the quick look and points at the full page.
+    expect(screen.getByTestId("jobs-tray-view-all")).toHaveAttribute("href", "/jobs");
   });
 
   it("opens the progress stream for a running row and settles it on the terminal frame", async () => {
-    render(<JobsTray isDark={false} />);
+    renderTray();
     await screen.findByTestId("jobs-tray-badge");
 
     expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
@@ -108,7 +119,7 @@ describe("JobsTray", () => {
   });
 
   it("cancels the run from the tray", async () => {
-    render(<JobsTray isDark={false} />);
+    renderTray();
     await screen.findByTestId("jobs-tray-badge");
     fireEvent.click(screen.getByTestId("jobs-tray-button"));
 
@@ -119,7 +130,7 @@ describe("JobsTray", () => {
 
   it("shows the empty state when nothing is running or downloadable", async () => {
     apiGetMock.mockResolvedValue(listResponse([], 0));
-    render(<JobsTray isDark={false} />);
+    renderTray();
 
     await waitFor(() => expect(apiGetMock).toHaveBeenCalled());
     expect(screen.queryByTestId("jobs-tray-badge")).not.toBeInTheDocument();

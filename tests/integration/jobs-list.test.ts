@@ -14,7 +14,7 @@ let basis: Date;
 
 /** A jobs row shaped like one the route should consider a parent. */
 async function insertJob(
-  overrides: Partial<typeof schema.jobs.$inferInsert> & { id: string; userId: string },
+  overrides: Partial<typeof schema.jobs.$inferInsert> & { id: string; userId: string | null },
 ): Promise<void> {
   await db.insert(schema.jobs).values({
     toolId: "resize",
@@ -279,5 +279,260 @@ describe("GET /api/v1/jobs", () => {
       .where(like(schema.jobs.id, `${PREFIX}count-%`));
     expect(count).toBe(2);
     expect(body.total).toBe(1);
+  });
+});
+
+/**
+ * The history page (#1058). Same endpoint, `includeExpired=true`: finished rows
+ * stay listed after the sweep so the page can say where a result went, plus the
+ * status and tool filters and the facet list behind them.
+ */
+describe("GET /api/v1/jobs history view", () => {
+  const result = {
+    progress: { percent: 100, result: { downloadUrl: "/api/v1/download/hist/f.png" } },
+  };
+
+  it("keeps swept and out-of-window rows, flagged, without a stale download URL", async () => {
+    const maxAgeMs = await getMaxAgeMs();
+    const tooOld = maxAgeMs > 0 ? new Date(Date.now() - maxAgeMs - 3_600_000) : null;
+
+    await insertJob({
+      id: "tray-hist-fresh",
+      userId: alice.userId,
+      toolId: "resize",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-swept",
+      userId: alice.userId,
+      toolId: "crop",
+      createdAt: minutesAgo(2),
+      completedAt: minutesAgo(2),
+      purgedAt: hoursAgo(1),
+      ...result,
+    });
+    if (tooOld) {
+      await insertJob({
+        id: "tray-hist-ancient",
+        userId: alice.userId,
+        toolId: "rotate",
+        createdAt: tooOld,
+        completedAt: tooOld,
+        ...result,
+      });
+    }
+
+    const body = JSON.parse((await list(alice.token, "?includeExpired=true")).body);
+    const byId = new Map(
+      (body.jobs as Array<{ jobId: string; swept: boolean; result?: { downloadUrl: string } }>).map(
+        (job) => [job.jobId, job],
+      ),
+    );
+
+    expect(byId.get("tray-hist-fresh")?.swept).toBe(false);
+    expect(byId.get("tray-hist-fresh")?.result?.downloadUrl).toBe("/api/v1/download/hist/f.png");
+    expect(byId.get("tray-hist-swept")?.swept).toBe(true);
+    // The row survives the sweep, the link does not: the bytes are gone.
+    expect(byId.get("tray-hist-swept")?.result).toBeUndefined();
+    if (tooOld) {
+      expect(byId.get("tray-hist-ancient")?.swept).toBe(false);
+    }
+
+    // The tray's own view still hides both, unchanged by the new flag.
+    const trayIds = JSON.parse((await list(alice.token)).body).jobs.map(
+      (job: { jobId: string }) => job.jobId,
+    );
+    expect(trayIds).not.toContain("tray-hist-swept");
+    expect(trayIds).not.toContain("tray-hist-ancient");
+  });
+
+  it("lists failed runs with their error, which the tray leaves out", async () => {
+    await insertJob({
+      id: "tray-hist-failed",
+      userId: alice.userId,
+      status: "failed",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      progress: { percent: 60 },
+      error: { message: "Sharp failed to decode the image" },
+    });
+
+    const tray = JSON.parse((await list(alice.token)).body);
+    expect(tray.jobs.map((job: { jobId: string }) => job.jobId)).not.toContain("tray-hist-failed");
+
+    const history = JSON.parse((await list(alice.token, "?includeExpired=true")).body);
+    const failed = history.jobs.find((job: { jobId: string }) => job.jobId === "tray-hist-failed");
+    expect(failed.status).toBe("failed");
+    expect(failed.error.message).toContain("Sharp failed");
+    expect(failed.swept).toBe(false);
+  });
+
+  it("filters by status, alone and inside the history view", async () => {
+    await insertJob({
+      id: "tray-hist-run",
+      userId: alice.userId,
+      status: "processing",
+      createdAt: minutesAgo(4),
+      progress: { percent: 25 },
+    });
+    await insertJob({
+      id: "tray-hist-done",
+      userId: alice.userId,
+      status: "completed",
+      createdAt: minutesAgo(3),
+      completedAt: minutesAgo(3),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-canceled",
+      userId: alice.userId,
+      status: "canceled",
+      createdAt: minutesAgo(2),
+      completedAt: minutesAgo(2),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-broken",
+      userId: alice.userId,
+      status: "failed",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      error: { message: "bad input" },
+    });
+
+    const ids = async (query: string) =>
+      JSON.parse((await list(alice.token, query)).body).jobs.map(
+        (job: { jobId: string }) => job.jobId,
+      );
+
+    expect(await ids("?includeExpired=true&status=running")).toEqual(["tray-hist-run"]);
+    expect(await ids("?includeExpired=true&status=completed")).toEqual(["tray-hist-done"]);
+    expect(await ids("?includeExpired=true&status=canceled")).toEqual(["tray-hist-canceled"]);
+    expect(await ids("?includeExpired=true&status=failed")).toEqual(["tray-hist-broken"]);
+    // The tray's status filter only ever sees its own window.
+    expect(await ids("?status=failed")).toEqual([]);
+  });
+
+  it("filters by tool and rejects an unknown status", async () => {
+    await insertJob({
+      id: "tray-hist-resize",
+      userId: alice.userId,
+      toolId: "resize",
+      createdAt: minutesAgo(2),
+      completedAt: minutesAgo(2),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-crop",
+      userId: alice.userId,
+      toolId: "crop",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+
+    const body = JSON.parse((await list(alice.token, "?includeExpired=true&toolId=resize")).body);
+    expect(body.jobs.map((job: { jobId: string }) => job.jobId)).toEqual(["tray-hist-resize"]);
+    expect(body.total).toBe(1);
+
+    const rejected = await list(alice.token, "?status=pending");
+    expect(rejected.statusCode).toBe(400);
+    expect(JSON.parse(rejected.body).code).toBe("VALIDATION_ERROR");
+  });
+
+  it("paginates within a filter and reports the filtered total", async () => {
+    for (let i = 0; i < 3; i++) {
+      await insertJob({
+        id: `${PREFIX}hist-page-${i}`,
+        userId: alice.userId,
+        toolId: "resize",
+        createdAt: minutesAgo(6 - i),
+        completedAt: minutesAgo(6 - i),
+        ...result,
+      });
+    }
+    await insertJob({
+      id: "tray-hist-page-other",
+      userId: alice.userId,
+      toolId: "crop",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+
+    const first = JSON.parse(
+      (await list(alice.token, "?includeExpired=true&toolId=resize&page=1&limit=2")).body,
+    );
+    expect(first.jobs.map((job: { jobId: string }) => job.jobId)).toEqual([
+      "tray-hist-page-2",
+      "tray-hist-page-1",
+    ]);
+    expect(first.total).toBe(3);
+
+    const second = JSON.parse(
+      (await list(alice.token, "?includeExpired=true&toolId=resize&page=2&limit=2")).body,
+    );
+    expect(second.jobs.map((job: { jobId: string }) => job.jobId)).toEqual(["tray-hist-page-0"]);
+    expect(second.total).toBe(3);
+  });
+
+  it("scopes the history view to the caller, and to everyone with files:all", async () => {
+    await insertJob({
+      id: "tray-hist-mine",
+      userId: alice.userId,
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      purgedAt: hoursAgo(1),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-theirs",
+      userId: bob.userId,
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+    // userId is nullable: an orphaned row must not leak to everyone.
+    await insertJob({
+      id: "tray-hist-orphan",
+      userId: null,
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+
+    const mine = JSON.parse((await list(alice.token, "?includeExpired=true")).body);
+    expect(mine.jobs.map((job: { jobId: string }) => job.jobId)).toEqual(["tray-hist-mine"]);
+
+    const everyone = JSON.parse((await list(adminToken, "?includeExpired=true")).body);
+    const adminIds = everyone.jobs.map((job: { jobId: string }) => job.jobId);
+    expect(adminIds).toContain("tray-hist-mine");
+    expect(adminIds).toContain("tray-hist-theirs");
+  });
+
+  it("returns the retention window and the caller's tool facet", async () => {
+    const maxAgeMs = await getMaxAgeMs();
+    await insertJob({
+      id: "tray-hist-facet-resize",
+      userId: alice.userId,
+      toolId: "resize",
+      createdAt: minutesAgo(2),
+      completedAt: minutesAgo(2),
+      ...result,
+    });
+    await insertJob({
+      id: "tray-hist-facet-crop",
+      userId: bob.userId,
+      toolId: "crop",
+      createdAt: minutesAgo(1),
+      completedAt: minutesAgo(1),
+      ...result,
+    });
+
+    const body = JSON.parse((await list(alice.token, "?includeExpired=true")).body);
+    expect(body.retentionHours).toBe(Math.round(maxAgeMs / 3_600_000));
+    expect(body.toolIds).toEqual(["resize"]);
   });
 });

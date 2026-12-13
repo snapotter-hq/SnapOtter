@@ -1,9 +1,14 @@
 /**
  * HTTP control routes for jobs.
  *
- * GET /api/v1/jobs                  recent jobs for the jobs tray, newest first
+ * GET /api/v1/jobs                  the caller's jobs, newest first
  * GET /api/v1/jobs/:jobId          status, progress, result, and error
  * POST /api/v1/jobs/:jobId/cancel
+ *
+ * The list serves two surfaces (#1110, #1058). The tray asks for the default
+ * view: running rows plus finished ones whose result can still be downloaded.
+ * The history page sends `includeExpired=true` to keep finished rows after
+ * their files were swept, and `status`/`toolId` to filter.
  *
  * Reads and cancellation are authorized at this boundary. Authentication alone
  * is not enough: a caller may see or cancel a job only if they own it
@@ -39,10 +44,22 @@ const RUNNING_STATUSES = ["queued", "processing"] as const;
 // Canceled runs can still carry a partial result (a ZIP of the files that did
 // finish), so they stay listable while its download link exists.
 const FINISHED_STATUSES = ["completed", "canceled"] as const;
+// The history page also lists failed runs; the tray leaves them out because
+// it only offers rows with something to download.
+const HISTORY_STATUSES = ["completed", "failed", "canceled"] as const;
 
 const jobsListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+  // Filters exist for the history page. The tray sends neither and keeps its
+  // windowed view.
+  status: z.enum(["running", "completed", "failed", "canceled"]).optional(),
+  toolId: z.string().trim().min(1).max(64).optional(),
+  // `getMaxAgeMs` is the shared temp-file age; 0 means files are never swept.
+  includeExpired: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((value) => value === "true"),
 });
 
 /**
@@ -71,13 +88,22 @@ function storedResult(progress: unknown): {
 }
 
 export function registerJobRoutes(app: FastifyInstance): void {
-  // The tray's list. Running runs are always included; finished ones only while
-  // their bytes are still there (not swept) and inside the retention window.
-  // Ownership mirrors cancel: own rows, or anyone's with files:all.
+  // The list behind both the tray and the history page, and the filters that
+  // let one endpoint serve both. Ownership mirrors cancel: own rows, or
+  // anyone's with files:all. AUTH_ENABLED=false still resolves to the
+  // anonymous user row, so the same scope applies without a session.
   app.get(
     "/api/v1/jobs",
     async (
-      request: FastifyRequest<{ Querystring: { page?: string; limit?: string } }>,
+      request: FastifyRequest<{
+        Querystring: {
+          page?: string;
+          limit?: string;
+          status?: string;
+          toolId?: string;
+          includeExpired?: string;
+        };
+      }>,
       reply: FastifyReply,
     ) => {
       const user = requireAuth(request, reply);
@@ -91,7 +117,7 @@ export function registerJobRoutes(app: FastifyInstance): void {
           details: formatZodErrors(parsed.error.issues),
         });
       }
-      const { page, limit } = parsed.data;
+      const { page, limit, status, toolId, includeExpired } = parsed.data;
 
       const [maxAgeMs, canReadAll] = await Promise.all([
         getMaxAgeMs(),
@@ -100,29 +126,57 @@ export function registerJobRoutes(app: FastifyInstance): void {
       const cutoff = maxAgeMs > 0 ? new Date(Date.now() - maxAgeMs) : null;
       const now = new Date();
 
-      const where = and(
+      // What every row must satisfy: ownership, a parent row, and not an alias.
+      const scope = and(
         canReadAll ? undefined : eq(schema.jobs.userId, user.id),
         inArray(schema.jobs.type, PARENT_JOB_TYPES),
         // Alias rows are pointers, not runs: a tool run with a clientJobId and
         // a pipeline's client row both carry one of these.
         sql`coalesce(${schema.jobs.settings}->>'artifactJobId', ${schema.jobs.settings}->>'pipelineFlowId') is null`,
-        or(
-          inArray(schema.jobs.status, RUNNING_STATUSES),
-          and(
-            inArray(schema.jobs.status, FINISHED_STATUSES),
-            isNull(schema.jobs.purgedAt),
-            sql`${schema.jobs.progress}->'result'->>'downloadUrl' is not null`,
-            // A team override's deadline always wins; without one, the shared
-            // temp-file age is the window (#1110).
-            or(isNull(schema.jobs.deleteAfter), gt(schema.jobs.deleteAfter, now)),
-            cutoff
-              ? or(
-                  isNotNull(schema.jobs.deleteAfter),
-                  gte(sql`coalesce(${schema.jobs.completedAt}, ${schema.jobs.createdAt})`, cutoff),
-                )
-              : undefined,
-          ),
-        ),
+      );
+
+      const statusWhere =
+        status === "running"
+          ? inArray(schema.jobs.status, RUNNING_STATUSES)
+          : status
+            ? eq(schema.jobs.status, status)
+            : undefined;
+
+      // Running runs are always listed. Finished ones only while their bytes
+      // are still there and inside the retention window, unless the caller
+      // asked for the history view, which keeps rows after the sweep so the
+      // page can say where a result went (#1058).
+      const visibility = includeExpired
+        ? or(
+            inArray(schema.jobs.status, RUNNING_STATUSES),
+            inArray(schema.jobs.status, HISTORY_STATUSES),
+          )
+        : or(
+            inArray(schema.jobs.status, RUNNING_STATUSES),
+            and(
+              inArray(schema.jobs.status, FINISHED_STATUSES),
+              isNull(schema.jobs.purgedAt),
+              sql`${schema.jobs.progress}->'result'->>'downloadUrl' is not null`,
+              // A team override's deadline always wins; without one, the shared
+              // temp-file age is the window (#1110).
+              or(isNull(schema.jobs.deleteAfter), gt(schema.jobs.deleteAfter, now)),
+              cutoff
+                ? or(
+                    isNotNull(schema.jobs.deleteAfter),
+                    gte(
+                      sql`coalesce(${schema.jobs.completedAt}, ${schema.jobs.createdAt})`,
+                      cutoff,
+                    ),
+                  )
+                : undefined,
+            ),
+          );
+
+      const where = and(
+        scope,
+        statusWhere,
+        toolId ? eq(schema.jobs.toolId, toolId) : undefined,
+        visibility,
       );
 
       const rows = await db
@@ -136,6 +190,8 @@ export function registerJobRoutes(app: FastifyInstance): void {
           createdAt: schema.jobs.createdAt,
           completedAt: schema.jobs.completedAt,
           deleteAfter: schema.jobs.deleteAfter,
+          purgedAt: schema.jobs.purgedAt,
+          durationMs: schema.jobs.durationMs,
         })
         .from(schema.jobs)
         .where(where)
@@ -148,6 +204,17 @@ export function registerJobRoutes(app: FastifyInstance): void {
         .from(schema.jobs)
         .where(where);
 
+      // The history page's tool filter offers only tools with rows, so it stays
+      // usable on a large catalog. Scoped like the list, unfiltered by status,
+      // and skipped for the tray's poll, which never renders it.
+      const toolRows = includeExpired
+        ? await db
+            .selectDistinct({ toolId: schema.jobs.toolId })
+            .from(schema.jobs)
+            .where(and(scope, isNotNull(schema.jobs.toolId)))
+            .orderBy(schema.jobs.toolId)
+        : [];
+
       return reply.send({
         jobs: rows.map((row) => {
           const progress = row.progress ?? { percent: 0 };
@@ -155,7 +222,10 @@ export function registerJobRoutes(app: FastifyInstance): void {
             row.error && typeof row.error.message === "string"
               ? stripInternalPaths(row.error.message)
               : null;
-          const result = storedResult(progress);
+          // The sweep marks a row only after its prefixes are gone, so a swept
+          // row has no bytes left to link and must not carry a stale URL.
+          const swept = row.purgedAt !== null;
+          const result = swept ? null : storedResult(progress);
           return {
             jobId: row.jobId,
             toolId: row.toolId,
@@ -163,7 +233,9 @@ export function registerJobRoutes(app: FastifyInstance): void {
             status: row.status,
             createdAt: row.createdAt,
             completedAt: row.completedAt,
+            durationMs: row.durationMs,
             expiresAt: jobRetentionDeadline(row, maxAgeMs),
+            swept,
             progress: {
               percent: progress.percent ?? 0,
               ...(progress.stage && { stage: progress.stage }),
@@ -175,6 +247,10 @@ export function registerJobRoutes(app: FastifyInstance): void {
         total: countResult?.count ?? 0,
         page,
         limit,
+        retentionHours: Math.round(maxAgeMs / 3_600_000),
+        toolIds: toolRows
+          .map((row) => row.toolId)
+          .filter((value): value is string => typeof value === "string"),
       });
     },
   );

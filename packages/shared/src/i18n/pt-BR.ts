@@ -78,6 +78,32 @@ export const ptBR: TranslationKeys = {
     expiresIn: "Expira em {hours} h",
     pipeline: "Pipeline",
     unknownTool: "Tarefa",
+    viewAll: "Ver todas as tarefas",
+  },
+
+  jobsHistory: {
+    title: "Histórico de tarefas",
+    intro:
+      "Os resultados ficam disponíveis para download por {hours} horas após o fim de uma tarefa.",
+    introNoExpiry: "Os resultados ficam disponíveis para download até serem excluídos.",
+    sharedInstanceNote:
+      "O login está desativado nesta instância, então esta lista mostra tarefas de todas as contas.",
+    filterStatus: "Status",
+    filterTool: "Ferramenta",
+    allStatuses: "Todos os status",
+    allTools: "Todas as ferramentas",
+    statusRunning: "Em execução",
+    statusCompleted: "Concluída",
+    statusFailed: "Falhou",
+    statusCanceled: "Cancelada",
+    durationSeconds: "{seconds} s",
+    resultDeleted: "Resultado excluído",
+    expiresIn: "Expira em {hours} h",
+    empty: "Ainda não há tarefas. As tarefas que você iniciar aparecem aqui.",
+    emptyFiltered: "Nenhuma tarefa corresponde a estes filtros.",
+    previous: "Anterior",
+    next: "Próxima",
+    pageOf: "Página {page} de {pages}",
   },
 
   feedback: {
@@ -6902,6 +6928,7 @@ export const ptBR: TranslationKeys = {
     editor: "Editor",
     editorBadge: "Beta",
     files: "Arquivos",
+    jobs: "Tarefas",
     help: "Ajuda",
     settings: "Configurações",
   },
