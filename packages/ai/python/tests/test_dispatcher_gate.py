@@ -310,6 +310,29 @@ def test_cache_scripts_keep_their_sessions(probe_script, monkeypatch):
     assert probe_script._entries
 
 
+@pytest.mark.parametrize("script", ["colorize", "inpaint", "outpaint", "restore"])
+def test_onx_tools_run_without_evicting_cached_sessions(
+    probe_script, monkeypatch, tmp_path, script
+):
+    # safe_onnx_session serves these four scripts from the cache (#4181), so the
+    # dispatcher must not clear it under them the way it does for torch tools.
+    monkeypatch.setenv("AI_SESSION_CACHE_BYTES", str(100 * 1024 * 1024))
+    (tmp_path / f"{script}.py").write_text("print('ran')\n")
+    monkeypatch.setattr(dispatcher, "ALLOWED_SCRIPTS", set(dispatcher.ALLOWED_SCRIPTS) | {script})
+    monkeypatch.setitem(dispatcher.TOOL_BUNDLE_MAP, script, None)
+
+    probe_script.get_session("model.onnx", ["CUDAExecutionProvider"], object, 1024)
+    assert probe_script._entries
+
+    out, code = dispatcher._run_script_main(script, [])
+    assert (out, code) == ("ran", 0)
+    assert probe_script._entries
+
+
+def test_onnx_tools_are_all_in_the_session_cache_scripts():
+    assert {"colorize", "inpaint", "outpaint", "restore"} <= dispatcher._SESSION_CACHE_SCRIPTS
+
+
 def test_main_starts_the_idle_reaper(monkeypatch):
     import io
     import gpu

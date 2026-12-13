@@ -212,8 +212,10 @@ if DISPATCHER_PROFILE == "ai":
 # capturing stdout. The scripts remain unchanged.
 
 
-# Scripts that load their rembg sessions through session_cache.
-_SESSION_CACHE_SCRIPTS = frozenset({"remove_bg", "gif_remove_bg"})
+# Scripts that load their ONNX sessions through session_cache.
+_SESSION_CACHE_SCRIPTS = frozenset(
+    {"colorize", "gif_remove_bg", "inpaint", "outpaint", "remove_bg", "restore"}
+)
 
 
 def _run_script_main(script_name, args):
