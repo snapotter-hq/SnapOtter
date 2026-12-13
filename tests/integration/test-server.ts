@@ -88,6 +88,7 @@ import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
+import { registerSignPdfHandoff } from "../../apps/api/src/routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "../../apps/api/src/routes/teams.js";
 import { toolPresetRoutes } from "../../apps/api/src/routes/tool-presets.js";
 import { registerToolRoutes } from "../../apps/api/src/routes/tools/index.js";
@@ -288,6 +289,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
 
   // Tool routes
   await registerToolRoutes(app);
+
+  // QR signature handoff for sign-pdf
+  registerSignPdfHandoff(app);
 
   // Batch processing routes
   await registerBatchRoutes(app);
