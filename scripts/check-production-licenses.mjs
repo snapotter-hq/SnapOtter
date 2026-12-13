@@ -68,8 +68,11 @@ const PLATFORM_SUFFIX =
 
 // Packages that only exist on one platform, rather than shipping a build per
 // platform. fsevents is macOS-only by design and simply absent on Linux, so it
-// cannot be normalized into a shared family and has to be named.
-const PLATFORM_ONLY_PACKAGES = new Set(["fsevents"]);
+// cannot be normalized into a shared family and has to be named. rollup lists
+// @napi-rs/lzma-linux-x64-gnu as an optional dependency, which pnpm only
+// installs on Linux; its base package then lands in the notices there and not
+// on macOS (#6074).
+const PLATFORM_ONLY_PACKAGES = new Set(["fsevents", "@napi-rs/lzma"]);
 
 function platformFamily(name) {
   return String(name).replace(PLATFORM_SUFFIX, "");
@@ -92,6 +95,9 @@ export function renderNotices(inventory) {
     for (const entry of inventory[expression]) {
       if (PLATFORM_ONLY_PACKAGES.has(entry.name)) continue;
       const name = platformFamily(entry.name);
+      // A platform build can collapse to a name that only exists on one
+      // platform, which is the shape that has to be skipped (#6074).
+      if (PLATFORM_ONLY_PACKAGES.has(name)) continue;
       const family = families.get(name) ?? { name, versions: new Set(), homepage: entry.homepage };
       for (const version of entry.versions) family.versions.add(String(version));
       family.homepage ??= entry.homepage;

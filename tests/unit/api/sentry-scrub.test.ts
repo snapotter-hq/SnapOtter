@@ -448,6 +448,46 @@ describe("buildBeforeSendTransaction (#1880)", () => {
     ]);
     expect(out.contexts.trace.data).toEqual(scrubbedTraceData);
   });
+  it("drops Sentry 11's hyphenated header attributes and array values on the server span (#6074)", () => {
+    const event = txn();
+    const data = (event.contexts as AnyEvent).trace as { data: AnyEvent };
+    delete data.data["http.request.header.x_forwarded_for"];
+    delete data.data["http.request.header.authorization"];
+    Object.assign(data.data, {
+      // Sentry 11 uses the header's real name and keeps the value as an array.
+      "http.request.header.x-forwarded-for": ["203.0.113.7"],
+      "http.request.header.authorization": ["Bearer si_0123456789"],
+      "http.request.header.cookie": ["snapotter_session=sess-1"],
+      "http.response.header.set-cookie": ["a=b"],
+      "http.request.header.referer": ["http://h/login?mfaToken=abc#x"],
+    });
+    const out = scrubTxn(on)(event);
+    const scrubbed = ((out.contexts as AnyEvent).trace as { data: AnyEvent }).data;
+    for (const key of [
+      "http.request.header.x-forwarded-for",
+      "http.request.header.authorization",
+      "http.request.header.cookie",
+      "http.response.header.set-cookie",
+    ]) {
+      expect(scrubbed[key]).toBeUndefined();
+    }
+    // A referer keeps only its origin, array value or not.
+    expect(scrubbed["http.request.header.referer"]).toEqual(["http://h/login"]);
+    expect(JSON.stringify(out)).not.toContain("203.0.113.7");
+  });
+  it("keeps the Sentry 11 http breadcrumb method in the default scrub", () => {
+    const event = txn();
+    event.breadcrumbs = [
+      {
+        category: "http",
+        data: { url: "https://x/y?t=1", status_code: 500, "http.request.method": "POST" },
+      },
+    ];
+    const out = scrubTxn(on)(event);
+    expect(out.breadcrumbs).toEqual([
+      { category: "http", data: { status_code: 500, method: "POST" } },
+    ]);
+  });
   it("drops the event when the scrub throws instead of letting the SDK resend it raw", () => {
     const hostile = {
       get request(): never {
