@@ -8161,7 +8161,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: 呼び出し元に files:own も files:all もありません
+          description: 呼び出し元に files:own も files:all もないか、このインスタンスではファイルライブラリが無効になっています
           content:
             application/json:
               schema:
@@ -39574,9 +39574,9 @@ x-i18n:
       provenance: machine
       outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 9b65ce5c7a14
+      outputHash: b0264d5fda94
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

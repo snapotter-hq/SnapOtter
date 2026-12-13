@@ -8191,7 +8191,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: Bên gọi không có files:own lẫn files:all
+          description: Bên gọi không có files:own lẫn files:all, hoặc thư viện tệp bị tắt trên thực thể này
           content:
             application/json:
               schema:
@@ -39641,9 +39641,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f29415afcea
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 53ba1e3d77aa
+      outputHash: 8c83ab6a9b5a
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

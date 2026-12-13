@@ -8191,7 +8191,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: 호출자에게 files:own 권한도 files:all 권한도 없음
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
           content:
             application/json:
               schema:
@@ -39637,9 +39637,9 @@ x-i18n:
       provenance: machine
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 1baf097803dd
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

@@ -8192,7 +8192,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: Anroparen har varken files:own eller files:all
+          description: Anroparen har varken files:own eller files:all, eller så är filbiblioteket inaktiverat på den här instansen
           content:
             application/json:
               schema:
@@ -39638,9 +39638,9 @@ x-i18n:
       provenance: machine
       outputHash: 3fba9baf5f68
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 4b81c6e2267f
+      outputHash: 1e52b6c2fab2
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
