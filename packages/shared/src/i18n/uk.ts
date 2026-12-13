@@ -63,6 +63,23 @@ export const uk: TranslationKeys = {
     areaTooLarge: "Ширина й висота охоплюють забагато пікселів",
     enterContentAwareSize: "Укажіть ширину або висоту чи ввімкніть квадратну зміну розміру",
   },
+
+  jobsTray: {
+    navLabel: "Завдання",
+    badgeLabel: "{count} виконується",
+    title: "Останні завдання",
+    empty:
+      "Зараз нічого не виконується. Готові результати з'являються тут, поки їх можна завантажити.",
+    statusQueued: "У черзі",
+    statusRunning: "Виконується",
+    statusCompleted: "Готово",
+    statusCanceled: "Скасовано",
+    loadMore: "Завантажити ще",
+    expiresIn: "Спливає через {hours} год",
+    pipeline: "Конвеєр",
+    unknownTool: "Завдання",
+  },
+
   feedback: {
     navLabel: "Поділитися відгуком",
     navButtonLabel: "Відгук",

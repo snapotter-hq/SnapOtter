@@ -60,6 +60,23 @@ export const en = {
     areaTooLarge: "The width and height cover too many pixels",
     enterContentAwareSize: "Enter a width or height, or enable square resize",
   },
+
+  jobsTray: {
+    navLabel: "Jobs",
+    badgeLabel: "{count} running",
+    title: "Recent jobs",
+    empty:
+      "Nothing running right now. Finished results show up here while they are still available to download.",
+    statusQueued: "Queued",
+    statusRunning: "Running",
+    statusCompleted: "Ready",
+    statusCanceled: "Canceled",
+    loadMore: "Load more",
+    expiresIn: "Expires in {hours}h",
+    pipeline: "Pipeline",
+    unknownTool: "Job",
+  },
+
   feedback: {
     navLabel: "Share feedback",
     navButtonLabel: "Feedback",

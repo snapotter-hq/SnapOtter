@@ -63,6 +63,23 @@ export const es: TranslationKeys = {
     areaTooLarge: "El ancho y la altura cubren demasiados píxeles",
     enterContentAwareSize: "Introduce un ancho o una altura, o activa el redimensionado cuadrado",
   },
+
+  jobsTray: {
+    navLabel: "Tareas",
+    badgeLabel: "{count} en ejecución",
+    title: "Tareas recientes",
+    empty:
+      "No hay nada en ejecución ahora. Los resultados terminados aparecen aquí mientras siguen disponibles para descargar.",
+    statusQueued: "En cola",
+    statusRunning: "En ejecución",
+    statusCompleted: "Listo",
+    statusCanceled: "Cancelado",
+    loadMore: "Cargar más",
+    expiresIn: "Caduca en {hours} h",
+    pipeline: "Flujo",
+    unknownTool: "Tarea",
+  },
+
   feedback: {
     navLabel: "Compartir comentarios",
     navButtonLabel: "Comentarios",

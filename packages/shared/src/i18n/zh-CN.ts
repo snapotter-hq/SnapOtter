@@ -61,6 +61,22 @@ export const zhCN: TranslationKeys = {
     areaTooLarge: "宽度和高度覆盖的像素过多",
     enterContentAwareSize: "请输入宽度或高度，或启用方形缩放",
   },
+
+  jobsTray: {
+    navLabel: "任务",
+    badgeLabel: "{count} 个进行中",
+    title: "最近任务",
+    empty: "当前没有正在运行的任务。完成的结果在可下载期间会显示在这里。",
+    statusQueued: "排队中",
+    statusRunning: "进行中",
+    statusCompleted: "就绪",
+    statusCanceled: "已取消",
+    loadMore: "加载更多",
+    expiresIn: "{hours} 小时后过期",
+    pipeline: "流水线",
+    unknownTool: "任务",
+  },
+
   feedback: {
     navLabel: "分享反馈",
     navButtonLabel: "反馈",

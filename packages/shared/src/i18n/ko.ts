@@ -62,6 +62,22 @@ export const ko: TranslationKeys = {
     areaTooLarge: "너비와 높이의 픽셀 수가 너무 많습니다",
     enterContentAwareSize: "너비 또는 높이를 입력하거나 정사각형 크기 조정을 켜세요",
   },
+
+  jobsTray: {
+    navLabel: "작업",
+    badgeLabel: "{count}개 실행 중",
+    title: "최근 작업",
+    empty: "현재 실행 중인 작업이 없습니다. 완료된 결과는 다운로드 가능한 동안 여기에 표시됩니다.",
+    statusQueued: "대기 중",
+    statusRunning: "실행 중",
+    statusCompleted: "준비됨",
+    statusCanceled: "취소됨",
+    loadMore: "더 보기",
+    expiresIn: "{hours}시간 후 만료",
+    pipeline: "파이프라인",
+    unknownTool: "작업",
+  },
+
   feedback: {
     navLabel: "피드백 공유",
     navButtonLabel: "피드백",

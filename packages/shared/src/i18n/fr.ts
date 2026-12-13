@@ -64,6 +64,23 @@ export const fr: TranslationKeys = {
     enterContentAwareSize:
       "Indiquez une largeur ou une hauteur, ou activez le redimensionnement carré",
   },
+
+  jobsTray: {
+    navLabel: "Tâches",
+    badgeLabel: "{count} en cours",
+    title: "Tâches récentes",
+    empty:
+      "Rien ne tourne pour le moment. Les résultats terminés apparaissent ici tant qu'ils restent téléchargeables.",
+    statusQueued: "En attente",
+    statusRunning: "En cours",
+    statusCompleted: "Prêt",
+    statusCanceled: "Annulé",
+    loadMore: "Charger plus",
+    expiresIn: "Expire dans {hours} h",
+    pipeline: "Pipeline",
+    unknownTool: "Tâche",
+  },
+
   feedback: {
     navLabel: "Partager un commentaire",
     navButtonLabel: "Commentaires",

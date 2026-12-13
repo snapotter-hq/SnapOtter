@@ -63,6 +63,23 @@ export const ru: TranslationKeys = {
     areaTooLarge: "Ширина и высота охватывают слишком много пикселей",
     enterContentAwareSize: "Укажите ширину или высоту либо включите квадратное изменение размера",
   },
+
+  jobsTray: {
+    navLabel: "Задачи",
+    badgeLabel: "{count} выполняется",
+    title: "Недавние задачи",
+    empty:
+      "Сейчас ничего не выполняется. Готовые результаты появляются здесь, пока их можно скачать.",
+    statusQueued: "В очереди",
+    statusRunning: "Выполняется",
+    statusCompleted: "Готово",
+    statusCanceled: "Отменено",
+    loadMore: "Загрузить ещё",
+    expiresIn: "Истекает через {hours} ч",
+    pipeline: "Конвейер",
+    unknownTool: "Задача",
+  },
+
   feedback: {
     navLabel: "Поделиться отзывом",
     navButtonLabel: "Отзыв",
