@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: a04ba7d4b1ad
+i18n_output_hash: 4dfa97a4c070
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 
 | `code` | Statut | Signification | Que faire |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers ou la restauration d'un fichier supprimé dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
 | `INVALID_STORED_NAME` | 400 | Le serveur a rejeté un nom de fichier stocké. | Téléversez à nouveau le fichier. |
 
 ## Stockage {#storage-codes}

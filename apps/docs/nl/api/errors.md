@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 95316e9bcec0
+i18n_output_hash: db7e38a9f072
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 
 | `code` | Status | Betekenis | Wat te doen |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden of een verwijderd bestand herstellen zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
 | `INVALID_STORED_NAME` | 400 | De server heeft een opgeslagen bestandsnaam afgewezen. | Upload het bestand opnieuw. |
 
 ## Opslag {#storage-codes}

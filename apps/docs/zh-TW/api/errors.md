@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 0a481faa8656
+i18n_output_hash: 32cc91631fea
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 
 | `code` | 狀態碼 | 說明 | 處理方式 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 儲存到檔案會超出使用者的儲存空間配額。 | 請刪除檔案，或請管理員提供更多空間。 |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 儲存到檔案或還原已刪除的檔案會超出使用者的儲存空間配額。 | 請刪除檔案，或請管理員提供更多空間。 |
 | `INVALID_STORED_NAME` | 400 | 伺服器拒絕了儲存的檔案名稱。 | 請重新上傳檔案。 |
 
 ## 儲存空間 {#storage-codes}

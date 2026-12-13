@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 351b598b5822
+i18n_output_hash: 5cc37270bf0d
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File o il ripristino di un file eliminato supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
 
 ## Archiviazione {#storage-codes}

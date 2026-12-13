@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 19079113982c
+i18n_output_hash: 1d5cd7609421
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件或恢复已删除的文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
 | `INVALID_STORED_NAME` | 400 | 服务器拒绝了已存储的文件名。 | 重新上传文件。 |
 
 ## 存储 {#storage-codes}

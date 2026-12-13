@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: fd13787ce922
+i18n_output_hash: c8beb640334f
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 
 | `code` | Status | Znaczenie | Co zrobić |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików lub przywrócenie usuniętego pliku przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
 | `INVALID_STORED_NAME` | 400 | Serwer odrzucił zapisaną nazwę pliku. | Wgrać plik ponownie. |
 
 ## Pamięć masowa {#storage-codes}

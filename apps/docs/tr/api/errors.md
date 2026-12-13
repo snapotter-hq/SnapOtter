@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 0cad06795a9d
+i18n_output_hash: 7617beb4402e
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 
 | `code` | Durum | Anlamı | Yapılacak |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek veya silinen bir dosyayı geri yüklemek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
 | `INVALID_STORED_NAME` | 400 | Sunucu, saklanan bir dosya adını reddetti. | Dosyayı yeniden yükleyin. |
 
 ## Depolama {#storage-codes}

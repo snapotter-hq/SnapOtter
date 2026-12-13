@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 828d5a8738a4
+i18n_output_hash: 0ae83853e2a9
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files hoặc khôi phục tệp đã xóa sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
 | `INVALID_STORED_NAME` | 400 | Máy chủ từ chối tên của một tệp đã lưu. | Tải tệp lên lại. |
 
 ## Lưu trữ {#storage-codes}

@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: c42cfbb62598
+i18n_output_hash: 9e6d7e35a338
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ SCIM ルートは RFC 7644 のエラーエンベロープ（`schemas`、`detail`
 
 | `code` | ステータス | 意味 | 対処 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | ファイルへの保存が、ユーザーのストレージ容量の上限を超えます。 | ファイルを削除するか、管理者に容量の追加を依頼してください。 |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | ファイルへの保存または削除したファイルの復元が、ユーザーのストレージ容量の上限を超えます。 | ファイルを削除するか、管理者に容量の追加を依頼してください。 |
 | `INVALID_STORED_NAME` | 400 | サーバーが、保存されているファイル名を拒否しました。 | ファイルを再度アップロードしてください。 |
 
 ## ストレージ {#storage-codes}
