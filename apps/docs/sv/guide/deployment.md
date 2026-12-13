@@ -1,6 +1,6 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: 9e83d212cae8
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
 i18n_output_hash: 75c5768feb50
 i18n_hash_version: 2

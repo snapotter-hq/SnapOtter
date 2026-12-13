@@ -276,7 +276,7 @@ Running at the small end of these tiers (a Pi, an old laptop, a 2 GB VPS)? [Low-
 | Tier | Use Case | CPU | RAM | GPU | Storage |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Non-AI tools (image, files, light PDF) plus built-in Fast OCR and face detection; single user; small batches | 2 cores | 2 GB | None | ~7 GB |
-| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~25 GB |
+| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~27 GB |
 | Full | Everything at speed incl. GPU AI; large batches; many users | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortable) | ~35 GB |
 
 **Architecture: 64-bit only** (`linux/amd64` or `linux/arm64`). SnapOtter runs natively on Intel/AMD servers, Apple Silicon Macs, and 64-bit ARM boards including the **Raspberry Pi 4 and 5** (4-8 GB). It does **not** run on 32-bit ARM (`armv7`/`armhf`; no image is built for it), nor on 512 MB-class boards such as the Pi Zero, which are below the memory floor (see below).
