@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 26495c6cf740
+i18n_output_hash: 2e0f52a697b8
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Gdy partia zostanie anulowana po ukończeniu części plików, worker pakuje ukończone pliki i zamyka strumień ramką terminalną `status: "completed"`, która niesie częściowy ZIP w `result`. To samo zadanie odczytasz jako `status: "canceled"` z `GET /api/v1/jobs/:jobId`. Ta rozbieżność jest zamierzona: strumień używa ponownie słownictwa completed, aby klienci czekający na wynik terminalny nadal pobrali to, co zostało wygenerowane, a endpoint zadań jest jedynym miejscem, w którym odróżnisz anulowaną partię od partii wykonanej do końca. Traktuj ramkę `completed` jako „gotowe, pobierz `result`, jeśli istnieje”, a nie jako „wszystkie pliki ukończone”.
+
 Możesz zażądać anulowania zadania w kolejce lub uruchomionego za pomocą `POST /api/v1/jobs/:jobId/cancel`. Odpowiedzią jest `{"canceled":true|false}`.
 
 ### Stan zadania {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` przyjmuje jedną z wartości `queued`, `processing`, `completed`, `failed` lub `canceled`. Zadanie zakończone błędem zawiera `error.message` oraz, jeśli istnieje, `error.code`. Anulowane zadanie może mimo to mieć częściowy `result`, na przykład ZIP z ukończonymi plikami, więc odczytuj `result` zawsze, gdy jest obecny.
+`status` przyjmuje jedną z wartości `queued`, `processing`, `completed`, `failed` lub `canceled`. Zadanie zakończone błędem zawiera `error.message` oraz, jeśli istnieje, `error.code`. Anulowane zadanie może mimo to mieć częściowy `result`, na przykład ZIP z ukończonymi plikami, więc odczytuj `result` zawsze, gdy jest obecny. Strumień postępu zgłasza to samo zadanie jako `status: "completed"` z tym samym `result` (zobacz [Śledzenie postępu](#progress-tracking)), więc czytaj `status` tutaj, a nie ze strumienia, gdy musisz wiedzieć, czy partia została anulowana.
 
 ## Biblioteka plików {#file-library}
 

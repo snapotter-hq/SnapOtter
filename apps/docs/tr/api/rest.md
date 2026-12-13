@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 7090564b0339
+i18n_output_hash: 256f7d9c7108
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Bir toplu iş, bazı dosyalar tamamlandıktan sonra iptal edilirse worker tamamlanan dosyaları paketler ve akışı, kısmi ZIP'i `result` içinde taşıyan terminal `status: "completed"` çerçevesiyle kapatır. Aynı iş, `GET /api/v1/jobs/:jobId` üzerinden `status: "canceled"` olarak okunur. Bu fark bilinçlidir: akış, terminal bir sonuç bekleyen istemcilerin üretilen dosyayı yine de indirebilmesi için completed sözlüğünü yeniden kullanır ve iptal edilen bir toplu işi tamamlanmış olandan ayırmanın tek yolu işler uç noktasıdır. `completed` çerçevesini "bitti, `result` varsa indir" olarak değerlendirin, "her dosya tamamlandı" olarak değil.
+
 Kuyruğa alınan veya çalışan bir iş için `POST /api/v1/jobs/:jobId/cancel` ile iptal talep edebilirsiniz. Yanıt `{"canceled":true|false}` şeklindedir.
 
 ### İş durumu {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun.
+`status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun. İlerleme akışı aynı işi aynı `result` ile `status: "completed"` olarak bildirir (bkz. [İlerleme İzleme](#progress-tracking)); bu nedenle toplu işin iptal edilip edilmediğini bilmeniz gerektiğinde `status` değerini akıştan değil buradan okuyun.
 
 ## Dosya Kitaplığı {#file-library}
 

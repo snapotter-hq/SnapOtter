@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: b1e88bbaed39
+i18n_output_hash: a1b2d62c38e9
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Wanneer een batch wordt geannuleerd nadat sommige bestanden klaar zijn, verpakt de worker de voltooide bestanden en sluit de stroom met een terminale frame `status: "completed"` dat de gedeeltelijke ZIP als `result` meedraagt. Dezelfde taak leest terug als `status: "canceled"` via `GET /api/v1/jobs/:jobId`. Dat verschil is bewust: de stroom hergebruikt de completed-terminologie zodat clients die op een terminaal resultaat wachten alsnog downloaden wat is geproduceerd, en het jobs-endpoint is de enige plek waar je een geannuleerde batch onderscheidt van een die volledig is doorlopen. Behandel een `completed`-frame als "klaar, download `result` als het er is", niet als "elk bestand is klaar".
+
 Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak met `POST /api/v1/jobs/:jobId/cancel`. De response is `{"canceled":true|false}`.
 
 ### Taakstatus {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is.
+`status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is. De voortgangsstroom meldt dezelfde taak als `status: "completed"` met hetzelfde `result` (zie [Voortgang volgen](#progress-tracking)), dus lees `status` hier, niet uit de stroom, wanneer je wilt weten of de batch is geannuleerd.
 
 ## Bestandsbibliotheek {#file-library}
 
