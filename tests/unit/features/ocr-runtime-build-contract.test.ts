@@ -85,6 +85,14 @@ describe("OCR v3 runtime artifact contract", () => {
     expect(openApi.match(/When both quality and engine are omitted/g)).toHaveLength(2);
   });
 
+  it("documents searchable PDF output on every OCR tier", () => {
+    expect(pdfOcrGuide).not.toContain("works only with");
+    expect(pdfOcrGuide).toContain('`outputFormat: "pdf"` works with every tier.');
+    expect(pdfOcrGuide).toContain("`ocr-pack-update-required`");
+    expect(openApi).not.toContain("pdf works only with quality fast");
+    expect(openApi).toContain("pdf works with every quality tier");
+  });
+
   it("uses the short-write-safe primitive for offline multipart uploads", () => {
     expect(featureRoutes).toContain("writeBufferFully,");
     expect(featureRoutes).toContain("await writeBufferFully(file, chunk);");
