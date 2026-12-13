@@ -2,7 +2,7 @@
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 4eb18b27d7e5
+i18n_output_hash: 18ae60a88f5f
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Każde wywołanie zwraca `202` wraz z `jobId` i flagą `queued`: `false` dla teg
 
 Na dwie rzeczy warto się przygotować. Pakiet `ocr` wykonuje wstępną kontrolę zgodności z hostem i odrzuca hosty poniżej swojego podpisanego minimum, więc może się nie udać, podczas gdy pozostałe siedem zadziała (zobacz [Dokładna instalacja środowiska wykonawczego OCR](#accurate-ocr-runtime-installation)). A `POST /api/v1/admin/features/reset` zwraca `409`, dopóki trwa jakakolwiek instalacja, więc częściowo wykonany przebieg musi się zakończyć albo kontener trzeba zrestartować, zanim będzie można wyczyścić środowisko.
 
-`AI_PRELOAD_BUNDLES` w kontenerze aplikacji kolejkuje te same instalacje przy starcie, a `snapotter-features preload --bundles all` wykonuje je raz w działającym kontenerze, oba bez klucza administratora (zobacz [Narzędzia AI](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` w kontenerze aplikacji kolejkuje te same instalacje przy starcie, a `snapotter-features preload --bundles all` wykonuje je raz w działającym kontenerze, oba bez klucza administratora (zobacz [Narzędzia AI](/pl/guide/configuration#ai-tools)).
 
 ### Dokładna instalacja środowiska wykonawczego OCR {#accurate-ocr-runtime-installation}
 

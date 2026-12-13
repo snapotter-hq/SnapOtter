@@ -2,7 +2,7 @@
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: e9172bb0f2bb
+i18n_output_hash: 45ecf0c5faa6
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ done
 
 想定しておくべき点が 2 つあります。`ocr` バンドルはホスト互換性の事前チェックを実行し、署名された最小要件を下回るホストを拒否するため、他の 7 つが成功してもこれだけが失敗することがあります（[正確な OCR ランタイム インストール](#accurate-ocr-runtime-installation) を参照）。また、`POST /api/v1/admin/features/reset` はインストールの進行中は `409` を返すため、途中の実行を完了させるか、コンテナを再起動するまで環境を消去できません。
 
-アプリコンテナの `AI_PRELOAD_BUNDLES` は起動時に同じインストールをキューに入れ、`snapotter-features preload --bundles all` は稼働中のコンテナで一度だけ実行します。どちらも管理者キーは不要です（[AI ツール](/guide/configuration#ai-tools)を参照）。
+アプリコンテナの `AI_PRELOAD_BUNDLES` は起動時に同じインストールをキューに入れ、`snapotter-features preload --bundles all` は稼働中のコンテナで一度だけ実行します。どちらも管理者キーは不要です（[AI ツール](/ja/guide/configuration#ai-tools)を参照）。
 
 ### 正確な OCR ランタイム インストール {#accurate-ocr-runtime-installation}
 
