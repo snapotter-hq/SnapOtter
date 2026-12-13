@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: f41f4eefde98
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: 19d2805ad02f
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ i18n_hash_version: 2
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。设为 `optional` 时应用无需登录即可使用，同时顶部栏中的登录入口仍允许管理员登录和退出。请搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名访客更改实例设置。 |
+| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。设为 `optional` 时应用无需登录即可使用，同时顶部栏中的登录入口仍允许管理员登录和退出。请搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名访客更改实例设置。  设为 `sso` 可关闭本地密码登录，并把登录页直接交给已配置的 OIDC 或 SAML 提供方；需要将 `OIDC_ENABLED` 或 `SAML_ENABLED` 设为 true，而下方限时的应急访问变量是提供方故障时唯一的返回方式。 |
+| `SSO_BREAK_GLASS_UNTIL` | (空) | `AUTH_ENABLED=sso` 的恢复窗口。设为带时区的未来 ISO 8601 时间戳（例如 `2026-12-31T18:00:00Z`），管理员账户即可在该时刻之前通过 `/login?local=1` 使用本地密码登录。非管理员账户仍被阻止。窗口会自行到期，修改需要重启，并会在启动时和每次使用时记录警告，因此不会变成静默的永久绕过。提供方恢复后请留空。 |
 | `ANONYMOUS_ROLE` | `admin` | 关闭身份验证时授予合成匿名用户的角色。默认值 `admin` 保留对每个请求的完整访问权限，即原有行为。像 `user` 这样的受限角色可以运行工具，但无法更改实例设置或管理用户，共享文件库也会关闭，访客永远看不到彼此的文件。该角色必须存在并保留 `tools:use` 和 `files:own`，否则访客无法运行任何内容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理员账户的用户名。仅在首次运行时使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理员账户的密码。请在首次登录后修改。 |

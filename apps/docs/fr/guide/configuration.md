@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: 418eb5f563e9
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: b48553e7dd63
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Les booléens ci-dessous n'acceptent que `true` et `false`, sauf `AUTH_ENABLED`,
 
 | Variable | Par défaut | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige une connexion. Mettez `false` pour fonctionner sans aucun compte. Le visiteur s'exécute alors avec le rôle anonyme configuré, `admin` par défaut ; réservez donc cette valeur à un réseau de confiance. Mettez `optional` pour garder l'application ouverte sans connexion tout en laissant une entrée de connexion dans la barre supérieure permettre à un administrateur d'entrer et de sortir. Associez-la à un `ANONYMOUS_ROLE` restreint, comme user, pour que les visiteurs anonymes ne puissent pas modifier les paramètres de l'instance. |
+| `AUTH_ENABLED` | `true` | Exige une connexion. Mettez `false` pour fonctionner sans aucun compte. Le visiteur s'exécute alors avec le rôle anonyme configuré, `admin` par défaut ; réservez donc cette valeur à un réseau de confiance. Mettez `optional` pour garder l'application ouverte sans connexion tout en laissant une entrée de connexion dans la barre supérieure permettre à un administrateur d'entrer et de sortir. Associez-la à un `ANONYMOUS_ROLE` restreint, comme user, pour que les visiteurs anonymes ne puissent pas modifier les paramètres de l'instance.  Définissez `sso` pour désactiver la connexion locale par mot de passe et envoyer la page de connexion directement au fournisseur OIDC ou SAML configuré ; cela exige que `OIDC_ENABLED` ou `SAML_ENABLED` soit true, et la variable de secours limitée dans le temps ci-dessous est le seul moyen de revenir si le fournisseur tombe en panne. |
+| `SSO_BREAK_GLASS_UNTIL` | (vide) | Fenêtre de récupération pour `AUTH_ENABLED=sso`. Définissez-la sur un horodatage ISO 8601 futur avec fuseau horaire, par exemple `2026-12-31T18:00:00Z`, pour que les comptes administrateur puissent se connecter avec un mot de passe local jusqu'à ce moment à `/login?local=1`. Les comptes non administrateur restent bloqués. La fenêtre expire d'elle-même, exige un redémarrage pour être modifiée et journalise un avertissement au démarrage et à chaque utilisation, de sorte qu'elle ne peut pas devenir un contournement permanent silencieux. Laissez-la vide une fois le fournisseur opérationnel. |
 | `ANONYMOUS_ROLE` | `admin` | Rôle attribué à l'utilisateur anonyme synthétique lorsque l'authentification est désactivée. La valeur par défaut `admin` conserve l'accès complet à chaque requête, le comportement historique. Un rôle restreint comme `user` peut exécuter des outils, mais ne peut pas modifier les paramètres de l'instance ni gérer les utilisateurs, et la bibliothèque de fichiers partagée est désactivée pour que les visiteurs ne voient jamais les fichiers des autres. Le rôle doit exister et conserver `tools:use` et `files:own`, sinon les visiteurs ne peuvent rien exécuter. |
 | `DEFAULT_USERNAME` | `admin` | Nom d'utilisateur du compte admin initial. Utilisé uniquement au premier lancement. |
 | `DEFAULT_PASSWORD` | `admin` | Mot de passe du compte admin initial. Changez-le après la première connexion. |

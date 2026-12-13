@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: a1f6849264a6
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: cd09a2cae7fb
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ I booleani qui sotto accettano solo `true` e `false`, tranne `AUTH_ENABLED`, che
 
 | Variabile | Predefinito | Descrizione |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Richiede un login. Imposta `false` per funzionare senza alcun account. Il visitatore viene quindi eseguito con il ruolo anonimo configurato, admin per impostazione predefinita, quindi limita quel valore a una rete attendibile. Imposta `optional` per tenere l'app aperta senza login mentre una voce di accesso nella barra superiore consente comunque a un amministratore di entrare e uscire. Abbinalo a un `ANONYMOUS_ROLE` limitato, come user, così i visitatori anonimi non possono modificare le impostazioni dell'istanza. |
+| `AUTH_ENABLED` | `true` | Richiede un login. Imposta `false` per funzionare senza alcun account. Il visitatore viene quindi eseguito con il ruolo anonimo configurato, admin per impostazione predefinita, quindi limita quel valore a una rete attendibile. Imposta `optional` per tenere l'app aperta senza login mentre una voce di accesso nella barra superiore consente comunque a un amministratore di entrare e uscire. Abbinalo a un `ANONYMOUS_ROLE` limitato, come user, così i visitatori anonimi non possono modificare le impostazioni dell'istanza.  Imposta `sso` per disattivare l'accesso locale con password e inviare la pagina di accesso direttamente al provider OIDC o SAML configurato; richiede che `OIDC_ENABLED` o `SAML_ENABLED` sia true, e la variabile di accesso di emergenza a tempo limitato qui sotto è l'unico modo per rientrare se il provider si guasta. |
+| `SSO_BREAK_GLASS_UNTIL` | (vuoto) | Finestra di recupero per `AUTH_ENABLED=sso`. Impostala su un timestamp ISO 8601 futuro con fuso orario, ad esempio `2026-12-31T18:00:00Z`, per consentire agli account amministratore di accedere con una password locale fino a quel momento su `/login?local=1`. Gli account non amministratore restano bloccati. La finestra scade da sola, richiede un riavvio per essere modificata e registra un avviso all'avvio e a ogni utilizzo, quindi non può diventare un bypass permanente silenzioso. Lasciala vuota quando il provider funziona. |
 | `ANONYMOUS_ROLE` | `admin` | Ruolo assegnato all'utente anonimo sintetico mentre l'autenticazione è disattivata. Il valore predefinito `admin` mantiene l'accesso completo a ogni richiesta, il comportamento storico. Un ruolo limitato come `user` può eseguire i tool, ma non può modificare le impostazioni dell'istanza né gestire utenti, e la libreria di file condivisa viene disattivata così i visitatori non vedono mai i file altrui. Il ruolo deve esistere e mantenere `tools:use` e `files:own`, altrimenti i visitatori non possono eseguire nulla. |
 | `DEFAULT_USERNAME` | `admin` | Nome utente dell'account amministratore iniziale. Usato solo al primo avvio. |
 | `DEFAULT_PASSWORD` | `admin` | Password dell'account amministratore iniziale. La cambi dopo il primo accesso. |

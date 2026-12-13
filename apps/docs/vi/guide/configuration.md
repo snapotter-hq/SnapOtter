@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: d290c3f50e50
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: 6bf3ecb10106
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Các giá trị boolean bên dưới chỉ chấp nhận `true` và `false`, tr�
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào. Khách truy cập sau đó chạy với vai trò ẩn danh đã cấu hình, mặc định là admin, vì vậy chỉ giữ mặc định này trên một mạng đáng tin cậy. Đặt là `optional` để ứng dụng luôn mở mà không cần đăng nhập, trong khi mục đăng nhập trên thanh trên cùng vẫn cho quản trị viên đăng nhập và đăng xuất. Kết hợp với `ANONYMOUS_ROLE` hạn chế, chẳng hạn user, để khách ẩn danh không thể thay đổi cài đặt phiên bản. |
+| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào. Khách truy cập sau đó chạy với vai trò ẩn danh đã cấu hình, mặc định là admin, vì vậy chỉ giữ mặc định này trên một mạng đáng tin cậy. Đặt là `optional` để ứng dụng luôn mở mà không cần đăng nhập, trong khi mục đăng nhập trên thanh trên cùng vẫn cho quản trị viên đăng nhập và đăng xuất. Kết hợp với `ANONYMOUS_ROLE` hạn chế, chẳng hạn user, để khách ẩn danh không thể thay đổi cài đặt phiên bản.  Đặt `sso` để tắt đăng nhập bằng mật khẩu cục bộ và chuyển trang đăng nhập thẳng đến nhà cung cấp OIDC hoặc SAML đã cấu hình; cần đặt `OIDC_ENABLED` hoặc `SAML_ENABLED` thành true, và biến đăng nhập khẩn cấp có giới hạn thời gian bên dưới là cách duy nhất để quay lại nếu nhà cung cấp gặp sự cố. |
+| `SSO_BREAK_GLASS_UNTIL` | (trống) | Cửa sổ khôi phục cho `AUTH_ENABLED=sso`. Đặt thành dấu thời gian ISO 8601 trong tương lai kèm múi giờ, chẳng hạn `2026-12-31T18:00:00Z`, để tài khoản quản trị có thể đăng nhập bằng mật khẩu cục bộ cho đến thời điểm đó tại `/login?local=1`. Tài khoản không phải quản trị vẫn bị chặn. Cửa sổ tự hết hạn, cần khởi động lại để thay đổi và ghi cảnh báo khi khởi động và mỗi lần dùng, nên không thể thành lối vòng tránh vĩnh viễn âm thầm. Để trống khi nhà cung cấp hoạt động. |
 | `ANONYMOUS_ROLE` | `admin` | Vai trò mà người dùng ẩn danh giả lập nhận được khi xác thực đang tắt. Giá trị mặc định `admin` giữ toàn quyền cho mọi yêu cầu, hành vi trước đây. Một vai trò hạn chế như `user` có thể chạy công cụ nhưng không thể thay đổi cài đặt phiên bản hay quản lý người dùng, và thư viện tệp dùng chung bị tắt để khách truy cập không bao giờ thấy tệp của nhau. Vai trò phải tồn tại và giữ `tools:use` cùng `files:own`, nếu không khách truy cập sẽ không chạy được gì. |
 | `DEFAULT_USERNAME` | `admin` | Tên người dùng cho tài khoản quản trị ban đầu. Chỉ dùng ở lần chạy đầu tiên. |
 | `DEFAULT_PASSWORD` | `admin` | Mật khẩu cho tài khoản quản trị ban đầu. Hãy đổi nó sau lần đăng nhập đầu tiên. |
