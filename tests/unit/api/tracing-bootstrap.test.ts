@@ -39,8 +39,20 @@ describe("tracing bootstrap", () => {
 
     const { InMemorySpanExporter } = await import("@opentelemetry/sdk-trace");
     const exporter = new InMemorySpanExporter();
-    const { initTracing, isTracingActive } = await import("../../../apps/api/src/tracing.js");
+    // SDK 3.x InMemorySpanExporter.shutdown() clears the buffer. Keep it so the
+    // assertion can see what the batch processor flushed.
+    exporter.shutdown = async () => {};
+    const { initTracing, isTracingActive, shutdownTracing } = await import(
+      "../../../apps/api/src/tracing.js"
+    );
     await initTracing({ exporter });
     expect(isTracingActive()).toBe(true);
+
+    const { trace } = await import("@opentelemetry/api");
+    const span = trace.getTracer("bootstrap-test").startSpan("bootstrap.export");
+    span.end();
+    await shutdownTracing();
+
+    expect(exporter.getFinishedSpans().map((s) => s.name)).toContain("bootstrap.export");
   });
 });
