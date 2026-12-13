@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: 05ab51219aa8
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: b763c6f743fc
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `ENCRYPTION_UNSUPPORTED` | 400 | Le schéma de chiffrement de ce fichier Office n'est pas pris en charge. | Enregistrez-le à nouveau au format .xlsx, .docx ou .pptx moderne dans une application Office, puis réessayez. |
 | `NO_AUDIO_TRACK` | 400 | Le fichier n'a pas de flux audio utilisable par un outil audio. | Envoyez un fichier qui contient de l'audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg n'a pas pu lire l'audio ou la vidéo : il n'a trouvé aucun paquet, aucun paramètre de codec, aucun atome `moov`, ou des données qu'il ne sait pas analyser. | Vérifiez que le fichier se lit dans un lecteur multimédia, ou réexportez-le, puis réessayez. |
+| `SOURCE_FPS_UNKNOWN` | 400 | La cadence source n’a pas pu être lue, donc aucun multiplicateur n’a pu être résolu. | Choisissez une fréquence d’images cible au lieu d’un multiplicateur, ou réexportez le clip avec une cadence lisible. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | La durée de l'audio n'a pas pu être lue, donc une taille de fichier cible ne peut pas être planifiée. | Utilisez plutôt le mode débit, ou réexportez le fichier puis réessayez. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Une taille cible a été demandée pour un format de sortie dont la taille de fichier ne suit pas son débit : Vorbis est en VBR ici, et FLAC et WAV sont sans perte. | Choisissez une sortie MP3 ou M4A, ou passez en mode débit. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | La cible est plus petite que ce que l'audio peut atteindre au débit le plus bas pris en charge. | Choisissez une cible plus grande, ou coupez d'abord le clip. |

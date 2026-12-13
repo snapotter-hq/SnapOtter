@@ -1122,6 +1122,10 @@ export const pl: TranslationKeys = {
       name: "Zmień FPS",
       description: "Zmień liczbę klatek na sekundę wideo",
     },
+    "interpolate-video": {
+      name: "Interpolacja wideo",
+      description: "Zwiększ liczbę klatek na sekundę, dodając nowe klatki pośrednie",
+    },
     "video-color": {
       name: "Kolor wideo",
       description: "Dostosuj jasność, kontrast, nasycenie i gammę",
@@ -3984,6 +3988,20 @@ export const pl: TranslationKeys = {
       submitBatch: "Zmień FPS ({count} plików)",
       progressLabel: "Zmiana FPS",
     },
+    "interpolate-video": {
+      mode: "Liczba klatek",
+      modeFps: "Docelowe FPS",
+      modeMultiplier: "Mnożnik",
+      fps: "Docelowa liczba klatek na sekundę",
+      multiplier: "Mnożnik liczby klatek",
+      quality: "Jakość",
+      qualityStandard: "Standardowa",
+      qualityHigh: "Wysoka (wolniej)",
+      hint: "Tworzy prawdziwe klatki pośrednie z kompensacją ruchu. Działa znacznie wolniej niż Zmień FPS.",
+      submit: "Interpoluj",
+      submitBatch: "Interpoluj ({count} plików)",
+      progressLabel: "Interpolowanie klatek",
+    },
     "video-color": {
       brightness: "Jasność",
       contrast: "Kontrast",
@@ -6799,6 +6817,8 @@ export const pl: TranslationKeys = {
       SELF_DELETE: "Nie możesz usunąć własnego konta.",
       SELF_DEMOTE: "Nie możesz odebrać sobie roli administratora.",
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
+      SOURCE_FPS_UNKNOWN:
+        "Nie udało się odczytać liczby klatek źródła. Wybierz docelową liczbę klatek zamiast mnożnika.",
       SETTING_DECRYPTION_FAILED: "Nie udało się odczytać tego ustawienia. Wprowadź je ponownie.",
       STAGED_DISCARD_FAILED:
         "Nie udało się odrzucić przygotowanego pliku. Odśwież stronę i spróbuj ponownie; jeśli problem nadal występuje, poproś administratora serwera o sprawdzenie dzienników.",

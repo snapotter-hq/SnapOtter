@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: aa9fb05fa889
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: 332c522edee0
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ SCIM ルートは RFC 7644 のエラーエンベロープ（`schemas`、`detail`
 | `ENCRYPTION_UNSUPPORTED` | 400 | この Office ファイルの暗号化方式はサポートされていません。 | Office アプリで最新の .xlsx、.docx、.pptx として保存し直してから再試行してください。 |
 | `NO_AUDIO_TRACK` | 400 | ファイルに、音声ツールが使える音声ストリームがありません。 | 音声を含むファイルを送信してください。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg が音声または動画を読み取れませんでした。パケット、コーデックパラメーター、`moov` アトムが見つからないか、解析できないデータがありました。 | ファイルがメディアプレーヤーで再生できることを確認するか、再エクスポートしてから再試行してください。 |
+| `SOURCE_FPS_UNKNOWN` | 400 | 元のフレームレートを読み取れなかったため、倍率を計算できませんでした。 | 倍率ではなく目標フレームレートを選ぶか、読み取り可能なフレームレートでクリップを再書き出ししてください。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 音声の長さを読み取れなかったため、目標ファイルサイズを計画できません。 | 代わりにビットレートモードを使うか、ファイルを再エクスポートしてから再試行してください。 |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | ファイルサイズがビットレートに従わない出力形式に目標サイズが指定されました。ここでは Vorbis は VBR、FLAC と WAV は可逆圧縮です。 | MP3 または M4A 出力を選ぶか、ビットレートモードに切り替えてください。 |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | 目標サイズが、対応する最低ビットレートで音声が到達できるサイズより小さいです。 | より大きい目標を選ぶか、先にクリップをトリミングしてください。 |

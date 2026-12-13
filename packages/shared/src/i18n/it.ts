@@ -1131,6 +1131,10 @@ export const it: TranslationKeys = {
       name: "Cambia FPS",
       description: "Modifica il frame rate di un video",
     },
+    "interpolate-video": {
+      name: "Interpola video",
+      description: "Aumenta la frequenza dei fotogrammi generando nuovi fotogrammi intermedi",
+    },
     "video-color": {
       name: "Colore Video",
       description: "Regola luminosità, contrasto, saturazione e gamma",
@@ -3962,6 +3966,20 @@ export const it: TranslationKeys = {
       submitBatch: "Cambia FPS ({count} file)",
       progressLabel: "Modifica FPS",
     },
+    "interpolate-video": {
+      mode: "Frequenza fotogrammi",
+      modeFps: "FPS di destinazione",
+      modeMultiplier: "Moltiplicatore",
+      fps: "Fotogrammi al secondo di destinazione",
+      multiplier: "Moltiplicatore di frequenza",
+      quality: "Qualità",
+      qualityStandard: "Standard",
+      qualityHigh: "Alta (più lenta)",
+      hint: "Genera veri fotogrammi intermedi con compensazione del movimento. Molto più lento di Cambia FPS.",
+      submit: "Interpola",
+      submitBatch: "Interpola ({count} file)",
+      progressLabel: "Interpolazione fotogrammi",
+    },
     "video-color": {
       brightness: "Luminosità",
       contrast: "Contrasto",
@@ -6760,6 +6778,8 @@ export const it: TranslationKeys = {
       SELF_DELETE: "Non puoi eliminare il tuo account.",
       SELF_DEMOTE: "Non puoi rimuovere il tuo ruolo di amministratore.",
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
+      SOURCE_FPS_UNKNOWN:
+        "Non è stato possibile leggere la frequenza di origine. Scegli una frequenza obiettivo invece di un moltiplicatore.",
       SETTING_DECRYPTION_FAILED:
         "Non è stato possibile leggere questa impostazione. Inseriscila di nuovo.",
       STAGED_DISCARD_FAILED:

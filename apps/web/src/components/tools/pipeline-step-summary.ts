@@ -112,6 +112,11 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       if (settings.fps) return `${settings.fps} fps`;
       return "";
     }
+    case "interpolate-video": {
+      if (settings.mode === "multiplier" && settings.multiplier) return `${settings.multiplier}x`;
+      if (settings.fps) return `${settings.fps} fps`;
+      return "";
+    }
     case "video-color": {
       return "Adjusted";
     }

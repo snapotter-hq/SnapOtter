@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 0ec58776972b
-i18n_provenance: human
-i18n_output_hash: 0437cc86f3ae
+i18n_source_hash: 1a091ab27f44
+i18n_provenance: machine
+i18n_output_hash: 798abe96dad9
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
 
-يعيد `GET /api/v1/config/auth` القيمتين `authEnabled`, `libraryEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO. تكون `libraryEnabled` مساوية لـ false على نسخة بلا تسجيل دخول لا يملك دورها المجهول المقيد مكتبة ملفات مشتركة. تظهر `anonymousRole` و`anonymousPermissions` فقط عند تعطيل المصادقة، ليعرف تطبيق الويب الدور الحقيقي للمستخدم الاصطناعي وصلاحياته. تكون `authOptional` مساوية لـ true عندما يبقى التطبيق مفتوحًا دون تسجيل دخول ويعرض مدخل تسجيل دخول، وعلى نسخة اختيارية تصف `anonymousRole` و`anonymousPermissions` المستخدم المجهول حتى يسجل أحدهم الدخول.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### الأذونات {#permissions}
 
@@ -290,6 +290,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | قص إطار الفيديو | `width`، `height`، `x`، `y` |
 | `rotate-video` | تدوير الفيديو | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | تغيير FPS | `fps` (1-120) |
+| `interpolate-video` | استيفاء الفيديو | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | لون الفيديو | `brightness`، `contrast`، `saturation`، `gamma` |
 | `video-speed` | سرعة الفيديو | `factor` (0.25-4)، `keepPitch` (منطقي) |
 | `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق افتراضيًا؛ `REVERSE_VIDEO_MAX_DURATION_S`) |

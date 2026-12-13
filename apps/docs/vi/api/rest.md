@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 0ec58776972b
-i18n_provenance: human
-i18n_output_hash: c680907773d7
+i18n_source_hash: 1a091ab27f44
+i18n_provenance: machine
+i18n_output_hash: 3e7c6ff2d152
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` trả về `authEnabled`, `libraryEnabled` và `ssoEnforced` trên mọi phiên bản. OIDC chỉ thêm `oidcEnabled`, `oidcProviderName` (null khi chưa đặt) và `oidcLoginUrl` khi OIDC được bật. SAML chỉ thêm `samlEnabled`, `samlProviderName` và `samlLoginUrl` khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` vẫn là false trừ khi phiên bản được cấp phép áp dụng SSO. `libraryEnabled` là false trên một phiên bản không đăng nhập có vai trò ẩn danh hạn chế không có thư viện tệp dùng chung. `anonymousRole` và `anonymousPermissions` chỉ xuất hiện khi xác thực bị tắt, để ứng dụng web biết vai trò thật và quyền của người dùng giả lập. `authOptional` là true khi ứng dụng vẫn mở mà không cần đăng nhập và vẫn hiển thị mục đăng nhập; trên một phiên bản tùy chọn, `anonymousRole` và `anonymousPermissions` mô tả người dùng ẩn danh cho đến khi có người đăng nhập.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Quyền hạn {#permissions}
 
@@ -290,6 +290,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `crop-video` | Cắt xén Video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Xoay Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Đổi FPS | `fps` (1-120) |
+| `interpolate-video` | Nội suy video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |

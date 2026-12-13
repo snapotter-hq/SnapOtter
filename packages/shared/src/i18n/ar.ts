@@ -1115,6 +1115,10 @@ export const ar: TranslationKeys = {
       name: "تغيير FPS",
       description: "تغيير معدل إطارات الفيديو",
     },
+    "interpolate-video": {
+      name: "استيفاء الفيديو",
+      description: "رفع معدل الإطارات عبر توليد إطارات بينية جديدة",
+    },
     "video-color": {
       name: "ألوان الفيديو",
       description: "ضبط السطوع والتباين والتشبع وغاما",
@@ -3975,6 +3979,20 @@ export const ar: TranslationKeys = {
       submitBatch: "تغيير fps ({count} ملفات)",
       progressLabel: "جارٍ تغيير fps",
     },
+    "interpolate-video": {
+      mode: "معدل الإطارات",
+      modeFps: "الإطارات في الثانية المستهدفة",
+      modeMultiplier: "المضاعف",
+      fps: "عدد الإطارات المستهدف في الثانية",
+      multiplier: "مضاعف معدل الإطارات",
+      quality: "الجودة",
+      qualityStandard: "قياسية",
+      qualityHigh: "عالية (أبطأ)",
+      hint: "ينشئ إطارات بينية حقيقية مع تعويض الحركة. أبطأ بكثير من تغيير معدل الإطارات.",
+      submit: "استيفاء",
+      submitBatch: "استيفاء ({count} ملفات)",
+      progressLabel: "جارٍ استيفاء الإطارات",
+    },
     "video-color": {
       brightness: "السطوع",
       contrast: "التباين",
@@ -6750,6 +6768,7 @@ export const ar: TranslationKeys = {
       SELF_DELETE: "لا يمكنك حذف حسابك بنفسك.",
       SELF_DEMOTE: "لا يمكنك إزالة دور المسؤول الخاص بك.",
       SELF_LOCKOUT: "سيؤدي هذا التغيير إلى منعك من الدخول.",
+      SOURCE_FPS_UNKNOWN: "تعذّر قراءة معدل إطارات المصدر. اختر معدلًا مستهدفًا بدلًا من مضاعف.",
       SETTING_DECRYPTION_FAILED: "تعذّرت قراءة هذا الإعداد. أدخله مرة أخرى.",
       STAGED_DISCARD_FAILED:
         "تعذّر تجاهل الملف المرحلي. حدّث الصفحة وأعد المحاولة؛ وإذا استمر الخطأ، اطلب من مسؤول الخادم مراجعة السجلات.",

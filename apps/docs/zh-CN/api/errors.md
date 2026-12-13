@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: 69e29ceb8c67
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: dd982926ed2e
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `ENCRYPTION_UNSUPPORTED` | 400 | 不支持此 Office 文件的加密方案。 | 在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `SOURCE_FPS_UNKNOWN` | 400 | 无法读取源帧率，因此无法计算倍数。 | 请改用目标帧率，或将片段以可读取的帧率重新导出。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | 目标小于音频在支持的最低比特率下能达到的大小。 | 请选择更大的目标，或先裁剪片段。 |

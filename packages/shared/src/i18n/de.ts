@@ -1131,6 +1131,10 @@ export const de: TranslationKeys = {
       name: "FPS ändern",
       description: "Bildrate eines Videos ändern",
     },
+    "interpolate-video": {
+      name: "Video interpolieren",
+      description: "Bildrate durch neu berechnete Zwischenbilder erhöhen",
+    },
     "video-color": {
       name: "Videofarbe",
       description: "Helligkeit, Kontrast, Sättigung und Gamma anpassen",
@@ -3979,6 +3983,20 @@ export const de: TranslationKeys = {
       submitBatch: "FPS ändern ({count} Dateien)",
       progressLabel: "FPS wird geändert",
     },
+    "interpolate-video": {
+      mode: "Bildrate",
+      modeFps: "Zielbildrate (FPS)",
+      modeMultiplier: "Multiplikator",
+      fps: "Zielbilder pro Sekunde",
+      multiplier: "Bildraten-Multiplikator",
+      quality: "Qualität",
+      qualityStandard: "Standard",
+      qualityHigh: "Hoch (langsamer)",
+      hint: "Erzeugt echte Zwischenbilder mit Bewegungsausgleich. Das dauert deutlich länger als FPS ändern.",
+      submit: "Interpolieren",
+      submitBatch: "Interpolieren ({count} Dateien)",
+      progressLabel: "Zwischenbilder werden berechnet",
+    },
     "video-color": {
       brightness: "Helligkeit",
       contrast: "Kontrast",
@@ -6800,6 +6818,8 @@ export const de: TranslationKeys = {
       SELF_DELETE: "Sie können Ihr eigenes Konto nicht löschen.",
       SELF_DEMOTE: "Sie können Ihre eigene Administratorrolle nicht entfernen.",
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
+      SOURCE_FPS_UNKNOWN:
+        "Die Bildrate der Quelle konnte nicht gelesen werden. Wählen Sie eine Zielbildrate statt eines Multiplikators.",
       SETTING_DECRYPTION_FAILED:
         "Diese Einstellung konnte nicht gelesen werden. Geben Sie sie erneut ein.",
       STAGED_DISCARD_FAILED:

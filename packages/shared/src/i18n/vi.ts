@@ -1126,6 +1126,10 @@ export const vi: TranslationKeys = {
       name: "Thay đổi FPS",
       description: "Thay đổi tốc độ khung hình của video",
     },
+    "interpolate-video": {
+      name: "Nội suy video",
+      description: "Tăng tốc độ khung hình bằng cách tạo khung hình trung gian mới",
+    },
     "video-color": {
       name: "Màu sắc video",
       description: "Điều chỉnh độ sáng, tương phản, bão hòa và gamma",
@@ -3938,6 +3942,20 @@ export const vi: TranslationKeys = {
       submitBatch: "Đổi FPS ({count} tệp)",
       progressLabel: "Đang đổi FPS",
     },
+    "interpolate-video": {
+      mode: "Tốc độ khung hình",
+      modeFps: "FPS đích",
+      modeMultiplier: "Hệ số nhân",
+      fps: "Số khung hình mỗi giây đích",
+      multiplier: "Hệ số nhân tốc độ khung hình",
+      quality: "Chất lượng",
+      qualityStandard: "Tiêu chuẩn",
+      qualityHigh: "Cao (chậm hơn)",
+      hint: "Tạo khung hình trung gian thật với bù chuyển động. Chậm hơn nhiều so với Đổi FPS.",
+      submit: "Nội suy",
+      submitBatch: "Nội suy ({count} tệp)",
+      progressLabel: "Đang nội suy khung hình",
+    },
     "video-color": {
       brightness: "Độ sáng",
       contrast: "Độ tương phản",
@@ -6701,6 +6719,8 @@ export const vi: TranslationKeys = {
       SELF_DELETE: "Bạn không thể xóa tài khoản của chính mình.",
       SELF_DEMOTE: "Bạn không thể gỡ vai trò quản trị viên của chính mình.",
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
+      SOURCE_FPS_UNKNOWN:
+        "Không đọc được tốc độ khung hình nguồn. Chọn tốc độ đích thay vì hệ số nhân.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
       STAGED_DISCARD_FAILED:
         "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",

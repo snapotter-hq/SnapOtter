@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: 9a59b75b38e9
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: deadc2f80d23
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `ENCRYPTION_UNSUPPORTED` | 400 | 이 Office 파일의 암호화 방식은 지원되지 않습니다. | Office 앱에서 최신 .xlsx, .docx, .pptx로 다시 저장한 후 재시도하세요. |
 | `NO_AUDIO_TRACK` | 400 | 오디오 도구가 사용할 오디오 스트림이 파일에 없습니다. | 오디오가 있는 파일을 보내세요. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg가 오디오 또는 비디오를 읽을 수 없었습니다. 패킷, 코덱 매개변수, `moov` 아톰을 찾지 못했거나 파싱할 수 없는 데이터가 있습니다. | 미디어 플레이어에서 파일이 재생되는지 확인하거나 다시 내보낸 후 다시 시도하세요. |
+| `SOURCE_FPS_UNKNOWN` | 400 | 원본 프레임 레이트를 읽을 수 없어 배율을 계산하지 못했습니다. | 배율 대신 목표 프레임 레이트를 선택하거나 읽을 수 있는 프레임 레이트로 클립을 다시 내보내세요. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 오디오 길이를 읽을 수 없어 대상 파일 크기를 계획할 수 없습니다. | 대신 비트레이트 모드를 사용하거나 파일을 다시 내보낸 후 다시 시도하세요. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 파일 크기가 비트레이트를 따르지 않는 출력 형식에 대상 크기가 요청되었습니다. 여기서 Vorbis는 VBR이고 FLAC과 WAV는 무손실입니다. | MP3 또는 M4A 출력을 선택하거나 비트레이트 모드로 전환하세요. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | 대상 크기가 지원되는 가장 낮은 비트레이트에서 오디오가 도달할 수 있는 크기보다 작습니다. | 더 큰 대상을 선택하거나 먼저 클립을 자르세요. |

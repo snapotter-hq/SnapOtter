@@ -1125,6 +1125,10 @@ export const id: TranslationKeys = {
       name: "Ubah FPS",
       description: "Ubah frame rate video",
     },
+    "interpolate-video": {
+      name: "Interpolasi Video",
+      description: "Tingkatkan laju bingkai dengan membuat bingkai perantara baru",
+    },
     "video-color": {
       name: "Warna Video",
       description: "Atur kecerahan, kontras, saturasi, dan gamma",
@@ -3951,6 +3955,20 @@ export const id: TranslationKeys = {
       submitBatch: "Ubah FPS ({count} file)",
       progressLabel: "Mengubah FPS",
     },
+    "interpolate-video": {
+      mode: "Laju bingkai",
+      modeFps: "FPS target",
+      modeMultiplier: "Pengali",
+      fps: "Bingkai per detik target",
+      multiplier: "Pengali laju bingkai",
+      quality: "Kualitas",
+      qualityStandard: "Standar",
+      qualityHigh: "Tinggi (lebih lambat)",
+      hint: "Membuat bingkai perantara asli dengan kompensasi gerakan. Jauh lebih lambat daripada Ubah FPS.",
+      submit: "Interpolasi",
+      submitBatch: "Interpolasi ({count} file)",
+      progressLabel: "Menginterpolasi bingkai",
+    },
     "video-color": {
       brightness: "Kecerahan",
       contrast: "Kontras",
@@ -6734,6 +6752,8 @@ export const id: TranslationKeys = {
       SELF_DELETE: "Anda tidak dapat menghapus akun Anda sendiri.",
       SELF_DEMOTE: "Anda tidak dapat mencabut peran administrator Anda sendiri.",
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
+      SOURCE_FPS_UNKNOWN:
+        "Laju bingkai sumber tidak bisa dibaca. Pilih laju target daripada pengali.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
       STAGED_DISCARD_FAILED:
         "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",

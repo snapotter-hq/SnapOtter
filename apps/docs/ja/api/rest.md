@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 0ec58776972b
-i18n_provenance: human
-i18n_output_hash: 90b4f104a86d
+i18n_source_hash: 1a091ab27f44
+i18n_provenance: machine
+i18n_output_hash: ee85659b5618
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 ユーザーに対して MFA が有効な場合、`POST /api/auth/login` はセッショントークンの代わりに `{"requiresMfa":true,"mfaToken":"..."}` を返します。その `mfaToken` と TOTP またはリカバリコードを `/api/auth/mfa/complete` に送信してください。
 
-`GET /api/v1/config/auth` はすべてのインスタンスで `authEnabled`, `libraryEnabled` と `ssoEnforced` を返します。OIDC は OIDC が有効な場合にのみ `oidcEnabled`、`oidcProviderName`（未設定の場合は null）、`oidcLoginUrl` を追加します。SAML は SAML が有効かつライセンス済みの場合にのみ `samlEnabled`、`samlProviderName`、`samlLoginUrl` を追加します。`defaultCredentialsActive` は認証が有効な場合にのみ含まれます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false のままです。 `libraryEnabled` は、制限付きの匿名ロールが共有ファイルライブラリを持たないログイン不要のインスタンスでは false になります。`anonymousRole` と `anonymousPermissions` は認証が無効な場合にのみ含まれ、ウェブアプリが合成ユーザーの実際のロールと権限を把握できます。 `authOptional` は、アプリがログインなしで開いたままでもログイン項目を表示する場合に true になり、オプションのインスタンスでは、誰かがサインインするまで `anonymousRole` と `anonymousPermissions` が匿名ユーザーを表します。
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### パーミッション {#permissions}
 
@@ -290,6 +290,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 動画のクロップ | `width`, `height`, `x`, `y` |
 | `rotate-video` | 動画の回転 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | FPS の変更 | `fps`（1-120） |
+| `interpolate-video` | 動画フレーム補間 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 動画の色調整 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
 | `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |

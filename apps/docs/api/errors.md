@@ -172,6 +172,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `ENCRYPTION_UNSUPPORTED` | 400 | This Office file's encryption scheme is not supported. | Re-save it as a modern .xlsx, .docx, or .pptx in an Office app, then retry. |
 | `NO_AUDIO_TRACK` | 400 | The file has no audio stream for an audio tool to use. | Send a file that has audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg couldn't read the audio or video: it found no packets, no codec parameters, no `moov` atom, or data it can't parse. | Check the file plays in a media player, or re-export it, then retry. |
+| `SOURCE_FPS_UNKNOWN` | 400 | The source frame rate couldn't be read, so a multiplier couldn't be resolved. | Choose a target frame rate instead of a multiplier, or re-export the clip with a readable frame rate. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | The audio's length couldn't be read, so a target file size can't be planned. | Use bitrate mode instead, or re-export the file and retry. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Target size was requested for an output format whose file size doesn't follow its bitrate: Vorbis is VBR here, and FLAC and WAV are lossless. | Choose MP3 or M4A output, or switch to bitrate mode. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | The target is smaller than the audio can reach at the lowest supported bitrate. | Choose a larger target, or trim the clip first. |

@@ -1130,6 +1130,10 @@ export const tr: TranslationKeys = {
       name: "FPS Değiştir",
       description: "Videonun kare hızını değiştir",
     },
+    "interpolate-video": {
+      name: "Video Ara Değerleme",
+      description: "Yeni ara kareler üreterek kare hızını yükseltin",
+    },
     "video-color": {
       name: "Video Renk",
       description: "Parlaklık, kontrast, doygunluk ve gamma ayarla",
@@ -3959,6 +3963,20 @@ export const tr: TranslationKeys = {
       submitBatch: "FPS Değiştir ({count} dosya)",
       progressLabel: "FPS değiştiriliyor",
     },
+    "interpolate-video": {
+      mode: "Kare hızı",
+      modeFps: "Hedef FPS",
+      modeMultiplier: "Çarpan",
+      fps: "Hedef saniyedeki kare sayısı",
+      multiplier: "Kare hızı çarpanı",
+      quality: "Kalite",
+      qualityStandard: "Standart",
+      qualityHigh: "Yüksek (daha yavaş)",
+      hint: "Hareket telafisiyle gerçek ara kareler üretir. FPS Değiştir aracından çok daha yavaştır.",
+      submit: "Ara değerle",
+      submitBatch: "Ara değerle ({count} dosya)",
+      progressLabel: "Kareler ara değerleniyor",
+    },
     "video-color": {
       brightness: "Parlaklık",
       contrast: "Kontrast",
@@ -6743,6 +6761,7 @@ export const tr: TranslationKeys = {
       SELF_DELETE: "Kendi hesabınızı silemezsiniz.",
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
+      SOURCE_FPS_UNKNOWN: "Kaynak kare hızı okunamadı. Çarpan yerine hedef kare hızı seçin.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
       STAGED_DISCARD_FAILED:
         "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",

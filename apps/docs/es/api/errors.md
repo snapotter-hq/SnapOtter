@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: 5302d4d92a6b
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: 5272c5a8a102
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `ENCRYPTION_UNSUPPORTED` | 400 | El esquema de cifrado de este archivo de Office no es compatible. | Vuelve a guardarlo como .xlsx, .docx o .pptx moderno en una aplicación de Office y reinténtalo. |
 | `NO_AUDIO_TRACK` | 400 | El archivo no tiene flujo de audio que pueda usar una herramienta de audio. | Envíe un archivo que tenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg no pudo leer el audio o el video: no encontró paquetes, ni parámetros del códec, ni el átomo `moov`, o encontró datos que no puede analizar. | Compruebe que el archivo se reproduce en un reproductor multimedia, o expórtelo de nuevo, y reintente. |
+| `SOURCE_FPS_UNKNOWN` | 400 | No se pudo leer la tasa de fotogramas de origen, así que no se pudo resolver un multiplicador. | Elige una tasa de destino en lugar de un multiplicador, o vuelve a exportar el clip con una tasa legible. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | No se pudo leer la duración del audio, así que no se puede planificar un tamaño de archivo objetivo. | Use el modo de tasa de bits, o vuelva a exportar el archivo y reintente. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Se pidió un tamaño objetivo para un formato de salida cuyo tamaño de archivo no sigue su tasa de bits: Vorbis es VBR aquí, y FLAC y WAV no tienen pérdida. | Elija salida MP3 o M4A, o cambie al modo de tasa de bits. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | El objetivo es más pequeño de lo que el audio puede alcanzar con la tasa de bits más baja compatible. | Elija un objetivo mayor, o recorte el clip primero. |

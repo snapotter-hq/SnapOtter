@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 0ec58776972b
-i18n_provenance: human
-i18n_output_hash: dc10b9c96e80
+i18n_source_hash: 1a091ab27f44
+i18n_provenance: machine
+i18n_output_hash: 006f837c6213
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 
 När MFA är aktiverat för en användare returnerar `POST /api/auth/login` `{"requiresMfa":true,"mfaToken":"..."}` istället för en sessionstoken. Skicka den `mfaToken` plus en TOTP- eller återställningskod till `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returnerar `authEnabled`, `libraryEnabled` och `ssoEnforced` på varje instans. OIDC lägger till `oidcEnabled`, `oidcProviderName` (null när det inte är angett) och `oidcLoginUrl` endast när OIDC är aktiverat. SAML lägger till `samlEnabled`, `samlProviderName` och `samlLoginUrl` endast när SAML är aktiverat och licensierat. `defaultCredentialsActive` finns endast när autentisering är aktiverad. `ssoEnforced` förblir false om instansen inte är licensierad för att framtvinga SSO. `libraryEnabled` är false på en inloggningsfri instans vars begränsade anonyma roll inte har något delat filbibliotek. `anonymousRole` och `anonymousPermissions` visas bara när autentiseringen är avstängd, så att webbappen känner till den syntetiska användarens riktiga roll och behörigheter. `authOptional` är true när appen förblir öppen utan inloggning och fortfarande visar en inloggningspost; på en valfri instans beskriver `anonymousRole` och `anonymousPermissions` den anonyma användaren tills någon loggar in.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Behörigheter {#permissions}
 
@@ -290,6 +290,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `crop-video` | Beskär video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Rotera video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Ändra FPS | `fps` (1-120) |
+| `interpolate-video` | Interpolera video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Videofärg | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |

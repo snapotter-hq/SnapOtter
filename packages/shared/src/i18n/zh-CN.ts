@@ -851,6 +851,10 @@ export const zhCN: TranslationKeys = {
       name: "更改帧率",
       description: "更改视频的帧率",
     },
+    "interpolate-video": {
+      name: "视频补帧",
+      description: "通过生成新的中间帧来提高帧率",
+    },
     "video-color": {
       name: "视频色彩",
       description: "调整亮度、对比度、饱和度和伽马值",
@@ -3609,6 +3613,20 @@ export const zhCN: TranslationKeys = {
       submitBatch: "更改帧率（{count} 个文件）",
       progressLabel: "正在更改帧率",
     },
+    "interpolate-video": {
+      mode: "帧率",
+      modeFps: "目标 FPS",
+      modeMultiplier: "倍数",
+      fps: "目标每秒帧数",
+      multiplier: "帧率倍数",
+      quality: "质量",
+      qualityStandard: "标准",
+      qualityHigh: "高（较慢）",
+      hint: "使用运动补偿生成真实的中间帧，比“更改帧率”慢得多。",
+      submit: "补帧",
+      submitBatch: "补帧（{count} 个文件）",
+      progressLabel: "正在补帧",
+    },
     "video-color": {
       brightness: "亮度",
       contrast: "对比度",
@@ -6314,6 +6332,7 @@ export const zhCN: TranslationKeys = {
       SELF_DELETE: "你不能删除自己的账户。",
       SELF_DEMOTE: "你不能移除自己的管理员角色。",
       SELF_LOCKOUT: "此更改会导致你无法登录。",
+      SOURCE_FPS_UNKNOWN: "无法读取源帧率。请改用目标帧率，而不是倍数。",
       SETTING_DECRYPTION_FAILED: "无法读取此设置。请重新输入。",
       STAGED_DISCARD_FAILED:
         "无法丢弃暂存的文件。请刷新页面后重试；如果仍然失败，请让服务器管理员检查日志。",

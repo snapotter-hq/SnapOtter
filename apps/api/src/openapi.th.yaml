@@ -11731,6 +11731,73 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/interpolate-video:
+    post:
+      operationId: interpolateVideo
+      tags:
+        - Video
+      summary: แทรกเฟรมวิดีโอ
+      description: เพิ่มอัตราเฟรมของวิดีโอด้วยการสร้างเฟรมคั่นกลางใหม่
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์วิดีโอที่ต้องการประมวลผล
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `mode` (สตริง ค่าเริ่มต้น "fps") - "fps" กำหนดอัตราเป้าหมายแบบสัมบูรณ์ "multiplier" คูณอัตราต้นฉบับ
+                    - `fps` (ตัวเลข 1-240 ค่าเริ่มต้น 60) - อัตราเฟรมเป้าหมาย ใช้เมื่อ mode เป็น "fps"
+                    - `multiplier` (ตัวเลข ค่าเริ่มต้น 2) - ตัวคูณอัตราต้นฉบับ หนึ่งใน 2, 4 ใช้เมื่อ mode เป็น "multiplier"
+                    - `quality` (สตริง ค่าเริ่มต้น "standard") - พรีเซ็ตการค้นหาการเคลื่อนไหว หนึ่งใน standard, high
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์ให้ไว้สำหรับติดตามความคืบหน้าผ่าน SSE
+            example:
+              file: clip.mp4
+              settings: '{"mode":"multiplier","multiplier":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: วิดีโอที่ประมวลผลแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/clip_interpolated.mp4
+                originalSize: 12500000
+                processedSize: 18400000
+        '400':
+          description: อินพุตไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor
@@ -34052,6 +34119,14 @@ x-i18n:
       sourceHash: 20c9ae3f7c23
       provenance: machine
       outputHash: dda863764914
+    paths./api/v1/tools/video/interpolate-video.post.summary:
+      sourceHash: a83cd41335e2
+      provenance: machine
+      outputHash: 7b71dc7b6802
+    paths./api/v1/tools/video/interpolate-video.post.description:
+      sourceHash: 7da9d66d6bfa
+      provenance: machine
+      outputHash: eecc881c98d4
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -40337,6 +40412,30 @@ x-i18n:
       provenance: machine
       outputHash: 5b68926d4897
     ptr:/paths/~1api~1v1~1tools~1video~1change-fps/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: 1ebf6c25faf0
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 7d6750b5ea9f
+      provenance: machine
+      outputHash: e527ace97cbf
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: d6062be6af04
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/200/description:
+      sourceHash: fb43034e42ed
+      provenance: machine
+      outputHash: 8a6c780ef51d
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5b68926d4897
+    ptr:/paths/~1api~1v1~1tools~1video~1interpolate-video/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9

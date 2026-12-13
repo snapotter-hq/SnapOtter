@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: efc1011dab87
-i18n_provenance: human
-i18n_output_hash: 2a4730d9d600
+i18n_source_hash: 608785daf7ef
+i18n_provenance: machine
+i18n_output_hash: 2255a6dbc00b
 i18n_hash_version: 2
 ---
 
@@ -176,6 +176,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `ENCRYPTION_UNSUPPORTED` | 400 | Lược đồ mã hóa của tệp Office này không được hỗ trợ. | Lưu lại dưới dạng .xlsx, .docx hoặc .pptx hiện đại trong ứng dụng Office rồi thử lại. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Không đọc được tốc độ khung hình nguồn nên không thể xác định hệ số nhân. | Chọn tốc độ đích thay vì hệ số nhân, hoặc xuất lại clip với tốc độ khung hình đọc được. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Kích thước mục tiêu được yêu cầu cho định dạng đầu ra có kích thước tệp không theo bitrate: Vorbis là VBR ở đây, còn FLAC và WAV là không mất dữ liệu. | Chọn đầu ra MP3 hoặc M4A, hoặc chuyển sang chế độ bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Mục tiêu nhỏ hơn mức âm thanh có thể đạt ở bitrate thấp nhất được hỗ trợ. | Chọn mục tiêu lớn hơn, hoặc cắt đoạn trước. |

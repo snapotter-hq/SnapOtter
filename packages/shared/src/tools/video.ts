@@ -109,6 +109,18 @@ export const VIDEO_TOOLS: Tool[] = [
     executionHint: "fast",
   },
   {
+    id: "interpolate-video",
+    name: "Interpolate Video",
+    description: "Raise the frame rate by generating new in-between frames",
+    keywords: ["frame interpolation", "motion interpolation", "60 fps", "smooth video"],
+    category: "video-edit",
+    icon: "Activity",
+    route: "/interpolate-video",
+    modality: "video",
+    acceptedInputs: VIDEO_INPUTS,
+    executionHint: "long",
+  },
+  {
     id: "video-color",
     name: "Video Color",
     description: "Adjust brightness, contrast, saturation, and gamma",

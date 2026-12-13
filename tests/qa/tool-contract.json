@@ -9631,6 +9631,107 @@
     ]
   },
   {
+    "id": "interpolate-video",
+    "name": "Interpolate Video",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [
+      ".mp4",
+      ".mov",
+      ".webm",
+      ".mkv",
+      ".avi",
+      ".m4v",
+      ".mts",
+      ".m2ts",
+      ".3gp",
+      ".flv",
+      ".wmv",
+      ".mpg",
+      ".mpeg",
+      ".ts",
+      ".ogv"
+    ],
+    "executionHint": "long",
+    "isAI": false,
+    "registered": true,
+    "axes": [
+      {
+        "key": "mode",
+        "values": ["fps", "multiplier", null]
+      },
+      {
+        "key": "fps",
+        "values": [1, 120.5, 240, null]
+      },
+      {
+        "key": "multiplier",
+        "values": [2, 4, null]
+      },
+      {
+        "key": "quality",
+        "values": ["standard", "high", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "mode",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "mode",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "fps",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "fps",
+        "value": 241,
+        "why": "above declared max"
+      },
+      {
+        "key": "fps",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "multiplier",
+        "value": 1,
+        "why": "below declared min"
+      },
+      {
+        "key": "multiplier",
+        "value": 5,
+        "why": "above declared max"
+      },
+      {
+        "key": "multiplier",
+        "value": 3,
+        "why": "excluded midpoint"
+      },
+      {
+        "key": "multiplier",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "quality",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "quality",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "video-color",
     "name": "Video Color",
     "modality": "video",

@@ -4614,6 +4614,31 @@
     "isAI": false
   },
   {
+    "id": "interpolate-video",
+    "name": "Interpolate Video",
+    "modality": "video",
+    "route": "/video/interpolate-video",
+    "acceptedInputs": [
+      ".mp4",
+      ".mov",
+      ".webm",
+      ".mkv",
+      ".avi",
+      ".m4v",
+      ".mts",
+      ".m2ts",
+      ".3gp",
+      ".flv",
+      ".wmv",
+      ".mpg",
+      ".mpeg",
+      ".ts",
+      ".ogv"
+    ],
+    "executionHint": "long",
+    "isAI": false
+  },
+  {
     "id": "video-color",
     "name": "Video Color",
     "modality": "video",
