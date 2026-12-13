@@ -23,7 +23,7 @@ import { trackEvent } from "../lib/analytics.js";
 import { isAnonymousUserId } from "../lib/anonymous-user.js";
 import { auditFromRequest, sanitizeAuditInput } from "../lib/audit.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
-import { isAuthOptional, isHttpsUrl } from "../lib/env.js";
+import { isAuthOptional, isHttpsUrl, isSsoBreakGlassActive, isSsoOnly } from "../lib/env.js";
 import { reportError } from "../lib/error-report.js";
 import { isHealthProbe } from "../lib/health-probe.js";
 import { assertNotLastAdmin, LastAdminError } from "../lib/last-admin.js";
@@ -652,6 +652,18 @@ async function isLocalLoginRefusedBySso(username: string): Promise<boolean> {
   return username !== ((await getSettingStrict("ssoBreakGlassUsername")) ?? "");
 }
 
+/**
+ * Whether AUTH_ENABLED=sso refuses this account's local password (#781). The
+ * mode has no per-user opt-out: every non-admin loses local sign-in, and even
+ * an admin only gets it back inside the time-limited break-glass window. That
+ * window needs a restart to change, so it cannot be flipped on silently.
+ */
+function isLocalLoginRefusedBySsoOnly(user: { role: string } | undefined): boolean {
+  if (!isSsoOnly(env)) return false;
+  if (user?.role !== "admin") return true;
+  return !isSsoBreakGlassActive(env);
+}
+
 // ── Auth routes ────────────────────────────────────────────────────
 
 /** One place to emit a password login failure, so every path forwards a bounded reason (#4216). */
@@ -762,8 +774,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       // break-glass one is refused the way a wrong password is: same cost,
       // same throttle, same 401, whether or not the password was right. Any
       // other answer would let a caller tell the accounts apart, or test a
-      // password that SSO is meant to have replaced.
-      const ssoRefused = await isLocalLoginRefusedBySso(body.username);
+      // password that SSO is meant to have replaced. AUTH_ENABLED=sso applies
+      // the same rule from the env alone; only an admin inside the time-limited
+      // break-glass window is exempt (#781).
+      const ssoOnlyRefused = isLocalLoginRefusedBySsoOnly(user);
+      const ssoRefused = ssoOnlyRefused || (await isLocalLoginRefusedBySso(body.username));
 
       if (ssoRefused || !user?.passwordHash) {
         // Pay the same scrypt cost a real password check would take, so
@@ -1036,7 +1051,21 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
       authAttempts.inc({ method: "password", result: "success" });
       void trackEvent(ANALYTICS_EVENTS.AUTH_LOGIN, { method: "password" });
-      await audit("LOGIN_SUCCESS", { userId: user.id, username: user.username });
+      const breakGlass = isSsoOnly(env) && user.role === "admin";
+      await audit("LOGIN_SUCCESS", {
+        userId: user.id,
+        username: user.username,
+        ...(breakGlass && { via: "sso-break-glass" }),
+      });
+      if (breakGlass) {
+        // SSO-only mode normally has no local sign-in, so making an exception
+        // visible is the difference between a documented recovery and a
+        // silent bypass.
+        request.log.warn(
+          { userId: user.id, until: env.SSO_BREAK_GLASS_UNTIL },
+          "SSO-only break-glass: an admin signed in with a local password",
+        );
+      }
 
       setSessionCookie(request, reply, token);
 

@@ -6311,6 +6311,12 @@ export const es: TranslationKeys = {
     samlUserNotAuthorized:
       "Tu cuenta no tiene autorización para acceder a esta aplicación. Contacta al administrador.",
     samlUserLimitReached: "Límite de usuarios alcanzado. Contacta al administrador.",
+    ssoOnlyLocalDisabled:
+      "El inicio de sesión local está desactivado. Continúa con tu proveedor de identidad para acceder a esta instancia.",
+    breakGlassSignIn: "Usar inicio de sesión local de emergencia",
+    breakGlassHeading:
+      "El inicio de sesión de emergencia está abierto por tiempo limitado. Solo una cuenta de administrador puede usarlo.",
+    useSsoInstead: "Volver al inicio de sesión único",
     ssoEnforcedLocalRestricted:
       "El inicio de sesión local está restringido a administradores autorizados.",
     defaultCredentialsHint: "¿Es tu primera vez? Inicia sesión con {username} / {password}.",

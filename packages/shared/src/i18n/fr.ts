@@ -6341,6 +6341,12 @@ export const fr: TranslationKeys = {
     samlUserNotAuthorized:
       "Votre compte n'est pas autorisé à accéder à cette application. Contactez votre administrateur.",
     samlUserLimitReached: "Limite d'utilisateurs atteinte. Contactez votre administrateur.",
+    ssoOnlyLocalDisabled:
+      "La connexion locale est désactivée. Continuez avec votre fournisseur d'identité pour accéder à cette instance.",
+    breakGlassSignIn: "Utiliser la connexion locale de secours",
+    breakGlassHeading:
+      "La connexion de secours est ouverte pour une durée limitée. Seul un compte administrateur peut l'utiliser.",
+    useSsoInstead: "Revenir à l'authentification unique",
     ssoEnforcedLocalRestricted: "La connexion locale est réservée aux administrateurs autorisés.",
     defaultCredentialsHint: "Première visite ? Connectez-vous avec {username} / {password}.",
     mfaRequired: "Entrez votre code d'authentification",

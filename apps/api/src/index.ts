@@ -42,6 +42,8 @@ import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
 import {
   isAuthOptional,
+  isSsoBreakGlassActive,
+  isSsoOnly,
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
   warnIfDisabledToolsUnknown,
@@ -280,6 +282,21 @@ if (!env.AUTH_ENABLED || isAuthOptional(env)) {
   if (missing.length > 0) {
     logger.warn(
       `ANONYMOUS_ROLE '${env.ANONYMOUS_ROLE}' lacks ${missing.join(", ")}; anonymous visitors cannot run tools. Give that role those permissions or use a built-in role.`,
+    );
+  }
+}
+
+if (isSsoOnly(env)) {
+  // SSO-only mode has no local sign-in, so say at boot how recovery works
+  // instead of leaving the escape hatch discoverable only from the docs (#781).
+  if (isSsoBreakGlassActive(env)) {
+    logger.warn(
+      { breakGlassUntil: env.SSO_BREAK_GLASS_UNTIL },
+      `AUTH_ENABLED=sso: local password sign-in is limited to admin accounts until ${env.SSO_BREAK_GLASS_UNTIL}. Clear SSO_BREAK_GLASS_UNTIL once the identity provider works.`,
+    );
+  } else {
+    logger.info(
+      "AUTH_ENABLED=sso: local password sign-in is disabled; users sign in through the identity provider.",
     );
   }
 }

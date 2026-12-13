@@ -6301,6 +6301,12 @@ export const id: TranslationKeys = {
     samlUserNotAuthorized:
       "Akun Anda tidak diizinkan untuk mengakses aplikasi ini. Hubungi administrator Anda.",
     samlUserLimitReached: "Batas pengguna tercapai. Hubungi administrator Anda.",
+    ssoOnlyLocalDisabled:
+      "Login lokal dinonaktifkan. Lanjutkan dengan penyedia identitas Anda untuk mengakses instans ini.",
+    breakGlassSignIn: "Gunakan login lokal darurat",
+    breakGlassHeading:
+      "Login darurat terbuka untuk waktu terbatas. Hanya akun admin yang dapat menggunakannya.",
+    useSsoInstead: "Kembali ke single sign-on",
     ssoEnforcedLocalRestricted: "Login lokal dibatasi hanya untuk administrator yang berwenang.",
     defaultCredentialsHint: "Pertama kali di sini? Masuk dengan {username} / {password}.",
     mfaRequired: "Masukkan kode autentikasi Anda",

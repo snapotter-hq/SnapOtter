@@ -6296,6 +6296,12 @@ export const sv: TranslationKeys = {
     samlUserNotAuthorized:
       "Ditt konto har inte behörighet att använda denna applikation. Kontakta din administratör.",
     samlUserLimitReached: "Användargränsen nådd. Kontakta din administratör.",
+    ssoOnlyLocalDisabled:
+      "Lokal inloggning är avstängd. Fortsätt med din identitetsleverantör för att nå den här instansen.",
+    breakGlassSignIn: "Använd lokal nöd-inloggning",
+    breakGlassHeading:
+      "Nöd-inloggningen är öppen under en begränsad tid. Endast ett administratörskonto kan använda den.",
+    useSsoInstead: "Tillbaka till enkel inloggning",
     ssoEnforcedLocalRestricted: "Lokal inloggning är begränsad till behöriga administratörer.",
     defaultCredentialsHint: "Första gången här? Logga in med {username} / {password}.",
     mfaRequired: "Ange din autentiseringskod",

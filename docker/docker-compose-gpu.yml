@@ -146,6 +146,9 @@ services:
       # commented because enabling OIDC needs several values at once.
       - OIDC_RP_LOGOUT=${OIDC_RP_LOGOUT:-true}
       - OIDC_POST_LOGOUT_URL=${OIDC_POST_LOGOUT_URL:-}
+      # AUTH_ENABLED=sso only: a future ISO 8601 timestamp until which admin
+      # accounts may still use a local password to recover from a broken IdP.
+      - SSO_BREAK_GLASS_UNTIL=${SSO_BREAK_GLASS_UNTIL:-}
       # - COOKIE_SECRET=
       #
       # Telemetry, analytics and tracing. An empty value keeps each code default,

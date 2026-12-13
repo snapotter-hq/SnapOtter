@@ -6325,6 +6325,12 @@ export const it: TranslationKeys = {
     samlUserNotAuthorized:
       "Il tuo account non è autorizzato ad accedere a questa applicazione. Contatta l'amministratore.",
     samlUserLimitReached: "Limite utenti raggiunto. Contatta l'amministratore.",
+    ssoOnlyLocalDisabled:
+      "L'accesso locale è disattivato. Continua con il tuo provider di identità per accedere a questa istanza.",
+    breakGlassSignIn: "Usa l'accesso locale di emergenza",
+    breakGlassHeading:
+      "L'accesso di emergenza è aperto per un periodo limitato. Solo un account amministratore può usarlo.",
+    useSsoInstead: "Torna al single sign-on",
     ssoEnforcedLocalRestricted: "L'accesso locale è limitato agli amministratori autorizzati.",
     defaultCredentialsHint: "Prima volta qui? Accedi con {username} / {password}.",
     mfaRequired: "Inserisci il tuo codice di autenticazione",

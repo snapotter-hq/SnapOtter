@@ -6010,6 +6010,12 @@ export const hi: TranslationKeys = {
     samlAuthFailed: "SAML प्रमाणीकरण विफल। कृपया पुनः प्रयास करें।",
     samlUserNotAuthorized: "आपका खाता इस एप्लिकेशन तक पहुंचने के लिए अधिकृत नहीं है। अपने एडमिन से संपर्क करें।",
     samlUserLimitReached: "उपयोगकर्ता सीमा पूरी हुई। अपने एडमिन से संपर्क करें।",
+    ssoOnlyLocalDisabled:
+      "स्थानीय साइन-इन बंद है। इस इंस्टेंस तक पहुँचने के लिए अपने पहचान प्रदाता के साथ जारी रखें।",
+    breakGlassSignIn: "स्थानीय आपातकालीन साइन-इन का उपयोग करें",
+    breakGlassHeading:
+      "आपातकालीन साइन-इन सीमित समय के लिए खुला है। केवल व्यवस्थापक खाता इसका उपयोग कर सकता है।",
+    useSsoInstead: "सिंगल साइन-ऑन पर वापस जाएँ",
     ssoEnforcedLocalRestricted: "स्थानीय लॉगिन केवल अधिकृत एडमिन तक सीमित है।",
     defaultCredentialsHint: "पहली बार आए हैं? {username} / {password} से साइन इन करें।",
     mfaRequired: "अपना प्रमाणीकरण कोड दर्ज करें",

@@ -6274,6 +6274,12 @@ export const vi: TranslationKeys = {
     samlUserNotAuthorized:
       "Tài khoản của bạn không được phép truy cập ứng dụng này. Liên hệ quản trị viên.",
     samlUserLimitReached: "Đã đạt giới hạn người dùng. Liên hệ quản trị viên.",
+    ssoOnlyLocalDisabled:
+      "Đăng nhập cục bộ đã bị tắt. Tiếp tục với nhà cung cấp danh tính để truy cập phiên bản này.",
+    breakGlassSignIn: "Dùng đăng nhập cục bộ khẩn cấp",
+    breakGlassHeading:
+      "Đăng nhập khẩn cấp chỉ mở trong thời gian giới hạn. Chỉ tài khoản quản trị mới dùng được.",
+    useSsoInstead: "Quay lại đăng nhập một lần",
     ssoEnforcedLocalRestricted: "Đăng nhập cục bộ chỉ dành cho quản trị viên được ủy quyền.",
     defaultCredentialsHint: "Lần đầu sử dụng? Đăng nhập bằng {username} / {password}.",
     mfaRequired: "Nhập mã xác thực của bạn",

@@ -792,6 +792,15 @@ describe("loadEnv", () => {
       "PORT",
       "AUTH_ENABLED",
       "ANONYMOUS_ROLE",
+      "SSO_BREAK_GLASS_UNTIL",
+      "OIDC_ENABLED",
+      "OIDC_ISSUER_URL",
+      "OIDC_CLIENT_ID",
+      "OIDC_CLIENT_SECRET",
+      "SAML_ENABLED",
+      "SAML_IDP_SSO_URL",
+      "SAML_IDP_CERTIFICATE",
+      "EXTERNAL_URL",
       "DEFAULT_USERNAME",
       "DEFAULT_PASSWORD",
       "STORAGE_MODE",
@@ -876,6 +885,53 @@ describe("loadEnv", () => {
     const parsed = loadEnv();
     expect(parsed.AUTH_ENABLED).toBe(true);
     expect(parsed.AUTH_MODE).toBe("optional");
+  });
+
+  it("parses AUTH_ENABLED=sso as SSO-only mode with auth still on", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    process.env.OIDC_ENABLED = "true";
+    process.env.OIDC_ISSUER_URL = "https://idp.example.com/realms/main";
+    process.env.OIDC_CLIENT_ID = "snapotter";
+    process.env.OIDC_CLIENT_SECRET = "secret";
+    process.env.EXTERNAL_URL = "https://photos.example.com";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.AUTH_ENABLED).toBe(true);
+    expect(parsed.AUTH_MODE).toBe("sso");
+  });
+
+  it("rejects AUTH_ENABLED=sso with no identity provider configured", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/AUTH_ENABLED=sso requires an identity provider/);
+  });
+
+  it("rejects an SSO break-glass window that is not an ISO 8601 timestamp", async () => {
+    process.env.SSO_BREAK_GLASS_UNTIL = "tomorrow at noon";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/SSO_BREAK_GLASS_UNTIL must be an ISO 8601 timestamp/);
+  });
+
+  it("accepts an SSO break-glass timestamp and reports it open only before it expires", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    process.env.OIDC_ENABLED = "true";
+    process.env.OIDC_ISSUER_URL = "https://idp.example.com/realms/main";
+    process.env.OIDC_CLIENT_ID = "snapotter";
+    process.env.OIDC_CLIENT_SECRET = "secret";
+    process.env.EXTERNAL_URL = "https://photos.example.com";
+    process.env.SSO_BREAK_GLASS_UNTIL = "2999-01-01T00:00:00Z";
+    const { isSsoBreakGlassActive, loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.SSO_BREAK_GLASS_UNTIL).toBe("2999-01-01T00:00:00Z");
+    expect(isSsoBreakGlassActive(parsed)).toBe(true);
+    expect(isSsoBreakGlassActive(parsed, Date.parse("2999-01-01T00:00:01Z"))).toBe(false);
+    expect(isSsoBreakGlassActive({ AUTH_MODE: "sso", SSO_BREAK_GLASS_UNTIL: "" })).toBe(false);
+    expect(
+      isSsoBreakGlassActive({
+        AUTH_MODE: "required",
+        SSO_BREAK_GLASS_UNTIL: "2999-01-01T00:00:00Z",
+      }),
+    ).toBe(false);
   });
 
   it("reports the auth mode for the two historical values", async () => {

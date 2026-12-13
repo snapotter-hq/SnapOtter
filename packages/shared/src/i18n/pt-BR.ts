@@ -6318,6 +6318,12 @@ export const ptBR: TranslationKeys = {
     samlUserNotAuthorized:
       "Sua conta não está autorizada a acessar esta aplicação. Contate o administrador.",
     samlUserLimitReached: "Limite de usuários atingido. Contate o administrador.",
+    ssoOnlyLocalDisabled:
+      "O login local está desativado. Continue com seu provedor de identidade para acessar esta instância.",
+    breakGlassSignIn: "Usar login local de emergência",
+    breakGlassHeading:
+      "O login de emergência fica aberto por tempo limitado. Apenas uma conta de administrador pode usá-lo.",
+    useSsoInstead: "Voltar ao login único",
     ssoEnforcedLocalRestricted: "O login local é restrito a administradores autorizados.",
     defaultCredentialsHint: "Primeira vez aqui? Entre com {username} / {password}.",
     mfaRequired: "Digite seu código de autenticação",

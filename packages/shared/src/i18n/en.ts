@@ -6215,6 +6215,12 @@ export const en = {
       "Your account is not authorized to access this application. Contact your administrator.",
     samlUserLimitReached: "User limit reached. Contact your administrator.",
     ssoEnforcedLocalRestricted: "Local login is restricted to authorized administrators.",
+    ssoOnlyLocalDisabled:
+      "Local sign-in is disabled. Continue with your identity provider to access this instance.",
+    breakGlassSignIn: "Use local break-glass sign-in",
+    breakGlassHeading:
+      "Break-glass sign-in is open for a limited time. Only an administrator account can use it.",
+    useSsoInstead: "Back to single sign-on",
     defaultCredentialsHint: "First time here? Sign in with {username} / {password}.",
     mfaRequired: "Enter your authentication code",
     mfaRecoveryHint: "You can also use a recovery code",

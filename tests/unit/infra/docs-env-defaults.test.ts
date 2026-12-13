@@ -119,7 +119,7 @@ describe("guide env-var tables", () => {
     expect(ROWS.length).toBeGreaterThan(50);
     expect(SCHEMA.get("AUTH_ENABLED")).toEqual({
       default: "true",
-      enum: ["true", "false", "optional"],
+      enum: ["true", "false", "optional", "sso"],
     });
     expect(APP_SRC.length).toBeGreaterThan(1_000_000);
   });

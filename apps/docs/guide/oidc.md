@@ -130,7 +130,15 @@ Only enable auto-link if you trust your OIDC provider to verify email addresses.
 
 ### Disabling local login {#disabling-local-login}
 
-OIDC does not disable local username/password login. Both methods remain available. Admins can still log in with local credentials if the OIDC provider is unreachable.
+By default OIDC does not disable local username/password login. Both methods remain available, which keeps a way in if the provider is unreachable.
+
+Set `AUTH_ENABLED=sso` to turn the instance into SSO-only: the login page redirects straight to the provider, and local password sign-in is refused for every account. The provider still has to be enabled, so set `OIDC_ENABLED` first. This is the core option; the licensed enterprise setting **SSO Enforcement** adds per-instance policy on top.
+
+A broken provider must not lock the owner out, so `SSO_BREAK_GLASS_UNTIL` opens a time-limited local sign-in for admins. Set it to a future ISO 8601 timestamp with a timezone, restart, and open `/login?local=1`. Only accounts with the admin role can use it, it stops working at the timestamp, and every use is logged. Clear the variable once the provider works again.
+
+::: warning
+The break-glass window is the only local way in while `AUTH_ENABLED=sso` is set. Keep an admin password current, and run `snapotter-admin reset-password <username>` from the container if you have lost it.
+:::
 
 ## Signing out {#signing-out}
 

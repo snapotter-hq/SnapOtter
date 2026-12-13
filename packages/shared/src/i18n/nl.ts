@@ -6329,6 +6329,12 @@ export const nl: TranslationKeys = {
     samlUserNotAuthorized:
       "Uw account is niet bevoegd om deze applicatie te gebruiken. Neem contact op met uw beheerder.",
     samlUserLimitReached: "Gebruikerslimiet bereikt. Neem contact op met uw beheerder.",
+    ssoOnlyLocalDisabled:
+      "Lokale aanmelding is uitgeschakeld. Ga verder met je identiteitsprovider om deze instantie te openen.",
+    breakGlassSignIn: "Lokale noodaanmelding gebruiken",
+    breakGlassHeading:
+      "De noodaanmelding is tijdelijk open. Alleen een beheerdersaccount kan deze gebruiken.",
+    useSsoInstead: "Terug naar eenmalige aanmelding",
     ssoEnforcedLocalRestricted: "Lokale aanmelding is beperkt tot bevoegde beheerders.",
     defaultCredentialsHint: "Voor het eerst hier? Log in met {username} / {password}.",
     mfaRequired: "Voer uw authenticatiecode in",

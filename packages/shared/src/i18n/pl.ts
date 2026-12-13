@@ -6349,6 +6349,12 @@ export const pl: TranslationKeys = {
     samlUserNotAuthorized:
       "Twoje konto nie ma uprawnień do tej aplikacji. Skontaktuj się z administratorem.",
     samlUserLimitReached: "Osiągnięto limit użytkowników. Skontaktuj się z administratorem.",
+    ssoOnlyLocalDisabled:
+      "Logowanie lokalne jest wyłączone. Kontynuuj przez dostawcę tożsamości, aby uzyskać dostęp do tej instancji.",
+    breakGlassSignIn: "Użyj lokalnego logowania awaryjnego",
+    breakGlassHeading:
+      "Logowanie awaryjne jest otwarte przez ograniczony czas. Może z niego korzystać tylko konto administratora.",
+    useSsoInstead: "Wróć do logowania jednokrotnego",
     ssoEnforcedLocalRestricted:
       "Logowanie lokalne jest ograniczone do uprawnionych administratorów.",
     defaultCredentialsHint: "Pierwszy raz tutaj? Zaloguj się jako {username} / {password}.",

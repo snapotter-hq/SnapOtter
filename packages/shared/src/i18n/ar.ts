@@ -6308,6 +6308,11 @@ export const ar: TranslationKeys = {
     samlAuthFailed: "فشلت مصادقة SAML. يرجى المحاولة مرة أخرى.",
     samlUserNotAuthorized: "حسابك غير مصرّح له بالوصول إلى هذا التطبيق. تواصل مع المسؤول.",
     samlUserLimitReached: "تم الوصول إلى الحد الأقصى للمستخدمين. تواصل مع المسؤول.",
+    ssoOnlyLocalDisabled:
+      "تسجيل الدخول المحلي معطّل. تابع باستخدام مزود الهوية للوصول إلى هذا الخادم.",
+    breakGlassSignIn: "استخدام تسجيل الدخول المحلي للطوارئ",
+    breakGlassHeading: "تسجيل الدخول للطوارئ متاح لفترة محدودة. يمكن لحساب مسؤول فقط استخدامه.",
+    useSsoInstead: "العودة إلى الدخول الموحد",
     ssoEnforcedLocalRestricted: "تسجيل الدخول المحلي مقتصر على المسؤولين المصرّح لهم.",
     defaultCredentialsHint: "هل هذه أول مرة؟ سجّل الدخول باستخدام {username} / {password}.",
     mfaRequired: "أدخل رمز المصادقة",

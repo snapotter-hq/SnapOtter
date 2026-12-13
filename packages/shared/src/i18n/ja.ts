@@ -6242,6 +6242,11 @@ export const ja: TranslationKeys = {
     samlUserNotAuthorized:
       "このアプリケーションへのアクセス権がありません。管理者にお問い合わせください。",
     samlUserLimitReached: "ユーザー数の上限に達しました。管理者にお問い合わせください。",
+    ssoOnlyLocalDisabled:
+      "ローカルログインは無効です。このインスタンスにアクセスするには ID プロバイダーで続行してください。",
+    breakGlassSignIn: "ローカルの緊急ログインを使用",
+    breakGlassHeading: "緊急ログインは期間限定で有効です。管理者アカウントのみ使用できます。",
+    useSsoInstead: "シングルサインオンに戻る",
     ssoEnforcedLocalRestricted: "ローカルログインは許可された管理者のみ使用できます。",
     defaultCredentialsHint:
       "初めてご利用ですか？{username} / {password} でサインインしてください。",
