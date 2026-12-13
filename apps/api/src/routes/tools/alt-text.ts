@@ -216,7 +216,6 @@ export function registerAltText(app: FastifyInstance) {
         const prepared = await prepareRouteImage(fileBuffer, filename, validation.format, {
           log: request.log,
           signal: clientDisconnectSignal(reply),
-          rasterizeToPng: true,
           rewriteFilenameToPng: true,
         });
         fileBuffer = prepared.buffer;
