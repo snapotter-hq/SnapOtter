@@ -1051,7 +1051,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
       authAttempts.inc({ method: "password", result: "success" });
       void trackEvent(ANALYTICS_EVENTS.AUTH_LOGIN, { method: "password" });
-      const breakGlass = isSsoOnly(env) && user.role === "admin";
+      const breakGlass = isSsoOnly(env) && user.role === "admin" && isSsoBreakGlassActive(env);
       await audit("LOGIN_SUCCESS", {
         userId: user.id,
         username: user.username,

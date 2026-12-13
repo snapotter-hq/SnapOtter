@@ -427,14 +427,16 @@ export function LoginPage() {
       searchParams.get("local") !== "1",
   );
   const localRequested = searchParams.get("local") === "1";
-  const ssoOnly = authMode === "sso" && (oidcEnabled || samlEnabled);
+  // The mode decides whether local sign-in is offered, not whether a provider
+  // happened to be advertised: an sso instance whose IdP is misconfigured still
+  // refuses local passwords, so showing the normal form would only invite 401s.
+  const ssoOnly = authMode === "sso";
+  const idpAvailable = oidcEnabled || samlEnabled;
   const showLocalForm = !ssoOnly || (localRequested && breakGlassActive);
   // Hide the SSO buttons while the break-glass form is on screen; the form
   // offers its own way back once it is showing.
   const ssoButtonsVisible =
-    (ssoEnforced || ssoOnly) &&
-    (oidcEnabled || samlEnabled) &&
-    !(ssoOnly && localRequested && breakGlassActive);
+    (ssoEnforced || ssoOnly) && idpAvailable && !(ssoOnly && localRequested && breakGlassActive);
 
   useEffect(() => {
     if (!autoRedirectRef.current) return;
@@ -901,20 +903,6 @@ export function LoginPage() {
                       {format(t.auth.signInWith, { provider: samlProviderName || "SSO" })}
                     </a>
                   )}
-                  {ssoOnly &&
-                    (breakGlassActive && !localRequested ? (
-                      <button
-                        type="button"
-                        onClick={() => setSearchParams({ local: "1" })}
-                        className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        {t.auth.breakGlassSignIn}
-                      </button>
-                    ) : (
-                      <p className="text-sm text-muted-foreground text-center">
-                        {t.auth.ssoOnlyLocalDisabled}
-                      </p>
-                    ))}
                   {ssoEnforced && (
                     <>
                       <div className="flex items-center gap-3 my-4">
@@ -926,6 +914,23 @@ export function LoginPage() {
                         {t.auth.ssoEnforcedLocalRestricted}
                       </p>
                     </>
+                  )}
+                </div>
+              )}
+              {ssoOnly && !(localRequested && breakGlassActive) && (
+                <div className="space-y-3">
+                  {breakGlassActive ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchParams({ local: "1" })}
+                      className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {t.auth.breakGlassSignIn}
+                    </button>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center">
+                      {t.auth.ssoOnlyLocalDisabled}
+                    </p>
                   )}
                 </div>
               )}
