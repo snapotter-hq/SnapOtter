@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: bd57041e2ad6
+i18n_output_hash: 6fec4abb188a
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Lorsqu'un lot est annulé après que certains fichiers ont terminé, le worker empaquette les fichiers terminés et ferme le flux par une trame terminale `status: "completed"` qui porte le ZIP partiel dans `result`. La même tâche se relit comme `status: "canceled"` via `GET /api/v1/jobs/:jobId`. Cet écart est délibéré : le flux réutilise le vocabulaire « completed » pour que les clients qui attendent un résultat terminal téléchargent tout de même ce qui a été produit, et le point de terminaison des tâches est le seul endroit qui distingue un lot annulé d'un lot allé au bout. Traitez une trame `completed` comme « terminé, téléchargez `result` s'il est présent », et non comme « tous les fichiers ont terminé ».
+
 Vous pouvez demander l'annulation d'une tâche en file d'attente ou en cours d'exécution avec `POST /api/v1/jobs/:jobId/cancel`. La réponse est `{"canceled":true|false}`.
 
 ### Statut d'une tâche {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent.
+`status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent. Le flux de progression signale cette même tâche comme `status: "completed"` avec le même `result` (voir [Suivi de la progression](#progress-tracking)), donc lisez `status` ici, pas dans le flux, lorsque vous devez savoir si le lot a été annulé.
 
 ## Bibliothèque de fichiers {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: b175c4b6a3a1
+i18n_output_hash: 3308e2584a05
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Коли пакетне завдання скасовують після завершення частини файлів, воркер пакує готові файли й закриває потік термінальним кадром `status: "completed"`, який несе частковий ZIP у `result`. Те саме завдання читається як `status: "canceled"` через `GET /api/v1/jobs/:jobId`. Ця розбіжність навмисна: потік повторно використовує лексику completed, щоб клієнти, які чекають на термінальний результат, усе одно завантажили те, що вже створено, а ендпоінт завдань залишається єдиним місцем, де скасований пакет відрізняється від повністю виконаного. Сприймайте кадр `completed` як «готово, завантажте `result`, якщо він є», а не як «усі файли завершено».
+
 Ви можете запросити скасування поставленого в чергу або запущеного завдання за допомогою `POST /api/v1/jobs/:jobId/cancel`. Відповідь: `{"canceled":true|false}`.
 
 ### Статус завдання {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. Невдале завдання містить `error.message` і, якщо він є, `error.code`. Скасоване завдання все одно може містити частковий `result`, наприклад ZIP із завершеними файлами, тож читайте `result` щоразу, коли він присутній.
+`status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. Невдале завдання містить `error.message` і, якщо він є, `error.code`. Скасоване завдання все одно може містити частковий `result`, наприклад ZIP із завершеними файлами, тож читайте `result` щоразу, коли він присутній. Потік прогресу повідомляє про те саме завдання як `status: "completed"` з тим самим `result` (див. [Відстеження прогресу](#progress-tracking)), тому читайте `status` тут, а не з потоку, коли потрібно дізнатися, чи пакетне завдання скасовано.
 
 ## Бібліотека файлів {#file-library}
 

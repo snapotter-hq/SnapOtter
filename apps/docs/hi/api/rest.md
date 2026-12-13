@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: 4ac882f56c5a
+i18n_output_hash: c488cb3a2eb3
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+जब कुछ फ़ाइलें पूरी होने के बाद किसी बैच को रद्द किया जाता है, तो वर्कर पूरी हुई फ़ाइलों को पैकेज करता है और स्ट्रीम को एक टर्मिनल `status: "completed"` फ़्रेम के साथ बंद करता है जो आंशिक ZIP को `result` के रूप में ले जाता है। वही जॉब `GET /api/v1/jobs/:jobId` से `status: "canceled"` के रूप में पढ़ा जाता है। यह अंतर जानबूझकर है: स्ट्रीम completed शब्दावली का पुनः उपयोग करता है ताकि टर्मिनल परिणाम की प्रतीक्षा करने वाले क्लाइंट जो बन चुका है उसे फिर भी डाउनलोड करें, और जॉब्स एंडपॉइंट ही एकमात्र जगह है जहाँ रद्द किए गए बैच को पूरी तरह चले बैच से अलग पहचाना जा सकता है। `completed` फ़्रेम को “हो गया, `result` मौजूद हो तो डाउनलोड करें” मानें, “हर फ़ाइल पूरी हो गई” नहीं।
+
 आप `POST /api/v1/jobs/:jobId/cancel` के साथ किसी क्यू किए गए या चल रहे जॉब के लिए रद्दीकरण का अनुरोध कर सकते हैं। प्रतिक्रिया `{"canceled":true|false}` है।
 
 ### जॉब स्थिति {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` इनमें से एक होता है: `queued`, `processing`, `completed`, `failed`, या `canceled`। विफल जॉब में `error.message` होता है, और उपलब्ध होने पर `error.code` भी। रद्द किए गए जॉब में फिर भी आंशिक `result` हो सकता है, जैसे पूरी हो चुकी फ़ाइलों का ZIP, इसलिए जब भी `result` मौजूद हो उसे पढ़ें।
+`status` इनमें से एक होता है: `queued`, `processing`, `completed`, `failed`, या `canceled`। विफल जॉब में `error.message` होता है, और उपलब्ध होने पर `error.code` भी। रद्द किए गए जॉब में फिर भी आंशिक `result` हो सकता है, जैसे पूरी हो चुकी फ़ाइलों का ZIP, इसलिए जब भी `result` मौजूद हो उसे पढ़ें। प्रोग्रेस स्ट्रीम उसी जॉब को उसी `result` के साथ `status: "completed"` बताता है (देखें [प्रगति ट्रैकिंग](#progress-tracking)), इसलिए यह जानने के लिए कि बैच रद्द हुआ या नहीं, `status` यहाँ पढ़ें, स्ट्रीम से नहीं।
 
 ## फ़ाइल लाइब्रेरी {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: 429b2232258d
+i18n_output_hash: 8602317e0c10
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+當批次工作在部分檔案完成後被取消時，worker 會封裝已完成的檔案，並以攜帶部分 ZIP（作為 `result`）的終止訊框 `status: "completed"` 關閉串流。同一個工作從 `GET /api/v1/jobs/:jobId` 讀回時是 `status: "canceled"`。這種不一致是刻意的：串流沿用 completed 這套詞彙，讓等待終止結果的用戶端仍能下載已經產生的內容；而工作端點才是區分已取消批次與完整跑完的唯一位置。請把 `completed` 訊框理解為「已結束，如有 `result` 就下載」，而不是「所有檔案都已完成」。
+
 你可以用 `POST /api/v1/jobs/:jobId/cancel` 對排入佇列或執行中的工作要求取消。回應為 `{"canceled":true|false}`。
 
 ### 工作狀態 {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。失敗的工作會包含 `error.message`，有錯誤代碼時也會包含 `error.code`。已取消的工作仍可能帶有部分 `result`，例如已完成檔案的 ZIP，因此只要有 `result` 就應讀取。
+`status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。失敗的工作會包含 `error.message`，有錯誤代碼時也會包含 `error.code`。已取消的工作仍可能帶有部分 `result`，例如已完成檔案的 ZIP，因此只要有 `result` 就應讀取。 進度串流會把同一個工作回報為帶相同 `result` 的 `status: "completed"`（參見[進度追蹤](#progress-tracking)），因此需要知道批次工作是否被取消時，請在這裡讀取 `status`，而不是從串流讀取。
 
 ## 檔案庫 {#file-library}
 

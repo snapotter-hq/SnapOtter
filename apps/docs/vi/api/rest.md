@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: ec9287da261c
+i18n_output_hash: 113f0d96d7a0
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Khi một lô bị hủy sau khi một số tệp đã xong, worker đóng gói các tệp đã hoàn thành và đóng luồng bằng khung cuối `status: "completed"` mang ZIP một phần trong `result`. Cùng tác vụ đó được đọc là `status: "canceled"` từ `GET /api/v1/jobs/:jobId`. Sự khác biệt này là có chủ đích: luồng dùng lại từ vựng completed để các ứng dụng khách chờ kết quả cuối vẫn tải được phần đã tạo ra, và endpoint tác vụ là nơi duy nhất phân biệt lô bị hủy với lô chạy đến cùng. Hãy coi khung `completed` là "xong, tải `result` nếu có", không phải "mọi tệp đã xong".
+
 Bạn có thể yêu cầu hủy một tác vụ đang xếp hàng hoặc đang chạy bằng `POST /api/v1/jobs/:jobId/cancel`. Response là `{"canceled":true|false}`.
 
 ### Trạng thái tác vụ {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện.
+`status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện. Luồng tiến trình báo cùng tác vụ đó là `status: "completed"` với cùng `result` (xem [Theo dõi tiến trình](#progress-tracking)), vì vậy hãy đọc `status` tại đây, không phải từ luồng, khi cần biết lô có bị hủy hay không.
 
 ## Thư viện tệp {#file-library}
 

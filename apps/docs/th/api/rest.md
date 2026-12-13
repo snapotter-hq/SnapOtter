@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: fb59aed5a18f
+i18n_output_hash: 2b7ac7f4170a
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+เมื่องานแบตช์ถูกยกเลิกหลังจากไฟล์บางส่วนเสร็จแล้ว เวิร์กเกอร์จะแพ็กไฟล์ที่เสร็จแล้วและปิดสตรีมด้วยเฟรมสุดท้าย `status: "completed"` ที่แนบ ZIP บางส่วนไว้ใน `result` งานเดียวกันจะอ่านกลับมาเป็น `status: "canceled"` จาก `GET /api/v1/jobs/:jobId` ความต่างนี้เป็นเจตนา สตรีมใช้คำศัพท์ completed ซ้ำเพื่อให้ไคลเอนต์ที่รอผลลัพธ์สุดท้ายยังดาวน์โหลดสิ่งที่สร้างเสร็จแล้วได้ และเอนด์พอยต์งานเป็นที่เดียวที่แยกงานแบตช์ที่ถูกยกเลิกออกจากงานที่ทำจนจบได้ ให้ถือว่าเฟรม `completed` หมายถึง "เสร็จแล้ว ดาวน์โหลด `result` หากมี" ไม่ใช่ "ทุกไฟล์เสร็จแล้ว"
+
 คุณสามารถขอยกเลิกงานที่เข้าคิวหรือกำลังทำงานได้ด้วย `POST /api/v1/jobs/:jobId/cancel` การตอบกลับคือ `{"canceled":true|false}`
 
 ### สถานะงาน {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` เป็นค่าใดค่าหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` งานที่ล้มเหลวจะมี `error.message` และมี `error.code` ด้วยเมื่อมีค่า งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน เช่น ZIP ของไฟล์ที่เสร็จแล้ว ดังนั้นให้อ่าน `result` ทุกครั้งที่มี
+`status` เป็นค่าใดค่าหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` งานที่ล้มเหลวจะมี `error.message` และมี `error.code` ด้วยเมื่อมีค่า งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน เช่น ZIP ของไฟล์ที่เสร็จแล้ว ดังนั้นให้อ่าน `result` ทุกครั้งที่มี สตรีมความคืบหน้ารายงานงานเดียวกันเป็น `status: "completed"` พร้อม `result` เดียวกัน (ดู [การติดตามความคืบหน้า](#progress-tracking)) ดังนั้นให้อ่าน `status` ที่นี่ ไม่ใช่จากสตรีม เมื่อต้องรู้ว่างานแบตช์ถูกยกเลิกหรือไม่
 
 ## คลังไฟล์ {#file-library}
 

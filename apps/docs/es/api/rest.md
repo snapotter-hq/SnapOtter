@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: 53c600f75081
+i18n_output_hash: 22b0aa9d4aeb
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Cuando se cancela un lote después de que algunos archivos hayan terminado, el worker empaqueta los archivos terminados y cierra el flujo con un frame terminal `status: "completed"` que lleva el ZIP parcial como `result`. El mismo trabajo se lee como `status: "canceled"` desde `GET /api/v1/jobs/:jobId`. Esa discrepancia es deliberada: el flujo reutiliza el vocabulario de completado para que los clientes que esperan un resultado terminal descarguen igualmente lo que se produjo, y el endpoint de trabajos es el único lugar donde se distingue un lote cancelado de uno que terminó por completo. Trata un frame `completed` como «hecho, descarga `result` si está presente», no como «todos los archivos terminaron».
+
 Puedes solicitar la cancelación de un trabajo en cola o en ejecución con `POST /api/v1/jobs/:jobId/cancel`. La respuesta es `{"canceled":true|false}`.
 
 ### Estado del trabajo {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` es uno de `queued`, `processing`, `completed`, `failed` o `canceled`. Un trabajo fallido incluye `error.message` y, cuando existe, `error.code`. Un trabajo cancelado puede incluir aun así un `result` parcial, como un ZIP de los archivos que terminaron, así que lee `result` siempre que esté presente.
+`status` es uno de `queued`, `processing`, `completed`, `failed` o `canceled`. Un trabajo fallido incluye `error.message` y, cuando existe, `error.code`. Un trabajo cancelado puede incluir aun así un `result` parcial, como un ZIP de los archivos que terminaron, así que lee `result` siempre que esté presente. El flujo de progreso informa ese mismo trabajo como `status: "completed"` con el mismo `result` (consulta [Seguimiento del progreso](#progress-tracking)), así que lee `status` aquí, no en el flujo, cuando necesites saber si el lote se canceló.
 
 ## Biblioteca de archivos {#file-library}
 

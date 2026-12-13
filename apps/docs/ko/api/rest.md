@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: dace430d7ea0
+i18n_source_hash: b4932f35bba7
 i18n_provenance: machine
-i18n_output_hash: db17dbd94eae
+i18n_output_hash: 41c3d2fd6446
 i18n_hash_version: 2
 ---
 
@@ -556,6 +556,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+일부 파일이 완료된 뒤 배치가 취소되면 워커는 완료된 파일을 패키징하고 부분 ZIP을 `result`에 담은 종료 프레임 `status: "completed"`로 스트림을 닫습니다. 같은 작업은 `GET /api/v1/jobs/:jobId`에서 `status: "canceled"`로 조회됩니다. 이 차이는 의도된 것입니다. 스트림은 completed 용어를 재사용해 종료 결과를 기다리는 클라이언트가 생성된 결과를 그대로 내려받게 하고, 작업 엔드포인트만이 취소된 배치와 끝까지 실행된 배치를 구분합니다. `completed` 프레임은 "완료되었으니 `result`가 있으면 내려받으세요"로 해석하고, "모든 파일이 완료됨"으로 해석하지 마세요.
+
 `POST /api/v1/jobs/:jobId/cancel`로 큐에 들어갔거나 실행 중인 작업의 취소를 요청할 수 있습니다. 응답은 `{"canceled":true|false}`입니다.
 
 ### 작업 상태 {#job-status}
@@ -568,7 +570,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status`는 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. 실패한 작업에는 `error.message`가 포함되며, 있는 경우 `error.code`도 포함됩니다. 취소된 작업도 완료된 파일의 ZIP처럼 부분적인 `result`를 가질 수 있으므로, `result`가 있으면 항상 읽으세요.
+`status`는 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. 실패한 작업에는 `error.message`가 포함되며, 있는 경우 `error.code`도 포함됩니다. 취소된 작업도 완료된 파일의 ZIP처럼 부분적인 `result`를 가질 수 있으므로, `result`가 있으면 항상 읽으세요. 진행률 스트림은 같은 작업을 같은 `result`와 함께 `status: "completed"`로 보고합니다([진행률 추적](#progress-tracking) 참조). 배치가 취소되었는지 알아야 할 때는 스트림이 아니라 여기에서 `status`를 읽으세요.
 
 ## 파일 라이브러리 {#file-library}
 

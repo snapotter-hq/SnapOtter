@@ -552,6 +552,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+When a batch is canceled after some files finished, the worker packages the finished files and closes the stream with a terminal `status: "completed"` frame that carries the partial ZIP as `result`. The same job reads back as `status: "canceled"` from `GET /api/v1/jobs/:jobId`. That disagreement is deliberate: the stream reuses the completed vocabulary so clients that settle on a terminal result still download what was produced, and the jobs endpoint is the only place to tell a canceled batch from one that ran to completion. Treat a `completed` frame as "done, download `result` if present", not as "every file finished".
+
 You can request cancellation for a queued or running job with `POST /api/v1/jobs/:jobId/cancel`. The response is `{"canceled":true|false}`.
 
 ### Job Status {#job-status}
@@ -564,7 +566,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present.
+`status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present. The progress stream reports that same job as `status: "completed"` with the same `result` (see [Progress Tracking](#progress-tracking)), so read `status` here, not from the stream, when you need to know whether the batch was canceled.
 
 ## File Library {#file-library}
 
