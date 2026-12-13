@@ -71,6 +71,7 @@ const EN = {
   "sidebar.cat.aiTools": "AI Tools",
   "sidebar.sec.apiReference": "API reference",
   "sidebar.sec.project": "Project",
+  "sidebar.page.cli": "CLI",
   "sidebar.page.imageEngine": "Image engine",
   "sidebar.page.aiEngine": "AI engine",
   "sidebar.page.openwebui": "OpenWebUI & OpenAPI",
