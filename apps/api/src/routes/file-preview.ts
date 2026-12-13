@@ -32,7 +32,7 @@ import {
   SafeError,
 } from "@snapotter/shared";
 import { isEngineCrash } from "@snapotter/shared/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
@@ -46,6 +46,7 @@ import {
 import { friendlyError } from "../lib/errors.js";
 import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabled } from "../lib/file-library.js";
 import { getStoredFilePath, isStorageServiceFault, streamStoredFile } from "../lib/file-storage.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 import { mp4TimescaleArgs } from "../lib/media-tool.js";
 import { readFilePart } from "../lib/multipart-parts.js";
@@ -392,7 +393,10 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(400).send({ error: "Invalid file id" });
       }
 
-      const [file] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
+      const [file] = await db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.id, id), liveFile()));
 
       if (
         !file ||

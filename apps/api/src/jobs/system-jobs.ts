@@ -38,6 +38,7 @@ export const SYSTEM_JOBS = {
   auditArchive: "system:audit-archive",
   storageReconciliation: "system:storage-reconciliation",
   libraryOrphanSweep: "system:library-orphan-sweep",
+  libraryTrashPurge: "system:library-trash-purge",
   jobReconciliation: "system:job-reconciliation",
   gdprExport: "system:gdpr-export",
   alertEvaluator: "system:alert-evaluator",
@@ -82,6 +83,9 @@ export async function scheduleSystemJobs(): Promise<void> {
     });
   }
   await q.upsertJobScheduler(SYSTEM_JOBS.sessionPurge, { every: 60 * 60_000 });
+  // Deliberately not part of storageTtl: CLEANUP_INTERVAL_MINUTES=0 turns that
+  // sweep off, and trashed library files must still leave the disk (#5436).
+  await q.upsertJobScheduler(SYSTEM_JOBS.libraryTrashPurge, { every: 15 * 60_000 });
   await q.upsertJobScheduler(SYSTEM_JOBS.retention, { every: 6 * 60 * 60_000 });
   await syncLicensedScheduler(
     q,
@@ -239,6 +243,10 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
       return runSiemForward();
     case SYSTEM_JOBS.auditArchive:
       return runAuditArchive();
+    case SYSTEM_JOBS.libraryTrashPurge: {
+      const { libraryTrashPurgeJob } = await import("./library-trash-purge.js");
+      return libraryTrashPurgeJob();
+    }
     case SYSTEM_JOBS.storageReconciliation: {
       const { storageReconciliationJob } = await import("./storage-reconciliation.js");
       return storageReconciliationJob();

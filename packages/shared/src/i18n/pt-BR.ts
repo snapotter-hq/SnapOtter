@@ -13,6 +13,7 @@ export const ptBR: TranslationKeys = {
     upload: "Enviar do computador",
     process: "Processar",
     download: "Baixar",
+    undo: "Desfazer",
     cancel: "Cancelar",
     typeToConfirm: 'Digite "{text}" para confirmar',
     save: "Salvar",
@@ -6300,6 +6301,8 @@ export const ptBR: TranslationKeys = {
     importListRefreshFailed:
       "Pipeline importado, mas a lista salva não foi atualizada. Recarregue a página para vê-lo.",
     saveFailed: "Falha ao salvar o Pipeline",
+    pipelineDeleted: "Pipeline excluído: {name}",
+    restoreFailed: "Não foi possível restaurar o Pipeline.",
     deleteFailed: "Falha ao excluir o Pipeline",
     loadFailed: "Não foi possível carregar os Pipelines salvos.",
     saveListRefreshFailed:
@@ -6417,6 +6420,9 @@ export const ptBR: TranslationKeys = {
     delete: "Excluir",
     pipeline: "Pipeline",
     download: "Baixar",
+    deletedCount: "{count} arquivos excluídos",
+    deletedCountSingular: "{count} arquivo excluído",
+    restoreFailed: "Não foi possível restaurar os arquivos. Eles podem já ter sido removidos.",
     downloadFailed: "Não foi possível baixar os arquivos selecionados.",
     details: {
       previewFailedRetry: "Falha ao gerar a pré-visualização. Tente novamente.",
