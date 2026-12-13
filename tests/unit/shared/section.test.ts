@@ -21,7 +21,7 @@ describe("toolSection", () => {
         .sort();
     expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(117);
     expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(63);
-    expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(57);
+    expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(58);
     expect(bySection("pdf")).toHaveLength(40);
     expect(bySection("files")).toHaveLength(33);
     expect(bySection("pdf")).toContain("sign-pdf");

@@ -107,7 +107,7 @@ The same image runs on CPU or NVIDIA CUDA. Intel/AMD iGPU acceleration through V
 - **200+ tools across 5 modalities**
   - **Image (117):** resize, crop, scan documents, compress, convert, set print DPI, sign forms, watermark, color adjust, beautify screenshots, generate memes, vectorize, optimize SVG, GIF tools, find duplicates, passport photos, and more. Supports 55+ input formats (including 23 camera RAW formats) and 17 output formats.
   - **Video (63):** convert, compress, trim, resize, crop, merge, video-to-GIF, extract audio, stabilize, change FPS, burn, extract or convert subtitles, and more.
-  - **Audio (57):** convert, trim, normalize, volume, fade, pitch shift, silence removal, noise reduction, merge or split, waveform, and more.
+  - **Audio (58):** convert, trim, normalize, volume, fade, pitch shift, silence removal, noise reduction, merge or split, waveform, and more.
   - **Documents / PDF (40):** merge, split, compress, convert (Word, Excel, PowerPoint, EPUB), fill or flatten forms, protect or unlock, redact, watermark, page numbers, multi-tool page editor, OCR, PDF to Excel, PDF to Markdown, extract the embedded images, resize pages to 4x6 shipping labels, and more.
   - **Files (33):** CSV, JSON, XML, and YAML conversion, CSV merge or split, spreadsheet to SQL, chart maker, font conversion, text case conversion, proportion calculator, ZIP create or extract, merge text files, Base64 text encode or decode.
 - **Image editor:** layer-based editor with brushes, shapes, adjustments, filters, curves, and keyboard shortcuts. Runs in your browser, processes on your hardware.

@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 1b01f738829d
-i18n_provenance: machine
-i18n_output_hash: e3ae95eb442a
+i18n_source_hash: 2da50cc107ff
+i18n_provenance: human
+i18n_output_hash: 232f05c961da
 i18n_hash_version: 2
 ---
 
@@ -332,6 +332,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | 音声の分割 | `mode`（time/parts/silence）, `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | 着信音メーカー | `startS`, `durationS`（1-30） |
 | `waveform-image` | 波形画像 | `width`, `height`, `color`（hex） |
+| `waveform-to-audio` | 波形から音声 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音声メタデータ | `strip`（bool）, `title`, `artist`, `album` |
 | `transcribe-audio` | 音声の文字起こし（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）, `outputFormat`（txt/srt/vtt） |
 

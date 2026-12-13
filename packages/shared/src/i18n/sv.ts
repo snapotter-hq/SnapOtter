@@ -1229,6 +1229,10 @@ export const sv: TranslationKeys = {
       name: "Vågformsbild",
       description: "Skapa en vågformsvisualisering som en PNG-bild",
     },
+    "waveform-to-audio": {
+      name: "Vågform till ljud",
+      description: "Gör om en vågformsbild till ett ljudkuvert",
+    },
     "audio-metadata": {
       name: "Ljudmetadata",
       description: "Visa, redigera eller ta bort ljudtaggar (ID3)",
@@ -4218,6 +4222,22 @@ export const sv: TranslationKeys = {
       submit: "Generera vågform",
       submitBatch: "Generera vågform ({count} filer)",
       progressLabel: "Genererar vågform",
+    },
+    "waveform-to-audio": {
+      note: "Det här bygger om kuvertet, inte den ursprungliga inspelningen. En vågformsbild bevarar amplitud över tid och förlorar originalets fas och frekvensinnehåll.",
+      duration: "Längd (sekunder)",
+      carrier: "Bärvåg",
+      carrierTone: "Ton",
+      carrierNoise: "Brus",
+      frequency: "Tonfrekvens (Hz)",
+      gain: "Förstärkning (dB)",
+      channelMode: "Kanaler",
+      channelModeMono: "Mono (en vågform)",
+      channelModeStereo: "Stereo (två staplade vågformer)",
+      channelModeHint: "Stereo läser den övre vågformen som vänster och den undre som höger.",
+      submit: "Skapa ljud",
+      submitBatch: "Skapa ljud ({count} filer)",
+      progressLabel: "Skapar ljud",
     },
     "audio-metadata": {
       strip: "Ta bort all metadata",

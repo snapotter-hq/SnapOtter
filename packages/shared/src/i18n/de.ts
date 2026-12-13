@@ -1234,6 +1234,10 @@ export const de: TranslationKeys = {
       name: "Wellenform-Bild",
       description: "Wellenform-Visualisierung als PNG-Bild erstellen",
     },
+    "waveform-to-audio": {
+      name: "Wellenform zu Audio",
+      description: "Ein Wellenformbild zurück in eine Audio-Hüllkurve verwandeln",
+    },
     "audio-metadata": {
       name: "Audio-Metadaten",
       description: "Audio-Tags (ID3) anzeigen, bearbeiten oder entfernen",
@@ -4253,6 +4257,22 @@ export const de: TranslationKeys = {
       submit: "Wellenform erzeugen",
       submitBatch: "Wellenform erzeugen ({count} Dateien)",
       progressLabel: "Wellenform wird erzeugt",
+    },
+    "waveform-to-audio": {
+      note: "Dies baut die Hüllkurve neu auf, nicht die Originalaufnahme. Ein Wellenformbild speichert die Lautstärke über die Zeit und verliert Phase und Frequenzgehalt des Originals.",
+      duration: "Dauer (Sekunden)",
+      carrier: "Träger",
+      carrierTone: "Sinuston",
+      carrierNoise: "Rauschen",
+      frequency: "Tonfrequenz (Hz)",
+      gain: "Verstärkung (dB)",
+      channelMode: "Kanäle",
+      channelModeMono: "Mono (eine Wellenform)",
+      channelModeStereo: "Stereo (zwei gestapelte Wellenformen)",
+      channelModeHint: "Stereo liest die obere Wellenform als links und die untere als rechts.",
+      submit: "Audio erzeugen",
+      submitBatch: "Audio erzeugen ({count} Dateien)",
+      progressLabel: "Audio wird erzeugt",
     },
     "audio-metadata": {
       strip: "Alle Metadaten entfernen",

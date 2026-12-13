@@ -1232,6 +1232,10 @@ export const tr: TranslationKeys = {
       name: "Dalga Formu Görseli",
       description: "PNG görsel olarak dalga formu görselleştirmesi oluştur",
     },
+    "waveform-to-audio": {
+      name: "Dalga Formundan Sese",
+      description: "Bir dalga formu görselini tekrar ses zarfına dönüştür",
+    },
     "audio-metadata": {
       name: "Ses Meta Verisi",
       description: "Ses etiketlerini (ID3) görüntüle, düzenle veya kaldır",
@@ -4232,6 +4236,22 @@ export const tr: TranslationKeys = {
       submit: "Dalga Formu Oluştur",
       submitBatch: "Dalga Formu Oluştur ({count} dosya)",
       progressLabel: "Dalga formu oluşturuluyor",
+    },
+    "waveform-to-audio": {
+      note: "Bu, orijinal kaydı değil zarfı yeniden oluşturur. Dalga formu görseli zaman içindeki genliği saklar, orijinalin fazını ve frekans içeriğini kaybeder.",
+      duration: "Süre (saniye)",
+      carrier: "Taşıyıcı",
+      carrierTone: "Ton",
+      carrierNoise: "Gürültü",
+      frequency: "Ton frekansı (Hz)",
+      gain: "Kazanç (dB)",
+      channelMode: "Kanallar",
+      channelModeMono: "Mono (tek dalga formu)",
+      channelModeStereo: "Stereo (üst üste iki dalga formu)",
+      channelModeHint: "Stereo, üstteki dalga formunu sol, alttakini sağ olarak okur.",
+      submit: "Ses oluştur",
+      submitBatch: "Ses oluştur ({count} dosya)",
+      progressLabel: "Ses oluşturuluyor",
     },
     "audio-metadata": {
       strip: "Tüm meta verileri kaldır",

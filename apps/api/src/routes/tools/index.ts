@@ -181,6 +181,7 @@ import { registerWatermarkPdf } from "./watermark-pdf.js";
 import { registerWatermarkText } from "./watermark-text.js";
 import { registerWatermarkVideo } from "./watermark-video.js";
 import { registerWaveformImage } from "./waveform-image.js";
+import { registerWaveformToAudio } from "./waveform-to-audio.js";
 import { registerWordToPdf } from "./word-to-pdf.js";
 import { registerXmlToCsv } from "./xml-to-csv.js";
 import { registerYamlJson } from "./yaml-json.js";
@@ -362,6 +363,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "trim-audio", register: registerTrimAudio },
     { id: "volume-adjust", register: registerVolumeAdjust },
     { id: "waveform-image", register: registerWaveformImage },
+    { id: "waveform-to-audio", register: registerWaveformToAudio },
 
     // PDF & Documents
     { id: "convert-document", register: registerConvertDocument },

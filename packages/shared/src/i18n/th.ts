@@ -1215,6 +1215,10 @@ export const th: TranslationKeys = {
       name: "รูปคลื่นเสียง",
       description: "สร้างภาพคลื่นเสียงเป็นรูปภาพ PNG",
     },
+    "waveform-to-audio": {
+      name: "รูปคลื่นเป็นเสียง",
+      description: "เปลี่ยนภาพรูปคลื่นกลับเป็นเอนเวโลปเสียง",
+    },
     "audio-metadata": {
       name: "ข้อมูลเมตาเสียง",
       description: "ดู แก้ไข หรือลบแท็กเสียง (ID3)",
@@ -4150,6 +4154,22 @@ export const th: TranslationKeys = {
       submit: "สร้างคลื่นเสียง",
       submitBatch: "สร้างคลื่นเสียง ({count} ไฟล์)",
       progressLabel: "กำลังสร้างคลื่นเสียง",
+    },
+    "waveform-to-audio": {
+      note: "เครื่องมือนี้สร้างเอนเวโลปใหม่ ไม่ใช่ไฟล์อัดเสียงต้นฉบับ ภาพรูปคลื่นเก็บแอมพลิจูดตามเวลาและสูญเสียเฟสกับเนื้อหาความถี่ของต้นฉบับ",
+      duration: "ความยาว (วินาที)",
+      carrier: "คลื่นพาหะ",
+      carrierTone: "โทนเสียง",
+      carrierNoise: "เสียงรบกวน",
+      frequency: "ความถี่โทน (Hz)",
+      gain: "เกน (dB)",
+      channelMode: "แชนเนล",
+      channelModeMono: "โมโน (รูปคลื่นเดียว)",
+      channelModeStereo: "สเตอริโอ (รูปคลื่นสองชั้น)",
+      channelModeHint: "สเตอริโออ่านรูปคลื่นบนเป็นซ้ายและล่างเป็นขวา",
+      submit: "สร้างเสียง",
+      submitBatch: "สร้างเสียง ({count} ไฟล์)",
+      progressLabel: "กำลังสร้างเสียง",
     },
     "audio-metadata": {
       strip: "ลบข้อมูลเมตาทั้งหมด",

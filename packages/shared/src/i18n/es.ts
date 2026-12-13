@@ -1217,6 +1217,10 @@ export const es: TranslationKeys = {
       name: "Imagen de forma de onda",
       description: "Genera una visualización de forma de onda como imagen PNG",
     },
+    "waveform-to-audio": {
+      name: "Forma de onda a audio",
+      description: "Convierte una imagen de forma de onda en una envolvente de audio",
+    },
     "audio-metadata": {
       name: "Metadatos de audio",
       description: "Ver, editar o eliminar etiquetas de audio (ID3)",
@@ -4223,6 +4227,23 @@ export const es: TranslationKeys = {
       submit: "Generar forma de onda",
       submitBatch: "Generar forma de onda ({count} archivos)",
       progressLabel: "Generando forma de onda",
+    },
+    "waveform-to-audio": {
+      note: "Esto reconstruye la envolvente, no la grabación original. Una imagen de forma de onda conserva la amplitud en el tiempo y pierde la fase y el contenido de frecuencia del original.",
+      duration: "Duración (segundos)",
+      carrier: "Portadora",
+      carrierTone: "Tono afinado",
+      carrierNoise: "Ruido",
+      frequency: "Frecuencia del tono (Hz)",
+      gain: "Ganancia (dB)",
+      channelMode: "Canales",
+      channelModeMono: "Mono (una forma de onda)",
+      channelModeStereo: "Estéreo (dos formas de onda apiladas)",
+      channelModeHint:
+        "El estéreo lee la forma de onda superior como izquierda y la inferior como derecha.",
+      submit: "Crear audio",
+      submitBatch: "Crear audio ({count} archivos)",
+      progressLabel: "Creando audio",
     },
     "audio-metadata": {
       strip: "Eliminar todos los metadatos",

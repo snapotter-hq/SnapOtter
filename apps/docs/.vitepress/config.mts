@@ -594,6 +594,7 @@ function buildBaseTheme() {
               { text: "Split Audio", link: "/tools/audio/split-audio" },
               { text: "Ringtone Maker", link: "/tools/audio/ringtone-maker" },
               { text: "Waveform Image", link: "/tools/audio/waveform-image" },
+              { text: "Waveform to Audio", link: "/tools/audio/waveform-to-audio" },
               { text: "Audio Metadata", link: "/tools/audio/audio-metadata" },
               { text: "Transcribe Audio", link: "/tools/audio/transcribe-audio" },
             ],

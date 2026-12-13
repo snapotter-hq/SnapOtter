@@ -7827,6 +7827,37 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "waveform-to-audio": {
+    searchTitle: "Waveform Image to Audio Converter Free",
+    longDescription:
+      "Turn a waveform picture back into sound. The tool reads the amplitude envelope from the image and writes a WAV shaped by it, using a pitched tone or noise as the carrier. The result is the envelope, not the original recording: a waveform image has no phase or frequency detail to restore. Runs on your own SnapOtter server so the image never leaves your network.",
+    useCases: [
+      "Hear what a waveform thumbnail or screenshot actually shows",
+      "Turn a published waveform graphic into an audio sketch",
+      "Create a sonified version of an image for a presentation or art project",
+    ],
+    features: [
+      "Detects the waveform region and samples one amplitude per image column",
+      "Pitched tone or white noise carrier, with adjustable duration, pitch, and gain",
+      "Stereo split for two stacked waveforms, top left and bottom right",
+      "Writes 16-bit PCM WAV at 44.1 kHz with no external dependencies",
+      "States plainly that the output is the envelope, not the original recording",
+    ],
+    faqs: [
+      {
+        q: "Does this restore the original audio?",
+        a: "No. A waveform image keeps amplitude over time and throws away phase and frequency content. The tool writes a new tone or noise that follows the picture's envelope, which is a sonification rather than a reconstruction.",
+      },
+      {
+        q: "What image works best?",
+        a: "A waveform drawn on a plain background, with the quiet edges leaving the corners clear. The tool samples the background color from the corners and finds the baseline as the row with the most ink.",
+      },
+      {
+        q: "Can I get stereo output?",
+        a: "Yes, when the image holds two stacked waveforms. Choose stereo and the top waveform becomes the left channel while the bottom becomes the right.",
+      },
+    ],
+  },
   "audio-metadata": {
     searchTitle: "Edit Audio Tags and Metadata",
     longDescription:

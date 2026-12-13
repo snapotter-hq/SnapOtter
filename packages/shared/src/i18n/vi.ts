@@ -1229,6 +1229,10 @@ export const vi: TranslationKeys = {
       name: "Ảnh dạng sóng",
       description: "Tạo hình ảnh trực quan dạng sóng dưới dạng ảnh PNG",
     },
+    "waveform-to-audio": {
+      name: "Dạng sóng thành âm thanh",
+      description: "Chuyển ảnh dạng sóng trở lại thành đường bao âm thanh",
+    },
     "audio-metadata": {
       name: "Siêu dữ liệu âm thanh",
       description: "Xem, chỉnh sửa hoặc xóa thẻ âm thanh (ID3)",
@@ -4213,6 +4217,22 @@ export const vi: TranslationKeys = {
       submit: "Tạo dạng sóng",
       submitBatch: "Tạo dạng sóng ({count} tệp)",
       progressLabel: "Đang tạo dạng sóng",
+    },
+    "waveform-to-audio": {
+      note: "Công cụ này dựng lại đường bao, không phải bản ghi gốc. Ảnh dạng sóng giữ biên độ theo thời gian và mất pha cùng nội dung tần số của bản gốc.",
+      duration: "Thời lượng (giây)",
+      carrier: "Sóng mang",
+      carrierTone: "Âm điệu",
+      carrierNoise: "Nhiễu",
+      frequency: "Tần số âm điệu (Hz)",
+      gain: "Khuếch đại (dB)",
+      channelMode: "Kênh",
+      channelModeMono: "Đơn (một dạng sóng)",
+      channelModeStereo: "Stereo (hai dạng sóng xếp chồng)",
+      channelModeHint: "Stereo đọc dạng sóng trên là trái và dưới là phải.",
+      submit: "Tạo âm thanh",
+      submitBatch: "Tạo âm thanh ({count} tệp)",
+      progressLabel: "Đang tạo âm thanh",
     },
     "audio-metadata": {
       strip: "Xóa toàn bộ siêu dữ liệu",

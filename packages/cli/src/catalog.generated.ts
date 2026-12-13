@@ -844,6 +844,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "waveform-to-audio",
+    name: "Waveform to Audio",
+    section: "audio",
+    modality: "audio",
+    executionHint: "fast",
+  },
+  {
     id: "audio-metadata",
     name: "Audio Metadata",
     section: "audio",

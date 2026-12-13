@@ -954,6 +954,10 @@ export const zhCN: TranslationKeys = {
       name: "波形图",
       description: "生成 PNG 格式的波形可视化图像",
     },
+    "waveform-to-audio": {
+      name: "波形转音频",
+      description: "将波形图片还原为音频包络",
+    },
     "audio-metadata": {
       name: "音频元数据",
       description: "查看、编辑或清除音频标签 (ID3)",
@@ -3883,6 +3887,22 @@ export const zhCN: TranslationKeys = {
       submit: "生成波形",
       submitBatch: "生成波形（{count} 个文件）",
       progressLabel: "正在生成波形",
+    },
+    "waveform-to-audio": {
+      note: "这里重建的是包络，不是原始录音。波形图片只保留随时间的振幅，丢失了原始相位和频率内容。",
+      duration: "时长（秒）",
+      carrier: "载波",
+      carrierTone: "音调",
+      carrierNoise: "噪声",
+      frequency: "音调频率（Hz）",
+      gain: "增益（dB）",
+      channelMode: "声道",
+      channelModeMono: "单声道（一个波形）",
+      channelModeStereo: "立体声（上下两个波形）",
+      channelModeHint: "立体声将上方波形读作左声道，下方读作右声道。",
+      submit: "生成音频",
+      submitBatch: "生成音频（{count} 个文件）",
+      progressLabel: "正在生成音频",
     },
     "audio-metadata": {
       strip: "清除所有元数据",

@@ -1232,6 +1232,10 @@ export const nl: TranslationKeys = {
       name: "Golfvormafbeelding",
       description: "Genereer een golfvormvisualisatie als PNG-afbeelding",
     },
+    "waveform-to-audio": {
+      name: "Golfvorm naar audio",
+      description: "Zet een golfvormafbeelding terug om in een audio-envelope",
+    },
     "audio-metadata": {
       name: "Audiometadata",
       description: "Bekijk, bewerk of verwijder audiotags (ID3)",
@@ -4244,6 +4248,22 @@ export const nl: TranslationKeys = {
       submit: "Golfvorm genereren",
       submitBatch: "Golfvorm genereren ({count} bestanden)",
       progressLabel: "Golfvorm genereren",
+    },
+    "waveform-to-audio": {
+      note: "Dit bouwt de envelope opnieuw op, niet de originele opname. Een golfvormafbeelding bewaart amplitude in de tijd en verliest de fase en frequentie-inhoud van het origineel.",
+      duration: "Duur (seconden)",
+      carrier: "Drager",
+      carrierTone: "Toon",
+      carrierNoise: "Ruis",
+      frequency: "Toonfrequentie (Hz)",
+      gain: "Versterking (dB)",
+      channelMode: "Kanalen",
+      channelModeMono: "Mono (één golfvorm)",
+      channelModeStereo: "Stereo (twee gestapelde golfvormen)",
+      channelModeHint: "Stereo leest de bovenste golfvorm als links en de onderste als rechts.",
+      submit: "Audio maken",
+      submitBatch: "Audio maken ({count} bestanden)",
+      progressLabel: "Audio wordt gemaakt",
     },
     "audio-metadata": {
       strip: "Alle metadata verwijderen",

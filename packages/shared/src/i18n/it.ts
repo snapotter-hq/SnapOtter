@@ -1233,6 +1233,10 @@ export const it: TranslationKeys = {
       name: "Immagine Forma d'Onda",
       description: "Genera una visualizzazione della forma d'onda come immagine PNG",
     },
+    "waveform-to-audio": {
+      name: "Forma d'onda in audio",
+      description: "Riporta un'immagine di forma d'onda a un inviluppo audio",
+    },
     "audio-metadata": {
       name: "Metadati Audio",
       description: "Visualizza, modifica o rimuove i tag audio (ID3)",
@@ -4235,6 +4239,23 @@ export const it: TranslationKeys = {
       submit: "Genera forma d'onda",
       submitBatch: "Genera forma d'onda ({count} file)",
       progressLabel: "Generazione forma d'onda",
+    },
+    "waveform-to-audio": {
+      note: "Questo ricostruisce l'inviluppo, non la registrazione originale. Un'immagine di forma d'onda conserva l'ampiezza nel tempo e perde fase e contenuto in frequenza dell'originale.",
+      duration: "Durata (secondi)",
+      carrier: "Portante",
+      carrierTone: "Tono",
+      carrierNoise: "Rumore",
+      frequency: "Frequenza del tono (Hz)",
+      gain: "Guadagno (dB)",
+      channelMode: "Canali",
+      channelModeMono: "Mono (una forma d'onda)",
+      channelModeStereo: "Stereo (due forme d'onda sovrapposte)",
+      channelModeHint:
+        "Lo stereo legge la forma d'onda superiore come sinistra e quella inferiore come destra.",
+      submit: "Crea audio",
+      submitBatch: "Crea audio ({count} file)",
+      progressLabel: "Creazione audio",
     },
     "audio-metadata": {
       strip: "Rimuovi tutti i metadati",
