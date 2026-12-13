@@ -5666,6 +5666,104 @@
     "invalidProbes": []
   },
   {
+    "id": "alt-text",
+    "name": "AI Alt Text",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "long",
+    "outputModality": "file",
+    "isAI": true,
+    "registered": true,
+    "axes": [
+      {
+        "key": "length",
+        "values": ["short", "medium", "detailed", null]
+      },
+      {
+        "key": "style",
+        "values": ["neutral", "descriptive", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "length",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "length",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "style",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "style",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "compare",
     "name": "Image Compare",
     "modality": "image",

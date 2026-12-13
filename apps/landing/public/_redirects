@@ -71,8 +71,6 @@
 /tools/content-aware-resize /tools/image/content-aware-resize/ 301
 /tools/ai-canvas-expand/ /tools/image/ai-canvas-expand/ 301
 /tools/ai-canvas-expand /tools/image/ai-canvas-expand/ 301
-/tools/alt-text/ /tools/image/alt-text/ 301
-/tools/alt-text /tools/image/alt-text/ 301
 /tools/transcribe-audio/ /tools/audio/transcribe-audio/ 301
 /tools/transcribe-audio /tools/audio/transcribe-audio/ 301
 /tools/auto-subtitles/ /tools/video/auto-subtitles/ 301
@@ -95,6 +93,8 @@
 /tools/meme-generator /tools/image/meme-generator/ 301
 /tools/info/ /tools/image/info/ 301
 /tools/info /tools/image/info/ 301
+/tools/alt-text/ /tools/image/alt-text/ 301
+/tools/alt-text /tools/image/alt-text/ 301
 /tools/compare/ /tools/image/compare/ 301
 /tools/compare /tools/image/compare/ 301
 /tools/find-duplicates/ /tools/image/find-duplicates/ 301
