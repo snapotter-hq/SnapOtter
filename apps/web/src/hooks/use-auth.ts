@@ -7,7 +7,11 @@ import { useConnectionStore } from "@/stores/connection-store";
 interface AuthState {
   loading: boolean;
   authEnabled: boolean;
+  /** AUTH_ENABLED=optional: anonymous access plus a visible sign-in entry. */
+  authOptional: boolean;
   isAuthenticated: boolean;
+  /** Running as the synthetic anonymous user, not as a signed-in account. */
+  isAnonymous: boolean;
   mustChangePassword: boolean;
   username: string | null;
   role: string | null;
@@ -48,6 +52,8 @@ const ANON_ADMIN_PERMISSIONS: readonly Permission[] = [
 
 interface AuthConfig {
   authEnabled: boolean;
+  /** AUTH_ENABLED=optional: the app stays open and offers a sign-in entry. */
+  authOptional?: boolean;
   /** Role and permissions of the synthetic user when auth is off (#778). */
   anonymousRole?: string;
   anonymousPermissions?: string[];
@@ -95,11 +101,25 @@ function fetchAuthConfig(): Promise<AuthConfig> {
   return authConfigPromise;
 }
 
+const authListeners = new Set<() => void>();
+
+/**
+ * Re-read the auth state after signing in or out in place. An optional-auth
+ * visitor upgrades the existing page instead of reloading it, so an upload or
+ * half-filled tool form survives the switch (#132).
+ */
+export function refreshAuth(): void {
+  authConfigPromise = null;
+  for (const listener of authListeners) listener();
+}
+
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
     loading: true,
     authEnabled: false,
+    authOptional: false,
     isAuthenticated: false,
+    isAnonymous: false,
     mustChangePassword: false,
     username: null,
     role: null,
@@ -135,7 +155,9 @@ export function useAuth() {
             setState({
               loading: false,
               authEnabled: false,
+              authOptional: false,
               isAuthenticated: true,
+              isAnonymous: true,
               mustChangePassword: false,
               username: null,
               // The server sends the configured anonymous role and its real
@@ -171,7 +193,9 @@ export function useAuth() {
             setState({
               loading: false,
               authEnabled: true,
+              authOptional: config.authOptional === true,
               isAuthenticated: true,
+              isAnonymous: session.user?.id === "anonymous",
               mustChangePassword: mustChange,
               username: session.user?.username ?? null,
               role: session.user?.role ?? null,
@@ -198,15 +222,23 @@ export function useAuth() {
           } catch (error) {
             console.error("Unexpected error during auth state teardown.", error);
           }
+          // On an optional-auth instance a 401 means "not signed in", not
+          // "locked out": the app runs as the anonymous user and offers a
+          // sign-in entry (#132).
+          const anonymous = config.authOptional === true;
           if (!cancelled)
             setState({
               loading: false,
               authEnabled: true,
+              authOptional: anonymous,
               isAuthenticated: false,
+              isAnonymous: anonymous,
               mustChangePassword: false,
-              username: null,
-              role: null,
-              permissions: [],
+              username: anonymous ? "anonymous" : null,
+              role: anonymous ? (config.anonymousRole ?? "admin") : null,
+              permissions: anonymous
+                ? (config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS])
+                : [],
               libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
@@ -236,6 +268,7 @@ export function useAuth() {
     }
 
     checkAuth();
+    authListeners.add(checkAuth);
 
     const unsubscribe = useConnectionStore.subscribe((curr, prev) => {
       if (prev.status !== "reconnected" && curr.status === "reconnected") {
@@ -246,6 +279,7 @@ export function useAuth() {
     return () => {
       cancelled = true;
       clearTimeout(retryTimer);
+      authListeners.delete(checkAuth);
       unsubscribe();
     };
   }, []);

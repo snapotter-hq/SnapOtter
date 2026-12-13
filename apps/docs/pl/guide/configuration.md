@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: d11401e9c526
+i18n_source_hash: 82bb96cd0b57
 i18n_provenance: machine
-i18n_output_hash: 2df36ea374bb
+i18n_output_hash: 72dcbd05d0fd
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,11 @@ Cała konfiguracja odbywa się za pomocą zmiennych środowiskowych. Każda zmie
 
 ### Uwierzytelnianie {#authentication}
 
-Dwie poniższe zmienne logiczne przyjmują wyłącznie `true` i `false`. Każda inna wartość, `1`, `yes` lub `on`, nie przechodzi walidacji, a serwer kończy działanie, zanim zacznie nasłuchiwać.
+Poniższe zmienne logiczne przyjmują wyłącznie `true` i `false`, z wyjątkiem `AUTH_ENABLED`, który przyjmuje też `optional`. Każda inna wartość, `1`, `yes` lub `on`, nie przechodzi walidacji, a serwer kończy działanie, zanim zacznie nasłuchiwać.
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wymaga logowania. Ustaw `false`, aby działać bez żadnych kont. Gość działa wtedy ze skonfigurowaną rolą anonimową, domyślnie admin, więc zachowaj tę wartość tylko w zaufanej sieci. |
+| `AUTH_ENABLED` | `true` | Wymaga logowania. Ustaw `false`, aby działać bez żadnych kont. Gość działa wtedy ze skonfigurowaną rolą anonimową, domyślnie admin, więc zachowaj tę wartość tylko w zaufanej sieci. Ustaw `optional`, aby aplikacja była otwarta bez logowania, a pozycja logowania na górnym pasku nadal pozwalała administratorowi się zalogować i wylogować. Połącz to z ograniczoną `ANONYMOUS_ROLE`, na przykład user, aby anonimowi goście nie mogli zmieniać ustawień instancji. |
 | `ANONYMOUS_ROLE` | `admin` | Rola, którą otrzymuje syntetyczny anonimowy użytkownik, gdy uwierzytelnianie jest wyłączone. Domyślna wartość `admin` zachowuje pełny dostęp do każdego żądania, czyli dotychczasowe zachowanie. Ograniczona rola, taka jak `user`, może uruchamiać narzędzia, ale nie może zmieniać ustawień instancji ani zarządzać użytkownikami, a współdzielona biblioteka plików jest wyłączona, aby goście nigdy nie widzieli plików innych osób. Rola musi istnieć i zachować `tools:use` oraz `files:own`, inaczej goście nie będą mogli nic uruchomić. |
 | `DEFAULT_USERNAME` | `admin` | Nazwa użytkownika początkowego konta administratora. Używana tylko przy pierwszym uruchomieniu. |
 | `DEFAULT_PASSWORD` | `admin` | Hasło początkowego konta administratora. Zmienić po pierwszym zalogowaniu. |

@@ -25,11 +25,11 @@ All configuration is done through environment variables. Every variable has a se
 
 ### Authentication {#authentication}
 
-The two booleans below accept only `true` and `false`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
+The booleans below accept only `true` and `false`, except `AUTH_ENABLED`, which also takes `optional`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all. The visitor then runs as the configured anonymous role, which defaults to admin, so keep the default only on a trusted network. |
+| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all. The visitor then runs as the configured anonymous role, which defaults to admin, so keep the default only on a trusted network. Set to `optional` to keep the app open without a login while a sign-in entry in the top nav still lets an admin sign in and back out. Pair it with a restricted `ANONYMOUS_ROLE`, such as user, so anonymous visitors cannot change instance settings. |
 | `ANONYMOUS_ROLE` | `admin` | Role the synthetic anonymous user gets while authentication is off. The default `admin` keeps full access for every request, the historical behavior. A restricted role such as `user` can run tools but cannot change instance settings or manage users, and the shared file library is turned off so visitors never see each other's files. The role must exist and keep `tools:use` and `files:own`, or visitors cannot run anything. |
 | `DEFAULT_USERNAME` | `admin` | Username for the initial admin account. Only used on first run. |
 | `DEFAULT_PASSWORD` | `admin` | Password for the initial admin account. Change this after first login. |

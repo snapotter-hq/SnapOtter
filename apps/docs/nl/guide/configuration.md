@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: d11401e9c526
+i18n_source_hash: 82bb96cd0b57
 i18n_provenance: machine
-i18n_output_hash: 89932b3ab36a
+i18n_output_hash: b9621637aa1a
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,11 @@ Alle configuratie verloopt via omgevingsvariabelen. Elke variabele heeft een zin
 
 ### Authenticatie {#authentication}
 
-De twee booleans hieronder accepteren alleen `true` en `false`. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
+De booleans hieronder accepteren alleen `true` en `false`, behalve `AUTH_ENABLED`, dat ook `optional` accepteert. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien. De bezoeker draait dan als de geconfigureerde anonieme rol, standaard admin, dus beperk die standaard tot een vertrouwd netwerk. |
+| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien. De bezoeker draait dan als de geconfigureerde anonieme rol, standaard admin, dus beperk die standaard tot een vertrouwd netwerk. Stel in op `optional` om de app zonder login open te houden terwijl een login-item in de bovenbalk een beheerder nog laat in- en uitloggen. Combineer het met een beperkte `ANONYMOUS_ROLE`, zoals user, zodat anonieme bezoekers geen instantie-instellingen kunnen wijzigen. |
 | `ANONYMOUS_ROLE` | `admin` | Rol die de synthetische anonieme gebruiker krijgt terwijl authenticatie uit staat. De standaard `admin` behoudt volledige toegang voor elk verzoek, het historische gedrag. Een beperkte rol zoals `user` kan tools uitvoeren, maar kan geen instantie-instellingen wijzigen of gebruikers beheren, en de gedeelde bestandsbibliotheek staat uit zodat bezoekers nooit elkaars bestanden zien. De rol moet bestaan en `tools:use` en `files:own` behouden, anders kunnen bezoekers niets uitvoeren. |
 | `DEFAULT_USERNAME` | `admin` | Gebruikersnaam voor het eerste beheerdersaccount. Wordt alleen bij de eerste start gebruikt. |
 | `DEFAULT_PASSWORD` | `admin` | Wachtwoord voor het eerste beheerdersaccount. Wijzig dit na de eerste login. |

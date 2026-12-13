@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
+import { isAuthOptional } from "../lib/env.js";
 import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
 import { getPermissions } from "../permissions.js";
@@ -91,16 +92,22 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
 
   // Public config endpoint (for frontend to know if auth is required)
   app.get("/api/v1/config/auth", async (request) => {
+    const optional = isAuthOptional(env);
     const config: Record<string, unknown> = {
       authEnabled: env.AUTH_ENABLED,
+      // The web app keeps the app open for an anonymous visitor but shows a
+      // sign-in entry, so it has to tell optional apart from required (#132).
+      authOptional: optional,
       // A restricted no-login role has no shared library, so the web app hides
-      // every library surface and the API refuses them (#778).
+      // every library surface and the API refuses them (#778). Optional auth
+      // shares the anonymous identity the same way while nobody signed in.
       libraryEnabled: isFileLibraryEnabled(),
     };
-    if (!env.AUTH_ENABLED) {
+    if (!env.AUTH_ENABLED || optional) {
       // The web app used to assume admin whenever auth was off. It has to see
       // the configured role's real permissions so Settings and the admin
-      // sections follow the role, not the auth flag (#778).
+      // sections follow the role, not the auth flag (#778). Optional mode needs
+      // the same identity for a visitor who has not signed in yet (#132).
       config.anonymousRole = env.ANONYMOUS_ROLE;
       config.anonymousPermissions = await getPermissions(env.ANONYMOUS_ROLE);
     }

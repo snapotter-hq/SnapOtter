@@ -3,22 +3,29 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { useSignInDialogStore } from "@/stores/sign-in-dialog-store";
 
 const authState = vi.hoisted(() => ({
   permissions: ["settings:read"] as string[],
   libraryEnabled: true,
+  authOptional: false,
+  isAnonymous: false,
 }));
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({
     hasPermission: (permission: string) => authState.permissions.includes(permission),
     libraryEnabled: authState.libraryEnabled,
+    authOptional: authState.authOptional,
+    isAnonymous: authState.isAnonymous,
   }),
 }));
 
 beforeEach(() => {
   authState.permissions = ["settings:read"];
   authState.libraryEnabled = true;
+  authState.authOptional = false;
+  authState.isAnonymous = false;
 });
 
 afterEach(() => {
@@ -107,6 +114,18 @@ describe("MobileBottomNav", () => {
     expect(screen.queryByText("Files")).toBeNull();
     expect(screen.queryByText("Settings")).toBeNull();
     expect(screen.getByText("Tools")).toBeDefined();
+  });
+
+  it("offers a sign-in entry to an anonymous optional-auth visitor (#132)", () => {
+    authState.authOptional = true;
+    authState.isAnonymous = true;
+    authState.permissions = ["tools:use", "files:own"];
+    authState.libraryEnabled = false;
+    renderNav(() => {});
+
+    fireEvent.click(screen.getByTestId("open-sign-in"));
+    expect(useSignInDialogStore.getState().open).toBe(true);
+    useSignInDialogStore.setState({ open: false });
   });
 
   it("nav has backdrop blur and border-top styling", () => {

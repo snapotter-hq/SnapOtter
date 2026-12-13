@@ -23,7 +23,7 @@ import { trackEvent } from "../lib/analytics.js";
 import { isAnonymousUserId } from "../lib/anonymous-user.js";
 import { auditFromRequest, sanitizeAuditInput } from "../lib/audit.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
-import { isHttpsUrl } from "../lib/env.js";
+import { isAuthOptional, isHttpsUrl } from "../lib/env.js";
 import { reportError } from "../lib/error-report.js";
 import { isHealthProbe } from "../lib/health-probe.js";
 import { assertNotLastAdmin, LastAdminError } from "../lib/last-admin.js";
@@ -2190,6 +2190,19 @@ async function shouldAuditApiKeyAuthFailure(prefix: string, ip: string): Promise
   }
 }
 
+/**
+ * Attach the synthetic user to a request that has no usable session. Used when
+ * auth is off, and on an optional-auth instance whenever nobody signed in or
+ * the presented session expired, so the app keeps working instead of 401ing.
+ */
+function attachAnonymousUser(request: FastifyRequest): void {
+  (request as FastifyRequest & { user?: AuthUser }).user = {
+    id: "anonymous",
+    username: "anonymous",
+    role: env.ANONYMOUS_ROLE,
+  };
+}
+
 export async function authMiddleware(app: FastifyInstance): Promise<void> {
   // preParsing is the last hook before Fastify reads the body. A preHandler
   // let an anonymous caller make any protected JSON route buffer and parse up
@@ -2207,20 +2220,21 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
     if (isHealthProbe(request)) return;
 
     if (!env.AUTH_ENABLED) {
-      (request as FastifyRequest & { user?: AuthUser }).user = {
-        id: "anonymous",
-        username: "anonymous",
-        role: env.ANONYMOUS_ROLE,
-      };
+      attachAnonymousUser(request);
       return;
     }
 
     const isPublic = isPublicRoute(request.url);
+    const optional = isAuthOptional(env);
 
     const token = extractToken(request);
     if (!token) {
       // Public routes don't require a token
       if (isPublic) return;
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "Authentication required" });
     }
 
@@ -2307,6 +2321,12 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
 
       // Public routes can proceed without a valid session
       if (isPublic) return;
+      // An expired or unknown session on an optional-auth instance falls back to
+      // the anonymous user, so a stale cookie never locks the app out.
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "Session expired or invalid" });
     }
 
@@ -2314,6 +2334,10 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
 
     if (!user) {
       if (isPublic) return;
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "User not found" });
     }
 

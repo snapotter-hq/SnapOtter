@@ -38,7 +38,7 @@ const SignOnPhonePage = lazy(() =>
 );
 
 function AuthGuard({ children }: { children: ReactNode }) {
-  const { loading, authEnabled, isAuthenticated, mustChangePassword } = useAuth();
+  const { loading, authEnabled, authOptional, isAuthenticated, mustChangePassword } = useAuth();
   const location = useLocation();
 
   // Recent tools follow the account like pins (#5454). Start the sync as soon
@@ -75,7 +75,9 @@ function AuthGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (authEnabled && !isAuthenticated) {
+  // Optional auth keeps the app reachable while nobody is signed in; only a
+  // required login sends a visitor to the login page (#132).
+  if (authEnabled && !authOptional && !isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
