@@ -6649,6 +6649,7 @@ export const ar: TranslationKeys = {
     downloadTypeSize: "تحميل {type} ({size})",
     copyImage: "نسخ الصورة",
     useAsInput: "استخدام النتيجة كمدخل",
+    useAsInputSelected: "استخدام هذه النتيجة كمدخل",
     useAsInputActive: "المدخل هو النتيجة السابقة",
     nextSteps: "التالي",
     nextStepsHint: "تابع بالملف نفسه",

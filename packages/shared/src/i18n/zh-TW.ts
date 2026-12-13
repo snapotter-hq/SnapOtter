@@ -6221,6 +6221,7 @@ export const zhTW: TranslationKeys = {
     downloadTypeSize: "下載 {type}（{size}）",
     copyImage: "複製圖片",
     useAsInput: "將結果用作輸入",
+    useAsInputSelected: "將此結果用作輸入",
     useAsInputActive: "輸入為上一次的結果",
     nextSteps: "下一步",
     nextStepsHint: "繼續使用同一個檔案",

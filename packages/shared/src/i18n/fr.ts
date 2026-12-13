@@ -6676,6 +6676,7 @@ export const fr: TranslationKeys = {
     downloadTypeSize: "Télécharger {type} ({size})",
     copyImage: "Copier l'image",
     useAsInput: "Utiliser le résultat comme entrée",
+    useAsInputSelected: "Utiliser ce résultat comme entrée",
     useAsInputActive: "L'entrée est le résultat précédent",
     nextSteps: "Suivant",
     nextStepsHint: "Continuer avec le même fichier",

@@ -6491,6 +6491,7 @@ export const th: TranslationKeys = {
     downloadTypeSize: "ดาวน์โหลด {type} ({size})",
     copyImage: "คัดลอกรูปภาพ",
     useAsInput: "ใช้ผลลัพธ์เป็นข้อมูลนำเข้า",
+    useAsInputSelected: "ใช้ผลลัพธ์นี้เป็นอินพุต",
     useAsInputActive: "ข้อมูลนำเข้าคือผลลัพธ์ก่อนหน้า",
     nextSteps: "ถัดไป",
     nextStepsHint: "ทำต่อกับไฟล์เดิม",

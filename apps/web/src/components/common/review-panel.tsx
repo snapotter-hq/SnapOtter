@@ -373,16 +373,11 @@ export function ReviewPanel({
   const hasBatchStats =
     totalCount != null && totalCount > 1 && successCount != null && failedCount != null;
 
-  // Single-file results only: a batch is one result per input, so there is no
-  // one result to promote. Data-output and multi-file tools have no single
-  // source file to swap in either (#5411).
+  // One result is promoted at a time, so a batch promotes the child the panel
+  // is showing and leaves its siblings alone (#6087). Data-output and
+  // multi-file tools have no single source file to swap in (#5411).
   const canUseAsInput =
-    downloadUrl != null &&
-    !processing &&
-    !isDataOutput &&
-    !isMultiOutput &&
-    !settingsOwnsDownload &&
-    (totalCount == null || totalCount <= 1);
+    downloadUrl != null && !processing && !isDataOutput && !isMultiOutput && !settingsOwnsDownload;
 
   const [promotingResult, setPromotingResult] = useState(false);
   const handleUseAsInput = useCallback(async () => {
@@ -404,13 +399,14 @@ export function ReviewPanel({
       if (!current || current.processedUrl !== url) return;
       // An auto-saved result keeps its library id, so the next run's save
       // derives from the same file instead of treating the input as unknown.
+      // The id belongs to the whole run, not to one child of a batch.
       useFileStore.getState().promoteResult(entry.id, promoted.file, {
-        ...(savedLibraryFileId ? { serverFileId: savedLibraryFileId } : {}),
+        ...(!isBatch && savedLibraryFileId ? { serverFileId: savedLibraryFileId } : {}),
       });
     } finally {
       setPromotingResult(false);
     }
-  }, [downloadUrl, savedLibraryFileId]);
+  }, [downloadUrl, savedLibraryFileId, isBatch]);
 
   const copyLabel =
     copyStatus === "copied"
@@ -603,7 +599,7 @@ export function ReviewPanel({
           ) : (
             <RotateCcw className="h-3.5 w-3.5 shrink-0" />
           )}
-          {t.reviewPanel.useAsInput}
+          {isBatch ? t.reviewPanel.useAsInputSelected : t.reviewPanel.useAsInput}
         </button>
       )}
 

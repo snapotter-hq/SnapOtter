@@ -6599,6 +6599,7 @@ export const vi: TranslationKeys = {
     downloadTypeSize: "Tải xuống {type} ({size})",
     copyImage: "Sao chép ảnh",
     useAsInput: "Dùng kết quả làm đầu vào",
+    useAsInputSelected: "Dùng kết quả này làm đầu vào",
     useAsInputActive: "Đầu vào là kết quả trước đó",
     nextSteps: "Tiếp theo",
     nextStepsHint: "Tiếp tục với tệp này",

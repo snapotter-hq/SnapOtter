@@ -6686,6 +6686,7 @@ export const ru: TranslationKeys = {
     downloadTypeSize: "Скачать {type} ({size})",
     copyImage: "Копировать изображение",
     useAsInput: "Использовать результат как входные данные",
+    useAsInputSelected: "Использовать этот результат как входные данные",
     useAsInputActive: "Входные данные: предыдущий результат",
     nextSteps: "Далее",
     nextStepsHint: "Продолжить с тем же файлом",

@@ -6636,6 +6636,7 @@ export const tr: TranslationKeys = {
     downloadTypeSize: "{type} indir ({size})",
     copyImage: "Resmi kopyala",
     useAsInput: "Sonucu girdi olarak kullan",
+    useAsInputSelected: "Bu sonucu girdi olarak kullan",
     useAsInputActive: "Girdi önceki sonuç",
     nextSteps: "Sonraki",
     nextStepsHint: "Aynı dosyayla devam et",
