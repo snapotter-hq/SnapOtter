@@ -12,18 +12,21 @@ import {
   X,
 } from "lucide-react";
 import QRCodeStyling from "qr-code-styling";
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { NumberSlider } from "@/components/common/number-slider";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import {
+  applyQrPresetSettings,
   type ContentType,
   type CornerDotType,
   type CornerSquareType,
   type DotType,
   type DownloadFormat,
   encodeQrData,
+  qrPresetSettings,
   useQrStore,
 } from "@/stores/qr-store";
 
@@ -366,6 +369,8 @@ export function QrGenerateSettings() {
   const { t } = useTranslation();
   const store = useQrStore();
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const presetSettings = useMemo(() => qrPresetSettings(store), [store]);
+  useToolPresetBridge("qr-generate", presetSettings, applyQrPresetSettings);
 
   const hasData = !!encodeQrData(store);
 

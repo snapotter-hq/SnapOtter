@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -305,6 +306,7 @@ export function TextOverlaySettings({ textOverlayProps }: { textOverlayProps?: T
   } = useToolProcessor("text-overlay");
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("text-overlay", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -319,6 +321,8 @@ export function TextOverlaySettings({ textOverlayProps }: { textOverlayProps?: T
   return (
     <div className="space-y-4">
       <TextOverlayControls
+        key={applyKey}
+        settings={settings}
         onChange={setSettings}
         textOverlayProps={textOverlayProps}
         fileCount={files.length}

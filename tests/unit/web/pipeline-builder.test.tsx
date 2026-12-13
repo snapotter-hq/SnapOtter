@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/tools/pipeline-step-settings", () => ({
+  hasConfigurablePipelineSettings: () => true,
   PipelineStepSettings: () => <div data-testid="step-settings" />,
 }));
 

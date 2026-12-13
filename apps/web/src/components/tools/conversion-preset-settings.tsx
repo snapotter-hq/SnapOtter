@@ -1,8 +1,9 @@
 import { BASE_CONFIG, CONVERSION_PRESET_BY_ID } from "@snapotter/shared";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { VideoToGifControls } from "@/components/tools/video-to-gif-settings";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -41,13 +42,42 @@ export function ConversionPresetSettings() {
   const hasFile = files.length > 0;
   const targetIsLossy = preset ? LOSSY.has(String(preset.locked.format ?? "")) : false;
 
-  const buildSettings = (): Record<string, unknown> => {
+  const buildSettings = useCallback((): Record<string, unknown> => {
     if (kind === "quality" && targetIsLossy) return { quality };
     if (kind === "video") return { quality: videoQuality };
     if (kind === "pdf") return { pageSize, orientation };
     if (kind === "gif") return gifSettings;
     return {};
-  };
+  }, [kind, targetIsLossy, quality, videoQuality, pageSize, orientation, gifSettings]);
+
+  const presetSettings = useMemo(() => buildSettings(), [buildSettings]);
+
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (kind === "quality" && targetIsLossy && next.quality != null) {
+        setQuality(Number(next.quality));
+      }
+      if (kind === "video" && next.quality != null) {
+        setVideoQuality(next.quality as "high" | "balanced" | "small");
+      }
+      if (kind === "pdf") {
+        if (next.pageSize != null) setPageSize(next.pageSize as "A4" | "Letter" | "A3" | "A5");
+        if (next.orientation != null) {
+          setOrientation(next.orientation as "portrait" | "landscape");
+        }
+      }
+      if (kind === "gif") setGifSettings(next);
+    },
+    [kind, targetIsLossy],
+  );
+
+  // Presets only make sense where the preset page renders a control. "none"
+  // pages submit an empty payload, so they pass null and keep the bar hidden.
+  const { applyKey } = useToolPresetBridge(
+    kind === "none" ? null : toolId,
+    presetSettings,
+    applyPreset,
+  );
 
   const handleProcess = () => {
     const settings = buildSettings();
@@ -141,7 +171,9 @@ export function ConversionPresetSettings() {
         </div>
       )}
 
-      {kind === "gif" && <VideoToGifControls onChange={setGifSettings} />}
+      {kind === "gif" && (
+        <VideoToGifControls key={applyKey} settings={gifSettings} onChange={setGifSettings} />
+      )}
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 
