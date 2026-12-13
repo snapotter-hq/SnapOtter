@@ -152,6 +152,35 @@ components:
           type: string
           description: Anfrage-ID für Support und die Zuordnung in Logs.
           example: req-42
+    ToolPreset:
+      type: object
+      required:
+        - id
+        - toolId
+        - name
+        - settings
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: Werkzeug, zu dem die Voreinstellung gehört.
+        name:
+          type: string
+          description: Voreingestellter Name, der dem Benutzer angezeigt wird und pro Benutzer und Werkzeug eindeutig ist.
+        settings:
+          type: object
+          additionalProperties: true
+          description: Nutzlast der Werkzeugeinstellungen, wie angegeben gespeichert. Dasselbe Objekt, das das Tool-Formular sendet.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     JobStatus:
       type: object
       required:
@@ -30425,6 +30454,268 @@ paths:
           description: Authentifizierung erforderlich
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags:
+        - Settings
+      summary: Werkzeugvoreinstellungen auflisten
+      description: Listen Sie die gespeicherten Voreinstellungen des Benutzers für ein Werkzeug auf. Ein Benutzer mit `files:all` sieht die Voreinstellungen jedes Besitzers.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Werkzeug-ID, deren Voreinstellungen aufgelistet werden sollen
+          example: resize
+      responses:
+        '200':
+          description: Voreinstellungsliste
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - presets
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolPreset'
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: '2026-12-14T10:00:00.000Z'
+                    updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Fehlende oder unbekannte Werkzeug-ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+    post:
+      operationId: createToolPreset
+      tags:
+        - Settings
+      summary: Werkzeugvoreinstellung erstellen
+      description: Speichern Sie eine benannte Einstellungsnutzlast für ein Werkzeug. Namen sind pro Benutzer und Tool eindeutig und das Einstellungsobjekt ist auf 16 KB beschränkt.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - toolId
+                - name
+                - settings
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Werkzeug, zu dem die Voreinstellung gehört
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Voreingestellter Name, eindeutig pro Benutzer und Werkzeug
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Nutzlast für Werkzeugeinstellungen, bis zu 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        '201':
+          description: Voreinstellung erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Ungültige Voreinstellung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Für dieses Werkzeug existiert bereits eine Voreinstellung mit diesem Namen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags:
+        - Settings
+      summary: Werkzeugvoreinstellung aktualisieren
+      description: Benennen Sie eine Voreinstellung um, ersetzen Sie ihre Einstellungen oder beides. Namen bleiben pro Benutzer und Tool eindeutig.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Voreingestellte Kennung
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Neuer voreingestellter Name
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Nutzlast für Ersatzeinstellungen, bis zu 16 KB
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        '200':
+          description: Voreinstellung aktualisiert
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Ungültige Voreinstellung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Voreinstellung nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Für dieses Werkzeug existiert bereits eine Voreinstellung mit diesem Namen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteToolPreset
+      tags:
+        - Settings
+      summary: Werkzeugvoreinstellung löschen
+      description: Löschen Sie eine Voreinstellung, die der Benutzer besitzt, oder eine beliebige Voreinstellung, wenn der Benutzer `files:all` hat.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Voreingestellte Kennung
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Voreinstellung gelöscht
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Voreinstellung nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -36767,6 +37058,38 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 44e94062f0a8
+    paths./api/v1/tool-presets.get.summary:
+      sourceHash: 337a90d3fb13
+      provenance: machine
+      outputHash: 6a5bf39fa5d0
+    paths./api/v1/tool-presets.get.description:
+      sourceHash: db1d649386f4
+      provenance: machine
+      outputHash: 74e214172237
+    paths./api/v1/tool-presets.post.summary:
+      sourceHash: db5775ea9094
+      provenance: machine
+      outputHash: 99a57479ceb8
+    paths./api/v1/tool-presets.post.description:
+      sourceHash: 2380f8bfbe3b
+      provenance: machine
+      outputHash: 23ff5b57687c
+    paths./api/v1/tool-presets/{id}.patch.summary:
+      sourceHash: 86b08999ea0f
+      provenance: machine
+      outputHash: fa9ae7ea80c9
+    paths./api/v1/tool-presets/{id}.patch.description:
+      sourceHash: c08b5dcac64f
+      provenance: machine
+      outputHash: e2b6d14146d2
+    paths./api/v1/tool-presets/{id}.delete.summary:
+      sourceHash: 75fd6030c552
+      provenance: machine
+      outputHash: 9799a385e9a7
+    paths./api/v1/tool-presets/{id}.delete.description:
+      sourceHash: 015c545b596b
+      provenance: machine
+      outputHash: 8444d68be8cf
     paths./api/v1/preferences.get.summary:
       sourceHash: 14eccfecf549
       provenance: machine
@@ -37351,6 +37674,18 @@ x-i18n:
       sourceHash: 7a9822038dbc
       provenance: machine
       outputHash: f50ff917f812
+    ptr:/components/schemas/ToolPreset/properties/toolId/description:
+      sourceHash: 60b62a8bf43f
+      provenance: machine
+      outputHash: 98bd05f60b55
+    ptr:/components/schemas/ToolPreset/properties/name/description:
+      sourceHash: 6edef897a09e
+      provenance: machine
+      outputHash: 7321a74ff55b
+    ptr:/components/schemas/ToolPreset/properties/settings/description:
+      sourceHash: 4c82a5ed8b50
+      provenance: machine
+      outputHash: 0fec539c3be4
     ptr:/components/schemas/JobStatus/properties/status/description:
       sourceHash: c733f9fae6bb
       provenance: machine
@@ -47715,6 +48050,98 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
+      sourceHash: 432144553f5a
+      provenance: machine
+      outputHash: 04a4d1538275
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/200/description:
+      sourceHash: d735e4b0de53
+      provenance: machine
+      outputHash: 18d5783e22f8
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/400/description:
+      sourceHash: 6509a4c6aa89
+      provenance: machine
+      outputHash: 24ab708a1efb
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/toolId/description:
+      sourceHash: 219c06e15062
+      provenance: machine
+      outputHash: 3701948763d3
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 5ee7f2f296b5
+      provenance: machine
+      outputHash: c52beee09589
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: 2fc52b561edd
+      provenance: machine
+      outputHash: 436ddb18cd7c
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/201/description:
+      sourceHash: 3538cd9bcfd2
+      provenance: machine
+      outputHash: dea1244a8f5d
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 92f8bda92f96
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: ee456b883b4d
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 79310f9f5e9b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 76429c7f3065
+      provenance: machine
+      outputHash: dbd86afb6229
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: eea13152d58b
+      provenance: machine
+      outputHash: 399f793d4d3f
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/200/description:
+      sourceHash: 64e5a1cb1baa
+      provenance: machine
+      outputHash: 1db74eb469d5
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 92f8bda92f96
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 90f54a868c7d
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: ee456b883b4d
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 79310f9f5e9b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/200/description:
+      sourceHash: 26f0360c9ddd
+      provenance: machine
+      outputHash: a2f318afcfb9
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 90f54a868c7d
     ptr:/paths/~1api~1v1~1preferences/get/responses/200/description:
       sourceHash: 383d554efbc5
       provenance: machine

@@ -152,6 +152,35 @@ components:
           type: string
           description: 지원 요청과 로그 추적에 사용하는 요청 ID입니다.
           example: req-42
+    ToolPreset:
+      type: object
+      required:
+        - id
+        - toolId
+        - name
+        - settings
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: 사전 설정이 속한 도구입니다.
+        name:
+          type: string
+          description: 사용자에게 표시되는 사전 설정 이름은 사용자 및 도구별로 고유합니다.
+        settings:
+          type: object
+          additionalProperties: true
+          description: 도구 설정 페이로드는 지정된 대로 저장됩니다. 도구 양식이 보내는 동일한 개체입니다.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     JobStatus:
       type: object
       required:
@@ -30423,6 +30452,268 @@ paths:
           description: 인증 필요
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags:
+        - Settings
+      summary: 도구 사전 설정 나열
+      description: 하나의 도구에 대해 사용자가 저장한 사전 설정을 나열합니다. `files:all`을(를) 가진 사용자는 모든 소유자의 사전 설정을 볼 수 있습니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: 사전 설정을 나열할 도구 ID
+          example: resize
+      responses:
+        '200':
+          description: 프리셋 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - presets
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolPreset'
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: '2026-12-14T10:00:00.000Z'
+                    updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: 도구 ID가 없거나 알 수 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+    post:
+      operationId: createToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 만들기
+      description: 하나의 도구에 대한 명명된 설정 페이로드를 저장합니다. 이름은 사용자 및 도구마다 고유하며 설정 개체는 16 KB로 제한됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - toolId
+                - name
+                - settings
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: 사전 설정이 속한 도구
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 사용자 및 도구별로 고유한 사전 설정 이름
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: 도구 설정 페이로드, 최대 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        '201':
+          description: 사전 설정이 생성되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: 잘못된 사전 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 이 도구에 해당 이름을 가진 사전 설정이 이미 존재합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 업데이트
+      description: 사전 설정 이름을 바꾸거나 해당 설정을 바꾸거나 둘 다를 수행합니다. 이름은 사용자 및 도구별로 고유하게 유지됩니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 사전 설정 식별자
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 새 사전 설정 이름
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: 대체 설정 페이로드(최대 16 KB)
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        '200':
+          description: 사전 설정이 업데이트되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: 잘못된 사전 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 사전 설정을 찾을 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 이 도구에 해당 이름을 가진 사전 설정이 이미 존재합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 삭제
+      description: 사용자가 소유한 하나의 사전 설정 또는 사용자에게 `files:all`이 있는 경우 사전 설정을 삭제합니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 사전 설정 식별자
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 사전 설정이 삭제되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 사전 설정을 찾을 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -36765,6 +37056,38 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 822f39fb3277
+    paths./api/v1/tool-presets.get.summary:
+      sourceHash: 337a90d3fb13
+      provenance: machine
+      outputHash: 22d47d8113b9
+    paths./api/v1/tool-presets.get.description:
+      sourceHash: db1d649386f4
+      provenance: machine
+      outputHash: 61fe2faa3de2
+    paths./api/v1/tool-presets.post.summary:
+      sourceHash: db5775ea9094
+      provenance: machine
+      outputHash: b505042076dd
+    paths./api/v1/tool-presets.post.description:
+      sourceHash: 2380f8bfbe3b
+      provenance: machine
+      outputHash: 323bdc89bb97
+    paths./api/v1/tool-presets/{id}.patch.summary:
+      sourceHash: 86b08999ea0f
+      provenance: machine
+      outputHash: 4bc9fd5bc70e
+    paths./api/v1/tool-presets/{id}.patch.description:
+      sourceHash: c08b5dcac64f
+      provenance: machine
+      outputHash: db0bf3f1fe3a
+    paths./api/v1/tool-presets/{id}.delete.summary:
+      sourceHash: 75fd6030c552
+      provenance: machine
+      outputHash: aa0aedd2d8ba
+    paths./api/v1/tool-presets/{id}.delete.description:
+      sourceHash: 015c545b596b
+      provenance: machine
+      outputHash: 8382074ff5a5
     paths./api/v1/preferences.get.summary:
       sourceHash: 14eccfecf549
       provenance: machine
@@ -37349,6 +37672,18 @@ x-i18n:
       sourceHash: 7a9822038dbc
       provenance: machine
       outputHash: 468948825c69
+    ptr:/components/schemas/ToolPreset/properties/toolId/description:
+      sourceHash: 60b62a8bf43f
+      provenance: machine
+      outputHash: 6919d855bf3b
+    ptr:/components/schemas/ToolPreset/properties/name/description:
+      sourceHash: 6edef897a09e
+      provenance: machine
+      outputHash: a07bad288f9d
+    ptr:/components/schemas/ToolPreset/properties/settings/description:
+      sourceHash: 4c82a5ed8b50
+      provenance: machine
+      outputHash: 9cc3119329bd
     ptr:/components/schemas/JobStatus/properties/status/description:
       sourceHash: c733f9fae6bb
       provenance: machine
@@ -47713,6 +48048,98 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
+      sourceHash: 432144553f5a
+      provenance: machine
+      outputHash: 188458e7ce25
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/200/description:
+      sourceHash: d735e4b0de53
+      provenance: machine
+      outputHash: fd09572a58be
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/400/description:
+      sourceHash: 6509a4c6aa89
+      provenance: machine
+      outputHash: 48254456c5ba
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/toolId/description:
+      sourceHash: 219c06e15062
+      provenance: machine
+      outputHash: a9a3e1f46d48
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 5ee7f2f296b5
+      provenance: machine
+      outputHash: 78fee64d8892
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: 2fc52b561edd
+      provenance: machine
+      outputHash: 06487209908b
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/201/description:
+      sourceHash: 3538cd9bcfd2
+      provenance: machine
+      outputHash: fefca5cf4e0b
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 5e030a37ad0f
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 7508efb82618
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 901e52f5e0de
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 76429c7f3065
+      provenance: machine
+      outputHash: dd6cd56545cc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: eea13152d58b
+      provenance: machine
+      outputHash: c06b6325791b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/200/description:
+      sourceHash: 64e5a1cb1baa
+      provenance: machine
+      outputHash: 45679fcaf2f2
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 5e030a37ad0f
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 3d98bf46ad0e
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 7508efb82618
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 901e52f5e0de
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/200/description:
+      sourceHash: 26f0360c9ddd
+      provenance: machine
+      outputHash: 78746e24a4b2
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 3d98bf46ad0e
     ptr:/paths/~1api~1v1~1preferences/get/responses/200/description:
       sourceHash: 383d554efbc5
       provenance: machine

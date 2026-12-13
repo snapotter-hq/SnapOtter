@@ -152,6 +152,35 @@ components:
           type: string
           description: Mã yêu cầu (request ID) để hỗ trợ và đối chiếu nhật ký.
           example: req-42
+    ToolPreset:
+      type: object
+      required:
+        - id
+        - toolId
+        - name
+        - settings
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: Công cụ cài sẵn thuộc về.
+        name:
+          type: string
+          description: Tên đặt trước hiển thị cho người dùng, duy nhất cho mỗi người dùng và công cụ.
+        settings:
+          type: object
+          additionalProperties: true
+          description: Tải trọng cài đặt công cụ, được lưu trữ như đã cho. Đối tượng tương tự mà biểu mẫu công cụ gửi.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     JobStatus:
       type: object
       required:
@@ -30428,6 +30457,268 @@ paths:
           description: Yêu cầu xác thực
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags:
+        - Settings
+      summary: Liệt kê các cài đặt trước của công cụ
+      description: Liệt kê các cài đặt trước đã lưu của người dùng cho một công cụ. Người dùng có `files:all` sẽ thấy các cài đặt trước của mọi chủ sở hữu.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: ID công cụ có cài đặt trước để liệt kê
+          example: resize
+      responses:
+        '200':
+          description: Danh sách đặt trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - presets
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolPreset'
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: '2026-12-14T10:00:00.000Z'
+                    updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Id công cụ bị thiếu hoặc không xác định
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+    post:
+      operationId: createToolPreset
+      tags:
+        - Settings
+      summary: Tạo cài sẵn công cụ
+      description: Lưu tải trọng cài đặt được đặt tên cho một công cụ. Tên là duy nhất cho mỗi người dùng và công cụ và đối tượng cài đặt được giới hạn ở 16 KB.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - toolId
+                - name
+                - settings
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Công cụ cài sẵn thuộc về
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Tên đặt trước, duy nhất cho mỗi người dùng và công cụ
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Tải trọng cài đặt công cụ, lên tới 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        '201':
+          description: Đã tạo cài đặt trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Giá trị đặt trước không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Một cài đặt trước có tên đó đã tồn tại cho công cụ này
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags:
+        - Settings
+      summary: Cập nhật cài sẵn công cụ
+      description: Đổi tên cài đặt trước, thay thế cài đặt của nó hoặc cả hai. Tên vẫn duy nhất cho mỗi người dùng và công cụ.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Định danh đặt trước
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Tên đặt trước mới
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Tải trọng cài đặt thay thế, tối đa 16 KB
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        '200':
+          description: Đã cập nhật cài đặt trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Giá trị đặt trước không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Không tìm thấy giá trị đặt trước
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Một cài đặt trước có tên đó đã tồn tại cho công cụ này
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteToolPreset
+      tags:
+        - Settings
+      summary: Xóa cài đặt trước của công cụ
+      description: Xóa một giá trị đặt trước mà người dùng sở hữu hoặc bất kỳ giá trị đặt trước nào khi người dùng có `files:all`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Định danh đặt trước
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Đã xóa cài đặt trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Không tìm thấy giá trị đặt trước
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -36769,6 +37060,38 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: dfc18ba21692
+    paths./api/v1/tool-presets.get.summary:
+      sourceHash: 337a90d3fb13
+      provenance: machine
+      outputHash: 28527e112125
+    paths./api/v1/tool-presets.get.description:
+      sourceHash: db1d649386f4
+      provenance: machine
+      outputHash: 28ea685bfde9
+    paths./api/v1/tool-presets.post.summary:
+      sourceHash: db5775ea9094
+      provenance: machine
+      outputHash: 9ac47927fc63
+    paths./api/v1/tool-presets.post.description:
+      sourceHash: 2380f8bfbe3b
+      provenance: machine
+      outputHash: 4c0b921ed93e
+    paths./api/v1/tool-presets/{id}.patch.summary:
+      sourceHash: 86b08999ea0f
+      provenance: machine
+      outputHash: 438220e82f1a
+    paths./api/v1/tool-presets/{id}.patch.description:
+      sourceHash: c08b5dcac64f
+      provenance: machine
+      outputHash: 936a3a9612b0
+    paths./api/v1/tool-presets/{id}.delete.summary:
+      sourceHash: 75fd6030c552
+      provenance: machine
+      outputHash: 1cb755be5269
+    paths./api/v1/tool-presets/{id}.delete.description:
+      sourceHash: 015c545b596b
+      provenance: machine
+      outputHash: c665f4de2975
     paths./api/v1/preferences.get.summary:
       sourceHash: 14eccfecf549
       provenance: machine
@@ -37353,6 +37676,18 @@ x-i18n:
       sourceHash: 7a9822038dbc
       provenance: machine
       outputHash: d48bd0f2d587
+    ptr:/components/schemas/ToolPreset/properties/toolId/description:
+      sourceHash: 60b62a8bf43f
+      provenance: machine
+      outputHash: 481718e3975f
+    ptr:/components/schemas/ToolPreset/properties/name/description:
+      sourceHash: 6edef897a09e
+      provenance: machine
+      outputHash: 60b8d592414e
+    ptr:/components/schemas/ToolPreset/properties/settings/description:
+      sourceHash: 4c82a5ed8b50
+      provenance: machine
+      outputHash: a2ad1c1bc104
     ptr:/components/schemas/JobStatus/properties/status/description:
       sourceHash: c733f9fae6bb
       provenance: machine
@@ -47717,6 +48052,98 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
+      sourceHash: 432144553f5a
+      provenance: machine
+      outputHash: a2156bf12c1d
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/200/description:
+      sourceHash: d735e4b0de53
+      provenance: machine
+      outputHash: 73d707a5ba28
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/400/description:
+      sourceHash: 6509a4c6aa89
+      provenance: machine
+      outputHash: d530c8714fe4
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/toolId/description:
+      sourceHash: 219c06e15062
+      provenance: machine
+      outputHash: f07a8d35adec
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 5ee7f2f296b5
+      provenance: machine
+      outputHash: 777bb95126a6
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: 2fc52b561edd
+      provenance: machine
+      outputHash: 0b946593f946
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/201/description:
+      sourceHash: 3538cd9bcfd2
+      provenance: machine
+      outputHash: 7e5331ffc84b
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 9824b91f3bee
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: bf5a18b1dbdf
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: eafa65a1c68a
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 76429c7f3065
+      provenance: machine
+      outputHash: de9c6f29c603
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: eea13152d58b
+      provenance: machine
+      outputHash: 07fcd37dcba8
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/200/description:
+      sourceHash: 64e5a1cb1baa
+      provenance: machine
+      outputHash: 4c8aa9f7217a
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 9824b91f3bee
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 7de05cfc8969
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: bf5a18b1dbdf
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: eafa65a1c68a
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/200/description:
+      sourceHash: 26f0360c9ddd
+      provenance: machine
+      outputHash: 8dd668de8876
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 7de05cfc8969
     ptr:/paths/~1api~1v1~1preferences/get/responses/200/description:
       sourceHash: 383d554efbc5
       provenance: machine

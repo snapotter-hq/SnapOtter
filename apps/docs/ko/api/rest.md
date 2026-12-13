@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: aa9d2ecdf90b
+i18n_output_hash: ba46ddc9d7eb
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 현재 사용자의 환경설정을 `{ "preferences": { ... } }`로 획득 |
 | `PUT` | `/api/v1/preferences` | 현재 사용자에 대해 하나 이상의 환경설정 키를 업서트 |
+
+## 저장된 도구 사전 설정 {#saved-tool-presets}
+
+사전 설정은 파일 라이브러리처럼 범위가 지정된 하나의 도구에 대한 하나의 명명된 설정 개체입니다. 사용자는 자신의 행을 보고 변경하며 `files:all`은 모든 소유자에게 도달합니다. 도구 페이지는 설정을 저장하고 이를 동일한 양식으로 다시 로드하므로 `settings`은 도구 요청이 허용하는 것과 동일한 JSON 개체입니다. 16KB로 제한됩니다.
+
+| 메서드 | 경로 | 접근 권한 | 설명 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | 인증 | 하나의 도구에 대한 사용자 사전 설정을 최신 항목부터 나열합니다. |
+| `POST` | `/api/v1/tool-presets` | 인증 | `{toolId,name,settings}`을 저장하고 `201`를 사용하여 `{preset}`을 반환합니다. |
+| `PATCH` | `/api/v1/tool-presets/:id` | 인증 | 사전 설정 이름 바꾸기, 해당 설정 바꾸기 또는 둘 다 |
+| `DELETE` | `/api/v1/tool-presets/:id` | 인증 | 사전 설정을 삭제하고 `{ok:true}`을 반환합니다. |
+
+이름은 사용자 및 도구별로 고유합니다. 중복 답변은 `CONFLICT`로 `409`입니다. 누락되었거나, 외부이거나, 이미 삭제된 사전 설정은 `404`에 `NOT_FOUND`로 응답하며 결코 `403`로 응답하지 않습니다. 유효성 검사에서는 알 수 없는 도구 ID, 공백 또는 80자 이상의 이름, `400` 및 `VALIDATION_ERROR`이 포함된 비객체 또는 16KB 이상의 설정 페이로드를 거부합니다. 이러한 경로는 전역 제한기를 사용하며 경로별 제한을 설정하지 않습니다.
+
 
 ## 역할 {#roles}
 

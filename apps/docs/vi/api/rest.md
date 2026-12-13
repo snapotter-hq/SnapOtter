@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: bb6357c5932d
+i18n_output_hash: 40e4da22f9b8
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Tùy chọn theo từng người dùng tách biệt với cài đặt instance. 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Lấy tùy chọn của người dùng hiện tại dưới dạng `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Chèn/cập nhật một hoặc nhiều khóa tùy chọn cho người dùng hiện tại |
+
+## Cài đặt trước công cụ đã lưu {#saved-tool-presets}
+
+Giá trị đặt trước là một đối tượng cài đặt được đặt tên cho một công cụ, có phạm vi giống như thư viện tệp: người dùng xem và thay đổi các hàng của riêng họ và `files:all` tiếp cận mọi chủ sở hữu. Trang công cụ lưu các cài đặt mà nó có và tải chúng trở lại cùng một biểu mẫu, vì vậy `settings` chính là đối tượng JSON mà yêu cầu công cụ chấp nhận. Nó được giới hạn ở 16 KB.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Xác thực | Liệt kê các cài đặt trước của người dùng cho một công cụ, mới nhất trước tiên |
+| `POST` | `/api/v1/tool-presets` | Xác thực | Lưu `{toolId,name,settings}` và trả về `{preset}` với `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Xác thực | Đổi tên cài đặt trước, thay thế cài đặt của nó hoặc cả hai |
+| `DELETE` | `/api/v1/tool-presets/:id` | Xác thực | Xóa giá trị đặt trước và quay lại `{ok:true}` |
+
+Tên là duy nhất cho mỗi người dùng và công cụ; một câu trả lời trùng lặp `409` với `CONFLICT`. Câu trả lời đặt trước bị thiếu, ngoại lệ hoặc đã bị xóa `404` với `NOT_FOUND`, không bao giờ `403`. Quá trình xác thực sẽ từ chối ID công cụ không xác định, tên trống hoặc tên dài hơn 80 ký tự và tải trọng cài đặt không phải đối tượng hoặc trên 16 KB với `400` và `VALIDATION_ERROR`. Các tuyến này sử dụng bộ giới hạn toàn cầu và không đặt giới hạn cho mỗi tuyến.
+
 
 ## Vai trò {#roles}
 

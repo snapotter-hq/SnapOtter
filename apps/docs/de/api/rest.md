@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: df3658f58adc
+i18n_output_hash: 10657b730608
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Benutzerspezifische Einstellungen sind von den Instanzeinstellungen getrennt. Je
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Die Einstellungen des aktuellen Benutzers als `{ "preferences": { ... } }` abrufen |
 | `PUT` | `/api/v1/preferences` | Einen oder mehrere Einstellungsschlüssel für den aktuellen Benutzer per Upsert setzen |
+
+## Gespeicherte Werkzeugvoreinstellungen {#saved-tool-presets}
+
+Eine Voreinstellung ist ein benanntes Einstellungsobjekt für ein Tool mit einem Gültigkeitsbereich wie die Dateibibliothek: Benutzer können ihre eigenen Zeilen sehen und ändern, und `files:all` erreicht jeden Besitzer. Eine Tool-Seite speichert die vorhandenen Einstellungen und lädt sie wieder in dasselbe Formular, sodass `settings` dasselbe JSON-Objekt ist, das die Tool-Anfrage akzeptiert. Die Größe ist auf 16 KB begrenzt.
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Listen Sie die Voreinstellungen des Benutzers für ein Werkzeug auf, die neuesten zuerst |
+| `POST` | `/api/v1/tool-presets` | Auth | Speichern Sie `{toolId,name,settings}` und geben Sie `{preset}` mit `201` zurück |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Benennen Sie die Voreinstellung um, ersetzen Sie ihre Einstellungen oder beides |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Eine Voreinstellung löschen und `{ok:true}` zurückgeben |
+
+Namen sind pro Benutzer und Tool eindeutig; ein Duplikat antwortet `409` mit `CONFLICT`. Eine fehlende, fremde oder bereits gelöschte Voreinstellung antwortet `404` mit `NOT_FOUND`, niemals `403`. Die Validierung lehnt eine unbekannte Tool-ID, einen leeren oder mehr als 80 Zeichen langen Namen und eine Nicht-Objekt- oder mehr als 16 KB große Einstellungsnutzlast mit `400` und `VALIDATION_ERROR` ab. Diese Routen verwenden den globalen Limiter und legen kein Limit pro Route fest.
+
 
 ## Rollen {#roles}
 

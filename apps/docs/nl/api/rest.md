@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: a06be4878560
+i18n_output_hash: 625c001e11da
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Gebruikersvoorkeuren staan los van instance-instellingen. Elke geauthenticeerde 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | De voorkeuren van de huidige gebruiker ophalen als `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Een of meer voorkeurssleutels voor de huidige gebruiker upserten |
+
+## Opgeslagen gereedschapsvoorinstellingen {#saved-tool-presets}
+
+Een voorinstelling is één benoemd instellingenobject voor één tool, met een reikwijdte zoals de bestandsbibliotheek: gebruikers zien en wijzigen hun eigen rijen, en `files:all` bereikt elke eigenaar. Een toolpagina slaat de instellingen op en laadt ze terug in hetzelfde formulier, dus `settings` is hetzelfde JSON-object dat het toolverzoek accepteert. Het is beperkt tot 16 KB.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Vermeld de voorinstellingen van de gebruiker voor één tool, de nieuwste eerst |
+| `POST` | `/api/v1/tool-presets` | Auth | Bewaar `{toolId,name,settings}` en retourneer `{preset}` met `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Hernoem de voorinstelling, vervang de instellingen ervan, of beide |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Verwijder een voorinstelling en retourneer `{ok:true}` |
+
+Namen zijn uniek per gebruiker en tool; een duplicaat antwoordt `409` met `CONFLICT`. Een ontbrekende, vreemde of reeds verwijderde preset antwoordt `404` met `NOT_FOUND`, nooit `403`. Validatie verwerpt een onbekende tool-ID, een blanco naam of een naam van meer dan 80 tekens, en een niet-object- of meer dan 16 KB instellingenpayload met `400` en `VALIDATION_ERROR`. Deze routes gebruiken de globale limiter en stellen geen limiet per route in.
+
 
 ## Rollen {#roles}
 

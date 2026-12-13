@@ -168,6 +168,30 @@ components:
           description: Request ID for support and log correlation.
           example: req-42
 
+    ToolPreset:
+      type: object
+      required: [id, toolId, name, settings, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: Tool the preset belongs to.
+        name:
+          type: string
+          description: Preset name shown to the user, unique per user and tool.
+        settings:
+          type: object
+          additionalProperties: true
+          description: Tool settings payload, stored as given. The same object the tool form sends.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
     JobStatus:
       type: object
       required: [jobId, status, progress, progressUrl]
@@ -29967,6 +29991,259 @@ paths:
           description: Authentication required
         "429":
           $ref: "#/components/responses/RateLimited"
+
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags: [Settings]
+      summary: List tool presets
+      description: List the user's saved presets for one tool. A user with `files:all` sees every owner's presets.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Tool ID whose presets to list
+          example: resize
+      responses:
+        "200":
+          description: Preset list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [presets]
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ToolPreset"
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: "2026-12-14T10:00:00.000Z"
+                    updatedAt: "2026-12-14T10:00:00.000Z"
+        "400":
+          description: Missing or unknown tool id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+    post:
+      operationId: createToolPreset
+      tags: [Settings]
+      summary: Create tool preset
+      description: Save a named settings payload for one tool. Names are unique per user and tool, and the settings object is limited to 16 KB.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [toolId, name, settings]
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Tool the preset belongs to
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Preset name, unique per user and tool
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Tool settings payload, up to 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        "201":
+          description: Preset created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [preset]
+                properties:
+                  preset:
+                    $ref: "#/components/schemas/ToolPreset"
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: "2026-12-14T10:00:00.000Z"
+                  updatedAt: "2026-12-14T10:00:00.000Z"
+        "400":
+          description: Invalid preset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "409":
+          description: A preset with that name already exists for this tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags: [Settings]
+      summary: Update tool preset
+      description: Rename a preset, replace its settings, or both. Names stay unique per user and tool.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Preset identifier
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: New preset name
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Replacement settings payload, up to 16 KB
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        "200":
+          description: Preset updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [preset]
+                properties:
+                  preset:
+                    $ref: "#/components/schemas/ToolPreset"
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: "2026-12-14T10:00:00.000Z"
+                  updatedAt: "2026-12-14T10:05:00.000Z"
+        "400":
+          description: Invalid preset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Preset not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: A preset with that name already exists for this tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteToolPreset
+      tags: [Settings]
+      summary: Delete tool preset
+      description: Delete one preset the user owns, or any preset when the user has `files:all`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Preset identifier
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Preset deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Preset not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /api/v1/preferences:
     get:
