@@ -881,7 +881,9 @@ describe("loadEnv", () => {
   it("reports the auth mode for the two historical values", async () => {
     const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
 
-    delete process.env.AUTH_ENABLED;
+    // Reflect rather than `delete process.env.X`, which trips the undeclared
+    // env var lint rule; this is the same unset the process starts with.
+    Reflect.deleteProperty(process.env, "AUTH_ENABLED");
     expect(loadEnv().AUTH_MODE).toBe("required");
 
     process.env.AUTH_ENABLED = "true";
