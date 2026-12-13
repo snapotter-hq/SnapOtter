@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -386,6 +387,7 @@ export function ColorSettings({ toolId, onPreviewFilter }: ColorSettingsProps) {
   } = useToolProcessor(toolId);
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge(toolId, settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -409,7 +411,13 @@ export function ColorSettings({ toolId, onPreviewFilter }: ColorSettingsProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <ColorControls toolId={toolId} onChange={setSettings} onPreviewFilter={onPreviewFilter} />
+      <ColorControls
+        key={applyKey}
+        toolId={toolId}
+        settings={settings}
+        onChange={setSettings}
+        onPreviewFilter={onPreviewFilter}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

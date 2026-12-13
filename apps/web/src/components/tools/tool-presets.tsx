@@ -65,7 +65,7 @@ export function ToolPresetProvider({ children }: { children: React.ReactNode }) 
  * local state from it, the way a pipeline step does.
  */
 export function useToolPresetBridge(
-  toolId: string,
+  toolId: string | null,
   settings: Record<string, unknown>,
   apply: (next: Record<string, unknown>) => void,
 ): { applyKey: number } {
@@ -82,11 +82,13 @@ export function useToolPresetBridge(
   }, []);
 
   useEffect(() => {
+    // A tool with no configurable settings passes null so the bar stays hidden.
+    if (!toolId) return;
     publish?.({ toolId, settings, apply: load });
   }, [publish, toolId, settings, load]);
 
   useEffect(() => {
-    if (!clear) return;
+    if (!clear || !toolId) return;
     return () => clear(toolId);
   }, [clear, toolId]);
 

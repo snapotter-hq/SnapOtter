@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -1395,6 +1396,7 @@ export function BeautifySettings({
     useToolProcessor("beautify");
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("beautify", settings, setSettings);
   const [bgImageFile, setBgImageFile] = useState<File | null>(null);
   const [manualDownloadByEntry, setManualDownloadByEntry] = useState<Record<string, string>>({});
   const [manualProcessing, setManualProcessing] = useState(false);
@@ -1602,6 +1604,8 @@ export function BeautifySettings({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <BeautifyControls
+        key={applyKey}
+        settings={settings}
         onChange={handleSettingsChange}
         onImageStyle={onImageStyle}
         onImageOverlay={onImageOverlay}

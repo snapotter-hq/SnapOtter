@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, Droplets } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -16,7 +17,7 @@ export interface TransparencyFixerControlsProps {
 }
 
 export function TransparencyFixerControls({
-  settings: _settings,
+  settings: initialSettings,
   onChange,
 }: TransparencyFixerControlsProps) {
   const { t } = useTranslation();
@@ -24,6 +25,19 @@ export function TransparencyFixerControls({
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("png");
   const [removeWatermark, setRemoveWatermark] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (!initialSettings || initializedRef.current) return;
+    initializedRef.current = true;
+    if (initialSettings.defringe != null) setDefringe(Number(initialSettings.defringe));
+    if (initialSettings.outputFormat === "png" || initialSettings.outputFormat === "webp") {
+      setOutputFormat(initialSettings.outputFormat);
+    }
+    if (initialSettings.removeWatermark != null) {
+      setRemoveWatermark(Boolean(initialSettings.removeWatermark));
+    }
+  }, [initialSettings]);
 
   const onChangeRef = useRef(onChange);
   useEffect(() => {
@@ -131,6 +145,7 @@ export function TransparencyFixerSettings() {
   const { processFiles, processAllFiles, processing, error, progress } =
     useToolProcessor("transparency-fixer");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("transparency-fixer", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -145,7 +160,7 @@ export function TransparencyFixerSettings() {
 
   return (
     <div className="space-y-4">
-      <TransparencyFixerControls settings={settings} onChange={setSettings} />
+      <TransparencyFixerControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {/* Error */}
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
