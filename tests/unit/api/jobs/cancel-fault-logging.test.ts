@@ -50,7 +50,11 @@ vi.mock("../../../../apps/api/src/jobs/batch-progress.js", () => ({
 }));
 
 vi.mock("../../../../apps/api/src/jobs/connection.js", () => ({
-  createRedisSubscriberConnection: vi.fn(() => stubs.subscriber),
+  subscribeChannel: vi.fn(async (channel: string, handler: (msg: string) => void) => {
+    await stubs.subscriber.subscribe(channel);
+    stubs.subscriber.on("message", (_ch: string, msg: string) => handler(msg));
+  }),
+  unsubscribeChannel: vi.fn(async () => {}),
   sharedRedis: () => ({
     publish: async () => {
       if (stubs.publishError) throw stubs.publishError;
@@ -71,9 +75,7 @@ vi.mock("../../../../apps/api/src/jobs/queues.js", () => ({
 const { requestCancel, startCancelListener } = await import(
   "../../../../apps/api/src/jobs/cancel.js"
 );
-const { createRedisSubscriberConnection } = await import(
-  "../../../../apps/api/src/jobs/connection.js"
-);
+const { subscribeChannel } = await import("../../../../apps/api/src/jobs/connection.js");
 
 describe("cancel fault logging (#4177)", () => {
   beforeEach(() => {
@@ -130,12 +132,14 @@ describe("cancel fault logging (#4177)", () => {
 
     await startCancelListener();
 
-    // createRedisSubscriberConnection already logs every connection error
-    // through the logger; a second listener here would double each line.
+    // subscribeChannel routes through the shared pubsub subscriber, which
+    // already logs every connection error through the logger (#4552, #2707).
     const events = stubs.subscriber.on.mock.calls.map(([event]) => event);
     expect(events).toContain("message");
     expect(events).not.toContain("error");
-    // The shared listener labels its lines with this name (#4552).
-    expect(createRedisSubscriberConnection).toHaveBeenCalledWith("cancel");
+    expect(subscribeChannel).toHaveBeenCalledWith(
+      expect.stringContaining(":cancel"),
+      expect.any(Function),
+    );
   });
 });

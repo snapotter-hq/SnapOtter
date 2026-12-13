@@ -37,14 +37,13 @@ vi.mock("../../../../apps/api/src/jobs/connection.js", () => ({
     get: async (key: string) => stubs.keys.get(key)?.value ?? null,
     del: async (key: string) => (stubs.keys.delete(key) ? 1 : 0),
   }),
-  createRedisSubscriberConnection: () => ({
-    on: (event: string, handler: (channel: string, message: string) => void) => {
-      if (event === "message") stubs.onMessage = handler;
-    },
-    subscribe: async () => {},
-    unsubscribe: async () => {},
-    quit: async () => {},
-  }),
+  subscribeChannel: async (channel: string, handler: (message: string) => void) => {
+    stubs.onMessage = (_ch: string, message: string) => handler(message);
+    void channel;
+  },
+  unsubscribeChannel: async () => {
+    stubs.onMessage = null;
+  },
 }));
 
 const {
