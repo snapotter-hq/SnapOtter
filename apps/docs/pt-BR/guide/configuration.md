@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 646b4aa61917
+i18n_output_hash: d134bf97e737
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Maior saída que a ferramenta Resize pode produzir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma saída maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de pixels; o teto de 16383 por lado continua valendo, então 0 chega a cerca de 268 MP. Uma execução de pipeline também verifica `MAX_PIPELINE_STEP_PIXELS`, então aumente os dois quando uma etapa pedir mais. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largura vezes altura máxima, em pixels, que o redimensionamento com reconhecimento de conteúdo aceita como entrada ou saída (25 MP por padrão). Uma entrada ou um destino maior recebe um `400` que informa o limite configurado. O corte de costura custa muito mais que um redimensionamento simples, por isso este valor é menor que `MAX_RESIZE_OUTPUT_PIXELS`. Defina 0 para nenhum limite de pixels; o teto de 16383 por lado e o limite de ampliação de 2x continuam valendo. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
 | `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |
@@ -158,7 +158,7 @@ Elas são lidas pelo sidecar Python. Defina-as no ambiente do contêiner (ou em 
 | `SD15_INPAINT_PROMPT` | (vazio) | Texto que descreve o que pintar na área apagada. Vazio funciona melhor para remoção, porque o modelo então continua o entorno. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texto que descreve o que manter fora da área apagada. O padrão evita que um objeto novo seja pintado no espaço. |
 | `SD15_INPAINT_SEED` | `0` | Semente aleatória. Uma semente fixa faz a mesma imagem e a mesma máscara serem apagadas do mesmo jeito sempre. Altere para obter um resultado diferente. |
-| `AI_PRELOAD_BUNDLES` | (vazio) | Instala estes pacotes de recursos de IA na inicialização, sem login de administrador. Use `all` ou uma lista de ids separados por vírgula da [tabela de pacotes](/api/ai#feature-bundles). Um id desconhecido interrompe a inicialização, e um pacote já instalado é ignorado na próxima inicialização. Para uma instalação única em um servidor em execução, execute `snapotter-features preload --bundles all` no contêiner. |
+| `AI_PRELOAD_BUNDLES` | (vazio) | Instala estes pacotes de recursos de IA na inicialização, sem login de administrador. Use `all` ou uma lista de ids separados por vírgula da [tabela de pacotes](/pt-BR/api/ai#feature-bundles). Um id desconhecido interrompe a inicialização, e um pacote já instalado é ignorado na próxima inicialização. Para uma instalação única em um servidor em execução, execute `snapotter-features preload --bundles all` no contêiner. |
 
 ### Engines {#engines}
 

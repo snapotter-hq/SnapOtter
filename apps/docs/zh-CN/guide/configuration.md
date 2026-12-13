@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: d385ba9e1f8a
+i18n_output_hash: ccbb6ed89c04
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ i18n_hash_version: 2
 | `MAX_CANVAS_PIXELS` | `0`（无限制） | 输出图像的最大画布尺寸，单位为像素。设为 0 表示不设限制。 |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 工具可输出的最大尺寸，以宽乘高的像素数表示（默认为 8192 x 8192）。更大的输出会收到标明上限的 `400`。设为 0 表示不限制像素数；单边 16383 的上限仍然生效，所以 0 最多只能到约 268 MP。运行流水线时还会检查 `MAX_PIPELINE_STEP_PIXELS`，因此当某个步骤要求更大尺寸时，请同时提高两者。 |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | 内容感知缩放作为输入或输出接受的最大宽度乘以高度（像素，默认 25 MP）。更大的输入或目标会收到一个 `400`，其中写明配置的上限。接缝裁剪比普通缩放昂贵得多，因此该值低于 `MAX_RESIZE_OUTPUT_PIXELS`。设为 0 表示不限制像素；每边 16383 的上限和 2 倍放大上限仍然适用。 |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | 每源兆像素为内容感知缩放的超时增加的秒数，最低 120 秒。超时消息会写明图像的兆像素、得到的预算以及此设置。设为 0 表示不限制每张图像的超时；长任务截止时间（`JOB_TIMEOUT_LONG_S`）仍然适用。 |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | 每源兆像素为内容感知缩放的超时增加的秒数，最低 120 秒。超时消息会写明图像的兆像素、得到的预算以及此设置。设为 0 表示不限制每张图像的超时；长任务截止时间（`JOB_TIMEOUT_LONG_S`）仍然适用。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理之前接受的最大 SVG，单位为 MB。`0` 在这里的行为与周围各行不同。它会完全移除解析前的大小上限，而不是将其调高，所以请保持设置此项。 |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大水印图片大小，单位为 KB。更大的文件会收到 `400`，其中说明文件大小和限制。设为 0 表示不限制。 |
 | `MAX_SPLIT_GRID` | `100` | Image Split 在每个轴上接受的最大列数或行数。更大的网格会收到 `400`，其中说明限制。无论此值如何，单个请求仍限制为 400 个图块。设为 0 表示不限制轴数。 |
@@ -158,7 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | （空） | 描述要在被擦除区域绘制什么内容的文本。擦除时留空效果最好，因为模型会延续周围的内容。 |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出现在被擦除区域的内容的文本。默认值会避免在空缺处绘制新物体。 |
 | `SD15_INPAINT_SEED` | `0` | 随机种子。固定种子可使同一图像和遮罩每次都以相同方式擦除。更改它可获得不同的结果。 |
-| `AI_PRELOAD_BUNDLES` | (空) | 在启动时安装这些 AI 功能包，无需管理员登录。设为 `all`，或用逗号分隔的 id 列表，取值来自[功能包表](/api/ai#feature-bundles)。未知 id 会中止启动，已安装的功能包在下次启动时跳过。若要在运行中的服务器上一次性安装，请在容器内运行 `snapotter-features preload --bundles all`。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在启动时安装这些 AI 功能包，无需管理员登录。设为 `all`，或用逗号分隔的 id 列表，取值来自[功能包表](/zh-CN/api/ai#feature-bundles)。未知 id 会中止启动，已安装的功能包在下次启动时跳过。若要在运行中的服务器上一次性安装，请在容器内运行 `snapotter-features preload --bundles all`。 |
 
 ### 引擎 {#engines}
 

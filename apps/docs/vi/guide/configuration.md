@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 72325e6970be
+i18n_output_hash: 6f3b1ff0e2e9
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Chiều rộng nhân chiều cao tối đa, tính bằng pixel, mà Thay đổi kích thước theo nội dung chấp nhận làm đầu vào hoặc đầu ra (25 MP theo mặc định). Đầu vào hoặc đích lớn hơn sẽ nhận `400` nêu rõ giới hạn đã cấu hình. Khắc đường nối tốn kém hơn nhiều so với thay đổi kích thước thường, nên giá trị này thấp hơn `MAX_RESIZE_OUTPUT_PIXELS`. Đặt 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh và giới hạn phóng to 2x vẫn áp dụng. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
 | `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
@@ -158,7 +158,7 @@ Các biến này do Python sidecar đọc. Đặt chúng trong môi trường co
 | `SD15_INPAINT_PROMPT` | (trống) | Văn bản mô tả thứ cần vẽ vào vùng đã xóa. Để trống cho kết quả tốt nhất khi xóa vật thể, vì khi đó mô hình tiếp nối phần xung quanh. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Văn bản mô tả thứ cần tránh đưa vào vùng đã xóa. Mặc định giúp tránh vẽ một vật thể mới vào khoảng trống. |
 | `SD15_INPAINT_SEED` | `0` | Hạt giống ngẫu nhiên. Seed cố định giúp cùng một ảnh và mặt nạ luôn được xóa theo cùng một cách. Đổi seed để có kết quả khác. |
-| `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/vi/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
 
 ### Engine {#engines}
 

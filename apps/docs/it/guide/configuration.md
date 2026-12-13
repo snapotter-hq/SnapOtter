@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 9b4822e4679e
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: a7637ff2cf21
+i18n_output_hash: f5803c1e05d0
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_CANVAS_PIXELS` | `0` (nessun limite) | Dimensione massima del canvas in pixel per le immagini in output. Imposti 0 per nessun limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output più grande che lo strumento Resize può produrre, come larghezza per altezza in pixel (il valore predefinito è 8192 x 8192). Un output più grande riceve un `400` che nomina il limite. Imposti 0 per nessun limite di pixel; il tetto di 16383 per lato vale ancora, quindi 0 arriva al massimo a circa 268 MP. Un'esecuzione della pipeline controlla anche `MAX_PIPELINE_STEP_PIXELS`, quindi alzi entrambi quando un passaggio ne richiede di più. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Larghezza per altezza massima, in pixel, accettata dal ridimensionamento consapevole del contenuto in ingresso o in uscita (25 MP per impostazione predefinita). Un ingresso o un obiettivo più grande riceve un `400` che indica il limite configurato. Il seam carving costa molto più di un ridimensionamento semplice, quindi questo valore è inferiore a `MAX_RESIZE_OUTPUT_PIXELS`. Imposta 0 per nessun limite di pixel; il tetto di 16383 per lato e il limite di ingrandimento di 2x restano validi. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Secondi aggiunti al timeout del ridimensionamento consapevole del contenuto per ogni megapixel di origine, con un minimo di 120 s. Il messaggio di timeout indica i megapixel dell'immagine, il budget risultante e questa impostazione. Imposta 0 per nessun timeout per immagine; la scadenza dei job lunghi (`JOB_TIMEOUT_LONG_S`) si applica comunque. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Secondi aggiunti al timeout del ridimensionamento consapevole del contenuto per ogni megapixel di origine, con un minimo di 120 s. Il messaggio di timeout indica i megapixel dell'immagine, il budget risultante e questa impostazione. Imposta 0 per nessun timeout per immagine; la scadenza dei job lunghi (`JOB_TIMEOUT_LONG_S`) si applica comunque. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG più grande accettato prima della sanitizzazione, in megabyte. `0` qui si comporta diversamente dalle righe vicine: elimina del tutto il limite di dimensione prima del parsing invece di alzarlo, quindi lasci questa variabile impostata. |
 | `MAX_LOGO_SIZE_KB` | `2048` | L'immagine di filigrana più grande accettata da Watermark Image, in kilobyte. Un file più grande riceve un `400` che ne indica la dimensione e il limite. Imposta 0 per nessun limite. |
 | `MAX_SPLIT_GRID` | `100` | Numero massimo di colonne o righe accettato da Image Split su ciascun asse. Una griglia più grande riceve un `400` che indica il limite. Una richiesta resta comunque limitata a 400 riquadri qualunque sia questo valore. Imposta 0 per nessun limite per asse. |
@@ -158,7 +158,7 @@ Vengono lette dal sidecar Python. Impostale nell'ambiente del container (o in `.
 | `SD15_INPAINT_PROMPT` | (vuoto) | Testo che descrive cosa dipingere nell'area cancellata. Vuoto funziona meglio per la rimozione, perché il modello continua l'intorno. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Testo che descrive cosa tenere fuori dall'area cancellata. Il valore predefinito evita di dipingere un nuovo oggetto nel vuoto. |
 | `SD15_INPAINT_SEED` | `0` | Seed casuale. Un seed fisso fa cancellare nello stesso modo la stessa immagine con la stessa maschera ogni volta. Cambialo per ottenere un risultato diverso. |
-| `AI_PRELOAD_BUNDLES` | (vuoto) | Installa questi bundle di funzionalità IA all'avvio, senza accesso come amministratore. Imposta `all` o un elenco di id separati da virgole dalla [tabella dei bundle](/api/ai#feature-bundles). Un id sconosciuto blocca l'avvio, e un bundle già installato viene saltato all'avvio successivo. Per un'installazione una tantum su un server in esecuzione, esegui `snapotter-features preload --bundles all` nel contenitore. |
+| `AI_PRELOAD_BUNDLES` | (vuoto) | Installa questi bundle di funzionalità IA all'avvio, senza accesso come amministratore. Imposta `all` o un elenco di id separati da virgole dalla [tabella dei bundle](/it/api/ai#feature-bundles). Un id sconosciuto blocca l'avvio, e un bundle già installato viene saltato all'avvio successivo. Per un'installazione una tantum su un server in esecuzione, esegui `snapotter-features preload --bundles all` nel contenitore. |
 
 ### Motori {#engines}
 

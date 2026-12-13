@@ -84,8 +84,9 @@ describe("resolveContentAwareTarget pixel cap", () => {
 });
 
 describe("resolveContentAwareTimeoutMs", () => {
-  it("defaults to 10 s per megapixel with a 120 s floor", () => {
-    expect(resolveContentAwareTimeoutMs(20_000_000)).toBe(200_000);
+  it("defaults to 80 s per source megapixel with a 120 s floor (#6137)", () => {
+    expect(resolveContentAwareTimeoutMs(20_000_000)).toBe(1_600_000);
+    expect(resolveContentAwareTimeoutMs(12_000_000)).toBe(960_000);
     expect(resolveContentAwareTimeoutMs(1_000_000)).toBe(120_000);
   });
 

@@ -621,11 +621,10 @@ describe("Content-Aware Resize", () => {
 
     // The 12 MP stress fixture is CPU-bound. A width-only request pre-resizes
     // it to 1000x3000, so caire carves 600 of 1000 columns out of 3 MP, and
-    // caire gets max(120 s, megapixels × 10 s) from seam-carving.ts: the 120 s
-    // floor, which is not enough on a 4-vCPU CI runner (#4444). A 90 s settle
-    // window canceled the job before the engine's own limit on a loaded
-    // runner once before (#5489). The CI shard raises
-    // CONTENT_AWARE_TIMEOUT_S_PER_MP to 80, so the engine budget is 240 s here;
+    // caire gets max(120 s, source megapixels × 80 s) from seam-carving.ts
+    // (#6137): the 120 s floor on the pre-resize is no longer the budget, but
+    // this window stays fixed. The CI shard lowers
+    // CONTENT_AWARE_TIMEOUT_S_PER_MP to 20, so the engine budget is 240 s here;
     // this window covers that plus the 30 s sync window and a cancel sweep on
     // a stuck job. A hung carve is still canceled rather than leaked.
     const res = await settle(
