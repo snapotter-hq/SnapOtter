@@ -11,6 +11,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import AdmZip from "adm-zip";
 import sharp from "sharp";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runCli } from "../../packages/cli/src/cli.js";
@@ -103,4 +104,91 @@ it("exits 4 and names the credential problem when the key is wrong", async () =>
 
   expect(code).toBe(4);
   expect(harness.stderrText()).toContain("API key was rejected");
+});
+
+it("resizes two images through the batch route and saves the ZIP", async () => {
+  await writeFile(join(dir, "batch-a.png"), readFixture(fixtures.image.base.png200));
+  await writeFile(join(dir, "batch-b.png"), readFixture(fixtures.image.base.png200));
+  const harness = capture(dir);
+
+  const code = await runCli(
+    [
+      "batch",
+      "resize",
+      "batch-a.png",
+      "batch-b.png",
+      "-s",
+      '{"width":32}',
+      "-o",
+      "batch.zip",
+      ...connection(),
+    ],
+    harness.io,
+  );
+
+  expect(code).toBe(0);
+  const zip = new AdmZip(await readFile(join(dir, "batch.zip")));
+  const entries = zip.getEntries();
+  expect(entries).toHaveLength(2);
+  for (const entry of entries) {
+    const metadata = await sharp(entry.getData()).metadata();
+    expect(metadata.width).toBe(32);
+  }
+});
+
+it("uploads to the library, lists it, downloads it, batches over it, then deletes it", async () => {
+  await writeFile(join(dir, "library-source.png"), readFixture(fixtures.image.base.png200));
+
+  const upload = capture(dir);
+  expect(
+    await runCli(["files", "upload", "library-source.png", "--json", ...connection()], upload.io),
+  ).toBe(0);
+  const uploaded = JSON.parse(upload.stdoutText()) as { files: Array<{ id: string }> };
+  const id = uploaded.files[0].id;
+  expect(id).toBeTruthy();
+
+  const list = capture(dir);
+  expect(await runCli(["files", "list", "--json", ...connection()], list.io)).toBe(0);
+  const page = JSON.parse(list.stdoutText()) as { total: number; files: Array<{ id: string }> };
+  expect(page.total).toBeGreaterThanOrEqual(1);
+  expect(page.files.some((file) => file.id === id)).toBe(true);
+
+  const download = capture(dir);
+  expect(
+    await runCli(
+      ["files", "download", id, "-o", "library-source.png", "--force", ...connection()],
+      download.io,
+    ),
+  ).toBe(0);
+  expect((await readFile(join(dir, "library-source.png"))).length).toBeGreaterThan(0);
+
+  const batch = capture(dir);
+  expect(
+    await runCli(
+      [
+        "batch",
+        "resize",
+        "--library",
+        id,
+        "-s",
+        '{"width":24}',
+        "-o",
+        "library.zip",
+        ...connection(),
+      ],
+      batch.io,
+    ),
+  ).toBe(0);
+  const entries = new AdmZip(await readFile(join(dir, "library.zip"))).getEntries();
+  expect(entries).toHaveLength(1);
+  expect((await sharp(entries[0].getData()).metadata()).width).toBe(24);
+
+  const deleted = capture(dir);
+  expect(await runCli(["files", "delete", id, "--json", ...connection()], deleted.io)).toBe(0);
+  expect(JSON.parse(deleted.stdoutText())).toEqual({ deleted: 1, ids: [id] });
+
+  const after = capture(dir);
+  expect(await runCli(["files", "list", "--json", ...connection()], after.io)).toBe(0);
+  const remaining = JSON.parse(after.stdoutText()) as { files: Array<{ id: string }> };
+  expect(remaining.files.some((file) => file.id === id)).toBe(false);
 });
