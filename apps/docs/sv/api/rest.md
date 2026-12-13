@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 5b0a669fa8d0
+i18n_output_hash: ce146f82781f
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Persistent fillagring med versionshistorik.
 | `GET` | `/api/v1/files/:id/thumbnail` | Hämta 300px JPEG-miniatyr |
 | `DELETE` | `/api/v1/files` | Massradera filer och deras versionskedjor (kropp: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Ladda ner flera filer som en ZIP (kropp: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Återställ borttagna filer och deras versionskedjor inom en timme efter borttagningen (kropp: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Hämta fjärr-URL:er till arbetsytan för URL-baserade importer |
 | `POST` | `/api/v1/preview` | Generera en webbläsarkompatibel WebP-förhandsvisning (för HEIC/HEIF/RAW-format) |
 | `GET` | `/api/v1/files/:id/preview` | Strömma en cachad eller genererad webbläsarkompatibel förhandsvisning för en sparad PDF, ett Office-dokument, en video- eller ljudfil |

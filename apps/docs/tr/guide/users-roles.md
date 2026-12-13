@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'da kullanıcıları, yerleşik ve özel rolleri, izinleri, API anahtarlarını, ekipleri, oturumları ve denetim günlüğünü yönetin."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 06d252719efa
+i18n_output_hash: 3f173226048e
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ Eski girdileri otomatik olarak temizlemek için [`AUDIT_RETENTION_DAYS`](/tr/gui
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API anahtarları |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Ayarlar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Dosyalar |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Dosyalar |
 | `TOOL_EXECUTED` | Araçlar (katılımlı) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

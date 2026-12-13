@@ -1,8 +1,8 @@
 ---
 description: "Beheer gebruikers, ingebouwde en aangepaste rollen, permissies, API-sleutels, teams, sessies en het auditlogboek in SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 04545bb2e03d
+i18n_output_hash: b01e9c86a05d
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ Stel [`AUDIT_RETENTION_DAYS`](/nl/guide/configuration#env-audit-retention-days) 
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rollen |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-sleutels |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Instellingen |
-| `FILE_UPLOADED`, `FILE_DELETED` | Bestanden |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Bestanden |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

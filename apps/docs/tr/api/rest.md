@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: f77d172bca1c
+i18n_output_hash: 08feb74b68e4
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Sürüm geçmişiyle kalıcı dosya depolama.
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px JPEG küçük resmini al |
 | `DELETE` | `/api/v1/files` | Dosyaları ve sürüm zincirlerini toplu olarak sil (gövde: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Birden çok dosyayı tek bir ZIP olarak indir (gövde: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Silinen dosyaları ve sürüm zincirlerini silme işleminden sonraki bir saat içinde geri yükle (gövde: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | URL tabanlı içe aktarmalar için uzak URL'leri çalışma alanına getir |
 | `POST` | `/api/v1/preview` | Tarayıcı uyumlu bir WebP önizlemesi oluştur (HEIC/HEIF/RAW biçimleri için) |
 | `GET` | `/api/v1/files/:id/preview` | Kayıtlı bir PDF, office belgesi, video veya ses dosyası için önbelleğe alınmış ya da oluşturulmuş tarayıcı uyumlu önizlemeyi akışa al |

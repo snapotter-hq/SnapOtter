@@ -1,8 +1,8 @@
 ---
 description: "Zarządzaj użytkownikami, wbudowanymi i niestandardowymi rolami, uprawnieniami, kluczami API, zespołami, sesjami i dziennikiem audytu w SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 6b2deed0f3dc
+i18n_output_hash: 7e1e6656d7ba
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ Ustaw [`AUDIT_RETENTION_DAYS`](/pl/guide/configuration#env-audit-retention-days)
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Role |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Klucze API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Ustawienia |
-| `FILE_UPLOADED`, `FILE_DELETED` | Pliki |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Pliki |
 | `TOOL_EXECUTED` | Narzędzia (opcjonalne) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

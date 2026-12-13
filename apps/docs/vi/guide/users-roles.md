@@ -1,8 +1,8 @@
 ---
 description: "Quản lý người dùng, vai trò tích hợp sẵn và tùy chỉnh, quyền, khóa API, nhóm, phiên và nhật ký kiểm toán trong SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: a87d8fccaeae
+i18n_output_hash: ae0c6a598f84
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ Khi được bật, mỗi mục nhật ký kiểm toán được ký bằng mộ
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Vai trò |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Khóa API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Cài đặt |
-| `FILE_UPLOADED`, `FILE_DELETED` | Tệp |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Tệp |
 | `TOOL_EXECUTED` | Công cụ (tùy chọn bật) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

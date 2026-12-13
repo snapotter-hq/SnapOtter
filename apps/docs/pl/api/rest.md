@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 50086aa958ef
+i18n_output_hash: ded272050125
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Trwałe przechowywanie plików z historią wersji.
 | `GET` | `/api/v1/files/:id/thumbnail` | Pobierz miniaturę JPEG 300px |
 | `DELETE` | `/api/v1/files` | Zbiorczo usuń pliki i ich łańcuchy wersji (treść: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Pobierz kilka plików jako jeden ZIP (treść: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Przywróć usunięte pliki i ich łańcuchy wersji w ciągu godziny od usunięcia (treść: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Pobierz zdalne adresy URL do obszaru roboczego dla importów opartych na URL |
 | `POST` | `/api/v1/preview` | Wygeneruj podgląd WebP zgodny z przeglądarką (dla formatów HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Przesyłaj strumieniowo podgląd zgodny z przeglądarką z pamięci podręcznej lub wygenerowany dla zapisanego pliku PDF, dokumentu biurowego, wideo lub audio |

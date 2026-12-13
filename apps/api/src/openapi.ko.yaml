@@ -7878,7 +7878,7 @@ paths:
       tags:
         - Files
       summary: 저장된 파일 일괄 삭제
-      description: 파일과 전체 버전 체인을 삭제합니다. 비관리자 사용자는 자신의 파일만 삭제할 수 있습니다.
+      description: 파일과 전체 버전 체인을 삭제합니다. 비관리자 사용자는 자신의 파일만 삭제할 수 있습니다. 삭제한 파일은 한 시간 이내에 POST /api/v1/files/restore로 복원할 수 있으며, 해당 바이트는 즉시 저장 공간 할당량에서 제외됩니다.
       security:
         - bearerAuth: []
       requestBody:
@@ -7997,6 +7997,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: 삭제한 파일 복원
+      description: 일괄 삭제를 되돌립니다. 각 ID는 삭제와 같은 소유권 규칙에 따라 전체 버전 체인을 복원합니다. files:all이 없으면 모든 ID는 자신의 파일이어야 합니다. 파일은 삭제 후 한 시간 이내에 복원할 수 있으며, 그 이후에는 휴지통 정리 작업이 제거합니다. 바이트를 다시 청구하면 소유자가 저장 공간 할당량을 초과하게 되는 경우 요청은 413을 반환하고 아무것도 복원하지 않습니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: 복원할 삭제된 파일 ID(각 파일의 전체 버전 체인 복원)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: 복원 결과
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: 모든 버전 체인에서 복원된 레코드 총수
+              example:
+                restored: 1
+        '400':
+          description: ids 목록이 없거나 비어 있거나 문자열이 아닌 값이 들어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: 복원하면 소유자가 저장 공간 할당량을 초과하게 됩니다. 아무것도 복원되지 않습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33535,9 +33604,9 @@ x-i18n:
       provenance: machine
       outputHash: d91e9dd69cd2
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 9d36cbbf599a
+      outputHash: 7612d837bce6
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33546,6 +33615,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: ff64994b8d48
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 64cf46130c4d
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: d1fcc7b7bcf1
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39078,6 +39155,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 73228f1faa23
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 8b3207cb4af8
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: d95b3f08d21a
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: e1f95914cb1f
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 311f03b2def1
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: 5f69c6001eff
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

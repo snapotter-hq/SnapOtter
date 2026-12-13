@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 1cf2a3316f31
+i18n_output_hash: 101f994c36d5
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Stockage de fichiers persistant avec historique des versions.
 | `GET` | `/api/v1/files/:id/thumbnail` | Récupère une miniature JPEG de 300 px |
 | `DELETE` | `/api/v1/files` | Supprime en masse des fichiers et leurs chaînes de versions (corps : `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Télécharge plusieurs fichiers dans un seul ZIP (corps : `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Restaure les fichiers supprimés et leurs chaînes de versions dans l'heure suivant la suppression (corps : `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Récupère des URL distantes dans l'espace de travail pour les imports basés sur URL |
 | `POST` | `/api/v1/preview` | Génère un aperçu WebP compatible avec le navigateur (pour les formats HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Diffuse un aperçu mis en cache ou généré, compatible avec le navigateur, pour un PDF, un document bureautique, une vidéo ou un fichier audio enregistré |

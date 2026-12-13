@@ -7847,7 +7847,7 @@ paths:
       tags:
         - Files
       summary: 批次刪除已儲存的檔案
-      description: 刪除檔案及其整個版本鏈。非管理員使用者僅能刪除自己的檔案。
+      description: 刪除檔案及其整個版本鏈。非管理員使用者僅能刪除自己的檔案。 已刪除的檔案可在一小時內透過 POST /api/v1/files/restore 還原，其位元組會立即停止計入儲存配額。
       security:
         - bearerAuth: []
       requestBody:
@@ -7966,6 +7966,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: 還原已刪除的檔案
+      description: 復原批次刪除。每個 ID 會還原其整個版本鏈，並適用與刪除相同的擁有權規則：沒有 files:all 時，每個 ID 都必須是你自己的檔案。檔案在刪除後一小時內可以還原，超過之後資源回收筒清理工作會將其移除。如果補回位元組會讓擁有者超出儲存配額，請求會傳回 413，且不會還原任何內容。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: 要還原的已刪除檔案 ID（會還原每個檔案的整個版本鏈）
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: 還原結果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: 所有版本鏈中還原的記錄總數
+              example:
+                restored: 1
+        '400':
+          description: ids 清單缺少、為空或包含非字串值
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 呼叫端既沒有 files:own 也沒有 files:all，或者此執行個體已停用檔案庫
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: 還原會讓擁有者超出儲存配額。不會還原任何內容。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33453,9 +33522,9 @@ x-i18n:
       provenance: machine
       outputHash: e6d693c347a7
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 2e7ae404a246
+      outputHash: 6645a773e83d
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33464,6 +33533,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: e8fc2bf4c6d8
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 07ddc192a70a
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: df5febe9673e
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -38996,6 +39073,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 45aeaa5a3f1a
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 2dae590b7128
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: a2205aa8d7c9
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: daf5a8231eaf
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 832c02944c5d
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: f7dc10be6987
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: fbecc33abae2
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

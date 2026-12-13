@@ -7879,7 +7879,7 @@ paths:
       tags:
         - Files
       summary: Kaydedilen dosyaları toplu sil
-      description: Dosyaları ve tüm sürüm zincirlerini silin. Yönetici olmayan kullanıcılar yalnızca kendi dosyalarını silebilir.
+      description: Dosyaları ve tüm sürüm zincirlerini silin. Yönetici olmayan kullanıcılar yalnızca kendi dosyalarını silebilir. Silinen bir dosya POST /api/v1/files/restore ile bir saat boyunca geri yüklenebilir ve baytları depolama kotasından hemen düşer.
       security:
         - bearerAuth: []
       requestBody:
@@ -7998,6 +7998,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Silinen dosyaları geri yükle
+      description: 'Toplu silmeyi geri alır. Her kimlik, silmeyle aynı sahiplik kuralıyla tüm sürüm zincirini geri yükler: files:all yoksa her kimlik kendi dosyalarınızdan biri olmalıdır. Bir dosya silindikten sonra bir saat boyunca geri yüklenebilir, bu süreden sonra çöp kutusu temizleme işi onu kaldırır. Baytları yeniden saymak sahibi depolama kotasının üzerine çıkaracaksa istek 413 yanıtı verir ve hiçbir şeyi geri yüklemez.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: Geri yüklenecek silinmiş dosya kimlikleri (her birinin tüm sürüm zincirini geri yükler)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Geri yükleme sonucu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Tüm sürüm zincirlerinde geri yüklenen toplam kayıt sayısı
+              example:
+                restored: 1
+        '400':
+          description: ids listesi eksik, boş veya dize olmayan bir değer içeriyor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Çağıranın ne files:own ne de files:all izni var ya da dosya kitaplığı bu örnekte devre dışı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Geri yükleme, sahibi depolama kotasının üzerine çıkarır. Hiçbir şey geri yüklenmez.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33540,9 +33609,9 @@ x-i18n:
       provenance: machine
       outputHash: 51ae714951f1
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 7496ea981da8
+      outputHash: d443cfd9032a
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33551,6 +33620,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: d5aaf1429112
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: b65bbb735ed2
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 54d1dd2656b3
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39083,6 +39160,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 6b1840ac2149
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: d29ad14b6183
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: 325f97edd206
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 9bb348b27ddb
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 2c39a92e4dd4
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: d1780e922a5e
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: a572c9be4351
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

@@ -1,8 +1,8 @@
 ---
 description: "จัดการผู้ใช้ บทบาทในตัวและบทบาทกำหนดเอง สิทธิ์ API key ทีม เซสชัน และบันทึกการตรวจสอบใน SnapOtter"
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: b8417d07e19f
+i18n_output_hash: aec8e4b31f82
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | บทบาท |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API key |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | การตั้งค่า |
-| `FILE_UPLOADED`, `FILE_DELETED` | ไฟล์ |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | ไฟล์ |
 | `TOOL_EXECUTED` | เครื่องมือ (เลือกเข้าร่วม) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

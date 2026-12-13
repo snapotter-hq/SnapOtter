@@ -7847,7 +7847,7 @@ paths:
       tags:
         - Files
       summary: 批量删除已保存的文件
-      description: 删除文件及其整个版本链。非管理员用户只能删除自己的文件。
+      description: 删除文件及其整个版本链。非管理员用户只能删除自己的文件。 已删除的文件可在一小时内通过 POST /api/v1/files/restore 恢复，其字节会立即停止计入存储配额。
       security:
         - bearerAuth: []
       requestBody:
@@ -7966,6 +7966,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: 恢复已删除的文件
+      description: 撤销批量删除。每个 ID 会恢复其整个版本链，适用与删除相同的归属规则：没有 files:all 时，每个 ID 必须是你自己的文件。文件在删除后一小时内可以恢复，超过这个时间后回收站清理任务会将其移除。如果补回字节会使所有者超出存储配额，请求会返回 413，且不会恢复任何内容。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: 要恢复的已删除文件 ID（会恢复每个文件的整个版本链）
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: 恢复结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: 所有版本链中恢复的记录总数
+              example:
+                restored: 1
+        '400':
+          description: ids 列表缺失、为空或包含非字符串值
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 调用方既没有 files:own 也没有 files:all，或者此实例已禁用文件库
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: 恢复会使所有者超出存储配额。不会恢复任何内容。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33466,9 +33535,9 @@ x-i18n:
       provenance: machine
       outputHash: e4347e4c8406
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: d472f18c1e96
+      outputHash: 89cda910fb29
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33477,6 +33546,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: 142a2a37fda4
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: d24d90ba9304
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 0550890315df
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39009,6 +39086,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: fc6ee3a0ee8c
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 411a5ae43fd3
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: cefd7ff7acc9
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 967ba98a61a5
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: dbe60691dd4a
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: d1849f3f5e9b
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: 205672e64a06
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

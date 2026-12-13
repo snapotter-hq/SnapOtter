@@ -7879,7 +7879,7 @@ paths:
       tags:
         - Files
       summary: Elimina file salvati in blocco
-      description: Elimina i file e le loro intere catene di versioni. Gli utenti non amministratori possono eliminare solo i propri file.
+      description: Elimina i file e le loro intere catene di versioni. Gli utenti non amministratori possono eliminare solo i propri file. Un file eliminato resta ripristinabile per un'ora con POST /api/v1/files/restore, e i suoi byte smettono subito di contare nella quota di archiviazione.
       security:
         - bearerAuth: []
       requestBody:
@@ -7998,6 +7998,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Ripristina i file eliminati
+      description: 'Annulla un''eliminazione multipla. Ogni ID ripristina l''intera catena di versioni, con la stessa regola di proprietà dell''eliminazione: senza files:all, ogni ID deve essere uno dei tuoi file. Un file resta ripristinabile per un''ora dopo l''eliminazione, poi il processo di pulizia del cestino lo rimuove. Se riaddebitare i byte portasse il proprietario oltre la quota di archiviazione, la richiesta risponde 413 e non ripristina nulla.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: ID dei file eliminati da ripristinare (ripristina l'intera catena di versioni di ciascuno)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Risultato del ripristino
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Numero totale di record ripristinati in tutte le catene di versioni
+              example:
+                restored: 1
+        '400':
+          description: L'elenco ids manca, è vuoto o contiene un valore che non è una stringa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticazione richiesta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Il chiamante non ha né files:own né files:all, oppure la libreria file è disattivata su questa istanza
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Il ripristino porterebbe il proprietario oltre la sua quota di archiviazione. Non viene ripristinato nulla.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33541,9 +33610,9 @@ x-i18n:
       provenance: machine
       outputHash: e936cd1f47cd
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: fd05756058b2
+      outputHash: a1fc4787134c
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33552,6 +33621,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: a2b75d929d69
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 789a38192525
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 1eb449358af7
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39084,6 +39161,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 68bdb242faef
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 15ec6ffc4798
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: 0ad5d4008a52
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 33c1fdd994fa
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 909bdd98d1f0
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bf85c972835b
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 27a7c3e70b2c
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: 7b6cb9879d82
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

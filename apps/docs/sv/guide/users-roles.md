@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 6ca2d5a92455
+i18n_output_hash: e73e8ac6975e
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ Ange [`AUDIT_RETENTION_DAYS`](/sv/guide/configuration#env-audit-retention-days) 
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-nycklar |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Inställningar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Filer |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Filer |
 | `TOOL_EXECUTED` | Verktyg (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

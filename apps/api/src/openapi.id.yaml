@@ -7879,7 +7879,7 @@ paths:
       tags:
         - Files
       summary: Hapus file tersimpan secara massal
-      description: Hapus file beserta seluruh rantai versinya. Pengguna non-admin hanya dapat menghapus file miliknya sendiri.
+      description: Hapus file beserta seluruh rantai versinya. Pengguna non-admin hanya dapat menghapus file miliknya sendiri. File yang dihapus tetap dapat dipulihkan selama satu jam dengan POST /api/v1/files/restore, dan ukuran byte-nya langsung berhenti dihitung dalam kuota penyimpanan.
       security:
         - bearerAuth: []
       requestBody:
@@ -7998,6 +7998,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Pulihkan file yang dihapus
+      description: 'Membatalkan penghapusan massal. Setiap ID memulihkan seluruh rantai versinya, dengan aturan kepemilikan yang sama seperti penghapusan: tanpa files:all, setiap ID harus milik file Anda sendiri. File dapat dipulihkan selama satu jam setelah dihapus, lalu tugas pembersihan sampah menghapusnya. Jika menghitung ulang byte akan membuat pemilik melewati kuota penyimpanan, permintaan menjawab 413 dan tidak memulihkan apa pun.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: ID file yang dihapus untuk dipulihkan (memulihkan seluruh rantai versi tiap file)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Hasil pemulihan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Jumlah total catatan yang dipulihkan di semua rantai versi
+              example:
+                restored: 1
+        '400':
+          description: Daftar ids tidak ada, kosong, atau berisi nilai yang bukan string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Pemanggil tidak memiliki files:own maupun files:all, atau pustaka file dinonaktifkan pada instans ini
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Pemulihan akan membuat pemilik melewati kuota penyimpanannya. Tidak ada yang dipulihkan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33541,9 +33610,9 @@ x-i18n:
       provenance: machine
       outputHash: 2ba75e05cc72
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 4ab6c536bca6
+      outputHash: 7c45be34987a
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33552,6 +33621,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: a4f54094a5dc
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 9a989f8819ef
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 211641ec8681
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39084,6 +39161,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 62dc51bdd73a
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: a58c0d45b277
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: 54d6f71909e3
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 23facae663e4
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 4ee8be461668
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 3a0b5548985e
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: f1590b2c4b0c
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

@@ -7878,7 +7878,7 @@ paths:
       tags:
         - Files
       summary: Xóa hàng loạt các tệp đã lưu
-      description: Xóa các tệp và toàn bộ chuỗi phiên bản của chúng. Người dùng không phải admin chỉ có thể xóa các tệp của chính họ.
+      description: Xóa các tệp và toàn bộ chuỗi phiên bản của chúng. Người dùng không phải admin chỉ có thể xóa các tệp của chính họ. Tệp đã xóa vẫn có thể khôi phục trong một giờ bằng POST /api/v1/files/restore, và số byte của nó ngừng tính vào hạn mức lưu trữ ngay lập tức.
       security:
         - bearerAuth: []
       requestBody:
@@ -7997,6 +7997,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Khôi phục tệp đã xóa
+      description: 'Hoàn tác xóa hàng loạt. Mỗi ID khôi phục toàn bộ chuỗi phiên bản của nó, theo cùng quy tắc sở hữu như khi xóa: nếu không có files:all, mỗi ID phải là một trong các tệp của chính bạn. Tệp có thể được khôi phục trong một giờ sau khi xóa, sau đó tác vụ dọn thùng rác sẽ xóa nó. Nếu việc tính lại số byte khiến chủ sở hữu vượt hạn mức lưu trữ, yêu cầu sẽ trả về 413 và không khôi phục gì.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: ID tệp đã xóa cần khôi phục (khôi phục toàn bộ chuỗi phiên bản của từng tệp)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Kết quả khôi phục
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Tổng số bản ghi được khôi phục trên tất cả chuỗi phiên bản
+              example:
+                restored: 1
+        '400':
+          description: Danh sách ids bị thiếu, trống hoặc chứa giá trị không phải chuỗi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Bên gọi không có files:own lẫn files:all, hoặc thư viện tệp bị tắt trên thực thể này
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Khôi phục sẽ khiến chủ sở hữu vượt hạn mức lưu trữ. Không có gì được khôi phục.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33539,9 +33608,9 @@ x-i18n:
       provenance: machine
       outputHash: 492e9bba155f
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 49321b12dcf5
+      outputHash: 73610e0a63b1
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33550,6 +33619,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: 8aa71964d004
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 89ad2b06e8ee
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 17fc264405c4
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39082,6 +39159,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 7a9a382faab6
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 09a22222e785
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: 2467f5f7c716
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 15368da6628c
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 516d8e7dac69
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 8c83ab6a9b5a
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: 69a54325d274
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine
