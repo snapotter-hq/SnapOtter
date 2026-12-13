@@ -7875,7 +7875,7 @@ paths:
       tags:
         - Files
       summary: Gespeicherte Dateien im Batch löschen
-      description: Dateien und ihre gesamten Versionsketten löschen. Nicht-Admin-Benutzer können nur ihre eigenen Dateien löschen.
+      description: Dateien und ihre gesamten Versionsketten löschen. Nicht-Admin-Benutzer können nur ihre eigenen Dateien löschen. Eine gelöschte Datei bleibt eine Stunde lang mit POST /api/v1/files/restore wiederherstellbar, und ihre Bytes zählen sofort nicht mehr zum Speicherkontingent.
       security:
         - bearerAuth: []
       requestBody:
@@ -7994,6 +7994,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Gelöschte Dateien wiederherstellen
+      description: 'Macht eine Massenlöschung rückgängig. Jede ID stellt ihre gesamte Versionskette wieder her, nach derselben Eigentumsregel wie beim Löschen: ohne files:all muss jede ID zu Ihren eigenen Dateien gehören. Eine Datei bleibt eine Stunde nach dem Löschen wiederherstellbar, danach entfernt der Papierkorb-Bereinigungsjob sie. Würde das erneute Anrechnen der Bytes den Eigentümer über sein Speicherkontingent bringen, antwortet die Anfrage mit 413 und stellt nichts wieder her.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: IDs gelöschter Dateien, die wiederhergestellt werden sollen (stellt die gesamte Versionskette jeder Datei wieder her)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Ergebnis der Wiederherstellung
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Gesamtzahl der über alle Versionsketten hinweg wiederhergestellten Datensätze
+              example:
+                restored: 1
+        '400':
+          description: Die ids-Liste fehlt, ist leer oder enthält einen Wert, der keine Zeichenkette ist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Der Aufrufer hat weder files:own noch files:all, oder die Dateibibliothek ist auf dieser Instanz deaktiviert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Die Wiederherstellung würde den Eigentümer über sein Speicherkontingent bringen. Es wird nichts wiederhergestellt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33537,9 +33606,9 @@ x-i18n:
       provenance: machine
       outputHash: 19f10832b8f1
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: d05ca4227471
+      outputHash: a5844ab006b3
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33548,6 +33617,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: 97b578eecd02
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: 0755d76e1070
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: 463c357323a7
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39080,6 +39157,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 76f8492379c4
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: cbf7ec66ceb5
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: ca464ae6b62c
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: ef88db77844e
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 04a0cf64daa9
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 41f75419e7fd
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: aa03aee19614
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

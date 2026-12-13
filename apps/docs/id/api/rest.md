@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: f4a63a4f1a94
+i18n_output_hash: a19e850cdd77
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Penyimpanan file persisten dengan riwayat versi.
 | `GET` | `/api/v1/files/:id/thumbnail` | Dapatkan thumbnail JPEG 300px |
 | `DELETE` | `/api/v1/files` | Hapus massal file dan rantai versinya (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Unduh beberapa file sebagai satu ZIP (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Pulihkan file yang dihapus dan rantai versinya dalam satu jam setelah penghapusan (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Ambil URL jarak jauh ke dalam ruang kerja untuk impor berbasis URL |
 | `POST` | `/api/v1/preview` | Hasilkan pratinjau WebP yang kompatibel dengan peramban (untuk format HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Alirkan pratinjau yang di-cache atau dihasilkan yang kompatibel dengan peramban untuk file PDF, dokumen office, video, atau audio tersimpan |

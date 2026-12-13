@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理使用者、內建與自訂角色、權限、API 金鑰、團隊、工作階段以及稽核日誌。"
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: e1724bb91667
+i18n_output_hash: a9e7d1d8bb28
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`、`ROLE_UPDATED`、`ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`、`API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`、`IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`、`FILE_DELETED` | Files |
+| `FILE_UPLOADED`、`FILE_DELETED`, `FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`、`SCIM_USER_UPDATED`、`SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

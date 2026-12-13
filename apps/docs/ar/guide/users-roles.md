@@ -1,8 +1,8 @@
 ---
 description: "إدارة المستخدمين، والأدوار المدمجة والمخصصة، والأذونات، ومفاتيح API، والفرق، والجلسات، وسجل التدقيق في SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: a517b320ea97
+i18n_output_hash: 6f533ed25699
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`، `ROLE_UPDATED`، `ROLE_DELETED` | الأدوار |
 | `API_KEY_CREATED`، `API_KEY_DELETED` | مفاتيح API |
 | `SETTINGS_UPDATED`، `IP_ALLOWLIST_UPDATED` | الإعدادات |
-| `FILE_UPLOADED`، `FILE_DELETED` | الملفات |
+| `FILE_UPLOADED`، `FILE_DELETED`، `FILE_RESTORED` | الملفات |
 | `TOOL_EXECUTED` | الأدوات (اختياري) |
 | `SCIM_USER_PROVISIONED`، `SCIM_USER_UPDATED`، `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

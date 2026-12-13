@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 03a355c2f67b
+i18n_output_hash: 9f10617bb850
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Armazenamento persistente de arquivos com histórico de versões.
 | `GET` | `/api/v1/files/:id/thumbnail` | Obtém a miniatura JPEG de 300px |
 | `DELETE` | `/api/v1/files` | Exclui arquivos em massa e suas cadeias de versões (corpo: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Baixa vários arquivos em um único ZIP (corpo: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Restaura arquivos excluídos e suas cadeias de versões dentro de uma hora após a exclusão (corpo: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Busca URLs remotas para o workspace para importações baseadas em URL |
 | `POST` | `/api/v1/preview` | Gera uma prévia WebP compatível com navegador (para formatos HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Transmite uma prévia em cache ou gerada, compatível com navegador, para um PDF, documento office, vídeo ou arquivo de áudio salvo |

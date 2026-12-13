@@ -1,8 +1,8 @@
 ---
 description: "Керуйте користувачами, вбудованими та власними ролями, дозволами, ключами API, командами, сеансами й журналом аудиту в SnapOtter."
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 350e2f99da6d
+i18n_output_hash: 5c4950b6b97a
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Ролі |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Ключі API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Налаштування |
-| `FILE_UPLOADED`, `FILE_DELETED` | Файли |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Файли |
 | `TOOL_EXECUTED` | Інструменти (за вибором) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

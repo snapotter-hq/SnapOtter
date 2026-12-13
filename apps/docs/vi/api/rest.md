@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: be144d8a6711
+i18n_output_hash: 07e65c469244
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Lưu trữ tệp bền vững kèm lịch sử phiên bản.
 | `GET` | `/api/v1/files/:id/thumbnail` | Lấy hình thu nhỏ JPEG 300px |
 | `DELETE` | `/api/v1/files` | Xóa hàng loạt tệp và chuỗi phiên bản của chúng (thân: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Tải xuống nhiều tệp dưới dạng một tệp ZIP (thân: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Khôi phục các tệp đã xóa và chuỗi phiên bản của chúng trong vòng một giờ sau khi xóa (thân: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Tải URL từ xa vào không gian làm việc cho các lần nhập dựa trên URL |
 | `POST` | `/api/v1/preview` | Tạo bản xem trước WebP tương thích trình duyệt (cho định dạng HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Stream bản xem trước tương thích trình duyệt được cache hoặc tạo mới cho một tệp PDF, tài liệu văn phòng, video hoặc âm thanh đã lưu |

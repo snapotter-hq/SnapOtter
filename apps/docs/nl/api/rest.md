@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 097ffce587c4
+i18n_output_hash: 9e37e9632f2f
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Persistente bestandsopslag met versiegeschiedenis.
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px JPEG-thumbnail ophalen |
 | `DELETE` | `/api/v1/files` | Bestanden en hun versieketens in bulk verwijderen (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Meerdere bestanden als één ZIP downloaden (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Verwijderde bestanden en hun versieketens binnen een uur na verwijdering herstellen (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Externe URL's ophalen in de werkruimte voor URL-gebaseerde imports |
 | `POST` | `/api/v1/preview` | Een browsercompatibele WebP-preview genereren (voor HEIC/HEIF/RAW-formaten) |
 | `GET` | `/api/v1/files/:id/preview` | Een gecachte of gegenereerde browsercompatibele preview streamen voor een opgeslagen PDF, Office-document, video of audiobestand |

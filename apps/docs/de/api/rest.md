@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 29ab77393883
+i18n_source_hash: 3ac3af6d6424
 i18n_provenance: human
-i18n_output_hash: 6cdd26df1efe
+i18n_output_hash: 9bc8498d4833
 i18n_hash_version: 2
 ---
 
@@ -582,6 +582,7 @@ Dauerhafte Dateispeicherung mit Versionsverlauf.
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px-JPEG-Thumbnail abrufen |
 | `DELETE` | `/api/v1/files` | Dateien und ihre Versionsketten massenhaft löschen (Body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Mehrere Dateien als eine ZIP-Datei herunterladen (Body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Gelöschte Dateien und ihre Versionsketten innerhalb einer Stunde nach dem Löschen wiederherstellen (Body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Remote-URLs in den Arbeitsbereich abrufen für URL-basierte Importe |
 | `POST` | `/api/v1/preview` | Eine browserkompatible WebP-Vorschau erzeugen (für HEIC/HEIF/RAW-Formate) |
 | `GET` | `/api/v1/files/:id/preview` | Eine zwischengespeicherte oder erzeugte browserkompatible Vorschau für eine gespeicherte PDF-, Office-Dokument-, Video- oder Audiodatei streamen |

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter でユーザー、組み込みおよびカスタムロール、権限、API キー、チーム、セッション、監査ログを管理します。"
-i18n_source_hash: 026bcb49623a
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 5352a2f2954c
+i18n_output_hash: c6e2c724a1e6
 i18n_hash_version: 2
 ---
 
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | ロール |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API キー |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | 設定 |
-| `FILE_UPLOADED`, `FILE_DELETED` | ファイル |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | ファイル |
 | `TOOL_EXECUTED` | ツール（オプトイン） |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

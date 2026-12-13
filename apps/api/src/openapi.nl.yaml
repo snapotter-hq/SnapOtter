@@ -7848,7 +7848,7 @@ paths:
       tags:
         - Files
       summary: Opgeslagen bestanden bulksgewijs verwijderen
-      description: Verwijder bestanden en hun volledige versieketens. Niet-admingebruikers kunnen alleen hun eigen bestanden verwijderen.
+      description: Verwijder bestanden en hun volledige versieketens. Niet-admingebruikers kunnen alleen hun eigen bestanden verwijderen. Een verwijderd bestand blijft een uur lang herstelbaar met POST /api/v1/files/restore, en de bytes tellen meteen niet meer mee voor het opslagquotum.
       security:
         - bearerAuth: []
       requestBody:
@@ -7967,6 +7967,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags:
+        - Files
+      summary: Verwijderde bestanden herstellen
+      description: 'Maakt een bulkverwijdering ongedaan. Elke ID herstelt de volledige versieketen, volgens dezelfde eigenaarsregel als verwijderen: zonder files:all moet elke ID een van je eigen bestanden zijn. Een bestand blijft een uur na verwijdering herstelbaar, daarna verwijdert de opruimtaak van de prullenbak het. Als het opnieuw meetellen van de bytes de eigenaar boven het opslagquotum brengt, antwoordt het verzoek met 413 en wordt niets hersteld.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ids
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: ID's van verwijderde bestanden om te herstellen (herstelt de volledige versieketen van elk)
+            example:
+              ids:
+                - example
+      responses:
+        '200':
+          description: Herstelresultaat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Totaal aantal records dat over alle versieketens is hersteld
+              example:
+                restored: 1
+        '400':
+          description: De ids-lijst ontbreekt, is leeg of bevat een waarde die geen string is
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authenticatie vereist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: De aanroeper heeft files:own noch files:all, of de bestandsbibliotheek is uitgeschakeld op deze instantie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '413':
+          description: Herstellen zou de eigenaar boven het opslagquotum brengen. Er wordt niets hersteld.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -33471,9 +33540,9 @@ x-i18n:
       provenance: machine
       outputHash: 93fe2ae2d26e
     paths./api/v1/files.delete.description:
-      sourceHash: 1bfaa5c376bb
+      sourceHash: 29fe4096e598
       provenance: machine
-      outputHash: 4fc78126151b
+      outputHash: dd4b11ed78f4
     paths./api/v1/files/download.post.summary:
       sourceHash: 50f86842447d
       provenance: machine
@@ -33482,6 +33551,14 @@ x-i18n:
       sourceHash: 6872f1dc70e3
       provenance: machine
       outputHash: ffada180194b
+    paths./api/v1/files/restore.post.summary:
+      sourceHash: 3a35e3a7e6cd
+      provenance: machine
+      outputHash: aedbe1088272
+    paths./api/v1/files/restore.post.description:
+      sourceHash: 1d7e798d7b69
+      provenance: machine
+      outputHash: a5a3c1365305
     paths./api/v1/files/upload.post.summary:
       sourceHash: b94c597782ee
       provenance: machine
@@ -39014,6 +39091,34 @@ x-i18n:
       sourceHash: eb2a9882cf3d
       provenance: machine
       outputHash: 3fdade5e8cf2
+    ptr:/paths/~1api~1v1~1files~1restore/post/requestBody/content/application~1json/schema/properties/ids/description:
+      sourceHash: bf2c54e1a8c2
+      provenance: machine
+      outputHash: 49d8764d49ad
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/description:
+      sourceHash: 7725670b1306
+      provenance: machine
+      outputHash: a35bae1e4184
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/200/content/application~1json/schema/properties/restored/description:
+      sourceHash: 220ea341d2a5
+      provenance: machine
+      outputHash: 34149e14421b
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/400/description:
+      sourceHash: 857460ea8d43
+      provenance: machine
+      outputHash: 19dd5ce7e5b1
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f8ca1b3be80
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 87f4a6a94f5e
+    ptr:/paths/~1api~1v1~1files~1restore/post/responses/413/description:
+      sourceHash: 52256bfd0502
+      provenance: machine
+      outputHash: 4a0d40004bf5
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/201/description:
       sourceHash: 3a40b0031dc5
       provenance: machine

@@ -7756,7 +7756,7 @@ paths:
       operationId: bulkDeleteFiles
       tags: [Files]
       summary: Bulk delete saved files
-      description: Delete files and their entire version chains. Non-admin users can only delete their own files.
+      description: Delete files and their entire version chains. Non-admin users can only delete their own files. A deleted file stays restorable for one hour with POST /api/v1/files/restore, and its bytes stop counting toward the storage quota immediately.
       security:
         - bearerAuth: []
       requestBody:
@@ -7873,6 +7873,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags: [Files]
+      summary: Restore deleted files
+      description: >-
+        Undoes a bulk delete. Each ID restores its whole version chain, under the
+        same ownership rule as delete: without files:all, every ID must be one of
+        your own files. A file is restorable for one hour after deletion, and the
+        trash purge job removes it after that. If charging the bytes back would
+        put an owner over their storage quota, the request answers 413 and
+        restores nothing.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: Deleted file IDs to restore (restores each one's entire version chain)
+            example:
+              ids:
+                - example
+      responses:
+        "200":
+          description: Restore result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Total number of records restored across all version chains
+              example:
+                restored: 1
+        "400":
+          description: The ids list is missing, empty, or holds a non-string value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "413":
+          description: >-
+            Restoring would take an owner over their storage quota. Nothing is
+            restored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/v1/files/upload:
     post:
