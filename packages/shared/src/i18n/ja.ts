@@ -2405,8 +2405,6 @@ export const ja: TranslationKeys = {
       outputFormat: "出力形式",
       outputText: "プレーンテキスト（.txt）",
       outputPdf: "検索可能なPDF",
-      outputPdfHint:
-        "検索可能なPDFには「高速」品質が必要です。「高速」に切り替えるか、プレーンテキストを選んでください。",
       submitPdf: "検索可能なPDFを作成",
       submitBatchPdf: "検索可能なPDFを作成（{count}ファイル）",
       submit: "テキスト抽出",

@@ -2199,7 +2199,6 @@ export const hi: TranslationKeys = {
       outputFormat: "आउटपुट फॉर्मैट",
       outputText: "सादा टेक्स्ट (.txt)",
       outputPdf: "खोजने योग्य PDF",
-      outputPdfHint: "खोजने योग्य PDF के लिए तेज़ क्वालिटी ज़रूरी है। तेज़ पर स्विच करें या सादा टेक्स्ट चुनें।",
       submitPdf: "खोजने योग्य PDF बनाएँ",
       submitBatchPdf: "खोजने योग्य PDF बनाएँ ({count} फाइलें)",
       submit: "टेक्स्ट निकालें",

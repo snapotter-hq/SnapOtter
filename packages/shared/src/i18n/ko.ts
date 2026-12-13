@@ -2385,8 +2385,6 @@ export const ko: TranslationKeys = {
       outputFormat: "출력 형식",
       outputText: "일반 텍스트 (.txt)",
       outputPdf: "검색 가능한 PDF",
-      outputPdfHint:
-        "검색 가능한 PDF는 빠름 품질이 필요합니다. 빠름으로 전환하거나 일반 텍스트를 선택하세요.",
       submitPdf: "검색 가능한 PDF 만들기",
       submitBatchPdf: "검색 가능한 PDF 만들기({count}개 파일)",
       submit: "텍스트 추출",

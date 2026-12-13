@@ -72,7 +72,7 @@ export {
   MAX_OCR_INPUT_DIMENSION,
   MAX_OCR_INPUT_PIXELS,
   MAX_OCR_OUTPUT_BYTES,
-  SEARCHABLE_PDF_FAST_ONLY,
+  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
 } from "./ocr.js";
 export type {
   OcrRuntimeRunOptions,

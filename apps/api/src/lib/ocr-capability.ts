@@ -13,6 +13,9 @@ export type OcrIngressQuality = "fast" | OcrRuntimeQuality;
 const OCR_LANGUAGE_NOT_INSTALLED_GUIDANCE =
   "This language is not in the installed OCR pack. Update the Accurate OCR pack in Settings > AI Features, then run it again.";
 
+const OCR_TEXT_LAYER_PACK_GUIDANCE =
+  "Update the Accurate OCR pack in Settings > AI Features so it can draw a searchable text layer, then run it again.";
+
 const FAST_LANGUAGE_REASON_CODES = new Map<string, string>([
   ["ko", "fast-korean-unsupported"],
   ["ar", "fast-arabic-unsupported"],
@@ -135,6 +138,22 @@ export function resolveOcrIngressSettings(
   capability ??= readCapability();
   if (capability.available) {
     if (capability.qualities.includes(quality)) {
+      // A pack built before text-layer support has no PyMuPDF and no layer
+      // writer, so accurate searchable PDF stays an "update the pack" answer
+      // instead of a queued job that cannot finish (#5891).
+      if (
+        toolId === "ocr-pdf" &&
+        parsedSettings.outputFormat === "pdf" &&
+        !capability.searchablePdf
+      ) {
+        return {
+          ok: false,
+          code: "FEATURE_INCOMPATIBLE",
+          reason: "ocr-pack-update-required",
+          requestedQuality: quality,
+          guidance: OCR_TEXT_LAYER_PACK_GUIDANCE,
+        };
+      }
       if (
         language !== undefined &&
         Object.hasOwn(OCR_OPTIONAL_LANGUAGE_MODELS, language) &&

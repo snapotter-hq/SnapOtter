@@ -1486,6 +1486,87 @@ class OcrRuntimeTest(unittest.TestCase):
                 self.image, {"quality": "balanced", "language": "en"}
             )
 
+    def test_pdf_mode_carries_line_geometry_in_the_original_frame(self):
+        page = self.root / "page-1.png"
+        page.write_bytes(b"page")
+        small = FakeBackend(
+            candidate(
+                [
+                    ("hello", 0.9, box(10, 20, 80, 20)),
+                    ("world", 0.8, box(10, 60, 90, 22)),
+                ],
+                width=1_000,
+                height=1_400,
+            )
+        )
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+
+        result = runtime.recognize_pages(
+            ((1, page),),
+            {"quality": "balanced", "language": "en", "includeLines": True},
+        )
+
+        geometry = result["pageLines"][0]
+        self.assertEqual(geometry["page"], 1)
+        self.assertEqual((geometry["width"], geometry["height"]), (1_000, 1_400))
+        self.assertEqual([line["text"] for line in geometry["lines"]], ["hello", "world"])
+        self.assertEqual(geometry["lines"][0]["polygon"][0], [10.0, 20.0])
+        self.assertNotIn(
+            "pageLines",
+            runtime.recognize_pages(((1, page),), {"quality": "balanced", "language": "en"}),
+        )
+
+    def test_pdf_geometry_is_capped_independently_of_the_transcript(self):
+        page = self.root / "page-1.png"
+        page.write_bytes(b"page")
+        small = FakeBackend(
+            candidate(
+                [("line", 0.9, box(0, 0)) for _ in range(ocr_runtime.MAX_BOXES)],
+                width=100,
+                height=100,
+            )
+        )
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+
+        with mock.patch.object(ocr_runtime, "MAX_PDF_OCR_GEOMETRY_BYTES", 1_000):
+            with self.assertRaisesRegex(ocr_runtime.OcrLimitError, "geometry limit"):
+                runtime.recognize_pages(
+                    ((1, page),),
+                    {"quality": "balanced", "language": "en", "includeLines": True},
+                )
+
+    def test_rotated_candidate_polygons_map_back_onto_the_original_raster(self):
+        # A 90 degree clockwise rotated candidate of a 100x50 image is 50x100.
+        self.assertEqual(
+            ocr_runtime._unrotated_polygon(((10, 20),), 90, 50, 100),
+            ((20, 40),),
+        )
+        self.assertEqual(
+            ocr_runtime._unrotated_polygon(((10, 20),), 180, 100, 50),
+            ((90, 30),),
+        )
+        self.assertEqual(
+            ocr_runtime._unrotated_polygon(((10, 20),), 270, 50, 100),
+            ((80, 10),),
+        )
+        self.assertEqual(ocr_runtime._source_rotation("rotation-90"), 90)
+        self.assertEqual(ocr_runtime._source_rotation("enhanced-original"), 0)
+
+    def test_pdf_mode_rejects_a_missing_output_directory(self):
+        small = FakeBackend(lambda path: candidate([("x", 0.9, box(0, 0))]))
+        runtime = self.runtime(RecordingFactory({("small", "unified"): small}))
+        missing = self.root / "no-such-dir"
+
+        with self.assertRaisesRegex(FileNotFoundError, "output directory"):
+            runtime.recognize_pages(
+                ((1, self.image),),
+                {
+                    "quality": "balanced",
+                    "language": "en",
+                    "pdfOutputDir": str(missing),
+                },
+            )
+
     def test_pdf_mode_accepts_only_rasterized_page_images(self):
         first = self.root / "page-1.png"
         second = self.root / "page-2.png"
@@ -1826,8 +1907,28 @@ class EntrypointTest(unittest.TestCase):
             },
         )
         runtime.recognize_pages.assert_called_once_with(
-            ((3, Path("/tmp/page-3.png")),),
+            ((3, Path("/tmp/page-3.png"), None),),
             {"quality": "best", "language": "ja"},
+        )
+
+    def test_pdf_page_argument_carries_the_raster_resolution(self):
+        runtime = mock.Mock()
+        runtime.recognize_pages.return_value = {"success": True, "text": "page", "pages": 1}
+        request = {
+            "protocolVersion": 1,
+            "requestId": "request-1",
+            "script": "ocr_pdf",
+            "args": [
+                json.dumps([{"page": 1, "path": "/tmp/page-1.png", "dpi": 150}]),
+                json.dumps({"quality": "balanced"}),
+            ],
+        }
+
+        ocr_runtime_entrypoint.process_request(request, runtime=runtime)
+
+        runtime.recognize_pages.assert_called_once_with(
+            ((1, Path("/tmp/page-1.png"), 150),),
+            {"quality": "balanced"},
         )
 
     def test_malformed_requests_are_bounded_well_formed_failures(self):

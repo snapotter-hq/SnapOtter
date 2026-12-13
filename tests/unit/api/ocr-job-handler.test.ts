@@ -129,6 +129,8 @@ beforeEach(() => {
     available: true,
     qualities: ["balanced", "best"],
     providers: ["CPUExecutionProvider"],
+    installedLanguages: [],
+    searchablePdf: true,
   });
   mocks.getAuthUser.mockReturnValue({ id: "user-1" });
   mocks.cancelSingleJobGuarded.mockResolvedValue(undefined);
@@ -1643,7 +1645,69 @@ describe("OCR PDF worker: searchable PDF output", () => {
     expect(mocks.assembleSearchablePdf).not.toHaveBeenCalled();
   });
 
-  it("refuses searchable PDF output on an accurate tier before OCR starts", async () => {
+  it("runs the accurate tier and stitches its page PDFs", async () => {
+    const scratchDir = scratch();
+    const pages = [
+      { page: 1, path: join(scratchDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(scratchDir, "ocr-page-2.pdf") },
+    ];
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 2,
+      pdfPages: pages,
+      engine: "rapidocr-onnx",
+      requestedQuality: "balanced",
+      actualQuality: "balanced",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    mocks.assembleSearchablePdf.mockImplementationOnce(async (_pages, outPath) => {
+      writeFileSync(outPath, "%PDF-1.4 accurate");
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "balanced", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.pdf",
+      contentType: "application/pdf",
+      resultPayload: { outputFormat: "pdf", pages: 2, actualQuality: "balanced" },
+    });
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({
+        outputFormat: "pdf",
+        pdfOutputDir: scratchDir,
+        quality: "balanced",
+      }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).toHaveBeenCalledWith(
+      pages,
+      join(scratchDir, "ocr-searchable.pdf"),
+      { signal: expect.anything() },
+    );
+  });
+
+  it("refuses an accurate searchable PDF when the installed pack predates the text layer", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: true,
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      installedLanguages: [],
+      searchablePdf: false,
+    });
     const data = {
       ...job(),
       toolId: "ocr-pdf",
@@ -1654,7 +1718,11 @@ describe("OCR PDF worker: searchable PDF output", () => {
 
     await expect(
       runAiPathToolJob(data, { path: pdf, size: statSync(pdf).size }, capCtx(scratch())),
-    ).rejects.toMatchObject({ statusCode: 400, code: "FEATURE_INCOMPATIBLE" });
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      code: "FEATURE_INCOMPATIBLE",
+      message: expect.stringContaining("Update it in Settings > AI Features"),
+    });
     expect(mocks.extractPdfText).not.toHaveBeenCalled();
   });
 });

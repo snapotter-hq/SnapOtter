@@ -2399,7 +2399,6 @@ export const th: TranslationKeys = {
       outputFormat: "รูปแบบผลลัพธ์",
       outputText: "ข้อความล้วน (.txt)",
       outputPdf: "PDF ที่ค้นหาได้",
-      outputPdfHint: "PDF ที่ค้นหาได้ต้องใช้คุณภาพเร็ว สลับไปที่เร็วหรือเลือกข้อความล้วน",
       submitPdf: "สร้าง PDF ที่ค้นหาได้",
       submitBatchPdf: "สร้าง PDF ที่ค้นหาได้ ({count} ไฟล์)",
       submit: "แยกข้อความ",

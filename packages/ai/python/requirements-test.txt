@@ -4,3 +4,6 @@
 # pure and protocol-level tests here also run on 3.11 and newer (verified on 3.14).
 pytest==9.1.0
 coverage==7.10.7
+# The accurate OCR text-layer writer (#5891) is tested against the same
+# PyMuPDF the OCR runtime bundle pins.
+PyMuPDF==1.27.2.3

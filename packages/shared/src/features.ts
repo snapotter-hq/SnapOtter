@@ -120,7 +120,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     description: "Extract text from images and PDFs",
     estimatedSize: "215-241 MiB",
     enablesTools: ["ocr", "ocr-pdf"],
-    smokeImports: ["rapidocr", "onnxruntime"],
+    smokeImports: ["rapidocr", "onnxruntime", "pymupdf"],
   },
   transcription: {
     id: "transcription",

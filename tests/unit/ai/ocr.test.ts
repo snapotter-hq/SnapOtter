@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sharp", () => ({
   default: vi.fn(() => ({
@@ -18,6 +21,7 @@ vi.mock("../../../packages/ai/src/tesseract.js", () => ({
 }));
 
 vi.mock("../../../packages/ai/src/tesseract-pdf.js", () => ({
+  MAX_SEARCHABLE_PDF_BYTES: 64 * 1024 * 1024,
   preparePdfOcrPages: vi.fn(),
   runTesseractPdf: vi.fn(),
 }));
@@ -26,11 +30,11 @@ import sharp from "sharp";
 import {
   extractPdfText,
   extractText,
-  SEARCHABLE_PDF_FAST_ONLY,
+  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
 } from "../../../packages/ai/src/ocr.js";
 import { runOcrRuntime } from "../../../packages/ai/src/ocr-runtime-dispatcher.js";
 import { runAdaptiveTesseract } from "../../../packages/ai/src/tesseract.js";
-import { runTesseractPdf } from "../../../packages/ai/src/tesseract-pdf.js";
+import { preparePdfOcrPages, runTesseractPdf } from "../../../packages/ai/src/tesseract-pdf.js";
 
 const INPUT = Buffer.from("image");
 
@@ -589,6 +593,18 @@ describe("extractText error and progress behavior", () => {
 });
 
 describe("extractPdfText searchable PDF output", () => {
+  const dirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  function outputDir(): string {
+    const dir = mkdtempSync(join(tmpdir(), "ocr-pdf-pages-"));
+    dirs.push(dir);
+    return dir;
+  }
+
   it("forwards the page-PDF options to the Fast Tesseract runner", async () => {
     const pdfPages = [
       { page: 1, path: "/tmp/out/ocr-page-1.pdf" },
@@ -617,19 +633,98 @@ describe("extractPdfText searchable PDF output", () => {
     expect(result).toMatchObject({ pages: 2, pdfPages, actualQuality: "fast" });
   });
 
-  it("refuses searchable PDF output on the accurate tiers without calling the runtime", async () => {
+  it("asks the accurate runtime for page PDFs and returns them in page order", async () => {
+    const dir = outputDir();
+    const first = join(dir, "ocr-page-1.pdf");
+    const second = join(dir, "ocr-page-2.pdf");
+    writeFileSync(first, "%PDF-1.4 one");
+    writeFileSync(second, "%PDF-1.4 two");
+    vi.mocked(preparePdfOcrPages).mockResolvedValueOnce({
+      pages: [
+        { page: 1, path: join(dir, "page-1.png"), dpi: 300 },
+        { page: 2, path: join(dir, "page-2.png"), dpi: 200 },
+      ],
+      totalPages: 2,
+      remainingTimeoutMs: () => 60_000,
+      cleanup: vi.fn(),
+    });
+    vi.mocked(runOcrRuntime).mockResolvedValueOnce(
+      runtimeResponse({
+        success: true,
+        text: "--- Page 1 ---\n\none\n\n--- Page 2 ---\n\ntwo",
+        pages: 2,
+        engine: "rapidocr-onnx",
+        requestedQuality: "balanced",
+        actualQuality: "balanced",
+        device: "cpu",
+        provider: "CPUExecutionProvider",
+        degraded: false,
+        warnings: [],
+        modelVersion: "PP-OCRv6-small",
+        pdfPages: [
+          { page: 2, path: second },
+          { page: 1, path: first },
+        ],
+      }),
+    );
+
+    const result = await extractPdfText("/tmp/job/scan.pdf", {
+      quality: "balanced",
+      outputFormat: "pdf",
+      pdfOutputDir: dir,
+    });
+
+    const settings = JSON.parse(vi.mocked(runOcrRuntime).mock.calls[0][1][1]) as Record<
+      string,
+      unknown
+    >;
+    expect(settings).toMatchObject({ includeLines: true, pdfOutputDir: dir });
+    expect(result.pdfPages).toEqual([
+      { page: 1, path: first },
+      { page: 2, path: second },
+    ]);
+    expect(result.actualQuality).toBe("balanced");
+  });
+
+  it("rejects an accurate page PDF outside the requested output directory", async () => {
+    const dir = outputDir();
+    const outsideDir = mkdtempSync(join(tmpdir(), "ocr-pdf-outside-"));
+    dirs.push(outsideDir);
+    const outside = join(outsideDir, "page.pdf");
+    writeFileSync(outside, "%PDF-1.4");
+    vi.mocked(preparePdfOcrPages).mockResolvedValueOnce({
+      pages: [{ page: 1, path: join(dir, "page-1.png"), dpi: 300 }],
+      totalPages: 1,
+      remainingTimeoutMs: () => 60_000,
+      cleanup: vi.fn(),
+    });
+    vi.mocked(runOcrRuntime).mockResolvedValueOnce(
+      runtimeResponse({
+        success: true,
+        text: "--- Page 1 ---\n\none",
+        pages: 1,
+        engine: "rapidocr-onnx",
+        requestedQuality: "balanced",
+        actualQuality: "balanced",
+        device: "cpu",
+        provider: "CPUExecutionProvider",
+        degraded: false,
+        warnings: [],
+        modelVersion: "PP-OCRv6-small",
+        pdfPages: [{ page: 1, path: outside }],
+      }),
+    );
+
     await expect(
       extractPdfText("/tmp/job/scan.pdf", {
         quality: "balanced",
         outputFormat: "pdf",
-        pdfOutputDir: "/tmp/out",
+        pdfOutputDir: dir,
       }),
-    ).rejects.toMatchObject({
-      isToolInputError: true,
-      code: "FEATURE_INCOMPATIBLE",
-      message: SEARCHABLE_PDF_FAST_ONLY,
-    });
-    expect(runOcrRuntime).not.toHaveBeenCalled();
-    expect(runTesseractPdf).not.toHaveBeenCalled();
+    ).rejects.toMatchObject({ code: "PDF_OCR_PAGE_MISMATCH", statusCode: 500 });
+  });
+
+  it("keeps the accurate worker message for a pack without text-layer support", () => {
+    expect(SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK).toContain("Update it in Settings > AI Features");
   });
 });

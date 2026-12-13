@@ -220,6 +220,7 @@ describe("OCR v3 runtime artifact contract", () => {
       expect(lines.some((line) => /^rapidocr==3\.9\.1\b/.test(line))).toBe(true);
       expect(lines.some((line) => /^onnxruntime==1\.20\.1\b/.test(line))).toBe(true);
       expect(lines.some((line) => /^pillow==13\.0\.0\b/.test(line))).toBe(true);
+      expect(lines.some((line) => /^pymupdf==1\.27\.2\.3\b/.test(line))).toBe(true);
       expect(lines.some((line) => /^pillow==12\.3\.0\b/.test(line))).toBe(false);
       expect(lines.some((line) => /^protobuf==5\.29\.6\b/.test(line))).toBe(true);
       expect(lines.some((line) => /^urllib3==2\.8\.0\b/.test(line))).toBe(true);
@@ -323,6 +324,8 @@ describe("OCR v3 runtime artifact contract", () => {
     expect(buildScript).toContain("--no-deps");
     expect(buildScript).toContain("ocr_runtime.py");
     expect(buildScript).toContain("ocr_runner.py");
+    expect(buildScript).toContain("ocr_pdf_layer.py");
+    expect(buildScript).toContain('"searchablePdf": True');
     expect(buildScript).toContain('"files"');
     expect(buildScript).toContain('"expandedSize"');
     expect(buildScript).toContain('"pythonPath"');
@@ -377,6 +380,7 @@ describe("OCR v3 runtime artifact contract", () => {
       "LICENSE",
       "packages/ai/python/ocr_runtime.py",
       "packages/ai/python/ocr_runtime_entrypoint.py",
+      "packages/ai/python/ocr_pdf_layer.py",
     ]) {
       expect(existsSync(join(root, path)), `${path} is missing`).toBe(true);
     }

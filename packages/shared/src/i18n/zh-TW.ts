@@ -2138,7 +2138,6 @@ export const zhTW: TranslationKeys = {
       outputFormat: "輸出格式",
       outputText: "純文字（.txt）",
       outputPdf: "可搜尋PDF",
-      outputPdfHint: "可搜尋PDF需要快速品質。請切換到快速，或選擇純文字。",
       submitPdf: "建立可搜尋PDF",
       submitBatchPdf: "建立可搜尋PDF（{count}個檔案）",
       submit: "擷取文字",

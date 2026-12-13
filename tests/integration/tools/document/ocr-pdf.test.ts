@@ -219,11 +219,13 @@ describe("ocr-pdf", () => {
     );
   });
 
-  it("rejects searchable-PDF output on an accurate tier before queueing", async () => {
+  it("asks for a pack update when an accurate tier cannot draw a text layer", async () => {
     mocks.getOcrRuntimeCapability.mockReturnValue({
       available: true,
       qualities: ["balanced", "best"],
       providers: ["CPUExecutionProvider"],
+      installedLanguages: [],
+      searchablePdf: false,
     });
     const { body, contentType } = createMultipartPayload([
       {
@@ -248,12 +250,53 @@ describe("ocr-pdf", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(501);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_INCOMPATIBLE",
-      error: expect.stringContaining("Fast OCR"),
+      requestedQuality: "best",
+      compatibilityReason: "ocr-pack-update-required",
+      guidance: expect.stringContaining("Update the Accurate OCR pack"),
     });
     expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+  });
+
+  it("queues searchable-PDF output on an accurate tier when the pack supports it", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: true,
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      installedLanguages: [],
+      searchablePdf: true,
+    });
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "test.pdf",
+        contentType: "application/pdf",
+        content: PDF,
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ quality: "balanced", pages: "1", outputFormat: "pdf" }),
+      },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/pdf/ocr-pdf",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode).toBe(202);
+    expect(mocks.enqueueToolJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({ quality: "balanced", outputFormat: "pdf" }),
+      }),
+    );
   });
 
   // -- Auth gate --
