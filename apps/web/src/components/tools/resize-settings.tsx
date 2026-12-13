@@ -16,6 +16,7 @@ import { HintIcon } from "@/components/common/hint-icon";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { largestRatioBox, pairedDimension, RESIZE_RATIO_PRESETS } from "@/lib/aspect-ratio";
@@ -887,6 +888,7 @@ export function ResizeSettings() {
     setSettings(newSettings);
     setIsContentAware(!!newSettings.contentAware);
   }, []);
+  const { applyKey } = useToolPresetBridge("resize", settings, handleSettingsChange);
 
   const active = isContentAware ? contentAwareResize : standardResize;
   const { processFiles, processAllFiles, processing, error, downloadUrl, progress } = active;
@@ -974,7 +976,7 @@ export function ResizeSettings() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <ResizeControls onChange={handleSettingsChange} />
+      <ResizeControls key={applyKey} settings={settings} onChange={handleSettingsChange} />
 
       {/* Error */}
       {error && <p className="text-xs text-destructive-ink">{error}</p>}

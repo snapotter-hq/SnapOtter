@@ -166,6 +166,18 @@ interface DemoUserFile {
   createdAt: string;
 }
 
+interface DemoToolPreset {
+  id: string;
+  toolId: string;
+  name: string;
+  settings: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Session-only, like the rest of the demo's writable state. */
+const demoToolPresets: DemoToolPreset[] = [];
+
 const db: {
   users: DemoUser[];
   teams: DemoTeam[];
@@ -1226,6 +1238,48 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
 
   if (path.startsWith("/api/v1/pipelines") && method === "POST") {
     return json({ error: DEMO_DISABLED_MESSAGE }, 403);
+  }
+
+  /* ---- saved tool presets (in memory for the session) ---- */
+
+  if (path === "/api/v1/tool-presets" && method === "GET") {
+    const toolId = query.get("toolId");
+    return json({ presets: demoToolPresets.filter((preset) => preset.toolId === toolId) });
+  }
+
+  if (path === "/api/v1/tool-presets" && method === "POST") {
+    const create = parseBody(body);
+    const now = new Date().toISOString();
+    const preset = {
+      id: nextId("preset"),
+      toolId: String(create.toolId ?? ""),
+      name: String(create.name ?? ""),
+      settings: (create.settings as Record<string, unknown>) ?? {},
+      createdAt: now,
+      updatedAt: now,
+    };
+    demoToolPresets.push(preset);
+    return json({ preset }, 201);
+  }
+
+  const presetMatch = path.match(/^\/api\/v1\/tool-presets\/([^/]+)$/);
+  if (presetMatch && method === "PATCH") {
+    const preset = demoToolPresets.find((row) => row.id === presetMatch[1]);
+    if (!preset) return json({ error: "Preset not found" }, 404);
+    const update = parseBody(body);
+    if (typeof update.name === "string") preset.name = update.name;
+    if (update.settings && typeof update.settings === "object") {
+      preset.settings = update.settings as Record<string, unknown>;
+    }
+    preset.updatedAt = new Date().toISOString();
+    return json({ preset });
+  }
+
+  if (presetMatch && method === "DELETE") {
+    const index = demoToolPresets.findIndex((row) => row.id === presetMatch[1]);
+    if (index === -1) return json({ error: "Preset not found" }, 404);
+    demoToolPresets.splice(index, 1);
+    return json({ ok: true });
   }
 
   // Remaining admin-only mutating endpoints (support bundle, feature import,
