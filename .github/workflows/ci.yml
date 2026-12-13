@@ -552,14 +552,15 @@ jobs:
           # A fleet runner is long-lived and shared, so a cancelled run would
           # leak its Postgres and Redis containers without the reaper (#4965).
           TESTCONTAINERS_RYUK_DISABLED: ${{ runner.environment == 'github-hosted' && 'true' || 'false' }}
-          # caire's default budget is max(120s, 10s per megapixel). The 12 MP
-          # stress fixture pre-resizes to a 3 MP width-only carve that takes
-          # ~81s on the fleet host and more than the 120s floor on a 4-vCPU
-          # hosted runner, where the job then retries and never settles inside
-          # the test's window (#4444). 80s per megapixel lifts that budget to
-          # 240s so the carve finishes on slow hardware. Small images stay on
-          # the 120s floor.
-          CONTENT_AWARE_TIMEOUT_S_PER_MP: "80"
+          # caire's budget is max(120s, 20s per source megapixel). The 12 MP
+          # stress fixture is a width-only carve that takes ~81s on the fleet
+          # host and more than the 120s floor on a 4-vCPU hosted runner, where
+          # the job then retries and never settles inside the test's window
+          # (#4444). 20s per *source* megapixel lifts that budget to 240s, the
+          # same ceiling the old 80s-per-carved-megapixel value produced, so
+          # the carve finishes on slow hardware inside the test's 270s window
+          # (#6137). Small images stay on the 120s floor.
+          CONTENT_AWARE_TIMEOUT_S_PER_MP: "20"
 
   test-integration-result:
     # Single gate job for branch protection so changing the shard count (or

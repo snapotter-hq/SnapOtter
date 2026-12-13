@@ -121,12 +121,13 @@ describe("PR integration shard optional engines", () => {
 
   it("gives the content-aware stress fixture a caire budget its engine can meet", () => {
     // The 12 MP stress fixture becomes a 3 MP width-only carve, and caire's
-    // default max(120s, 10s per megapixel) is the 120s floor there. It needs
-    // more than that on a 4-vCPU hosted runner, so the shard raises the
-    // documented per-megapixel budget (#4444) instead of letting the test
-    // flake or skipping it.
+    // default max(120s, 80s per source megapixel) would be 960s. It needs more
+    // than the old 120s floor on a 4-vCPU hosted runner, but the test window
+    // is 270s, so the shard lowers the documented per-source-megapixel budget
+    // to keep the engine's 240s ceiling inside the window (#4444, #6137)
+    // instead of letting the test flake or skipping it.
     const run = steps().find((step) => /vitest run tests\/integration\//.test(script(step)));
-    expect(run?.env?.CONTENT_AWARE_TIMEOUT_S_PER_MP, "the shard's caire budget").toBe("80");
+    expect(run?.env?.CONTENT_AWARE_TIMEOUT_S_PER_MP, "the shard's caire budget").toBe("20");
   });
 
   it("checks every engine on the runner, not only where it installed it", () => {

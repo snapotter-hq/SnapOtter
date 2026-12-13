@@ -5,10 +5,10 @@ import { loadEnv } from "../../../apps/api/src/lib/env.js";
 // multiplier were hardcoded. Both are env vars now, with the old values as
 // defaults and 0 meaning unlimited.
 describe("content-aware resize limits", () => {
-  it("defaults to the old 25 MP cap and 10 s per megapixel", () => {
+  it("defaults to the 25 MP cap and 80 s per source megapixel (#6137)", () => {
     const env = loadEnv({});
     expect(env.CONTENT_AWARE_MAX_PIXELS).toBe(25_000_000);
-    expect(env.CONTENT_AWARE_TIMEOUT_S_PER_MP).toBe(10);
+    expect(env.CONTENT_AWARE_TIMEOUT_S_PER_MP).toBe(80);
   });
 
   it("parses raised values", () => {
@@ -35,7 +35,7 @@ describe("content-aware resize limits", () => {
       CONTENT_AWARE_TIMEOUT_S_PER_MP: "  ",
     });
     expect(env.CONTENT_AWARE_MAX_PIXELS).toBe(25_000_000);
-    expect(env.CONTENT_AWARE_TIMEOUT_S_PER_MP).toBe(10);
+    expect(env.CONTENT_AWARE_TIMEOUT_S_PER_MP).toBe(80);
   });
 
   it("rejects a negative value at boot", () => {

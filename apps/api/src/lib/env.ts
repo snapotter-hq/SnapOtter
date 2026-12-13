@@ -324,8 +324,9 @@ const validatedEnvSchema = z
     CONTENT_AWARE_MAX_PIXELS: z.coerce.number().int().min(0).default(25_000_000),
     // Seconds added to caire's timeout per source megapixel, with a 120 s
     // floor. 0 removes the per-image timeout; JOB_TIMEOUT_LONG_S still bounds
-    // the job.
-    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(10),
+    // the job. caire recomputes its energy map per seam, so a deep carve on a
+    // slow host needs far more than the old 10 s/MP (#6137).
+    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(80),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
