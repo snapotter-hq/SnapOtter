@@ -259,6 +259,48 @@ export const userFiles = pgTable(
   (table) => [index("user_files_deleted_at_idx").on(table.deletedAt)],
 );
 
+/**
+ * One result exposed by an unauthenticated share link. The raw link token and
+ * the optional password are never stored: the columns hold scrypt and SHA-256
+ * digests, so a database read is not a working link or a working password.
+ *
+ * `jobId` cascades with the job row, and `expiresAt` is clamped to the job's
+ * retention deadline at creation, so a share can never outlive the bytes it
+ * serves or keep them alive. `accessTokenHash` holds the one-time grant issued
+ * after a correct password, and `failedAttempts`/`lockedUntil` are the per-link
+ * brute-force lockout.
+ */
+export const resultShares = pgTable(
+  "result_shares",
+  {
+    id: text("id").primaryKey(),
+    tokenHash: text("token_hash").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    filename: text("filename").notNull(),
+    passwordHash: text("password_hash"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    failedAttempts: integer("failed_attempts").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    accessTokenHash: text("access_token_hash"),
+    accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("result_shares_token_hash_idx").on(table.tokenHash),
+    index("result_shares_user_id_idx").on(table.userId),
+    index("result_shares_job_id_idx").on(table.jobId),
+    index("result_shares_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
 export const userPreferences = pgTable(
   "user_preferences",
   {

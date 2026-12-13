@@ -336,6 +336,25 @@ describe.each(["", "/snapotter", "/apps/snapotter"])("deployment at '%s'", (base
     }
   });
 
+  it("keeps shared result pages out of indexes and strips the referrer", async () => {
+    config.BASE_PATH = basePath;
+    const app = Fastify({ rewriteUrl: (request) => stripBasePath(request.url ?? "/", basePath) });
+    await registerStatic(app, root);
+    try {
+      const shared = await app.inject(`${basePath}/s/share-token`);
+      expect(shared.statusCode).toBe(200);
+      expect(shared.headers["x-robots-tag"]).toBe("noindex, nofollow");
+      expect(shared.headers["referrer-policy"]).toBe("no-referrer");
+
+      const normal = await app.inject(`${basePath}/image/resize`);
+      expect(normal.statusCode).toBe(200);
+      expect(normal.headers["x-robots-tag"]).toBeUndefined();
+      expect(normal.headers["referrer-policy"]).toBeUndefined();
+    } finally {
+      await app.close();
+    }
+  });
+
   it("404s missing assets after the prefix is stripped, and keeps the shell for deep links (#1275)", async () => {
     config.BASE_PATH = basePath;
     const app = Fastify({ rewriteUrl: (request) => stripBasePath(request.url ?? "/", basePath) });

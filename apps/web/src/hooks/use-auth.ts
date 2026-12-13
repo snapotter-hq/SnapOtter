@@ -285,6 +285,12 @@ export function useAuth() {
   }, []);
 
   const hasPermission = (permission: string) => state.permissions.includes(permission);
+  // Result sharing needs an accountable owner. A restricted anonymous role has
+  // none, whether auth is off or optional and nobody has signed in (#778, #132).
+  const sharingEnabled =
+    state.authEnabled && (!state.authOptional || state.isAuthenticated)
+      ? true
+      : state.role === "admin";
 
-  return { ...state, hasPermission };
+  return { ...state, sharingEnabled, hasPermission };
 }

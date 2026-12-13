@@ -16,6 +16,7 @@ import {
   FileText,
   FolderPlus,
   RotateCcw,
+  Share2,
   Workflow,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -53,6 +54,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
 import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
+import { ShareResultDialog } from "./share-result-dialog";
 
 /** Tools whose primary output is text/data, not a downloadable file. */
 const DATA_OUTPUT_TOOLS = new Set([
@@ -99,6 +101,39 @@ function warningCopy(warning: string, t: TranslationKeys): string {
     : warning;
 }
 
+/**
+ * The download URL is the only result handle the panel carries. A server
+ * result is `/api/v1/download/<jobId>/<filename>` (possibly behind BASE_PATH),
+ * which is exactly the pair a share link needs. A blob URL (the client-side
+ * batch ZIP) has no server object to share, so it returns null.
+ */
+function parseShareTarget(downloadUrl: string | null): { jobId: string; filename: string } | null {
+  if (!downloadUrl) return null;
+  let path = downloadUrl;
+  try {
+    path = new URL(
+      downloadUrl,
+      typeof window === "undefined" ? "http://localhost" : window.location.origin,
+    ).pathname;
+  } catch {
+    return null;
+  }
+  const marker = "/api/v1/download/";
+  const at = path.indexOf(marker);
+  if (at === -1) return null;
+  const rest = path.slice(at + marker.length);
+  const slash = rest.indexOf("/");
+  if (slash <= 0) return null;
+  const jobId = rest.slice(0, slash);
+  const encoded = rest.slice(slash + 1);
+  if (!encoded || encoded.includes("/")) return null;
+  try {
+    return { jobId, filename: decodeURIComponent(encoded) };
+  } catch {
+    return null;
+  }
+}
+
 interface ReviewPanelProps {
   filename: string;
   fileSize: number | null;
@@ -133,7 +168,7 @@ export function ReviewPanel({
   warnings,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
-  const { libraryEnabled } = useAuth();
+  const { libraryEnabled, sharingEnabled } = useAuth();
   const navigate = useNavigate();
   const settingsLoaded = useSettingsStore((s) => s.loaded);
   const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
@@ -141,6 +176,8 @@ export function ReviewPanel({
   const featureBundles = useFeaturesStore((s) => s.bundles) ?? [];
   const processing = useFileStore((s) => s.processing);
   const [handoffTarget, setHandoffTarget] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareTarget = useMemo(() => parseShareTarget(downloadUrl), [downloadUrl]);
   const chainSteps = useToolChainStore((s) => s.steps);
   const chainPromptDismissed = useToolChainStore((s) => s.promptDismissed);
 
@@ -530,6 +567,26 @@ export function ReviewPanel({
         </div>
       )}
       <CopyFeedback status={copyStatus} nonce={copyNonce} />
+
+      {/* One public link for this one result, when the instance allows it. */}
+      {sharingEnabled && shareTarget && (
+        <button
+          type="button"
+          data-testid="share-result-button"
+          onClick={() => setShareOpen(true)}
+          className="w-full py-2 rounded-lg border border-border text-foreground hover:bg-muted text-xs font-medium flex items-center justify-center gap-1.5"
+        >
+          <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t.resultShare.button}
+        </button>
+      )}
+      {shareOpen && shareTarget && (
+        <ShareResultDialog
+          jobId={shareTarget.jobId}
+          filename={shareTarget.filename}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
 
       {/* Another pass on this result without a download and re-upload (#5411) */}
       {canUseAsInput && (

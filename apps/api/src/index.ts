@@ -116,6 +116,7 @@ import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { registerShareRoutes } from "./routes/shares.js";
 import { registerSignPdfHandoff } from "./routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "./routes/teams.js";
 import { toolPresetRoutes } from "./routes/tool-presets.js";
@@ -749,6 +750,7 @@ app.get("/api/v1/readyz", async (_request, reply) => {
 
 // Cancel a job (authenticated; owner or files:all only)
 registerJobRoutes(app);
+registerShareRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {

@@ -50,6 +50,8 @@ export const CORE_AUDIT_EVENTS = [
   "TOOL_EXECUTED",
   "BATCH_EXECUTED",
   "PIPELINE_EXECUTED",
+  "RESULT_SHARE_CREATED",
+  "RESULT_SHARE_REVOKED",
 ] as const;
 
 export type CoreAuditEvent = (typeof CORE_AUDIT_EVENTS)[number];
