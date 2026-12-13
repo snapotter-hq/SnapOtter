@@ -20672,6 +20672,287 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/sign-pdf/handoff:
+    post:
+      operationId: createSignPdfHandoff
+      tags:
+        - PDF
+      summary: Tạo chuyển giao chữ ký
+      description: Tạo liên kết ký trên thiết bị di động một lần cho công việc ký trên máy tính để bàn. Liên kết sẽ hết hạn sau năm phút và không mang theo gì ngoài chữ ký mà nó nhận được.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: ID công việc ký trên máy tính để bàn mà liên kết được liên kết với
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '201':
+          description: Đã tạo phiên chuyển giao
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessionId
+                  - token
+                  - mobilePath
+                  - expiresAt
+                properties:
+                  sessionId:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                  mobilePath:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                sessionId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                mobilePath: /sign/6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Thiếu hoặc không hợp lệ jobId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+  /api/v1/tools/pdf/sign-pdf/handoff/{sessionId}:
+    get:
+      operationId: getSignPdfHandoff
+      tags:
+        - PDF
+      summary: Nhận trạng thái chuyển giao chữ ký
+      description: Kiểm tra phiên chuyển giao bằng phiên riêng của máy tính để bàn. Yêu cầu đầu tiên tìm thấy chữ ký sẽ sử dụng nó, vì vậy chữ ký có thể đọc được một lần.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID phiên chuyển giao được trả về khi tạo
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        - name: jobId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: ID công việc ký trên máy tính để bàn mà phiên này bị ràng buộc
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Trạng thái bàn giao
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - ready
+                  signature:
+                    type: string
+                    description: Chữ ký PNG dưới dạng data URL, chỉ xuất hiện khi trạng thái sẵn sàng
+                  jobId:
+                    type: string
+                    description: ID công việc ký trên máy tính để bàn, chỉ hiển thị khi trạng thái sẵn sàng
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Thiếu hoặc không hợp lệ jobId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Không tìm thấy phiên ký
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Phiên ký đã hết hạn hoặc chữ ký đã được gửi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}:
+    get:
+      operationId: getSignPdfHandoffLink
+      tags:
+        - PDF
+      summary: Kiểm tra liên kết bàn giao chữ ký
+      description: Không cần xác thực. Điện thoại kiểm tra xem link đã quét có còn hoạt động hay không. Mã thông báo là toàn bộ khả năng, nó không tiếp cận dữ liệu nào khác và có giá trị một lần trong năm phút.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Mã thông báo chuyển giao từ liên kết QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      responses:
+        '200':
+          description: Trạng thái liên kết
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - used
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Liên kết không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy liên kết
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Liên kết đã hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}/signature:
+    post:
+      operationId: uploadSignPdfHandoffSignature
+      tags:
+        - PDF
+      summary: Tải lên chữ ký cho liên kết bàn giao
+      description: Không cần xác thực. Tải lên một chữ ký PNG cho phiên của liên kết, tối đa 1 MB. Một liên kết chấp nhận một lần tải lên và máy tính để bàn sẽ đọc nó một lần.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Mã thông báo chuyển giao từ liên kết QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Chữ ký PNG, tối đa 1 MB
+            example:
+              file: signature.png
+      responses:
+        '200':
+          description: Đã lưu trữ chữ ký
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: Hình ảnh chữ ký bị thiếu hoặc không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy liên kết
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Liên kết đã được sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Liên kết đã hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: Chữ ký phải là PNG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/tools/image/jpg-to-png:
     post:
       operationId: jpgToPngTool
@@ -35448,6 +35729,38 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 952e328ff1d5
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
+      sourceHash: 61c5c3360bcc
+      provenance: machine
+      outputHash: a874501b712a
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.description:
+      sourceHash: 6458da1c9f15
+      provenance: machine
+      outputHash: da8665924833
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.summary:
+      sourceHash: 4ebfabb99938
+      provenance: machine
+      outputHash: 5c1da99b2a18
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.description:
+      sourceHash: 404a1cd16cc9
+      provenance: machine
+      outputHash: 0b20239c13c8
+    paths./api/v1/sign-pdf-handoff/{token}.get.summary:
+      sourceHash: b327cff975dc
+      provenance: machine
+      outputHash: 5db6454246bd
+    paths./api/v1/sign-pdf-handoff/{token}.get.description:
+      sourceHash: 4b6b73df4677
+      provenance: machine
+      outputHash: 254df6c7bc91
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.summary:
+      sourceHash: bf2315475f95
+      provenance: machine
+      outputHash: 79e2c04861b6
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.description:
+      sourceHash: b6b8952df7bb
+      provenance: machine
+      outputHash: c0d810d9a9d2
     paths./api/v1/tools/image/jpg-to-png.post.summary:
       sourceHash: 2b455c24e59e
       provenance: machine
@@ -43776,6 +44089,110 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: b37c5ac0ab61
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: bffb622ce5f5
+      provenance: machine
+      outputHash: c32becacc1a9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/201/description:
+      sourceHash: 596887ca64d7
+      provenance: machine
+      outputHash: 65324c80d6ed
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: b5d38e05afc0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/0/description:
+      sourceHash: c262abef4480
+      provenance: machine
+      outputHash: 33ba5d2dc34d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/1/description:
+      sourceHash: 602a07b6c6dc
+      provenance: machine
+      outputHash: 246ac23ec2d9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/description:
+      sourceHash: fcbeae481e10
+      provenance: machine
+      outputHash: 3b555f318769
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/signature/description:
+      sourceHash: d525438ee43f
+      provenance: machine
+      outputHash: 5c0c3b14e21a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 5c5507c63810
+      provenance: machine
+      outputHash: aa93acf3b9af
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: b5d38e05afc0
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/404/description:
+      sourceHash: 3154363a99b8
+      provenance: machine
+      outputHash: fbfc833a975a
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/410/description:
+      sourceHash: f4fe1100f416
+      provenance: machine
+      outputHash: 4979da35e326
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 7db6cf27460a
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/200/description:
+      sourceHash: 23a039f8c6aa
+      provenance: machine
+      outputHash: fc8a297ce55a
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/400/description:
+      sourceHash: 925893a29862
+      provenance: machine
+      outputHash: a2d958584e1b
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 72cdcd12437e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: 488b1c7bc895
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 7db6cf27460a
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 1d28383d1292
+      provenance: machine
+      outputHash: 664ff1928f6b
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/200/description:
+      sourceHash: b5e59e6adb66
+      provenance: machine
+      outputHash: cb9bd1fefc2b
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/400/description:
+      sourceHash: 63e5790b9f12
+      provenance: machine
+      outputHash: ca9ec619b983
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 72cdcd12437e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/409/description:
+      sourceHash: 9db371dcbef2
+      provenance: machine
+      outputHash: 82eabab2146f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: 488b1c7bc895
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/415/description:
+      sourceHash: 71a3b85f5f95
+      provenance: machine
+      outputHash: bfd482bb4159
     ptr:/paths/~1api~1v1~1tools~1image~1jpg-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 0f21a00ef76a
       provenance: machine

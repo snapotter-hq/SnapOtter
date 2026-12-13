@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: f4eb877b6ade
+i18n_output_hash: 201fbd651f34
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` 取值为 `queued`、`processing`、`completed`、`failed` 或 `canceled` 之一。失败的作业包含 `error.message`，有错误码时还包含 `error.code`。已取消的作业仍可能带有部分 `result`，例如已完成文件的 ZIP，因此只要存在 `result` 就应读取。 进度流会把同一个作业报告为带相同 `result` 的 `status: "completed"`（参见[进度跟踪](#progress-tracking)），因此需要知道批处理是否被取消时，请在这里读取 `status`，而不是从流中读取。
+
+## 签名交接 {#signature-handoff}
+
+`sign-pdf` 工具可以从手机获取签名。为签名作业创建交接会话，将 `/sign/<token>` 渲染为 QR 码，然后轮询，直到手机上传 PNG。桌面路由需要会话令牌；两条公共路由仅使用切换令牌。
+
+| 方法 | 路径 | 访问权限 | 说明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | 需身份验证 | 从 `jobId` 创建会话。使用 `201` 返回会话 ID、令牌、移动路径和过期时间。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | 需身份验证 | 检查会话。返回 `pending` 状态，或带有签名的 `ready`。只有检查同一作业的创建者才能读取它。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | 公开 | 电话会检查链接。返回 `pending` 或 `used` 状态和到期时间。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | 公开 | 上传一个 PNG 签名，最大 1 MB。返回`{"ok":true}`。 |
+
+令牌是手机获得的全部功能。它有效一次，五分钟后过期，并且不会到达任何文档、作业行或用户数据。一个链接接受一次上传；找到签名的第一个轮询会消耗它。 `404` 表示该链接从未存在过，`409` 表示该链接已被使用，而 `410` 表示该链接已过期。非 PNG 上传获得 `415`，丢失或无效的图像获得 `400`，上传超过 1 MB 获得 `413`。这些路由没有设置每条路由的速率限制；全局限制器仍然适用。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## 文件库 {#file-library}
 

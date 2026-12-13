@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: f24ef0a02ac6
+i18n_output_hash: ac72dd3a15d0
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent. Le flux de progression signale cette même tâche comme `status: "completed"` avec le même `result` (voir [Suivi de la progression](#progress-tracking)), donc lisez `status` ici, pas dans le flux, lorsque vous devez savoir si le lot a été annulé.
+
+## Transfert de signature {#signature-handoff}
+
+L'outil `sign-pdf` peut prendre une signature à partir d'un téléphone. Créez une session de transfert pour la tâche de signature, affichez `/sign/<token>` sous forme de code QR et interrogez jusqu'à ce que le téléphone télécharge un PNG. Les routes de bureau ont besoin du jeton de session ; les deux routes publiques n'empruntent que le jeton de transfert.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Créez une session à partir d'un `jobId`. Renvoie l'ID de session, le jeton, le chemin mobile et l'expiration avec `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Vérifiez la séance. Renvoie un statut `pending`, ou `ready` avec la signature. Seul le créateur vérifiant le même travail peut le lire. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | Le téléphone vérifie le lien. Renvoie le statut `pending` ou `used` et l'expiration. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Téléchargez une signature PNG, jusqu'à 1 Mo. Renvoie `{"ok":true}`. |
+
+Le jeton représente l’ensemble des capacités dont dispose le téléphone. Il est valide une fois, expire au bout de cinq minutes et n'atteint aucun document, ligne de tâche ou donnée utilisateur. Un lien accepte un téléchargement ; le premier sondage qui trouve la signature la consomme. `404` signifie que le lien n'a jamais existé, `409` signifie qu'il a déjà été utilisé et `410` signifie qu'il a expiré. Un téléchargement non PNG obtient `415`, une image manquante ou invalide obtient `400` et un téléchargement de plus de 1 Mo obtient `413`. Ces itinéraires ne fixent aucune limite de tarif par itinéraire ; le limiteur global s'applique toujours.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Bibliothèque de fichiers {#file-library}
 

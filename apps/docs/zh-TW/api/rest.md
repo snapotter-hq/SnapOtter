@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: b1acbb09d540
+i18n_output_hash: 45fb7f0a9ba8
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。失敗的工作會包含 `error.message`，有錯誤代碼時也會包含 `error.code`。已取消的工作仍可能帶有部分 `result`，例如已完成檔案的 ZIP，因此只要有 `result` 就應讀取。 進度串流會把同一個工作回報為帶相同 `result` 的 `status: "completed"`（參見[進度追蹤](#progress-tracking)），因此需要知道批次工作是否被取消時，請在這裡讀取 `status`，而不是從串流讀取。
+
+## 簽章移交 {#signature-handoff}
+
+`sign-pdf` 工具可以從手機取得簽章。為簽署作業建立移交工作階段，將 `/sign/<token>` 渲染成 QR 碼，並持續檢查，直到手機上傳 PNG。桌面路由需要工作階段權杖；兩個公開路由只使用移交權杖。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | 以 `jobId` 建立工作階段。以 `201` 回傳工作階段 ID、權杖、行動路徑與到期時間。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | 檢查工作階段。回傳 `pending` 狀態，或附帶簽章的 `ready`。只有檢查同一作業的建立者可以讀取。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 手機會檢查連結。回傳 `pending` 或 `used` 狀態與到期時間。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 上傳一個最大 1 MB 的 PNG 簽章。回傳 `{"ok":true}`。 |
+
+權杖就是手機取得的全部能力。它只能使用一次，五分鐘後到期，且不會觸及任何文件、作業資料列或使用者資料。每個連結只接受一次上傳；第一個找到簽章的檢查會取走它。`404` 表示連結從未存在，`409` 表示連結已使用，`410` 表示連結已到期。非 PNG 上傳會得到 `415`，缺少或無效的影像會得到 `400`，超過 1 MB 的上傳會得到 `413`。這些路由沒有設定個別速率限制；全域限制器仍然適用。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## 檔案庫 {#file-library}
 

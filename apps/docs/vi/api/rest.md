@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: 69195f6b1c3a
+i18n_output_hash: bb6357c5932d
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện. Luồng tiến trình báo cùng tác vụ đó là `status: "completed"` với cùng `result` (xem [Theo dõi tiến trình](#progress-tracking)), vì vậy hãy đọc `status` tại đây, không phải từ luồng, khi cần biết lô có bị hủy hay không.
+
+## Chuyển giao chữ ký {#signature-handoff}
+
+Công cụ `sign-pdf` có thể lấy chữ ký từ điện thoại. Tạo phiên chuyển giao cho công việc ký, hiển thị `/sign/<token>` dưới dạng mã QR và thăm dò ý kiến ​​cho đến khi điện thoại tải lên PNG. Các tuyến trên máy tính để bàn cần mã thông báo phiên; hai tuyến công cộng chỉ lấy mã thông báo chuyển giao.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Xác thực | Tạo phiên từ `jobId`. Trả về ID phiên, mã thông báo, đường dẫn di động và thời hạn sử dụng với `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Xác thực | Kiểm tra phiên. Trả về trạng thái `pending` hoặc `ready` kèm theo chữ ký. Chỉ người sáng tạo đang kiểm tra cùng một công việc mới có thể đọc được nó. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Công khai | Điện thoại kiểm tra liên kết. Trả về trạng thái `pending` hoặc `used` và thời hạn sử dụng. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Công khai | Tải lên một chữ ký PNG, tối đa 1 MB. Trả về `{"ok":true}`. |
+
+Mã thông báo là toàn bộ khả năng mà điện thoại có được. Nó có hiệu lực một lần, hết hạn sau năm phút và không tiếp cận được tài liệu, hàng công việc hoặc dữ liệu người dùng. Một liên kết chấp nhận một lần tải lên; cuộc thăm dò đầu tiên tìm thấy chữ ký sẽ sử dụng nó. `404` có nghĩa là liên kết chưa từng tồn tại, `409` có nghĩa là liên kết đã được sử dụng và `410` có nghĩa là liên kết đã hết hạn. Tải lên không phải PNG sẽ nhận được `415`, hình ảnh bị thiếu hoặc không hợp lệ sẽ nhận được `400` và tải lên trên 1 MB sẽ nhận được `413`. Các tuyến này không đặt giới hạn tốc độ trên mỗi tuyến; giới hạn toàn cầu vẫn được áp dụng.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Thư viện tệp {#file-library}
 

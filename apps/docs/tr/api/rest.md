@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: 8da87e0c0e85
+i18n_output_hash: edcc98058b67
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun. İlerleme akışı aynı işi aynı `result` ile `status: "completed"` olarak bildirir (bkz. [İlerleme İzleme](#progress-tracking)); bu nedenle toplu işin iptal edilip edilmediğini bilmeniz gerektiğinde `status` değerini akıştan değil buradan okuyun.
+
+## İmza Aktarımı {#signature-handoff}
+
+`sign-pdf` aracı bir telefondan imza alabilir. İmzalama işi için bir geçiş oturumu oluşturun, `/sign/<token>`'yi QR kodu olarak işleyin ve telefon bir PNG yükleyene kadar yoklayın. Masaüstü rotaları oturum belirtecine ihtiyaç duyar; iki genel rota yalnızca aktarma jetonunu alır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Kimlik doğrulamalı | `jobId`'dan bir oturum oluşturun. `201` ile oturum kimliğini, belirteci, mobil yolu ve sona erme tarihini döndürür. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Kimlik doğrulamalı | Oturumu kontrol edin. İmzayla birlikte `pending` durumunu veya `ready` değerini döndürür. Yalnızca aynı işi kontrol eden yaratıcı bunu okuyabilir. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Herkese açık | Telefon bağlantıyı kontrol eder. `pending` veya `used` durumunu ve sona erme tarihini döndürür. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Herkese açık | 1 MB'a kadar bir PNG imzası yükleyin. `{"ok":true}` değerini döndürür. |
+
+Belirteç, telefonun sahip olduğu tüm yetenektir. Bir kez geçerlidir, beş dakika sonra sona erer ve hiçbir belgeye, iş satırına veya kullanıcı verisine ulaşmaz. Bir bağlantı bir yüklemeyi kabul eder; imzayı bulan ilk anket onu tüketir. `404` bağlantının hiç var olmadığı, `409` zaten kullanıldığı ve `410` süresinin dolduğu anlamına gelir. PNG olmayan bir yükleme `415`, eksik veya geçersiz bir resim `400` ve 1 MB'ın üzerindeki yükleme `413` alır. Bu rotalar, rota başına hız sınırı belirlemez; küresel sınırlayıcı hala geçerlidir.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Dosya Kitaplığı {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: bcf03ccbcfcf
+i18n_output_hash: 600b6d0e0bc5
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 قيمة `status` هي إحدى القيم `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. تتضمن المهمة الفاشلة `error.message`، و`error.code` عند توفره. قد تحمل المهمة الملغاة مع ذلك `result` جزئيًا، مثل ملف ZIP للملفات التي اكتملت، لذا اقرأ `result` كلما كان موجودًا. يعرض تدفق التقدم المهمة نفسها بحالة `status: "completed"` مع النتيجة نفسها `result` (انظر [تتبع التقدم](#progress-tracking))، لذا اقرأ `status` هنا وليس من التدفق عندما تحتاج إلى معرفة ما إذا أُلغيت الدفعة.
+
+## تسليم التوقيع {#signature-handoff}
+
+يمكن للأداة `sign-pdf` أن تأخذ توقيعًا من الهاتف. قم بإنشاء جلسة تسليم لمهمة التوقيع، وقم بعرض `/sign/<token>` كرمز QR، واستقصاء حتى يقوم الهاتف بتحميل ملف PNG. تحتاج مسارات سطح المكتب إلى رمز الجلسة؛ يأخذ المساران العامان رمز التسليم فقط.
+
+| الطريقة | المسار | الوصول | الوصف |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | مصادَق | قم بإنشاء جلسة من `jobId`. إرجاع معرف الجلسة والرمز المميز ومسار الهاتف المحمول وانتهاء الصلاحية بـ `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | مصادَق | تحقق من الجلسة. إرجاع حالة `pending`، أو `ready` مع التوقيع. يمكن فقط للمنشئ الذي يتحقق من نفس الوظيفة قراءتها. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | عام | يقوم الهاتف بالتحقق من الارتباط. إرجاع الحالة `pending` أو `used` وانتهاء الصلاحية. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | عام | قم بتحميل توقيع PNG واحد، بحجم يصل إلى 1 ميجابايت. إرجاع `{"ok":true}`. |
+
+الرمز المميز هو القدرة الكاملة التي يحصل عليها الهاتف. وهي صالحة مرة واحدة، وتنتهي بعد خمس دقائق، ولا تصل إلى أي مستند أو صف مهمة أو بيانات مستخدم. رابط يقبل تحميل واحد. الاستطلاع الأول الذي يجد التوقيع يستهلكه. `404` يعني أن الرابط لم يكن موجودًا على الإطلاق، و`409` يعني أنه تم استخدامه بالفعل، و`410` يعني أن صلاحيته انتهت. يحصل التحميل بصيغة غير PNG على `415`، والصورة المفقودة أو غير الصالحة تحصل على `400`، أما التحميل الذي يزيد حجمه عن 1 ميغابايت فيحصل على `413`. لا تحدد هذه المسارات حدًا للسعر لكل مسار؛ لا يزال المحدد العالمي ساريًا.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## مكتبة الملفات {#file-library}
 

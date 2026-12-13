@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: f578bd25ce42
+i18n_output_hash: 6080dc45596b
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` इनमें से एक होता है: `queued`, `processing`, `completed`, `failed`, या `canceled`। विफल जॉब में `error.message` होता है, और उपलब्ध होने पर `error.code` भी। रद्द किए गए जॉब में फिर भी आंशिक `result` हो सकता है, जैसे पूरी हो चुकी फ़ाइलों का ZIP, इसलिए जब भी `result` मौजूद हो उसे पढ़ें। प्रोग्रेस स्ट्रीम उसी जॉब को उसी `result` के साथ `status: "completed"` बताता है (देखें [प्रगति ट्रैकिंग](#progress-tracking)), इसलिए यह जानने के लिए कि बैच रद्द हुआ या नहीं, `status` यहाँ पढ़ें, स्ट्रीम से नहीं।
+
+## सिग्नेचर हैंडऑफ़ {#signature-handoff}
+
+`sign-pdf` टूल किसी फ़ोन से हस्ताक्षर ले सकता है। हस्ताक्षर कार्य के लिए एक हैंडऑफ़ सत्र बनाएं, `/sign/<token>` को QR कोड के रूप में प्रस्तुत करें, और तब तक मतदान करें जब तक कि फ़ोन PNG अपलोड न कर दे। डेस्कटॉप मार्गों को सत्र टोकन की आवश्यकता होती है; दो सार्वजनिक मार्ग केवल हैंडऑफ़ टोकन लेते हैं।
+
+| मेथड | पथ | पहुँच | विवरण |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | प्रमाणित | `jobId` से एक सत्र बनाएं। `201` के साथ सत्र आईडी, टोकन, मोबाइल पथ और समाप्ति लौटाता है। |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | प्रमाणित | सत्र की जाँच करें. हस्ताक्षर के साथ `pending` स्थिति, या `ready` लौटाता है। केवल उसी कार्य की जाँच करने वाला निर्माता ही इसे पढ़ सकता है। |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है. `pending` या `used` स्थिति और समाप्ति लौटाता है। |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | सार्वजनिक | 1 एमबी तक एक पीएनजी हस्ताक्षर अपलोड करें। `{"ok":true}` लौटाता है। |
+
+टोकन फ़ोन को मिलने वाली संपूर्ण क्षमता है। यह एक बार वैध होता है, पांच मिनट के बाद समाप्त हो जाता है, और किसी दस्तावेज़, कार्य पंक्ति या उपयोगकर्ता डेटा तक नहीं पहुंचता है। एक लिंक एक अपलोड स्वीकार करता है; पहला मतदान जो हस्ताक्षर पाता है वह उसका उपभोग करता है। `404` का अर्थ है कि लिंक कभी अस्तित्व में नहीं था, `409` का अर्थ है कि यह पहले से ही उपयोग किया गया था, और `410` का अर्थ है कि यह समाप्त हो गया है। एक गैर-पीएनजी अपलोड को `415` मिलता है, एक गुम या अमान्य छवि को `400` मिलता है, और 1 एमबी से अधिक के अपलोड को `413` मिलता है। इन मार्गों पर प्रति मार्ग कोई दर सीमा निर्धारित नहीं है; वैश्विक सीमक अभी भी लागू है.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## फ़ाइल लाइब्रेरी {#file-library}
 

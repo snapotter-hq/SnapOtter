@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: 6c22f668aa1d
+i18n_output_hash: aa9d2ecdf90b
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status`는 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. 실패한 작업에는 `error.message`가 포함되며, 있는 경우 `error.code`도 포함됩니다. 취소된 작업도 완료된 파일의 ZIP처럼 부분적인 `result`를 가질 수 있으므로, `result`가 있으면 항상 읽으세요. 진행률 스트림은 같은 작업을 같은 `result`와 함께 `status: "completed"`로 보고합니다([진행률 추적](#progress-tracking) 참조). 배치가 취소되었는지 알아야 할 때는 스트림이 아니라 여기에서 `status`를 읽으세요.
+
+## 서명 전달 {#signature-handoff}
+
+`sign-pdf` 도구는 전화기에서 서명을 받을 수 있습니다. 서명 작업을 위한 핸드오프 세션을 만들고, `/sign/<token>`을 QR 코드로 렌더링하고, 전화기가 PNG를 업로드할 때까지 폴링합니다. 데스크톱 경로에는 세션 토큰이 필요합니다. 두 개의 공개 경로는 핸드오프 토큰만 사용합니다.
+
+| 메서드 | 경로 | 접근 권한 | 설명 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | 인증 | `jobId`에서 세션을 만듭니다. `201`을 사용하여 세션 ID, 토큰, 모바일 경로 및 만료를 반환합니다. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | 인증 | 세션을 확인하세요. `pending` 상태 또는 서명과 함께 `ready`을 반환합니다. 동일한 작업을 확인하는 작성자만 읽을 수 있습니다. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | 공개 | 전화가 링크를 확인합니다. `pending` 또는 `used` 상태와 만료를 반환합니다. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | 공개 | 최대 1MB의 PNG 서명 1개를 업로드하세요. `{"ok":true}`을 반환합니다. |
+
+토큰은 전화기가 얻는 전체 기능입니다. 한 번만 유효하고 5분 후에 만료되며 문서, 작업 행 또는 사용자 데이터에 도달하지 않습니다. 링크는 하나의 업로드를 허용합니다. 서명을 찾은 첫 번째 폴링에서는 서명을 사용합니다. `404`은 링크가 존재하지 않았음을 의미하고, `409`은 이미 사용되었음을 의미하며, `410`는 링크가 만료되었음을 의미합니다. PNG가 아닌 업로드는 `415`을 받고, 누락되거나 유효하지 않은 이미지는 `400`를 받고, 1MB를 초과하는 업로드는 `413`를 받습니다. 이러한 경로는 경로당 속도 제한을 설정하지 않습니다. 글로벌 리미터는 여전히 적용됩니다.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## 파일 라이브러리 {#file-library}
 
