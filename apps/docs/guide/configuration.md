@@ -154,6 +154,7 @@ These are read by the Python sidecar. Set them in the container environment (or 
 | `SD15_INPAINT_PROMPT` | (empty) | Text describing what to paint into the erased area. Empty works best for removal, because the model then continues the surroundings. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text describing what to keep out of the erased area. The default steers away from painting a new object in the gap. |
 | `SD15_INPAINT_SEED` | `0` | Random seed. A fixed seed makes the same image and mask erase the same way every time. Change it to get a different result. |
+| `AI_PRELOAD_BUNDLES` | (empty) | Install these AI feature bundles at boot, without an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). An unknown id stops the boot, and a bundle that is already installed is a no-op on the next boot. For a one-off install on a running server, run `snapotter-features preload --bundles all` inside the container. |
 
 ### Engines {#engines}
 

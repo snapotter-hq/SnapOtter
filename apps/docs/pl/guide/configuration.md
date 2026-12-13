@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: d90e209aa1f0
+i18n_output_hash: 16d0015663de
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Te zmienne odczytuje sidecar Pythona. Ustaw je w środowisku kontenera (albo w `
 | `SD15_INPAINT_PROMPT` | (puste) | Tekst opisujący, co domalować w usuniętym obszarze. Puste działa najlepiej przy usuwaniu, bo model wtedy kontynuuje otoczenie. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst opisujący, czego unikać w usuniętym obszarze. Wartość domyślna odwodzi model od malowania nowego obiektu w luce. |
 | `SD15_INPAINT_SEED` | `0` | Ziarno losowe. Stałe ziarno sprawia, że ten sam obraz i ta sama maska są usuwane za każdym razem tak samo. Zmień je, aby uzyskać inny wynik. |
+| `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI przy starcie, bez logowania administratora. Ustaw `all` lub listę identyfikatorów oddzielonych przecinkami z [tabeli pakietów](/api/ai#feature-bundles). Nieznany identyfikator zatrzymuje start, a pakiet już zainstalowany jest pomijany przy następnym starcie. Aby zainstalować jednorazowo na działającym serwerze, uruchom `snapotter-features preload --bundles all` w kontenerze. |
 
 ### Silniki {#engines}
 

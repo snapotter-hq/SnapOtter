@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: 9b4822e4679e
 i18n_provenance: human
-i18n_output_hash: 69cc673fc4dc
+i18n_output_hash: 2b7140f132f7
 i18n_hash_version: 2
 ---
 
@@ -158,6 +158,7 @@ Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di 
 | `SD15_INPAINT_PROMPT` | (kosong) | Teks yang menjelaskan apa yang dilukis ke area yang dihapus. Dibiarkan kosong paling baik untuk penghapusan, karena model lalu melanjutkan area sekitarnya. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Teks yang menjelaskan apa yang harus dijauhkan dari area yang dihapus. Default mengarahkan model agar tidak melukis objek baru di celah itu. |
 | `SD15_INPAINT_SEED` | `0` | Seed acak. Seed tetap membuat gambar dan mask yang sama terhapus dengan cara yang sama setiap kali. Ubah untuk mendapatkan hasil berbeda. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Menginstal bundel fitur AI ini saat boot, tanpa login admin. Setel `all` atau daftar id yang dipisahkan koma dari [tabel bundel](/api/ai#feature-bundles). Id yang tidak dikenal menghentikan boot, dan bundel yang sudah terinstal dilewati pada boot berikutnya. Untuk instalasi sekali jalan di server yang berjalan, jalankan `snapotter-features preload --bundles all` di dalam kontainer. |
 
 ### Engines {#engines}
 

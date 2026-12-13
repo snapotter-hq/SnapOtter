@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 44cb5c7904bb
+i18n_output_hash: f73bfdc17cec
 i18n_hash_version: 2
 ---
 
@@ -96,6 +96,7 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
+
          upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
@@ -105,6 +106,8 @@ done
 각 호출은 `202`를 반환하며 `jobId`와 `queued` 플래그를 담습니다. 즉시 시작되는 번들은 `false`, 나머지는 `true`입니다. 이미 설치된 번들은 `409`를 반환하며 무시해도 안전하므로 이 루프는 다시 실행할 수 있습니다. 진행 상황은 `GET /api/v1/features`를 폴링해 확인하며, 실행이 끝나면 모든 번들이 `installed`로 표시됩니다.
 
 예상할 점이 두 가지 있습니다. `ocr` 번들은 호스트 호환성 사전 검사를 실행하고 서명된 최소 사양에 미달하는 호스트를 거부하므로, 나머지 일곱 개가 성공해도 실패할 수 있습니다([정확한 OCR 런타임 설치](#accurate-ocr-runtime-installation) 참고). 그리고 설치가 진행 중인 동안에는 `POST /api/v1/admin/features/reset`가 `409`를 반환하므로, 진행 중인 실행이 끝나거나 컨테이너를 재시작한 뒤에야 환경을 초기화할 수 있습니다.
+
+앱 컨테이너의 `AI_PRELOAD_BUNDLES`는 부팅 시 같은 설치를 대기열에 넣고, `snapotter-features preload --bundles all`은 실행 중인 컨테이너에서 한 번 실행합니다. 둘 다 관리자 키가 필요 없습니다([AI 도구](/guide/configuration#ai-tools) 참고).
 
 ### 정확한 OCR 런타임 설치 {#accurate-ocr-runtime-installation}
 

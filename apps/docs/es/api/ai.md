@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 5cf5d0538b7e
+i18n_output_hash: 6ca3faf16dd8
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,8 @@ done
 Cada llamada devuelve `202` con un `jobId` y un indicador `queued`: `false` para el que empieza de inmediato y `true` para el resto. Un paquete que ya está instalado devuelve `409` y es seguro ignorarlo, lo que hace que el bucle se pueda volver a ejecutar. Consulta `GET /api/v1/features` para ver el progreso; todos los paquetes aparecen como `installed` cuando la ejecución termina.
 
 Hay dos cosas que tener en cuenta. El paquete `ocr` ejecuta una comprobación previa de compatibilidad con el host y rechaza los hosts por debajo de su mínimo firmado, así que puede fallar mientras los otros siete tienen éxito (consulta [Instalación precisa del tiempo de ejecución de OCR](#accurate-ocr-runtime-installation)). Y `POST /api/v1/admin/features/reset` devuelve `409` mientras haya una instalación en curso, así que una ejecución a medio camino tiene que terminar o hay que reiniciar el contenedor antes de poder borrar el entorno.
+
+`AI_PRELOAD_BUNDLES` en el contenedor de la app encola las mismas instalaciones al arrancar, y `snapotter-features preload --bundles all` las ejecuta una vez en un contenedor en marcha, ambos sin clave de administrador (consulta [Herramientas de IA](/guide/configuration#ai-tools)).
 
 ### Instalación precisa del tiempo de ejecución de OCR {#accurate-ocr-runtime-installation}
 

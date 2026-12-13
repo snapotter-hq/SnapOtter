@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 6818f77298ae
+i18n_output_hash: d7e92e993117
 i18n_hash_version: 2
 ---
 
@@ -96,6 +96,7 @@ Kimsenin hiçbir şeye tıklamayacağı gözetimsiz sağlama için, her paketi b
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
+
          upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
@@ -105,6 +106,8 @@ done
 Her çağrı, bir `202` ve bir `jobId` bayrağıyla birlikte `queued` döndürür: hemen başlayan için `false`, geri kalanlar için `true`. Zaten yüklü olan bir paket `409` döndürür ve yok sayılması güvenlidir; bu da döngünün yeniden çalıştırılabilir olmasını sağlar. İlerleme için `GET /api/v1/features` sorgulayın; çalışma bittiğinde her paket `installed` olarak okunur.
 
 Beklemeniz gereken iki şey var. `ocr` paketi bir ana bilgisayar uyumluluğu ön kontrolü çalıştırır ve imzalı minimumunun altındaki ana bilgisayarları reddeder, bu yüzden diğer yedisi başarılı olurken o başarısız olabilir (bkz. [Doğru OCR çalışma zamanı kurulumu](#accurate-ocr-runtime-installation)). Ayrıca herhangi bir yükleme sürerken `POST /api/v1/admin/features/reset` `409` döndürür, bu yüzden yarıda kalmış bir çalışmanın bitmesi ya da ortam silinmeden önce konteynerin yeniden başlatılması gerekir.
+
+Uygulama kapsayıcısındaki `AI_PRELOAD_BUNDLES`, aynı kurulumları önyüklemede kuyruğa alır ve `snapotter-features preload --bundles all` bunları çalışan bir kapsayıcıda bir kez çalıştırır; ikisi de yönetici anahtarı gerektirmez (bkz. [Yapay zekâ araçları](/guide/configuration#ai-tools)).
 
 ### Doğru OCR çalışma zamanı kurulumu {#accurate-ocr-runtime-installation}
 
