@@ -1,0 +1,11 @@
+/*
+ * Applied only while a visual screenshot is taken (#6213). The jobs tray badge
+ * counts queued or processing jobs for the one admin every spec shares, so a
+ * run started by a parallel spec (gui-visual-desktop's compress shot) paints
+ * its "1" into an unrelated page's screenshot. That is server state, not tool
+ * layout, and no baseline contains it. The badge is absolutely positioned, so
+ * hiding it moves nothing else.
+ */
+[data-testid="jobs-tray-badge"] {
+  display: none !important;
+}
