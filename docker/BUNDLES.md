@@ -15,6 +15,12 @@ running the previous archives until the new revision is uploaded. Bump the
 `archives` entry in the same change as the upload, and never point it at a file
 that is not published.
 
+A new bundle can land its manifest definition before its first archive exists.
+Set `"archives": {}` and `"pendingPublication": true` in that change, so the
+installer refuses it with "no archives" and the archive tests skip it. Fill in
+both architectures, record the measured sizes, and remove the flag in the
+publish change. `blip-image-captioning` is the first bundle in this state.
+
 ## Archive names
 
 | Revision | Archive name |
