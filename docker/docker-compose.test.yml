@@ -115,6 +115,7 @@ services:
       - REQUIRE_PYTHON_PDF2DOCX=1
       - REQUIRE_PYTHON_WEASYPRINT=1
       - REQUIRE_PYTHON_MARKDOWN=1
+      - REQUIRE_PYTHON_MSOFFCRYPTO=1
     # No tmpfs: the tools write multi-megapixel encodes and video transcodes to
     # WORKSPACE_PATH and /tmp, and a RAM-backed mount made that scratch count
     # against the 7GB runner alongside the app, Postgres, and Redis, which

@@ -17,6 +17,14 @@ export {
   type PdfCompressionPreset,
 } from "./ghostscript.js";
 export { type ConvertOptions, convertDocument, parseConvertTarget } from "./libreoffice.js";
+export {
+  isEncryptedOfficeContainer,
+  MAX_OFFICE_UNCOMPRESSED_BYTES,
+  type OfficeKind,
+  type OfficeUnlockResult,
+  removeProtectionElement,
+  stripOfficeProtection,
+} from "./office.js";
 export { buildPandocArgs, type PandocOptions, pandocAvailable, runPandoc } from "./pandoc.js";
 export {
   assertValidRange,
@@ -57,7 +65,9 @@ export {
 export {
   convertFontPy,
   type DocsScriptOptions,
+  decryptOfficePy,
   htmlToPdfPy,
+  type OfficeDecryptResult,
   type PdfExtractedImage,
   type PdfExtractImagesOptions,
   type PdfExtractImagesResult,

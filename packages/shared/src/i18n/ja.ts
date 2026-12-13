@@ -1300,6 +1300,10 @@ export const ja: TranslationKeys = {
       name: "PDF ロック解除",
       description: "PDF のパスワード保護を解除",
     },
+    "unlock-office": {
+      name: "Office ファイルのロック解除",
+      description: "シートとブックの保護を解除するか、既知のパスワードで復号します",
+    },
     "repair-pdf": {
       name: "PDF 修復",
       description: "破損した PDF の修復を試行",
@@ -4358,6 +4362,14 @@ export const ja: TranslationKeys = {
       submitBatch: "ロック解除 ({count}ファイル)",
       progressLabel: "復号中",
     },
+    "unlock-office": {
+      password: "パスワード（ファイルが暗号化されている場合のみ）",
+      passwordHint:
+        "シートまたはブックの保護を解除するには空欄のままにします。パスワードを入力すると、そのパスワードで暗号化されたファイルを復号します。",
+      submit: "ファイルのロックを解除",
+      submitBatch: "ロック解除（{count} ファイル）",
+      progressLabel: "ロックを解除中",
+    },
     "repair-pdf": {
       submit: "修復",
       submitBatch: "修復 ({count}ファイル)",
@@ -6592,6 +6604,14 @@ export const ja: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "シングルサインオンの発行者アドレスがスキームと一致しません。",
       OIDC_NO_PASSWORD:
         "このアカウントはシングルサインオンでサインインするため、パスワードはありません。",
+      PASSWORD_REQUIRED:
+        "この Office ファイルは暗号化されています。開くときのパスワードを入力して、もう一度お試しください。",
+      NOT_OFFICE_PACKAGE:
+        "このファイルは有効な Office パッケージではありません。元の拡張子のまま .xlsx、.docx、.pptx ファイルをアップロードしてください。",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "この Office パッケージは展開後の上限 512 MB を超えています。より小さいファイルを送るか、埋め込みメディアを削除してから再試行してください。",
+      ENCRYPTION_UNSUPPORTED:
+        "この Office ファイルの暗号化方式はサポートされていません。Office アプリで最新の .xlsx、.docx、.pptx として保存し直してから再試行してください。",
       PASSWORD_CHANGED: "パスワードが変更されました。もう一度サインインしてください。",
       READONLY_SETTING:
         "この設定はサーバーが管理しているため、ここでは変更できません。変更が必要な場合は、サーバー管理者に依頼してください。",

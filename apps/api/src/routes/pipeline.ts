@@ -277,7 +277,7 @@ function firstStepOutputFormat(raw: string | null, filename: string) {
  * paths so secrets never persist in step rows (the single-tool route redacts
  * via dbSettings).
  */
-const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf"]);
+const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf", "unlock-office"]);
 
 interface PipelineStepValidationError {
   status: 400 | 403;

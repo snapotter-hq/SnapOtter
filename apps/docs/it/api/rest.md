@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: 6536da8b4ee7
+i18n_output_hash: de20a9855655
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `convert-spreadsheet` | Converti foglio di calcolo | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel in PDF | - |
 | `word-to-pdf` | Word in PDF | - |
+| `unlock-office` | Sblocca file Office | `password` (facoltativa) |
 | `powerpoint-to-pdf` | PowerPoint in PDF | - |
 | `html-to-pdf` | HTML in PDF | - (risorse remote disabilitate) |
 | `markdown-to-docx` | Markdown in Word | - |

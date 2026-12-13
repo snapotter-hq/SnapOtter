@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: b354cf3e55d3
+i18n_output_hash: c428c824ba41
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice eller pandoc kunde inte öppna dokumentet. Det kan vara skadat, lösenordsskyddat eller inte ha det format som filändelsen anger. | Kontrollera att filen öppnas i ett kontorsprogram och skicka den sedan igen. |
 | `PDF_DAMAGED` | 400 | PDF-motorn hittade trasig dokumentstruktur. | Kör filen genom Repair PDF och försök sedan igen. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF-filen är krypterad och det här verktyget kan inte öppna den. | Lås upp den med Unlock PDF först. |
+| `PASSWORD_REQUIRED` | 400 | Office-filen är krypterad och inget lösenord angavs. | Ange lösenordet som öppnar filen och försök igen. |
+| `NOT_OFFICE_PACKAGE` | 400 | Filen är inte ett giltigt .xlsx-, .docx- eller .pptx-paket, eller så är posterna skadade. | Kontrollera att filen öppnas i en Office-app, behåll originaltillägget och ladda upp den igen. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office-paketet överskrider gränsen på 512 MB uppackat. | Skicka en mindre fil, eller ta bort inbäddade medier och försök igen. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Det här Office-filens krypteringsschema stöds inte. | Spara om den som modern .xlsx, .docx eller .pptx i en Office-app och försök igen. |
 | `NO_AUDIO_TRACK` | 400 | Filen har ingen ljudström som ett ljudverktyg kan använda. | Skicka en fil som har ljud. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kunde inte läsa ljudet eller videon: den hittade inga paket, inga kodekparametrar, ingen `moov`-atom eller data som den inte kan tolka. | Kontrollera att filen spelas upp i en mediespelare, eller exportera den på nytt, och försök sedan igen. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Ljudets längd kunde inte läsas, så en målfilstorlek kan inte planeras. | Använd bitrateläget i stället, eller exportera om filen och försök igen. |

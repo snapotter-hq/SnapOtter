@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 5310a9b87852
+i18n_output_hash: 5302d4d92a6b
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc no pudo abrir el documento. Puede estar dañado, protegido con contraseña o no ser del formato que indica su extensión. | Compruebe que el archivo se abre en una aplicación ofimática y envíelo de nuevo. |
 | `PDF_DAMAGED` | 400 | El motor de PDF encontró una estructura de documento rota. | Pase el archivo por Repair PDF y reintente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | El PDF está cifrado y esta herramienta no puede abrirlo. | Desbloquéelo primero con Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | El archivo de Office está cifrado y no se proporcionó ninguna contraseña. | Introduce la contraseña con la que se abre el archivo y vuelve a intentarlo. |
+| `NOT_OFFICE_PACKAGE` | 400 | El archivo no es un paquete .xlsx, .docx o .pptx válido, o sus entradas están dañadas. | Comprueba que el archivo se abre en una aplicación de Office, conserva su extensión original y vuelve a subirlo. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | El paquete de Office supera el límite de 512 MB sin comprimir. | Envía un archivo más pequeño o elimina los medios incrustados y vuelve a intentarlo. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | El esquema de cifrado de este archivo de Office no es compatible. | Vuelve a guardarlo como .xlsx, .docx o .pptx moderno en una aplicación de Office y reinténtalo. |
 | `NO_AUDIO_TRACK` | 400 | El archivo no tiene flujo de audio que pueda usar una herramienta de audio. | Envíe un archivo que tenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg no pudo leer el audio o el video: no encontró paquetes, ni parámetros del códec, ni el átomo `moov`, o encontró datos que no puede analizar. | Compruebe que el archivo se reproduce en un reproductor multimedia, o expórtelo de nuevo, y reintente. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | No se pudo leer la duración del audio, así que no se puede planificar un tamaño de archivo objetivo. | Use el modo de tasa de bits, o vuelva a exportar el archivo y reintente. |

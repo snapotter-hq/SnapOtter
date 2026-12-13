@@ -1345,6 +1345,11 @@ export const fr: TranslationKeys = {
       name: "Déverrouiller un PDF",
       description: "Supprimez la protection par mot de passe d’un PDF",
     },
+    "unlock-office": {
+      name: "Déverrouiller un fichier Office",
+      description:
+        "Retirer la protection de feuille et de classeur, ou déchiffrer avec un mot de passe connu",
+    },
     "repair-pdf": {
       name: "Réparer un PDF",
       description: "Tentez de réparer un PDF endommagé ou corrompu",
@@ -4437,6 +4442,14 @@ export const fr: TranslationKeys = {
       submitBatch: "Déverrouiller ({count} fichiers)",
       progressLabel: "Déchiffrement",
     },
+    "unlock-office": {
+      password: "Mot de passe (uniquement si le fichier est chiffré)",
+      passwordHint:
+        "Laissez vide pour retirer la protection de feuille ou de classeur. Un mot de passe déchiffre un fichier chiffré avec celui-ci.",
+      submit: "Déverrouiller le fichier",
+      submitBatch: "Déverrouiller ({count} fichiers)",
+      progressLabel: "Déverrouillage",
+    },
     "repair-pdf": {
       submit: "Réparer",
       submitBatch: "Réparer ({count} fichiers)",
@@ -6698,6 +6711,14 @@ export const fr: TranslationKeys = {
         "L'adresse de l'émetteur de l'authentification unique ne correspond pas à son schéma.",
       OIDC_NO_PASSWORD:
         "Ce compte se connecte par authentification unique, il n'a donc pas de mot de passe.",
+      PASSWORD_REQUIRED:
+        "Ce fichier Office est chiffré. Saisissez le mot de passe utilisé pour l'ouvrir, puis réessayez.",
+      NOT_OFFICE_PACKAGE:
+        "Ce fichier n'est pas un package Office valide. Envoyez un fichier .xlsx, .docx ou .pptx avec son extension d'origine.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Ce package Office dépasse la limite de 512 Mo non compressés. Envoyez un fichier plus petit, ou supprimez les médias intégrés, puis réessayez.",
+      ENCRYPTION_UNSUPPORTED:
+        "Le chiffrement de ce fichier Office n'est pas pris en charge. Enregistrez-le à nouveau au format .xlsx, .docx ou .pptx moderne dans une application Office, puis réessayez.",
       PASSWORD_CHANGED: "Votre mot de passe a été modifié. Reconnectez-vous.",
       READONLY_SETTING:
         "Ce paramètre est géré par le serveur et ne peut pas être modifié ici. Demandez à votre administrateur du serveur de le modifier si nécessaire.",

@@ -1336,6 +1336,11 @@ export const sv: TranslationKeys = {
       name: "Lås upp PDF",
       description: "Ta bort lösenordsskyddet från en PDF",
     },
+    "unlock-office": {
+      name: "Lås upp Office-fil",
+      description:
+        "Ta bort kalkylblads- och arbetsboksskydd, eller dekryptera med ett känt lösenord",
+    },
     "repair-pdf": {
       name: "Reparera PDF",
       description: "Försök att reparera en skadad eller korrupt PDF",
@@ -4404,6 +4409,14 @@ export const sv: TranslationKeys = {
       submitBatch: "Lås upp ({count} filer)",
       progressLabel: "Dekrypterar",
     },
+    "unlock-office": {
+      password: "Lösenord (endast om filen är krypterad)",
+      passwordHint:
+        "Lämna tomt för att ta bort kalkylblads- eller arbetsboksskydd. Ett lösenord dekrypterar en fil som krypterats med det.",
+      submit: "Lås upp fil",
+      submitBatch: "Lås upp ({count} filer)",
+      progressLabel: "Låser upp",
+    },
     "repair-pdf": {
       submit: "Reparera",
       submitBatch: "Reparera ({count} filer)",
@@ -6639,6 +6652,14 @@ export const sv: TranslationKeys = {
         "Utfärdaradressen för enkel inloggning stämmer inte med sitt schema.",
       OIDC_NO_PASSWORD:
         "Det här kontot loggar in med enkel inloggning och har därför inget lösenord.",
+      PASSWORD_REQUIRED:
+        "Den här Office-filen är krypterad. Ange lösenordet som öppnar den och försök igen.",
+      NOT_OFFICE_PACKAGE:
+        "Den här filen är inte ett giltigt Office-paket. Ladda upp en .xlsx-, .docx- eller .pptx-fil med originaltillägget.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Det här Office-paketet överskrider gränsen på 512 MB uppackat. Skicka en mindre fil eller ta bort inbäddade medier och försök igen.",
+      ENCRYPTION_UNSUPPORTED:
+        "Krypteringen av den här Office-filen stöds inte. Spara om den som modern .xlsx, .docx eller .pptx i en Office-app och försök igen.",
       PASSWORD_CHANGED: "Ditt lösenord har ändrats. Logga in igen.",
       READONLY_SETTING:
         "Den här inställningen hanteras av servern och kan inte ändras här. Be serveradministratören ändra den om du behöver det.",

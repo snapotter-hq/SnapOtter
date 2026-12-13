@@ -1324,6 +1324,10 @@ export const ar: TranslationKeys = {
       name: "فتح قفل PDF",
       description: "إزالة حماية كلمة المرور من ملف PDF",
     },
+    "unlock-office": {
+      name: "فتح قفل ملفات Office",
+      description: "إزالة حماية ورقة العمل والمصنف، أو فك التشفير بكلمة مرور معروفة",
+    },
     "repair-pdf": {
       name: "إصلاح PDF",
       description: "محاولة إصلاح ملف PDF تالف أو معطوب",
@@ -4434,6 +4438,14 @@ export const ar: TranslationKeys = {
       submitBatch: "إلغاء القفل ({count} ملفات)",
       progressLabel: "جارٍ فك التشفير",
     },
+    "unlock-office": {
+      password: "كلمة المرور (فقط إذا كان الملف مشفرًا)",
+      passwordHint:
+        "اتركه فارغًا لإزالة حماية ورقة العمل أو المصنف. إدخال كلمة مرور يفك تشفير ملف مشفر بها.",
+      submit: "فتح قفل الملف",
+      submitBatch: "فتح القفل ({count} ملفات)",
+      progressLabel: "جارٍ فتح القفل",
+    },
     "repair-pdf": {
       submit: "إصلاح",
       submitBatch: "إصلاح ({count} ملفات)",
@@ -6663,6 +6675,13 @@ export const ar: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH: "عنوان جهة الإصدار في تسجيل الدخول الموحّد لا يطابق بروتوكوله.",
       OIDC_NO_PASSWORD:
         "يسجّل هذا الحساب الدخول عبر تسجيل الدخول الموحّد، لذلك لا توجد له كلمة مرور.",
+      PASSWORD_REQUIRED: "ملف Office هذا مشفر. أدخل كلمة المرور المستخدمة لفتحه ثم حاول مجددًا.",
+      NOT_OFFICE_PACKAGE:
+        "هذا الملف ليس حزمة Office صالحة. ارفع ملف .xlsx أو .docx أو .pptx بامتداده الأصلي.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "تتجاوز حزمة Office هذه حد 512 ميغابايت عند فك الضغط. أرسل ملفًا أصغر أو أزل الوسائط المضمنة ثم حاول مجددًا.",
+      ENCRYPTION_UNSUPPORTED:
+        "تشفير ملف Office هذا غير مدعوم. أعد حفظه بصيغة .xlsx أو .docx أو .pptx حديثة في تطبيق Office ثم حاول مجددًا.",
       PASSWORD_CHANGED: "تم تغيير كلمة مرورك. سجّل الدخول مرة أخرى.",
       READONLY_SETTING:
         "يتولى الخادم إدارة هذا الإعداد، لذا لا يمكن تغييره هنا. اطلب من مسؤول الخادم تغييره إذا كنت بحاجة إلى ذلك.",

@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 5a8b9b904591
+i18n_output_hash: bde944322722
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice oder pandoc konnte das Dokument nicht öffnen. Es ist möglicherweise beschädigt, passwortgeschützt oder nicht im Format, das seine Dateiendung angibt. | Prüfen Sie, ob sich die Datei in einer Office-App öffnen lässt, und senden Sie sie dann erneut. |
 | `PDF_DAMAGED` | 400 | Die PDF-Engine hat eine beschädigte Dokumentstruktur gefunden. | Lassen Sie die Datei durch Repair PDF laufen und versuchen Sie es dann erneut. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Die PDF ist verschlüsselt, und dieses Tool kann sie nicht öffnen. | Entsperren Sie sie zuerst mit Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Die Office-Datei ist verschlüsselt und es wurde kein Passwort angegeben. | Geben Sie das Passwort ein, mit dem die Datei geöffnet wird, und versuchen Sie es erneut. |
+| `NOT_OFFICE_PACKAGE` | 400 | Die Datei ist kein gültiges .xlsx-, .docx- oder .pptx-Paket, oder ihre Einträge sind fehlerhaft. | Prüfen Sie, ob die Datei in einer Office-App geöffnet wird, behalten Sie die ursprüngliche Endung und laden Sie sie erneut hoch. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Das Office-Paket überschreitet beim Entpacken die Grenze von 512 MB. | Senden Sie eine kleinere Datei oder entfernen Sie eingebettete Medien und versuchen Sie es erneut. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Das Verschlüsselungsverfahren dieser Office-Datei wird nicht unterstützt. | Speichern Sie die Datei in einer Office-App als modernes .xlsx, .docx oder .pptx und versuchen Sie es erneut. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |

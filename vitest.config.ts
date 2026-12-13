@@ -174,6 +174,10 @@ export default defineConfig({
       pg: path.join(apiNodeModules, "pg"),
       "drizzle-orm": path.join(apiNodeModules, "drizzle-orm"),
       archiver: path.join(apiNodeModules, "archiver"),
+      // Test-only handle on apps/api's zip dependency. A bare "fflate" alias
+      // would shadow the web workspace's copy and defeat batch-zip's chunk
+      // failure test.
+      "@test/fflate": path.join(apiNodeModules, "fflate"),
       "p-queue": path.join(apiNodeModules, "p-queue"),
       dotenv: path.join(apiNodeModules, "dotenv"),
       potrace: path.join(apiNodeModules, "potrace"),

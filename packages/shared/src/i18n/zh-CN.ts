@@ -1060,6 +1060,10 @@ export const zhCN: TranslationKeys = {
       name: "解锁 PDF",
       description: "移除 PDF 的密码保护",
     },
+    "unlock-office": {
+      name: "解锁 Office 文件",
+      description: "移除工作表和电子表格保护，或用已知密码解密",
+    },
     "repair-pdf": {
       name: "修复 PDF",
       description: "尝试修复损坏的 PDF",
@@ -4066,6 +4070,13 @@ export const zhCN: TranslationKeys = {
       submitBatch: "解锁（{count} 个文件）",
       progressLabel: "正在解密",
     },
+    "unlock-office": {
+      password: "密码（仅当文件已加密时）",
+      passwordHint: "留空可移除工作表或工作簿保护。输入密码会解密使用该密码加密的文件。",
+      submit: "解锁文件",
+      submitBatch: "解锁（{count} 个文件）",
+      progressLabel: "正在解锁",
+    },
     "repair-pdf": {
       submit: "修复",
       submitBatch: "修复（{count} 个文件）",
@@ -6231,6 +6242,13 @@ export const zhCN: TranslationKeys = {
       OIDC_END_SESSION_SCHEME: "单点登录的退出地址必须使用 HTTPS。",
       OIDC_ISSUER_SCHEME_MISMATCH: "单点登录的颁发者地址与其协议不匹配。",
       OIDC_NO_PASSWORD: "此账户通过单点登录登录，因此没有密码。",
+      PASSWORD_REQUIRED: "此 Office 文件已加密。输入用于打开文件的密码，然后重试。",
+      NOT_OFFICE_PACKAGE:
+        "此文件不是有效的 Office 包。请上传保留原始扩展名的 .xlsx、.docx 或 .pptx 文件。",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "此 Office 包解压后超过 512 MB 的限制。发送更小的文件或删除嵌入的媒体，然后重试。",
+      ENCRYPTION_UNSUPPORTED:
+        "不支持此 Office 文件的加密方案。请在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。",
       PASSWORD_CHANGED: "你的密码已被修改。请重新登录。",
       READONLY_SETTING: "此设置由服务器管理，因此无法在此更改。如需更改，请联系服务器管理员。",
       SELF_DELETE: "你不能删除自己的账户。",

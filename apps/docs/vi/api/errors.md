@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: 37b1d6b3a309
+i18n_output_hash: 2a4730d9d600
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice hoặc pandoc không mở được tài liệu. Tài liệu có thể bị hỏng, được bảo vệ bằng mật khẩu, hoặc không đúng định dạng như phần mở rộng cho biết. | Kiểm tra tệp mở được trong ứng dụng văn phòng, rồi gửi lại. |
 | `PDF_DAMAGED` | 400 | Engine PDF phát hiện cấu trúc tài liệu bị hỏng. | Chạy tệp qua Repair PDF, rồi thử lại. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |
+| `PASSWORD_REQUIRED` | 400 | Tệp Office được mã hóa nhưng không có mật khẩu nào được cung cấp. | Nhập mật khẩu dùng để mở tệp rồi thử lại. |
+| `NOT_OFFICE_PACKAGE` | 400 | Tệp không phải là gói .xlsx, .docx hoặc .pptx hợp lệ, hoặc các mục bên trong bị hỏng. | Kiểm tra tệp mở được trong ứng dụng Office, giữ nguyên phần mở rộng gốc rồi tải lên lại. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Gói Office vượt quá giới hạn 512 MB khi giải nén. | Gửi tệp nhỏ hơn, hoặc xóa phương tiện nhúng rồi thử lại. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Lược đồ mã hóa của tệp Office này không được hỗ trợ. | Lưu lại dưới dạng .xlsx, .docx hoặc .pptx hiện đại trong ứng dụng Office rồi thử lại. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |

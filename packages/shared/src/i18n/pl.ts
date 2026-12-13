@@ -1334,6 +1334,10 @@ export const pl: TranslationKeys = {
       name: "Odblokuj PDF",
       description: "Usuń ochronę hasłem z pliku PDF",
     },
+    "unlock-office": {
+      name: "Odblokuj plik Office",
+      description: "Usuń ochronę arkusza i skoroszytu lub odszyfruj znanym hasłem",
+    },
     "repair-pdf": {
       name: "Napraw PDF",
       description: "Spróbuj naprawić uszkodzony plik PDF",
@@ -4446,6 +4450,14 @@ export const pl: TranslationKeys = {
       submitBatch: "Odblokuj ({count} plików)",
       progressLabel: "Odszyfrowywanie",
     },
+    "unlock-office": {
+      password: "Hasło (tylko jeśli plik jest zaszyfrowany)",
+      passwordHint:
+        "Pozostaw puste, aby usunąć ochronę arkusza lub skoroszytu. Hasło odszyfrowuje plik zaszyfrowany tym hasłem.",
+      submit: "Odblokuj plik",
+      submitBatch: "Odblokuj ({count} plików)",
+      progressLabel: "Odblokowywanie",
+    },
     "repair-pdf": {
       submit: "Napraw",
       submitBatch: "Napraw ({count} plików)",
@@ -6711,6 +6723,14 @@ export const pl: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "Adres wystawcy logowania jednokrotnego nie pasuje do swojego protokołu.",
       OIDC_NO_PASSWORD: "To konto loguje się przez logowanie jednokrotne, więc nie ma hasła.",
+      PASSWORD_REQUIRED:
+        "Ten plik Office jest zaszyfrowany. Wpisz hasło używane do jego otwarcia i spróbuj ponownie.",
+      NOT_OFFICE_PACKAGE:
+        "Ten plik nie jest prawidłowym pakietem Office. Wyślij plik .xlsx, .docx lub .pptx z oryginalnym rozszerzeniem.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Ten pakiet Office przekracza limit 512 MB po rozpakowaniu. Wyślij mniejszy plik lub usuń osadzone multimedia i spróbuj ponownie.",
+      ENCRYPTION_UNSUPPORTED:
+        "Szyfrowanie tego pliku Office nie jest obsługiwane. Zapisz go ponownie jako nowoczesny .xlsx, .docx lub .pptx w aplikacji Office, a następnie spróbuj ponownie.",
       PASSWORD_CHANGED: "Twoje hasło zostało zmienione. Zaloguj się ponownie.",
       READONLY_SETTING:
         "To ustawienie jest zarządzane przez serwer i nie można go tu zmienić. Jeśli chcesz je zmienić, poproś administratora serwera.",

@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 2da50cc107ff
+i18n_source_hash: 8bb3a5022b1f
 i18n_provenance: human
-i18n_output_hash: 5a459193d300
+i18n_output_hash: 0198be3be277
 i18n_hash_version: 2
 ---
 
@@ -375,6 +375,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | แปลงสเปรดชีต | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel เป็น PDF | - |
 | `word-to-pdf` | Word เป็น PDF | - |
+| `unlock-office` | ปลดล็อกไฟล์ Office | `password` (ไม่บังคับ) |
 | `powerpoint-to-pdf` | PowerPoint เป็น PDF | - |
 | `html-to-pdf` | HTML เป็น PDF | - (ปิดใช้งานทรัพยากรระยะไกล) |
 | `markdown-to-docx` | Markdown เป็น Word | - |

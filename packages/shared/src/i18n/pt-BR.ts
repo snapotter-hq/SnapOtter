@@ -1337,6 +1337,11 @@ export const ptBR: TranslationKeys = {
       name: "Desbloquear PDF",
       description: "Remova a proteção por senha de um PDF",
     },
+    "unlock-office": {
+      name: "Desbloquear arquivo do Office",
+      description:
+        "Remova a proteção de planilha e pasta de trabalho, ou descriptografe com uma senha conhecida",
+    },
     "repair-pdf": {
       name: "Reparar PDF",
       description: "Tente reparar um PDF danificado ou corrompido",
@@ -4417,6 +4422,14 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Desbloquear ({count} arquivos)",
       progressLabel: "Descriptografando",
     },
+    "unlock-office": {
+      password: "Senha (somente se o arquivo estiver criptografado)",
+      passwordHint:
+        "Deixe em branco para remover a proteção de planilha ou pasta de trabalho. Uma senha descriptografa um arquivo criptografado com ela.",
+      submit: "Desbloquear arquivo",
+      submitBatch: "Desbloquear ({count} arquivos)",
+      progressLabel: "Desbloqueando",
+    },
     "repair-pdf": {
       submit: "Reparar",
       submitBatch: "Reparar ({count} arquivos)",
@@ -6664,6 +6677,14 @@ export const ptBR: TranslationKeys = {
       OIDC_ISSUER_SCHEME_MISMATCH:
         "O endereço do emissor do login único não corresponde ao seu esquema.",
       OIDC_NO_PASSWORD: "Esta conta entra com login único, por isso não tem senha.",
+      PASSWORD_REQUIRED:
+        "Este arquivo do Office está criptografado. Informe a senha usada para abri-lo e tente novamente.",
+      NOT_OFFICE_PACKAGE:
+        "Este arquivo não é um pacote do Office válido. Envie um arquivo .xlsx, .docx ou .pptx com a extensão original.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Este pacote do Office ultrapassa o limite de 512 MB descompactado. Envie um arquivo menor ou remova mídias incorporadas e tente novamente.",
+      ENCRYPTION_UNSUPPORTED:
+        "A criptografia deste arquivo do Office não é compatível. Salve novamente como .xlsx, .docx ou .pptx moderno em um aplicativo do Office e tente de novo.",
       PASSWORD_CHANGED: "Sua senha foi alterada. Entre novamente.",
       READONLY_SETTING:
         "Esta configuração é gerenciada pelo servidor e não pode ser alterada aqui. Peça ao administrador do servidor para alterá-la se precisar.",

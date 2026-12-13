@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: b572a1bb2bda
+i18n_source_hash: efc1011dab87
 i18n_provenance: human
-i18n_output_hash: d3ef721fcf07
+i18n_output_hash: ccf1baa9cc87
 i18n_hash_version: 2
 ---
 
@@ -170,6 +170,10 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice lub pandoc nie mogły otworzyć dokumentu. Może być uszkodzony, chroniony hasłem lub w innym formacie, niż wskazuje rozszerzenie. | Sprawdzić, czy plik otwiera się w aplikacji biurowej, a następnie wysłać go ponownie. |
 | `PDF_DAMAGED` | 400 | Silnik PDF wykrył uszkodzoną strukturę dokumentu. | Przepuścić plik przez Repair PDF, a następnie spróbować ponownie. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF jest zaszyfrowany i to narzędzie nie może go otworzyć. | Najpierw odblokować go za pomocą Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Plik Office jest zaszyfrowany, a hasła nie podano. | Wpisz hasło używane do otwarcia pliku i spróbuj ponownie. |
+| `NOT_OFFICE_PACKAGE` | 400 | Plik nie jest prawidłowym pakietem .xlsx, .docx lub .pptx albo jego wpisy są uszkodzone. | Sprawdź, czy plik otwiera się w aplikacji Office, zachowaj oryginalne rozszerzenie i wyślij go ponownie. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Pakiet Office przekracza limit 512 MB po rozpakowaniu. | Wyślij mniejszy plik lub usuń osadzone multimedia i spróbuj ponownie. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Schemat szyfrowania tego pliku Office nie jest obsługiwany. | Zapisz go ponownie jako nowoczesny .xlsx, .docx lub .pptx w aplikacji Office, a następnie spróbuj ponownie. |
 | `NO_AUDIO_TRACK` | 400 | Plik nie ma strumienia audio, którego mogłoby użyć narzędzie audio. | Wysłać plik z dźwiękiem. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg nie mógł odczytać audio ani wideo: nie znalazł pakietów, parametrów kodeka, atomu `moov` ani danych, które potrafi sparsować. | Sprawdzić, czy plik odtwarza się w odtwarzaczu multimediów, lub wyeksportować go ponownie, a następnie spróbować ponownie. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Nie udało się odczytać długości dźwięku, więc nie można zaplanować docelowego rozmiaru pliku. | Użyj zamiast tego trybu bitrate albo wyeksportuj plik ponownie i spróbuj jeszcze raz. |

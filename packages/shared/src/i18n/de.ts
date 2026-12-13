@@ -1343,6 +1343,11 @@ export const de: TranslationKeys = {
       name: "PDF entsperren",
       description: "Passwortschutz von einem PDF entfernen",
     },
+    "unlock-office": {
+      name: "Office-Datei entsperren",
+      description:
+        "Arbeitsblatt- und Arbeitsmappenschutz entfernen oder mit bekanntem Passwort entschlüsseln",
+    },
     "repair-pdf": {
       name: "PDF reparieren",
       description: "Beschädigtes oder fehlerhaftes PDF reparieren",
@@ -4439,6 +4444,14 @@ export const de: TranslationKeys = {
       submitBatch: "Entsperren ({count} Dateien)",
       progressLabel: "Wird entschlüsselt",
     },
+    "unlock-office": {
+      password: "Passwort (nur bei verschlüsselter Datei)",
+      passwordHint:
+        "Leer lassen, um Blatt- oder Arbeitsmappenschutz zu entfernen. Ein Passwort entschlüsselt eine damit verschlüsselte Datei.",
+      submit: "Datei entsperren",
+      submitBatch: "Entsperren ({count} Dateien)",
+      progressLabel: "Wird entsperrt",
+    },
     "repair-pdf": {
       submit: "Reparieren",
       submitBatch: "Reparieren ({count} Dateien)",
@@ -6710,6 +6723,14 @@ export const de: TranslationKeys = {
         "Die Issuer-Adresse des Single Sign-on passt nicht zu ihrem Schema.",
       OIDC_NO_PASSWORD:
         "Dieses Konto meldet sich per Single Sign-on an und hat daher kein Passwort.",
+      PASSWORD_REQUIRED:
+        "Die Office-Datei ist verschlüsselt. Geben Sie das Passwort ein, mit dem sie geöffnet wird, und versuchen Sie es erneut.",
+      NOT_OFFICE_PACKAGE:
+        "Die Datei ist kein gültiges Office-Paket. Laden Sie eine .xlsx-, .docx- oder .pptx-Datei mit ihrer ursprünglichen Endung hoch.",
+      OFFICE_PACKAGE_TOO_LARGE:
+        "Das Office-Paket überschreitet beim Entpacken die Grenze von 512 MB. Senden Sie eine kleinere Datei oder entfernen Sie eingebettete Medien und versuchen Sie es erneut.",
+      ENCRYPTION_UNSUPPORTED:
+        "Das Verschlüsselungsverfahren dieser Office-Datei wird nicht unterstützt. Speichern Sie sie in einer Office-App als modernes .xlsx, .docx oder .pptx und versuchen Sie es erneut.",
       PASSWORD_CHANGED: "Ihr Passwort wurde geändert. Melden Sie sich erneut an.",
       READONLY_SETTING:
         "Diese Einstellung wird vom Server verwaltet und kann hier nicht geändert werden. Bitten Sie Ihren Server-Administrator um eine Änderung, falls nötig.",

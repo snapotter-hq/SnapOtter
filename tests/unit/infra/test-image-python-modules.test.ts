@@ -103,6 +103,11 @@ const GATED_MODULES: readonly GatedModule[] = [
     probe: "from weasyprint import HTML\nfrom weasyprint.urls import URLFetcher",
   },
   { pkg: "markdown", module: "markdown", require: "REQUIRE_PYTHON_MARKDOWN" },
+  {
+    pkg: "msoffcrypto-tool",
+    module: "msoffcrypto",
+    require: "REQUIRE_PYTHON_MSOFFCRYPTO",
+  },
 ];
 
 // Both nightly integration lanes: extended-matrix sets FUZZ and FULL_MATRIX,

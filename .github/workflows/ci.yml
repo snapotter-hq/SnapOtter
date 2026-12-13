@@ -444,8 +444,8 @@ jobs:
       # tests/helpers/python-gate.ts, which resolves <repo>/.venv/bin/python3
       # before the system interpreter. Pins match docker/Dockerfile, and
       # tests/unit/infra/test-image-python-modules.test.ts keeps it that way.
-      # Without them the pikepdf, weasyprint, markdown, pdf2docx and fitz suites
-      # skip here and the shard still reports green (#4444).
+      # Without them the pikepdf, weasyprint, markdown, pdf2docx, fitz and
+      # msoffcrypto suites skip here and the shard still reports green (#4444).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -460,8 +460,9 @@ jobs:
             PyMuPDF==1.27.2.3 \
             weasyprint==70.0 \
             pdf2docx==0.5.13 \
-            markdown==3.10.2 && \
-            .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown"
+            markdown==3.10.2 \
+            msoffcrypto-tool==6.1.0 && \
+            .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
 
       # content-aware resize shells out to caire, which no Ubuntu package ships.
       # Build it from the same checksummed module graph docker/Dockerfile uses so
@@ -544,6 +545,7 @@ jobs:
           REQUIRE_PYTHON_PDF2DOCX: "1"
           REQUIRE_PYTHON_WEASYPRINT: "1"
           REQUIRE_PYTHON_MARKDOWN: "1"
+          REQUIRE_PYTHON_MSOFFCRYPTO: "1"
 
       - run: pnpm vitest run tests/integration/ --reporter=verbose --shard=${{ matrix.shard }}/6
         env:

@@ -166,6 +166,10 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice or pandoc couldn't open the document. It may be damaged, password-protected, or not the format its extension says. | Check the file opens in an office app, then send it again. |
 | `PDF_DAMAGED` | 400 | The PDF engine found broken document structure. | Run the file through Repair PDF, then retry. |
 | `PDF_PASSWORD_PROTECTED` | 400 | The PDF is encrypted and this tool can't open it. | Unlock it with Unlock PDF first. |
+| `PASSWORD_REQUIRED` | 400 | The Office file is encrypted and no password was supplied. | Enter the password used to open the file, then retry. |
+| `NOT_OFFICE_PACKAGE` | 400 | The file is not a valid .xlsx, .docx, or .pptx package, or its entries are malformed. | Check the file opens in an Office app, keep its original extension, and upload it again. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | The Office package expands past the 512 MB uncompressed limit. | Send a smaller file, or remove embedded media and try again. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | This Office file's encryption scheme is not supported. | Re-save it as a modern .xlsx, .docx, or .pptx in an Office app, then retry. |
 | `NO_AUDIO_TRACK` | 400 | The file has no audio stream for an audio tool to use. | Send a file that has audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg couldn't read the audio or video: it found no packets, no codec parameters, no `moov` atom, or data it can't parse. | Check the file plays in a media player, or re-export it, then retry. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | The audio's length couldn't be read, so a target file size can't be planned. | Use bitrate mode instead, or re-export the file and retry. |
