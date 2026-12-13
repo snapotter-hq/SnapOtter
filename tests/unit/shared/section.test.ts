@@ -1,4 +1,4 @@
-import { SECTIONS, type Section, TOOLS, toolSection } from "@snapotter/shared";
+import { CATEGORIES, SECTIONS, type Section, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("toolSection", () => {
@@ -42,5 +42,20 @@ describe("toolSection", () => {
 
   it("exposes 5 ordered sections", () => {
     expect(SECTIONS.map((s) => s.id)).toEqual(["image", "video", "audio", "pdf", "files"]);
+  });
+});
+
+describe("CATEGORIES", () => {
+  // #6066: a heading such as "Convert" appeared under Video, Audio and PDF, so
+  // the same word pointed at three different groups.
+  it("gives every category a display name no other category uses", () => {
+    const owner = new Map<string, string>();
+    const collisions: string[] = [];
+    for (const category of CATEGORIES) {
+      const existing = owner.get(category.name);
+      if (existing) collisions.push(`${category.name}: ${existing} and ${category.id}`);
+      else owner.set(category.name, category.id);
+    }
+    expect(collisions).toEqual([]);
   });
 });
