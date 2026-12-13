@@ -6,6 +6,15 @@ their own naming. This file records the convention that `docker/build-bundle.sh`
 `docker/bundle-archive-name.sh`, the verifiers, the release scripts, and the
 manifest share (#4315).
 
+## Pins and published archives
+
+`packages` describes how to build the next revision. `archives` points at what
+users download today. A dependency bump (torch cu126 to cu128, for example)
+changes the pins before the rebuilt archive is published, so an image can keep
+running the previous archives until the new revision is uploaded. Bump the
+`archives` entry in the same change as the upload, and never point it at a file
+that is not published.
+
 ## Archive names
 
 | Revision | Archive name |
