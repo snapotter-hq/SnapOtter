@@ -53,8 +53,8 @@ export function isEngineUnavailableResponse(statusCode: number, body: string): b
  * is admitted normally and only discovers the missing engine when it is
  * spawned. Match each engine's own "not found" wording, which it raises before
  * spawning anything. The lean docker test image ships without pdfcpu,
- * LibreOffice (soffice), and pandoc as well as ffmpeg, so all four gate the
- * same way, and so does caire on a host that did not build it.
+ * LibreOffice (soffice), and ffmpeg, so all three gate the same way, and so
+ * does caire on a host that did not build it.
  * A real crash carries an exit code and stderr and has to stay a failure.
  */
 export function isEngineUnavailableFailure(error: unknown): boolean {
@@ -64,8 +64,8 @@ export function isEngineUnavailableFailure(error: unknown): boolean {
   }
   // A job payload carries the worker's fixed sentence, not the cause: it swaps
   // the spawn failure for a SafeError and keeps the program name in `cause`.
-  // The lean docker image relies on this for pandoc and the other engines it
-  // does not ship (#4099).
+  // The lean docker image relies on this for the engines it does not ship
+  // (#4099).
   if (
     /Processing is unavailable on this server because a required engine binary could not be started/i.test(
       message,
