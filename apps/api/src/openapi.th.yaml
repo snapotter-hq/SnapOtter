@@ -9541,7 +9541,7 @@ paths:
       description: |-
         ตรวจสอบว่าอินสแตนซ์นี้เปิดใช้การยืนยันตัวตนหรือไม่ เป็นเอนด์พอยต์สาธารณะที่ frontend ใช้กำหนดขั้นตอนการเข้าสู่ระบบ
 
-        `authEnabled`, `libraryEnabled` และ `ssoEnforced` มีอยู่เสมอ คีย์ OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) จะปรากฏเฉพาะเมื่อเปิดใช้ OIDC และ `oidcProviderName` เป็น null เมื่อไม่ได้ตั้งชื่อผู้ให้บริการ คีย์ SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) จะปรากฏเฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะปรากฏเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` เป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO `libraryEnabled` เป็น false บนอินสแตนซ์ที่ไม่ต้องเข้าสู่ระบบซึ่งบทบาทนิรนามที่จำกัดไม่มีคลังไฟล์ที่แชร์ร่วมกัน `anonymousRole` และ `anonymousPermissions` จะปรากฏเฉพาะเมื่อปิดการยืนยันตัวตน เพื่อให้เว็บแอปรู้บทบาทและสิทธิ์จริงของผู้ใช้นิรนามสังเคราะห์
+        `authEnabled`, `libraryEnabled` และ `ssoEnforced` มีอยู่เสมอ คีย์ OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) จะปรากฏเฉพาะเมื่อเปิดใช้ OIDC และ `oidcProviderName` เป็น null เมื่อไม่ได้ตั้งชื่อผู้ให้บริการ คีย์ SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) จะปรากฏเฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะปรากฏเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` เป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO `libraryEnabled` เป็น false บนอินสแตนซ์ที่ไม่ต้องเข้าสู่ระบบซึ่งบทบาทนิรนามที่จำกัดไม่มีคลังไฟล์ที่แชร์ร่วมกัน `anonymousRole` และ `anonymousPermissions` จะปรากฏเฉพาะเมื่อปิดการยืนยันตัวตน เพื่อให้เว็บแอปรู้บทบาทและสิทธิ์จริงของผู้ใช้นิรนามสังเคราะห์ `authOptional` เป็น true เมื่อแอปเปิดอยู่โดยไม่ต้องเข้าสู่ระบบและยังแสดงรายการเข้าสู่ระบบ เพื่อให้เว็บแอปรู้ว่าต้องแสดงรายการนั้น บนอินสแตนซ์แบบเลือกได้ บทบาทนิรนามและสิทธิ์ของบทบาทนั้นจะแสดงด้วยขณะที่ยังไม่มีใครเข้าสู่ระบบ
       security: []
       responses:
         '200':
@@ -9552,10 +9552,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9585,6 +9588,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33698,9 +33702,9 @@ x-i18n:
       provenance: machine
       outputHash: 57dbcfcc5e0f
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 2881ec4b7049
+      outputHash: 7faf1a0ce51b
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

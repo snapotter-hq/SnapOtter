@@ -9542,7 +9542,7 @@ paths:
       description: |-
         Controleer of authenticatie is ingeschakeld op deze instance. Publiek endpoint dat door de frontend wordt gebruikt om de inlogflow te bepalen.
 
-        `authEnabled`, `libraryEnabled` en `ssoEnforced` zijn altijd aanwezig. De OIDC-sleutels (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) verschijnen alleen wanneer OIDC is ingeschakeld, en `oidcProviderName` is null wanneer er geen providernaam is ingesteld. De SAML-sleutels (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) verschijnen alleen wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` verschijnt alleen wanneer authenticatie is ingeschakeld. `ssoEnforced` is false tenzij de instantie is gelicentieerd voor SSO-afdwinging. `libraryEnabled` is false op een no-login-instantie waarvan de beperkte anonieme rol geen gedeelde bestandsbibliotheek heeft. `anonymousRole` en `anonymousPermissions` verschijnen alleen wanneer authenticatie uit staat, zodat de webapp de echte rol en rechten van de synthetische gebruiker kent.
+        `authEnabled`, `libraryEnabled` en `ssoEnforced` zijn altijd aanwezig. De OIDC-sleutels (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) verschijnen alleen wanneer OIDC is ingeschakeld, en `oidcProviderName` is null wanneer er geen providernaam is ingesteld. De SAML-sleutels (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) verschijnen alleen wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` verschijnt alleen wanneer authenticatie is ingeschakeld. `ssoEnforced` is false tenzij de instantie is gelicentieerd voor SSO-afdwinging. `libraryEnabled` is false op een no-login-instantie waarvan de beperkte anonieme rol geen gedeelde bestandsbibliotheek heeft. `anonymousRole` en `anonymousPermissions` verschijnen alleen wanneer authenticatie uit staat, zodat de webapp de echte rol en rechten van de synthetische gebruiker kent. `authOptional` is true wanneer de app zonder login open blijft en nog steeds een login-item toont, zodat de webapp weet dat het getoond moet worden. Op een optionele instantie verschijnen ook de anonieme rol en zijn rechten zolang niemand is ingelogd.
       security: []
       responses:
         '200':
@@ -9553,10 +9553,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9586,6 +9589,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33699,9 +33703,9 @@ x-i18n:
       provenance: machine
       outputHash: 4c0d600340fd
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 985b23420316
+      outputHash: fbb9623db4ec
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

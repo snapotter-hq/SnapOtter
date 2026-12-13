@@ -9574,7 +9574,7 @@ paths:
       description: |-
         التحقق مما إذا كانت المصادقة مفعّلة على هذا المثيل. نقطة نهاية عامة يستخدمها الواجهة الأمامية لتحديد سير تسجيل الدخول.
 
-        `authEnabled`, `libraryEnabled` و`ssoEnforced` موجودان دائمًا. تظهر مفاتيح OIDC (`oidcEnabled`، `oidcProviderName`، `oidcLoginUrl`) فقط عند تفعيل OIDC، وتكون قيمة `oidcProviderName` هي null عند عدم تعيين اسم موفّر. تظهر مفاتيح SAML (`samlEnabled`، `samlProviderName`، `samlLoginUrl`) فقط عند تفعيل SAML وترخيصه. يظهر `defaultCredentialsActive` فقط عند تفعيل المصادقة. تكون قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO. تكون `libraryEnabled` مساوية لـ false على نسخة بلا تسجيل دخول لا يملك دورها المجهول المقيد مكتبة ملفات مشتركة. تظهر `anonymousRole` و`anonymousPermissions` فقط عند تعطيل المصادقة، ليعرف تطبيق الويب الدور الحقيقي للمستخدم الاصطناعي وصلاحياته.
+        `authEnabled`, `libraryEnabled` و`ssoEnforced` موجودان دائمًا. تظهر مفاتيح OIDC (`oidcEnabled`، `oidcProviderName`، `oidcLoginUrl`) فقط عند تفعيل OIDC، وتكون قيمة `oidcProviderName` هي null عند عدم تعيين اسم موفّر. تظهر مفاتيح SAML (`samlEnabled`، `samlProviderName`، `samlLoginUrl`) فقط عند تفعيل SAML وترخيصه. يظهر `defaultCredentialsActive` فقط عند تفعيل المصادقة. تكون قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO. تكون `libraryEnabled` مساوية لـ false على نسخة بلا تسجيل دخول لا يملك دورها المجهول المقيد مكتبة ملفات مشتركة. تظهر `anonymousRole` و`anonymousPermissions` فقط عند تعطيل المصادقة، ليعرف تطبيق الويب الدور الحقيقي للمستخدم الاصطناعي وصلاحياته. يكون `authOptional` صحيحًا عندما يبقى التطبيق مفتوحًا دون تسجيل دخول مع إبقاء مدخل تسجيل الدخول، كي تعرف واجهة الويب أن تعرضه. وفي نسخة اختيارية، تظهر أيضًا الدور والصلاحيات المجهولة ما دام لا أحد مسجلًا الدخول.
       security: []
       responses:
         '200':
@@ -9585,10 +9585,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9618,6 +9621,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33771,9 +33775,9 @@ x-i18n:
       provenance: machine
       outputHash: 2150d3c9b17a
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: dfd1fc8ce325
+      outputHash: b167c13a95f6
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

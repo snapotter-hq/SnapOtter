@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: cee164920f04
+i18n_output_hash: 50086aa958ef
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Klucze są poprzedzone przedrostkiem `si_` i przechowywane jako skróty scrypt -
 
 Gdy MFA jest włączone dla użytkownika, `POST /api/auth/login` zwraca `{"requiresMfa":true,"mfaToken":"..."}` zamiast tokena sesji. Wyślij ten `mfaToken` wraz z kodem TOTP lub kodem odzyskiwania do `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` zwraca `authEnabled`, `libraryEnabled` i `ssoEnforced` w każdej instancji. OIDC dodaje `oidcEnabled`, `oidcProviderName` (null, gdy nie ustawiono) i `oidcLoginUrl` tylko po włączeniu OIDC. SAML dodaje `samlEnabled`, `samlProviderName` i `samlLoginUrl` tylko wtedy, gdy SAML jest włączony i objęty licencją. `defaultCredentialsActive` jest obecne tylko po włączeniu uwierzytelniania. `ssoEnforced` pozostaje false, chyba że instancja ma licencję na wymuszanie SSO. `libraryEnabled` ma wartość false w instancji bez logowania, której ograniczona rola anonimowa nie ma współdzielonej biblioteki plików. `anonymousRole` i `anonymousPermissions` pojawiają się tylko wtedy, gdy uwierzytelnianie jest wyłączone, aby aplikacja webowa znała rzeczywistą rolę i uprawnienia syntetycznego użytkownika.
+`GET /api/v1/config/auth` zwraca `authEnabled`, `libraryEnabled` i `ssoEnforced` w każdej instancji. OIDC dodaje `oidcEnabled`, `oidcProviderName` (null, gdy nie ustawiono) i `oidcLoginUrl` tylko po włączeniu OIDC. SAML dodaje `samlEnabled`, `samlProviderName` i `samlLoginUrl` tylko wtedy, gdy SAML jest włączony i objęty licencją. `defaultCredentialsActive` jest obecne tylko po włączeniu uwierzytelniania. `ssoEnforced` pozostaje false, chyba że instancja ma licencję na wymuszanie SSO. `libraryEnabled` ma wartość false w instancji bez logowania, której ograniczona rola anonimowa nie ma współdzielonej biblioteki plików. `anonymousRole` i `anonymousPermissions` pojawiają się tylko wtedy, gdy uwierzytelnianie jest wyłączone, aby aplikacja webowa znała rzeczywistą rolę i uprawnienia syntetycznego użytkownika. `authOptional` ma wartość true, gdy aplikacja pozostaje otwarta bez logowania i nadal pokazuje pozycję logowania; w instancji opcjonalnej `anonymousRole` i `anonymousPermissions` opisują anonimowego użytkownika, dopóki ktoś się nie zaloguje.
 
 ### Uprawnienia {#permissions}
 

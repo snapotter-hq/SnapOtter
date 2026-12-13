@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Verifica se a autenticação está habilitada nesta instância. Endpoint público usado pelo frontend para determinar o fluxo de login.
 
-        `authEnabled`, `libraryEnabled` e `ssoEnforced` estão sempre presentes. As chaves OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) aparecem apenas quando o OIDC está habilitado, e `oidcProviderName` é null quando nenhum nome de provedor está definido. As chaves SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) aparecem apenas quando o SAML está habilitado e licenciado. `defaultCredentialsActive` aparece apenas quando a autenticação está habilitada. `ssoEnforced` é false, a menos que a instância tenha licença para aplicar o SSO. `libraryEnabled` é false em uma instância sem login cujo papel anônimo restrito não tem biblioteca de arquivos compartilhada. `anonymousRole` e `anonymousPermissions` aparecem apenas quando a autenticação está desativada, para que o app web conheça o papel real do usuário sintético e suas permissões.
+        `authEnabled`, `libraryEnabled` e `ssoEnforced` estão sempre presentes. As chaves OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) aparecem apenas quando o OIDC está habilitado, e `oidcProviderName` é null quando nenhum nome de provedor está definido. As chaves SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) aparecem apenas quando o SAML está habilitado e licenciado. `defaultCredentialsActive` aparece apenas quando a autenticação está habilitada. `ssoEnforced` é false, a menos que a instância tenha licença para aplicar o SSO. `libraryEnabled` é false em uma instância sem login cujo papel anônimo restrito não tem biblioteca de arquivos compartilhada. `anonymousRole` e `anonymousPermissions` aparecem apenas quando a autenticação está desativada, para que o app web conheça o papel real do usuário sintético e suas permissões. `authOptional` é true quando o aplicativo permanece aberto sem login e ainda oferece uma entrada de login, para que o aplicativo web saiba que deve exibi-la. Em uma instância opcional, o papel anônimo e suas permissões também aparecem enquanto ninguém estiver conectado.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33769,9 +33773,9 @@ x-i18n:
       provenance: machine
       outputHash: 3f56822d9049
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 2145c851dd55
+      outputHash: 8acfbda74373
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

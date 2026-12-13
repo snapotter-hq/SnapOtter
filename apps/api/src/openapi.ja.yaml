@@ -9542,7 +9542,7 @@ paths:
       description: |-
         このインスタンスで認証が有効かどうかを確認します。ログインフローを判断するためにフロントエンドが使用するパブリックエンドポイントです。
 
-        `authEnabled`, `libraryEnabled` と `ssoEnforced` は常に含まれます。OIDC のキー (`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`) は OIDC が有効な場合にのみ現れ、プロバイダー名が設定されていない場合 `oidcProviderName` は null になります。SAML のキー (`samlEnabled`、`samlProviderName`、`samlLoginUrl`) は SAML が有効かつライセンス済みの場合にのみ現れます。`defaultCredentialsActive` は認証が有効な場合にのみ現れます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false です。 `libraryEnabled` は、制限付きの匿名ロールが共有ファイルライブラリを持たないログイン不要のインスタンスでは false になります。`anonymousRole` と `anonymousPermissions` は認証が無効な場合にのみ含まれ、ウェブアプリが合成ユーザーの実際のロールと権限を把握できます。
+        `authEnabled`, `libraryEnabled` と `ssoEnforced` は常に含まれます。OIDC のキー (`oidcEnabled`、`oidcProviderName`、`oidcLoginUrl`) は OIDC が有効な場合にのみ現れ、プロバイダー名が設定されていない場合 `oidcProviderName` は null になります。SAML のキー (`samlEnabled`、`samlProviderName`、`samlLoginUrl`) は SAML が有効かつライセンス済みの場合にのみ現れます。`defaultCredentialsActive` は認証が有効な場合にのみ現れます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false です。 `libraryEnabled` は、制限付きの匿名ロールが共有ファイルライブラリを持たないログイン不要のインスタンスでは false になります。`anonymousRole` と `anonymousPermissions` は認証が無効な場合にのみ含まれ、ウェブアプリが合成ユーザーの実際のロールと権限を把握できます。 `authOptional` は、アプリがログインなしで開いたままでもログイン項目を表示する場合に true になり、Web アプリはそれを表示すべきだと分かります。オプションのインスタンスでは、誰もサインインしていない間も匿名ロールとその権限が表示されます。
       security: []
       responses:
         '200':
@@ -9553,10 +9553,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9586,6 +9589,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33700,9 +33704,9 @@ x-i18n:
       provenance: machine
       outputHash: 3724c1b98ff9
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 59abf0de0fe5
+      outputHash: 513008a1ea35
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

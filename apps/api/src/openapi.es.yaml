@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Comprueba si la autenticación está habilitada en esta instancia. Endpoint público que usa el frontend para determinar el flujo de inicio de sesión.
 
-        `authEnabled`, `libraryEnabled` y `ssoEnforced` siempre están presentes. Las claves OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) solo aparecen cuando OIDC está habilitado, y `oidcProviderName` es null cuando no se ha definido un nombre de proveedor. Las claves SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) solo aparecen cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo aparece cuando la autenticación está habilitada. `ssoEnforced` es false salvo que la instancia tenga licencia para la aplicación de SSO. `libraryEnabled` es false en una instancia sin inicio de sesión cuyo rol anónimo restringido no tiene biblioteca de archivos compartida. `anonymousRole` y `anonymousPermissions` aparecen solo cuando la autenticación está desactivada, para que la aplicación web conozca el rol real del usuario sintético y sus permisos.
+        `authEnabled`, `libraryEnabled` y `ssoEnforced` siempre están presentes. Las claves OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) solo aparecen cuando OIDC está habilitado, y `oidcProviderName` es null cuando no se ha definido un nombre de proveedor. Las claves SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) solo aparecen cuando SAML está habilitado y tiene licencia. `defaultCredentialsActive` solo aparece cuando la autenticación está habilitada. `ssoEnforced` es false salvo que la instancia tenga licencia para la aplicación de SSO. `libraryEnabled` es false en una instancia sin inicio de sesión cuyo rol anónimo restringido no tiene biblioteca de archivos compartida. `anonymousRole` y `anonymousPermissions` aparecen solo cuando la autenticación está desactivada, para que la aplicación web conozca el rol real del usuario sintético y sus permisos. `authOptional` es true cuando la aplicación permanece abierta sin inicio de sesión y sigue ofreciendo una entrada de inicio de sesión, para que la aplicación web sepa que debe mostrarla. En una instancia opcional, también aparecen el rol anónimo y sus permisos mientras nadie ha iniciado sesión.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33771,9 +33775,9 @@ x-i18n:
       provenance: machine
       outputHash: b94ab754c3f8
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 93b52ae38279
+      outputHash: f8661c06ed35
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

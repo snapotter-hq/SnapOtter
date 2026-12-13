@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: 716a33b4ceff
+i18n_output_hash: be144d8a6711
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` trả về `authEnabled`, `libraryEnabled` và `ssoEnforced` trên mọi phiên bản. OIDC chỉ thêm `oidcEnabled`, `oidcProviderName` (null khi chưa đặt) và `oidcLoginUrl` khi OIDC được bật. SAML chỉ thêm `samlEnabled`, `samlProviderName` và `samlLoginUrl` khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` vẫn là false trừ khi phiên bản được cấp phép áp dụng SSO. `libraryEnabled` là false trên một phiên bản không đăng nhập có vai trò ẩn danh hạn chế không có thư viện tệp dùng chung. `anonymousRole` và `anonymousPermissions` chỉ xuất hiện khi xác thực bị tắt, để ứng dụng web biết vai trò thật và quyền của người dùng giả lập.
+`GET /api/v1/config/auth` trả về `authEnabled`, `libraryEnabled` và `ssoEnforced` trên mọi phiên bản. OIDC chỉ thêm `oidcEnabled`, `oidcProviderName` (null khi chưa đặt) và `oidcLoginUrl` khi OIDC được bật. SAML chỉ thêm `samlEnabled`, `samlProviderName` và `samlLoginUrl` khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` vẫn là false trừ khi phiên bản được cấp phép áp dụng SSO. `libraryEnabled` là false trên một phiên bản không đăng nhập có vai trò ẩn danh hạn chế không có thư viện tệp dùng chung. `anonymousRole` và `anonymousPermissions` chỉ xuất hiện khi xác thực bị tắt, để ứng dụng web biết vai trò thật và quyền của người dùng giả lập. `authOptional` là true khi ứng dụng vẫn mở mà không cần đăng nhập và vẫn hiển thị mục đăng nhập; trên một phiên bản tùy chọn, `anonymousRole` và `anonymousPermissions` mô tả người dùng ẩn danh cho đến khi có người đăng nhập.
 
 ### Quyền hạn {#permissions}
 

@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Kontrollera om autentisering är aktiverad på denna instans. Publik endpoint som används av frontend för att avgöra inloggningsflöden.
 
-        `authEnabled`, `libraryEnabled` och `ssoEnforced` finns alltid. OIDC-nycklarna (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) visas bara när OIDC är aktiverat, och `oidcProviderName` är null när inget leverantörsnamn har angetts. SAML-nycklarna (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) visas bara när SAML är aktiverat och licensierat. `defaultCredentialsActive` visas bara när autentisering är aktiverad. `ssoEnforced` är false om instansen inte är licensierad för att framtvinga SSO. `libraryEnabled` är false på en inloggningsfri instans vars begränsade anonyma roll inte har något delat filbibliotek. `anonymousRole` och `anonymousPermissions` visas bara när autentiseringen är avstängd, så att webbappen känner till den syntetiska användarens riktiga roll och behörigheter.
+        `authEnabled`, `libraryEnabled` och `ssoEnforced` finns alltid. OIDC-nycklarna (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) visas bara när OIDC är aktiverat, och `oidcProviderName` är null när inget leverantörsnamn har angetts. SAML-nycklarna (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) visas bara när SAML är aktiverat och licensierat. `defaultCredentialsActive` visas bara när autentisering är aktiverad. `ssoEnforced` är false om instansen inte är licensierad för att framtvinga SSO. `libraryEnabled` är false på en inloggningsfri instans vars begränsade anonyma roll inte har något delat filbibliotek. `anonymousRole` och `anonymousPermissions` visas bara när autentiseringen är avstängd, så att webbappen känner till den syntetiska användarens riktiga roll och behörigheter. `authOptional` är true när appen förblir öppen utan inloggning och fortfarande visar en inloggningspost, så att webbappen vet att den ska visas. På en valfri instans visas även den anonyma rollen och dess behörigheter så länge ingen är inloggad.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33764,9 +33768,9 @@ x-i18n:
       provenance: machine
       outputHash: fde9fde83594
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 8c8165f72e64
+      outputHash: bb170e8df3cb
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

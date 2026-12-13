@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 8bb3a5022b1f
+i18n_source_hash: 29ab77393883
 i18n_provenance: human
-i18n_output_hash: 23b941682dc9
+i18n_output_hash: 6cdd26df1efe
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Schlüssel erhalten das Präfix `si_` und werden als scrypt-Hashes gespeichert. 
 
 Wenn MFA für einen Benutzer aktiviert ist, gibt `POST /api/auth/login` statt eines Sitzungs-Tokens `{"requiresMfa":true,"mfaToken":"..."}` zurück. Senden Sie dieses `mfaToken` zusammen mit einem TOTP- oder Wiederherstellungscode an `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` gibt auf jeder Instanz `authEnabled`, `libraryEnabled` und `ssoEnforced` zurück. OIDC fügt `oidcEnabled`, `oidcProviderName` (null, wenn nicht gesetzt) und `oidcLoginUrl` nur hinzu, wenn OIDC aktiviert ist. SAML fügt `samlEnabled`, `samlProviderName` und `samlLoginUrl` nur hinzu, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` ist nur vorhanden, wenn die Authentifizierung aktiviert ist. `ssoEnforced` bleibt false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist. `libraryEnabled` ist false auf einer No-Login-Instanz, deren eingeschränkte anonyme Rolle keine gemeinsame Dateibibliothek hat. `anonymousRole` und `anonymousPermissions` erscheinen nur, wenn die Authentifizierung deaktiviert ist, damit die Web-App die echte Rolle und die Berechtigungen des synthetischen Benutzers kennt.
+`GET /api/v1/config/auth` gibt auf jeder Instanz `authEnabled`, `libraryEnabled` und `ssoEnforced` zurück. OIDC fügt `oidcEnabled`, `oidcProviderName` (null, wenn nicht gesetzt) und `oidcLoginUrl` nur hinzu, wenn OIDC aktiviert ist. SAML fügt `samlEnabled`, `samlProviderName` und `samlLoginUrl` nur hinzu, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` ist nur vorhanden, wenn die Authentifizierung aktiviert ist. `ssoEnforced` bleibt false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist. `libraryEnabled` ist false auf einer No-Login-Instanz, deren eingeschränkte anonyme Rolle keine gemeinsame Dateibibliothek hat. `anonymousRole` und `anonymousPermissions` erscheinen nur, wenn die Authentifizierung deaktiviert ist, damit die Web-App die echte Rolle und die Berechtigungen des synthetischen Benutzers kennt. `authOptional` ist true, wenn die App ohne Anmeldung offen bleibt und weiterhin einen Anmeldeeintrag zeigt; auf einer optionalen Instanz beschreiben `anonymousRole` und `anonymousPermissions` den anonymen Benutzer, bis sich jemand anmeldet.
 
 ### Berechtigungen {#permissions}
 

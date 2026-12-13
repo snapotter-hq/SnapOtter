@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Bu örnekte kimlik doğrulamanın etkin olup olmadığını kontrol edin. Ön uç tarafından oturum akışını belirlemek için kullanılan genel uç nokta.
 
-        `authEnabled`, `libraryEnabled` ve `ssoEnforced` her zaman bulunur. OIDC anahtarları (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) yalnızca OIDC etkinleştirildiğinde görünür ve sağlayıcı adı ayarlanmadığında `oidcProviderName` null olur. SAML anahtarları (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) yalnızca SAML etkinleştirildiğinde ve lisanslandığında görünür. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde görünür. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false olur. `libraryEnabled`, kısıtlı anonim rolünün paylaşılan dosya kitaplığı olmadığı girişsiz bir örnekte false olur. `anonymousRole` ve `anonymousPermissions` yalnızca kimlik doğrulama kapalıyken görünür; böylece web uygulaması yapay kullanıcının gerçek rolünü ve izinlerini bilir.
+        `authEnabled`, `libraryEnabled` ve `ssoEnforced` her zaman bulunur. OIDC anahtarları (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) yalnızca OIDC etkinleştirildiğinde görünür ve sağlayıcı adı ayarlanmadığında `oidcProviderName` null olur. SAML anahtarları (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) yalnızca SAML etkinleştirildiğinde ve lisanslandığında görünür. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde görünür. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false olur. `libraryEnabled`, kısıtlı anonim rolünün paylaşılan dosya kitaplığı olmadığı girişsiz bir örnekte false olur. `anonymousRole` ve `anonymousPermissions` yalnızca kimlik doğrulama kapalıyken görünür; böylece web uygulaması yapay kullanıcının gerçek rolünü ve izinlerini bilir. `authOptional`, uygulama oturum açmadan açık kaldığında ve yine de bir oturum açma girişi sunduğunda true olur; böylece web uygulaması bunu göstermesi gerektiğini bilir. İsteğe bağlı bir örnekte, kimse oturum açmamışken anonim rol ve izinleri de görünür.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33768,9 +33772,9 @@ x-i18n:
       provenance: machine
       outputHash: 7704ed0cc6fc
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: ee35a13f946d
+      outputHash: 56440608718f
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

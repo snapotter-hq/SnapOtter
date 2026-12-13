@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Vérifie si l'authentification est activée sur cette instance. Endpoint public utilisé par le frontend pour déterminer le flux de connexion.
 
-        `authEnabled`, `libraryEnabled` et `ssoEnforced` sont toujours présents. Les clés OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) n'apparaissent que lorsque OIDC est activé, et `oidcProviderName` vaut null lorsqu'aucun nom de fournisseur n'est défini. Les clés SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) n'apparaissent que lorsque SAML est activé et sous licence. `defaultCredentialsActive` n'apparaît que lorsque l'authentification est activée. `ssoEnforced` vaut false sauf si l'instance est sous licence pour l'application du SSO. `libraryEnabled` vaut false sur une instance sans connexion dont le rôle anonyme restreint n'a pas de bibliothèque de fichiers partagée. `anonymousRole` et `anonymousPermissions` n'apparaissent que lorsque l'authentification est désactivée, pour que l'application web connaisse le rôle réel de l'utilisateur synthétique et ses permissions.
+        `authEnabled`, `libraryEnabled` et `ssoEnforced` sont toujours présents. Les clés OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) n'apparaissent que lorsque OIDC est activé, et `oidcProviderName` vaut null lorsqu'aucun nom de fournisseur n'est défini. Les clés SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) n'apparaissent que lorsque SAML est activé et sous licence. `defaultCredentialsActive` n'apparaît que lorsque l'authentification est activée. `ssoEnforced` vaut false sauf si l'instance est sous licence pour l'application du SSO. `libraryEnabled` vaut false sur une instance sans connexion dont le rôle anonyme restreint n'a pas de bibliothèque de fichiers partagée. `anonymousRole` et `anonymousPermissions` n'apparaissent que lorsque l'authentification est désactivée, pour que l'application web connaisse le rôle réel de l'utilisateur synthétique et ses permissions. `authOptional` vaut true lorsque l'application reste ouverte sans connexion tout en proposant une entrée de connexion, afin que l'application web sache qu'elle doit l'afficher. Sur une instance optionnelle, le rôle anonyme et ses permissions apparaissent aussi tant que personne n'est connecté.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33743,9 +33747,9 @@ x-i18n:
       provenance: machine
       outputHash: 7c23011e71fe
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 724a25e121f3
+      outputHash: 6cc6916691aa
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

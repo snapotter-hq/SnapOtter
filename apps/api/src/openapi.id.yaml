@@ -9575,7 +9575,7 @@ paths:
       description: |-
         Periksa apakah autentikasi diaktifkan pada instance ini. Endpoint publik yang digunakan oleh frontend untuk menentukan alur login.
 
-        `authEnabled`, `libraryEnabled` dan `ssoEnforced` selalu ada. Kunci OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) hanya muncul saat OIDC diaktifkan, dan `oidcProviderName` bernilai null bila nama penyedia belum ditetapkan. Kunci SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) hanya muncul saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya muncul saat autentikasi diaktifkan. `ssoEnforced` bernilai false kecuali instance berlisensi untuk penegakan SSO. `libraryEnabled` bernilai false pada instans tanpa login yang peran anonim terbatasnya tidak memiliki pustaka file bersama. `anonymousRole` dan `anonymousPermissions` hanya muncul saat autentikasi mati, agar aplikasi web mengetahui peran dan izin sebenarnya dari pengguna sintetis.
+        `authEnabled`, `libraryEnabled` dan `ssoEnforced` selalu ada. Kunci OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) hanya muncul saat OIDC diaktifkan, dan `oidcProviderName` bernilai null bila nama penyedia belum ditetapkan. Kunci SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) hanya muncul saat SAML diaktifkan dan berlisensi. `defaultCredentialsActive` hanya muncul saat autentikasi diaktifkan. `ssoEnforced` bernilai false kecuali instance berlisensi untuk penegakan SSO. `libraryEnabled` bernilai false pada instans tanpa login yang peran anonim terbatasnya tidak memiliki pustaka file bersama. `anonymousRole` dan `anonymousPermissions` hanya muncul saat autentikasi mati, agar aplikasi web mengetahui peran dan izin sebenarnya dari pengguna sintetis. `authOptional` bernilai true saat aplikasi tetap terbuka tanpa login dan tetap menampilkan entri login, agar aplikasi web tahu harus menampilkannya. Pada instans opsional, peran anonim dan izinnya juga muncul selama belum ada yang login.
       security: []
       responses:
         '200':
@@ -9586,10 +9586,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9619,6 +9622,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33769,9 +33773,9 @@ x-i18n:
       provenance: machine
       outputHash: dcfe9ab3af85
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: e84cff8af9db
+      outputHash: 5d07effdfe97
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

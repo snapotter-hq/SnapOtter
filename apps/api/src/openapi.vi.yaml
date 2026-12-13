@@ -9574,7 +9574,7 @@ paths:
       description: |-
         Kiểm tra xem xác thực có được bật trên phiên bản này không. Endpoint công khai được frontend dùng để xác định luồng đăng nhập.
 
-        `authEnabled`, `libraryEnabled` và `ssoEnforced` luôn xuất hiện. Các khóa OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) chỉ xuất hiện khi OIDC được bật, và `oidcProviderName` là null khi chưa đặt tên nhà cung cấp. Các khóa SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) chỉ xuất hiện khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` là false trừ khi phiên bản được cấp phép áp dụng SSO. `libraryEnabled` là false trên một phiên bản không đăng nhập có vai trò ẩn danh hạn chế không có thư viện tệp dùng chung. `anonymousRole` và `anonymousPermissions` chỉ xuất hiện khi xác thực bị tắt, để ứng dụng web biết vai trò thật và quyền của người dùng giả lập.
+        `authEnabled`, `libraryEnabled` và `ssoEnforced` luôn xuất hiện. Các khóa OIDC (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) chỉ xuất hiện khi OIDC được bật, và `oidcProviderName` là null khi chưa đặt tên nhà cung cấp. Các khóa SAML (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) chỉ xuất hiện khi SAML được bật và có giấy phép. `defaultCredentialsActive` chỉ xuất hiện khi xác thực được bật. `ssoEnforced` là false trừ khi phiên bản được cấp phép áp dụng SSO. `libraryEnabled` là false trên một phiên bản không đăng nhập có vai trò ẩn danh hạn chế không có thư viện tệp dùng chung. `anonymousRole` và `anonymousPermissions` chỉ xuất hiện khi xác thực bị tắt, để ứng dụng web biết vai trò thật và quyền của người dùng giả lập. `authOptional` là true khi ứng dụng vẫn mở mà không cần đăng nhập và vẫn hiển thị mục đăng nhập, để ứng dụng web biết cần hiển thị mục đó. Trên một phiên bản tùy chọn, vai trò ẩn danh và quyền của vai trò đó cũng xuất hiện khi chưa có ai đăng nhập.
       security: []
       responses:
         '200':
@@ -9585,10 +9585,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9618,6 +9621,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33767,9 +33771,9 @@ x-i18n:
       provenance: machine
       outputHash: d4d70eb13f5b
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: b252beeb7a51
+      outputHash: 577a529eb607
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine

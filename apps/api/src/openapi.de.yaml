@@ -9571,7 +9571,7 @@ paths:
       description: |-
         Prüfen, ob die Authentifizierung auf dieser Instanz aktiviert ist. Öffentlicher Endpunkt, den das Frontend nutzt, um den Login-Ablauf zu bestimmen.
 
-        `authEnabled`, `libraryEnabled` und `ssoEnforced` sind immer vorhanden. Die OIDC-Schlüssel (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) erscheinen nur, wenn OIDC aktiviert ist; `oidcProviderName` ist null, wenn kein Anbietername gesetzt ist. Die SAML-Schlüssel (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) erscheinen nur, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` erscheint nur, wenn die Authentifizierung aktiviert ist. `ssoEnforced` ist false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist. `libraryEnabled` ist false auf einer No-Login-Instanz, deren eingeschränkte anonyme Rolle keine gemeinsame Dateibibliothek hat. `anonymousRole` und `anonymousPermissions` erscheinen nur, wenn die Authentifizierung deaktiviert ist, damit die Web-App die echte Rolle und die Berechtigungen des synthetischen Benutzers kennt.
+        `authEnabled`, `libraryEnabled` und `ssoEnforced` sind immer vorhanden. Die OIDC-Schlüssel (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) erscheinen nur, wenn OIDC aktiviert ist; `oidcProviderName` ist null, wenn kein Anbietername gesetzt ist. Die SAML-Schlüssel (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) erscheinen nur, wenn SAML aktiviert und lizenziert ist. `defaultCredentialsActive` erscheint nur, wenn die Authentifizierung aktiviert ist. `ssoEnforced` ist false, sofern die Instanz nicht für die SSO-Erzwingung lizenziert ist. `libraryEnabled` ist false auf einer No-Login-Instanz, deren eingeschränkte anonyme Rolle keine gemeinsame Dateibibliothek hat. `anonymousRole` und `anonymousPermissions` erscheinen nur, wenn die Authentifizierung deaktiviert ist, damit die Web-App die echte Rolle und die Berechtigungen des synthetischen Benutzers kennt. `authOptional` ist true, wenn die App ohne Anmeldung offen bleibt und weiterhin einen Anmeldeeintrag anbietet, damit die Web-App weiß, dass sie ihn anzeigen soll. Auf einer optionalen Instanz erscheinen auch die anonyme Rolle und ihre Berechtigungen, solange niemand angemeldet ist.
       security: []
       responses:
         '200':
@@ -9582,10 +9582,13 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authOptional
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
+                    type: boolean
+                  authOptional:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9615,6 +9618,7 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authOptional: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
@@ -33765,9 +33769,9 @@ x-i18n:
       provenance: machine
       outputHash: b88fec13d49c
     paths./api/v1/config/auth.get.description:
-      sourceHash: afae8131ae25
+      sourceHash: b83fcc29dd13
       provenance: machine
-      outputHash: 6d58f7a886e0
+      outputHash: 58ff10da3a99
     paths./api/v1/jobs/{jobId}.get.summary:
       sourceHash: ea2c3f05a19a
       provenance: machine
