@@ -15,8 +15,10 @@ permissions:
 env:
   # Keep in sync with ci.yml's install step. tesseract-ocr + language packs are
   # required by the built-in Fast OCR tier: without them the OCR integration
-  # tests throw "spawn tesseract ENOENT" and fail the coverage/matrix jobs.
-  SYSTEM_DEPS: libheif-examples libheif-plugin-x265 libheif-plugin-libde265 libimage-exiftool-perl libraw-bin imagemagick ghostscript libjxl-tools libopenjp2-tools ffmpeg qpdf libreoffice-calc libreoffice-impress libreoffice-writer tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-spa tesseract-ocr-chi-sim tesseract-ocr-jpn
+  # tests throw "spawn tesseract ENOENT" and fail the coverage/matrix jobs. The
+  # pango/cairo/gdk-pixbuf packages and DejaVu fonts are WeasyPrint's runtime:
+  # it imports without them and then fails every conversion (#5077).
+  SYSTEM_DEPS: libheif-examples libheif-plugin-x265 libheif-plugin-libde265 libimage-exiftool-perl libraw-bin imagemagick ghostscript libjxl-tools libopenjp2-tools ffmpeg qpdf libreoffice-calc libreoffice-impress libreoffice-writer tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-spa tesseract-ocr-chi-sim tesseract-ocr-jpn libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 fonts-dejavu-core
   # See ci.yml: ryuk's Docker Hub pull is a recurring flake source; disable the reaper
   # (tests/global-setup.ts stops its containers explicitly; runners are ephemeral).
   TESTCONTAINERS_RYUK_DISABLED: "true"
@@ -541,9 +543,10 @@ jobs:
       - uses: ./.github/actions/doc-binaries
       - uses: ./.github/actions/setup
       # FUZZ and FULL_MATRIX only run here, and python-gate.ts skips the fitz,
-      # pikepdf and pdf2docx tools without these modules (#1612). They go in
-      # <repo>/.venv, which python-gate.ts and the sidecar bridge both try
-      # first. Same pins as docker/Dockerfile, enforced by the guard test.
+      # pikepdf, pdf2docx, weasyprint and markdown tools without these modules
+      # (#1612, #6088). They go in <repo>/.venv, which python-gate.ts and the
+      # sidecar bridge both try first. Same pins as docker/Dockerfile, enforced
+      # by the guard test.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -555,8 +558,10 @@ jobs:
             opencv-python-headless==4.10.0.84 \
             pikepdf==10.8.0 \
             PyMuPDF==1.27.2.3 \
-            pdf2docx==0.5.13 && \
-            .venv/bin/python -c "import fitz, pikepdf, pdf2docx"
+            weasyprint==70.0 \
+            pdf2docx==0.5.13 \
+            markdown==3.10.2 && \
+            .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown"
       - name: Pre-pull testcontainer images (retry transient Docker Hub errors)
         run: |
           for img in postgres:17-alpine redis:8-alpine; do
@@ -577,6 +582,8 @@ jobs:
           REQUIRE_PYTHON_FITZ: "1"
           REQUIRE_PYTHON_PIKEPDF: "1"
           REQUIRE_PYTHON_PDF2DOCX: "1"
+          REQUIRE_PYTHON_WEASYPRINT: "1"
+          REQUIRE_PYTHON_MARKDOWN: "1"
       - name: Run integration suite with full matrix and fuzz enabled
         run: pnpm vitest run tests/integration/ --reporter=verbose --shard=${{ matrix.shard }}/4
         env:
@@ -701,6 +708,37 @@ jobs:
           fi
       - uses: ./.github/actions/doc-binaries
       - uses: ./.github/actions/setup
+      # This lane runs tests/integration too, so it needs the same production
+      # doc-tool modules the PR shards install. Without them the weasyprint,
+      # markdown, pikepdf, pdf2docx and fitz suites skip here and the run still
+      # reports green (#6088). Pins match docker/Dockerfile, enforced by the
+      # guard test.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the production doc-tool Python modules into .venv
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --no-cache-dir \
+            numpy==1.26.4 \
+            opencv-python-headless==4.10.0.84 \
+            pikepdf==10.8.0 \
+            PyMuPDF==1.27.2.3 \
+            weasyprint==70.0 \
+            pdf2docx==0.5.13 \
+            markdown==3.10.2 && \
+            .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown"
+      # Same guard the Docker lane and the PR shards run: with every
+      # REQUIRE_PYTHON_* set, a module the gate cannot import fails here
+      # instead of letting its suites skip through the coverage run (#6088).
+      - name: Check the Python gate finds the doc-tool modules
+        run: pnpm vitest run tests/unit/infra/test-image-python-modules.test.ts
+        env:
+          REQUIRE_PYTHON_FITZ: "1"
+          REQUIRE_PYTHON_PIKEPDF: "1"
+          REQUIRE_PYTHON_PDF2DOCX: "1"
+          REQUIRE_PYTHON_WEASYPRINT: "1"
+          REQUIRE_PYTHON_MARKDOWN: "1"
       - name: Run tests with coverage
         run: pnpm vitest run --coverage tests/unit/ tests/integration/ packages/image-engine/tests packages/media-engine/tests packages/doc-engine/tests
         # Same package suites as ci.yml's unit lane (#4936). Only image-engine's

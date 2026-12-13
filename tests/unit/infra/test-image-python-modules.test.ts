@@ -61,11 +61,11 @@ interface WorkflowStep {
   uses?: string;
 }
 
-function extendedMatrixSteps(): WorkflowStep[] {
+function nightlyJobSteps(job: string): WorkflowStep[] {
   const nightly = load(read(".github/workflows/nightly.yml")) as {
     jobs: Record<string, { steps?: WorkflowStep[] }>;
   };
-  return nightly.jobs["extended-matrix"]?.steps ?? [];
+  return nightly.jobs[job]?.steps ?? [];
 }
 
 function integrationSteps(): WorkflowStep[] {
@@ -79,37 +79,36 @@ const GUARD_FILE = "tests/unit/infra/test-image-python-modules.test.ts";
 
 // Production Python modules whose integration suites tests/helpers/python-gate.ts
 // skips when it can't import them. The Docker test image, the PR Integration
-// shards and (for the first three) the nightly extended-matrix lane install
-// them, against the versions users actually get (#1610, #1612, #1174, #4444).
+// shards and both nightly integration lanes install them, against the versions
+// users actually get (#1610, #1612, #1174, #4444, #6088).
 interface GatedModule {
   pkg: string;
   module: string;
   require: string;
   /** The import the suite's own gate runs. Defaults to a bare `import <module>`. */
   probe?: string;
-  /** The nightly extended-matrix lane installs this one too. */
-  nightly: boolean;
 }
 
 const GATED_MODULES: readonly GatedModule[] = [
-  { pkg: "PyMuPDF", module: "fitz", require: "REQUIRE_PYTHON_FITZ", nightly: true },
-  { pkg: "pikepdf", module: "pikepdf", require: "REQUIRE_PYTHON_PIKEPDF", nightly: true },
-  { pkg: "pdf2docx", module: "pdf2docx", require: "REQUIRE_PYTHON_PDF2DOCX", nightly: true },
+  { pkg: "PyMuPDF", module: "fitz", require: "REQUIRE_PYTHON_FITZ" },
+  { pkg: "pikepdf", module: "pikepdf", require: "REQUIRE_PYTHON_PIKEPDF" },
+  { pkg: "pdf2docx", module: "pdf2docx", require: "REQUIRE_PYTHON_PDF2DOCX" },
   // The doc suites gate WeasyPrint on weasyprint.urls.URLFetcher as well as the
   // package: an old build imports fine and then fails every conversion
-  // (#5077). The Docker lane and the PR shards install it; the nightly
-  // extended-matrix lane still does not (#6088).
+  // (#5077).
   {
     pkg: "weasyprint",
     module: "weasyprint",
     require: "REQUIRE_PYTHON_WEASYPRINT",
     probe: "from weasyprint import HTML\nfrom weasyprint.urls import URLFetcher",
-    nightly: false,
   },
-  { pkg: "markdown", module: "markdown", require: "REQUIRE_PYTHON_MARKDOWN", nightly: false },
+  { pkg: "markdown", module: "markdown", require: "REQUIRE_PYTHON_MARKDOWN" },
 ];
 
-const NIGHTLY_GATED_MODULES = GATED_MODULES.filter((entry) => entry.nightly);
+// Both nightly integration lanes: extended-matrix sets FUZZ and FULL_MATRIX,
+// coverage-report runs the whole suite under coverage. A lane that stops
+// installing a module still reports green while its suites skip (#6088).
+const NIGHTLY_INTEGRATION_JOBS = ["extended-matrix", "coverage-report"] as const;
 
 describe("Docker test image Python modules", () => {
   const testVenvPins = () => pipPins(runnerStage(), "/app/.venv/bin/pip");
@@ -167,23 +166,24 @@ describe("Docker test image Python modules", () => {
   });
 });
 
-// The only job that sets FUZZ and FULL_MATRIX. Without these modules the fitz,
-// pikepdf and pdf2docx tools skip in every fuzz and full-matrix pass (#1612).
-describe("nightly extended-matrix lane Python modules", () => {
+// Two nightly lanes run integration files, and whichever module a lane forgets
+// turns its suites into green skips (#1612, #6088). Cover both jobs from one
+// place so neither can drift.
+describe.each(NIGHTLY_INTEGRATION_JOBS)("nightly %s lane Python modules", (job) => {
+  const steps = () => nightlyJobSteps(job);
   const venvPins = () =>
     pipPins(
-      extendedMatrixSteps()
+      steps()
         .map((step) => step.run ?? "")
         .join("\n"),
       ".venv/bin/pip",
     );
 
   it("installs every gated module into the repo-root .venv at the production pins", () => {
-    const steps = extendedMatrixSteps();
-    expect(steps.some((step) => /python3? -m venv \.venv(\s|$)/.test(step.run ?? ""))).toBe(true);
+    expect(steps().some((step) => /python3? -m venv \.venv(\s|$)/.test(step.run ?? ""))).toBe(true);
     const pins = venvPins();
-    for (const { pkg } of NIGHTLY_GATED_MODULES) {
-      expect(pins.has(pkg), `extended-matrix should pip install ${pkg} into .venv`).toBe(true);
+    for (const { pkg } of GATED_MODULES) {
+      expect(pins.has(pkg), `${job} should pip install ${pkg} into .venv`).toBe(true);
     }
     const production = productionPins();
     for (const [name, version] of pins) {
@@ -191,20 +191,27 @@ describe("nightly extended-matrix lane Python modules", () => {
     }
   });
 
+  it("fails the lane when a gated module won't import", () => {
+    const install = steps().find((step) => /\.venv\/bin\/pip install/.test(step.run ?? ""));
+    const check = (install?.run ?? "").match(/\.venv\/bin\/python -c "import ([^"]+)"/);
+    expect(check, `${job} should import-check the venv`).not.toBeNull();
+    const imported = (check?.[1] ?? "").split(",").map((name) => name.trim());
+    for (const { module } of GATED_MODULES) expect(imported).toContain(module);
+  });
+
   it("proves the gate opened before the integration run, with every REQUIRE_* set", () => {
-    // The lane only runs tests/integration, so this guard file would never see
-    // its REQUIRE_* variables unless the lane runs it on its own.
-    const steps = extendedMatrixSteps();
-    const install = steps.findIndex((step) => /\.venv\/bin\/pip install/.test(step.run ?? ""));
-    const guard = steps.findIndex((step) => (step.run ?? "").includes(GUARD_FILE));
-    const integration = steps.findIndex((step) =>
-      /vitest run tests\/integration\//.test(step.run ?? ""),
+    // These lanes only run integration files, so this guard file would never
+    // see their REQUIRE_* variables unless they run it on its own.
+    const install = steps().findIndex((step) => /\.venv\/bin\/pip install/.test(step.run ?? ""));
+    const guard = steps().findIndex((step) => (step.run ?? "").includes(GUARD_FILE));
+    const integration = steps().findIndex((step) =>
+      /vitest run .*tests\/integration\//.test(step.run ?? ""),
     );
     expect(install).toBeGreaterThanOrEqual(0);
     expect(guard).toBeGreaterThan(install);
     expect(integration).toBeGreaterThan(guard);
-    for (const { require } of NIGHTLY_GATED_MODULES) {
-      expect(steps[guard]?.env?.[require], `${require} on the guard step`).toBe("1");
+    for (const { require } of GATED_MODULES) {
+      expect(steps()[guard]?.env?.[require], `${require} on the ${job} guard step`).toBe("1");
     }
   });
 });
