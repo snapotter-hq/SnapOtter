@@ -15,7 +15,7 @@
   "dependencies": {
     "@snapotter/shared": "workspace:*",
     "exif-reader": "^2.0.3",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
