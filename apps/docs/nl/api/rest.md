@@ -1,5 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
+i18n_source_hash: dace430d7ea0
+i18n_provenance: machine
+i18n_output_hash: b1a1e362b029
+i18n_hash_version: 2
 ---
 
 # REST API-referentie {#rest-api-reference}

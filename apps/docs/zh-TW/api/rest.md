@@ -1,5 +1,9 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
+i18n_source_hash: dace430d7ea0
+i18n_provenance: machine
+i18n_output_hash: 429b2232258d
+i18n_hash_version: 2
 ---
 
 # REST API 參考 {#rest-api-reference}

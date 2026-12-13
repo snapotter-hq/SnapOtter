@@ -1,5 +1,9 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
+i18n_source_hash: dace430d7ea0
+i18n_provenance: machine
+i18n_output_hash: bd57041e2ad6
+i18n_hash_version: 2
 ---
 
 # Référence de l'API REST {#rest-api-reference}

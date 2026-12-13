@@ -1,5 +1,9 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
+i18n_source_hash: dace430d7ea0
+i18n_provenance: machine
+i18n_output_hash: b175c4b6a3a1
+i18n_hash_version: 2
 ---
 
 # Довідник REST API {#rest-api-reference}

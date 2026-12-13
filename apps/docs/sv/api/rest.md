@@ -1,5 +1,9 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
+i18n_source_hash: dace430d7ea0
+i18n_provenance: machine
+i18n_output_hash: d95c75fd8343
+i18n_hash_version: 2
 ---
 
 # REST API-referens {#rest-api-reference}
