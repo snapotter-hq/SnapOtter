@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 798abe96dad9
+i18n_output_hash: 0d2f9d891975
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+عند إلغاء دفعة بعد اكتمال بعض الملفات، يحزم العامل الملفات المكتملة ويغلق التدفق بإطار نهائي `status: "completed"` يحمل ملف ZIP الجزئي في `result`. وتُقرأ المهمة نفسها عبر `GET /api/v1/jobs/:jobId` بحالة `status: "canceled"`. هذا الاختلاف مقصود: يعيد التدفق استخدام مفردات الاكتمال كي يتمكن العملاء الذين ينتظرون نتيجة نهائية من تنزيل ما أُنتج، بينما نقطة نهاية المهام هي المكان الوحيد للتمييز بين دفعة أُلغيت وأخرى اكتملت بالكامل. تعامل مع إطار `completed` على أنه «انتهى، نزّل `result` إن وُجد» وليس «اكتملت كل الملفات».
+
 يمكنك طلب إلغاء مهمة مُدرجة في طابور أو قيد التشغيل باستخدام `POST /api/v1/jobs/:jobId/cancel`. الاستجابة هي `{"canceled":true|false}`.
 
 ### حالة المهمة {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-قيمة `status` هي إحدى القيم `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. تتضمن المهمة الفاشلة `error.message`، و`error.code` عند توفره. قد تحمل المهمة الملغاة مع ذلك `result` جزئيًا، مثل ملف ZIP للملفات التي اكتملت، لذا اقرأ `result` كلما كان موجودًا.
+قيمة `status` هي إحدى القيم `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. تتضمن المهمة الفاشلة `error.message`، و`error.code` عند توفره. قد تحمل المهمة الملغاة مع ذلك `result` جزئيًا، مثل ملف ZIP للملفات التي اكتملت، لذا اقرأ `result` كلما كان موجودًا. يعرض تدفق التقدم المهمة نفسها بحالة `status: "completed"` مع النتيجة نفسها `result` (انظر [تتبع التقدم](#progress-tracking))، لذا اقرأ `status` هنا وليس من التدفق عندما تحتاج إلى معرفة ما إذا أُلغيت الدفعة.
 
 ## مكتبة الملفات {#file-library}
 

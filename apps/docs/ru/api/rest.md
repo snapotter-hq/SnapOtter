@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 104ebb5e9ee7
+i18n_output_hash: 730467fba419
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Когда пакетное задание отменяется после завершения части файлов, воркер упаковывает готовые файлы и закрывает поток терминальным кадром `status: "completed"`, который несёт частичный ZIP в `result`. То же задание читается как `status: "canceled"` через `GET /api/v1/jobs/:jobId`. Это расхождение намеренное: поток повторно использует лексику completed, чтобы клиенты, ожидающие терминального результата, всё равно скачали то, что уже произведено, а эндпоинт заданий остаётся единственным местом, где отменённый пакет отличается от полностью выполненного. Считайте кадр `completed` означающим «готово, скачайте `result`, если он есть», а не «все файлы завершены».
+
 Вы можете запросить отмену поставленного в очередь или выполняющегося задания через `POST /api/v1/jobs/:jobId/cancel`. Ответом будет `{"canceled":true|false}`.
 
 ### Статус задания {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` принимает одно из значений `queued`, `processing`, `completed`, `failed` или `canceled`. Неудачное задание содержит `error.message` и, если он есть, `error.code`. Отменённое задание всё равно может содержать частичный `result`, например ZIP с завершёнными файлами, поэтому читайте `result` всякий раз, когда он присутствует.
+`status` принимает одно из значений `queued`, `processing`, `completed`, `failed` или `canceled`. Неудачное задание содержит `error.message` и, если он есть, `error.code`. Отменённое задание всё равно может содержать частичный `result`, например ZIP с завершёнными файлами, поэтому читайте `result` всякий раз, когда он присутствует. Поток прогресса сообщает о том же задании как `status: "completed"` с тем же `result` (см. [Отслеживание прогресса](#progress-tracking)), поэтому читайте `status` здесь, а не из потока, когда нужно узнать, было ли пакетное задание отменено.
 
 ## Файловая библиотека {#file-library}
 

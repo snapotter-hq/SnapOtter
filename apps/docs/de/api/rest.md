@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 70db03555e7f
+i18n_output_hash: 12fbd17dbe23
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Wird ein Stapel abgebrochen, nachdem einige Dateien fertig sind, packt der Worker die fertigen Dateien und schließt den Stream mit einem terminalen Frame `status: "completed"`, das das Teil-ZIP als `result` trägt. Derselbe Job liest sich über `GET /api/v1/jobs/:jobId` als `status: "canceled"` zurück. Diese Abweichung ist beabsichtigt: Der Stream verwendet die Completed-Terminologie wieder, damit Clients, die auf ein terminales Ergebnis warten, dennoch herunterladen, was erzeugt wurde, und der Jobs-Endpunkt ist die einzige Stelle, an der sich ein abgebrochener Stapel von einem vollständig durchgelaufenen unterscheiden lässt. Behandeln Sie ein `completed`-Frame als „fertig, laden Sie `result` herunter, falls vorhanden“, nicht als „jede Datei fertig“.
+
 Sie können den Abbruch eines eingereihten oder laufenden Jobs mit `POST /api/v1/jobs/:jobId/cancel` anfordern. Die Antwort ist `{"canceled":true|false}`.
 
 ### Job-Status {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` ist einer der Werte `queued`, `processing`, `completed`, `failed` oder `canceled`. Ein fehlgeschlagener Job enthält `error.message` und, falls vorhanden, `error.code`. Ein abgebrochener Job kann trotzdem ein teilweises `result` enthalten, etwa ein ZIP der fertigen Dateien, lesen Sie `result` also immer, wenn es vorhanden ist.
+`status` ist einer der Werte `queued`, `processing`, `completed`, `failed` oder `canceled`. Ein fehlgeschlagener Job enthält `error.message` und, falls vorhanden, `error.code`. Ein abgebrochener Job kann trotzdem ein teilweises `result` enthalten, etwa ein ZIP der fertigen Dateien, lesen Sie `result` also immer, wenn es vorhanden ist. Der Fortschritts-Stream meldet denselben Job als `status: "completed"` mit demselben `result` (siehe [Fortschrittsverfolgung](#progress-tracking)); lesen Sie `status` daher hier und nicht aus dem Stream, wenn Sie wissen müssen, ob der Stapel abgebrochen wurde.
 
 ## Dateibibliothek {#file-library}
 

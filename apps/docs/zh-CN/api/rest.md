@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 010c47d2b9d6
+i18n_output_hash: 93a24efd6950
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+当批处理作业在部分文件完成后被取消时，worker 会打包已完成的文件，并用携带部分 ZIP（作为 `result`）的终止帧 `status: "completed"` 关闭流。同一个作业从 `GET /api/v1/jobs/:jobId` 读回时是 `status: "canceled"`。这种不一致是刻意的：流复用 completed 这一词汇，让等待终止结果的客户端仍能下载已经生成的内容；而作业端点才是区分已取消批处理与完整跑完的唯一位置。请把 `completed` 帧理解为“已结束，如有 `result` 就下载”，而不是“所有文件都已完成”。
+
 你可以用 `POST /api/v1/jobs/:jobId/cancel` 请求取消一个已排队或正在运行的作业。响应为 `{"canceled":true|false}`。
 
 ### 作业状态 {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` 取值为 `queued`、`processing`、`completed`、`failed` 或 `canceled` 之一。失败的作业包含 `error.message`，有错误码时还包含 `error.code`。已取消的作业仍可能带有部分 `result`，例如已完成文件的 ZIP，因此只要存在 `result` 就应读取。
+`status` 取值为 `queued`、`processing`、`completed`、`failed` 或 `canceled` 之一。失败的作业包含 `error.message`，有错误码时还包含 `error.code`。已取消的作业仍可能带有部分 `result`，例如已完成文件的 ZIP，因此只要存在 `result` 就应读取。 进度流会把同一个作业报告为带相同 `result` 的 `status: "completed"`（参见[进度跟踪](#progress-tracking)），因此需要知道批处理是否被取消时，请在这里读取 `status`，而不是从流中读取。
 
 ## 文件库 {#file-library}
 

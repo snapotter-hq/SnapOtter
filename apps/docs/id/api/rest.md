@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 1a091ab27f44
+i18n_source_hash: 31a1ae8632d5
 i18n_provenance: machine
-i18n_output_hash: 9b891fa10a6f
+i18n_output_hash: 9bcba5eff377
 i18n_hash_version: 2
 ---
 
@@ -555,6 +555,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Saat job batch dibatalkan setelah sebagian file selesai, worker mengemas file yang sudah selesai dan menutup aliran dengan frame terminal `status: "completed"` yang membawa ZIP parsial sebagai `result`. Job yang sama terbaca sebagai `status: "canceled"` dari `GET /api/v1/jobs/:jobId`. Perbedaan ini disengaja: aliran memakai ulang kosakata completed agar klien yang menunggu hasil terminal tetap mengunduh apa yang sudah dihasilkan, dan endpoint job adalah satu-satunya tempat untuk membedakan batch yang dibatalkan dari batch yang berjalan sampai tuntas. Perlakukan frame `completed` sebagai "selesai, unduh `result` jika ada", bukan "semua file selesai".
+
 Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan dengan `POST /api/v1/jobs/:jobId/cancel`. Response-nya adalah `{"canceled":true|false}`.
 
 ### Status job {#job-status}
@@ -567,7 +569,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. Job yang gagal menyertakan `error.message`, ditambah `error.code` jika ada. Job yang dibatalkan tetap dapat membawa `result` parsial, misalnya ZIP berisi file yang sudah selesai, jadi baca `result` setiap kali ada.
+`status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. Job yang gagal menyertakan `error.message`, ditambah `error.code` jika ada. Job yang dibatalkan tetap dapat membawa `result` parsial, misalnya ZIP berisi file yang sudah selesai, jadi baca `result` setiap kali ada. Aliran progres melaporkan job yang sama sebagai `status: "completed"` dengan `result` yang sama (lihat [Pelacakan Progres](#progress-tracking)), jadi baca `status` di sini, bukan dari aliran, saat Anda perlu tahu apakah batch dibatalkan.
 
 ## Pustaka File {#file-library}
 
