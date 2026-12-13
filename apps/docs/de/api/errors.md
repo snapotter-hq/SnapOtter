@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: cef160c24703
+i18n_output_hash: ba7382a46edf
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 
 | `code` | Status | Bedeutung | Was zu tun ist |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien oder das Wiederherstellen einer gelöschten Datei würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
 | `INVALID_STORED_NAME` | 400 | Der Server hat einen gespeicherten Dateinamen abgelehnt. | Laden Sie die Datei erneut hoch. |
 
 ## Storage {#storage-codes}

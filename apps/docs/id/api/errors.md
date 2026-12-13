@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: aec6ce86ff93
+i18n_output_hash: f97e12206269
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files atau memulihkan file yang dihapus akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
 
 ## Penyimpanan {#storage-codes}

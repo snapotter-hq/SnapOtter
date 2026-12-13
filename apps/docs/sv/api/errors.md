@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 5b11ab89001c
+i18n_output_hash: 2310e7a2a65e
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 
 | `code` | Status | Betydelse | Vad du ska göra |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer eller återställa en borttagen fil skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
 | `INVALID_STORED_NAME` | 400 | Servern avvisade ett lagrat filnamn. | Ladda upp filen igen. |
 
 ## Lagring {#storage-codes}

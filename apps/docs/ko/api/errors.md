@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 87050b82a33a
+i18n_output_hash: 72615f4fc2d8
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 
 | `code` | 상태 | 의미 | 대응 방법 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 파일에 저장하면 사용자의 저장 용량 할당량을 초과합니다. | 파일을 삭제하거나 관리자에게 더 많은 공간을 요청하세요. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 파일에 저장하거나 삭제된 파일을 복원하면 사용자의 저장 용량 할당량을 초과합니다. | 파일을 삭제하거나 관리자에게 더 많은 공간을 요청하세요. |
 | `INVALID_STORED_NAME` | 400 | 서버가 저장된 파일 이름을 거부했습니다. | 파일을 다시 업로드하세요. |
 
 ## 스토리지 {#storage-codes}

@@ -199,7 +199,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 
 | `code` | Status | Meaning | What to do |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files or restoring a deleted file would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
 | `INVALID_STORED_NAME` | 400 | The server rejected a stored file name. | Upload the file again. |
 
 ## Storage {#storage-codes}

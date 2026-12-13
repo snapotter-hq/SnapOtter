@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 89ab6882e5d5
+i18n_output_hash: f6fc0a2ccf51
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos o restaurar un archivo eliminado superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
 
 ## Almacenamiento {#storage-codes}

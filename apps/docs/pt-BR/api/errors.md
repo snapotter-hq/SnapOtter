@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: ca5c32e658d2
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: ba839200607b
+i18n_output_hash: 50caac856cb9
 i18n_hash_version: 2
 ---
 
@@ -202,7 +202,7 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 
 | `code` | Status | Significado | O que fazer |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Salvar em Arquivos excederia a cota de armazenamento do usuário. | Exclua arquivos ou peça mais espaço a um administrador. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Salvar em Arquivos ou restaurar um arquivo excluído excederia a cota de armazenamento do usuário. | Exclua arquivos ou peça mais espaço a um administrador. |
 | `INVALID_STORED_NAME` | 400 | O servidor rejeitou o nome de um arquivo armazenado. | Envie o arquivo novamente. |
 
 ## Armazenamento {#storage-codes}
