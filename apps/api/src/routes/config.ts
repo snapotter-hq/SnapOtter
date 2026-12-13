@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
-import { isAuthOptional } from "../lib/env.js";
+import { isAuthOptional, isSsoBreakGlassActive } from "../lib/env.js";
 import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
 import { getPermissions } from "../permissions.js";
@@ -98,6 +98,14 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
       // The web app keeps the app open for an anonymous visitor but shows a
       // sign-in entry, so it has to tell optional apart from required (#132).
       authOptional: optional,
+      // AUTH_ENABLED=sso sends the login page to the identity provider and
+      // hides the local form; the page needs the mode, not just a boolean
+      // (#781). Older clients ignore the field and keep the local form.
+      authMode: env.AUTH_MODE,
+      // True only while SSO_BREAK_GLASS_UNTIL is in the future. The page shows
+      // the local break-glass entry only then, so the escape hatch cannot be
+      // presented as a normal login option.
+      breakGlassActive: isSsoBreakGlassActive(env),
       // A restricted no-login role has no shared library, so the web app hides
       // every library surface and the API refuses them (#778). Optional auth
       // shares the anonymous identity the same way while nobody signed in.

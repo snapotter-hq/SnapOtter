@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: ce986e04988a
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: 15c92b4702f3
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Os booleanos abaixo aceitam apenas `true` e `false`, exceto `AUTH_ENABLED`, que 
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta. O visitante passa a rodar com o papel anônimo configurado, admin por padrão, então mantenha esse valor apenas em uma rede confiável. Defina como `optional` para manter o aplicativo aberto sem login enquanto uma entrada de login na barra superior ainda permite que um administrador entre e saia. Combine com um `ANONYMOUS_ROLE` restrito, como user, para que visitantes anônimos não possam alterar configurações da instância. |
+| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta. O visitante passa a rodar com o papel anônimo configurado, admin por padrão, então mantenha esse valor apenas em uma rede confiável. Defina como `optional` para manter o aplicativo aberto sem login enquanto uma entrada de login na barra superior ainda permite que um administrador entre e saia. Combine com um `ANONYMOUS_ROLE` restrito, como user, para que visitantes anônimos não possam alterar configurações da instância.  Defina `sso` para desativar o login local com senha e enviar a página de login direto ao provedor OIDC ou SAML configurado; exige que `OIDC_ENABLED` ou `SAML_ENABLED` seja true, e a variável de acesso de emergência com tempo limitado abaixo é o único caminho de volta se o provedor falhar. |
+| `SSO_BREAK_GLASS_UNTIL` | (vazio) | Janela de recuperação para `AUTH_ENABLED=sso`. Defina-a como um carimbo de data/hora ISO 8601 futuro com fuso horário, como `2026-12-31T18:00:00Z`, para que contas de administrador possam entrar com uma senha local até esse momento em `/login?local=1`. Contas que não são de administrador continuam bloqueadas. A janela expira sozinha, exige reinício para mudar e registra um aviso na inicialização e a cada uso, então não pode virar um bypass permanente silencioso. Deixe vazia quando o provedor funcionar. |
 | `ANONYMOUS_ROLE` | `admin` | Papel que o usuário anônimo sintético recebe enquanto a autenticação está desativada. O padrão `admin` mantém acesso total a cada requisição, o comportamento histórico. Um papel restrito como `user` pode executar ferramentas, mas não pode alterar configurações da instância nem gerenciar usuários, e a biblioteca de arquivos compartilhada fica desativada para que visitantes nunca vejam os arquivos uns dos outros. O papel precisa existir e manter `tools:use` e `files:own`, ou os visitantes não conseguirão executar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nome de usuário da conta de administrador inicial. Usado apenas na primeira execução. |
 | `DEFAULT_PASSWORD` | `admin` | Senha da conta de administrador inicial. Altere-a após o primeiro login. |

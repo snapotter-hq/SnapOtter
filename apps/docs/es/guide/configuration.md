@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: 0baa8d7074a1
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: 5ec93f5b0c28
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Los valores booleanos de abajo solo aceptan `true` y `false`, salvo `AUTH_ENABLE
 
 | Variable | Predeterminado | Descripción |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige un inicio de sesión. Ponlo a `false` para funcionar sin ninguna cuenta. El visitante pasa a ejecutarse con el rol anónimo configurado, que por defecto es admin, así que reserva ese valor para una red de confianza. Ponlo a `optional` para mantener la aplicación abierta sin inicio de sesión y que una entrada en la barra superior siga permitiendo a un administrador entrar y salir. Combínalo con un `ANONYMOUS_ROLE` restringido, como user, para que los visitantes anónimos no puedan cambiar la configuración de la instancia. |
+| `AUTH_ENABLED` | `true` | Exige un inicio de sesión. Ponlo a `false` para funcionar sin ninguna cuenta. El visitante pasa a ejecutarse con el rol anónimo configurado, que por defecto es admin, así que reserva ese valor para una red de confianza. Ponlo a `optional` para mantener la aplicación abierta sin inicio de sesión y que una entrada en la barra superior siga permitiendo a un administrador entrar y salir. Combínalo con un `ANONYMOUS_ROLE` restringido, como user, para que los visitantes anónimos no puedan cambiar la configuración de la instancia.  Establece `sso` para desactivar el inicio de sesión local con contraseña y enviar la página de inicio de sesión directamente al proveedor OIDC o SAML configurado; requiere que `OIDC_ENABLED` o `SAML_ENABLED` sea true, y la variable de acceso de emergencia limitada en el tiempo de abajo es la única forma de volver a entrar si el proveedor falla. |
+| `SSO_BREAK_GLASS_UNTIL` | (vacío) | Ventana de recuperación para `AUTH_ENABLED=sso`. Establézcala en una marca de tiempo ISO 8601 futura con zona horaria, como `2026-12-31T18:00:00Z`, para que las cuentas de administrador puedan iniciar sesión con una contraseña local hasta ese momento en `/login?local=1`. Las cuentas que no son de administrador siguen bloqueadas. La ventana caduca sola, requiere un reinicio para cambiar y registra una advertencia al arrancar y en cada uso, así que no puede convertirse en un bypass permanente silencioso. Déjela vacía cuando el proveedor funcione. |
 | `ANONYMOUS_ROLE` | `admin` | Rol que recibe el usuario anónimo sintético mientras la autenticación está desactivada. El valor predeterminado `admin` conserva el acceso total en cada solicitud, el comportamiento histórico. Un rol restringido como `user` puede ejecutar herramientas, pero no cambiar la configuración de la instancia ni gestionar usuarios, y la biblioteca de archivos compartida se desactiva para que los visitantes nunca vean los archivos de otros. El rol debe existir y conservar `tools:use` y `files:own`, o los visitantes no podrán ejecutar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nombre de usuario de la cuenta de administrador inicial. Solo se usa en la primera ejecución. |
 | `DEFAULT_PASSWORD` | `admin` | Contraseña de la cuenta de administrador inicial. Cámbiala tras el primer inicio de sesión. |

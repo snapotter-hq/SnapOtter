@@ -6351,6 +6351,12 @@ export const de: TranslationKeys = {
     samlUserNotAuthorized:
       "Ihr Konto ist nicht berechtigt, auf diese Anwendung zuzugreifen. Kontaktieren Sie Ihren Administrator.",
     samlUserLimitReached: "Benutzerlimit erreicht. Kontaktieren Sie Ihren Administrator.",
+    ssoOnlyLocalDisabled:
+      "Lokale Anmeldung ist deaktiviert. Melden Sie sich über Ihren Identitätsanbieter an, um auf diese Instanz zuzugreifen.",
+    breakGlassSignIn: "Lokale Notfallanmeldung verwenden",
+    breakGlassHeading:
+      "Die Notfallanmeldung ist nur für kurze Zeit geöffnet. Nur ein Administratorkonto kann sie nutzen.",
+    useSsoInstead: "Zurück zur SSO-Anmeldung",
     ssoEnforcedLocalRestricted: "Lokale Anmeldung ist auf autorisierte Administratoren beschränkt.",
     defaultCredentialsHint: "Zum ersten Mal hier? Melden Sie sich mit {username} / {password} an.",
     mfaRequired: "Geben Sie Ihren Authentifizierungscode ein",

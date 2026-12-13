@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: 4b13e2dcaa6e
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: e645d36c61b5
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ De booleska värdena nedan accepterar bara `true` och `false`, utom `AUTH_ENABLE
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Kräv inloggning. Ange `false` för att köra helt utan konton. Besökaren körs då som den konfigurerade anonyma rollen, admin som standard, så begränsa standardvärdet till ett betrott nätverk. Ange `optional` för att hålla appen öppen utan inloggning medan en inloggningspost i den övre raden fortfarande låter en administratör logga in och ut. Kombinera med en begränsad `ANONYMOUS_ROLE`, till exempel user, så att anonyma besökare inte kan ändra instansens inställningar. |
+| `AUTH_ENABLED` | `true` | Kräv inloggning. Ange `false` för att köra helt utan konton. Besökaren körs då som den konfigurerade anonyma rollen, admin som standard, så begränsa standardvärdet till ett betrott nätverk. Ange `optional` för att hålla appen öppen utan inloggning medan en inloggningspost i den övre raden fortfarande låter en administratör logga in och ut. Kombinera med en begränsad `ANONYMOUS_ROLE`, till exempel user, så att anonyma besökare inte kan ändra instansens inställningar.  Sätt till `sso` för att stänga av lokal lösenordsinloggning och skicka inloggningssidan direkt till den konfigurerade OIDC- eller SAML-leverantören; det kräver att `OIDC_ENABLED` eller `SAML_ENABLED` är true, och den tidsbegränsade nödvariabeln nedan är enda vägen tillbaka om leverantören slutar fungera. |
+| `SSO_BREAK_GLASS_UNTIL` | (tomt) | Återställningsfönster för `AUTH_ENABLED=sso`. Sätt det till en framtida ISO 8601-tidsstämpel med tidszon, till exempel `2026-12-31T18:00:00Z`, så att administratörskonton kan logga in med ett lokalt lösenord fram till dess på `/login?local=1`. Konton utan administratörsroll förblir blockerade. Fönstret löper ut av sig självt, kräver omstart för att ändras och loggar en varning vid start och vid varje användning, så det kan inte bli en tyst permanent kringgång. Lämna det tomt när leverantören fungerar. |
 | `ANONYMOUS_ROLE` | `admin` | Roll som den syntetiska anonyma användaren får medan autentiseringen är avstängd. Standardvärdet `admin` behåller full åtkomst för varje förfrågan, det tidigare beteendet. En begränsad roll som `user` kan köra verktyg, men kan inte ändra instansens inställningar eller hantera användare, och det delade filbiblioteket stängs av så att besökare aldrig ser varandras filer. Rollen måste finnas och behålla `tools:use` och `files:own`, annars kan besökare inte köra något. |
 | `DEFAULT_USERNAME` | `admin` | Användarnamn för det första administratörskontot. Används bara vid första körningen. |
 | `DEFAULT_PASSWORD` | `admin` | Lösenord för det första administratörskontot. Ändra det efter första inloggningen. |

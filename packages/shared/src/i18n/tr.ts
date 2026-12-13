@@ -6308,6 +6308,12 @@ export const tr: TranslationKeys = {
     samlUserNotAuthorized:
       "Hesabınız bu uygulamaya erişim yetkisine sahip değil. Yöneticinizle iletişime geçin.",
     samlUserLimitReached: "Kullanıcı sınırına ulaşıldı. Yöneticinizle iletişime geçin.",
+    ssoOnlyLocalDisabled:
+      "Yerel oturum açma kapalı. Bu örneğe erişmek için kimlik sağlayıcınızla devam edin.",
+    breakGlassSignIn: "Yerel acil durum oturum açmayı kullan",
+    breakGlassHeading:
+      "Acil durum oturum açma sınırlı bir süre açık. Yalnızca yönetici hesabı kullanabilir.",
+    useSsoInstead: "Tek oturum açmaya dön",
     ssoEnforcedLocalRestricted: "Yerel giriş yalnızca yetkili yöneticilerle sınırlıdır.",
     defaultCredentialsHint: "İlk kez mi buradasınız? {username} / {password} ile giriş yapın.",
     mfaRequired: "Kimlik doğrulama kodunuzu girin",

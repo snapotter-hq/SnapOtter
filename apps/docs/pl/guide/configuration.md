@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 82bb96cd0b57
-i18n_provenance: machine
-i18n_output_hash: 72dcbd05d0fd
+i18n_source_hash: e94a0e19b331
+i18n_provenance: human
+i18n_output_hash: d90e209aa1f0
 i18n_hash_version: 2
 ---
 
@@ -33,7 +33,8 @@ Poniższe zmienne logiczne przyjmują wyłącznie `true` i `false`, z wyjątkiem
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wymaga logowania. Ustaw `false`, aby działać bez żadnych kont. Gość działa wtedy ze skonfigurowaną rolą anonimową, domyślnie admin, więc zachowaj tę wartość tylko w zaufanej sieci. Ustaw `optional`, aby aplikacja była otwarta bez logowania, a pozycja logowania na górnym pasku nadal pozwalała administratorowi się zalogować i wylogować. Połącz to z ograniczoną `ANONYMOUS_ROLE`, na przykład user, aby anonimowi goście nie mogli zmieniać ustawień instancji. |
+| `AUTH_ENABLED` | `true` | Wymaga logowania. Ustaw `false`, aby działać bez żadnych kont. Gość działa wtedy ze skonfigurowaną rolą anonimową, domyślnie admin, więc zachowaj tę wartość tylko w zaufanej sieci. Ustaw `optional`, aby aplikacja była otwarta bez logowania, a pozycja logowania na górnym pasku nadal pozwalała administratorowi się zalogować i wylogować. Połącz to z ograniczoną `ANONYMOUS_ROLE`, na przykład user, aby anonimowi goście nie mogli zmieniać ustawień instancji.  Ustaw `sso`, aby wyłączyć lokalne logowanie hasłem i przekierować stronę logowania do skonfigurowanego dostawcy OIDC lub SAML; wymaga to `OIDC_ENABLED` lub `SAML_ENABLED` ustawionego na true, a ograniczona czasowo zmienna awaryjna poniżej to jedyna droga powrotu, jeśli dostawca zawiedzie. |
+| `SSO_BREAK_GLASS_UNTIL` | (puste) | Okno odzyskiwania dla `AUTH_ENABLED=sso`. Ustaw je na przyszły znacznik czasu ISO 8601 ze strefą czasową, np. `2026-12-31T18:00:00Z`, aby konta administratorów mogły do tego czasu logować się lokalnym hasłem na `/login?local=1`. Konta inne niż administratorzy pozostają zablokowane. Okno wygasa samo, wymaga restartu, aby je zmienić, i zapisuje ostrzeżenie przy starcie oraz przy każdym użyciu, więc nie może stać się cichym trwałym obejściem. Zostaw je puste, gdy dostawca zacznie działać. |
 | `ANONYMOUS_ROLE` | `admin` | Rola, którą otrzymuje syntetyczny anonimowy użytkownik, gdy uwierzytelnianie jest wyłączone. Domyślna wartość `admin` zachowuje pełny dostęp do każdego żądania, czyli dotychczasowe zachowanie. Ograniczona rola, taka jak `user`, może uruchamiać narzędzia, ale nie może zmieniać ustawień instancji ani zarządzać użytkownikami, a współdzielona biblioteka plików jest wyłączona, aby goście nigdy nie widzieli plików innych osób. Rola musi istnieć i zachować `tools:use` oraz `files:own`, inaczej goście nie będą mogli nic uruchomić. |
 | `DEFAULT_USERNAME` | `admin` | Nazwa użytkownika początkowego konta administratora. Używana tylko przy pierwszym uruchomieniu. |
 | `DEFAULT_PASSWORD` | `admin` | Hasło początkowego konta administratora. Zmienić po pierwszym zalogowaniu. |

@@ -6204,6 +6204,12 @@ export const ko: TranslationKeys = {
     samlAuthFailed: "SAML 인증에 실패했습니다. 다시 시도해 주세요.",
     samlUserNotAuthorized: "이 애플리케이션에 대한 접근 권한이 없습니다. 관리자에게 문의하세요.",
     samlUserLimitReached: "사용자 제한에 도달했습니다. 관리자에게 문의하세요.",
+    ssoOnlyLocalDisabled:
+      "로컬 로그인이 비활성화되었습니다. 이 인스턴스에 액세스하려면 ID 공급자로 계속하세요.",
+    breakGlassSignIn: "로컬 비상 로그인 사용",
+    breakGlassHeading:
+      "비상 로그인은 제한된 시간 동안 열려 있습니다. 관리자 계정만 사용할 수 있습니다.",
+    useSsoInstead: "싱글 사인온으로 돌아가기",
     ssoEnforcedLocalRestricted: "로컬 로그인은 승인된 관리자로 제한됩니다.",
     defaultCredentialsHint: "처음이신가요? {username} / {password}(으)로 로그인하세요.",
     mfaRequired: "인증 코드를 입력하세요",

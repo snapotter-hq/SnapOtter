@@ -9,6 +9,10 @@ interface AuthState {
   authEnabled: boolean;
   /** AUTH_ENABLED=optional: anonymous access plus a visible sign-in entry. */
   authOptional: boolean;
+  /** AUTH_ENABLED mode, so the login page can auto-redirect on sso (#781). */
+  authMode: "required" | "optional" | "disabled" | "sso";
+  /** AUTH_ENABLED=sso: the time-limited local break-glass window is open. */
+  breakGlassActive: boolean;
   isAuthenticated: boolean;
   /** Running as the synthetic anonymous user, not as a signed-in account. */
   isAnonymous: boolean;
@@ -20,8 +24,10 @@ interface AuthState {
   libraryEnabled: boolean;
   oidcEnabled: boolean;
   oidcProviderName: string | null;
+  oidcLoginUrl: string | null;
   samlEnabled: boolean;
   samlProviderName: string | null;
+  samlLoginUrl: string | null;
   ssoEnforced: boolean;
   /** The seeded admin still has the shipped admin / admin (#4817). */
   defaultCredentialsActive: boolean;
@@ -54,6 +60,10 @@ interface AuthConfig {
   authEnabled: boolean;
   /** AUTH_ENABLED=optional: the app stays open and offers a sign-in entry. */
   authOptional?: boolean;
+  /** AUTH_ENABLED=sso: redirect the login page to the identity provider. */
+  authMode?: "required" | "optional" | "disabled" | "sso";
+  /** AUTH_ENABLED=sso: the time-limited local break-glass window is open. */
+  breakGlassActive?: boolean;
   /** Role and permissions of the synthetic user when auth is off (#778). */
   anonymousRole?: string;
   anonymousPermissions?: string[];
@@ -61,8 +71,10 @@ interface AuthConfig {
   libraryEnabled?: boolean;
   oidcEnabled?: boolean;
   oidcProviderName?: string | null;
+  oidcLoginUrl?: string | null;
   samlEnabled?: boolean;
   samlProviderName?: string | null;
+  samlLoginUrl?: string | null;
   ssoEnforced?: boolean;
   defaultCredentialsActive?: boolean;
 }
@@ -118,6 +130,8 @@ export function useAuth() {
     loading: true,
     authEnabled: false,
     authOptional: false,
+    authMode: "required",
+    breakGlassActive: false,
     isAuthenticated: false,
     isAnonymous: false,
     mustChangePassword: false,
@@ -127,8 +141,10 @@ export function useAuth() {
     libraryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
+    oidcLoginUrl: null,
     samlEnabled: false,
     samlProviderName: null,
+    samlLoginUrl: null,
     ssoEnforced: false,
     defaultCredentialsActive: false,
     loginMethod: null,
@@ -156,6 +172,8 @@ export function useAuth() {
               loading: false,
               authEnabled: false,
               authOptional: false,
+              authMode: "disabled",
+              breakGlassActive: false,
               isAuthenticated: true,
               isAnonymous: true,
               mustChangePassword: false,
@@ -168,8 +186,10 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: false,
               oidcProviderName: null,
+              oidcLoginUrl: null,
               samlEnabled: false,
               samlProviderName: null,
+              samlLoginUrl: null,
               ssoEnforced: false,
               defaultCredentialsActive: false,
               loginMethod: null,
@@ -194,6 +214,8 @@ export function useAuth() {
               loading: false,
               authEnabled: true,
               authOptional: config.authOptional === true,
+              authMode: config.authMode ?? "required",
+              breakGlassActive: config.breakGlassActive === true,
               isAuthenticated: true,
               isAnonymous: session.user?.id === "anonymous",
               mustChangePassword: mustChange,
@@ -203,8 +225,10 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
+              oidcLoginUrl: config.oidcLoginUrl ?? null,
               samlEnabled: config.samlEnabled ?? false,
               samlProviderName: config.samlProviderName ?? null,
+              samlLoginUrl: config.samlLoginUrl ?? null,
               ssoEnforced: config.ssoEnforced ?? false,
               defaultCredentialsActive: false,
               loginMethod: session.user?.loginMethod ?? null,
@@ -231,6 +255,8 @@ export function useAuth() {
               loading: false,
               authEnabled: true,
               authOptional: anonymous,
+              authMode: config.authMode ?? "required",
+              breakGlassActive: config.breakGlassActive === true,
               isAuthenticated: false,
               isAnonymous: anonymous,
               mustChangePassword: false,
@@ -242,8 +268,10 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
+              oidcLoginUrl: config.oidcLoginUrl ?? null,
               samlEnabled: config.samlEnabled ?? false,
               samlProviderName: config.samlProviderName ?? null,
+              samlLoginUrl: config.samlLoginUrl ?? null,
               ssoEnforced: config.ssoEnforced ?? false,
               defaultCredentialsActive: config.defaultCredentialsActive === true,
               loginMethod: null,

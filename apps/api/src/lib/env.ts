@@ -149,6 +149,15 @@ function normalizeExternalUrl(raw: string): string {
 // Lowercase only, so one instance never shows up in analytics under two spellings.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+// A timestamp an operator can read back without guessing which timezone it
+// meant. Date.parse alone accepts "2026" and other ambiguous shapes.
+const ISO_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isIsoTimestamp(value: string): boolean {
+  return ISO_TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+}
+
 const validatedEnvSchema = z
   .object({
     PORT: z.coerce.number().default(1349),
@@ -195,8 +204,10 @@ const validatedEnvSchema = z
       }),
     // true requires a login; false runs every request as the anonymous user;
     // optional lets anyone use the app as that anonymous user while a visible
-    // sign-in entry still reaches an admin account (#132).
-    AUTH_ENABLED: z.enum(["true", "false", "optional"]).default("true"),
+    // sign-in entry still reaches an admin account (#132); sso disables local
+    // password sign-in and sends the login page straight to the identity
+    // provider (#781).
+    AUTH_ENABLED: z.enum(["true", "false", "optional", "sso"]).default("true"),
     // The role the synthetic anonymous user gets while AUTH_ENABLED=false, and
     // while nobody is signed in on an AUTH_ENABLED=optional instance. The
     // default keeps every existing no-login install on admin; a restricted role
@@ -395,6 +406,19 @@ const validatedEnvSchema = z
     // dev` and a bare `node` deployment cannot end up on a different
     // authentication boundary than a container. See lib/trust-proxy.ts.
     TRUST_PROXY: z.string().default(DEFAULT_TRUST_PROXY),
+    // Break-glass for AUTH_ENABLED=sso (#781). When set to a future ISO 8601
+    // timestamp, admin accounts may still sign in with a local password until
+    // that moment, so a misconfigured identity provider cannot lock the owner
+    // out for good. Empty disables it. It is time-limited on purpose and needs a
+    // restart to change, so it cannot become a silent permanent bypass.
+    SSO_BREAK_GLASS_UNTIL: z
+      .string()
+      .trim()
+      .default("")
+      .refine((value) => value === "" || isIsoTimestamp(value), {
+        message:
+          "SSO_BREAK_GLASS_UNTIL must be an ISO 8601 timestamp with a timezone, such as 2026-12-31T18:00:00Z, or empty",
+      }),
     OIDC_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -496,6 +520,16 @@ const validatedEnvSchema = z
     DATA_ENCRYPTION_KEY_PREVIOUS: z.string().default(""),
   })
   .superRefine((data, ctx) => {
+    // SSO-only mode has no local fallback, so booting it without a provider
+    // would leave the login page with nothing to redirect to (#781).
+    if (data.AUTH_ENABLED === "sso" && !data.OIDC_ENABLED && !data.SAML_ENABLED) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["AUTH_ENABLED"],
+        message:
+          "AUTH_ENABLED=sso requires an identity provider: set OIDC_ENABLED=true or SAML_ENABLED=true",
+      });
+    }
     if (data.STORAGE_MODE === "s3") {
       if (!data.S3_BUCKET) {
         ctx.addIssue({
@@ -683,7 +717,7 @@ const validatedEnvSchema = z
     }
   });
 
-export type AuthMode = "required" | "optional" | "disabled";
+export type AuthMode = "required" | "optional" | "disabled" | "sso";
 
 const envSchema = validatedEnvSchema.transform((data) => {
   const mode: AuthMode =
@@ -691,7 +725,9 @@ const envSchema = validatedEnvSchema.transform((data) => {
       ? "disabled"
       : data.AUTH_ENABLED === "optional"
         ? "optional"
-        : "required";
+        : data.AUTH_ENABLED === "sso"
+          ? "sso"
+          : "required";
   return {
     ...data,
     // The rest of the API keeps reading one boolean: true whenever a session
@@ -710,6 +746,29 @@ export type Env = z.infer<typeof envSchema>;
  */
 export function isAuthOptional(parsed: Pick<Env, "AUTH_ENABLED" | "AUTH_MODE">): boolean {
   return parsed.AUTH_ENABLED && parsed.AUTH_MODE === "optional";
+}
+
+/**
+ * Whether AUTH_ENABLED=sso turned off local password sign-in and made the
+ * identity provider the only way in (#781). A partial test mock without
+ * AUTH_MODE reads as required.
+ */
+export function isSsoOnly(parsed: Pick<Env, "AUTH_MODE">): boolean {
+  return parsed.AUTH_MODE === "sso";
+}
+
+/**
+ * Whether the time-limited break-glass window is open (#781). Only admin
+ * accounts may use it, and only until SSO_BREAK_GLASS_UNTIL passes. An expired,
+ * empty, or unparseable value reads as closed. `now` lets tests move the clock.
+ */
+export function isSsoBreakGlassActive(
+  parsed: Pick<Env, "AUTH_MODE" | "SSO_BREAK_GLASS_UNTIL">,
+  now = Date.now(),
+): boolean {
+  if (!isSsoOnly(parsed) || !parsed.SSO_BREAK_GLASS_UNTIL) return false;
+  const until = Date.parse(parsed.SSO_BREAK_GLASS_UNTIL);
+  return Number.isFinite(until) && now < until;
 }
 
 /** Whether a field's schema parses a number, looking through default/optional/effects wrappers. */

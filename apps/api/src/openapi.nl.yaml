@@ -9718,13 +9718,24 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authMode
                   - authOptional
+                  - breakGlassActive
                   - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  authMode:
+                    type: string
+                    enum:
+                      - required
+                      - optional
+                      - disabled
+                      - sso
                   authOptional:
+                    type: boolean
+                  breakGlassActive:
                     type: boolean
                   libraryEnabled:
                     type: boolean
@@ -9754,7 +9765,9 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authMode: required
                 authOptional: false
+                breakGlassActive: false
                 libraryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
