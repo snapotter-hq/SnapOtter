@@ -195,7 +195,7 @@ describe("ocr", () => {
   });
 
   // #4364: only page 1 of a multi-page TIFF used to reach the OCR engine.
-  it("reads every page of a multi-page TIFF", { timeout: 120_000 }, async () => {
+  it("reads every page of a multi-page TIFF", { timeout: 360_000 }, async () => {
     const { body, contentType } = createMultipartPayload([
       {
         name: "file",
@@ -213,8 +213,12 @@ describe("ocr", () => {
       body,
     });
 
-    // Ten pages of OCR, one after another.
-    const result = await awaitOcrResult(res, { timeoutMs: 100_000 });
+    // Ten pages of OCR, two Tesseract passes each. On an idle hosted shard
+    // the job measured 28.8 s (2026-12-13, run 49151747427); on a loaded one
+    // it outlasted the old 100 s window on three PRs (#6233). It gets its own
+    // budget rather than the shared 25 s default, and a stuck job is still
+    // canceled and failed well inside the shard's 45-minute job timeout.
+    const result = await awaitOcrResult(res, { timeoutMs: 300_000 });
     const text = String(result?.text ?? "");
     expect(text.match(/^--- Page \d+ ---$/gm)).toHaveLength(10);
     expect(text).toMatch(/--- Page 10 ---\s+Multipage[\s\S]*Page\s*10/);
