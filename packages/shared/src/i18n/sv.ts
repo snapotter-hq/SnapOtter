@@ -270,8 +270,8 @@ export const sv: TranslationKeys = {
     image: "Bild",
     video: "Video",
     audio: "Ljud",
-    pdf: "PDF",
-    files: "Filer",
+    pdf: "PDF och dokument",
+    files: "Övriga filer",
   },
   tools: {
     "alt-text": {

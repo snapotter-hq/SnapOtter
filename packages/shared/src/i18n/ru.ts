@@ -270,8 +270,8 @@ export const ru: TranslationKeys = {
     image: "Изображение",
     video: "Видео",
     audio: "Аудио",
-    pdf: "PDF",
-    files: "Файлы",
+    pdf: "PDF и документы",
+    files: "Другие файлы",
   },
   tools: {
     "alt-text": {

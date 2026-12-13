@@ -271,8 +271,8 @@ export const nl: TranslationKeys = {
     image: "Afbeelding",
     video: "Video",
     audio: "Audio",
-    pdf: "PDF",
-    files: "Bestanden",
+    pdf: "PDF en documenten",
+    files: "Andere bestanden",
   },
   tools: {
     "alt-text": {

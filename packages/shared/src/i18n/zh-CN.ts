@@ -263,8 +263,8 @@ export const zhCN: TranslationKeys = {
     image: "图片",
     video: "视频",
     audio: "音频",
-    pdf: "PDF",
-    files: "文件",
+    pdf: "PDF 与文档",
+    files: "其他文件",
   },
   tools: {
     "alt-text": {

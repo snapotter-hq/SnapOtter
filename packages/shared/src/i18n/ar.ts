@@ -266,8 +266,8 @@ export const ar: TranslationKeys = {
     image: "صورة",
     video: "فيديو",
     audio: "صوت",
-    pdf: "PDF",
-    files: "الملفات",
+    pdf: "PDF والمستندات",
+    files: "ملفات أخرى",
   },
   tools: {
     "alt-text": {

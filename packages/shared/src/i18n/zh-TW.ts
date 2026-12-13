@@ -264,8 +264,8 @@ export const zhTW: TranslationKeys = {
     image: "圖片",
     video: "影片",
     audio: "音訊",
-    pdf: "PDF",
-    files: "檔案",
+    pdf: "PDF 與文件",
+    files: "其他檔案",
   },
   tools: {
     "alt-text": {

@@ -272,8 +272,8 @@ export const it: TranslationKeys = {
     image: "Immagine",
     video: "Video",
     audio: "Audio",
-    pdf: "PDF",
-    files: "File",
+    pdf: "PDF e documenti",
+    files: "Altri file",
   },
   tools: {
     "alt-text": {

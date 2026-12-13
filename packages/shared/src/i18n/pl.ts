@@ -268,8 +268,8 @@ export const pl: TranslationKeys = {
     image: "Obraz",
     video: "Wideo",
     audio: "Audio",
-    pdf: "PDF",
-    files: "Pliki",
+    pdf: "PDF i dokumenty",
+    files: "Inne pliki",
   },
   tools: {
     "alt-text": {
