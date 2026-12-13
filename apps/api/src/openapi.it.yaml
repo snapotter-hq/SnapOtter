@@ -20673,6 +20673,287 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/sign-pdf/handoff:
+    post:
+      operationId: createSignPdfHandoff
+      tags:
+        - PDF
+      summary: Crea il trasferimento della firma
+      description: Crea un collegamento per la firma mobile una tantum per un processo di firma su desktop. Il collegamento scade dopo cinque minuti e non porta altro che la firma che riceve.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: ID del processo di firma del desktop a cui è associato il collegamento
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '201':
+          description: Sessione di trasferimento creata
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessionId
+                  - token
+                  - mobilePath
+                  - expiresAt
+                properties:
+                  sessionId:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                  mobilePath:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                sessionId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                mobilePath: /sign/6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId mancante o non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticazione richiesta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+  /api/v1/tools/pdf/sign-pdf/handoff/{sessionId}:
+    get:
+      operationId: getSignPdfHandoff
+      tags:
+        - PDF
+      summary: Ottieni lo stato di trasferimento della firma
+      description: Confronta la sessione di handoff con la sessione del desktop. La prima richiesta che trova una firma la consuma, quindi la firma è leggibile una volta.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID sessione di handoff restituito al momento della creazione
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        - name: jobId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: ID del processo di firma del desktop a cui è associata la sessione
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Stato del trasferimento
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - ready
+                  signature:
+                    type: string
+                    description: Firma PNG come data URL, presente solo quando lo stato è pronto
+                  jobId:
+                    type: string
+                    description: ID processo di firma desktop, presente solo quando lo stato è pronto
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId mancante o non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticazione richiesta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Sessione di firma non trovata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Sessione di firma scaduta o firma già consegnata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}:
+    get:
+      operationId: getSignPdfHandoffLink
+      tags:
+        - PDF
+      summary: Controllare il collegamento per il trasferimento della firma
+      description: Nessuna autenticazione richiesta. Il telefono verifica se il collegamento scansionato funziona ancora. Il token rappresenta l'intera capacità, non raggiunge altri dati ed è valido una volta per cinque minuti.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Token di trasferimento dal collegamento QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      responses:
+        '200':
+          description: Stato del collegamento
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - used
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Collegamento non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Collegamento non trovato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Collegamento scaduto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}/signature:
+    post:
+      operationId: uploadSignPdfHandoffSignature
+      tags:
+        - PDF
+      summary: Carica la firma per il collegamento di trasferimento
+      description: Nessuna autenticazione richiesta. Carica una firma PNG per la sessione del collegamento, fino a 1 MB. Un collegamento accetta un caricamento e il desktop lo legge una volta.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Token di trasferimento dal collegamento QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Firma PNG, fino a 1 MB
+            example:
+              file: signature.png
+      responses:
+        '200':
+          description: Firma memorizzata
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: Immagine della firma mancante o non valida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Collegamento non trovato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Collegamento già utilizzato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Collegamento scaduto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: La firma deve essere un PNG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/tools/image/jpg-to-png:
     post:
       operationId: jpgToPngTool
@@ -35450,6 +35731,38 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 6fcdd722094f
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
+      sourceHash: 61c5c3360bcc
+      provenance: machine
+      outputHash: 491dbe23d02d
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.description:
+      sourceHash: 6458da1c9f15
+      provenance: machine
+      outputHash: 3b92092b3db9
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.summary:
+      sourceHash: 4ebfabb99938
+      provenance: machine
+      outputHash: de4fc0c6995b
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.description:
+      sourceHash: 404a1cd16cc9
+      provenance: machine
+      outputHash: 5e3a05712923
+    paths./api/v1/sign-pdf-handoff/{token}.get.summary:
+      sourceHash: b327cff975dc
+      provenance: machine
+      outputHash: 3137d5341d75
+    paths./api/v1/sign-pdf-handoff/{token}.get.description:
+      sourceHash: 4b6b73df4677
+      provenance: machine
+      outputHash: 80e71d706b9c
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.summary:
+      sourceHash: bf2315475f95
+      provenance: machine
+      outputHash: d5fb80071614
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.description:
+      sourceHash: b6b8952df7bb
+      provenance: machine
+      outputHash: c06c458159da
     paths./api/v1/tools/image/jpg-to-png.post.summary:
       sourceHash: 2b455c24e59e
       provenance: machine
@@ -43778,6 +44091,110 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 2de47f4a5d46
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: bffb622ce5f5
+      provenance: machine
+      outputHash: 1e048b98b12d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/201/description:
+      sourceHash: 596887ca64d7
+      provenance: machine
+      outputHash: ff9178493398
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: 2bb82de82c1f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bf85c972835b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/0/description:
+      sourceHash: c262abef4480
+      provenance: machine
+      outputHash: 6c3105af2329
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/1/description:
+      sourceHash: 602a07b6c6dc
+      provenance: machine
+      outputHash: 1e06df03cbcb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/description:
+      sourceHash: fcbeae481e10
+      provenance: machine
+      outputHash: ef6c38956d69
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/signature/description:
+      sourceHash: d525438ee43f
+      provenance: machine
+      outputHash: 9ca1a6951574
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 5c5507c63810
+      provenance: machine
+      outputHash: 7ae4d32d221f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: 2bb82de82c1f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bf85c972835b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/404/description:
+      sourceHash: 3154363a99b8
+      provenance: machine
+      outputHash: 5fcbd5da3a5f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/410/description:
+      sourceHash: f4fe1100f416
+      provenance: machine
+      outputHash: 67967df68a33
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: a8869d02ae6e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/200/description:
+      sourceHash: 23a039f8c6aa
+      provenance: machine
+      outputHash: 3d64ecd50da5
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/400/description:
+      sourceHash: 925893a29862
+      provenance: machine
+      outputHash: de0a9da7da72
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: e8cdda36891f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: ebbdfa4017a6
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: a8869d02ae6e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 1d28383d1292
+      provenance: machine
+      outputHash: 77edf6a7807e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/200/description:
+      sourceHash: b5e59e6adb66
+      provenance: machine
+      outputHash: c5bef47dfbbf
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/400/description:
+      sourceHash: 63e5790b9f12
+      provenance: machine
+      outputHash: 924e226f854d
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: e8cdda36891f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/409/description:
+      sourceHash: 9db371dcbef2
+      provenance: machine
+      outputHash: f4e2e093e84d
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: ebbdfa4017a6
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/415/description:
+      sourceHash: 71a3b85f5f95
+      provenance: machine
+      outputHash: de87412575ce
     ptr:/paths/~1api~1v1~1tools~1image~1jpg-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 0f21a00ef76a
       provenance: machine

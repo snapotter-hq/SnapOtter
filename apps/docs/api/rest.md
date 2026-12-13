@@ -569,6 +569,34 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present. The progress stream reports that same job as `status: "completed"` with the same `result` (see [Progress Tracking](#progress-tracking)), so read `status` here, not from the stream, when you need to know whether the batch was canceled.
 
+## Signature Handoff {#signature-handoff}
+
+The `sign-pdf` tool can take a signature from a phone. Create a handoff session for the signing job, render `/sign/<token>` as a QR code, and poll until the phone uploads a PNG. The desktop routes need the session token; the two public routes take only the handoff token.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Create a session from a `jobId`. Returns the session ID, token, mobile path, and expiry with `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Poll the session. Returns pending, or ready with the signature. Only the creator polling for the same job can read it. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | The phone checks the link. Returns pending or used, with the expiry. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Upload one PNG signature, up to 1 MB. Returns `{"ok":true}`. |
+
+The token is the whole capability the phone gets. It is valid once, expires after five minutes, and reaches no document, job row, or user data. A link accepts one upload; the first poll that finds the signature consumes it. `404` means the link never existed, `409` means it was already used, and `410` means it expired. A non-PNG upload gets `415`, a missing or invalid image gets `400`, and an upload over 1 MB gets `413`. These routes set no per-route rate limit; the global limiter still applies.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 ## File Library {#file-library}
 
 Persistent file storage with version history.

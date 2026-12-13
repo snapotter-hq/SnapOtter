@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: 8c21edd2a1e0
+i18n_output_hash: 12fc9b4ea8b1
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` es uno de `queued`, `processing`, `completed`, `failed` o `canceled`. Un trabajo fallido incluye `error.message` y, cuando existe, `error.code`. Un trabajo cancelado puede incluir aun así un `result` parcial, como un ZIP de los archivos que terminaron, así que lee `result` siempre que esté presente. El flujo de progreso informa ese mismo trabajo como `status: "completed"` con el mismo `result` (consulta [Seguimiento del progreso](#progress-tracking)), así que lee `status` aquí, no en el flujo, cuando necesites saber si el lote se canceló.
+
+## Entrega de firma {#signature-handoff}
+
+La herramienta `sign-pdf` puede tomar una firma desde un teléfono. Cree una sesión de transferencia para el trabajo de firma, represente `/sign/<token>` como un código QR y realice una encuesta hasta que el teléfono cargue un PNG. Las rutas de escritorio necesitan el token de sesión; las dos rutas públicas sólo aceptan el token de transferencia.
+
+| Método | Ruta | Acceso | Descripción |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Crea una sesión desde un `jobId`. Devuelve el ID de sesión, el token, la ruta móvil y el vencimiento con `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Consulta la sesión. Devuelve un estado `pending`, o `ready` con la firma. Sólo el creador que verifica el mismo trabajo puede leerlo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Público | El teléfono comprueba el enlace. Devuelve el estado `pending` o `used` y el vencimiento. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Público | Cargue una firma PNG, hasta 1 MB. Devuelve `{"ok":true}`. |
+
+El token es toda la capacidad que obtiene el teléfono. Es válido una vez, caduca después de cinco minutos y no llega a ningún documento, fila de trabajo o datos de usuario. Un enlace acepta una carga; la primera encuesta que encuentra la firma la consume. `404` significa que el vínculo nunca existió, `409` significa que ya se usó y `410` significa que expiró. Una carga que no sea PNG obtiene `415`, una imagen faltante o no válida obtiene `400` y una carga de más de 1 MB obtiene `413`. Estas rutas no establecen ningún límite de tarifa por ruta; el limitador global todavía se aplica.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Biblioteca de archivos {#file-library}
 

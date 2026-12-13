@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: d555d9e5cc82
+i18n_output_hash: a06be4878560
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is. De voortgangsstroom meldt dezelfde taak als `status: "completed"` met hetzelfde `result` (zie [Voortgang volgen](#progress-tracking)), dus lees `status` hier, niet uit de stroom, wanneer je wilt weten of de batch is geannuleerd.
+
+## Handtekening overdracht {#signature-handoff}
+
+De `sign-pdf`-tool kan een handtekening van een telefoon halen. Maak een overdrachtssessie voor de ondertekeningstaak, geef `/sign/<token>` weer als een QR-code en voer een enquête uit totdat de telefoon een PNG-bestand uploadt. De desktoproutes hebben het sessietoken nodig; de twee openbare routes nemen alleen het overdrachtstoken mee.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Creëer een sessie van een `jobId`. Retourneert de sessie-ID, het token, het mobiele pad en de vervaldatum met `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controleer de sessie. Geeft de status `pending` terug, of `ready` met de handtekening. Alleen de maker die dezelfde taak controleert, kan deze lezen. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiek | De telefoon controleert de verbinding. Retourneert de status `pending` of `used` en de vervaldatum. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiek | Upload één PNG-handtekening, maximaal 1 MB. Retourneert `{"ok":true}`. |
+
+Het token is de volledige mogelijkheid die de telefoon krijgt. Het is één keer geldig, verloopt na vijf minuten en bereikt geen document-, taakrij- of gebruikersgegevens. Een link accepteert één upload; de eerste peiling die de handtekening vindt, verbruikt deze. `404` betekent dat de link nooit heeft bestaan, `409` betekent dat deze al is gebruikt en `410` betekent dat deze is verlopen. Een niet-PNG-upload krijgt `415`, een ontbrekende of ongeldige afbeelding krijgt `400` en een upload van meer dan 1 MB krijgt `413`. Voor deze routes geldt geen tarieflimiet per route; de globale limiter geldt nog steeds.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Bestandsbibliotheek {#file-library}
 

@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 929690614101
+i18n_source_hash: 61632c9fe71c
 i18n_provenance: human
-i18n_output_hash: a030860499a1
+i18n_output_hash: 357d5ab3978b
 i18n_hash_version: 2
 ---
 
@@ -572,6 +572,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 ```
 
 `status` เป็นค่าใดค่าหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` งานที่ล้มเหลวจะมี `error.message` และมี `error.code` ด้วยเมื่อมีค่า งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน เช่น ZIP ของไฟล์ที่เสร็จแล้ว ดังนั้นให้อ่าน `result` ทุกครั้งที่มี สตรีมความคืบหน้ารายงานงานเดียวกันเป็น `status: "completed"` พร้อม `result` เดียวกัน (ดู [การติดตามความคืบหน้า](#progress-tracking)) ดังนั้นให้อ่าน `status` ที่นี่ ไม่ใช่จากสตรีม เมื่อต้องรู้ว่างานแบตช์ถูกยกเลิกหรือไม่
+
+## ลายเซ็นแฮนด์ออฟ {#signature-handoff}
+
+เครื่องมือ `sign-pdf` สามารถรับลายเซ็นจากโทรศัพท์ได้ สร้างเซสชันแฮนด์ออฟสำหรับงานลงนาม แสดงผล `/sign/<token>` เป็นโค้ด QR และสำรวจความคิดเห็นจนกว่าโทรศัพท์จะอัปโหลด PNG เส้นทางเดสก์ท็อปจำเป็นต้องมีโทเค็นเซสชัน เส้นทางสาธารณะสองเส้นทางใช้เฉพาะโทเค็นแฮนด์ออฟเท่านั้น
+
+| Method | Path | สิทธิ์เข้าถึง | คำอธิบาย |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | ยืนยันตัวตน | สร้างเซสชันจาก `jobId` ส่งกลับรหัสเซสชัน โทเค็น เส้นทางอุปกรณ์เคลื่อนที่ และการหมดอายุด้วย `201` |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | ยืนยันตัวตน | ตรวจสอบเซสชัน ส่งกลับสถานะ `pending` หรือ `ready` พร้อมด้วยลายเซ็น มีเพียงผู้สร้างที่ตรวจสอบงานเดียวกันเท่านั้นจึงจะสามารถอ่านได้ |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | สาธารณะ | โทรศัพท์จะตรวจสอบลิงก์ ส่งกลับสถานะ `pending` หรือ `used` และการหมดอายุ |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | สาธารณะ | อัปโหลดลายเซ็น PNG หนึ่งลายเซ็น สูงสุด 1 MB ส่งกลับ `{"ok":true}` |
+
+โทเค็นคือความสามารถทั้งหมดที่โทรศัพท์ได้รับ ใช้ได้ครั้งเดียว หมดอายุหลังจากห้านาที และไม่มีเอกสาร แถวงาน หรือข้อมูลผู้ใช้ ลิงก์ยอมรับการอัปโหลดหนึ่งครั้ง โพลแรกที่พบว่าลายเซ็นนั้นกินมัน `404` หมายความว่าไม่มีลิงก์นี้ `409` หมายความว่ามีการใช้งานแล้ว และ `410` หมายความว่าลิงก์หมดอายุ การอัปโหลดที่ไม่ใช่ PNG จะได้รับ `415` ภาพที่หายไปหรือไม่ถูกต้องจะได้รับ `400` และการอัปโหลดมากกว่า 1 MB จะได้รับ `413` เส้นทางเหล่านี้ไม่มีการจำกัดอัตราต่อเส้นทาง ยังคงใช้ตัวจำกัดส่วนกลางอยู่
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## คลังไฟล์ {#file-library}
 

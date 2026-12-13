@@ -86,7 +86,12 @@ const NO_UPLOAD_JSON_ONLY_ROUTES = [
   "POST /api/v1/tools/files/proportion-calculator",
   "POST /api/v1/tools/image/aspect-ratio-calculator",
   "POST /api/v1/tools/image/passport-photo",
+  "POST /api/v1/tools/pdf/sign-pdf/handoff",
 ];
+
+// Multipart routes whose bytes go to Redis or memory instead of object
+// storage, so neither a storage fault nor an engine fault can answer 503.
+const NO_STORAGE_503 = ["POST /api/v1/sign-pdf-handoff/{token}/signature"];
 
 const STORAGE_503_CODES = [
   "workspace-cap",
@@ -241,7 +246,9 @@ describe("storage and engine 503 in the API reference (#1655)", () => {
   });
 
   it("documents a 503 on every operation that reads a multipart upload", () => {
-    const operations = multipartOperations(english);
+    const operations = multipartOperations(english).filter(
+      ({ id }) => !NO_STORAGE_503.includes(id),
+    );
     const missing = operations.filter(({ op }) => !op.responses?.["503"]);
     expect(missing.map(({ id }) => id).sort()).toEqual([]);
   });

@@ -22,6 +22,9 @@ const ALLOWED_LARGE_FILES = new Set([
   "tests/fixtures/image/valid/portrait-bw.jpeg",
   "tests/fixtures/image/valid/stress-large.jpg",
   "tests/fixtures/ocr-real/images/jawildtext-board-0127.jpg",
+  // Generated locale specs mirror openapi.yaml and grow with it. Thai is the
+  // largest and crossed 2 MiB with the sign-pdf handoff routes (#6106).
+  "apps/api/src/openapi.th.yaml",
 ]);
 
 function trackedFiles(): string[] {
