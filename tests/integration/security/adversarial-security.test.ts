@@ -933,7 +933,14 @@ describe("Request body size limits -- settings payload", () => {
 // fields that keep a cap are checked here.
 // ===========================================================================
 describe("Extremely long parameter values", () => {
-  it("accepts 10000-char text-overlay text (the payload cap is the bound)", async () => {
+  it("accepts 10000-char text-overlay text when the layout renders (the payload cap is the bound)", async () => {
+    // Two separate limits meet here. The settings payload cap is 64KB, so Zod
+    // takes 10000 characters at any size inside the schema. Rendering has its
+    // own limit: Sharp refuses a Cairo surface past 32767px a side. Wrapped
+    // height grows with the line count, so this text is ~25k px tall at
+    // fontSize 24 on macOS and over the cap on hosts whose sans-serif has
+    // wider glyphs (#6124). The smallest schema font keeps it near 2.6k px
+    // everywhere, which is what this case is about: no per-field text cap.
     const res = await postTool("text-overlay", [
       {
         name: "file",
@@ -945,12 +952,37 @@ describe("Extremely long parameter values", () => {
         name: "settings",
         content: JSON.stringify({
           text: "B".repeat(10000),
-          fontSize: 24,
+          fontSize: 8,
         }),
       },
     ]);
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode, res.body).toBe(200);
+  });
+
+  it("refuses 10000-char text-overlay text that cannot fit a Cairo surface", async () => {
+    // Unwrapped, 10000 characters at the largest schema font is a line over a
+    // million pixels wide on any sans-serif, so the refusal does not depend on
+    // the host font and does not spend seconds laying out wrapped lines.
+    const res = await postTool("text-overlay", [
+      {
+        name: "file",
+        filename: "test.png",
+        content: PNG_200x150,
+        contentType: "image/png",
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({
+          text: "B".repeat(10000),
+          fontSize: 200,
+          wrap: false,
+        }),
+      },
+    ]);
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toMatch(/too large to render/i);
   });
 
   it("rejects watermark-text with 10000-char text", async () => {
