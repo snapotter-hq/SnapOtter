@@ -476,9 +476,8 @@ async function readAccuratePdfPages(
     }
     totalBytes += size;
     if (totalBytes > MAX_SEARCHABLE_PDF_BYTES) {
-      throw new ToolInputError(
+      throw new Error(
         `Searchable PDF exceeded the ${MAX_SEARCHABLE_PDF_BYTES} byte aggregate output limit`,
-        { code: "OUTPUT_TOO_LARGE" },
       );
     }
     pages.push({ page, path });
