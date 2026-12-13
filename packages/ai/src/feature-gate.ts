@@ -23,6 +23,7 @@ export interface GpuFrameworks {
  * the two maps in sync (tests/unit/ai/feature-gate.test.ts).
  */
 export const SCRIPT_BUNDLE_MAP: Record<string, string> = {
+  alt_text: "blip-image-captioning",
   remove_bg: "background-removal",
   gif_remove_bg: "background-removal",
   detect_faces: "face-detection",
@@ -44,6 +45,7 @@ export const SCRIPT_BUNDLE_MAP: Record<string, string> = {
  * when reporting a pre-dispatch memory refusal.
  */
 export const SCRIPT_TOOL_LABEL: Readonly<Record<string, string>> = {
+  alt_text: "alt-text",
   remove_bg: "remove-background",
   gif_remove_bg: "remove-gif-background",
   detect_faces: "blur-faces",
@@ -79,6 +81,7 @@ export const BUNDLE_CPU_FREE_MEMORY_BYTES: Readonly<Record<string, number>> = {
   ocr: 2 * GIB,
   "background-removal": 2.5 * GIB,
   "upscale-enhance": 2.5 * GIB,
+  "blip-image-captioning": 3 * GIB,
   "photo-restoration": 3 * GIB,
   "inpaint-hq": 6 * GIB,
 };
@@ -111,6 +114,7 @@ export const BUNDLE_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
   "object-eraser-colorize": "onnx",
   "inpaint-hq": "torch",
   "upscale-enhance": "torch",
+  "blip-image-captioning": "torch",
   "photo-restoration": "onnx",
   ocr: null,
   transcription: "ctranslate2",
@@ -120,6 +124,7 @@ export const BUNDLE_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
  * GPU inference framework for each gated sidecar script in SCRIPT_BUNDLE_MAP.
  */
 export const SCRIPT_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>> = {
+  alt_text: "torch",
   remove_bg: "onnx",
   gif_remove_bg: "onnx",
   detect_faces: null,

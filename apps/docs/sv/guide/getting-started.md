@@ -1,9 +1,9 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_hash_version: 2
-i18n_source_hash: 7e981acf3788
+i18n_source_hash: 7512e0e5bcb6
 i18n_provenance: human
-i18n_output_hash: d541d3600682
+i18n_output_hash: 280d4ec7532b
+i18n_hash_version: 2
 ---
 
 # Kom igång {#getting-started}
@@ -143,7 +143,7 @@ pnpm dev
 
 | Modalitet | Antal | Exempelverktyg |
 |----------|-------|---------------|
-| **Bild** | 117 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
+| **Bild** | 118 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
 | **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 58 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
 | **PDF / Dokument** | 40 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |

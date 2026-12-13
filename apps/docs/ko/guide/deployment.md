@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: b00db173fc65
+i18n_output_hash: b955a22ab6f0
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ SnapOtter는 이러한 모델 다운로드를 Docker 이미지에 의도적으�
 | 배경 제거 | 4-5 GB | 호스트 RAM 4 GB (여유 약 2.5 GB) |
 | 업스케일 + 얼굴 보정 + 노이즈 제거 | 5-6 GB | 호스트 RAM 4 GB (여유 약 2.5 GB) |
 | 사진 복원 | 4-5 GB | 호스트 RAM 4 GB (여유 약 3 GB) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 고품질 인페인팅 (`inpaint-hq`) | 5-7 GB | 호스트 RAM 8 GB (여유 약 6 GB) |
 | **전체 번들** | **설치 시 약 25 GB** | **4 GB (`inpaint-hq` 사용 시 8 GB)** |
 

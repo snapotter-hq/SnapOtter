@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: 36fa8f0c179a
+i18n_output_hash: 126d0d74d31d
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ SnapOtter は、これらのモデルのダウンロードを意図的に Docker
 | 背景除去 | 4-5 GB | ホスト RAM 4 GB (空き約 2.5 GB) |
 | アップスケール + 顔補正 + ノイズ除去 | 5-6 GB | ホスト RAM 4 GB (空き約 2.5 GB) |
 | 写真修復 | 4-5 GB | ホスト RAM 4 GB (空き約 3 GB) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高品質インペインティング (`inpaint-hq`) | 5-7 GB | ホスト RAM 8 GB (空き約 6 GB) |
 | **すべてのバンドル** | **インストール後約 25 GB** | **4 GB (`inpaint-hq` を使う場合は 8 GB)** |
 

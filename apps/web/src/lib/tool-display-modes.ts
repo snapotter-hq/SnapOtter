@@ -49,6 +49,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
 
   // Utilities
   info: "no-comparison",
+  "alt-text": "no-comparison",
   compare: "before-after",
   "find-duplicates": "custom-results",
   "color-palette": "no-comparison",

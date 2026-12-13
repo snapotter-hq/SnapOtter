@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: f8a6aa4c2b20
+i18n_output_hash: f9bfd905e629
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ SnapOtter 有意不把这些模型下载内置到 Docker 镜像中。AI 功能�
 | 背景移除 | 4-5 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 放大 + 人脸增强 + 降噪 | 5-6 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 照片修复 | 4-5 GB | 4 GB 主机内存（约 3 GB 可用） |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高质量修复（`inpaint-hq`） | 5-7 GB | 8 GB 主机内存（约 6 GB 可用） |
 | **全部功能包** | **安装后约 25 GB** | **4 GB（使用 `inpaint-hq` 时为 8 GB）** |
 

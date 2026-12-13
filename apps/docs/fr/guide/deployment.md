@@ -1,8 +1,8 @@
 ---
 description: "Déployez SnapOtter en production avec Docker. Configuration matérielle requise, configuration GPU et configurations de reverse proxy pour Nginx, Traefik et Cloudflare."
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: fa92d404c11c
+i18n_output_hash: 7a66ec945c1a
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ Stockage des packs d'IA optionnels et seuils de mémoire CPU (SnapOtter vérifie
 | Suppression d'arrière-plan | 4-5 Go | 4 Go de RAM hôte (~2,5 Go libres) |
 | Agrandissement + Amélioration des visages + Suppression du bruit | 5-6 Go | 4 Go de RAM hôte (~2,5 Go libres) |
 | Restauration de photos | 4-5 Go | 4 Go de RAM hôte (~3 Go libres) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting haute qualité (`inpaint-hq`) | 5-7 Go | 8 Go de RAM hôte (~6 Go libres) |
 | **Tous les bundles** | **~25 Go installés** | **4 Go (8 Go avec `inpaint-hq`)** |
 

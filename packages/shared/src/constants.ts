@@ -1039,6 +1039,7 @@ export const PYTHON_SIDECAR_TOOLS = [
   "auto-subtitles",
   "background-replace",
   "blur-background",
+  "alt-text",
 ] as const;
 
 /**

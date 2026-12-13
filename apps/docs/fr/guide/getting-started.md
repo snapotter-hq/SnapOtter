@@ -1,9 +1,9 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_hash_version: 2
-i18n_source_hash: 7e981acf3788
+i18n_source_hash: 7512e0e5bcb6
 i18n_provenance: human
-i18n_output_hash: 4d63b61b3e57
+i18n_output_hash: 5f921cd13d32
+i18n_hash_version: 2
 ---
 
 # Prise en main {#getting-started}
@@ -143,7 +143,7 @@ pnpm dev
 
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
-| **Image** | 117 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
+| **Image** | 118 | Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
 | **Vidéo** | 63 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 58 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF / Document** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |

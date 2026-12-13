@@ -4571,6 +4571,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "alt-text": {
+    searchTitle: "AI Alt Text Generator for Images - Runs Locally",
+    longDescription:
+      "Describe an image in one sentence you can paste into an alt attribute. The Salesforce BLIP captioning model runs on your own server, so the image never leaves your network. Choose a short, medium, or detailed caption and a neutral or descriptive style. The text comes back as a plain .txt file and in the job result, already trimmed to a sentence and capped at the length you picked.",
+    useCases: [
+      "Write alt text for a page or product catalog without retyping every image description",
+      "Draft captions for a CMS and edit them before publishing",
+      "Describe images for a screen reader when no author wrote a description",
+      "Batch caption a folder of photos and keep every caption as a text file",
+    ],
+    features: [
+      "Salesforce BLIP image captioning running locally on CPU or NVIDIA CUDA",
+      "Short, medium, and detailed length caps",
+      "Neutral and descriptive caption styles",
+      "Plain-text output with the caption also in the job result",
+      "No image or caption sent to a third-party service",
+    ],
+    faqs: [
+      {
+        q: "Are the captions accurate enough to publish as-is?",
+        a: "Treat them as a draft. A caption model can miss text, misread an unusual object, or describe the wrong detail, so review and edit the sentence before it goes on a live page.",
+      },
+      {
+        q: "Does this need a GPU?",
+        a: "No. The BLIP base model runs on CPU, and an NVIDIA GPU makes it faster. The feature bundle is about 2-3 GB installed.",
+      },
+      {
+        q: "What happens to animated images?",
+        a: "The caption describes the first frame. A GIF or APNG is not summarised as motion.",
+      },
+    ],
+  },
   "remove-background": {
     searchTitle: "Remove Background from Image - Private AI",
     longDescription:

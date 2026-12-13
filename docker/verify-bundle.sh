@@ -194,6 +194,9 @@ case "${BUNDLE_ID}" in
     # upscale-enhance script imports it and gpu.py degrades cleanly without it.
     check_imports "torch realesrgan"
     ;;
+  blip-image-captioning)
+    check_imports "torch transformers"
+    ;;
   inpaint-hq)
     check_imports "diffusers torch transformers"
     ;;

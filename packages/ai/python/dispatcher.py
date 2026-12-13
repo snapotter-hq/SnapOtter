@@ -61,6 +61,7 @@ def _init_tracing():
 # Only these script names (without .py) may be dispatched. This is the
 # primary security gate -- no path traversal, no arbitrary file execution.
 ALLOWED_SCRIPTS = {
+    "alt_text",
     "colorize",
     "detect_faces",
     "enhance_faces",
@@ -116,6 +117,7 @@ INSTALLED_PATH = os.path.join(os.environ.get("DATA_DIR", "/data"), "ai", "instal
 MODELS_DIR = os.path.join(os.environ.get("DATA_DIR", "/data"), "ai", "models")
 
 TOOL_BUNDLE_MAP = {
+    "alt_text": "blip-image-captioning",
     "remove_bg": "background-removal",
     "gif_remove_bg": "background-removal",
     "detect_faces": "face-detection",

@@ -1,8 +1,8 @@
 ---
 description: "Развёртывание SnapOtter в продакшене с Docker. Требования к оборудованию, настройка GPU и конфигурации обратного прокси для Nginx, Traefik и Cloudflare."
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: e3d0b9b929b9
+i18n_output_hash: 3d6b45d0e845
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ SnapOtter намеренно не включает загрузки этих м�
 | Удаление фона | 4-5 ГБ | 4 ГБ RAM хоста (~2,5 ГБ свободно) |
 | Увеличение + улучшение лиц + удаление шума | 5-6 ГБ | 4 ГБ RAM хоста (~2,5 ГБ свободно) |
 | Восстановление фотографий | 4-5 ГБ | 4 ГБ RAM хоста (~3 ГБ свободно) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Инпейнтинг высокого качества (`inpaint-hq`) | 5-7 ГБ | 8 ГБ RAM хоста (~6 ГБ свободно) |
 | **Все пакеты** | **~25 ГБ после установки** | **4 ГБ (8 ГБ с `inpaint-hq`)** |
 

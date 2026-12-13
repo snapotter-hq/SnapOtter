@@ -5,6 +5,7 @@ import { db, schema } from "../../db/index.js";
 import { logger } from "../../lib/logger.js";
 import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
+import { registerAltText } from "./alt-text.js";
 import { registerAspectPad } from "./aspect-pad.js";
 import { registerAspectRatioCalculator } from "./aspect-ratio-calculator.js";
 import { registerAudioChannels } from "./audio-channels.js";
@@ -431,6 +432,7 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
     { id: "base64", register: registerBase64 },
 
     // AI Tools
+    { id: "alt-text", register: registerAltText },
     { id: "background-replace", register: registerBackgroundReplace },
     { id: "blur-background", register: registerBlurBackground },
     { id: "remove-background", register: registerRemoveBackground },

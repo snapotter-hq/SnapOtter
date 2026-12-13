@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 11bc0708b817
+i18n_source_hash: 9e83d212cae8
 i18n_provenance: machine
-i18n_output_hash: a8ae76eb0883
+i18n_output_hash: 1ed8b00bdd64
 i18n_hash_version: 2
 ---
 
@@ -347,6 +347,7 @@ SnapOtter 刻意不把這些模型下載內容內建於 Docker 映像檔中。AI
 | 背景移除 | 4-5 GB | 4 GB 主機 RAM（約 2.5 GB 可用） |
 | 放大 + 臉部強化 + 雜訊移除 | 5-6 GB | 4 GB 主機 RAM（約 2.5 GB 可用） |
 | 照片修復 | 4-5 GB | 4 GB 主機 RAM（約 3 GB 可用） |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高品質修補（`inpaint-hq`） | 5-7 GB | 8 GB 主機 RAM（約 6 GB 可用） |
 | **所有套件** | **安裝後約 25 GB** | **4 GB（搭配 `inpaint-hq` 為 8 GB）** |
 

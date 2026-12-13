@@ -342,9 +342,10 @@ Optional AI pack storage and CPU memory floors (SnapOtter checks available memor
 | Accurate OCR (`balanced`/`best`) | ~208-234 MiB download / ~409-488 MiB installed | 4 GiB configured effective memory (`fast` runs on 2 GB) |
 | Background removal | 4-5 GB | 4 GB host RAM (~2.5 GB free) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB host RAM (~2.5 GB free) |
+| AI alt text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Photo restoration | 4-5 GB | 4 GB host RAM (~3 GB free) |
 | High-Quality Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB host RAM (~6 GB free) |
-| **All bundles** | **~25 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
+| **All bundles** | **~27 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
 
 Fast OCR is built into the image through Tesseract, adds about 25 MiB, and does not require the optional OCR pack or its 4 GiB memory requirement. Fast supports `auto`, `en`, `de`, `es`, `fr`, `zh`, and `ja`, but not Korean (`ko`) or Arabic (`ar`). Both use `balanced` or `best` and therefore require the accurate pack. The accurate pack is available in the official Linux amd64 and arm64 containers and runs ONNX Runtime on CPU. NVIDIA hosts use that same CPU OCR runtime, so OCR does not depend on the CUDA version or GPU architecture. The accurate runtime requires at least 4 GiB of effective memory: the configured container cgroup limit, otherwise host memory. SnapOtter rejects systems below that signed compatibility minimum before downloading the pack. Accurate-pack installation is also rejected on bare-metal/prebuilt archives whose libc and Python ABI cannot be guaranteed. On those unsupported hosts, Korean and Arabic OCR return an explicit incompatibility error and never silently fall back to Fast. An explicit Fast request for Korean returns `FEATURE_INCOMPATIBLE` with the `fast-korean-unsupported` reason before the job is queued.
 

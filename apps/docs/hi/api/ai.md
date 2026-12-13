@@ -1,8 +1,8 @@
 ---
 description: "सभी लोकल ML टूल के साथ AI इंजन संदर्भ। बैकग्राउंड हटाना, अपस्केलिंग, OCR, फेस डिटेक्शन, फोटो रिस्टोरेशन, और बहुत कुछ।"
-i18n_source_hash: 899cea891885
+i18n_source_hash: 8113907cbbdf
 i18n_provenance: machine
-i18n_output_hash: 69c13a0489af
+i18n_output_hash: bb16bea0e25b
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA का स्वत: पता लगाया जाता है �
 
 VA-API, Quick Sync, या OpenCL के माध्यम से Intel/AMD iGPU त्वरण आज AI इन्फेरेंस के लिए समर्थित नहीं है। किसी कंटेनर में `/dev/dri` को मैप करना इन Python साइडकार टूल को तेज़ नहीं करता जब तक कोई CUDA-सक्षम NVIDIA GPU उपलब्ध न हो।
 
-चार मोडैलिटी (image, audio, video, document) में 19 Python साइडकार AI टूल, साथ ही वैकल्पिक AI क्षमताओं वाले 2 टूल। सभी मॉडल लोकल रूप से चलते हैं; प्रारंभिक मॉडल डाउनलोड के बाद इंटरनेट की आवश्यकता नहीं।
+चार मोडैलिटी (image, audio, video, document) में 20 Python साइडकार AI टूल, साथ ही वैकल्पिक AI क्षमताओं वाले 2 टूल। सभी मॉडल लोकल रूप से चलते हैं; प्रारंभिक मॉडल डाउनलोड के बाद इंटरनेट की आवश्यकता नहीं।
 
 ## आर्किटेक्चर {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker इमेज एप्लिकेशन के साथ-साथ स�
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB मुक्त) | LaMa इनपेंटिंग/आउटपेंटिंग और DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB मुक्त) | Stable Diffusion 1.5 उच्च-गुणवत्ता इनपेंटिंग | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB मुक्त) | RealESRGAN, GFPGAN / CodeFormer, डीनॉइज़िंग | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB मुक्त) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB मुक्त) | स्क्रैच रिपेयर और रिस्टोरेशन पाइपलाइन | restore-photo |
 | `ocr` | ~208-234 MiB डाउनलोड / ~409-488 MiB स्थापित | 4 GiB कॉन्फ़िगर प्रभावी मेमोरी (`fast` 2 GB पर चलता है) | वैकल्पिक RapidOCR 3.9.1, ONNX Runtime 1.20.1, और पिन किए गए PP-OCR मॉडल | ओसीआर, ओसीआर-पीडीएफ (केवल `balanced` और `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB मुक्त) | faster-whisper स्पीच-टू-टेक्स्ट मॉडल | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Settings, AI Features में एक **Install All** बटन है जो �
 
 पहले डिस्क का बजट बनाएँ। सभी बंडल मिलाकर इंस्टॉल होने पर लगभग 20-25 GB होते हैं, और वे इमेज के बजाय डेटा वॉल्यूम पर `/data/ai` में जाते हैं, इसलिए वे `docker compose down` और कंटेनर के पुनः निर्माण के बाद भी बने रहते हैं। आप उन्हें प्रति होस्ट एक बार इंस्टॉल करते हैं, प्रति अपग्रेड नहीं।
 
-जहाँ कोई भी कुछ क्लिक नहीं करेगा ऐसी अनअटेंडेड प्रोविजनिंग के लिए, admin API कुंजी के साथ हर बंडल को install endpoint पर POST करें। सर्वर उन्हें कतार में डाल देता है, इसलिए बिना प्रतीक्षा किए सभी आठ भेजें:
+जहाँ कोई भी कुछ क्लिक नहीं करेगा ऐसी अनअटेंडेड प्रोविजनिंग के लिए, admin API कुंजी के साथ हर बंडल को install endpoint पर POST करें। सर्वर उन्हें कतार में डाल देता है, इसलिए बिना प्रतीक्षा किए सभी नौ भेजें:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

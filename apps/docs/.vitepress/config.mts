@@ -518,6 +518,7 @@ function buildBaseTheme() {
               {
                 text: "AI Tools",
                 items: [
+                  { text: "AI Alt Text", link: "/tools/image/alt-text" },
                   { text: "Remove Background", link: "/tools/image/remove-background" },
                   { text: "Image Upscaling", link: "/tools/image/upscale" },
                   { text: "Object Eraser", link: "/tools/image/erase-object" },

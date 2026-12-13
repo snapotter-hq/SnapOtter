@@ -107,6 +107,9 @@ const AiCanvasExpandSettings = lazy(() =>
     default: m.AiCanvasExpandSettings,
   })),
 );
+const AltTextSettings = lazy(() =>
+  import("@/components/tools/alt-text-settings").then((m) => ({ default: m.AltTextSettings })),
+);
 const CropSettings = lazy(() =>
   import("@/components/tools/crop-settings").then((m) => ({ default: m.CropSettings })),
 );
@@ -1158,6 +1161,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["color-blindness", { Settings: ColorBlindnessSettings }],
 
   // AI Tools
+  ["alt-text", { Settings: AltTextSettings }],
   ["remove-background", { Settings: RemoveBgSettings }],
   ["remove-gif-background", { Settings: RemoveGifBackgroundSettings }],
   ["upscale", { Settings: UpscaleSettings }],
