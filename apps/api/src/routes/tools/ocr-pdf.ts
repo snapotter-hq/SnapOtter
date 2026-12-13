@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { extractPdfText, getOcrRuntimeCapability, SEARCHABLE_PDF_FAST_ONLY } from "@snapotter/ai";
+import {
+  extractPdfText,
+  getOcrRuntimeCapability,
+  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
+} from "@snapotter/ai";
 import {
   getOptionalBundleForTool,
   isToolInputError,
@@ -81,11 +85,14 @@ registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
     if (!capability.available || !capability.qualities.includes(quality)) {
       throw ocrRuntimeUnavailable(quality, capability);
     }
-  }
-  // The route rejects this before queueing; a pipeline or batch step can still
-  // reach the worker with it, and the accurate tiers have no text-layer path.
-  if (wantsPdf && quality !== "fast") {
-    throw new ToolInputError(SEARCHABLE_PDF_FAST_ONLY, { code: "FEATURE_INCOMPATIBLE" });
+    // A pipeline or batch step can reach the worker without the route's
+    // ingress check. Packs built before text-layer support cannot draw one
+    // (#5891), and the job says so instead of failing mid-OCR.
+    if (wantsPdf && !capability.searchablePdf) {
+      throw new ToolInputError(SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK, {
+        code: "FEATURE_INCOMPATIBLE",
+      });
+    }
   }
 
   ctx.report(5, "Preparing PDF");
@@ -293,17 +300,6 @@ export function registerOcrPdf(app: FastifyInstance) {
       }
       settings = ocrResolution.settings as z.infer<typeof settingsSchema>;
       const quality = settings.quality as "fast" | "balanced" | "best";
-
-      // The searchable-PDF renderer is the bundled Tesseract tier; the accurate
-      // runtime returns only text, and a silent downgrade would ignore the
-      // requested tier (#1044).
-      if (settings.outputFormat === "pdf" && quality !== "fast") {
-        await discardUpload(uploadedInputKey);
-        return reply.status(400).send({
-          error: SEARCHABLE_PDF_FAST_ONLY,
-          code: "FEATURE_INCOMPATIBLE",
-        });
-      }
 
       try {
         await withRouteScratch("ocr-pdf-validation", async (validationScratch) => {

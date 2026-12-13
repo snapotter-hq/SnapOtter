@@ -2461,8 +2461,6 @@ export const tr: TranslationKeys = {
       outputFormat: "Çıktı",
       outputText: "Düz metin (.txt)",
       outputPdf: "Aranabilir PDF",
-      outputPdfHint:
-        "Aranabilir PDF, Hızlı kalitesini gerektirir. Hızlı'ya geçin veya düz metni seçin.",
       submitPdf: "Aranabilir PDF oluştur",
       submitBatchPdf: "Aranabilir PDF'ler oluştur ({count} dosya)",
       submit: "Metni çıkar",

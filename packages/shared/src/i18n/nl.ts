@@ -2464,8 +2464,6 @@ export const nl: TranslationKeys = {
       outputFormat: "Uitvoer",
       outputText: "Platte tekst (.txt)",
       outputPdf: "Doorzoekbare pdf",
-      outputPdfHint:
-        "Een doorzoekbare pdf vereist de kwaliteit Snel. Schakel over naar Snel of kies platte tekst.",
       submitPdf: "Doorzoekbare pdf maken",
       submitBatchPdf: "Doorzoekbare pdf's maken ({count} bestanden)",
       submit: "Tekst extraheren",

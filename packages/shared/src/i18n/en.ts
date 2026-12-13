@@ -2390,7 +2390,6 @@ export const en = {
       outputFormat: "Output",
       outputText: "Plain text (.txt)",
       outputPdf: "Searchable PDF",
-      outputPdfHint: "Searchable PDF needs Fast quality. Switch to Fast, or choose plain text.",
       submitPdf: "Create Searchable PDF",
       submitBatchPdf: "Create Searchable PDFs ({count} files)",
       submit: "Extract Text",

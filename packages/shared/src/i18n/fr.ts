@@ -2471,8 +2471,6 @@ export const fr: TranslationKeys = {
       outputFormat: "Sortie",
       outputText: "Texte brut (.txt)",
       outputPdf: "PDF indexable",
-      outputPdfHint:
-        "Le PDF indexable nécessite la qualité Rapide. Passez en Rapide ou choisissez le texte brut.",
       submitPdf: "Créer un PDF indexable",
       submitBatchPdf: "Créer des PDF indexables ({count} fichiers)",
       submit: "Extraire le texte",

@@ -2478,8 +2478,6 @@ export const pl: TranslationKeys = {
       outputFormat: "Dane wyjściowe",
       outputText: "Zwykły tekst (.txt)",
       outputPdf: "PDF z wyszukiwaniem tekstu",
-      outputPdfHint:
-        "PDF z wyszukiwaniem tekstu wymaga jakości Szybko. Przełącz na Szybko lub wybierz zwykły tekst.",
       submitPdf: "Utwórz PDF z wyszukiwaniem tekstu",
       submitBatchPdf: "Utwórz pliki PDF z wyszukiwaniem tekstu ({count} plików)",
       submit: "Wyodrębnij tekst",

@@ -806,6 +806,8 @@ def _validate_artifact(
         or len(set(providers)) != len(providers)
     ):
         raise PreflightError("runtime providers must be a non-empty unique string list")
+    if "searchablePdf" in capabilities and not isinstance(capabilities["searchablePdf"], bool):
+        raise PreflightError("runtime searchablePdf capability must be boolean")
 
 
 def _existing_ancestor(path: Path) -> Path:
@@ -1783,6 +1785,11 @@ def _descriptor(
         "capabilities": {
             "qualities": list(capabilities["qualities"]),
             "providers": list(capabilities["providers"]),
+            **(
+                {"searchablePdf": capabilities["searchablePdf"]}
+                if "searchablePdf" in capabilities
+                else {}
+            ),
         },
         "health": {"status": "healthy", "checkedAt": activated_at},
     }

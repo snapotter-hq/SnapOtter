@@ -2442,8 +2442,6 @@ export const vi: TranslationKeys = {
       outputFormat: "Đầu ra",
       outputText: "Văn bản thuần (.txt)",
       outputPdf: "PDF có thể tìm kiếm",
-      outputPdfHint:
-        "PDF có thể tìm kiếm cần chất lượng Nhanh. Chuyển sang Nhanh hoặc chọn văn bản thuần.",
       submitPdf: "Tạo PDF có thể tìm kiếm",
       submitBatchPdf: "Tạo PDF có thể tìm kiếm ({count} tệp)",
       submit: "Trích xuất văn bản",

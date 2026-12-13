@@ -112,6 +112,13 @@ if (
     raise SystemExit("OCR artifact identity does not match the native target")
 if artifact.get("capabilities", {}).get("providers") != ["CPUExecutionProvider"]:
     raise SystemExit("OCR artifact must declare only CPUExecutionProvider")
+if artifact.get("capabilities", {}).get("searchablePdf") is not True:
+    raise SystemExit("OCR artifact must declare the searchable-PDF text layer")
+if not any(
+    isinstance(record, dict) and record.get("path") == "ocr_pdf_layer.py"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the searchable-PDF layer writer")
 resources = artifact.get("resources", {})
 if (
     not isinstance(resources, dict)

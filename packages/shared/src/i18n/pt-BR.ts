@@ -2455,8 +2455,6 @@ export const ptBR: TranslationKeys = {
       outputFormat: "Saída",
       outputText: "Texto simples (.txt)",
       outputPdf: "PDF pesquisável",
-      outputPdfHint:
-        "O PDF pesquisável exige a qualidade Rápido. Mude para Rápido ou escolha texto simples.",
       submitPdf: "Criar PDF pesquisável",
       submitBatchPdf: "Criar PDFs pesquisáveis ({count} arquivos)",
       submit: "Extrair texto",

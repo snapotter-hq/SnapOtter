@@ -108,20 +108,23 @@ describe("PDF OCR output format", () => {
     );
   });
 
-  it("disables the searchable-PDF option and reverts to text on an accurate tier", () => {
+  it("keeps the searchable-PDF option on an accurate tier", () => {
     render(<OcrPdfSettings />);
 
     fireEvent.change(screen.getByLabelText("Language"), { target: { value: "en" } });
-    fireEvent.click(screen.getByRole("button", { name: "Fast" }));
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
     const output = screen.getByLabelText("Output");
+    expect(screen.getByRole("option", { name: "Searchable PDF" })).toBeEnabled();
+
     fireEvent.change(output, { target: { value: "pdf" } });
     expect(output).toHaveValue("pdf");
 
-    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create Searchable PDF" }));
 
-    expect(screen.getByRole("option", { name: "Searchable PDF" })).toBeDisabled();
-    expect(output).toHaveValue("text");
-    expect(screen.getByText(/needs Fast quality/i)).toBeInTheDocument();
+    expect(processFiles).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ quality: "balanced", outputFormat: "pdf" }),
+    );
   });
 });
 

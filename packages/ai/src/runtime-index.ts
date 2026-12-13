@@ -282,7 +282,8 @@ export function verifyRuntimeIndex(
     !capabilities.qualities.includes("best") ||
     !Array.isArray(capabilities.providers) ||
     capabilities.providers.length !== 1 ||
-    capabilities.providers[0] !== "CPUExecutionProvider"
+    capabilities.providers[0] !== "CPUExecutionProvider" ||
+    (capabilities.searchablePdf !== undefined && typeof capabilities.searchablePdf !== "boolean")
   ) {
     throw new Error("OCR runtime artifact declares unsupported capabilities");
   }

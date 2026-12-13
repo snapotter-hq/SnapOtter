@@ -2475,7 +2475,6 @@ export const ar: TranslationKeys = {
       outputFormat: "صيغة الإخراج",
       outputText: "نص عادي (.txt)",
       outputPdf: "PDF قابل للبحث",
-      outputPdfHint: "يحتاج PDF القابل للبحث إلى جودة سريع. بدّل إلى سريع أو اختر النص العادي.",
       submitPdf: "إنشاء PDF قابل للبحث",
       submitBatchPdf: "إنشاء PDF قابل للبحث ({count} ملفات)",
       submit: "استخراج النص",

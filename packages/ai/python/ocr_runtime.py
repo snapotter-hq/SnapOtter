@@ -29,6 +29,11 @@ MAX_IMAGE_OCR_OUTPUT_BYTES = 1_000_000
 # Kept in lockstep with packages/ai/src/tesseract-pdf.ts. This byte budget
 # includes page headings and separators for both Fast and accurate PDF OCR.
 MAX_PDF_OCR_OUTPUT_BYTES = 1_000_000
+# The per-line geometry that draws the accurate text layer is bounded apart
+# from the transcript, so a dense page cannot exhaust the runtime pipe (#5891).
+MAX_PDF_OCR_GEOMETRY_BYTES = 8_000_000
+# Kept in lockstep with MAX_SEARCHABLE_PDF_BYTES in tesseract-pdf.ts.
+MAX_SEARCHABLE_PDF_BYTES = 64 * 1024 * 1024
 MAX_OUTPUT_BYTES_PER_MEGAPIXEL = 200_000
 MIN_IMAGE_OUTPUT_BYTES = 10_000
 MAX_VARIANT_PIXELS = 40_000_000
@@ -923,6 +928,57 @@ def _bounds(line: RawLine) -> tuple[float, float, float, float]:
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def _source_rotation(source_label: str) -> int:
+    """The clockwise rotation the selector applied to the source raster, if any."""
+    match = re.search(r"rotation-(\d+)", source_label)
+    return int(match.group(1)) if match else 0
+
+
+def _unrotated_polygon(
+    polygon: tuple[tuple[float, float], ...],
+    angle: int,
+    width: int,
+    height: int,
+) -> tuple[tuple[float, float], ...]:
+    """Map a polygon from a rotated candidate back onto the original raster.
+
+    ``width`` and ``height`` are the candidate's dimensions, so they swap for
+    the quarter turns. The text layer is drawn on the original page raster, and
+    a calibrated rotation must not leave its selectable text sideways.
+    """
+    if angle == 90:
+        return tuple((y, width - x) for x, y in polygon)
+    if angle == 180:
+        return tuple((width - x, height - y) for x, y in polygon)
+    if angle == 270:
+        return tuple((height - y, x) for x, y in polygon)
+    return polygon
+
+
+def _line_geometry(
+    candidate: RawCandidate, source_label: str
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Text and polygon per recognized line, in the original raster's frame."""
+    angle = _source_rotation(source_label)
+    if angle in (90, 270):
+        page_width, page_height = candidate.height, candidate.width
+    else:
+        page_width, page_height = candidate.width, candidate.height
+    lines: list[dict[str, Any]] = []
+    for line in candidate.lines:
+        text = line.text.strip()
+        if not text:
+            continue
+        polygon = _unrotated_polygon(line.polygon, angle, candidate.width, candidate.height)
+        lines.append(
+            {
+                "text": text,
+                "polygon": [[round(x, 2), round(y, 2)] for x, y in polygon],
+            }
+        )
+    return lines, page_width, page_height
+
+
 def _rows(lines: Sequence[RawLine], *, right_to_left: bool = False) -> list[list[RawLine]]:
     """Group overlapping polygons into rows, then order each row in reading direction."""
     groups: list[dict[str, Any]] = []
@@ -1452,12 +1508,20 @@ class OcrRuntime:
         language = raw.get("language", "auto")
         enhance = raw.get("enhance", False)
         max_pages = raw.get("maxPages", 50)
+        include_lines = raw.get("includeLines", False)
+        pdf_output_dir = raw.get("pdfOutputDir")
         if quality not in SUPPORTED_QUALITIES:
             raise ValueError("Accurate OCR quality must be balanced or best")
         if language not in SUPPORTED_LANGUAGES:
             raise ValueError(f"Unsupported OCR language: {language}")
         if not isinstance(enhance, bool):
             raise ValueError("OCR enhance setting must be boolean")
+        if not isinstance(include_lines, bool):
+            raise ValueError("OCR includeLines setting must be boolean")
+        if pdf_output_dir is not None and (
+            not isinstance(pdf_output_dir, str) or not pdf_output_dir.strip()
+        ):
+            raise ValueError("OCR pdfOutputDir must be a non-empty path")
         if (
             not isinstance(max_pages, int)
             or isinstance(max_pages, bool)
@@ -1469,6 +1533,8 @@ class OcrRuntime:
             "language": language,
             "enhance": enhance,
             "maxPages": max_pages,
+            "includeLines": include_lines,
+            "pdfOutputDir": pdf_output_dir,
         }
 
     @staticmethod
@@ -1682,7 +1748,11 @@ class OcrRuntime:
         )
 
     def recognize_image(
-        self, image_path: Path | str, raw_settings: Mapping[str, Any] | None = None
+        self,
+        image_path: Path | str,
+        raw_settings: Mapping[str, Any] | None = None,
+        *,
+        include_lines: bool = False,
     ) -> dict[str, Any]:
         path = self._image_path(image_path)
         settings = self._settings(raw_settings)
@@ -1744,7 +1814,7 @@ class OcrRuntime:
             model_version += "+arabic-PP-OCRv5"
         text = self._text(selected, language)
         self._validate_text_output(selected, text)
-        return {
+        payload: dict[str, Any] = {
             "success": True,
             "text": text,
             "engine": "rapidocr-onnx",
@@ -1757,10 +1827,16 @@ class OcrRuntime:
             "degraded": False,
             "warnings": list(dict.fromkeys(warnings)),
         }
+        if include_lines:
+            lines, page_width, page_height = _line_geometry(selected, choice.source_label)
+            payload["lines"] = lines
+            payload["width"] = page_width
+            payload["height"] = page_height
+        return payload
 
     def recognize_pages(
         self,
-        pages: Sequence[tuple[int, Path | str]],
+        pages: Sequence[tuple[int, Path | str] | tuple[int, Path | str, float]],
         raw_settings: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         settings = self._settings(raw_settings)
@@ -1769,22 +1845,82 @@ class OcrRuntime:
         max_pages = settings["maxPages"]
         if max_pages > 0 and len(pages) > max_pages:
             raise OcrLimitError(f"PDF OCR accepts at most {max_pages} rasterized pages")
-        validated_pages: list[tuple[int, Path]] = []
+        pdf_output_dir: Path | None = None
+        if settings["pdfOutputDir"] is not None:
+            pdf_output_dir = Path(settings["pdfOutputDir"])
+            if not pdf_output_dir.is_dir():
+                raise FileNotFoundError(
+                    f"OCR PDF output directory does not exist: {pdf_output_dir}"
+                )
+        include_lines = bool(settings["includeLines"] or pdf_output_dir is not None)
+        validated_pages: list[tuple[int, Path, float | None]] = []
         seen_pages: set[int] = set()
-        for page_number, raw_path in pages:
+        for entry in pages:
+            page_number, raw_path = entry[0], entry[1]
+            page_dpi = entry[2] if len(entry) > 2 else None
             if not isinstance(page_number, int) or isinstance(page_number, bool) or page_number < 1:
                 raise ValueError("Rasterized PDF page numbers must be positive integers")
             if page_number in seen_pages:
                 raise ValueError("Rasterized PDF page numbers must be unique")
+            if page_dpi is not None and (
+                not _is_number(page_dpi) or float(page_dpi) <= 0
+            ):
+                raise ValueError("Rasterized PDF page resolution must be a positive number")
             seen_pages.add(page_number)
-            validated_pages.append((page_number, self._image_path(raw_path, raster_page=True)))
+            validated_pages.append(
+                (page_number, self._image_path(raw_path, raster_page=True), page_dpi)
+            )
 
         parts: list[str] = []
         retained_output_bytes = 0
+        retained_pdf_bytes = 0
+        geometry_bytes = 0
+        page_lines: list[dict[str, Any]] = []
+        pdf_pages: list[dict[str, Any]] = []
         warnings: list[str] = []
         model_versions: set[str] = set()
-        for page_number, path in sorted(validated_pages):
-            result = self.recognize_image(path, settings)
+        for page_number, path, page_dpi in sorted(validated_pages):
+            result = self.recognize_image(path, settings, include_lines=include_lines)
+            if include_lines:
+                geometry = {
+                    "page": page_number,
+                    "width": result["width"],
+                    "height": result["height"],
+                    "lines": result["lines"],
+                }
+                geometry_bytes += len(
+                    json.dumps(geometry, ensure_ascii=False, separators=(",", ":")).encode(
+                        "utf-8"
+                    )
+                )
+                if geometry_bytes > MAX_PDF_OCR_GEOMETRY_BYTES:
+                    raise OcrLimitError(
+                        "PDF OCR exceeded the "
+                        f"{MAX_PDF_OCR_GEOMETRY_BYTES} byte text-layer geometry limit"
+                    )
+                page_lines.append(geometry)
+            if pdf_output_dir is not None:
+                from ocr_pdf_layer import write_searchable_page_pdf
+
+                page_pdf = pdf_output_dir / f"ocr-page-{page_number}.pdf"
+                inserted, skipped = write_searchable_page_pdf(
+                    path,
+                    result["lines"],
+                    page_pdf,
+                    dpi=float(page_dpi) if page_dpi is not None else 300.0,
+                )
+                if skipped:
+                    warnings.append(
+                        f"{skipped} OCR lines on page {page_number} could not be placed "
+                        "in the searchable text layer."
+                    )
+                retained_pdf_bytes += page_pdf.stat().st_size
+                if retained_pdf_bytes > MAX_SEARCHABLE_PDF_BYTES:
+                    raise OcrLimitError(
+                        "Searchable PDF exceeded the "
+                        f"{MAX_SEARCHABLE_PDF_BYTES} byte aggregate output limit"
+                    )
+                pdf_pages.append({"page": page_number, "path": str(page_pdf)})
             part = f"--- Page {page_number} ---\n\n{result['text']}"
             separator = "" if not parts else "\n\n"
             added_bytes = len(f"{separator}{part}".encode("utf-8"))
@@ -1809,7 +1945,7 @@ class OcrRuntime:
                 else "PP-OCRv6-balanced-mixed"
             )
             model_version = f"{prefix}[{provenance}]"
-        return {
+        payload: dict[str, Any] = {
             "success": True,
             "text": text,
             "pages": len(parts),
@@ -1823,3 +1959,8 @@ class OcrRuntime:
             "degraded": False,
             "warnings": list(dict.fromkeys(warnings)),
         }
+        if include_lines:
+            payload["pageLines"] = page_lines
+        if pdf_pages:
+            payload["pdfPages"] = pdf_pages
+        return payload

@@ -2469,8 +2469,6 @@ export const de: TranslationKeys = {
       outputFormat: "Ausgabe",
       outputText: "Reiner Text (.txt)",
       outputPdf: "Durchsuchbares PDF",
-      outputPdfHint:
-        "Durchsuchbare PDFs brauchen die Qualität Schnell. Wechseln Sie zu Schnell oder wählen Sie reinen Text.",
       submitPdf: "Durchsuchbares PDF erstellen",
       submitBatchPdf: "Durchsuchbare PDFs erstellen ({count} Dateien)",
       submit: "Text extrahieren",

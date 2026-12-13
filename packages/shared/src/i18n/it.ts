@@ -2459,8 +2459,6 @@ export const it: TranslationKeys = {
       outputFormat: "Formato di output",
       outputText: "Testo semplice (.txt)",
       outputPdf: "PDF ricercabile",
-      outputPdfHint:
-        "Il PDF ricercabile richiede la qualità Veloce. Passa a Veloce o scegli il testo semplice.",
       submitPdf: "Crea PDF ricercabile",
       submitBatchPdf: "Crea PDF ricercabili ({count} file)",
       submit: "Estrai testo",

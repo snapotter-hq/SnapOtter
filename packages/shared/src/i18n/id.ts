@@ -2450,8 +2450,6 @@ export const id: TranslationKeys = {
       outputFormat: "Keluaran",
       outputText: "Teks biasa (.txt)",
       outputPdf: "PDF yang dapat dicari",
-      outputPdfHint:
-        "PDF yang dapat dicari memerlukan kualitas Cepat. Beralih ke Cepat atau pilih teks biasa.",
       submitPdf: "Buat PDF yang dapat dicari",
       submitBatchPdf: "Buat PDF yang dapat dicari ({count} file)",
       submit: "Ekstrak Teks",

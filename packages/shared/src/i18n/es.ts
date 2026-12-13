@@ -2446,8 +2446,6 @@ export const es: TranslationKeys = {
       outputFormat: "Salida",
       outputText: "Texto plano (.txt)",
       outputPdf: "PDF con texto buscable",
-      outputPdfHint:
-        "El PDF con texto buscable necesita la calidad Rápida. Cambia a Rápida o elige texto plano.",
       submitPdf: "Crear PDF con texto buscable",
       submitBatchPdf: "Crear PDF con texto buscable ({count} archivos)",
       submit: "Extraer texto",

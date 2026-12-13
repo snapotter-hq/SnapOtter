@@ -553,14 +553,14 @@
         }
       },
       "packages": {
-        "common": ["rapidocr==3.9.1", "onnxruntime==1.20.1"],
+        "common": ["rapidocr==3.9.1", "onnxruntime==1.20.1", "pymupdf==1.27.2.3"],
         "amd64": [],
         "arm64": []
       },
       "pipFlags": {},
       "postInstall": [],
       "models": [],
-      "smokeImports": ["rapidocr", "onnxruntime"],
+      "smokeImports": ["rapidocr", "onnxruntime", "pymupdf"],
       "enablesTools": ["ocr", "ocr-pdf"]
     },
     "transcription": {

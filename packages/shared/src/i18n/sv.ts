@@ -2448,7 +2448,6 @@ export const sv: TranslationKeys = {
       outputFormat: "Utdata",
       outputText: "Vanlig text (.txt)",
       outputPdf: "Sökbar pdf",
-      outputPdfHint: "Sökbar pdf kräver kvaliteten Snabb. Byt till Snabb eller välj vanlig text.",
       submitPdf: "Skapa sökbar pdf",
       submitBatchPdf: "Skapa sökbara pdf:er ({count} filer)",
       submit: "Extrahera text",

@@ -2483,8 +2483,6 @@ export const uk: TranslationKeys = {
       outputFormat: "Результат",
       outputText: "Звичайний текст (.txt)",
       outputPdf: "PDF із пошуком за текстом",
-      outputPdfHint:
-        "Для PDF із пошуком потрібна швидкість Швидко. Перемкніться на Швидко або виберіть звичайний текст.",
       submitPdf: "Створити PDF із пошуком за текстом",
       submitBatchPdf: "Створити PDF із пошуком за текстом ({count} файлів)",
       submit: "Витягнути текст",

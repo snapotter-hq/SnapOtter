@@ -2136,7 +2136,6 @@ export const zhCN: TranslationKeys = {
       outputFormat: "输出格式",
       outputText: "纯文本（.txt）",
       outputPdf: "可搜索PDF",
-      outputPdfHint: "可搜索PDF需要快速质量。请切换到快速，或选择纯文本。",
       submitPdf: "创建可搜索PDF",
       submitBatchPdf: "创建可搜索PDF（{count}个文件）",
       submit: "提取文字",

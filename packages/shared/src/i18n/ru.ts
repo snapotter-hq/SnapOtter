@@ -2482,8 +2482,6 @@ export const ru: TranslationKeys = {
       outputFormat: "Результат",
       outputText: "Обычный текст (.txt)",
       outputPdf: "PDF с поиском по тексту",
-      outputPdfHint:
-        "Для PDF с поиском нужна скорость Быстро. Переключитесь на Быстро или выберите обычный текст.",
       submitPdf: "Создать PDF с поиском по тексту",
       submitBatchPdf: "Создать PDF с поиском по тексту ({count} файлов)",
       submit: "Извлечь текст",

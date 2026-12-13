@@ -62,6 +62,8 @@ export interface ActiveRuntimeDescriptor {
   capabilities: {
     qualities: readonly OcrRuntimeQuality[];
     providers: readonly string[];
+    /** Present and true only on runtimes that can draw a searchable text layer (#5891). */
+    searchablePdf?: boolean;
   };
   health: {
     status: "healthy";
@@ -132,6 +134,8 @@ export type OcrRuntimeCapability =
       qualities: readonly OcrRuntimeQuality[];
       providers: readonly string[];
       installedLanguages: readonly string[];
+      /** True when the installed pack can draw searchable-PDF text layers (#5891). */
+      searchablePdf: boolean;
       descriptor: ActiveRuntimeDescriptor;
     }
   | {
@@ -932,6 +936,7 @@ function parseOcrDescriptor(
     !hasRuntimeIntegrityFiles(runtime.integrityFiles) ||
     !hasOcrQualities(capabilities.qualities) ||
     !hasProviders(capabilities.providers) ||
+    (capabilities.searchablePdf !== undefined && typeof capabilities.searchablePdf !== "boolean") ||
     health.status !== "healthy" ||
     !isIsoTimestamp(health.checkedAt) ||
     (health.detail !== undefined && typeof health.detail !== "string")
@@ -1083,6 +1088,9 @@ function parseOcrDescriptor(
       capabilities: {
         qualities: [...capabilities.qualities],
         providers: [...capabilities.providers],
+        ...(typeof capabilities.searchablePdf === "boolean"
+          ? { searchablePdf: capabilities.searchablePdf }
+          : {}),
       },
       health: {
         status: "healthy",
@@ -1282,6 +1290,7 @@ export function getOcrRuntimeCapability(options: RuntimeStateOptions = {}): OcrR
     qualities: [...result.descriptor.capabilities.qualities],
     providers: [...result.descriptor.capabilities.providers],
     installedLanguages: installedOptionalLanguages(result.descriptor.artifact.models),
+    searchablePdf: result.descriptor.capabilities.searchablePdf === true,
     descriptor: result.descriptor,
   };
 }

@@ -1082,7 +1082,8 @@ jobs:
             Pillow==13.0.0 \
             numpy==1.26.4 \
             opencv-python-headless==4.10.0.84 \
-            huggingface-hub==0.36.2
+            huggingface-hub==0.36.2 \
+            PyMuPDF==1.27.2.3
 
       - name: Run the Python sidecar suites
         # REQUIRE_PYTHON_TEST_DEPS turns a skip for a missing module into a
