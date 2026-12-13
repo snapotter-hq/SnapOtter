@@ -31,6 +31,9 @@ type InitOptions = {
   beforeSend: unknown;
   beforeSendTransaction: unknown;
   tracesSampler?: unknown;
+  dataCollection?: unknown;
+  traceLifecycle?: unknown;
+  enableOpenTelemetrySetup?: unknown;
   transport?: (options: unknown) => {
     send(envelope: unknown): PromiseLike<unknown>;
     flush(timeout?: number): PromiseLike<boolean>;
@@ -54,11 +57,18 @@ async function loadInstrument(env: Record<string, string>): Promise<InitOptions>
   return h.init.mock.calls[0]?.[0] as InitOptions;
 }
 
-const OUR_HTTP = { trackIncomingRequestsAsSessions: false, maxIncomingRequestBodySize: "none" };
+const OUR_HTTP = { sessions: false, maxRequestBodySize: "none" };
 const OUR_REQUEST_DATA = {
   include: { cookies: false, data: false, query_string: false, ip: false },
 };
 const GATED_SPOTLIGHT = expect.objectContaining({ name: "Spotlight" });
+const DATA_COLLECTION = {
+  httpBodies: [],
+  cookies: false,
+  urlQueryParams: false,
+  userInfo: false,
+};
+const NO_REPORT_ERROR_FASTIFY = { shouldHandleError: expect.any(Function) };
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -68,10 +78,18 @@ afterEach(() => {
 describe("instrument.ts Sentry wiring (#1880)", () => {
   it("passes the no-body integrations and both scrub hooks with tracing off", async () => {
     const options = await loadInstrument({ SENTRY_TRACES_SAMPLE_RATE: "0" });
-    expect(options.integrations).toEqual([
+    // Always the function form now: the default Fastify integration captures
+    // raw 5xx events in both modes, so it is replaced in both (#1645).
+    expect(options.integrations).toBeTypeOf("function");
+    const resolve = options.integrations as (d: Array<{ name: string }>) => unknown;
+    expect(resolve([{ name: "Fastify" }, { name: "Redis" }, { name: "Postgres" }])).toEqual([
+      // Redis stays inert without a sampler, so only Fastify is dropped.
+      { name: "Redis" },
+      { name: "Postgres" },
       { name: "Http", options: OUR_HTTP },
       { name: "RequestData", options: OUR_REQUEST_DATA },
       GATED_SPOTLIGHT,
+      { name: "Fastify", options: NO_REPORT_ERROR_FASTIFY },
     ]);
     expect(options.beforeSend).toBeTypeOf("function");
     expect(options.beforeSendTransaction).toBeTypeOf("function");
@@ -87,10 +105,23 @@ describe("instrument.ts Sentry wiring (#1880)", () => {
       { name: "Http", options: OUR_HTTP },
       { name: "RequestData", options: OUR_REQUEST_DATA },
       GATED_SPOTLIGHT,
-      { name: "Fastify", options: { shouldHandleError: expect.any(Function) } },
+      { name: "Fastify", options: NO_REPORT_ERROR_FASTIFY },
     ]);
     expect(options.beforeSendTransaction).toBeTypeOf("function");
     expect(options.tracesSampler).toBeTypeOf("function");
+  });
+
+  it("maps sendDefaultPii's replacement to per-category dataCollection", async () => {
+    const options = await loadInstrument({ SENTRY_TRACES_SAMPLE_RATE: "0" });
+    // Sentry 11 removed sendDefaultPii. Bodies, cookies, query strings, and
+    // user info stay off (#1880); headers stay on for diagnostic events and the
+    // scrub hooks allowlist them.
+    expect(options.dataCollection).toEqual(DATA_COLLECTION);
+    // Static keeps the transaction envelopes this repo's quota math and tests
+    // assume; stream is a later decision.
+    expect(options.traceLifecycle).toBe("static");
+    // apps/api/src/tracing.ts owns the tracer provider.
+    expect(options.enableOpenTelemetrySetup).toBe(false);
   });
 
   it("hands both hooks the analytics gate, so an opted-out instance sends neither (#1898)", async () => {
@@ -164,7 +195,10 @@ describe("instrument.ts Sentry wiring (#1880)", () => {
       ANALYTICS_BAKED_OVERRIDE: "on",
     });
     type Hook = (envelope: unknown) => void;
-    const integrations = options.integrations as Array<{ name: string; setup(c: unknown): void }>;
+    const resolve = options.integrations as (
+      d: Array<{ name: string }>,
+    ) => Array<{ name: string; setup(c: unknown): void }>;
+    const integrations = resolve([]);
     const spotlight = integrations.find((i) => i.name === "Spotlight");
     // A stand-in for the SDK's integration: it copies each envelope it is handed.
     const copied: unknown[] = [];

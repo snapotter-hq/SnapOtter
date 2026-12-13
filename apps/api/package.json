@@ -38,7 +38,7 @@
     "@opentelemetry/sdk-trace-base": "^2.9.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "@scalar/fastify-api-reference": "^1.76.0",
-    "@sentry/node": "^10.76.2",
+    "@sentry/node": "^11.27.0",
     "@snapotter/ai": "workspace:*",
     "@snapotter/doc-engine": "workspace:*",
     "@snapotter/enterprise": "workspace:*",
