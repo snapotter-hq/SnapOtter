@@ -6,7 +6,6 @@ import { hasServerErrorStatus } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { reportError } from "../../lib/error-report.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -33,6 +32,9 @@ import {
   svgClientErrorFields,
 } from "../../lib/svg-sanitize.js";
 
+let zxingModule: typeof import("zxing-wasm/reader") | null = null;
+let zxingConfigured = false;
+
 /**
  * Hand zxing-wasm the packaged binary. Also how the route resets a failed
  * decoder (#1402): zxing compares overrides value by value and keeps its
@@ -40,7 +42,8 @@ import {
  * fresh Buffer, which is what makes it a reset; caching the Buffer here would
  * silently stop that.
  */
-export function initZXingReader(): void {
+export async function initZXingReader(): Promise<void> {
+  zxingModule ??= await import("zxing-wasm/reader");
   const require = createRequire(import.meta.url);
   let wasmBinary: Buffer;
   try {
@@ -51,11 +54,9 @@ export function initZXingReader(): void {
       { cause: err },
     );
   }
-  prepareZXingModule({ overrides: { wasmBinary } });
+  zxingModule.prepareZXingModule({ overrides: { wasmBinary } });
+  zxingConfigured = true;
 }
-
-// Hand zxing-wasm the packaged binary so it never fetches it from jsdelivr (#1385).
-initZXingReader();
 
 /** zxing ran out of heap mid-read, which it reports as a result (#1425). */
 class DecoderOutOfMemory extends Error {
@@ -321,13 +322,16 @@ export function registerBarcodeRead(app: FastifyInstance) {
         const rawData = await image.ensureAlpha().raw().toBuffer();
 
         // --- Detect barcodes via zxing-wasm ---
+        if (!zxingConfigured || !zxingModule) {
+          await initZXingReader();
+        }
         const imageData = {
           data: new Uint8ClampedArray(rawData.buffer, rawData.byteOffset, rawData.length),
           width,
           height,
         } as ImageData;
 
-        const results = await readBarcodes(imageData, {
+        const results = await zxingModule!.readBarcodes(imageData, {
           tryHarder,
           maxNumberOfSymbols: 255,
         });
@@ -414,7 +418,7 @@ export function registerBarcodeRead(app: FastifyInstance) {
             `Barcode read failed in the ${stage}`,
           );
           void reportError(err, { source: "http", toolId: "barcode-read", statusCode: 503 });
-          initZXingReader();
+          await initZXingReader();
           return reply.status(503).send({
             error: "Barcode reading failed on this server.",
             details: "The server ran out of resources reading this image. Try again.",

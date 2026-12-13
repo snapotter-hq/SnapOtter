@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   autoSizeFontToFit,
+  clearFontCache,
+  FONT_CACHE_TTL_MS,
+  getFontCacheSize,
   loadFont,
+  MAX_FONT_CACHE_SIZE,
   measureText,
   renderMemeTextSvg,
   wrapText,
@@ -30,6 +34,39 @@ describe("loadFont", () => {
     const first = loadFont("anton");
     const second = loadFont("anton");
     expect(first).toBe(second);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    clearFontCache();
+  });
+
+  it("caps the font cache size with LRU eviction (#2707)", () => {
+    clearFontCache();
+    const families = ["anton", "arial-black", "comic-sans", "montserrat", "bebas-neue"];
+    const firstAnton = loadFont(families[0]);
+    for (const family of families.slice(1)) {
+      loadFont(family);
+      expect(getFontCacheSize()).toBeLessThanOrEqual(MAX_FONT_CACHE_SIZE);
+    }
+    expect(getFontCacheSize()).toBe(MAX_FONT_CACHE_SIZE);
+    // Anton was the oldest entry and should have been evicted.
+    const reloadedAnton = loadFont("anton");
+    expect(reloadedAnton).not.toBe(firstAnton);
+  });
+
+  it("evicts expired font cache entries after TTL (#2707)", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    clearFontCache();
+
+    const first = loadFont("anton");
+    expect(getFontCacheSize()).toBe(1);
+
+    vi.advanceTimersByTime(FONT_CACHE_TTL_MS + 1);
+    const reloaded = loadFont("anton");
+    expect(reloaded).not.toBe(first);
+    expect(getFontCacheSize()).toBe(1);
   });
 });
 

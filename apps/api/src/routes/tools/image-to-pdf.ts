@@ -3,7 +3,6 @@ import { extname } from "node:path";
 import { apiToolPath, hasServerErrorStatus, kbToBytes } from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
-import PDFDocument from "pdfkit";
 import sharp from "sharp";
 import { z } from "zod";
 import { autoOrient } from "../../lib/auto-orient.js";
@@ -346,6 +345,7 @@ export function registerImageToPdfRoute(
       }
 
       async function buildPdf(buffers: Buffer[]): Promise<Buffer> {
+        const { default: PDFDocument } = await import("pdfkit");
         const doc = new PDFDocument({
           size: [pageW, pageH],
           margin,
