@@ -119,6 +119,17 @@ if not any(
     for record in artifact.get("files", [])
 ):
     raise SystemExit("OCR artifact is missing the searchable-PDF layer writer")
+if not any(
+    isinstance(record, dict)
+    and record.get("path") == "models/ScheherazadeNew-Regular.ttf"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the Arabic text-layer font")
+if not any(
+    isinstance(material, dict) and material.get("id") == "ofl-1.1"
+    for material in artifact.get("legalMaterials", [])
+):
+    raise SystemExit("OCR artifact is missing the OFL-1.1 font license")
 resources = artifact.get("resources", {})
 if (
     not isinstance(resources, dict)

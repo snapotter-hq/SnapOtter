@@ -28,8 +28,8 @@ const PERMISSIONS: readonly Permission[] = [
    the fake install status and OCR's runtime fields are overridden here. */
 const DEMO_BUNDLE_OVERRIDES: Readonly<Record<string, Partial<FeatureBundleState>>> = {
   ocr: {
-    downloadBytes: 252_146_577,
-    installedBytes: 519_457_701,
+    downloadBytes: 252_308_000,
+    installedBytes: 519_789_205,
     compatibility: "compatible",
     selectedTarget: "linux-amd64-cpu-py312",
     missingDownloadBytes: 0,
