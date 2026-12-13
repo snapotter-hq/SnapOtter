@@ -78,6 +78,7 @@ const PROVIDER: Record<string, string> = {
   cv2: "opencv-python-headless",
   "huggingface_hub.utils.tqdm": "huggingface-hub",
   numpy: "numpy",
+  pymupdf: "PyMuPDF",
 };
 
 describe("Python sidecar test coverage (#1630)", () => {
