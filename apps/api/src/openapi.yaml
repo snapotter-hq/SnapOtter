@@ -7949,6 +7949,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "429":
           $ref: "#/components/responses/RateLimited"
     delete:
@@ -7999,6 +8005,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -8198,6 +8210,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "413":
           description: >-
             A file is over the upload limit (`MAX_UPLOAD_SIZE_MB`), or storing
@@ -8269,6 +8287,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: Parent file not found
           content:
@@ -8365,6 +8389,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -8405,6 +8435,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -8439,6 +8475,12 @@ paths:
                 type: string
                 format: binary
               example: (binary data)
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -30144,6 +30186,12 @@ paths:
           description: Preview not supported
         "401":
           description: Authentication required
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
         "422":

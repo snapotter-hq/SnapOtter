@@ -8039,6 +8039,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
@@ -8091,6 +8097,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/files/download:
@@ -8285,6 +8297,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '413':
           description: ไฟล์มีขนาดเกินขีดจำกัดการอัปโหลด (`MAX_UPLOAD_SIZE_MB`) หรือการจัดเก็บไฟล์นี้จะทำให้บัญชีเกินโควต้าพื้นที่จัดเก็บ
           content:
@@ -8356,6 +8374,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: ไม่พบไฟล์หลัก
           content:
@@ -8452,6 +8476,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: ไม่พบไฟล์
           content:
@@ -8492,6 +8522,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: ไม่พบไฟล์
           content:
@@ -8526,6 +8562,12 @@ paths:
                 type: string
                 format: binary
               example: (binary data)
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: ไม่พบไฟล์
           content:
@@ -30526,6 +30568,12 @@ paths:
           description: ไม่รองรับการแสดงตัวอย่าง
         '401':
           description: ต้องยืนยันตัวตน
+        '403':
+          description: ผู้เรียกไม่มีทั้ง files:own และ files:all หรือคลังไฟล์ถูกปิดใช้งานในอินสแตนซ์นี้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: ไม่พบไฟล์
         '422':
@@ -39475,6 +39523,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files/delete/requestBody/content/application~1json/schema/properties/ids/description:
       sourceHash: 3c87c955b5f3
       provenance: machine
@@ -39495,6 +39547,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files/delete/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1download/post/requestBody/content/application~1json/schema/properties/ids/description:
       sourceHash: 2011132f33ca
       provenance: machine
@@ -39571,6 +39627,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files~1upload/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/413/description:
       sourceHash: a59cf861228b
       provenance: machine
@@ -39603,6 +39663,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files~1save-result/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1save-result/post/responses/404/description:
       sourceHash: b529bbae3662
       provenance: machine
@@ -39627,6 +39691,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files~1{id}/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1{id}/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -39643,6 +39711,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files~1{id}~1download/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1{id}~1download/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -39655,6 +39727,10 @@ x-i18n:
       sourceHash: e7e07d19483c
       provenance: machine
       outputHash: d9ed5bf63ec4
+    ptr:/paths/~1api~1v1~1files~1{id}~1thumbnail/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1{id}~1thumbnail/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -47295,6 +47371,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1files~1{id}~1preview/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 459c5cc53ff5
     ptr:/paths/~1api~1v1~1files~1{id}~1preview/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
