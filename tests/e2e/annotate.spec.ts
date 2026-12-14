@@ -85,9 +85,18 @@ test.describe("Annotate Image tool (#173)", () => {
     await page.getByTestId("annotate-clear").click();
     await expect(page.getByTestId("annotate-submit")).toBeDisabled();
 
-    // SPA-navigating to /editor shows a clean, isolated editor workspace (Move tool + welcome screen).
-    await page.locator('a[href="/editor"]').first().click();
-    await page.waitForURL("**/editor");
+    // Draw again with an active annotation tool so EditorStore is dirty right before leaving.
+    await drawDiagonal(page, box, 0.3, 0.3);
+    await expect(page.getByTestId("annotate-submit")).toBeEnabled();
+
+    // SPA-navigating via Home -> Editor shows a clean, isolated editor workspace
+    // (Move tool active + welcome screen, with no leftover annotation document).
+    await page.locator('header a[href="/"]').first().click();
+    await page.waitForURL((url) => url.pathname === "/");
+    const editorLink = page.locator('a[href="/editor"]').first();
+    await expect(editorLink).toBeVisible({ timeout: 10_000 });
+    await editorLink.click();
+    await page.waitForURL((url) => url.pathname === "/editor");
     await expect(page.locator("[data-tool='move']")).toHaveAttribute("data-tool-active", "true");
     await expect(page.getByRole("heading", { level: 2, name: "Image Editor" })).toBeVisible();
   });
