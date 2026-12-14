@@ -3,7 +3,11 @@ import Fastify from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
-  user: { id: "user-1", username: "alice", role: "user" } as { id: string } | null,
+  user: { id: "user-1", username: "alice", role: "user" } as {
+    id: string;
+    username: string;
+    role: string;
+  } | null,
   jobsById: new Map<string, Record<string, unknown>>(),
   sizesByKey: new Map<string, number>(),
   streamsByKey: new Map<string, Buffer>(),

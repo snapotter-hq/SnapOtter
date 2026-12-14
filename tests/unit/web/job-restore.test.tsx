@@ -152,6 +152,7 @@ describe("job restore state & helpers", () => {
 
     const outcome = await restoreJob("job-1", new Set(["resize"]));
     expect(outcome.status).toBe("restored");
+    if (outcome.status !== "restored") throw new Error("Expected restored outcome");
     expect(outcome.settings).toEqual({ width: 80, fit: "contain" });
 
     const state = useFileStore.getState();
@@ -185,6 +186,7 @@ describe("job restore state & helpers", () => {
 
     const outcome = await restoreJob("batch-1", new Set(["resize"]));
     expect(outcome.status).toBe("restored");
+    if (outcome.status !== "restored") throw new Error("Expected restored outcome");
     expect(outcome.settings).toEqual({ width: 120 });
 
     const state = useFileStore.getState();
@@ -236,6 +238,7 @@ describe("job restore state & helpers", () => {
 
     const outcome = await restoreJob("pipe-1", new Set(["pipeline", "pipeline-batch"]));
     expect(outcome.status).toBe("restored");
+    if (outcome.status !== "restored") throw new Error("Expected restored outcome");
     expect(outcome.pipelineSteps).toEqual([
       { toolId: "resize", settings: { width: 50 } },
       { toolId: "compress", settings: { mode: "quality", quality: 75 } },
