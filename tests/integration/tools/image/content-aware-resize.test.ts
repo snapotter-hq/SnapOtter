@@ -26,6 +26,7 @@ import {
 const PNG_200x150 = readFixture(fixtures.image.base.png200);
 const HEIC = readFixture(fixtures.image.base.heic200);
 const JPG = readFixture(fixtures.image.base.jpg100);
+const PORTRAIT = readFixture(fixtures.image.portrait.jpg);
 
 let testApp: TestApp;
 let app: TestApp["app"];
@@ -188,6 +189,29 @@ describe("Content-Aware Resize", () => {
       const resBody = JSON.parse(res.body);
       expect(resBody.width).toBe(400);
       expect(resBody.height).toBe(1);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
+  it("answers 400, not 500, when Protect faces cannot honour the size (#6294)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "portrait.jpg", contentType: "image/jpeg", content: PORTRAIT },
+      { name: "settings", content: JSON.stringify({ width: 200, protectFaces: true }) },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [400, 503], context);
+    if (res.statusCode === 400) {
+      expect(JSON.parse(res.body).error).toMatch(/Protect faces/);
     } else {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }

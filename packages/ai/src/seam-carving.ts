@@ -7,6 +7,7 @@ import {
   resolveContentAwareTarget,
   resolveContentAwareTimeoutMs,
   SafeError,
+  ToolInputError,
 } from "@snapotter/shared";
 import sharp from "sharp";
 import { readScratchOutput, writeScratchInput } from "./scratch-io.js";
@@ -36,6 +37,8 @@ export interface SeamCarveResult {
 
 /** Smallest side caire can produce without panicking while the other side grows. */
 const CAIRE_MIN_SIDE_WHEN_ENLARGING = 2;
+/** The line caire prints when -face cannot honour the requested size. */
+const CAIRE_FACE_DEFORMATION_REASON = "without face deformation";
 
 const CAIRE_UNAVAILABLE_MESSAGE =
   "caire binary not found. Install via: go install github.com/esimov/caire/cmd/caire@v1.5.0";
@@ -192,6 +195,17 @@ export async function seamCarve(
           statusCode: 503,
           cause: err,
         });
+      }
+      // Whether a face sits in the way depends on the picture, so caire's
+      // refusal is the caller's input to change, not a server fault (#6294).
+      if (
+        options.protectFaces &&
+        String((err as { stderr?: unknown }).stderr ?? "").includes(CAIRE_FACE_DEFORMATION_REASON)
+      ) {
+        throw new ToolInputError(
+          `Protect faces can't resize this image to ${targetW} x ${targetH} without distorting a face. Turn off Protect faces or choose a larger size.`,
+          { code: "INVALID_SETTINGS", cause: err },
+        );
       }
       throw err;
     }
