@@ -221,3 +221,24 @@ describe("renderTextOverlays custom position", () => {
     expect(Math.abs(cy - 100)).toBeLessThan(10);
   });
 });
+
+describe("renderTextOverlays pinned font (#6227)", () => {
+  it("renders exact Liberation Sans dimensions regardless of host sans-serif", async () => {
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10), fontSize: 24, wrap: false, position: "center" },
+      { width: 400, height: 100 },
+    );
+    expect(overlays).toHaveLength(1);
+    const meta = await sharp(overlays[0].input as Buffer).metadata();
+    expect(meta.width).toBe(158);
+    expect(meta.height).toBe(17);
+  });
+
+  it("wraps 10000-char caption at fontSize 24 within Cairo's 32767px surface cap", async () => {
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10000), fontSize: 24, wrap: true, maxWidth: 90 },
+      { width: 200, height: 150 },
+    );
+    expect(overlays).toHaveLength(1);
+  });
+});
