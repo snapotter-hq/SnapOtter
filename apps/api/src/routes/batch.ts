@@ -74,6 +74,7 @@ import {
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
+import { findNonFiniteNumber } from "../lib/non-finite.js";
 import {
   deleteObject,
   getObjectStream,
@@ -344,6 +345,13 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             parsed = settingsRaw ? JSON.parse(settingsRaw) : {};
           } catch {
             return reply.status(400).send({ error: "Settings must be valid JSON" });
+          }
+          const nonFinitePath = findNonFiniteNumber(parsed);
+          if (nonFinitePath !== null) {
+            return reply.status(400).send({
+              error: "Invalid settings",
+              details: `${nonFinitePath}: Number must be finite`,
+            });
           }
 
           let settingsList: unknown[] = [];
