@@ -188,6 +188,16 @@ COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
 # enterprise ships @aws-sdk/client-s3, which tests/integration/s3-storage.test.ts
 # imports at module load; without it that suite fails to collect.
 COPY packages/enterprise/package.json packages/enterprise/tsconfig.json ./packages/enterprise/
+# pnpm installs a workspace's own dependencies only when its package.json is
+# here, so every workspace needs a line (#6262: doc-engine's fflate was missing
+# and every route import failed). tests/unit/infra/test-image-workspaces.test.ts
+# fails when a new workspace is left out.
+COPY packages/doc-engine/package.json ./packages/doc-engine/
+COPY packages/media-engine/package.json ./packages/media-engine/
+COPY packages/cli/package.json ./packages/cli/
+COPY apps/landing/package.json ./apps/landing/
+COPY apps/docs/package.json ./apps/docs/
+COPY apps/demo/package.json ./apps/demo/
 
 # Install ALL dependencies (including devDependencies for testing).
 RUN pnpm install --frozen-lockfile
