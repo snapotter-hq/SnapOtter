@@ -1,10 +1,11 @@
-import { dirname, join } from "node:path";
+import { stat } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { SafeError, ToolInputError } from "@snapotter/shared";
 import sharp from "sharp";
 import { type ProgressCallback, toSidecarError } from "./bridge.js";
 import { runOcrRuntime } from "./ocr-runtime-dispatcher.js";
 import { runAdaptiveTesseract, type TesseractLanguage } from "./tesseract.js";
-import { preparePdfOcrPages, runTesseractPdf } from "./tesseract-pdf.js";
+import { MAX_SEARCHABLE_PDF_BYTES, preparePdfOcrPages, runTesseractPdf } from "./tesseract-pdf.js";
 
 export type OcrQuality = "fast" | "balanced" | "best";
 export const FAST_KOREAN_UNSUPPORTED_REASON =
@@ -427,9 +428,62 @@ export interface PdfOcrResult extends OcrExecutionMetadata {
   pdfPages?: Array<{ page: number; path: string }>;
 }
 
-/** Only the bundled Fast tier can draw a text layer without a new runtime dependency. */
-export const SEARCHABLE_PDF_FAST_ONLY =
-  "Searchable PDF output needs Fast OCR. Choose Fast quality, or plain text with the accurate tiers.";
+/** Accurate text layers need a pack that declares the capability (#5891). */
+export const SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK =
+  "Searchable PDF output on the accurate tiers needs a current Accurate OCR pack. Update it in Settings > AI Features, or choose Fast quality.";
+
+/**
+ * The accurate runtime writes one searchable PDF per selected page into the
+ * output directory it was given. Trust only regular files under that directory,
+ * one per prepared page, and keep the aggregate under the Fast tier's limit.
+ */
+async function readAccuratePdfPages(
+  value: unknown,
+  expectedPages: number,
+  outputDir: string | undefined,
+): Promise<Array<{ page: number; path: string }>> {
+  const invalid = (detail: string) =>
+    new SafeError(`Accurate OCR returned invalid searchable PDF pages: ${detail}`, {
+      kind: "bug",
+      code: "PDF_OCR_PAGE_MISMATCH",
+      statusCode: 500,
+    });
+  if (outputDir === undefined) throw invalid("no output directory was requested");
+  if (!Array.isArray(value) || value.length !== expectedPages) {
+    throw invalid(`expected ${expectedPages} page files, received ${String(value)}`);
+  }
+  const root = `${resolve(outputDir)}${sep}`;
+  const seen = new Set<number>();
+  const pages: Array<{ page: number; path: string }> = [];
+  let totalBytes = 0;
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+      throw invalid("a page entry is not an object");
+    }
+    const { page, path } = entry as { page?: unknown; path?: unknown };
+    if (typeof page !== "number" || !Number.isInteger(page) || page < 1 || seen.has(page)) {
+      throw invalid("a page number is missing, repeated, or not a positive integer");
+    }
+    if (typeof path !== "string" || !resolve(path).startsWith(root)) {
+      throw invalid("a page path is outside the requested output directory");
+    }
+    seen.add(page);
+    let size: number;
+    try {
+      size = (await stat(path)).size;
+    } catch {
+      throw invalid("a page file is missing");
+    }
+    totalBytes += size;
+    if (totalBytes > MAX_SEARCHABLE_PDF_BYTES) {
+      throw new Error(
+        `Searchable PDF exceeded the ${MAX_SEARCHABLE_PDF_BYTES} byte aggregate output limit`,
+      );
+    }
+    pages.push({ page, path });
+  }
+  return pages.sort((left, right) => left.page - right.page);
+}
 
 export async function extractPdfText(
   inputPath: string,
@@ -438,9 +492,6 @@ export async function extractPdfText(
 ): Promise<PdfOcrResult> {
   const quality = opts.quality ?? "fast";
   assertFastLanguageSupported(quality, opts.language);
-  if (opts.outputFormat === "pdf" && quality !== "fast") {
-    throw new ToolInputError(SEARCHABLE_PDF_FAST_ONLY, { code: "FEATURE_INCOMPATIBLE" });
-  }
   if (quality === "fast") {
     const result = await withProgressHeartbeat(
       (heartbeatProgress) =>
@@ -492,6 +543,7 @@ export async function extractPdfText(
     );
     opts.onTimeBudget?.(runtimeTimeoutMs + RUNTIME_SETTLE_MS);
     onProgress?.(50, "Starting accurate PDF OCR");
+    const wantsPdf = opts.outputFormat === "pdf";
     const { result } = await withProgressHeartbeat(
       () =>
         runOcrRuntime(
@@ -503,6 +555,10 @@ export async function extractPdfText(
               language: opts.language ?? "auto",
               enhance: opts.enhance ?? quality === "best",
               maxPages: opts.maxPages,
+              ...(wantsPdf && {
+                includeLines: true,
+                pdfOutputDir: opts.pdfOutputDir,
+              }),
             }),
           ],
           { timeoutMs: runtimeTimeoutMs, signal: opts.signal },
@@ -523,10 +579,14 @@ export async function extractPdfText(
         },
       );
     }
+    const pdfPages = wantsPdf
+      ? await readAccuratePdfPages(resultRecord.pdfPages, prepared.pages.length, opts.pdfOutputDir)
+      : undefined;
     onProgress?.(100, "Accurate PDF OCR complete");
     return {
       ...ocr,
       pages: resultRecord.pages as number,
+      ...(pdfPages && { pdfPages }),
     };
   } finally {
     await prepared.cleanup();

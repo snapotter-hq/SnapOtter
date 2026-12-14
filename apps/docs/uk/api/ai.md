@@ -1,8 +1,8 @@
 ---
 description: "Довідник рушія ШІ з усіма локальними інструментами ML. Видалення фону, збільшення роздільної здатності, OCR, розпізнавання облич, реставрація фото та інше."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 3e9792909a03
+i18n_output_hash: 2cd3b1425fa9
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA автоматично визначається та викорис�
 
 Прискорення на iGPU Intel/AMD через VA-API, Quick Sync або OpenCL наразі не підтримується для інференсу ШІ. Прокидання `/dev/dri` в контейнер не прискорює ці інструменти допоміжного процесу Python, якщо немає NVIDIA GPU з підтримкою CUDA.
 
-19 інструментів ШІ на допоміжному процесі Python у чотирьох модальностях (зображення, аудіо, відео, документ), а також 2 інструменти з необов'язковими можливостями ШІ. Усі моделі працюють локально: після початкового завантаження моделі інтернет не потрібен.
+20 інструментів ШІ на допоміжному процесі Python у чотирьох модальностях (зображення, аудіо, відео, документ), а також 2 інструменти з необов'язковими можливостями ШІ. Усі моделі працюють локально: після початкового завантаження моделі інтернет не потрібен.
 
 ## Архітектура {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker-образ постачає застосунок разом зі спіл
 | `object-eraser-colorize` | 1-2 ГБ | 4 ГБ RAM (~2 ГБ вільно) | inpainting/outpainting LaMa та DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 ГБ | 8 ГБ RAM (~6 ГБ вільно) | високоякісний inpainting Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 ГБ | 4 ГБ RAM (~2,5 ГБ вільно) | RealESRGAN, GFPGAN / CodeFormer, шумозаглушення | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 ГБ RAM (~3 ГБ вільно) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 ГБ | 4 ГБ RAM (~3 ГБ вільно) | конвеєр ремонту подряпин і реставрації | restore-photo |
 | `ocr` | ~208-234 MiB завантажити / ~409-488 MiB встановити | 4 GiB налаштованої ефективної пам'яті (`fast` працює на 2 ГБ) | Додаткові RapidOCR 3.9.1, ONNX Runtime 1.20.1 і закріплені моделі PP-OCR | ocr, ocr-pdf (лише `balanced` і `best`) |
 | `transcription` | 800-900 МБ | 4 ГБ RAM (~2 ГБ вільно) | моделі мовлення в текст faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Docker-образ постачає застосунок разом зі спіл
 
 Спершу сплануйте місце на диску. Усі пакети разом займають приблизно 20-25 ГБ після встановлення, і вони потрапляють до `/data/ai` на томі даних, а не в образ, тому переживають `docker compose down` і повторне створення контейнера. Ви встановлюєте їх один раз на хост, а не при кожному оновленні.
 
-Для автоматизованого розгортання, де ніхто не натискатиме кнопок, надішліть кожен пакет на кінцеву точку встановлення з адміністраторським ключем API. Сервер ставить їх у чергу, тому надсилайте всі вісім, не чекаючи:
+Для автоматизованого розгортання, де ніхто не натискатиме кнопок, надішліть кожен пакет на кінцеву точку встановлення з адміністраторським ключем API. Сервер ставить їх у чергу, тому надсилайте всі дев'ять, не чекаючи:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 Кожен виклик повертає `202` з `jobId` і прапорцем `queued`: `false` для того, що запускається негайно, `true` для решти. Пакет, який уже встановлено, повертає `409`, і це можна безпечно ігнорувати, тому цикл можна запускати повторно. Опитуйте `GET /api/v1/features`, щоб стежити за прогресом; коли робота завершиться, кожен пакет матиме стан `installed`.
 
 Слід очікувати двох речей. Пакет `ocr` виконує попередню перевірку сумісності з хостом і відмовляє хостам, нижчим за підписаний мінімум, тому він може завершитися невдачею, тоді як решта сімох, успішно (див. [Точна інсталяція під час виконання OCR](#accurate-ocr-runtime-installation)). А `POST /api/v1/admin/features/reset` повертає `409`, поки триває будь-яке встановлення, тож запуск, що вже почався, має завершитися або контейнер потрібно перезапустити, перш ніж середовище можна буде очистити.
+
+`AI_PRELOAD_BUNDLES` у контейнері застосунку ставить ті самі встановлення в чергу під час запуску, а `snapotter-features preload --bundles all` виконує їх один раз у працюючому контейнері, в обох випадках без ключа адміністратора (див. [Інструменти AI](/guide/configuration#ai-tools)).
 
 ### Точна інсталяція під час виконання OCR {#accurate-ocr-runtime-installation}
 

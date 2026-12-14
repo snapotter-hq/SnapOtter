@@ -895,6 +895,14 @@ export const useEditorStore = create<EditorState & EditorStateExtensions>()(
                   if ("innerRadius" in attrs) a.innerRadius *= Math.min(scaleX, scaleY);
                   if ("outerRadius" in attrs) a.outerRadius *= Math.min(scaleX, scaleY);
                   if ("fontSize" in attrs) a.fontSize *= Math.min(scaleX, scaleY);
+                  if ("curve" in attrs && attrs.curve) {
+                    const curveScale = Math.min(scaleX, scaleY);
+                    attrs.curve = {
+                      ...attrs.curve,
+                      radius: attrs.curve.radius * curveScale,
+                      startOffset: attrs.curve.startOffset * curveScale,
+                    };
+                  }
                   if ("strokeWidth" in attrs) a.strokeWidth *= Math.min(scaleX, scaleY);
                 }
                 return { ...obj, attrs } as CanvasObject;

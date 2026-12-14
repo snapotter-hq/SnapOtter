@@ -527,6 +527,25 @@ export async function apiDeleteUserFiles(ids: string[]): Promise<{ deleted: numb
   return res.json();
 }
 
+/** Undo apiDeleteUserFiles: restores each id's whole version chain (#5436). */
+export async function apiRestoreUserFiles(ids: string[]): Promise<{ restored: number }> {
+  let res: Response;
+  try {
+    res = await fetch(appUrl("/api/v1/files/restore"), {
+      method: "POST",
+      headers: formatHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ ids }),
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      useConnectionStore.getState().setDisconnected();
+    }
+    throw error;
+  }
+  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);
+  return res.json();
+}
+
 /** Fetch several library files as one ZIP, in the order given. */
 export async function apiDownloadUserFiles(ids: string[]): Promise<Blob> {
   let res: Response;

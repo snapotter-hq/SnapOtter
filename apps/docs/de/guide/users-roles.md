@@ -1,8 +1,8 @@
 ---
 description: "Verwalte Benutzer, integrierte und benutzerdefinierte Rollen, Berechtigungen, API-Schlüssel, Teams, Sitzungen und das Audit-Log in SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: f3912665d540
+i18n_output_hash: aedbafd67501
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Benutzer können sich über mehrere Methoden authentifizieren:
 
 ### Authentifizierung deaktivieren {#disabling-authentication}
 
-Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus wird für alle Anfragen ein synthetischer anonymer Benutzer mit der Rolle `admin` verwendet. Es ist kein Login erforderlich.
+Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus läuft jede Anfrage als synthetischer anonymer Benutzer, dessen Rolle aus `ANONYMOUS_ROLE` kommt (Standard `admin`). Setze für eine öffentliche Instanz eine eingeschränkte Rolle wie `user`: Besucher können Werkzeuge ausführen, aber die gemeinsame Dateibibliothek ist ausgeschaltet und die Instanzeinstellungen folgen den Berechtigungen der Rolle. Ein Login ist in beiden Fällen nicht erforderlich.
 
 ::: warning 
-Das Deaktivieren der Authentifizierung gewährt jedem, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende dies nur in vertrauenswürdigen Umgebungen.
+Wenn `ANONYMOUS_ROLE` auf `admin` bleibt, erhält jeder, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende das nur in einem vertrauenswürdigen Netzwerk. Eine eingeschränkte Rolle teilt weiterhin eine Identität und kann Besucher daher nicht unterscheiden; deshalb bleibt die Bibliothek aus.
 :::
 
 ## Integrierte Rollen {#built-in-roles}
@@ -260,7 +260,7 @@ Setzen Sie [`AUDIT_RETENTION_DAYS`](/de/guide/configuration#env-audit-retention-
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rollen |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-Schlüssel |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Einstellungen |
-| `FILE_UPLOADED`, `FILE_DELETED` | Dateien |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Dateien |
 | `TOOL_EXECUTED` | Werkzeuge (Opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

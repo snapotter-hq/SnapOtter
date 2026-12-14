@@ -37,6 +37,25 @@
       }
     }
   },
+  // VitePress components bind `<script setup>` values inside their `<template>`
+  // blocks and call `useData()` at module scope, which is legal there. Biome
+  // models neither, so these three rules only report false positives in that
+  // surface. Scoped to the docs theme's .vue files on purpose: the same
+  // noUnusedVariables rule still catches real dead code in src/ and tests/.
+  "overrides": [
+    {
+      "includes": ["apps/docs/**/*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off",
+            "useHookAtTopLevel": "off"
+          }
+        }
+      }
+    }
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

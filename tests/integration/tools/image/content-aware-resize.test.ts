@@ -619,12 +619,14 @@ describe("Content-Aware Resize", () => {
       { name: "settings", content: JSON.stringify({ width: 400, protectFaces: false }) },
     ]);
 
-    // The 12 MP stress fixture is CPU-bound, and caire itself gets at least
-    // 120 s (max(120 s, megapixels × 10 s) in seam-carving.ts). A 90 s settle
-    // window canceled the job before the engine's own limit on a loaded
-    // runner (#5489). 150 s leaves room for a slow carve; the vitest timeout
-    // covers the 30 s sync window, this wait, and the cancel sweep on a stuck
-    // job, so a hung carve is still canceled rather than leaked.
+    // The 12 MP stress fixture is CPU-bound. A width-only request pre-resizes
+    // it to 1000x3000, so caire carves 600 of 1000 columns out of 3 MP, and
+    // caire gets max(120 s, source megapixels × 80 s) from seam-carving.ts
+    // (#6137): the 120 s floor on the pre-resize is no longer the budget, but
+    // this window stays fixed. The CI shard lowers
+    // CONTENT_AWARE_TIMEOUT_S_PER_MP to 20, so the engine budget is 240 s here;
+    // this window covers that plus the 30 s sync window and a cancel sweep on
+    // a stuck job. A hung carve is still canceled rather than leaked.
     const res = await settle(
       await app.inject({
         method: "POST",
@@ -635,14 +637,14 @@ describe("Content-Aware Resize", () => {
         },
         body,
       }),
-      150_000,
+      270_000,
     );
 
     expectOutcomeOrSkip(res, [200, 503], context);
     if (res.statusCode === 503) {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
-  }, 240_000);
+  }, 330_000);
 
   it("processes WebP input", async (context) => {
     const WEBP = readFixture(fixtures.image.base.webp50);

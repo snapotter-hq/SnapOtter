@@ -1,14 +1,14 @@
 ---
-description: "픽셀, 백분율 또는 맞춤 모드로 이미지 크기를 조정합니다."
-i18n_source_hash: 156bd44896ea
+description: "픽셀, 백분율, 선택한 DPI의 실제 크기 또는 맞춤 모드로 이미지 크기를 조정합니다."
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: f857cfc0ea1b
+i18n_output_hash: 9b4d0f983e71
 i18n_hash_version: 2
 ---
 
 # 이미지 크기 조정 {#resize}
 
-정확한 픽셀 치수, 백분율 배율 계수, 또는 이미지가 대상 치수에 어떻게 맞춰지는지 제어하는 맞춤 모드를 지정하여 이미지 크기를 조정합니다.
+정확한 픽셀 치수, 선택한 DPI에서 센티미터, 밀리미터 또는 인치 단위의 실제 크기, 백분율 배율 계수, 또는 이미지가 대상 치수에 어떻게 맞춰지는지 제어하는 맞춤 모드를 지정하여 이미지 크기를 조정합니다.
 
 ## API Endpoint {#api-endpoint}
 
@@ -20,8 +20,10 @@ i18n_hash_version: 2
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | 대상 너비(픽셀, 최대 16383) |
-| height | integer | No | - | 대상 높이(픽셀, 최대 16383) |
+| width | number | No | - | `unit`이 `px`일 때 대상 너비(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
+| height | number | No | - | `unit`이 `px`일 때 대상 높이(픽셀, 최대 16383), 그렇지 않으면 선택한 단위의 실제 크기 |
+| unit | string | No | `"px"` | `width`와 `height`의 단위: `px`, `cm`, `mm` 또는 `in`. 실제 단위는 `dpi`에서 픽셀로 변환되며 `percentage` 또는 `preset`과 함께 사용할 수 없습니다 |
+| dpi | integer | No | `300` | 실제 단위를 변환하는 데 사용되고 출력에 기록되는 인쇄 해상도(1~2400) |
 | fit | string | No | `"contain"` | 이미지가 치수에 맞춰지는 방식: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | 이미지가 대상보다 작으면 확대 방지 |
 | percentage | number | No | - | 백분율로 크기 조정(예: 절반 크기는 50) |
@@ -52,6 +54,14 @@ i18n_hash_version: 2
 - Pinterest: `pinterest-pin`
 - Threads: `threads-post-image`
 
+### 실제 크기 {#physical-sizes}
+
+`unit`을 `cm`, `mm` 또는 `in`으로 설정하면 `width`와 `height`를 픽셀 그리드 대신 인쇄 크기로 지정할 수 있습니다. 각 변은 `dpi`에서 `Math.round`로 픽셀로 변환되므로 300 DPI의 3.5cm는 413px가 됩니다. 한 치수를 지정하면 다른 치수는 픽셀 모드와 마찬가지로 원본의 가로세로 비율을 따릅니다.
+
+실제 모드는 16383픽셀 변 제한과 총 픽셀 상한을 보낸 숫자가 아닌 변환된 크기에 적용합니다. DPI를 출력의 밀도 태그에 기록하므로 파일이 요청한 크기로 인쇄됩니다. `dpi`의 기본값은 300이며 1~2400의 정수를 허용합니다.
+
+실제 크기는 `percentage` 또는 `preset`과 함께 사용할 수 없습니다. 또한 애니메이션 APNG, 여러 페이지 TIFF, 밀도 태그를 저장할 수 없는 출력 형식(WebP, GIF, AVIF, JXL)에는 거부됩니다. 먼저 파일을 PNG, JPEG 또는 TIFF로 변환하거나 픽셀 단위로 크기를 조정하세요.
+
 ## Example Request {#example-request}
 
 ```bash
@@ -68,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+인쇄 크기로 크기 조정:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## Example Response {#example-response}

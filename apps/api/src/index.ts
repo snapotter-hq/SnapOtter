@@ -11,7 +11,7 @@ import {
   isGpuAvailable,
 } from "@snapotter/ai";
 import { configureSharpConcurrency } from "@snapotter/image-engine";
-import { APP_VERSION, gpuDisabledByEnv, SafeError } from "@snapotter/shared";
+import { APP_VERSION, gpuDisabledByEnv, type Permission, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
 import Fastify from "fastify";
 import sharp from "sharp";
@@ -41,11 +41,16 @@ import { ensureCookieSecret } from "./lib/cookie-secret.js";
 import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
 import {
+  isAuthOptional,
+  isSsoBreakGlassActive,
+  isSsoOnly,
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
+  warnIfDisabledToolsUnknown,
   warnIfExternalUrlCanonicalized,
 } from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
+import { preloadBundles } from "./lib/feature-preload.js";
 import {
   acquireInstallLock,
   ensureAiDirs,
@@ -74,7 +79,7 @@ import { gatherSystemProperties } from "./lib/system-info.js";
 import { findOrphanedTeamMembers } from "./lib/team-orphans.js";
 import { parseTrustProxy } from "./lib/trust-proxy.js";
 import { waitForService } from "./lib/wait-for-service.js";
-import { requirePermission } from "./permissions.js";
+import { getPermissions, requirePermission } from "./permissions.js";
 import {
   authMiddleware,
   authRoutes,
@@ -113,7 +118,10 @@ import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { registerShareRoutes } from "./routes/shares.js";
+import { registerSignPdfHandoff } from "./routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "./routes/teams.js";
+import { toolPresetRoutes } from "./routes/tool-presets.js";
 import { registerToolRoutes } from "./routes/tools/index.js";
 import { userFileRoutes } from "./routes/user-files.js";
 import { shutdownTracing } from "./tracing.js";
@@ -251,13 +259,46 @@ await ensureDefaultTeam();
 try {
   if (env.AUTH_ENABLED) {
     await ensureDefaultAdmin();
-  } else {
+  }
+  if (!env.AUTH_ENABLED || isAuthOptional(env)) {
+    // Optional auth keeps the anonymous row too: a visitor can use the app
+    // before signing in, and the sign-in entry upgrades that same browser (#132).
     await ensureAnonymousUser();
   }
 } catch (err) {
   console.error(`FATAL: ${(err as Error).message}`);
   console.error(err);
   process.exit(1);
+}
+
+if (!env.AUTH_ENABLED || isAuthOptional(env)) {
+  // A no-login instance is only usable when the configured anonymous role can
+  // stage an input and run a tool. A typo or a role row that no longer exists
+  // would otherwise leave every visitor with 403s and no explanation (#778).
+  const anonymousPermissions = await getPermissions(env.ANONYMOUS_ROLE);
+  const missing = ["tools:use", "files:own"].filter(
+    (permission) => !anonymousPermissions.includes(permission as Permission),
+  );
+  if (missing.length > 0) {
+    logger.warn(
+      `ANONYMOUS_ROLE '${env.ANONYMOUS_ROLE}' lacks ${missing.join(", ")}; anonymous visitors cannot run tools. Give that role those permissions or use a built-in role.`,
+    );
+  }
+}
+
+if (isSsoOnly(env)) {
+  // SSO-only mode has no local sign-in, so say at boot how recovery works
+  // instead of leaving the escape hatch discoverable only from the docs (#781).
+  if (isSsoBreakGlassActive(env)) {
+    logger.warn(
+      { breakGlassUntil: env.SSO_BREAK_GLASS_UNTIL },
+      `AUTH_ENABLED=sso: local password sign-in is limited to admin accounts until ${env.SSO_BREAK_GLASS_UNTIL}. Clear SSO_BREAK_GLASS_UNTIL once the identity provider works.`,
+    );
+  } else {
+    logger.info(
+      "AUTH_ENABLED=sso: local password sign-in is disabled; users sign in through the identity provider.",
+    );
+  }
 }
 
 // Tag every Sentry event with the anonymized instance id so triage can tell one
@@ -379,6 +420,8 @@ app.server.headersTimeout = 60 * 1000;
 // A cosmetic default language must not take the instance down over a typo.
 // Env parsing already resolved it to `en`; this makes the typo visible (#4265).
 warnIfDefaultLocaleUnsupported(app.log, process.env);
+// Same for DISABLED_TOOLS: unknown ids are dropped, and the boot log names them.
+warnIfDisabledToolsUnknown(app.log, process.env);
 
 // First, so a request refused by a later hook is counted and released too.
 trackRequestsInFlight(app);
@@ -519,6 +562,9 @@ await fileRoutes(app);
 // User file library routes (persistent file management with versioning)
 await userFileRoutes(app);
 
+// Saved per-user tool presets (own rows, or `files:all`)
+await toolPresetRoutes(app);
+
 // File preview routes (server-side video/audio preview generation)
 await filePreviewRoutes(app);
 
@@ -527,6 +573,10 @@ await registerMemeTemplates(app);
 
 // Tool routes (generic factory-based)
 await registerToolRoutes(app);
+
+// QR signature handoff for sign-pdf: the phone's public pair plus the
+// desktop's authenticated poll, which is gated with the tool's own route.
+registerSignPdfHandoff(app);
 
 // Batch processing routes (must be after tool routes so the registry is populated)
 await registerBatchRoutes(app);
@@ -717,6 +767,7 @@ app.get("/api/v1/readyz", async (_request, reply) => {
 
 // Cancel a job (authenticated; owner or files:all only)
 registerJobRoutes(app);
+registerShareRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {
@@ -812,6 +863,18 @@ try {
       : "[INFO] Edition: Community",
   ]) {
     logger.info(line);
+  }
+
+  // Queue AI bundle installs the operator asked for at boot. Fire and forget:
+  // the downloads are tens of GB and must not hold the health endpoint down.
+  // install_feature.py keeps its own disk pre-check and checksum/signature
+  // verification, so this path is the same one the admin route uses.
+  if (env.AI_PRELOAD_BUNDLES.length > 0) {
+    void preloadBundles(env.AI_PRELOAD_BUNDLES)
+      .then((results) => app.log.info({ results }, "AI bundle preload finished queueing"))
+      .catch((err) =>
+        app.log.warn({ err }, "AI bundle preload failed; install the bundles from Settings"),
+      );
   }
 } catch (err) {
   app.log.error(err);

@@ -7,6 +7,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./server": "./src/server/index.ts",
     "./i18n/*": "./src/i18n/*",
     "./search/*": "./src/search/*"
   },

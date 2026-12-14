@@ -1,9 +1,9 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_hash_version: 2
-i18n_output_hash: 4f0e14ade3cd
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 05f5d4c73847
+i18n_hash_version: 2
 ---
 
 # Riferimento dell'API REST {#rest-api-reference}
@@ -102,7 +102,7 @@ Le chiavi hanno il prefisso `si_` e sono memorizzate come hash scrypt: la chiave
 
 Quando l'MFA è abilitato per un utente, `POST /api/auth/login` restituisce `{"requiresMfa":true,"mfaToken":"..."}` invece di un token di sessione. Invia quel `mfaToken` più un codice TOTP o di recupero a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` restituisce `authEnabled` e `ssoEnforced` su ogni istanza. OIDC aggiunge `oidcEnabled`, `oidcProviderName` (null se non impostato) e `oidcLoginUrl` solo quando OIDC è abilitato. SAML aggiunge `samlEnabled`, `samlProviderName` e `samlLoginUrl` solo quando SAML è abilitato e con licenza. `defaultCredentialsActive` è presente solo quando l'autenticazione è abilitata. `ssoEnforced` resta false a meno che l'istanza non sia concessa in licenza per l'applicazione dell'SSO.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. In modalità solo SSO, `authMode` vale `sso` e `breakGlassActive` indica se la finestra locale di recupero a tempo limitato è aperta.
 
 ### Permessi {#permissions}
 
@@ -168,7 +168,7 @@ I preset di compressione funzionano allo stesso modo. `compress-image-to-20kb`, 
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `resize` | Ridimensiona | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
+| `resize` | Ridimensiona | `width`, `height` (pixel, o una dimensione fisica quando `unit` è `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, predefinito 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID di canvas per i social media), `background` (colore esadecimale del riempimento per contain) |
 | `crop` | Ritaglia | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Scansiona documento | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Ruota e capovolgi | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; solo PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF restano neri) |
@@ -217,6 +217,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `image-enhancement` | Miglioramento immagini | Basato sull'analisi | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Miglioramento volti | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | Colorizzazione AI | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Rimozione del rumore | Riduzione del rumore a livelli | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Rimozione occhi rossi | Punti di riferimento del volto + analisi del colore | `sensitivity`, `strength` |
 | `restore-photo` | Restauro foto | Pipeline multi-fase | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `collage` | Collage / Griglia | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-file |
 | `stitch` | Unisci / Combina | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-file |
 | `split` | Divisione immagini | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Estrai foto | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Bordo e cornice | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Abbellisci screenshot | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Ritaglio circolare | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `crop-video` | Ritaglia video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Ruota video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Cambia FPS | `fps` (1-120) |
+| `interpolate-video` | Interpola video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Colore video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Velocità video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverti video | - (max 5 minuti per impostazione predefinita; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 
 | ID strumento | Nome | Impostazioni principali |
 |---------|------|-------------|
-| `convert-audio` | Converti audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Converti audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Taglia audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Regola volume | `gainDb` (-30 a 30) |
 | `normalize-audio` | Normalizza audio | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `split-audio` | Dividi audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Creatore di suonerie | `startS`, `durationS` (1-30) |
 | `waveform-image` | Immagine della forma d'onda | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Forma d'onda in audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadati audio | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Trascrivi audio (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `convert-spreadsheet` | Converti foglio di calcolo | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel in PDF | - |
 | `word-to-pdf` | Word in PDF | - |
+| `unlock-office` | Sblocca file Office | `password` (facoltativa) |
 | `powerpoint-to-pdf` | PowerPoint in PDF | - |
 | `html-to-pdf` | HTML in PDF | - (risorse remote disabilitate) |
+| `docx-to-markdown` | Word in Markdown | - (ZIP se il documento contiene immagini) |
 | `markdown-to-docx` | Markdown in Word | - |
 | `markdown-to-html` | Markdown in HTML | - |
 | `markdown-to-pdf` | Markdown in PDF | - (risorse remote disabilitate) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Quando un batch viene annullato dopo che alcuni file sono terminati, il worker impacchetta i file terminati e chiude lo stream con un frame terminale `status: "completed"` che porta lo ZIP parziale come `result`. Lo stesso job si rilegge come `status: "canceled"` da `GET /api/v1/jobs/:jobId`. Questa divergenza è voluta: lo stream riusa il vocabolario di completamento perché i client che attendono un risultato terminale scarichino comunque ciò che è stato prodotto, e l'endpoint dei job è l'unico punto in cui distinguere un batch annullato da uno arrivato a termine. Tratta un frame `completed` come "fatto, scarica `result` se presente", non come "tutti i file sono terminati".
+
 Puoi richiedere l'annullamento di un job in coda o in esecuzione con `POST /api/v1/jobs/:jobId/cancel`. La risposta è `{"canceled":true|false}`.
 
 ### Stato del job {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` è uno tra `queued`, `processing`, `completed`, `failed` o `canceled`. Un job fallito include `error.message` e, quando presente, `error.code`. Un job annullato può comunque contenere un `result` parziale, ad esempio uno ZIP dei file completati, quindi leggi `result` ogni volta che è presente.
+`status` è uno tra `queued`, `processing`, `completed`, `failed` o `canceled`. Un job fallito include `error.message` e, quando presente, `error.code`. Un job annullato può comunque contenere un `result` parziale, ad esempio uno ZIP dei file completati, quindi leggi `result` ogni volta che è presente. Lo stream di avanzamento riporta lo stesso job come `status: "completed"` con lo stesso `result` (vedi [Tracciamento dell'avanzamento](#progress-tracking)), quindi leggi `status` qui, non dallo stream, quando devi sapere se il batch è stato annullato.
+
+## Trasferimento della firma {#signature-handoff}
+
+Lo strumento `sign-pdf` può acquisire una firma da un telefono. Crea una sessione di trasferimento per il processo di firma, esegui il rendering di `/sign/<token>` come codice QR ed esegui il polling finché il telefono non carica un PNG. I percorsi desktop necessitano del token di sessione; i due percorsi pubblici accettano solo il token di handoff.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Crea una sessione da un `jobId`. Restituisce l'ID sessione, il token, il percorso mobile e la scadenza con `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controlla la sessione. Restituisce uno stato `pending` o `ready` con la firma. Solo il creatore che controlla lo stesso lavoro può leggerlo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Pubblico | Il telefono controlla il collegamento. Restituisce lo stato `pending` o `used` e la scadenza. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Pubblico | Carica una firma PNG, fino a 1 MB. Restituisce `{"ok":true}`. |
+
+Il token rappresenta l'intera capacità acquisita dal telefono. È valido una volta, scade dopo cinque minuti e non raggiunge alcun documento, riga di lavoro o dati utente. Un collegamento accetta un caricamento; il primo sondaggio che trova la firma la consuma. `404` significa che il collegamento non è mai esistito, `409` significa che era già utilizzato e `410` significa che è scaduto. Un caricamento non PNG ottiene `415`, un'immagine mancante o non valida ottiene `400` e un caricamento superiore a 1 MB ottiene `413`. Queste rotte non prevedono limiti di tariffa per tratta; si applica ancora il limitatore globale.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Libreria file {#file-library}
 
@@ -580,6 +617,7 @@ Archiviazione persistente dei file con cronologia delle versioni.
 | `GET` | `/api/v1/files/:id/thumbnail` | Ottiene una miniatura JPEG da 300px |
 | `DELETE` | `/api/v1/files` | Elimina in blocco i file e le loro catene di versioni (corpo: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Scarica più file in un unico ZIP (corpo: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Ripristina i file eliminati e le loro catene di versioni entro un'ora dall'eliminazione (corpo: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Recupera URL remoti nello spazio di lavoro per importazioni basate su URL |
 | `POST` | `/api/v1/preview` | Genera un'anteprima WebP compatibile con il browser (per i formati HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Trasmette in streaming un'anteprima compatibile con il browser, memorizzata nella cache o generata, per un file PDF, documento office, video o audio salvato |
@@ -587,6 +625,26 @@ Archiviazione persistente dei file con cronologia delle versioni.
 | `GET` | `/api/v1/download/:jobId/:filename` | Scarica un file elaborato da uno spazio di lavoro |
 
 Per salvare automaticamente il risultato di uno strumento nella libreria, includi `fileId` come campo del modulo multipart che fa riferimento a un file esistente della libreria. Il risultato elaborato verrà salvato come nuova versione.
+
+## Condivisione dei risultati {#result-sharing}
+
+Il risultato di uno strumento finito può essere condiviso con un collegamento pubblico. Il collegamento apre la pagina `/s/<token>`, che non ha la shell dell'app e non necessita di account: il token nell'URL è l'unica credenziale. I token sono valori base64url di 43 caratteri, restituiti una volta alla creazione e archiviati come digest SHA-256, quindi una lettura del database non può riprodurre un collegamento.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Crea un collegamento per un output finito di proprietà del chiamante. Corpo `{jobId,filename,expiresIn,password?}`; `201` restituisce `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoca un collegamento. Un collegamento revocato smette di risolversi immediatamente |
+| `GET` | `/api/v1/shares/:token` | Pubblico | Risolvi i metadati o `{requiresPassword,expiresAt}` finché il collegamento non viene sbloccato |
+| `POST` | `/api/v1/shares/:token/unlock` | Pubblico | Controlla la password e imposta una concessione oraria del browser |
+| `GET` | `/api/v1/shares/:token/content` | Pubblico | Streaming di byte per l'anteprima. Immagini raster in linea, altri tipi forzati in allegato |
+| `GET` | `/api/v1/shares/:token/download` | Pubblico | Trasmetti i byte come allegato |
+
+`expiresIn` è `1h`, `24h` o `7d`. La scadenza non supera mai la scadenza di conservazione del risultato e `clamped: true` afferma che la scadenza l'ha abbreviata. La password opzionale è composta da 4 a 128 caratteri. Cinque tentativi sbagliati bloccano la connessione per quindici minuti e rispondono `429` con `Retry-After`; una password corretta imposta una concessione oraria limitata dalla scadenza del collegamento.
+
+Crea risponde con `404` quando il processo, l'output o la conservazione rimanente sono scomparsi e `403` quando la condivisione è disabilitata. Ciò accade su un'istanza in cui ogni visitatore è lo stesso utente anonimo limitato (#778) e su istanze con autenticazione facoltativa finché qualcuno non accede (#132). I collegamenti sconosciuti, revocati, scaduti e spazzati rispondono tutti con `404`, mai uno stato diverso che confermerebbe l'esistenza di un token. Un collegamento protetto da password risponde con `401` dal contenuto e dai percorsi di download finché `unlock` non riesce. `unlock` risponde con `401` per una password errata, `400` per un corpo non valido e `404` per un collegamento non funzionante. Revoke risponde con `404` per un collegamento mancante o estraneo.
+
+I metadati, i contenuti e i percorsi di download inviano `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `X-Robots-Tag: noindex, nofollow`. La pagina `/s/<token>` imposta anche i meta tag `robots` e `referrer`. Non è impostato alcun limite di tariffa per tratta, quindi si applica il limitatore globale.
+
 
 ## Gestione delle chiavi API {#api-key-management}
 
@@ -625,6 +683,20 @@ Le preferenze per utente sono separate dalle impostazioni dell'istanza. Qualsias
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Ottiene le preferenze dell'utente corrente come `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Inserisce o aggiorna una o più chiavi di preferenza per l'utente corrente |
+
+## Preimpostazioni degli strumenti salvate {#saved-tool-presets}
+
+Una preimpostazione è un oggetto impostazioni denominato per uno strumento, con ambito simile alla libreria di file: gli utenti vedono e modificano le proprie righe e `files:all` raggiunge ogni proprietario. Una pagina dello strumento salva le impostazioni di cui dispone e le ricarica nello stesso modulo, quindi `settings` è lo stesso oggetto JSON accettato dalla richiesta dello strumento. È limitato a 16 KB.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Elenca le preimpostazioni dell'utente per uno strumento, iniziando dal più recente |
+| `POST` | `/api/v1/tool-presets` | Auth | Salva `{toolId,name,settings}` e restituisce `{preset}` con `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rinominare la preimpostazione, sostituirne le impostazioni o entrambe le cose |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Elimina una preimpostazione e restituisce `{ok:true}` |
+
+I nomi sono univoci per utente e strumento; un duplicato risponde `409` con `CONFLICT`. Una preimpostazione mancante, estranea o già eliminata risponde `404` con `NOT_FOUND`, mai `403`. La convalida rifiuta un ID strumento sconosciuto, un nome vuoto o di oltre 80 caratteri e un payload di impostazioni non oggetto o superiore a 16 KB con `400` e `VALIDATION_ERROR`. Questi percorsi utilizzano il limitatore globale e non impostano alcun limite per percorso.
+
 
 ## Ruoli {#roles}
 

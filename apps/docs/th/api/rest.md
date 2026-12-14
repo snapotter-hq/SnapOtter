@@ -1,9 +1,9 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_hash_version: 2
-i18n_output_hash: a3afffc50c61
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: ad2d19fc9537
+i18n_hash_version: 2
 ---
 
 # เอกสารอ้างอิง REST API {#rest-api-reference}
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 เมื่อเปิดใช้งาน MFA สำหรับผู้ใช้ `POST /api/auth/login` จะคืนค่า `{"requiresMfa":true,"mfaToken":"..."}` แทนโทเคนเซสชัน ส่ง `mfaToken` นั้นพร้อมรหัส TOTP หรือรหัสกู้คืนไปยัง `/api/auth/mfa/complete`
 
-`GET /api/v1/config/auth` ส่งคืน `authEnabled` และ `ssoEnforced` ในทุก instance OIDC จะเพิ่ม `oidcEnabled`, `oidcProviderName` (เป็น null เมื่อไม่ได้ตั้งค่า) และ `oidcLoginUrl` เฉพาะเมื่อเปิดใช้ OIDC SAML จะเพิ่ม `samlEnabled`, `samlProviderName` และ `samlLoginUrl` เฉพาะเมื่อเปิดใช้ SAML และได้รับสิทธิ์แล้ว `defaultCredentialsActive` จะมีเฉพาะเมื่อเปิดใช้การยืนยันตัวตน `ssoEnforced` ยังคงเป็น false เว้นแต่ instance จะได้รับสิทธิ์ให้บังคับใช้ SSO
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. ในโหมด SSO เท่านั้น `authMode` เป็น `sso` และ `breakGlassActive` บอกว่าหน้าต่างกู้คืนภายในแบบจำกัดเวลาเปิดอยู่หรือไม่
 
 ### สิทธิ์ {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `resize` | ปรับขนาด | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (ID แคนวาสโซเชียลมีเดีย 23 รายการ), `background` (สีเติมขอบแบบ hex สำหรับ contain) |
+| `resize` | ปรับขนาด | `width`, `height` (พิกเซล หรือขนาดทางกายภาพเมื่อ `unit` เป็น `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400 ค่าเริ่มต้น 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (ID แคนวาสโซเชียลมีเดีย 23 รายการ), `background` (สีเติมขอบแบบ hex สำหรับ contain) |
 | `crop` | ครอป | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | สแกนเอกสาร | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | หมุนและพลิก | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; เฉพาะ PNG/WebP/AVIF/TIFF/JXL ส่วน JPEG/GIF ยังเป็นสีดำ) |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | เพิ่มคุณภาพภาพ | อิงจากการวิเคราะห์ | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | เพิ่มคุณภาพใบหน้า | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | ลงสีด้วย AI | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | ลบสัญญาณรบกวน | การลดสัญญาณรบกวนแบบหลายระดับ | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | ลบตาแดง | Face landmark + การวิเคราะห์สี | `sensitivity`, `strength` |
 | `restore-photo` | ฟื้นฟูภาพถ่าย | ไปป์ไลน์หลายขั้นตอน | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | คอลลาจ / ตาราง | `template`, `gap`, `backgroundColor`, `borderRadius` - หลายไฟล์ |
 | `stitch` | เย็บ / รวมภาพ | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - หลายไฟล์ |
 | `split` | แยกรูปภาพ | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | แยกภาพถ่าย | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | ขอบและกรอบ | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | ตกแต่งภาพหน้าจอ | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | ครอปวงกลม | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | ครอปวิดีโอ | `width`, `height`, `x`, `y` |
 | `rotate-video` | หมุนวิดีโอ | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | เปลี่ยน FPS | `fps` (1-120) |
+| `interpolate-video` | แทรกเฟรมวิดีโอ | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | สีวิดีโอ | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | ความเร็ววิดีโอ | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | ย้อนวิดีโอ | - (ค่าเริ่มต้นสูงสุด 5 นาที `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | ชื่อ | การตั้งค่าหลัก |
 |---------|------|-------------|
-| `convert-audio` | แปลงเสียง | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | แปลงเสียง | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | ตัดเสียง | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | ปรับระดับเสียง | `gainDb` (-30 ถึง 30) |
 | `normalize-audio` | ปรับระดับเสียงให้เท่ากัน | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | แยกเสียง | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | ตัวสร้างริงโทน | `startS`, `durationS` (1-30) |
 | `waveform-image` | รูปภาพเวฟฟอร์ม | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | รูปคลื่นเป็นเสียง | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | เมทาดาทาเสียง | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | ถอดเสียงเป็นข้อความ (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | แปลงสเปรดชีต | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel เป็น PDF | - |
 | `word-to-pdf` | Word เป็น PDF | - |
+| `unlock-office` | ปลดล็อกไฟล์ Office | `password` (ไม่บังคับ) |
 | `powerpoint-to-pdf` | PowerPoint เป็น PDF | - |
 | `html-to-pdf` | HTML เป็น PDF | - (ปิดใช้งานทรัพยากรระยะไกล) |
+| `docx-to-markdown` | Word เป็น Markdown | - (ZIP เมื่อเอกสารมีรูปภาพ) |
 | `markdown-to-docx` | Markdown เป็น Word | - |
 | `markdown-to-html` | Markdown เป็น HTML | - |
 | `markdown-to-pdf` | Markdown เป็น PDF | - (ปิดใช้งานทรัพยากรระยะไกล) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+เมื่องานแบตช์ถูกยกเลิกหลังจากไฟล์บางส่วนเสร็จแล้ว เวิร์กเกอร์จะแพ็กไฟล์ที่เสร็จแล้วและปิดสตรีมด้วยเฟรมสุดท้าย `status: "completed"` ที่แนบ ZIP บางส่วนไว้ใน `result` งานเดียวกันจะอ่านกลับมาเป็น `status: "canceled"` จาก `GET /api/v1/jobs/:jobId` ความต่างนี้เป็นเจตนา สตรีมใช้คำศัพท์ completed ซ้ำเพื่อให้ไคลเอนต์ที่รอผลลัพธ์สุดท้ายยังดาวน์โหลดสิ่งที่สร้างเสร็จแล้วได้ และเอนด์พอยต์งานเป็นที่เดียวที่แยกงานแบตช์ที่ถูกยกเลิกออกจากงานที่ทำจนจบได้ ให้ถือว่าเฟรม `completed` หมายถึง "เสร็จแล้ว ดาวน์โหลด `result` หากมี" ไม่ใช่ "ทุกไฟล์เสร็จแล้ว"
+
 คุณสามารถขอยกเลิกงานที่เข้าคิวหรือกำลังทำงานได้ด้วย `POST /api/v1/jobs/:jobId/cancel` การตอบกลับคือ `{"canceled":true|false}`
 
 ### สถานะงาน {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` เป็นค่าใดค่าหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` งานที่ล้มเหลวจะมี `error.message` และมี `error.code` ด้วยเมื่อมีค่า งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน เช่น ZIP ของไฟล์ที่เสร็จแล้ว ดังนั้นให้อ่าน `result` ทุกครั้งที่มี
+`status` เป็นค่าใดค่าหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` งานที่ล้มเหลวจะมี `error.message` และมี `error.code` ด้วยเมื่อมีค่า งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน เช่น ZIP ของไฟล์ที่เสร็จแล้ว ดังนั้นให้อ่าน `result` ทุกครั้งที่มี สตรีมความคืบหน้ารายงานงานเดียวกันเป็น `status: "completed"` พร้อม `result` เดียวกัน (ดู [การติดตามความคืบหน้า](#progress-tracking)) ดังนั้นให้อ่าน `status` ที่นี่ ไม่ใช่จากสตรีม เมื่อต้องรู้ว่างานแบตช์ถูกยกเลิกหรือไม่
+
+## ลายเซ็นแฮนด์ออฟ {#signature-handoff}
+
+เครื่องมือ `sign-pdf` สามารถรับลายเซ็นจากโทรศัพท์ได้ สร้างเซสชันแฮนด์ออฟสำหรับงานลงนาม แสดงผล `/sign/<token>` เป็นโค้ด QR และสำรวจความคิดเห็นจนกว่าโทรศัพท์จะอัปโหลด PNG เส้นทางเดสก์ท็อปจำเป็นต้องมีโทเค็นเซสชัน เส้นทางสาธารณะสองเส้นทางใช้เฉพาะโทเค็นแฮนด์ออฟเท่านั้น
+
+| Method | Path | สิทธิ์เข้าถึง | คำอธิบาย |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | ยืนยันตัวตน | สร้างเซสชันจาก `jobId` ส่งกลับรหัสเซสชัน โทเค็น เส้นทางอุปกรณ์เคลื่อนที่ และการหมดอายุด้วย `201` |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | ยืนยันตัวตน | ตรวจสอบเซสชัน ส่งกลับสถานะ `pending` หรือ `ready` พร้อมด้วยลายเซ็น มีเพียงผู้สร้างที่ตรวจสอบงานเดียวกันเท่านั้นจึงจะสามารถอ่านได้ |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | สาธารณะ | โทรศัพท์จะตรวจสอบลิงก์ ส่งกลับสถานะ `pending` หรือ `used` และการหมดอายุ |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | สาธารณะ | อัปโหลดลายเซ็น PNG หนึ่งลายเซ็น สูงสุด 1 MB ส่งกลับ `{"ok":true}` |
+
+โทเค็นคือความสามารถทั้งหมดที่โทรศัพท์ได้รับ ใช้ได้ครั้งเดียว หมดอายุหลังจากห้านาที และไม่มีเอกสาร แถวงาน หรือข้อมูลผู้ใช้ ลิงก์ยอมรับการอัปโหลดหนึ่งครั้ง โพลแรกที่พบว่าลายเซ็นนั้นกินมัน `404` หมายความว่าไม่มีลิงก์นี้ `409` หมายความว่ามีการใช้งานแล้ว และ `410` หมายความว่าลิงก์หมดอายุ การอัปโหลดที่ไม่ใช่ PNG จะได้รับ `415` ภาพที่หายไปหรือไม่ถูกต้องจะได้รับ `400` และการอัปโหลดมากกว่า 1 MB จะได้รับ `413` เส้นทางเหล่านี้ไม่มีการจำกัดอัตราต่อเส้นทาง ยังคงใช้ตัวจำกัดส่วนกลางอยู่
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## คลังไฟล์ {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | รับภาพขนาดย่อ JPEG 300px |
 | `DELETE` | `/api/v1/files` | ลบไฟล์และสายเวอร์ชันของไฟล์แบบกลุ่ม (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | ดาวน์โหลดหลายไฟล์เป็น ZIP เดียว (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | กู้คืนไฟล์ที่ลบแล้วและสายเวอร์ชันภายในหนึ่งชั่วโมงหลังการลบ (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | ดึง URL ระยะไกลเข้าสู่ workspace สำหรับการนำเข้าแบบอิง URL |
 | `POST` | `/api/v1/preview` | สร้างตัวอย่าง WebP ที่เข้ากันได้กับเบราว์เซอร์ (สำหรับรูปแบบ HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | สตรีมตัวอย่างที่แคชไว้หรือสร้างขึ้นที่เข้ากันได้กับเบราว์เซอร์สำหรับ PDF, เอกสาร office, วิดีโอ หรือไฟล์เสียงที่บันทึกไว้ |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | ดาวน์โหลดไฟล์ที่ประมวลผลแล้วจาก workspace |
 
 หากต้องการบันทึกผลลัพธ์ของเครื่องมือไปยังคลังโดยอัตโนมัติ ให้รวม `fileId` เป็นฟิลด์ multipart form ที่อ้างอิงถึงไฟล์ในคลังที่มีอยู่ ผลลัพธ์ที่ประมวลผลแล้วจะถูกบันทึกเป็นเวอร์ชันใหม่
+
+## การแชร์ผลลัพธ์ {#result-sharing}
+
+ผลลัพธ์ของเครื่องมือที่เสร็จแล้วสามารถแชร์กับลิงก์สาธารณะได้ ลิงก์จะเปิดหน้า `/s/<token>` ซึ่งไม่มี App Shell และไม่จำเป็นต้องมีบัญชี โทเค็นใน URL เป็นเพียงข้อมูลรับรองเท่านั้น โทเค็นเป็นค่า base64url ยาว 43 อักขระ ซึ่งส่งคืนครั้งเดียวตอนสร้างและจัดเก็บเป็นไดเจสต์ SHA-256 ดังนั้นการอ่านฐานข้อมูลจึงไม่สามารถเล่นลิงก์ซ้ำได้
+
+| Method | Path | สิทธิ์เข้าถึง | คำอธิบาย |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | ยืนยันตัวตน | สร้างลิงก์สำหรับเอาต์พุตที่เสร็จแล้วหนึ่งรายการที่ผู้โทรเป็นเจ้าของ ร่างกาย `{jobId,filename,expiresIn,password?}`; `201` ส่งคืน `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | ยืนยันตัวตน | เพิกถอนลิงก์ ลิงก์ที่ถูกเพิกถอนจะหยุดแก้ไขทันที |
+| `GET` | `/api/v1/shares/:token` | สาธารณะ | แก้ไขข้อมูลเมตา หรือ `{requiresPassword,expiresAt}` จนกว่าลิงก์จะถูกปลดล็อก |
+| `POST` | `/api/v1/shares/:token/unlock` | สาธารณะ | ตรวจสอบรหัสผ่านและตั้งค่าการอนุญาตเบราว์เซอร์รายชั่วโมง |
+| `GET` | `/api/v1/shares/:token/content` | สาธารณะ | สตรีมไบต์เพื่อดูตัวอย่าง ภาพแรสเตอร์แบบอินไลน์ ประเภทอื่นๆ บังคับให้แนบไฟล์ |
+| `GET` | `/api/v1/shares/:token/download` | สาธารณะ | สตรีมไบต์เป็นไฟล์แนบ |
+
+`expiresIn` คือ `1h`, `24h` หรือ `7d` การหมดอายุไม่เคยเกินกำหนดเวลาการเก็บรักษาผลลัพธ์ และ `clamped: true` บอกว่ากำหนดเวลาทำให้สั้นลง รหัสผ่านเสริมคือ 4 ถึง 128 ตัวอักษร พยายามล็อคลิงก์ผิดห้าครั้งเป็นเวลาสิบห้านาทีและตอบ `429` ด้วย `Retry-After`; รหัสผ่านที่ถูกต้องจะตั้งค่าการให้สิทธิ์รายชั่วโมงต่อยอดด้วยการหมดอายุของลิงก์
+
+สร้างการตอบกลับด้วย `404` เมื่องาน เอาต์พุต หรือการเก็บรักษาที่เหลือหายไป และ `403` เมื่อปิดใช้งานการแบ่งปัน ซึ่งจะเกิดขึ้นบนอินสแตนซ์ที่ผู้เยี่ยมชมทุกคนเป็นผู้ใช้ที่ไม่เปิดเผยตัวตนที่ถูกจำกัดเหมือนกัน (#778) และบนอินสแตนซ์ตัวเลือกการรับรองความถูกต้องจนกว่าจะมีคนลงชื่อเข้าใช้ (#132) ลิงก์ที่ไม่รู้จัก เพิกถอน หมดอายุ และกวาดทั้งหมดตอบกลับด้วย `404` ไม่มีสถานะอื่นที่จะยืนยันว่ามีโทเค็นอยู่ ลิงก์ที่ป้องกันด้วยรหัสผ่านจะตอบกลับด้วย `401` จากเนื้อหาและดาวน์โหลดเส้นทางจนกว่า `unlock` จะสำเร็จ `unlock` ตอบกลับด้วย `401` สำหรับรหัสผ่านผิด `400` สำหรับเนื้อหาที่มีรูปแบบไม่ถูกต้อง และ `404` สำหรับลิงก์ที่ใช้งานไม่ได้ เพิกถอนการตอบกลับด้วย `404` สำหรับลิงก์ที่ขาดหายไปหรือลิงก์ต่างประเทศ
+
+ข้อมูลเมตา เนื้อหา และเส้นทางการดาวน์โหลดส่ง `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` และ `X-Robots-Tag: noindex, nofollow` หน้า `/s/<token>` ยังตั้งค่าเมตาแท็ก `robots` และ `referrer` อีกด้วย ไม่มีการกำหนดขีดจำกัดอัตราต่อเส้นทาง ดังนั้นจึงใช้ตัวจำกัดส่วนกลาง
+
 
 ## การจัดการ API Key {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | รับค่าปรับตั้งของผู้ใช้ปัจจุบันในรูปแบบ `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | เพิ่มหรืออัปเดตคีย์ค่าปรับตั้งหนึ่งรายการขึ้นไปสำหรับผู้ใช้ปัจจุบัน |
+
+## ค่าที่ตั้งไว้ล่วงหน้าของเครื่องมือที่บันทึกไว้ {#saved-tool-presets}
+
+ค่าที่ตั้งล่วงหน้าคือออบเจ็กต์การตั้งค่าที่มีชื่อสำหรับเครื่องมือหนึ่ง ซึ่งมีขอบเขตเหมือนกับไลบรารีไฟล์: ผู้ใช้จะเห็นและเปลี่ยนแถวของตนเอง และ `files:all` เข้าถึงเจ้าของทุกคน หน้าเครื่องมือจะบันทึกการตั้งค่าที่มีและโหลดกลับมาในรูปแบบเดียวกัน ดังนั้น `settings` จึงเป็นออบเจ็กต์ JSON เดียวกันกับที่คำขอเครื่องมือยอมรับ จำกัดขนาดไว้ที่ 16 KB
+
+| Method | Path | สิทธิ์เข้าถึง | คำอธิบาย |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | ยืนยันตัวตน | แสดงรายการค่าที่ตั้งล่วงหน้าของผู้ใช้สำหรับเครื่องมือหนึ่งรายการ โดยใหม่ที่สุดก่อน |
+| `POST` | `/api/v1/tool-presets` | ยืนยันตัวตน | บันทึก `{toolId,name,settings}` และส่งคืน `{preset}` ด้วย `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | ยืนยันตัวตน | เปลี่ยนชื่อค่าที่ตั้งล่วงหน้า แทนที่การตั้งค่า หรือทั้งสองอย่าง |
+| `DELETE` | `/api/v1/tool-presets/:id` | ยืนยันตัวตน | ลบค่าที่ตั้งล่วงหน้าและส่งคืน `{ok:true}` |
+
+ชื่อไม่ซ้ำกันต่อผู้ใช้และเครื่องมือ คำตอบซ้ำ `409` กับ `CONFLICT` คำตอบที่ตั้งไว้ล่วงหน้าหายไป ต่างประเทศ หรือถูกลบไปแล้ว `404` ด้วย `NOT_FOUND` ไม่เคย `403` การตรวจสอบความถูกต้องจะปฏิเสธ ID เครื่องมือที่ไม่รู้จัก ชื่อว่างหรือชื่อยาวเกิน 80 อักขระ และเพย์โหลดการตั้งค่าที่ไม่ใช่ออบเจ็กต์หรือเกิน 16 KB ด้วย `400` และ `VALIDATION_ERROR` เส้นทางเหล่านี้ใช้ตัวจำกัดส่วนกลางและไม่ได้กำหนดขีดจำกัดต่อเส้นทาง
+
 
 ## บทบาท {#roles}
 

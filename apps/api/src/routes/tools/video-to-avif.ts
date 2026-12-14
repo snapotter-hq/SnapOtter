@@ -42,7 +42,7 @@ export function registerVideoToAvif(app: FastifyInstance) {
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
         // Batch and pipeline runs skip preValidate, so keep the guard here too.
         assertStartWithinDuration(settings.startS, info.durationS);
-        // Output-side -ss/-t, as in video-to-gif: input-side seeking needs a
+        // Output-side -ss/-t, as video-to-gif seeks: input-side seeking needs a
         // keyframe index that FLV and other legacy containers often lack.
         // Software only: -preset 8 is libsvtav1's numeric speed preset, which
         // av1_nvenc would reject.

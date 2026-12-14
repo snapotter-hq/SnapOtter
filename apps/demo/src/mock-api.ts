@@ -28,8 +28,8 @@ const PERMISSIONS: readonly Permission[] = [
    the fake install status and OCR's runtime fields are overridden here. */
 const DEMO_BUNDLE_OVERRIDES: Readonly<Record<string, Partial<FeatureBundleState>>> = {
   ocr: {
-    downloadBytes: 252_146_577,
-    installedBytes: 519_457_701,
+    downloadBytes: 252_308_000,
+    installedBytes: 519_789_205,
     compatibility: "compatible",
     selectedTarget: "linux-amd64-cpu-py312",
     missingDownloadBytes: 0,
@@ -165,6 +165,21 @@ interface DemoUserFile {
   toolChain: string[];
   createdAt: string;
 }
+
+interface DemoToolPreset {
+  id: string;
+  toolId: string;
+  name: string;
+  settings: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Session-only, like the rest of the demo's writable state. */
+const demoToolPresets: DemoToolPreset[] = [];
+
+/** Files the last delete removed, so the Undo toast has something to restore. */
+let trashedFiles: DemoUserFile[] = [];
 
 const db: {
   users: DemoUser[];
@@ -1190,8 +1205,19 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
     const b = parseBody(body);
     const ids = Array.isArray(b.ids) ? (b.ids as string[]) : [];
     const before = db.files.length;
+    trashedFiles = db.files.filter((f) => ids.includes(f.id));
     db.files = db.files.filter((f) => !ids.includes(f.id));
     return json({ deleted: before - db.files.length });
+  }
+
+  // The Undo toast after a delete (#5436).
+  if (path === "/api/v1/files/restore" && method === "POST") {
+    const b = parseBody(body);
+    const ids = Array.isArray(b.ids) ? (b.ids as string[]) : [];
+    const back = trashedFiles.filter((f) => ids.includes(f.id));
+    db.files = [...back, ...db.files];
+    trashedFiles = trashedFiles.filter((f) => !ids.includes(f.id));
+    return json({ restored: back.length });
   }
 
   // Thumbnails/previews are fetched into a blob, so answer with a generated SVG.
@@ -1226,6 +1252,48 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
 
   if (path.startsWith("/api/v1/pipelines") && method === "POST") {
     return json({ error: DEMO_DISABLED_MESSAGE }, 403);
+  }
+
+  /* ---- saved tool presets (in memory for the session) ---- */
+
+  if (path === "/api/v1/tool-presets" && method === "GET") {
+    const toolId = query.get("toolId");
+    return json({ presets: demoToolPresets.filter((preset) => preset.toolId === toolId) });
+  }
+
+  if (path === "/api/v1/tool-presets" && method === "POST") {
+    const create = parseBody(body);
+    const now = new Date().toISOString();
+    const preset = {
+      id: nextId("preset"),
+      toolId: String(create.toolId ?? ""),
+      name: String(create.name ?? ""),
+      settings: (create.settings as Record<string, unknown>) ?? {},
+      createdAt: now,
+      updatedAt: now,
+    };
+    demoToolPresets.push(preset);
+    return json({ preset }, 201);
+  }
+
+  const presetMatch = path.match(/^\/api\/v1\/tool-presets\/([^/]+)$/);
+  if (presetMatch && method === "PATCH") {
+    const preset = demoToolPresets.find((row) => row.id === presetMatch[1]);
+    if (!preset) return json({ error: "Preset not found" }, 404);
+    const update = parseBody(body);
+    if (typeof update.name === "string") preset.name = update.name;
+    if (update.settings && typeof update.settings === "object") {
+      preset.settings = update.settings as Record<string, unknown>;
+    }
+    preset.updatedAt = new Date().toISOString();
+    return json({ preset });
+  }
+
+  if (presetMatch && method === "DELETE") {
+    const index = demoToolPresets.findIndex((row) => row.id === presetMatch[1]);
+    if (index === -1) return json({ error: "Preset not found" }, 404);
+    demoToolPresets.splice(index, 1);
+    return json({ ok: true });
   }
 
   // Remaining admin-only mutating endpoints (support bundle, feature import,

@@ -4571,6 +4571,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "alt-text": {
+    searchTitle: "AI Alt Text Generator for Images - Runs Locally",
+    longDescription:
+      "Describe an image in one sentence you can paste into an alt attribute. The Salesforce BLIP captioning model runs on your own server, so the image never leaves your network. Choose a short, medium, or detailed caption and a neutral or descriptive style. The text comes back as a plain .txt file and in the job result, already trimmed to a sentence and capped at the length you picked.",
+    useCases: [
+      "Write alt text for a page or product catalog without retyping every image description",
+      "Draft captions for a CMS and edit them before publishing",
+      "Describe images for a screen reader when no author wrote a description",
+      "Batch caption a folder of photos and keep every caption as a text file",
+    ],
+    features: [
+      "Salesforce BLIP image captioning running locally on CPU or NVIDIA CUDA",
+      "Short, medium, and detailed length caps",
+      "Neutral and descriptive caption styles",
+      "Plain-text output with the caption also in the job result",
+      "No image or caption sent to a third-party service",
+    ],
+    faqs: [
+      {
+        q: "Are the captions accurate enough to publish as-is?",
+        a: "Treat them as a draft. A caption model can miss text, misread an unusual object, or describe the wrong detail, so review and edit the sentence before it goes on a live page.",
+      },
+      {
+        q: "Does this need a GPU?",
+        a: "No. The BLIP base model runs on CPU, and an NVIDIA GPU makes it faster. The feature bundle is about 2-3 GB installed.",
+      },
+      {
+        q: "What happens to animated images?",
+        a: "The caption describes the first frame. A GIF or APNG is not summarised as motion.",
+      },
+    ],
+  },
   "remove-background": {
     searchTitle: "Remove Background from Image - Private AI",
     longDescription:
@@ -6638,19 +6670,19 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   "change-fps": {
     searchTitle: "Change Video Frame Rate FPS",
     longDescription:
-      "Adjust the frame rate of a video to a specific FPS value, converting between cinema, broadcast, gaming, and web standards. Useful for matching delivery requirements or creating slow-motion and time-lapse effects. All processing runs on your self-hosted server.",
+      "Set a video's frame rate to any value from 1 to 120 fps. Lowering the target drops the extra frames, raising it duplicates frames to fill the gap, and the audio track is copied through untouched. The output keeps the input container format. All processing runs on your self-hosted server.",
     useCases: [
       "Converting 60fps gaming footage to 30fps for consistent YouTube upload standards",
       "Reducing frame rate of security camera footage to save storage on archival drives",
       "Converting 24fps cinema content to 30fps for broadcast television requirements",
-      "Increasing apparent frame rate of stop-motion content for smoother playback",
+      "Matching a 12fps stop-motion clip to a 24fps timeline by duplicating frames",
     ],
     features: [
-      "Custom FPS target with common presets for 24, 25, 30, 48, and 60 fps",
-      "Frame blending option for smoother motion when reducing frame rate",
-      "Frame duplication option for increasing frame rate without interpolation",
-      "Preserves audio sync across frame rate changes",
-      "Handles variable frame rate sources by normalizing to constant FPS",
+      "Custom frame rate from 1 to 120 fps, with 30 fps as the default",
+      "Drops frames when the target is below the source rate",
+      "Duplicates frames when the target is above the source rate",
+      "Copies the audio track through without re-encoding",
+      "Keeps the input container format in the output",
     ],
     faqs: [
       {
@@ -6659,11 +6691,43 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
       {
         q: "Will changing FPS affect audio sync?",
-        a: "No, the audio track is adjusted to maintain perfect synchronization with the new frame rate. Both audio and video timelines stay aligned. Processing happens entirely on your local server.",
+        a: "No, the audio track is copied through untouched, so its duration and sync do not change. Processing happens entirely on your local server.",
       },
       {
         q: "Can I use this to create slow-motion effects?",
-        a: "Reducing FPS can create a choppy slow-motion look. For smooth slow motion, dedicated slow-motion tools with frame interpolation are better suited. This tool focuses on frame rate conversion for delivery standards, all processed locally.",
+        a: "Reducing FPS can create a choppy slow-motion look. For real in-between frames, use Interpolate Video, which generates motion-estimated frames. This tool only resamples the frames already in the file, all processed locally.",
+      },
+    ],
+  },
+  "interpolate-video": {
+    searchTitle: "Interpolate Video: Raise Frame Rate to 60 or 120 FPS",
+    longDescription:
+      "Raise a video's frame rate by generating real in-between frames with motion estimation. A 30 fps clip becomes 60 fps, or a 60 fps clip becomes 120, without the duplicated pairs that plain frame-rate conversion leaves behind. Pick an absolute target rate or a 2x/4x multiplier, and keep or raise the quality preset for harder motion. Audio is copied unchanged, so its duration and sync stay put. Interpolation runs on your own SnapOtter server.",
+    useCases: [
+      "Turn 24 or 30 fps footage into 60 fps for smoother slow motion",
+      "Lift a 60 fps game capture to 120 fps for a high refresh display",
+      "Make an animation or stop-motion clip read smoother without re-timing the audio",
+      "Even out motion in a screen recording before a presentation",
+    ],
+    features: [
+      "Motion-compensated interpolation with a standard or high quality preset",
+      "Absolute target frame rate from 1 to 240 fps",
+      "2x and 4x multipliers that read the source frame rate for you",
+      "Keeps the source container and copies the audio track, so sync does not move",
+      "Batch several clips at once",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Change FPS?",
+        a: "Change FPS drops or duplicates whole frames, which is instant and exact but adds no motion detail. Interpolation estimates motion between frames and creates new ones, so 30 to 60 looks smoother. It costs far more CPU.",
+      },
+      {
+        q: "Will the audio stay in sync?",
+        a: "Yes. The audio stream is copied, not resampled, and the output keeps the source duration. The video timeline is resampled in place, so nothing shifts.",
+      },
+      {
+        q: "Why does interpolation smear around some edges?",
+        a: "Motion estimation has no reliable answer where one object passes in front of another or at a hard cut. The high preset searches wider and often helps, but occlusion and fast cuts can still ghost.",
       },
     ],
   },
@@ -6797,34 +6861,35 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     ],
   },
   "aspect-pad": {
-    searchTitle: "Add Letterbox Padding to Video",
+    searchTitle: "Pad or Crop Video to a Social Aspect Ratio",
     longDescription:
-      "Add solid-color bars (letterbox or pillarbox) to a video so it fits a target aspect ratio without cropping or stretching. Choose any background color to match your brand or platform requirements. Processing runs entirely on your self-hosted instance.",
+      "Fit a video to a target aspect ratio with solid-color bars, a blurred background, or a center crop. Presets cover the four common social formats: 9:16 for Reels, TikTok, and Shorts, 4:5 for Instagram feed posts, 1:1 for square posts, and 16:9 for YouTube. Pick any hex color for the bars or set a custom ratio. Processing runs entirely on your self-hosted instance.",
     useCases: [
       "Convert vertical phone recordings to 16:9 for YouTube upload with black bars",
-      "Prepare widescreen footage for square Instagram feed posts with branded color padding",
+      "Crop widescreen footage to 4:5 for an Instagram feed post without letterboxing",
+      "Fill the sides of a vertical clip with a blurred copy instead of solid black",
       "Reformat old 4:3 archive footage to 16:9 for a modern presentation",
       "Add consistent white padding to product demo videos before embedding on a website",
     ],
     features: [
-      "Supports any target aspect ratio including 16:9, 9:16, 1:1, and 4:3",
+      "Social presets for 9:16, 4:5, 1:1, and 16:9, plus 4:3, 3:4, and custom ratios",
+      "Three fill modes: solid-color bars, a blurred background, or a crop that never upscales",
       "Custom background color picker for padding bars in any hex value",
-      "Preserves original video quality and audio without re-encoding the audio stream",
-      "Handles portrait-to-landscape and landscape-to-portrait conversions",
+      "Preserves the original audio track without re-encoding it",
       "Processes on your own server with no cloud dependency",
     ],
     faqs: [
       {
         q: "Does padding reduce the video resolution?",
-        a: "No. The original video frame is embedded at its full resolution inside the new canvas. The output resolution increases to accommodate the padding. All processing runs locally on your server.",
+        a: "No. In pad and blur modes the original frame stays at its full size inside a larger canvas, so the output resolution grows to make room. Crop mode instead scales the video to cover the target and trims the overflow, never past the source resolution. All processing runs locally on your server.",
       },
       {
         q: "Can I use a custom color for the bars?",
-        a: "Yes, you can set any hex color for the padding bars. This is useful for matching brand guidelines or creating a clean look. The color is applied during local processing without uploading your file anywhere.",
+        a: "Yes, when the fill mode is pad you can set any hex color for the bars. This is useful for matching brand guidelines or creating a clean look. With blur, the bars become a blurred copy of the video instead of a flat color. The fill is applied during local processing without uploading your file anywhere.",
       },
       {
         q: "What aspect ratios are supported?",
-        a: "You can target any aspect ratio. Common presets include 16:9, 9:16, 1:1, 4:3, and 21:9, but custom ratios are also accepted. SnapOtter calculates the padding automatically on your own server.",
+        a: "The presets cover 9:16, 4:5, 1:1, 16:9, 4:3, and 3:4. Set the target to custom and pass a width and height ratio for anything else, such as 21:9 for ultrawide. SnapOtter calculates the padding or crop automatically on your own server.",
       },
     ],
   },
@@ -7826,6 +7891,37 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "waveform-to-audio": {
+    searchTitle: "Waveform Image to Audio Converter Free",
+    longDescription:
+      "Turn a waveform picture back into sound. The tool reads the amplitude envelope from the image and writes a WAV shaped by it, using a pitched tone or noise as the carrier. The result is the envelope, not the original recording: a waveform image has no phase or frequency detail to restore. Runs on your own SnapOtter server so the image never leaves your network.",
+    useCases: [
+      "Hear what a waveform thumbnail or screenshot actually shows",
+      "Turn a published waveform graphic into an audio sketch",
+      "Create a sonified version of an image for a presentation or art project",
+    ],
+    features: [
+      "Detects the waveform region and samples one amplitude per image column",
+      "Pitched tone or white noise carrier, with adjustable duration, pitch, and gain",
+      "Stereo split for two stacked waveforms, top left and bottom right",
+      "Writes 16-bit PCM WAV at 44.1 kHz with no external dependencies",
+      "States plainly that the output is the envelope, not the original recording",
+    ],
+    faqs: [
+      {
+        q: "Does this restore the original audio?",
+        a: "No. A waveform image keeps amplitude over time and throws away phase and frequency content. The tool writes a new tone or noise that follows the picture's envelope, which is a sonification rather than a reconstruction.",
+      },
+      {
+        q: "What image works best?",
+        a: "A waveform drawn on a plain background, with the quiet edges leaving the corners clear. The tool samples the background color from the corners and finds the baseline as the row with the most ink.",
+      },
+      {
+        q: "Can I get stereo output?",
+        a: "Yes, when the image holds two stacked waveforms. Choose stereo and the top waveform becomes the left channel while the bottom becomes the right.",
+      },
+    ],
+  },
   "audio-metadata": {
     searchTitle: "Edit Audio Tags and Metadata",
     longDescription:
@@ -8478,6 +8574,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "unlock-office": {
+    searchTitle: "Unlock an Excel, Word, or PowerPoint File",
+    longDescription:
+      "Remove sheet and workbook protection from an Excel file, or decrypt an Office file when you know the password. SnapOtter edits the package XML directly, so formatting, formulas, and relationships in the rest of the file stay as they were.",
+    useCases: [
+      "Editing a spreadsheet whose sheet or workbook protection password was lost",
+      "Removing the read-only editing lock from a Word document you own",
+      "Opening an encrypted Excel file after the password was shared with you",
+      "Unprotecting a presentation so the slide master can be changed again",
+    ],
+    features: [
+      "Removes sheet and workbook protection from .xlsx files",
+      "Removes document protection from .docx and modify restrictions from .pptx",
+      "Decrypts .xlsx, .docx, and .pptx files when you supply the password",
+      "Edits only the protection elements, leaving the rest of the package intact",
+      "Runs on your own server, so the password and file stay private",
+    ],
+    faqs: [
+      {
+        q: "Does this crack a lost Excel password?",
+        a: "No. Sheet and workbook protection is not encryption, so removing that element unlocks editing without the password. A file encrypted with an open password still needs that password, and SnapOtter does not guess it.",
+      },
+      {
+        q: "Which file types are supported?",
+        a: "The modern Office formats .xlsx, .docx, and .pptx. Legacy .xls, .doc, and .ppt files use a different binary format and are not supported yet.",
+      },
+      {
+        q: "Will removing protection change my data?",
+        a: "No. The tool removes the protection element from the package XML and rezips it. Cell values, formulas, styles, and relationships are untouched.",
+      },
+    ],
+  },
   "repair-pdf": {
     searchTitle: "Repair Damaged or Corrupted PDF",
     longDescription:
@@ -9084,6 +9212,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       {
         q: "What page sizes are supported?",
         a: "You can configure the output page size and orientation to match your needs, including standard sizes like A4 and Letter. Everything processes locally on your own infrastructure.",
+      },
+    ],
+  },
+  "docx-to-markdown": {
+    searchTitle: "Convert Word to Markdown Free",
+    longDescription:
+      "Turn a Word document into Markdown with headings, lists, links, code blocks and tables kept as Markdown. A document that contains images comes back as a ZIP with the Markdown file and a media folder, so nothing is lost. A document without images comes back as a single .md file. It runs on your self-hosted SnapOtter instance, so the document never leaves your server.",
+    useCases: [
+      "Moving Word manuals and handbooks into a wiki or docs site",
+      "Feeding Word reports to an LLM or RAG pipeline as clean Markdown",
+      "Turning a Word draft into an editable file you can keep in Git",
+      "Keeping the images from a Word document alongside its Markdown",
+    ],
+    features: [
+      "Keeps headings, lists, bold, italic and links as Markdown",
+      "Carries code blocks and tables across",
+      "Returns a ZIP with a media folder when the document has images",
+      "Returns a single .md file when the document has none",
+      "Rejects a corrupt DOCX with a clear error instead of an empty file",
+    ],
+    faqs: [
+      {
+        q: "What happens to the images in my document?",
+        a: "They come back as files in a media folder inside a ZIP, and the Markdown links to them with relative paths. Keep the folder beside the .md file and the images render. A document with no images comes back as a single .md file.",
+      },
+      {
+        q: "Do I have to unzip the result?",
+        a: "Only when the document has images. Without images the tool returns the .md file directly, which is the common case for text documents.",
+      },
+      {
+        q: "Which Word files are supported?",
+        a: "Modern Word documents (.docx). A corrupt or unreadable file is refused with the code DOCUMENT_UNREADABLE instead of an empty result.",
       },
     ],
   },

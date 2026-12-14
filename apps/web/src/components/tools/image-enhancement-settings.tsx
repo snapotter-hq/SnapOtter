@@ -2,6 +2,7 @@ import { FileText, Moon, Mountain, Sparkles, User, UtensilsCrossed, Wand2, X } f
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { appUrl } from "@/lib/app-url";
@@ -528,6 +529,7 @@ export function ImageEnhancementSettings({
     resultPayload,
   } = useToolProcessor("image-enhancement");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("image-enhancement", settings, setSettings);
 
   const hasFile = files.length > 0;
   // Set by the API when Deep Enhance was requested but the result is the
@@ -561,7 +563,12 @@ export function ImageEnhancementSettings({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <ImageEnhancementControls onChange={setSettings} onPreviewFilter={onPreviewFilter} />
+      <ImageEnhancementControls
+        key={applyKey}
+        settings={settings}
+        onChange={setSettings}
+        onPreviewFilter={onPreviewFilter}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

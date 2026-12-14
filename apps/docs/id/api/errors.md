@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 6b4def2a86df
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: f97e12206269
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Sebelum perubahan ini, worker yang gagal karena error 4xx hanya menyimpan pesan,
 | `MFA_EXPIRED` | 401 | Tantangan MFA atau pendaftaran sudah kedaluwarsa atau tidak cocok. | Mulai proses masuk lagi. |
 | `MFA_NOT_CONFIGURED` | 401 | Akun tidak memiliki secret TOTP, sehingga kode tidak dapat diperiksa. | Daftarkan MFA sebelum masuk dengan kode. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA sudah aktif pada akun. | Jangan mendaftar lagi. |
+| `NO_PHOTOS_FOUND` | 400 | Tidak ada foto terpisah yang terdeteksi di halaman. | Turunkan ambang latar atau ukuran foto minimum lalu coba lagi. |
 | `NO_PENDING_ENROLLMENT` | 400 | Konfirmasi pendaftaran diterima tanpa pendaftaran yang tertunda. | Panggil endpoint pendaftaran terlebih dahulu. |
 | `MFA_NOT_ENABLED` | 400 | Tindakan ini memerlukan MFA aktif, dan MFA nonaktif untuk pengguna ini. | Lewati tindakan tersebut, atau aktifkan MFA terlebih dahulu. |
 | `MFA_DECRYPTION_FAILED` | 500 | Secret TOTP yang tersimpan tidak dapat didekripsi. | Tindakan operator. Ini biasanya berarti kunci enkripsi berubah. Periksa `DATA_ENCRYPTION_KEY` dan `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |
+| `PASSWORD_REQUIRED` | 400 | File Office terenkripsi dan tidak ada kata sandi yang diberikan. | Masukkan kata sandi yang dipakai untuk membuka file, lalu coba lagi. |
+| `NOT_OFFICE_PACKAGE` | 400 | File ini bukan paket .xlsx, .docx, atau .pptx yang valid, atau entrinya rusak. | Pastikan file terbuka di aplikasi Office, pertahankan ekstensi aslinya, lalu unggah lagi. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Paket Office melebihi batas 512 MB tanpa kompresi. | Kirim file yang lebih kecil, atau hapus media tersemat lalu coba lagi. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Skema enkripsi file Office ini tidak didukung. | Simpan ulang sebagai .xlsx, .docx, atau .pptx modern di aplikasi Office, lalu coba lagi. |
 | `NO_AUDIO_TRACK` | 400 | File tidak memiliki aliran audio yang dapat digunakan alat audio. | Kirim file yang memiliki audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg tidak dapat membaca audio atau video: tidak menemukan paket, parameter codec, atom `moov`, atau data yang dapat diurai. | Pastikan file dapat diputar di pemutar media, atau ekspor ulang, lalu coba lagi. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Laju bingkai sumber tidak bisa dibaca, jadi pengali tidak bisa dihitung. | Pilih laju target daripada pengali, atau ekspor ulang klip dengan laju bingkai yang terbaca. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Durasi audio tidak dapat dibaca, jadi ukuran file target tidak dapat direncanakan. | Gunakan mode bitrate sebagai gantinya, atau ekspor ulang file lalu coba lagi. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Ukuran target diminta untuk format keluaran yang ukuran filenya tidak mengikuti bitrate: Vorbis bersifat VBR di sini, dan FLAC serta WAV bersifat lossless. | Pilih keluaran MP3 atau M4A, atau beralih ke mode bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Target lebih kecil daripada yang dapat dicapai audio pada bitrate terendah yang didukung. | Pilih target yang lebih besar, atau pangkas klip terlebih dahulu. |
@@ -196,7 +202,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files atau memulihkan file yang dihapus akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
 
 ## Penyimpanan {#storage-codes}

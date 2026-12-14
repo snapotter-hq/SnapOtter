@@ -42,8 +42,8 @@ import { preparePdfOcrPages, runTesseractPdf } from "../../../packages/ai/src/te
 const INPUT = Buffer.from("full-resolution-image");
 const PNG = Buffer.from("lossless-png");
 const PDF_PAGES = [
-  { page: 1, path: "/tmp/job/ocr-pdf-pages/page-1.png" },
-  { page: 2, path: "/tmp/job/ocr-pdf-pages/page-2.png" },
+  { page: 1, path: "/tmp/job/ocr-pdf-pages/page-1.png", dpi: 300 },
+  { page: 2, path: "/tmp/job/ocr-pdf-pages/page-2.png", dpi: 300 },
 ];
 
 function runtimeResponse(result: Record<string, unknown>) {
@@ -337,6 +337,7 @@ describe("extractPdfText tier routing", () => {
     const pages = Array.from({ length: 17 }, (_, index) => ({
       page: index + 1,
       path: `/tmp/job/page-${index + 1}.png`,
+      dpi: 300,
     }));
     vi.mocked(preparePdfOcrPages).mockResolvedValue({
       pages,
@@ -373,6 +374,7 @@ describe("extractPdfText tier routing", () => {
     const pages = Array.from({ length: 30 }, (_, index) => ({
       page: index + 1,
       path: `/tmp/job/page-${index + 1}.png`,
+      dpi: 300,
     }));
     vi.mocked(preparePdfOcrPages).mockResolvedValue({
       pages,

@@ -9,6 +9,7 @@ import {
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "@snapotter/media-engine";
+import { ToolInputError } from "@snapotter/shared";
 import { InputValidationError } from "../modality/contract.js";
 import type { ToolProcessCtxV2 } from "../routes/tool-factory.js";
 
@@ -406,6 +407,39 @@ export function coverCanvasFor(
   cw += cw % 2;
   ch += ch % 2;
   return { cw, ch };
+}
+
+/**
+ * Upper bounds for an aspect-padded video canvas (#5971).
+ *
+ * `aspect-pad` accepts custom ratios up to 100:1, which turns a 1080p clip into
+ * a 1920x192000 (~369 MP, ~1.5 GB RGBA) frame before FFmpeg even starts.
+ * 8192 per side matches H.264 Level 6.2's dimension ceiling, and 33,554,432
+ * pixels (8192 x 4096) comfortably covers 4K landscape at 9:16 (3840x6828,
+ * 26.2 MP), DCI 4K at 9:16 (4096x7282, 29.8 MP), and 8K UHD (7680x4320,
+ * 33.2 MP) while rejecting extreme custom canvases before FFmpeg runs.
+ */
+export const MAX_ASPECT_CANVAS_SIDE = 8192;
+export const MAX_ASPECT_CANVAS_PIXELS = 33_554_432;
+
+/**
+ * Reject an aspect-padded video canvas whose side length or pixel count exceeds
+ * the video frame budget (#5971).
+ */
+export function assertAspectCanvasFits(cw: number, ch: number): void {
+  if (cw > MAX_ASPECT_CANVAS_SIDE || ch > MAX_ASPECT_CANVAS_SIDE) {
+    throw new ToolInputError(
+      `The output video canvas would be ${cw} x ${ch} pixels, over the ${MAX_ASPECT_CANVAS_SIDE}-pixel side limit. Use a less extreme aspect ratio.`,
+      { code: "RESULT_TOO_LARGE" },
+    );
+  }
+  const pixels = cw * ch;
+  if (!Number.isSafeInteger(pixels) || pixels > MAX_ASPECT_CANVAS_PIXELS) {
+    throw new ToolInputError(
+      `The output video canvas would be ${cw} x ${ch} pixels, over the ${MAX_ASPECT_CANVAS_PIXELS.toLocaleString("en-US")} pixel limit. Use a less extreme aspect ratio.`,
+      { code: "RESULT_TOO_LARGE" },
+    );
+  }
 }
 
 export type AspectFill = "pad" | "blur" | "crop";

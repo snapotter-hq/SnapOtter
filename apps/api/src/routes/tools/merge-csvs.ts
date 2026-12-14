@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
-import Papa from "papaparse";
 import { z } from "zod";
 import { csvParseFailure, parseCsvWithHeader } from "../../lib/csv-parse.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -60,8 +60,8 @@ export function registerMergeCsvs(app: FastifyInstance) {
       // Unparse preserving the first file's field order and delimiter
       const merged =
         allRows.length === 0
-          ? Papa.unparse([fields], { delimiter: detectedDelimiter })
-          : Papa.unparse(allRows, {
+          ? unparseCsv([fields], { delimiter: detectedDelimiter })
+          : unparseCsv(allRows, {
               columns: fields,
               delimiter: detectedDelimiter,
             });

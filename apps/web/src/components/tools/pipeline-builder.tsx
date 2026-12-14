@@ -27,8 +27,9 @@ import { computeStepWarnings, type StepWarning } from "@/lib/pipeline-compat";
 import { getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
 import type { PipelineStep } from "@/stores/pipeline-store";
-import { PipelineStepSettings } from "./pipeline-step-settings";
+import { hasConfigurablePipelineSettings, PipelineStepSettings } from "./pipeline-step-settings";
 import { getSettingsSummary } from "./pipeline-step-summary";
+import { ToolPresetProvider, ToolPresetsBar, useToolPresetBridge } from "./tool-presets";
 
 interface PipelineBuilderProps {
   steps: PipelineStep[];
@@ -188,14 +189,51 @@ function SortableStep({
           </button>
         </div>
       }
-      <div className={isExpanded ? "border-t border-border p-3 bg-muted/10 space-y-3" : "hidden"}>
-        <PipelineStepSettings
-          toolId={step.toolId}
-          settings={step.settings}
-          onChange={onUpdateSettings}
-        />
-      </div>
+      {isExpanded && (
+        <div className="border-t border-border p-3 bg-muted/10 space-y-3">
+          <ToolPresetProvider>
+            <PipelineStepPresets
+              toolId={step.toolId}
+              settings={step.settings}
+              onChange={onUpdateSettings}
+            />
+          </ToolPresetProvider>
+        </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * Saves and loads a preset for one pipeline step. The bridge publishes the
+ * step's own settings payload, and applying a preset writes it back through
+ * `onChange`, so a pipeline stores exactly what an apply produced. Remounting
+ * the controls replays the payload through the same seed path a template uses.
+ */
+function PipelineStepPresets({
+  toolId,
+  settings,
+  onChange,
+}: {
+  toolId: string;
+  settings: Record<string, unknown>;
+  onChange: (settings: Record<string, unknown>) => void;
+}) {
+  const { applyKey } = useToolPresetBridge(
+    hasConfigurablePipelineSettings(toolId) ? toolId : null,
+    settings,
+    onChange,
+  );
+  return (
+    <>
+      <ToolPresetsBar />
+      <PipelineStepSettings
+        key={applyKey}
+        toolId={toolId}
+        settings={settings}
+        onChange={onChange}
+      />
+    </>
   );
 }
 

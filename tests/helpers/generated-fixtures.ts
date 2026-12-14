@@ -13,6 +13,12 @@ type ToolInputs = { id?: string; acceptedInputs: readonly string[] };
 const POSITIVE_CONTROL_FIXTURE: Readonly<Record<string, string>> = {
   "chart-maker": "tiny.csv",
   "extract-subtitles": "tiny-subs.mkv",
+  // These PDF tools refuse a PDF without the thing they work on (a form field,
+  // an embedded image, a ruled table), and the first PDF in the pool has none,
+  // so the pairwise and fuzz campaigns never reached an accepted run (#5821).
+  "fill-pdf-form": "form-acroform.pdf",
+  "extract-pdf-images": "pdf-with-images.pdf",
+  "pdf-to-excel": "ruled-table.pdf",
 };
 
 // The format matrix's fixtures are all still images. A tool listed here

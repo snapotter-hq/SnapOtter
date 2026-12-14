@@ -93,6 +93,8 @@
 /tools/meme-generator /tools/image/meme-generator/ 301
 /tools/info/ /tools/image/info/ 301
 /tools/info /tools/image/info/ 301
+/tools/alt-text/ /tools/image/alt-text/ 301
+/tools/alt-text /tools/image/alt-text/ 301
 /tools/compare/ /tools/image/compare/ 301
 /tools/compare /tools/image/compare/ 301
 /tools/find-duplicates/ /tools/image/find-duplicates/ 301
@@ -117,6 +119,8 @@
 /tools/stitch /tools/image/stitch/ 301
 /tools/split/ /tools/image/split/ 301
 /tools/split /tools/image/split/ 301
+/tools/multi-photo-extract/ /tools/image/multi-photo-extract/ 301
+/tools/multi-photo-extract /tools/image/multi-photo-extract/ 301
 /tools/border/ /tools/image/border/ 301
 /tools/border /tools/image/border/ 301
 /tools/beautify/ /tools/image/beautify/ 301
@@ -167,6 +171,8 @@
 /tools/rotate-video /tools/video/rotate-video/ 301
 /tools/change-fps/ /tools/video/change-fps/ 301
 /tools/change-fps /tools/video/change-fps/ 301
+/tools/interpolate-video/ /tools/video/interpolate-video/ 301
+/tools/interpolate-video /tools/video/interpolate-video/ 301
 /tools/video-color/ /tools/video/video-color/ 301
 /tools/video-color /tools/video/video-color/ 301
 /tools/video-speed/ /tools/video/video-speed/ 301
@@ -239,6 +245,8 @@
 /tools/ringtone-maker /tools/audio/ringtone-maker/ 301
 /tools/waveform-image/ /tools/audio/waveform-image/ 301
 /tools/waveform-image /tools/audio/waveform-image/ 301
+/tools/waveform-to-audio/ /tools/audio/waveform-to-audio/ 301
+/tools/waveform-to-audio /tools/audio/waveform-to-audio/ 301
 /tools/audio-metadata/ /tools/audio/audio-metadata/ 301
 /tools/audio-metadata /tools/audio/audio-metadata/ 301
 /tools/merge-pdf/ /tools/pdf/merge-pdf/ 301
@@ -271,6 +279,8 @@
 /tools/protect-pdf /tools/pdf/protect-pdf/ 301
 /tools/unlock-pdf/ /tools/pdf/unlock-pdf/ 301
 /tools/unlock-pdf /tools/pdf/unlock-pdf/ 301
+/tools/unlock-office/ /tools/files/unlock-office/ 301
+/tools/unlock-office /tools/files/unlock-office/ 301
 /tools/repair-pdf/ /tools/pdf/repair-pdf/ 301
 /tools/repair-pdf /tools/pdf/repair-pdf/ 301
 /tools/linearize-pdf/ /tools/pdf/linearize-pdf/ 301
@@ -315,6 +325,8 @@
 /tools/powerpoint-to-pdf /tools/files/powerpoint-to-pdf/ 301
 /tools/html-to-pdf/ /tools/files/html-to-pdf/ 301
 /tools/html-to-pdf /tools/files/html-to-pdf/ 301
+/tools/docx-to-markdown/ /tools/files/docx-to-markdown/ 301
+/tools/docx-to-markdown /tools/files/docx-to-markdown/ 301
 /tools/markdown-to-docx/ /tools/files/markdown-to-docx/ 301
 /tools/markdown-to-docx /tools/files/markdown-to-docx/ 301
 /tools/markdown-to-html/ /tools/files/markdown-to-html/ 301

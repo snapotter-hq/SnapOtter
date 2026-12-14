@@ -357,7 +357,7 @@ describe("tool settings panels clear resultPayload and warning on Undo or file s
       fireEvent.click(screen.getByTestId("blur-faces-submit"));
       respond202AndCompleteSse(BLUR_FACES_RESULT);
 
-      expect(screen.getByText("No faces detected in image")).toBeInTheDocument();
+      expect(screen.getByText(en.toolSettings["blur-faces"].noFacesDetected)).toBeInTheDocument();
       expect(screen.getByTestId("blur-faces-download")).toBeInTheDocument();
 
       act(() => {
@@ -365,18 +365,22 @@ describe("tool settings panels clear resultPayload and warning on Undo or file s
       });
 
       expect(screen.queryByTestId("blur-faces-download")).not.toBeInTheDocument();
-      expect(screen.queryByText("No faces detected in image")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(en.toolSettings["blur-faces"].noFacesDetected),
+      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByTestId("blur-faces-submit"));
       respond200(BLUR_FACES_RESULT);
-      expect(screen.getByText("No faces detected in image")).toBeInTheDocument();
+      expect(screen.getByText(en.toolSettings["blur-faces"].noFacesDetected)).toBeInTheDocument();
 
       act(() => {
         useFileStore.getState().setFiles([png("b.png")]);
       });
 
       expect(screen.queryByTestId("blur-faces-download")).not.toBeInTheDocument();
-      expect(screen.queryByText("No faces detected in image")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(en.toolSettings["blur-faces"].noFacesDetected),
+      ).not.toBeInTheDocument();
     });
 
     it("hides the processed size readout when a second single-file run starts or fails (#2813)", () => {

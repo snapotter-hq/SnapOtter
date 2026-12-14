@@ -7,11 +7,14 @@
  *   - retention: prunes old jobs and audit_log rows per retention env vars (6-hourly)
  *
  * The system pool also handles batch-finalize (routed by the worker before
- * calling runSystemJob); anything else is a bug.
+ * calling runSystemJob); anything else is a bug. Storage housekeeping beyond the
+ * workspace is its own job:
+ *   - libraryOrphanSweep: deletes library blobs with no user_files row once they
+ *     are past LIBRARY_ORPHAN_SWEEP_GRACE_HOURS (daily; 0 disables)
  */
 import { SafeError } from "@snapotter/shared";
 import type { Job } from "bullmq";
-import { and, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
@@ -34,6 +37,8 @@ export const SYSTEM_JOBS = {
   siemForward: "system:siem-forward",
   auditArchive: "system:audit-archive",
   storageReconciliation: "system:storage-reconciliation",
+  libraryOrphanSweep: "system:library-orphan-sweep",
+  libraryTrashPurge: "system:library-trash-purge",
   jobReconciliation: "system:job-reconciliation",
   gdprExport: "system:gdpr-export",
   alertEvaluator: "system:alert-evaluator",
@@ -78,6 +83,9 @@ export async function scheduleSystemJobs(): Promise<void> {
     });
   }
   await q.upsertJobScheduler(SYSTEM_JOBS.sessionPurge, { every: 60 * 60_000 });
+  // Deliberately not part of storageTtl: CLEANUP_INTERVAL_MINUTES=0 turns that
+  // sweep off, and trashed library files must still leave the disk (#5436).
+  await q.upsertJobScheduler(SYSTEM_JOBS.libraryTrashPurge, { every: 15 * 60_000 });
   await q.upsertJobScheduler(SYSTEM_JOBS.retention, { every: 6 * 60 * 60_000 });
   await syncLicensedScheduler(
     q,
@@ -93,6 +101,18 @@ export async function scheduleSystemJobs(): Promise<void> {
   await q.upsertJobScheduler(SYSTEM_JOBS.storageReconciliation, {
     pattern: "0 3 * * 0",
   });
+  // Library orphan sweep: daily at 4:00 AM. There is no admin setting behind
+  // the grace period, so a zero value removes a scheduler a previous boot left
+  // in Redis instead of waking a worker for a run that returns immediately.
+  if (env.LIBRARY_ORPHAN_SWEEP_GRACE_HOURS > 0) {
+    await q.upsertJobScheduler(SYSTEM_JOBS.libraryOrphanSweep, {
+      pattern: "0 4 * * *",
+    });
+  } else {
+    await q.removeJobScheduler(SYSTEM_JOBS.libraryOrphanSweep).catch((err) => {
+      logger.warn({ err }, "Failed to remove orphaned libraryOrphanSweep scheduler from Redis");
+    });
+  }
   // Alert evaluator: every 60 seconds, licensed instances only
   await syncLicensedScheduler(
     q,
@@ -166,6 +186,11 @@ const MONITOR_CONFIG: Record<string, MonitorConfig> = {
     checkinMargin: 30,
     maxRuntime: 60,
   },
+  [SYSTEM_JOBS.libraryOrphanSweep]: {
+    schedule: { type: "crontab", value: "0 4 * * *" },
+    checkinMargin: 30,
+    maxRuntime: 60,
+  },
 };
 
 function cronMonitorsEnabled(): boolean {
@@ -218,9 +243,17 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
       return runSiemForward();
     case SYSTEM_JOBS.auditArchive:
       return runAuditArchive();
+    case SYSTEM_JOBS.libraryTrashPurge: {
+      const { libraryTrashPurgeJob } = await import("./library-trash-purge.js");
+      return libraryTrashPurgeJob();
+    }
     case SYSTEM_JOBS.storageReconciliation: {
       const { storageReconciliationJob } = await import("./storage-reconciliation.js");
       return storageReconciliationJob();
+    }
+    case SYSTEM_JOBS.libraryOrphanSweep: {
+      const { libraryOrphanSweepJob } = await import("./library-orphan-sweep.js");
+      return libraryOrphanSweepJob();
     }
     case SYSTEM_JOBS.jobReconciliation: {
       const { reconcileStrandedJobs } = await import("./job-reconciliation.js");
@@ -830,5 +863,21 @@ async function retentionSweep(): Promise<void> {
         logger.error({ err }, "Retention: audit_log sweep failed");
       }
     }
+  }
+
+  // Dead share links carry no bytes but still name a job and an owner. Remove
+  // them a week after they expire or are revoked; job-row deletion cascades the
+  // rest. This never shortens a live link's own expiry.
+  try {
+    await db
+      .delete(schema.resultShares)
+      .where(
+        or(
+          lt(schema.resultShares.expiresAt, sql`now() - interval '7 days'`),
+          lt(schema.resultShares.revokedAt, sql`now() - interval '7 days'`),
+        ),
+      );
+  } catch (err) {
+    logger.error({ err }, "Retention: result_shares sweep failed");
   }
 }

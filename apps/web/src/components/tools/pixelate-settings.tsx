@@ -1,3 +1,4 @@
+import { clampRegionBlockSize } from "@snapotter/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -11,6 +12,21 @@ import {
 import { useFileStore } from "@/stores/file-store";
 
 type PixelateMode = "whole" | "selection";
+
+/** Pixel region the server will extract from the normalized selection box. */
+function regionFromBox(
+  box: { x: number; y: number; w: number; h: number },
+  dims: { w: number; h: number },
+) {
+  const left = Math.round(box.x * dims.w);
+  const top = Math.round(box.y * dims.h);
+  return {
+    left,
+    top,
+    width: Math.max(1, Math.min(Math.round(box.w * dims.w), dims.w - left)),
+    height: Math.max(1, Math.min(Math.round(box.h * dims.h), dims.h - top)),
+  };
+}
 
 export function PixelateSettings({
   onImageOverlay,
@@ -70,6 +86,20 @@ export function PixelateSettings({
   const [boxY, setBoxY] = useState(0.3);
   const [boxW, setBoxW] = useState(0.4);
   const [boxH, setBoxH] = useState(0.4);
+
+  const region =
+    mode === "selection" && effectiveDims
+      ? regionFromBox({ x: boxX, y: boxY, w: boxW, h: boxH }, effectiveDims)
+      : null;
+
+  // The slider and the settings send the block that actually runs. A selection
+  // smaller than the requested block is capped by the server (#5978), so the
+  // panel reports the capped size instead of a value that never reaches the
+  // output (#5996).
+  const effectiveBlockSize = region
+    ? clampRegionBlockSize(resolvedBlockSize, region.width, region.height)
+    : resolvedBlockSize;
+  const blockSizeIsClamped = effectiveBlockSize !== resolvedBlockSize;
 
   // Refs for latest values (stable pointer-event handlers read from these)
   const boxXRef = useRef(boxX);
@@ -195,15 +225,9 @@ export function PixelateSettings({
   }, [mode, boxX, boxY, boxW, boxH, handlePointerDown, handlePointerMove, handlePointerUp]);
 
   const handleProcess = () => {
-    const settings: Record<string, unknown> = { blockSize: resolvedBlockSize };
-    if (mode === "selection" && effectiveDims) {
-      const W = effectiveDims.w;
-      const H = effectiveDims.h;
-      const left = Math.round(boxX * W);
-      const top = Math.round(boxY * H);
-      const width = Math.max(1, Math.min(Math.round(boxW * W), W - left));
-      const height = Math.max(1, Math.min(Math.round(boxH * H), H - top));
-      settings.region = { left, top, width, height };
+    const settings: Record<string, unknown> = { blockSize: effectiveBlockSize };
+    if (region) {
+      settings.region = region;
     }
     if (files.length > 1) {
       processAllFiles(files, settings);
@@ -259,20 +283,25 @@ export function PixelateSettings({
           <label htmlFor="pixelate-block-size" className="text-xs text-muted-foreground">
             {t.toolSettings.pixelate.blockSize}
           </label>
-          <span className="text-xs font-mono text-foreground">{resolvedBlockSize}px</span>
+          <span className="text-xs font-mono text-foreground">{effectiveBlockSize}px</span>
         </div>
         <input
           id="pixelate-block-size"
           type="range"
           min={PIXELATE_BLOCK_SIZE_MIN}
           max={PIXELATE_BLOCK_SIZE_MAX}
-          value={resolvedBlockSize}
+          value={effectiveBlockSize}
           onChange={(e) => setBlockSize(Number(e.target.value))}
           className="w-full mt-1"
         />
         {mode === "whole" && (
           <p className="text-[10px] text-muted-foreground mt-1">
             {t.toolSettings.pixelate.wholeHint}
+          </p>
+        )}
+        {blockSizeIsClamped && (
+          <p className="text-[10px] text-muted-foreground mt-1">
+            {t.toolSettings.pixelate.clampedHint}
           </p>
         )}
       </div>

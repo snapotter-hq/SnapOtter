@@ -1,7 +1,9 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -244,14 +246,17 @@ export function ColorControls({
           hint="green / magenta"
         />
         {/* Hue is periodic: the route wraps any integer into -180..180, so this
-            one-period slider reaches every distinct rotation (#5766). */}
-        <SliderControl
+            one-period slider reaches every distinct rotation (#5766). The
+            number entry stays unwrapped, so 540 can be typed and the route
+            normalises it (#5808). */}
+        <NumberSlider
           label={t.toolSettings.color.hue}
-          id="hue"
+          id="color-slider-hue"
           value={hue}
           onChange={setHue}
           min={-180}
           max={180}
+          clampInput={false}
         />
       </div>
 
@@ -382,6 +387,7 @@ export function ColorSettings({ toolId, onPreviewFilter }: ColorSettingsProps) {
   } = useToolProcessor(toolId);
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge(toolId, settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -405,7 +411,13 @@ export function ColorSettings({ toolId, onPreviewFilter }: ColorSettingsProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <ColorControls toolId={toolId} onChange={setSettings} onPreviewFilter={onPreviewFilter} />
+      <ColorControls
+        key={applyKey}
+        toolId={toolId}
+        settings={settings}
+        onChange={setSettings}
+        onPreviewFilter={onPreviewFilter}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

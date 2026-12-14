@@ -15,6 +15,13 @@ import { transcribeAudio } from "../../../packages/ai/src/transcription.js";
 
 const FAKE_AUDIO = "/tmp/test-audio/input.wav";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(runPythonWithProgress).mockResolvedValue({
@@ -101,7 +108,7 @@ describe("transcribeAudio", () => {
     it("uses 30 minute timeout", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "auto" });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBe(30 * 60_000);
     });
   });
@@ -319,7 +326,7 @@ describe("transcribeAudio", () => {
     it("omits onProgress when not provided", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "auto" });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 

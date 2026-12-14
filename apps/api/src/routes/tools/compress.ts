@@ -180,8 +180,11 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
   const targetKb = settings.mode === "targetSize" ? settings.targetSizeKb : undefined;
 
   // APNG frames cannot travel through Sharp's animated pipeline. Quality mode
-  // re-encodes each frame losslessly, and target-size mode trades frame rate
-  // first and then size, the levers the container actually has (#1181, #5894).
+  // re-encodes each frame losslessly at max zlib compression, and target-size
+  // mode trades frame rate first and then size, the levers the container
+  // actually has (#1181, #5894). Passing the PNG options through runPerFrame
+  // lets encodeApng run the level-9 pass once instead of discarding it behind
+  // default re-encodes (#5932).
   if (needsPerFrame(animation)) {
     let buffer: Buffer;
     let resizedTo: ApngTargetResult["resizedTo"];
@@ -202,8 +205,13 @@ async function runCompress(inputBuffer: Buffer, settings: CompressSettings, file
         resizedTo = result.resizedTo;
         frames = result.frames;
       } else {
-        const perFrame = await runPerFrame(inputBuffer, outputFormatFor("png"), async (frame) =>
-          sharp(frame).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer(),
+        const perFrame = await runPerFrame(
+          inputBuffer,
+          {
+            ...outputFormatFor("png"),
+            encoderOptions: { compressionLevel: 9, adaptiveFiltering: true },
+          },
+          async (frame) => frame,
         );
         if (!perFrame) throw new Error("APNG frames must compress one at a time");
         buffer = perFrame;

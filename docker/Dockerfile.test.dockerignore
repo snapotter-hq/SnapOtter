@@ -23,8 +23,10 @@ docs
 coverage
 .superpowers
 *.tsbuildinfo
-*.md
-!README.md
+# Root *.md files stay in: unit specs read CONTRIBUTING.md, RELEASE.md,
+# TELEMETRY.md, DOCKERHUB.md and THIRD_PARTY_NOTICES.md, and pruning them made
+# the Docker Container E2E lane fail on files the product never reads (#5820).
+# The local-only agent files are excluded by name below.
 test-*.png
 audit_report.md
 

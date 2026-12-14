@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { toast } from "sonner";
 import { TemplatesSection } from "@/components/automate/templates-section";
 import { BeforeAfterSlider } from "@/components/common/before-after-slider";
 import { Dropzone } from "@/components/common/dropzone";
@@ -41,6 +42,7 @@ import { AppLayout } from "@/components/layout/app-layout";
 import { PipelineBuilder } from "@/components/tools/pipeline-builder";
 import { ToolPalette } from "@/components/tools/tool-palette";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -54,6 +56,7 @@ import { openFileInput } from "@/lib/open-file-input";
 import { hasResultWarning, resultWarningKey } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { UNDO_TOAST_MS } from "@/lib/undo-toast";
 import { cn } from "@/lib/utils";
 import { displayStoredError, type ResultNotes, useFileStore } from "@/stores/file-store";
 import { type SavedPipeline, usePipelineStore } from "@/stores/pipeline-store";
@@ -214,6 +217,7 @@ function AutomatePageContent({
 
   const { processSingle, processAll, processing, error, progress } = usePipelineProcessor();
   const { allowIntake } = useIntakeGuard();
+  const { libraryEnabled } = useAuth();
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
   const isMobile = useMobile();
@@ -409,9 +413,9 @@ function AutomatePageContent({
   }, [savedPipelines.length]);
 
   const handleOpenLibrary = useCallback(() => {
-    if (!allowIntake()) return;
+    if (!libraryEnabled || !allowIntake()) return;
     setLibraryModalOpen(true);
-  }, [allowIntake]);
+  }, [allowIntake, libraryEnabled]);
 
   const handleLibraryImport = useCallback(
     (imported: File[]) => {
@@ -542,8 +546,44 @@ function AutomatePageContent({
     }
   }, [saveName, saveDescription, steps, setSavedPipelines, t]);
 
+  // Delete is immediate on the server, so Undo saves the definition the page
+  // still holds as a new pipeline (#5436). It gets a new id and creation time.
+  const handleUndoDeletePipeline = useCallback(
+    async (pipeline: SavedPipeline) => {
+      try {
+        const res = await fetch(appUrl("/api/v1/pipeline/save"), {
+          method: "POST",
+          headers: formatHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            name: pipeline.name,
+            description: pipeline.description ?? undefined,
+            steps: pipeline.steps,
+          }),
+        });
+        if (!res.ok) throw new Error(`Restore failed: ${res.status}`);
+      } catch {
+        toast.error(t.automate.restoreFailed);
+        return;
+      }
+      const seq = ++listFetchSeqRef.current;
+      try {
+        const listRes = await fetch(appUrl("/api/v1/pipeline/list"), { headers: formatHeaders() });
+        if (!listRes.ok) return;
+        const listData: unknown = await listRes.json();
+        const pipelines = (listData as { pipelines?: unknown } | null)?.pipelines;
+        if (!Array.isArray(pipelines) || seq !== listFetchSeqRef.current) return;
+        setListLoadFailed(false);
+        setSavedPipelines(pipelines);
+      } catch {
+        // The pipeline is back on the server; the list catches up on reload.
+      }
+    },
+    [setSavedPipelines, t],
+  );
+
   const handleDeletePipeline = useCallback(
-    async (id: string) => {
+    async (pipeline: SavedPipeline) => {
+      const id = pipeline.id;
       if (deletingIdsRef.current.has(id)) return;
       deletingIdsRef.current.add(id);
       const errorSeq = ++importErrorSeqRef.current;
@@ -570,6 +610,14 @@ function AutomatePageContent({
           }
           return;
         }
+
+        toast(format(t.automate.pipelineDeleted, { name: pipeline.name }), {
+          duration: UNDO_TOAST_MS,
+          action: {
+            label: t.common.undo,
+            onClick: () => void handleUndoDeletePipeline(pipeline),
+          },
+        });
 
         const seq = ++listFetchSeqRef.current;
         try {
@@ -611,7 +659,7 @@ function AutomatePageContent({
         deletingIdsRef.current.delete(id);
       }
     },
-    [setSavedPipelines, t],
+    [setSavedPipelines, t, handleUndoDeletePipeline],
   );
 
   const handleLoadPipeline = useCallback(
@@ -993,14 +1041,16 @@ function AutomatePageContent({
                   currentFiles={files}
                   fileFilter={() => true}
                 />
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
-                >
-                  <FolderOpen className="h-4 w-4" />
-                  {t.automate.importFromLibrary}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
+                  >
+                    <FolderOpen className="h-4 w-4" />
+                    {t.automate.importFromLibrary}
+                  </button>
+                )}
               </div>
             )}
 
@@ -1017,13 +1067,15 @@ function AutomatePageContent({
                 >
                   {t.automate.addButton}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong"
-                >
-                  {t.automate.libraryButton}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong"
+                  >
+                    {t.automate.libraryButton}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleClearFiles}
@@ -1292,7 +1344,7 @@ function AutomatePageContent({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeletePipeline(p.id)}
+                      onClick={() => handleDeletePipeline(p)}
                       className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
                       title={t.automate.deletePipeline}
                     >
@@ -1334,7 +1386,7 @@ function AutomatePageContent({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeletePipeline(p.id)}
+                      onClick={() => handleDeletePipeline(p)}
                       className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
                       title={t.automate.deletePipeline}
                     >
@@ -1397,14 +1449,16 @@ function AutomatePageContent({
                 >
                   {t.automate.addButton}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                >
-                  <FolderOpen className="h-3 w-3" />
-                  {t.automate.libraryButton}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                  >
+                    <FolderOpen className="h-3 w-3" />
+                    {t.automate.libraryButton}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleClearFiles}
@@ -1418,14 +1472,16 @@ function AutomatePageContent({
                 <span className="text-xs text-muted-foreground italic">
                   {t.automate.noFilesLoaded}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleOpenLibrary}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                >
-                  <FolderOpen className="h-3 w-3" />
-                  {t.automate.importFromLibrary}
-                </button>
+                {libraryEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleOpenLibrary}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                  >
+                    <FolderOpen className="h-3 w-3" />
+                    {t.automate.importFromLibrary}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -1673,14 +1729,16 @@ function AutomatePageContent({
                             fileFilter={() => true}
                           />
                         </div>
-                        <button
-                          type="button"
-                          onClick={handleOpenLibrary}
-                          className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
-                        >
-                          <FolderOpen className="h-4 w-4" />
-                          {t.automate.importFromLibrary}
-                        </button>
+                        {libraryEnabled && (
+                          <button
+                            type="button"
+                            onClick={handleOpenLibrary}
+                            className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
+                          >
+                            <FolderOpen className="h-4 w-4" />
+                            {t.automate.importFromLibrary}
+                          </button>
+                        )}
                       </div>
                     )}
 

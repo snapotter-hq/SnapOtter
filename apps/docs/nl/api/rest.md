@@ -1,9 +1,9 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_hash_version: 2
-i18n_output_hash: 9527bb972295
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 64e6901deb1d
+i18n_hash_version: 2
 ---
 
 # REST API-referentie {#rest-api-reference}
@@ -102,7 +102,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` retourneert `authEnabled` en `ssoEnforced` op elke instantie. OIDC voegt `oidcEnabled`, `oidcProviderName` (null wanneer niet ingesteld) en `oidcLoginUrl` alleen toe wanneer OIDC is ingeschakeld. SAML voegt `samlEnabled`, `samlProviderName` en `samlLoginUrl` alleen toe wanneer SAML is ingeschakeld en gelicentieerd. `defaultCredentialsActive` is alleen aanwezig wanneer authenticatie is ingeschakeld. `ssoEnforced` blijft false tenzij de instantie is gelicentieerd voor SSO-afdwinging.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. In de SSO-modus is `authMode` gelijk aan `sso`, en `breakGlassActive` geeft aan of het tijdelijke lokale herstelvenster open is.
 
 ### Permissies {#permissions}
 
@@ -168,7 +168,7 @@ Compressiepresets werken op dezelfde manier. `compress-image-to-20kb`, `compress
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `resize` | Formaat wijzigen | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
+| `resize` | Formaat wijzigen | `width`, `height` (pixels, of een fysieke afmeting wanneer `unit` `cm`/`mm`/`in` is), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, standaard 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media-canvas-ID's), `background` (hexkleur voor opvulling bij contain) |
 | `crop` | Bijsnijden | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Document scannen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Roteren & spiegelen | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; alleen PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF blijven zwart) |
@@ -217,6 +217,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `image-enhancement` | Afbeelding verbeteren | Op analyse gebaseerd | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Gezicht verbeteren | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI-inkleuring | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Ruis verwijderen | Getrapte ruisonderdrukking | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Rode ogen verwijderen | Gezichtslandmark + kleuranalyse | `sensitivity`, `strength` |
 | `restore-photo` | Fotorestauratie | Meerstaps-pipeline | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `collage` | Collage / raster | `template`, `gap`, `backgroundColor`, `borderRadius` - meerdere bestanden |
 | `stitch` | Aan elkaar plakken / combineren | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - meerdere bestanden |
 | `split` | Afbeelding opsplitsen | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Foto's extraheren | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Rand & kader | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Screenshot verfraaien | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Cirkelvormig bijsnijden | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `crop-video` | Video bijsnijden | `width`, `height`, `x`, `y` |
 | `rotate-video` | Video roteren | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS wijzigen | `fps` (1-120) |
+| `interpolate-video` | Video interpoleren | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Videokleur | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videosnelheid | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Video omkeren | - (standaard max 5 minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 
 | Tool-ID | Naam | Belangrijkste instellingen |
 |---------|------|-------------|
-| `convert-audio` | Audio converteren | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Audio converteren | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Audio inkorten | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume aanpassen | `gainDb` (-30 tot 30) |
 | `normalize-audio` | Audio normaliseren | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `split-audio` | Audio splitsen | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Ringtone-maker | `startS`, `durationS` (1-30) |
 | `waveform-image` | Golfvormafbeelding | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Golfvorm naar audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audiometadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Audio transcriberen (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `convert-spreadsheet` | Spreadsheet converteren | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel naar PDF | - |
 | `word-to-pdf` | Word naar PDF | - |
+| `unlock-office` | Office-bestand ontgrendelen | `password` (optioneel) |
 | `powerpoint-to-pdf` | PowerPoint naar PDF | - |
 | `html-to-pdf` | HTML naar PDF | - (externe resources uitgeschakeld) |
+| `docx-to-markdown` | Word naar Markdown | - (ZIP wanneer het document afbeeldingen bevat) |
 | `markdown-to-docx` | Markdown naar Word | - |
 | `markdown-to-html` | Markdown naar HTML | - |
 | `markdown-to-pdf` | Markdown naar PDF | - (externe resources uitgeschakeld) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Wanneer een batch wordt geannuleerd nadat sommige bestanden klaar zijn, verpakt de worker de voltooide bestanden en sluit de stroom met een terminale frame `status: "completed"` dat de gedeeltelijke ZIP als `result` meedraagt. Dezelfde taak leest terug als `status: "canceled"` via `GET /api/v1/jobs/:jobId`. Dat verschil is bewust: de stroom hergebruikt de completed-terminologie zodat clients die op een terminaal resultaat wachten alsnog downloaden wat is geproduceerd, en het jobs-endpoint is de enige plek waar je een geannuleerde batch onderscheidt van een die volledig is doorlopen. Behandel een `completed`-frame als "klaar, download `result` als het er is", niet als "elk bestand is klaar".
+
 Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak met `POST /api/v1/jobs/:jobId/cancel`. De response is `{"canceled":true|false}`.
 
 ### Taakstatus {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is.
+`status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is. De voortgangsstroom meldt dezelfde taak als `status: "completed"` met hetzelfde `result` (zie [Voortgang volgen](#progress-tracking)), dus lees `status` hier, niet uit de stroom, wanneer je wilt weten of de batch is geannuleerd.
+
+## Handtekening overdracht {#signature-handoff}
+
+De `sign-pdf`-tool kan een handtekening van een telefoon halen. Maak een overdrachtssessie voor de ondertekeningstaak, geef `/sign/<token>` weer als een QR-code en voer een enquête uit totdat de telefoon een PNG-bestand uploadt. De desktoproutes hebben het sessietoken nodig; de twee openbare routes nemen alleen het overdrachtstoken mee.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Creëer een sessie van een `jobId`. Retourneert de sessie-ID, het token, het mobiele pad en de vervaldatum met `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controleer de sessie. Geeft de status `pending` terug, of `ready` met de handtekening. Alleen de maker die dezelfde taak controleert, kan deze lezen. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiek | De telefoon controleert de verbinding. Retourneert de status `pending` of `used` en de vervaldatum. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiek | Upload één PNG-handtekening, maximaal 1 MB. Retourneert `{"ok":true}`. |
+
+Het token is de volledige mogelijkheid die de telefoon krijgt. Het is één keer geldig, verloopt na vijf minuten en bereikt geen document-, taakrij- of gebruikersgegevens. Een link accepteert één upload; de eerste peiling die de handtekening vindt, verbruikt deze. `404` betekent dat de link nooit heeft bestaan, `409` betekent dat deze al is gebruikt en `410` betekent dat deze is verlopen. Een niet-PNG-upload krijgt `415`, een ontbrekende of ongeldige afbeelding krijgt `400` en een upload van meer dan 1 MB krijgt `413`. Voor deze routes geldt geen tarieflimiet per route; de globale limiter geldt nog steeds.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Bestandsbibliotheek {#file-library}
 
@@ -580,6 +617,7 @@ Persistente bestandsopslag met versiegeschiedenis.
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px JPEG-thumbnail ophalen |
 | `DELETE` | `/api/v1/files` | Bestanden en hun versieketens in bulk verwijderen (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Meerdere bestanden als één ZIP downloaden (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Verwijderde bestanden en hun versieketens binnen een uur na verwijdering herstellen (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Externe URL's ophalen in de werkruimte voor URL-gebaseerde imports |
 | `POST` | `/api/v1/preview` | Een browsercompatibele WebP-preview genereren (voor HEIC/HEIF/RAW-formaten) |
 | `GET` | `/api/v1/files/:id/preview` | Een gecachte of gegenereerde browsercompatibele preview streamen voor een opgeslagen PDF, Office-document, video of audiobestand |
@@ -587,6 +625,26 @@ Persistente bestandsopslag met versiegeschiedenis.
 | `GET` | `/api/v1/download/:jobId/:filename` | Een verwerkt bestand downloaden uit een werkruimte |
 
 Om een tool-resultaat automatisch op te slaan in de bibliotheek, voeg je `fileId` toe als multipart-formulierveld dat verwijst naar een bestaand bibliotheekbestand. Het verwerkte resultaat wordt opgeslagen als een nieuwe versie.
+
+## Resultaat delen {#result-sharing}
+
+Een voltooid toolresultaat kan worden gedeeld met een openbare link. De link opent de `/s/<token>`-pagina, die geen app-shell heeft en geen account nodig heeft: het token in de URL is de enige referentie. Tokens zijn base64url-waarden van 43 tekens, die bij het maken één keer worden geretourneerd en worden opgeslagen als SHA-256-samenvattingen, zodat een databaselezing een link niet opnieuw kan afspelen.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Maak een link voor één voltooide uitvoer waarvan de beller eigenaar is. Lichaam `{jobId,filename,expiresIn,password?}`; `201` retourneert `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Een koppeling intrekken. Een ingetrokken link wordt onmiddellijk niet meer opgelost |
+| `GET` | `/api/v1/shares/:token` | Publiek | Los metadata op, of `{requiresPassword,expiresAt}` totdat de link is ontgrendeld |
+| `POST` | `/api/v1/shares/:token/unlock` | Publiek | Controleer het wachtwoord en stel een browsertoekenning per uur in |
+| `GET` | `/api/v1/shares/:token/content` | Publiek | Streambytes voor de preview. Rasterafbeeldingen inline, andere typen gedwongen tot een bijlage |
+| `GET` | `/api/v1/shares/:token/download` | Publiek | Stream bytes als bijlage |
+
+`expiresIn` is `1h`, `24h` of `7d`. De vervaldatum overschrijdt nooit de retentiedeadline van het resultaat, en `clamped: true` zegt dat de deadline deze heeft ingekort. Het optionele wachtwoord is 4 tot 128 tekens. Vijf foute pogingen vergrendelen de link gedurende vijftien minuten en beantwoorden `429` met `Retry-After`; een correct wachtwoord stelt een uurlijkse toekenning in, begrensd door het verlopen van de link.
+
+Create reageert met `404` wanneer de taak, uitvoer of resterende retentie verdwenen is, en met `403` wanneer delen is uitgeschakeld. Dat gebeurt op een instantie waarvan elke bezoeker dezelfde beperkte anonieme gebruiker is (#778), en op optionele auth-instanties totdat iemand zich aanmeldt (#132). Onbekende, ingetrokken, verlopen en geveegde links reageren allemaal met `404`, nooit een andere status die zou bevestigen dat een token bestond. Een met een wachtwoord beveiligde link reageert met `401` vanaf de inhoud en downloadroutes totdat `unlock` slaagt. `unlock` antwoordt met `401` voor een verkeerd wachtwoord, `400` voor een verkeerd gevormd lichaam en `404` voor een dode link. Revoke reageert met `404` voor een ontbrekende of vreemde link.
+
+De metadata-, inhoud- en downloadroutes verzenden `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` en `X-Robots-Tag: noindex, nofollow`. De `/s/<token>`-pagina stelt ook de metatags `robots` en `referrer` in. Er is geen snelheidslimiet per route ingesteld, dus de globale limiter is van toepassing.
+
 
 ## API-sleutelbeheer {#api-key-management}
 
@@ -625,6 +683,20 @@ Gebruikersvoorkeuren staan los van instance-instellingen. Elke geauthenticeerde 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | De voorkeuren van de huidige gebruiker ophalen als `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Een of meer voorkeurssleutels voor de huidige gebruiker upserten |
+
+## Opgeslagen gereedschapsvoorinstellingen {#saved-tool-presets}
+
+Een voorinstelling is één benoemd instellingenobject voor één tool, met een reikwijdte zoals de bestandsbibliotheek: gebruikers zien en wijzigen hun eigen rijen, en `files:all` bereikt elke eigenaar. Een toolpagina slaat de instellingen op en laadt ze terug in hetzelfde formulier, dus `settings` is hetzelfde JSON-object dat het toolverzoek accepteert. Het is beperkt tot 16 KB.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Vermeld de voorinstellingen van de gebruiker voor één tool, de nieuwste eerst |
+| `POST` | `/api/v1/tool-presets` | Auth | Bewaar `{toolId,name,settings}` en retourneer `{preset}` met `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Hernoem de voorinstelling, vervang de instellingen ervan, of beide |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Verwijder een voorinstelling en retourneer `{ok:true}` |
+
+Namen zijn uniek per gebruiker en tool; een duplicaat antwoordt `409` met `CONFLICT`. Een ontbrekende, vreemde of reeds verwijderde preset antwoordt `404` met `NOT_FOUND`, nooit `403`. Validatie verwerpt een onbekende tool-ID, een blanco naam of een naam van meer dan 80 tekens, en een niet-object- of meer dan 16 KB instellingenpayload met `400` en `VALIDATION_ERROR`. Deze routes gebruiken de globale limiter en stellen geen limiet per route in.
+
 
 ## Rollen {#roles}
 

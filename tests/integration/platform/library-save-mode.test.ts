@@ -11,6 +11,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import {
   buildTestApp,
@@ -140,7 +141,7 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(run.savedFileId).toBeDefined();
     expect(run.savedFileId).not.toBe(originalId);
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
     expect(detail.file.toolChain).toContain("resize");
@@ -158,7 +159,7 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(run.statusCode).toBe(200);
     expect(run.savedFileId).toBeDefined();
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
 
@@ -190,7 +191,7 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(second.statusCode).toBe(200);
     expect(second.savedFileId).toBeDefined();
 
-    const detail = await getFileDetail(second.savedFileId!);
+    const detail = await getFileDetail(required(second.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
     expect(detail.file.toolChain).toEqual(["resize", "compress"]);
@@ -231,7 +232,7 @@ describe("Library saveMode: overwrite", () => {
     expect(run.savedFileId).toBeDefined();
     expect(run.savedFileId).not.toBe(originalId);
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(2);
     expect(detail.file.parentId).toBe(originalId);
     expect(detail.file.toolChain).toContain("resize");

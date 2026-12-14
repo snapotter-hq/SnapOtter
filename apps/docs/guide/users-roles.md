@@ -44,10 +44,10 @@ Users can authenticate through several methods:
 
 ### Disabling authentication {#disabling-authentication}
 
-Set `AUTH_ENABLED=false` to disable authentication entirely. In this mode a synthetic anonymous user with the `admin` role is used for all requests. No login is required.
+Set `AUTH_ENABLED=false` to disable authentication entirely. In this mode every request runs as a synthetic anonymous user whose role comes from `ANONYMOUS_ROLE` (default `admin`). Set a restricted role such as `user` for a public instance: visitors can run tools, but the shared file library is switched off and instance settings follow the role's permissions. No login is required either way.
 
 ::: warning
-Disabling authentication grants full admin access to anyone who can reach the instance. Only use this in trusted environments.
+Leaving `ANONYMOUS_ROLE` at `admin` grants full admin access to anyone who can reach the instance. Only use that on a trusted network. A restricted role still shares one identity, so it cannot tell visitors apart; the library stays off for that reason.
 :::
 
 ## Built-in roles {#built-in-roles}
@@ -256,7 +256,7 @@ Set [`AUDIT_RETENTION_DAYS`](/guide/configuration#env-audit-retention-days) to a
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`, `FILE_DELETED` | Files |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

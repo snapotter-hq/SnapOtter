@@ -123,24 +123,31 @@ export function getTestHeicPath(): string {
 // uploadTestImage(): upload a test image via the file chooser on a tool page
 // ---------------------------------------------------------------------------
 export async function uploadTestImage(page: Page): Promise<void> {
-  const testImagePath = getTestImagePath();
-
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  // click() auto-waits for the button. The old isVisible({ timeout }) check
-  // never waited (Playwright ignores that option and returns immediately), so
-  // calls made right after goto raced the first React render and fell into a
-  // border-dashed fallback that clicked the drag-only dropzone section, where
-  // no file chooser can ever open. Every upload flow renders this button, so
-  // waiting for it is always correct and the fallback is gone.
-  await page
-    .getByRole("button", { name: /upload from computer/i })
-    .first()
-    .click();
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(testImagePath);
+  await uploadViaDropzone(page, getTestImagePath());
 
   // Wait for React state to update
   await page.waitForTimeout(500);
+}
+
+// ---------------------------------------------------------------------------
+// uploadViaDropzone(): upload one or more files through the tool dropzone
+// ---------------------------------------------------------------------------
+export async function uploadViaDropzone(page: Page, filePath: string | string[]): Promise<void> {
+  // The tool page mounts its dropzone when the lazy route chunk resolves,
+  // which on a cold server can lag goto. Wait on the button explicitly instead
+  // of probing with isVisible() (whose timeout option is ignored) or falling
+  // back to clicking the drag-only dropzone section (#5961, #5967).
+  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
+  await expect(uploadButton, "the tool dropzone never rendered its upload button").toBeVisible({
+    timeout: 15_000,
+  });
+  // Compact/clipped dropzones (e.g. /automate) and Firefox/WebKit need the
+  // button scrolled into view before clicking.
+  await uploadButton.scrollIntoViewIfNeeded();
+  const fileChooserPromise = page.waitForEvent("filechooser");
+  await uploadButton.click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(filePath);
 }
 
 // ---------------------------------------------------------------------------
@@ -521,6 +528,7 @@ export async function touchDragCropHandle(page: Page, fraction: number): Promise
 export type AppVersionMask = Pick<PageAssertionsToHaveScreenshotOptions, "mask" | "stylePath">;
 
 const APP_VERSION_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "app-version-mask.css");
+const JOBS_TRAY_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "jobs-tray-mask.css");
 
 export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionMask> {
   const version = scope.getByTestId("app-version");
@@ -529,6 +537,26 @@ export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionM
     'the app version (data-testid="app-version") is missing, so the screenshot can no longer mask it',
   ).toBeVisible();
   return { mask: [version], stylePath: APP_VERSION_STYLESHEET };
+}
+
+// ---------------------------------------------------------------------------
+// hideJobsTrayBadge(): screenshot options that drop the shared jobs badge (#6213)
+// ---------------------------------------------------------------------------
+// The badge counts queued or processing jobs for the one admin every spec
+// shares, and gui-visual-desktop starts a real compress run, so a shot taken
+// while another worker's run is in flight picks up its "1" (#6213). That is
+// server state, not tool layout, and no baseline contains it. jobs-tray-mask.css
+// hides it for the duration of the screenshot; appending to an existing
+// stylePath keeps maskAppVersion()'s stylesheet applied too.
+export function hideJobsTrayBadge(
+  options: PageAssertionsToHaveScreenshotOptions = {},
+): PageAssertionsToHaveScreenshotOptions {
+  const existing = options.stylePath
+    ? Array.isArray(options.stylePath)
+      ? options.stylePath
+      : [options.stylePath]
+    : [];
+  return { ...options, stylePath: [...existing, JOBS_TRAY_STYLESHEET] };
 }
 
 export { expect };

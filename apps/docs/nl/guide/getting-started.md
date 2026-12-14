@@ -1,9 +1,9 @@
 ---
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
-i18n_provenance: machine
-i18n_output_hash: f81321b31693
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: 15996b23a07c
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Aan de slag {#getting-started}
@@ -24,7 +24,7 @@ Open daarna [http://localhost:1349](http://localhost:1349) en log in met `admin`
 
 Open nu een tool. Kies er een in de zijbalk, of ga direct naar [Formaat wijzigen](http://localhost:1349/image/resize), zet een afbeelding neer en download het resultaat.
 
-Dat is de hele installatie. Deze ene container draait alles wat nodig is: zonder ingestelde [`DATABASE_URL`](/nl/guide/configuration#env-database-url) start hij zijn eigen PostgreSQL en Redis op de loopback-interface (embedded modus) en bewaart hij alle data in het volume `SnapOtter-data`. Dit is de snelste manier om SnapOtter uit te proberen of zelf te hosten op een homelab. Embedded modus draait als root (de standaard) en schakelt automatisch uit zodra u `DATABASE_URL` instelt. Gebruik voor productie de [Docker Compose-stack](#docker-compose), waarin PostgreSQL en Redis in eigen containers draaien.
+Dat is de hele installatie. Deze ene container draait alles wat nodig is: zonder ingestelde [`DATABASE_URL`](/nl/guide/configuration#env-database-url) start hij zijn eigen PostgreSQL en Redis op de loopback-interface (embedded modus) en bewaart hij alle data in het volume `SnapOtter-data`. Dit is de snelste manier om SnapOtter uit te proberen of zelf te hosten op een homelab. Embedded modus draait als root (de standaard) en schakelt per service uit zodra u `DATABASE_URL` of `REDIS_URL` instelt, dus een beheerde PostgreSQL kan buiten blijven terwijl Redis hier blijft. Gebruik voor productie de [Docker Compose-stack](#docker-compose), waarin PostgreSQL en Redis in eigen containers draaien.
 
 Taakresultaten worden niet in het datavolume bewaard, dus ze verdwijnen wanneer de container wordt vervangen (bijvoorbeeld bij een image-upgrade) en hun downloadlinks werken niet meer. [Taakuitvoer bewaren](/nl/guide/deployment#keeping-job-output) in de implementatiegids laat zien hoe u ze bewaart.
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modaliteit | Aantal | Voorbeeldtools |
 |----------|-------|---------------|
-| **Afbeelding** | 117 | Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets |
-| **Video** | 63 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
-| **Audio** | 57 | Knippen, Samenvoegen, Converteren, Normaliseren, Ruisonderdrukking, Transcriberen, Toonhoogte wijzigen, Fade, Ringtone-maker, formaatpresets |
+| **Afbeelding** | 119 | Foto's extraheren, Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets |
+| **Video** | 64 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
+| **Audio** | 58 | Knippen, Samenvoegen, Converteren, Normaliseren, Ruisonderdrukking, Transcriberen, Toonhoogte wijzigen, Fade, Ringtone-maker, formaatpresets |
 | **PDF / Document** | 40 | Samenvoegen, Splitsen, Comprimeren, OCR, Watermerk, Redigeren, Word naar PDF, Excel naar PDF, Roteren, Beveiligen, Repareren |
-| **Bestanden** | 33 | CSV naar JSON, JSON naar XML, CSV's samenvoegen, CSV splitsen, ZIP maken, ZIP uitpakken, Grafiekmaker, YAML/JSON, Lettertype converteren, Verhoudingscalculator, Base64, CSV / Excel naar SQL, formaatpresets |
+| **Bestanden** | 35 | CSV naar JSON, JSON naar XML, CSV's samenvoegen, CSV splitsen, ZIP maken, ZIP uitpakken, Grafiekmaker, YAML/JSON, Lettertype converteren, Verhoudingscalculator, Base64, CSV / Excel naar SQL, formaatpresets |
 
 ### Pipelines {#pipelines}
 

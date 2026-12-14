@@ -1,9 +1,9 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_hash_version: 2
-i18n_output_hash: 0071152e8dd8
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 38bc2ff2eeee
+i18n_hash_version: 2
 ---
 
 # REST API リファレンス {#rest-api-reference}
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 ユーザーに対して MFA が有効な場合、`POST /api/auth/login` はセッショントークンの代わりに `{"requiresMfa":true,"mfaToken":"..."}` を返します。その `mfaToken` と TOTP またはリカバリコードを `/api/auth/mfa/complete` に送信してください。
 
-`GET /api/v1/config/auth` はすべてのインスタンスで `authEnabled` と `ssoEnforced` を返します。OIDC は OIDC が有効な場合にのみ `oidcEnabled`、`oidcProviderName`（未設定の場合は null）、`oidcLoginUrl` を追加します。SAML は SAML が有効かつライセンス済みの場合にのみ `samlEnabled`、`samlProviderName`、`samlLoginUrl` を追加します。`defaultCredentialsActive` は認証が有効な場合にのみ含まれます。`ssoEnforced` は、インスタンスが SSO 強制のライセンスを持たない限り false のままです。
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. SSO 専用モードでは `authMode` が `sso` になり、`breakGlassActive` は期間限定のローカル復旧ウィンドウが開いているかを示します。
 
 ### パーミッション {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `resize` | リサイズ | `width`, `height`, `fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, `preset`（23 種類のソーシャルメディアキャンバス ID）, `background`（contain 用の 16 進パディングカラー） |
+| `resize` | リサイズ | `width`、`height`（ピクセル、または `unit` が `cm`/`mm`/`in` の場合は物理サイズ）、`unit`（`px`/`cm`/`mm`/`in`）、`dpi`（1〜2400、デフォルト 300）、`fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, `preset`（23 種類のソーシャルメディアキャンバス ID）, `background`（contain 用の 16 進パディングカラー） |
 | `crop` | クロップ | `left`, `top`, `width`, `height`, `unit`（px/percent） |
 | `document-scanner` | 書類をスキャン | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool）, `transparent`（bool、PNG/WebP/AVIF/TIFF/JXL のみ、JPEG/GIF は黒のまま） |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | 画像の強調 | 解析ベース | `mode`（auto/exposure/contrast/color/sharpness）, `strength` |
 | `enhance-faces` | 顔の強調 | GFPGAN / CodeFormer | `model`（gfpgan/codeformer）, `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI カラー化 | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | ノイズ除去 | 段階的デノイズ | `tier`（quick/balanced/quality/maximum）, `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | 赤目除去 | 顔ランドマーク + 色解析 | `sensitivity`, `strength` |
 | `restore-photo` | 写真復元 | 複数ステップのパイプライン | `mode`（auto/light/heavy）, `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | コラージュ / グリッド | `template`, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
 | `stitch` | 連結 / 結合 | `direction`（horizontal/vertical/grid）, `gap`, `backgroundColor`, `alignment` - 複数ファイル |
 | `split` | 画像分割 | `mode`（grid/rows/cols）, `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | 写真を抽出 | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | ボーダーとフレーム | `width`, `color`, `style`（solid/gradient/pattern）, `borderRadius`, `padding`, `shadow` |
 | `beautify` | スクリーンショットの装飾 | `backgroundType`（solid/linear-gradient/radial-gradient/image/transparent）, `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame`（none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...）, `socialPreset`（none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt）, `watermarkText`, `outputFormat` |
 | `circle-crop` | 円形クロップ | `zoom`（1-5）, `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background`（transparent/hex）, `outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 動画のクロップ | `width`, `height`, `x`, `y` |
 | `rotate-video` | 動画の回転 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | FPS の変更 | `fps`（1-120） |
+| `interpolate-video` | 動画フレーム補間 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 動画の色調整 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
 | `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `mode`（bitrate/targetSize）, `bitrateKbps`（32-320）, `targetSizeKb` |
+| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `mode`（bitrate/targetSize）, `bitrateKbps`（32-320）, `targetSizeKb`, `sampleRate` |
 | `trim-audio` | 音声のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 から 30） |
 | `normalize-audio` | 音声のノーマライズ | -（EBU R128、-16 LUFS） |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | 音声の分割 | `mode`（time/parts/silence）, `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | 着信音メーカー | `startS`, `durationS`（1-30） |
 | `waveform-image` | 波形画像 | `width`, `height`, `color`（hex） |
+| `waveform-to-audio` | 波形から音声 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音声メタデータ | `strip`（bool）, `title`, `artist`, `album` |
 | `transcribe-audio` | 音声の文字起こし（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）, `outputFormat`（txt/srt/vtt） |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | スプレッドシートの変換 | `format`（xlsx/ods/csv） |
 | `excel-to-pdf` | Excel から PDF | - |
 | `word-to-pdf` | Word から PDF | - |
+| `unlock-office` | Office ファイルのロック解除 | `password` (省略可) |
 | `powerpoint-to-pdf` | PowerPoint から PDF | - |
 | `html-to-pdf` | HTML から PDF | -（リモートリソースは無効） |
+| `docx-to-markdown` | Word から Markdown | -（文書に画像がある場合は ZIP） |
 | `markdown-to-docx` | Markdown から Word | - |
 | `markdown-to-html` | Markdown から HTML | - |
 | `markdown-to-pdf` | Markdown から PDF | -（リモートリソースは無効） |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+一部のファイルが完了した後にバッチがキャンセルされると、ワーカーは完了済みのファイルをパッケージし、部分的な ZIP を `result` に載せた終端フレーム `status: "completed"` でストリームを閉じます。同じジョブは `GET /api/v1/jobs/:jobId` では `status: "canceled"` として返ります。この不一致は意図的なものです。ストリームは completed という語彙を再利用することで、終端の結果を待つクライアントが生成済みのものを確実にダウンロードできるようにし、ジョブエンドポイントだけがキャンセルされたバッチと最後まで実行されたバッチを区別できます。`completed` フレームは「完了。`result` があればダウンロード」と解釈し、「全ファイルが完了」とは解釈しないでください。
+
 `POST /api/v1/jobs/:jobId/cancel` を使って、キューに入っているまたは実行中のジョブのキャンセルをリクエストできます。レスポンスは `{"canceled":true|false}` です。
 
 ### ジョブのステータス {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。失敗したジョブには `error.message` が含まれ、ある場合は `error.code` も含まれます。キャンセルされたジョブでも、完了したファイルの ZIP などの部分的な `result` を持つことがあるため、`result` が存在する場合は常に読み取ってください。
+`status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。失敗したジョブには `error.message` が含まれ、ある場合は `error.code` も含まれます。キャンセルされたジョブでも、完了したファイルの ZIP などの部分的な `result` を持つことがあるため、`result` が存在する場合は常に読み取ってください。 進捗ストリームは同じジョブを同じ `result` 付きの `status: "completed"` として報告します（[進捗トラッキング](#progress-tracking)を参照）。バッチがキャンセルされたかどうかを知る必要があるときは、ストリームではなくここで `status` を読んでください。
+
+## 署名の引き継ぎ {#signature-handoff}
+
+`sign-pdf` ツールは電話から署名を取得できます。署名ジョブのハンドオフ セッションを作成し、`/sign/<token>` を QR コードとしてレンダリングし、電話機が PNG をアップロードするまでポーリングします。デスクトップ ルートにはセッション トークンが必要です。 2 つのパブリック ルートはハンドオフ トークンのみを受け取ります。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | `jobId` からセッションを作成します。セッション ID、トークン、モバイル パス、および有効期限を `201` で返します。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | セッションを確認してください。 `pending` ステータス、または署名付きの `ready` を返します。同じジョブをチェックしているクリエイターのみが読むことができます。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 電話機はリンクをチェックします。 `pending` または `used` ステータスと有効期限を返します。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 最大 1 MB の PNG 署名を 1 つアップロードします。 `{"ok":true}` を返します。 |
+
+トークンは、電話機が取得する機能全体です。これは 1 回有効で、5 分後に期限切れになり、ドキュメント、ジョブ行、またはユーザー データに到達しません。リンクは 1 つのアップロードを受け入れます。最初に署名を見つけたポーリングで署名が消費されます。 `404` はリンクが存在しなかったことを意味し、`409` はリンクがすでに使用されたことを意味し、`410` はリンクが期限切れになったことを意味します。 PNG 以外のアップロードは `415` を取得し、欠落または無効な画像は `400` を取得し、1 MB を超えるアップロードは `413` を取得します。これらのルートにはルートごとのレート制限が設定されていません。グローバル リミッターは引き続き適用されます。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## ファイルライブラリ {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px の JPEG サムネイルを取得 |
 | `DELETE` | `/api/v1/files` | ファイルとそのバージョンチェーンを一括削除（ボディ: `{ ids: [...] }`） |
 | `POST` | `/api/v1/files/download` | 複数のファイルを 1 つの ZIP でダウンロード（ボディ: `{ ids: [...] }`） |
+| `POST` | `/api/v1/files/restore` | 削除後 1 時間以内に削除済みファイルとそのバージョンチェーンを復元（ボディ: `{ ids: [...] }`） |
 | `POST` | `/api/v1/fetch-urls` | URL ベースのインポートのためにリモート URL をワークスペースに取得 |
 | `POST` | `/api/v1/preview` | ブラウザ互換の WebP プレビューを生成（HEIC/HEIF/RAW 形式向け） |
 | `GET` | `/api/v1/files/:id/preview` | 保存済みの PDF、Office ドキュメント、動画、音声ファイルについて、キャッシュされたまたは生成されたブラウザ互換プレビューをストリーミング |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | ワークスペースから処理済みファイルをダウンロード |
 
 ツールの結果をライブラリに自動保存するには、既存のライブラリファイルを参照する `fileId` をマルチパートフォームフィールドとして含めます。処理結果は新しいバージョンとして保存されます。
+
+## 結果の共有 {#result-sharing}
+
+完成したツールの結果は、パブリック リンクで共有できます。リンクにより `/s/<token>` ページが開きます。このページにはアプリ シェルがなく、アカウントも必要ありません。URL 内のトークンが唯一の資格情報です。トークンは 43 文字の Base64url 値であり、作成時に 1 回返され、SHA-256 ダイジェストとして保存されるため、データベースの読み取りではリンクを再生できません。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 呼び出し元が所有する 1 つの完成した出力へのリンクを作成します。本文 `{jobId,filename,expiresIn,password?}`; `201` は `{id,token,path,expiresAt,passwordProtected,clamped}` を返します |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | リンクを取り消します。取り消されたリンクはすぐに解決を停止します |
+| `GET` | `/api/v1/shares/:token` | Public | リンクのロックが解除されるまでメタデータ、または `{requiresPassword,expiresAt}` を解決します。 |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | パスワードを確認し、時間ごとのブラウザ許可を設定します |
+| `GET` | `/api/v1/shares/:token/content` | Public | プレビュー用のストリームバイト。ラスター画像はインライン、その他のタイプは強制的に添付される |
+| `GET` | `/api/v1/shares/:token/download` | Public | バイトを添付ファイルとしてストリームする |
+
+`expiresIn` は `1h`、`24h`、または `7d` です。有効期限が結果の保存期限を超えることはなく、`clamped: true` は期限によって短縮されたと述べています。オプションのパスワードは 4 ～ 128 文字です。 5 回間違えるとリンクが 15 分間ロックされ、`429` に `Retry-After` で応答します。正しいパスワードを使用すると、リンクの有効期限を上限とする時間単位の許可が設定されます。
+
+Create は、ジョブ、出力、または残りの保持がなくなった場合は `404` で応答し、共有が無効になっている場合は `403` で応答します。これは、すべての訪問者が同じ制限された匿名ユーザーであるインスタンス (#778) と、誰かがサインインするまでオプション認証インスタンス (#132) で発生します。不明、取り消し、期限切れ、スイープされたリンクはすべて `404` で応答しますが、トークンの存在を確認するような別のステータスが返されることはありません。パスワードで保護されたリンクは、`unlock` が成功するまで、コンテンツおよびダウンロード ルートから `401` で応答します。 `unlock` は、パスワードが間違っている場合は `401`、本文が不正な場合は `400`、リンクが無効である場合は `404` で応答します。 Revoke は、欠落リンクまたは外部リンクに対して `404` で応答します。
+
+メタデータ、コンテンツ、およびダウンロード ルートは、`Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff`、および `X-Robots-Tag: noindex, nofollow` を送信します。 `/s/<token>` ページでは、`robots` および `referrer` メタ タグも設定します。ルートごとのレート制限は設定されていないため、グローバル リミッターが適用されます。
+
 
 ## API キー管理 {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 現在のユーザーの環境設定を `{ "preferences": { ... } }` として取得 |
 | `PUT` | `/api/v1/preferences` | 現在のユーザーの 1 つ以上の環境設定キーをアップサート |
+
+## 保存されたツールプリセット {#saved-tool-presets}
+
+プリセットは 1 つのツールの 1 つの名前付き設定オブジェクトであり、ファイル ライブラリのようにスコープが設定されています。ユーザーは自分の行を表示および変更し、`files:all` はすべての所有者に届きます。ツール ページはその設定を保存し、同じフォームに再度読み込みます。そのため、`settings` はツール リクエストが受け入れるのと同じ JSON オブジェクトです。 16 KB に制限されています。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 1 つのツールのユーザーのプリセットを最新のものから順にリストします。 |
+| `POST` | `/api/v1/tool-presets` | Auth | `{toolId,name,settings}` を保存し、`201` で `{preset}` を返します |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | プリセットの名前を変更するか、その設定を置き換えるか、あるいはその両方を行います |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | プリセットを削除して `{ok:true}` を返す |
+
+名前はユーザーおよびツールごとに一意です。重複したものは `409` に `CONFLICT` で応答します。欠落しているプリセット、外部のプリセット、またはすでに削除されているプリセットは、`404` で `NOT_FOUND` を返しますが、`403` は返しません。検証では、不明なツール ID、空白または 80 文字を超える名前、`400` および `VALIDATION_ERROR` を含む非オブジェクトまたは 16 KB を超える設定ペイロードは拒否されます。これらのルートはグローバル リミッターを使用し、ルートごとの制限は設定しません。
+
 
 ## ロール {#roles}
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chmod } from "node:fs/promises";
 import { join } from "node:path";
+import AdmZip from "adm-zip";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
@@ -675,6 +676,138 @@ describe("GDPR purge role hierarchy", () => {
     },
   );
 
+  it("exports preferences, pipelines, presets and library files for the target user only (#6119)", async () => {
+    const fileStorage = await import("../../../apps/api/src/lib/file-storage.js");
+    const { gdprExportJob } = await import("../../../apps/api/src/jobs/gdpr-export.js");
+    const { getObjectBuffer } = await import("../../../apps/api/src/lib/object-storage.js");
+    const targetId = await createTarget("user");
+    const otherId = await createTarget("user");
+    const exportJobId = randomUUID();
+    const targetFileId = randomUUID();
+    const targetPipelineId = randomUUID();
+    const otherPipelineId = randomUUID();
+    const targetPresetId = randomUUID();
+    const otherPresetId = randomUUID();
+    const targetStored = await fileStorage.saveFile(Buffer.from("target bytes"), "target.txt");
+    const otherStored = await fileStorage.saveFile(Buffer.from("other bytes"), "other.txt");
+
+    try {
+      await db.insert(schema.userFiles).values([
+        {
+          id: targetFileId,
+          userId: targetId,
+          originalName: "target.txt",
+          storedName: targetStored,
+          mimeType: "text/plain",
+          size: 12,
+        },
+        {
+          id: randomUUID(),
+          userId: otherId,
+          originalName: "other.txt",
+          storedName: otherStored,
+          mimeType: "text/plain",
+          size: 11,
+        },
+      ]);
+      await db.insert(schema.userPreferences).values([
+        { userId: targetId, key: "theme", value: { mode: "dark" } },
+        { userId: otherId, key: "theme", value: { mode: "light" } },
+      ]);
+      await db.insert(schema.pipelines).values([
+        {
+          id: targetPipelineId,
+          userId: targetId,
+          name: "Target pipeline",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+        {
+          id: otherPipelineId,
+          userId: otherId,
+          name: "Other pipeline",
+          steps: [{ toolId: "resize", settings: { width: 200 } }],
+        },
+      ]);
+      await db.insert(schema.toolPresets).values([
+        {
+          id: targetPresetId,
+          userId: targetId,
+          toolId: "resize",
+          name: "Target preset",
+          settings: { width: 100 },
+        },
+        {
+          id: otherPresetId,
+          userId: otherId,
+          toolId: "resize",
+          name: "Other preset",
+          settings: { width: 200 },
+        },
+      ]);
+      await db.insert(schema.jobs).values({
+        id: exportJobId,
+        userId: targetId,
+        toolId: "gdpr-export",
+        pool: "system",
+        type: "system",
+        status: "queued",
+      });
+
+      await expect(gdprExportJob(targetId, exportJobId)).resolves.toEqual({
+        outputRef: `outputs/${exportJobId}/gdpr-export.zip`,
+      });
+
+      const zip = new AdmZip(await getObjectBuffer(`outputs/${exportJobId}/gdpr-export.zip`));
+      const preferences = JSON.parse(zip.readAsText("preferences.json"));
+      const pipelines = JSON.parse(zip.readAsText("pipelines.json"));
+      const presets = JSON.parse(zip.readAsText("presets.json"));
+      const files = JSON.parse(zip.readAsText("files.json"));
+
+      expect(preferences).toHaveLength(1);
+      expect(preferences[0]).toMatchObject({
+        userId: targetId,
+        key: "theme",
+        value: { mode: "dark" },
+      });
+      expect(pipelines).toHaveLength(1);
+      expect(pipelines[0]).toMatchObject({
+        id: targetPipelineId,
+        userId: targetId,
+        name: "Target pipeline",
+      });
+      expect(pipelines[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(presets).toHaveLength(1);
+      expect(presets[0]).toMatchObject({
+        id: targetPresetId,
+        userId: targetId,
+        name: "Target preset",
+      });
+      expect(presets[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(presets[0].updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(files.map((file: { userId: string }) => file.userId)).toEqual([targetId]);
+      expect(zip.readAsText(`library-files/${targetFileId}_target.txt`)).toBe("target bytes");
+
+      // Nothing from the second account may cross into the archive.
+      const sections = ["preferences.json", "pipelines.json", "presets.json", "files.json"].map(
+        (name) => zip.readAsText(name),
+      );
+      const archiveText = sections.join("\n");
+      expect(archiveText).not.toContain(otherId);
+      expect(archiveText).not.toContain(otherPipelineId);
+      expect(archiveText).not.toContain(otherPresetId);
+      expect(archiveText).not.toContain("Other pipeline");
+      expect(archiveText).not.toContain("Other preset");
+      expect(archiveText).not.toContain("other.txt");
+    } finally {
+      await deletePrefix(`outputs/${exportJobId}/`).catch(() => {});
+      await fileStorage.deleteStoredFile(targetStored).catch(() => {});
+      await fileStorage.deleteStoredFile(otherStored).catch(() => {});
+      await db.delete(schema.jobs).where(eq(schema.jobs.id, exportJobId));
+      await db.delete(schema.users).where(eq(schema.users.id, targetId));
+      await db.delete(schema.users).where(eq(schema.users.id, otherId));
+    }
+  });
+
   it("does not write an export archive after its jobs row has been deleted (#1496)", async () => {
     const { gdprExportJob } = await import("../../../apps/api/src/jobs/gdpr-export.js");
     const targetId = await createTarget("user");
@@ -874,7 +1007,7 @@ describe("GDPR purge role hierarchy", () => {
     activeEnv.GDPR_EXPORT_TIMEOUT_MS = 100;
 
     // Hold the 100ms export deadline open until execution enters readStoredFile
-    // so the four initial Postgres metadata queries and archiver setup cannot
+    // so the seven initial Postgres metadata queries and archiver setup cannot
     // consume the budget under container or worker contention (#3093).
     const realTimeout = AbortSignal.timeout.bind(AbortSignal);
     let timeoutController: AbortController | undefined;

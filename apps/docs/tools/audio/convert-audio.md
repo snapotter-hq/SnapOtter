@@ -20,7 +20,7 @@ Accepts multipart form data with an audio file and a JSON `settings` field.
 | mode | string | No | `"bitrate"` | Conversion mode: `bitrate` or `targetSize` |
 | bitrateKbps | integer | No | `192` | Output bitrate in kbps (32 to 320). Used when mode is `bitrate` |
 | targetSizeKb | number | No | - | Target file size in KB (1 KB = 1000 bytes). Required when mode is `targetSize`. Only `mp3` and `m4a` can honour it |
-| sampleRate | integer | No | source rate | Output sample rate in Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, or `96000`. Omit to keep the source rate |
+| sampleRate | integer | No | source rate | Output sample rate in Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, or `96000`. 96000 is available for formats other than mp3; mp3 tops out at 48000. Omit to keep the source rate |
 
 ## Example Request {#example-request}
 

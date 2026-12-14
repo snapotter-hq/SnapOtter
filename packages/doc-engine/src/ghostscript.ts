@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveGs } from "./binaries.js";
 
 export type PdfCompressionPreset = "screen" | "ebook" | "printer";

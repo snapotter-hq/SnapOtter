@@ -49,6 +49,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
 
   // Utilities
   info: "no-comparison",
+  "alt-text": "no-comparison",
   compare: "before-after",
   "find-duplicates": "custom-results",
   "color-palette": "no-comparison",
@@ -63,6 +64,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   collage: "no-dropzone",
   stitch: "no-comparison",
   split: "interactive-split",
+  "multi-photo-extract": "no-comparison",
   border: "live-preview",
   beautify: "live-preview",
   "circle-crop": "live-preview",
@@ -128,6 +130,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "crop-video": "media-player",
   "rotate-video": "media-player",
   "change-fps": "media-player",
+  "interpolate-video": "media-player",
   "video-color": "media-player",
   "video-speed": "media-player",
   "reverse-video": "media-player",
@@ -167,6 +170,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "trim-audio": "media-player",
   "volume-adjust": "media-player",
   "waveform-image": "no-comparison",
+  "waveform-to-audio": "media-player",
 
   // PDF & Document tools
   "convert-document": "no-comparison",
@@ -184,6 +188,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "multi-tool-pdf": "document",
   "protect-pdf": "no-comparison",
   "unlock-pdf": "document",
+  "unlock-office": "no-comparison",
   "repair-pdf": "document",
   "crop-pdf": "document",
   "resize-pdf-pages": "document",
@@ -207,6 +212,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "powerpoint-to-pdf": "document",
   "html-to-pdf": "document",
   "markdown-to-docx": "no-comparison",
+  "docx-to-markdown": "no-comparison",
   "markdown-to-html": "no-comparison",
   "markdown-to-pdf": "document",
   "epub-convert": "no-comparison",

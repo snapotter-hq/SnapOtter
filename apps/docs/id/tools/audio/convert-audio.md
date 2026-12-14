@@ -1,8 +1,8 @@
 ---
 description: "Konversi audio antara format MP3, WAV, OGG, FLAC, dan M4A, atau ke ukuran file target."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: f3dcbd035f8a
+i18n_output_hash: bc4f6b2b4e27
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Menerima data formulir multipart dengan file audio dan bidang JSON `settings`.
 | mode | string | Tidak | `"bitrate"` | Mode konversi: `bitrate` atau `targetSize` |
 | bitrateKbps | integer | Tidak | `192` | Bitrate output dalam kbps (32 hingga 320). Dipakai saat mode `bitrate` |
 | targetSizeKb | number | Tidak | - | Ukuran file target dalam KB (1 KB = 1000 byte). Wajib saat mode `targetSize`. Hanya `mp3` dan `m4a` yang dapat memenuhinya |
-| sampleRate | integer | Tidak | laju sumber | Laju sampel output dalam Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, atau `96000`. Kosongkan untuk mempertahankan laju sumber |
+| sampleRate | integer | Tidak | laju sumber | Laju sampel output dalam Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, atau `96000`. 96000 tersedia untuk format selain mp3; mp3 maksimal 48000. Kosongkan untuk mempertahankan laju sumber |
 
 ## Contoh Permintaan {#example-request}
 

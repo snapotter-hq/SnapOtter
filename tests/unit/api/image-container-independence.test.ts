@@ -192,6 +192,7 @@ const NOT_RUNNABLE: Record<string, string> = {
   "image-dpi":
     "refuses GIF and WebP on purpose: only PNG, JPEG and TIFF can carry a print resolution",
   split: "registered, but answers with a ZIP of tiles rather than one image",
+  "multi-photo-extract": "registered, but answers with a ZIP of crops rather than one image",
   histogram: "v2-only contract: no single-buffer process to call",
   "lqip-placeholder": "v2-only contract: no single-buffer process to call",
   "sprite-sheet": "v2-only contract: no single-buffer process to call",

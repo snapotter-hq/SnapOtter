@@ -62,9 +62,9 @@ export function parseCsvWithHeader(text: string): ParseResult<Record<string, unk
     if (!field.startsWith(SENTINEL_PREFIX) || names.has(field)) continue;
 
     // Reverse the sentinel back to the original reserved keyword it represents
-    const originalReserved = Array.from(SENTINELS.keys()).find((k) =>
-      field.startsWith(SENTINELS.get(k)!),
-    );
+    const originalReserved = [...SENTINELS.entries()].find(([, sentinel]) =>
+      field.startsWith(sentinel),
+    )?.[0];
     if (!originalReserved) continue; // Should not happen
 
     let name: string;

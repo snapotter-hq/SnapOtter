@@ -1,9 +1,9 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_hash_version: 2
-i18n_output_hash: 3142bf149e9b
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: ad97820b2239
+i18n_hash_version: 2
 ---
 
 # مرجع REST API {#rest-api-reference}
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
 
-يعيد `GET /api/v1/config/auth` القيمتين `authEnabled` و`ssoEnforced` على كل مثيل. تضيف OIDC المفاتيح `oidcEnabled` و`oidcProviderName` (بقيمة null عند عدم التعيين) و`oidcLoginUrl` فقط عند تفعيل OIDC. تضيف SAML المفاتيح `samlEnabled` و`samlProviderName` و`samlLoginUrl` فقط عند تفعيل SAML وترخيصه. يكون `defaultCredentialsActive` موجودًا فقط عند تفعيل المصادقة. تبقى قيمة `ssoEnforced` هي false ما لم يكن المثيل مرخّصًا لفرض SSO.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. في وضع SSO فقط تكون `authMode` بقيمة `sso`، ويبيّن `breakGlassActive` ما إذا كانت نافذة الاسترداد المحلية المحدودة زمنيًا مفتوحة.
 
 ### الأذونات {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `resize` | تغيير الحجم | `width`، `height`، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، `preset` (23 معرّف لوحة لوسائل التواصل الاجتماعي)، `background` (لون حشو hex لوضع contain) |
+| `resize` | تغيير الحجم | `width`، `height` (بالبكسل، أو حجم فيزيائي عندما تكون `unit` هي `cm`/`mm`/`in`)، `unit` (`px`/`cm`/`mm`/`in`)، `dpi` (1-2400، الافتراضي 300)، `fit` (cover/contain/fill/inside/outside)، `percentage`، `withoutEnlargement`، `preset` (23 معرّف لوحة لوسائل التواصل الاجتماعي)، `background` (لون حشو hex لوضع contain) |
 | `crop` | قص | `left`، `top`، `width`، `height`، `unit` (px/percent) |
 | `document-scanner` | مسح مستند | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | تدوير وقلب | `angle`، `horizontal` (منطقي)، `vertical` (منطقي)، `transparent` (منطقي؛ PNG/WebP/AVIF/TIFF/JXL فقط، وتبقى JPEG/GIF سوداء) |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | تحسين الصورة | قائم على التحليل | `mode` (auto/exposure/contrast/color/sharpness)، `strength` |
 | `enhance-faces` | تحسين الوجه | GFPGAN / CodeFormer | `model` (gfpgan/codeformer)، `strength`، `sensitivity`، `centerFace` |
 | `colorize` | التلوين بالذكاء الاصطناعي | DDColor | `intensity`، `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | إزالة الضوضاء | إزالة ضوضاء متدرجة | `tier` (quick/balanced/quality/maximum)، `strength`، `detailPreservation`، `colorNoise`، `format`، `quality` |
 | `red-eye-removal` | إزالة العين الحمراء | معالم الوجه + تحليل اللون | `sensitivity`، `strength` |
 | `restore-photo` | ترميم الصور | خط معالجة متعدد الخطوات | `mode` (auto/light/heavy)، `scratchRemoval`، `faceEnhancement`، `fidelity`، `denoise`، `denoiseStrength`، `colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | كولاج / شبكة | `template`، `gap`، `backgroundColor`، `borderRadius` - متعدد الملفات |
 | `stitch` | خياطة / دمج | `direction` (horizontal/vertical/grid)، `gap`، `backgroundColor`، `alignment` - متعدد الملفات |
 | `split` | تقسيم الصورة | `mode` (grid/rows/cols)، `rows`، `cols`، `tileWidth`، `tileHeight` |
+| `multi-photo-extract` | استخراج الصور | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | حدود وإطار | `width`، `color`، `style` (solid/gradient/pattern)، `borderRadius`، `padding`، `shadow` |
 | `beautify` | تجميل لقطة الشاشة | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent)، `gradientStops`، `padding`، `borderRadius`، `shadowPreset`، `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...)، `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt)، `watermarkText`، `outputFormat` |
 | `circle-crop` | قص دائري | `zoom` (1-5)، `offsetX`، `offsetY`، `borderWidth`، `borderColor`، `background` (transparent/hex)، `outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | قص إطار الفيديو | `width`، `height`، `x`، `y` |
 | `rotate-video` | تدوير الفيديو | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | تغيير FPS | `fps` (1-120) |
+| `interpolate-video` | استيفاء الفيديو | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | لون الفيديو | `brightness`، `contrast`، `saturation`، `gamma` |
 | `video-speed` | سرعة الفيديو | `factor` (0.25-4)، `keepPitch` (منطقي) |
 | `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق افتراضيًا؛ `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | معرّف الأداة | الاسم | الإعدادات الرئيسية |
 |---------|------|-------------|
-| `convert-audio` | تحويل الصوت | `format` (mp3/wav/ogg/flac/m4a)، `mode` (bitrate/targetSize)، `bitrateKbps` (32-320)، `targetSizeKb` |
+| `convert-audio` | تحويل الصوت | `format` (mp3/wav/ogg/flac/m4a)، `mode` (bitrate/targetSize)، `bitrateKbps` (32-320)، `targetSizeKb`، `sampleRate` |
 | `trim-audio` | قص الصوت | `mode` (range/ends)، `startS`، `endS`، `cutStartS`، `cutEndS` |
 | `volume-adjust` | ضبط مستوى الصوت | `gainDb` (-30 إلى 30) |
 | `normalize-audio` | تسوية الصوت | - (EBU R128، -16 LUFS) |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | تقسيم الصوت | `mode` (time/parts/silence)، `segmentS`، `parts`، `thresholdDb`، `minSilenceS` |
 | `ringtone-maker` | صانع النغمات | `startS`، `durationS` (1-30) |
 | `waveform-image` | صورة الموجة الصوتية | `width`، `height`، `color` (hex) |
+| `waveform-to-audio` | تحويل الموجة الصوتية إلى صوت | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | البيانات الوصفية للصوت | `strip` (منطقي)، `title`، `artist`، `album` |
 | `transcribe-audio` | نسخ الصوت (ذكاء اصطناعي) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi)، `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | تحويل جدول بيانات | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel إلى PDF | - |
 | `word-to-pdf` | Word إلى PDF | - |
+| `unlock-office` | فتح قفل ملفات Office | `password` (اختياري) |
 | `powerpoint-to-pdf` | PowerPoint إلى PDF | - |
 | `html-to-pdf` | HTML إلى PDF | - (الموارد البعيدة مُعطَّلة) |
+| `docx-to-markdown` | Word إلى Markdown | - (ملف ZIP عندما يحتوي المستند على صور) |
 | `markdown-to-docx` | Markdown إلى Word | - |
 | `markdown-to-html` | Markdown إلى HTML | - |
 | `markdown-to-pdf` | Markdown إلى PDF | - (الموارد البعيدة مُعطَّلة) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+عند إلغاء دفعة بعد اكتمال بعض الملفات، يحزم العامل الملفات المكتملة ويغلق التدفق بإطار نهائي `status: "completed"` يحمل ملف ZIP الجزئي في `result`. وتُقرأ المهمة نفسها عبر `GET /api/v1/jobs/:jobId` بحالة `status: "canceled"`. هذا الاختلاف مقصود: يعيد التدفق استخدام مفردات الاكتمال كي يتمكن العملاء الذين ينتظرون نتيجة نهائية من تنزيل ما أُنتج، بينما نقطة نهاية المهام هي المكان الوحيد للتمييز بين دفعة أُلغيت وأخرى اكتملت بالكامل. تعامل مع إطار `completed` على أنه «انتهى، نزّل `result` إن وُجد» وليس «اكتملت كل الملفات».
+
 يمكنك طلب إلغاء مهمة مُدرجة في طابور أو قيد التشغيل باستخدام `POST /api/v1/jobs/:jobId/cancel`. الاستجابة هي `{"canceled":true|false}`.
 
 ### حالة المهمة {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-قيمة `status` هي إحدى القيم `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. تتضمن المهمة الفاشلة `error.message`، و`error.code` عند توفره. قد تحمل المهمة الملغاة مع ذلك `result` جزئيًا، مثل ملف ZIP للملفات التي اكتملت، لذا اقرأ `result` كلما كان موجودًا.
+قيمة `status` هي إحدى القيم `queued` أو `processing` أو `completed` أو `failed` أو `canceled`. تتضمن المهمة الفاشلة `error.message`، و`error.code` عند توفره. قد تحمل المهمة الملغاة مع ذلك `result` جزئيًا، مثل ملف ZIP للملفات التي اكتملت، لذا اقرأ `result` كلما كان موجودًا. يعرض تدفق التقدم المهمة نفسها بحالة `status: "completed"` مع النتيجة نفسها `result` (انظر [تتبع التقدم](#progress-tracking))، لذا اقرأ `status` هنا وليس من التدفق عندما تحتاج إلى معرفة ما إذا أُلغيت الدفعة.
+
+## تسليم التوقيع {#signature-handoff}
+
+يمكن للأداة `sign-pdf` أن تأخذ توقيعًا من الهاتف. قم بإنشاء جلسة تسليم لمهمة التوقيع، وقم بعرض `/sign/<token>` كرمز QR، واستقصاء حتى يقوم الهاتف بتحميل ملف PNG. تحتاج مسارات سطح المكتب إلى رمز الجلسة؛ يأخذ المساران العامان رمز التسليم فقط.
+
+| الطريقة | المسار | الوصول | الوصف |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | مصادَق | قم بإنشاء جلسة من `jobId`. إرجاع معرف الجلسة والرمز المميز ومسار الهاتف المحمول وانتهاء الصلاحية بـ `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | مصادَق | تحقق من الجلسة. إرجاع حالة `pending`، أو `ready` مع التوقيع. يمكن فقط للمنشئ الذي يتحقق من نفس الوظيفة قراءتها. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | عام | يقوم الهاتف بالتحقق من الارتباط. إرجاع الحالة `pending` أو `used` وانتهاء الصلاحية. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | عام | قم بتحميل توقيع PNG واحد، بحجم يصل إلى 1 ميجابايت. إرجاع `{"ok":true}`. |
+
+الرمز المميز هو القدرة الكاملة التي يحصل عليها الهاتف. وهي صالحة مرة واحدة، وتنتهي بعد خمس دقائق، ولا تصل إلى أي مستند أو صف مهمة أو بيانات مستخدم. رابط يقبل تحميل واحد. الاستطلاع الأول الذي يجد التوقيع يستهلكه. `404` يعني أن الرابط لم يكن موجودًا على الإطلاق، و`409` يعني أنه تم استخدامه بالفعل، و`410` يعني أن صلاحيته انتهت. يحصل التحميل بصيغة غير PNG على `415`، والصورة المفقودة أو غير الصالحة تحصل على `400`، أما التحميل الذي يزيد حجمه عن 1 ميغابايت فيحصل على `413`. لا تحدد هذه المسارات حدًا للسعر لكل مسار؛ لا يزال المحدد العالمي ساريًا.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## مكتبة الملفات {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | الحصول على صورة مصغرة JPEG بحجم 300 بكسل |
 | `DELETE` | `/api/v1/files` | حذف جماعي للملفات وسلاسل إصداراتها (النص: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | تنزيل عدة ملفات في ملف ZIP واحد (النص: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | استعادة الملفات المحذوفة وسلاسل إصداراتها خلال ساعة من الحذف (النص: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | جلب عناوين URL بعيدة إلى مساحة العمل للاستيراد المستند إلى URL |
 | `POST` | `/api/v1/preview` | إنشاء معاينة WebP متوافقة مع المتصفح (لصيغ HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | بث معاينة مخزَّنة مؤقتًا أو مُنشأة ومتوافقة مع المتصفح لملف PDF أو مستند Office أو فيديو أو صوت محفوظ |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | تنزيل ملف مُعالَج من مساحة عمل |
 
 لحفظ نتيجة أداة تلقائيًا في المكتبة، ضمّن `fileId` كحقل نموذج multipart يشير إلى ملف موجود في المكتبة. ستُحفظ النتيجة المُعالَجة كإصدار جديد.
+
+## مشاركة النتائج {#result-sharing}
+
+يمكن مشاركة نتيجة الأداة النهائية باستخدام رابط عام. يفتح الرابط صفحة `/s/<token>`، التي لا تحتوي على غلاف تطبيق ولا تحتاج إلى حساب: الرمز المميز في عنوان URL هو بيانات الاعتماد الوحيدة. الرموز المميزة هي قيم base64url مكونة من 43 حرفًا، ويتم إرجاعها مرة واحدة عند الإنشاء وتخزينها كملخصات SHA-256، لذلك لا يمكن لقاعدة البيانات المقروءة إعادة تشغيل الرابط.
+
+| الطريقة | المسار | الوصول | الوصف |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | مصادَق | قم بإنشاء رابط لمخرج نهائي واحد يمتلكه المتصل. الجسم `{jobId,filename,expiresIn,password?}`؛ `201` يُرجع `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | مصادَق | إلغاء الارتباط. يتوقف الارتباط الذي تم إبطاله عن الحل فورًا |
+| `GET` | `/api/v1/shares/:token` | عام | قم بحل البيانات التعريفية، أو `{requiresPassword,expiresAt}` حتى يتم إلغاء قفل الرابط |
+| `POST` | `/api/v1/shares/:token/unlock` | عام | تحقق من كلمة المرور وقم بتعيين منحة متصفح كل ساعة |
+| `GET` | `/api/v1/shares/:token/content` | عام | دفق البايتات للمعاينة. الصور النقطية مضمنة، أما الأنواع الأخرى فتُفرض على المرفقات |
+| `GET` | `/api/v1/shares/:token/download` | عام | دفق البايتات كمرفق |
+
+`expiresIn` هو `1h` أو `24h` أو `7d`. لا يتجاوز انتهاء الصلاحية أبدًا الموعد النهائي للاحتفاظ بالنتيجة، ويقول `clamped: true` إن الموعد النهائي قد أدى إلى تقصيره. تتكون كلمة المرور الاختيارية من 4 إلى 128 حرفًا. خمس محاولات خاطئة لقفل الرابط لمدة خمسة عشر دقيقة والإجابة على `429` بـ `Retry-After`؛ كلمة المرور الصحيحة تحدد منحة كل ساعة محددة بانتهاء صلاحية الرابط.
+
+قم بإنشاء استجابات باستخدام `404` عند انتهاء المهمة أو المخرجات أو الاحتفاظ المتبقي، و`403` عند تعطيل المشاركة. يحدث ذلك في مثيل يكون كل زائر فيه هو نفس المستخدم المجهول المقيد (#778)، وفي مثيلات المصادقة الاختيارية حتى يقوم شخص ما بتسجيل الدخول (#132). تستجيب الروابط غير المعروفة، والمُلغاة، ومنتهية الصلاحية، والمكتسحة جميعها بـ `404`، ولا توجد حالة مختلفة أبدًا من شأنها تأكيد وجود الرمز المميز. يستجيب الرابط المحمي بكلمة مرور بـ `401` من مسارات المحتوى والتنزيل حتى ينجح `unlock`. يستجيب `unlock` بـ `401` لكلمة مرور خاطئة، و`400` للنص المشوه، و`404` للارتباط الميت. يستجيب الإلغاء بـ `404` للارتباط المفقود أو الأجنبي.
+
+ترسل بيانات التعريف والمحتوى ومسارات التنزيل `Cache-Control: private, no-store` و`Referrer-Policy: no-referrer` و`X-Content-Type-Options: nosniff` و`X-Robots-Tag: noindex, nofollow`. تقوم صفحة `/s/<token>` أيضًا بتعيين العلامات الوصفية `robots` و`referrer`. لم يتم تعيين حد للسعر لكل مسار، لذلك يتم تطبيق المحدد العالمي.
+
 
 ## إدارة مفاتيح API {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | الحصول على تفضيلات المستخدم الحالي كـ `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | إدراج أو تحديث مفتاح تفضيل واحد أو أكثر للمستخدم الحالي |
+
+## الإعدادات المسبقة للأداة المحفوظة {#saved-tool-presets}
+
+الإعداد المسبق هو كائن إعدادات مسمى لأداة واحدة، يتم تحديد نطاقه مثل مكتبة الملفات: يرى المستخدمون الصفوف الخاصة بهم ويغيرونها، ويصل `files:all` إلى كل مالك. تقوم صفحة الأداة بحفظ الإعدادات الموجودة بها وتحميلها مرة أخرى في نفس النموذج، لذا فإن `settings` هو نفس كائن JSON الذي يقبله طلب الأداة. يقتصر على 16 كيلو بايت.
+
+| الطريقة | المسار | الوصول | الوصف |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | مصادَق | قم بإدراج الإعدادات المسبقة للمستخدم لأداة واحدة، الأحدث أولاً |
+| `POST` | `/api/v1/tool-presets` | مصادَق | احفظ `{toolId,name,settings}` وأعد `{preset}` باستخدام `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | مصادَق | قم بإعادة تسمية الإعداد المسبق أو استبدال إعداداته أو كليهما |
+| `DELETE` | `/api/v1/tool-presets/:id` | مصادَق | حذف إعداد مسبق وإرجاع `{ok:true}` |
+
+الأسماء فريدة لكل مستخدم وأداة؛ إجابات مكررة `409` مع `CONFLICT`. الإجابات المفقودة أو الأجنبية أو المحذوفة مسبقًا `404` مع `NOT_FOUND`، أبدًا `403`. ترفض عملية التحقق من الصحة معرف أداة غير معروف، واسمًا فارغًا أو أكثر من 80 حرفًا، وحمولة إعدادات غير كائنية أو أكثر من 16 كيلوبايت مع `400` و`VALIDATION_ERROR`. تستخدم هذه المسارات المحدد العالمي ولا تحدد أي حد لكل مسار.
+
 
 ## الأدوار {#roles}
 

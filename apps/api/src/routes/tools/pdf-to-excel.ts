@@ -5,9 +5,9 @@ import { pdfTablesPy, qpdfPageCount } from "@snapotter/doc-engine";
 import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
-import Papa from "papaparse";
 import { z } from "zod";
 import { sheetsToXlsx, type XlsxSheet } from "../../lib/csv-to-xlsx.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { noTextLayerError } from "../../lib/no-text-layer.js";
 import { parsePageSpec } from "../../lib/page-spec.js";
 import { InputValidationError } from "../../modality/contract.js";
@@ -70,7 +70,7 @@ export function nameSheets(
 
 /** Quote cells so a comma or quote inside one can't shift the columns. */
 export function rowsToCsv(rows: string[][]): string {
-  return Papa.unparse(rows, { newline: "\n" });
+  return unparseCsv(rows, { newline: "\n" });
 }
 
 async function zipCsvs(sheets: readonly Sheet[], scratchDir: string, zipPath: string) {

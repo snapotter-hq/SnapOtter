@@ -12,6 +12,11 @@ PGBIN=/usr/lib/postgresql/17/bin
 INSTALLED_MAJOR=17
 TMP=/data/postgres.bootstrapping   # same filesystem as PGDATA so the mv is atomic
 
+# An unsupported filesystem fails deep inside initdb with a message that never
+# names the cause or the way out. Check it first, on every boot, so a data
+# directory that appeared on a network mount is refused before it is written.
+check_pgdata_filesystem "$PGDATA" || exit 1
+
 # Clean any interrupted previous bootstrap.
 rm -rf "$TMP"
 

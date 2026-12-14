@@ -1,8 +1,8 @@
 import { XMLParser } from "fast-xml-parser";
 import type { FastifyInstance } from "fastify";
-import Papa from "papaparse";
 import { z } from "zod";
 import { assertConversionInputSize } from "../../lib/conversion-input.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { assertWellFormedXml } from "../../lib/well-formed-xml.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -117,7 +117,7 @@ export function registerXmlToCsv(app: FastifyInstance) {
       // Papa.unparse derives columns from the first row only; pass the union of
       // all keys so heterogeneous records don't silently drop columns.
       const columns = Array.from(new Set(flattened.flatMap((row) => Object.keys(row))));
-      const csv = Papa.unparse(flattened, { columns });
+      const csv = unparseCsv(flattened, { columns });
 
       return {
         buffer: Buffer.from(csv, "utf8"),

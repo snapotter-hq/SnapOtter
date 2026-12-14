@@ -2,7 +2,8 @@
  * apps/docs/api/rest.md described the progress stream as public, never said
  * the default admin must change its password before the API works, and had no
  * section for GET /api/v1/jobs/:jobId (#4391). Pin the corrected English and
- * every translated copy, including fresh i18n hashes with human provenance.
+ * every translated copy, including fresh i18n hashes with either provenance
+ * (a documented --refresh-stale batch stamps `machine`, #6080).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -125,7 +126,7 @@ describe("REST guide: first login, progress access, job status (#4391)", () => {
       const loaded = await docsAdapter.load(locale);
       const entry = loaded.get("api/rest.md");
       expect(entry?.text).toBeTruthy();
-      expect(entry?.provenance).toBe("human");
+      expect(["human", "machine"]).toContain(entry?.provenance);
       expect(entry?.sourceHash).toBe(expectedSourceHash);
       expect(entry?.outputHash).toBe(hash(entry?.text as string));
       expect(entry?.stale).toBe(false);

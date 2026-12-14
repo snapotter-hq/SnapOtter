@@ -270,3 +270,50 @@ describe("Resize original dimensions (#5448)", () => {
     expect(screen.getByLabelText(copy.heightPx)).toHaveAttribute("placeholder", copy.auto);
   });
 });
+
+describe("Resize physical units (#1063)", () => {
+  it("sends cm dimensions with the DPI and shows the computed pixel size", () => {
+    open(<ResizeSettings />);
+
+    fireEvent.change(screen.getByLabelText(copy.unit), { target: { value: "cm" } });
+    fireEvent.change(screen.getByLabelText("Width (cm)"), { target: { value: "3.5" } });
+    fireEvent.change(screen.getByLabelText("Height (cm)"), { target: { value: "4.5" } });
+
+    expect(screen.getByText("Output: 413 x 531 px at 300 DPI")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("resize-submit"));
+    expect(processFiles).toHaveBeenCalledTimes(1);
+    expect(processFiles.mock.calls[0][1]).toMatchObject({
+      width: 3.5,
+      height: 4.5,
+      unit: "cm",
+      dpi: 300,
+      fit: "contain",
+    });
+  });
+
+  it("keeps a pixel request free of unit and dpi keys", () => {
+    open(<ResizeSettings />);
+
+    fireEvent.change(screen.getByLabelText(copy.widthPx), { target: { value: "320" } });
+    fireEvent.change(screen.getByLabelText(copy.heightPx), { target: { value: "200" } });
+    fireEvent.click(screen.getByTestId("resize-submit"));
+
+    const payload = processFiles.mock.calls[0][1];
+    expect(payload).toMatchObject({ width: 320, height: 200 });
+    expect(payload).not.toHaveProperty("unit");
+    expect(payload).not.toHaveProperty("dpi");
+  });
+
+  it("blocks submit when the physical size converts past the pixel ceiling", () => {
+    open(<ResizeSettings />);
+
+    fireEvent.change(screen.getByLabelText(copy.unit), { target: { value: "in" } });
+    fireEvent.change(screen.getByLabelText("Width (in)"), { target: { value: "100" } });
+
+    expect(screen.getByTestId("resize-submit")).toBeDisabled();
+    expect(
+      screen.getByText(copy.maxDimensionExceeded.replace("{max}", "16383")),
+    ).toBeInTheDocument();
+  });
+});

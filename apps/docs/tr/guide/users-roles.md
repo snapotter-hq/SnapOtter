@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'da kullanıcıları, yerleşik ve özel rolleri, izinleri, API anahtarlarını, ekipleri, oturumları ve denetim günlüğünü yönetin."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 0a479ec7eae3
+i18n_output_hash: 3f173226048e
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Kullanıcılar birkaç yöntemle kimlik doğrulaması yapabilir:
 
 ### Kimlik doğrulamayı devre dışı bırakma {#disabling-authentication}
 
-Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda, tüm istekler için `admin` rolüne sahip yapay bir anonim kullanıcı kullanılır. Giriş gerekmez.
+Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda her istek, rolü `ANONYMOUS_ROLE` değerinden gelen (varsayılan `admin`) yapay bir anonim kullanıcı olarak çalışır. Herkese açık bir örnek için `user` gibi kısıtlı bir rol ayarlayın: ziyaretçiler araçları çalıştırabilir, ancak paylaşılan dosya kitaplığı kapalıdır ve örnek ayarları rolün izinlerine bağlıdır. Her iki durumda da giriş gerekmez.
 
 ::: warning 
-Kimlik doğrulamayı devre dışı bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir ortamlarda kullanın.
+`ANONYMOUS_ROLE` değerini `admin` olarak bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir bir ağda kullanın. Kısıtlı bir rol yine tek bir kimliği paylaşır ve ziyaretçileri ayırt edemez; kitaplık bu yüzden kapalı kalır.
 :::
 
 ## Yerleşik roller {#built-in-roles}
@@ -260,7 +260,7 @@ Eski girdileri otomatik olarak temizlemek için [`AUDIT_RETENTION_DAYS`](/tr/gui
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API anahtarları |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Ayarlar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Dosyalar |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Dosyalar |
 | `TOOL_EXECUTED` | Araçlar (katılımlı) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

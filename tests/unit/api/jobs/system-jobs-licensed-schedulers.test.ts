@@ -18,7 +18,12 @@ function makeQueue(removeImpl?: () => Promise<unknown>) {
 async function loadSystemJobs() {
   vi.resetModules();
   vi.doMock("../../../../apps/api/src/config.js", () => ({
-    env: { CLEANUP_INTERVAL_MINUTES: 15, JOBS_RETENTION_DAYS: 30, AUDIT_RETENTION_DAYS: 90 },
+    env: {
+      CLEANUP_INTERVAL_MINUTES: 15,
+      LIBRARY_ORPHAN_SWEEP_GRACE_HOURS: 24,
+      JOBS_RETENTION_DAYS: 30,
+      AUDIT_RETENTION_DAYS: 90,
+    },
   }));
   vi.doMock("../../../../apps/api/src/db/index.js", () => ({ db: {}, schema: {} }));
   vi.doMock("../../../../apps/api/src/lib/analytics-gate.js", () => ({

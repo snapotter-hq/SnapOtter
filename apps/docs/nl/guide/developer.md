@@ -1,8 +1,8 @@
 ---
 description: "Lokale ontwikkelomgeving opzetten, commando's, codeconventies en hoe je een nieuwe tool aan SnapOtter toevoegt."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: b18de4b9be54
+i18n_output_hash: 1c10454c32eb
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Voeg een `data-testid`-attribuut toe aan je actieknop (zoals hierboven getoond) 
 
 De screenshottests staan nul gewijzigde pixels toe, en een nieuwe tool verandert wat ze renderen: het aantal tools op de startpagina en in de catalogus, een nieuwe kaart in het raster en een eigen pagina waarop `tests/e2e/gui-visual-tools.spec.ts` faalt met "snapshot doesn't exist" totdat die een baseline heeft. Werk de baselines bij in dezelfde PR als de tool, zodat de nachtelijke visuele vergelijking groen blijft.
 
-CI genereert zowel de `linux`- (`ubuntu-latest`) als de `darwin`-baselines (`macos-latest`). Push je branch en start daarop de update:
+CI genereert zowel de `linux`- (`ubuntu-24.04`) als de `darwin`-baselines (`macos-latest`). Push je branch en start daarop de update:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

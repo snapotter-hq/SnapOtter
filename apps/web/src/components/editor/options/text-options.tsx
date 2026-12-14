@@ -4,6 +4,8 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  ArrowDown,
+  ArrowUp,
   Bold,
   Italic,
   Strikethrough,
@@ -14,8 +16,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/stores/editor-store";
-import type { TextAttrs } from "@/types/editor";
+import type { TextAttrs, TextCurve, TextCurveDirection } from "@/types/editor";
 import { ensureFontLoaded, getAllFonts } from "../common/font-loader";
+import { DEFAULT_TEXT_CURVE } from "../common/text-curve";
 
 // ---------------------------------------------------------------------------
 // Default attrs used when no text object is selected (next-text settings)
@@ -252,6 +255,7 @@ export function TextOptions() {
   const hasUnderline = attrs.textDecoration.includes("underline");
   const hasStrikethrough = attrs.textDecoration.includes("line-through");
   const isAreaText = attrs.wrap !== undefined;
+  const curve = attrs.curve;
 
   const toggleBold = () => {
     const current = getSelectedTextAttrs();
@@ -307,6 +311,37 @@ export function TextOptions() {
         wrap: "word",
       });
     }
+  };
+
+  // Curve changes are discrete edits, so each one is an undo step. The numeric
+  // inputs only update (like the other text properties) to keep a drag from
+  // filling the history.
+  //
+  // The commit comes first: zundo snapshots the state as it stood when
+  // `_historyVersion` bumps, so committing after the update would snapshot the
+  // new curve and undo would restore the same thing.
+  const commitCurveChange = (next: TextCurve | undefined) => {
+    if (!getSelectedTextAttrs()) return;
+    useEditorStore.getState().commitHistory({ id: "editText" });
+    updateSelected({ curve: next });
+  };
+
+  const toggleCurve = () => {
+    const current = getSelectedTextAttrs();
+    if (!current) return;
+    commitCurveChange(current.curve ? undefined : { ...DEFAULT_TEXT_CURVE });
+  };
+
+  const setCurveDirection = (direction: TextCurveDirection) => {
+    const current = getSelectedTextAttrs();
+    if (!current?.curve || current.curve.direction === direction) return;
+    commitCurveChange({ ...current.curve, direction });
+  };
+
+  const updateCurve = (partial: Partial<TextCurve>) => {
+    const current = getSelectedTextAttrs();
+    if (!current?.curve) return;
+    updateSelected({ curve: { ...current.curve, ...partial } });
   };
 
   return (
@@ -451,6 +486,86 @@ export function TextOptions() {
       >
         {isAreaText ? t.editor.options.text.area : t.editor.options.text.point}
       </button>
+
+      <div className="h-4 w-px bg-border" />
+
+      {/* Curved text: Konva TextPath along an arc */}
+      <button
+        type="button"
+        data-testid="text-curve-toggle"
+        title={t.editor.options.text.curveHint}
+        aria-label={t.editor.options.text.curve}
+        aria-pressed={curve !== undefined}
+        onClick={toggleCurve}
+        className={cn(
+          "h-7 px-2 rounded border text-xs transition-colors",
+          curve !== undefined
+            ? "bg-primary text-primary-foreground border-primary"
+            : "border-border hover:bg-muted",
+        )}
+      >
+        {t.editor.options.text.curve}
+      </button>
+
+      {curve && (
+        <>
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-muted-foreground">R</span>
+            <NumberInput
+              value={curve.radius}
+              min={10}
+              max={10000}
+              step={10}
+              label={t.editor.options.text.curveRadius}
+              onChange={(v) => updateCurve({ radius: v })}
+              width="w-16"
+            />
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-muted-foreground">°</span>
+            <NumberInput
+              value={curve.angle}
+              min={1}
+              max={360}
+              step={5}
+              label={t.editor.options.text.curveAngle}
+              onChange={(v) => updateCurve({ angle: v })}
+              width="w-14"
+            />
+          </div>
+
+          <div className="flex items-center gap-0.5">
+            <ToggleButton
+              active={curve.direction === "up"}
+              onClick={() => setCurveDirection("up")}
+              label={t.editor.options.text.curveTop}
+            >
+              <ArrowUp size={14} />
+            </ToggleButton>
+            <ToggleButton
+              active={curve.direction === "down"}
+              onClick={() => setCurveDirection("down")}
+              label={t.editor.options.text.curveBottom}
+            >
+              <ArrowDown size={14} />
+            </ToggleButton>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-muted-foreground">S</span>
+            <NumberInput
+              value={curve.startOffset}
+              min={0}
+              max={10000}
+              step={5}
+              label={t.editor.options.text.curveStartOffset}
+              onChange={(v) => updateCurve({ startOffset: v })}
+              width="w-14"
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

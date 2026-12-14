@@ -1,4 +1,13 @@
 export {
+  ALT_TEXT_LENGTHS,
+  ALT_TEXT_STYLES,
+  type AltTextLength,
+  type AltTextOptions,
+  type AltTextResult,
+  type AltTextStyle,
+  altText,
+} from "./alt-text.js";
+export {
   isMemoryAllocError,
   type RemoveBackgroundOptions,
   removeBackground,
@@ -72,7 +81,7 @@ export {
   MAX_OCR_INPUT_DIMENSION,
   MAX_OCR_INPUT_PIXELS,
   MAX_OCR_OUTPUT_BYTES,
-  SEARCHABLE_PDF_FAST_ONLY,
+  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
 } from "./ocr.js";
 export type {
   OcrRuntimeRunOptions,

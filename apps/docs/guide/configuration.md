@@ -25,11 +25,13 @@ All configuration is done through environment variables. Every variable has a se
 
 ### Authentication {#authentication}
 
-The two booleans below accept only `true` and `false`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
+The booleans below accept only `true` and `false`, except `AUTH_ENABLED`, which also takes `optional` and `sso`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all, which grants every request admin rights, so keep that to a trusted network. |
+| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all. The visitor then runs as the configured anonymous role, which defaults to admin, so keep the default only on a trusted network. Set to `optional` to keep the app open without a login while a sign-in entry in the top nav still lets an admin sign in and back out. Pair it with a restricted `ANONYMOUS_ROLE`, such as user, so anonymous visitors cannot change instance settings. Set to `sso` to disable local password sign-in and send the login page straight to the configured OIDC or SAML provider; it requires `OIDC_ENABLED` or `SAML_ENABLED` to be true, and the time-limited break-glass variable below is the only way back in if the provider breaks. |
+| `ANONYMOUS_ROLE` | `admin` | Role the synthetic anonymous user gets while authentication is off. The default `admin` keeps full access for every request, the historical behavior. A restricted role such as `user` can run tools but cannot change instance settings or manage users, and the shared file library is turned off so visitors never see each other's files. The role must exist and keep `tools:use` and `files:own`, or visitors cannot run anything. |
+| `SSO_BREAK_GLASS_UNTIL` | (empty) | `AUTH_ENABLED=sso` recovery window. Set it to a future ISO 8601 timestamp with a timezone, such as `2026-12-31T18:00:00Z`, to let admin accounts sign in with a local password until that moment at `/login?local=1`. Non-admin accounts stay blocked. The window expires on its own, needs a restart to change, and logs a warning at boot and on every use, so it cannot become a silent permanent bypass. Leave it empty once the provider works. |
 | `DEFAULT_USERNAME` | `admin` | Username for the initial admin account. Only used on first run. |
 | `DEFAULT_PASSWORD` | `admin` | Password for the initial admin account. Change this after first login. |
 | `MAX_USERS` | `0` (unlimited) | Maximum number of registered user accounts. Set to 0 for unlimited. |
@@ -44,7 +46,7 @@ The two booleans below accept only `true` and `false`. Anything else, `1` or `ye
 | Variable | Default | Description |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` or `s3`. S3 and MinIO need a license with the s3_storage feature plus the `S3_*` variables below. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL connection string, and the connection every request is served on. On 2.3.0 and later, set `DATABASE_MIGRATION_URL` too and this becomes the least-privilege runtime role, holding DML on the app's tables and nothing else. The Compose stack points it at its `postgres` service; leave it unset (together with `REDIS_URL`) to get embedded mode. To connect over a unix socket, name the socket directory in `host`, as in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, and mount that directory into the container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL connection string, and the connection every request is served on. On 2.3.0 and later, set `DATABASE_MIGRATION_URL` too and this becomes the least-privilege runtime role, holding DML on the app's tables and nothing else. The Compose stack points it at its `postgres` service; leave it unset to start the in-container PostgreSQL. `REDIS_URL` decides Redis on its own, so one database can be external while the other runs here. To connect over a unix socket, name the socket directory in `host`, as in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, and mount that directory into the container. |
 | `DATABASE_MIGRATION_URL` | (empty) | Privileged connection, used only during boot to run migrations and grant the runtime role, then closed before the first request. Leave it empty and SnapOtter runs single-role, with `DATABASE_URL` doing both jobs. See [Least-privilege roles](/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis connection string (used for BullMQ job queues). Compose points this at its `redis` service. For a unix socket, use `unix:///run/redis/redis.sock?db=5` (add `&password=...` if Redis needs one) and mount the socket into the container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Directory for temporary files during processing. Cleaned up automatically. The image sets `/tmp/workspace`. |
@@ -74,11 +76,11 @@ Only read when `STORAGE_MODE=s3`. Miss any of the three required ones and startu
 
 ### Embedded mode {#embedded-mode}
 
-Run the image with no `DATABASE_URL` and no `REDIS_URL` and it starts its own PostgreSQL 17 and Redis inside the container, bound to loopback, with all data on the `/data` volume. This restores the single-command `docker run` experience for quick start, homelab, and upgrades from 1.x. It is a convenience path, not a production deployment: for production, run the 3-container Compose stack with separate PostgreSQL and Redis. Embedded mode requires running the container as root and is incompatible with arbitrary-UID runtimes (OpenShift, Kubernetes `runAsNonRoot`); use Compose there.
+Run the image with neither `DATABASE_URL` nor `REDIS_URL` set and it starts its own PostgreSQL 17 and Redis inside the container, bound to loopback, with all data on the `/data` volume. Each service follows its own variable: set `DATABASE_URL` to a managed PostgreSQL and leave `REDIS_URL` unset to keep only Redis in the container, or the reverse. That is the shape a platform with SMB-mounted volumes needs, such as Azure Container Apps, where PostgreSQL cannot put its data directory but Redis has no such limit; the boot refuses an SMB/CIFS data directory with an error that names `DATABASE_URL`. This restores the single-command `docker run` experience for quick start, homelab, and upgrades from 1.x. It is a convenience path, not a production deployment: for production, run the 3-container Compose stack with separate PostgreSQL and Redis. Embedded mode requires running the container as root and is incompatible with arbitrary-UID runtimes (OpenShift, Kubernetes `runAsNonRoot`); use Compose there.
 
 | Variable | Default | Description |
 |---|---|---|
-| `EMBEDDED` | `auto` | Auto-enabled when both `DATABASE_URL` and `REDIS_URL` are unset. Set to `0` to disable it (the app then fails fast if no external `DATABASE_URL`/`REDIS_URL` is set, rather than silently starting an in-container database). |
+| `EMBEDDED` | `auto` | Starts the in-container database whose URL is unset, so leaving both unset runs both and setting one URL leaves the other service here. Set to `0` to disable both (the app then fails fast if no external `DATABASE_URL`/`REDIS_URL` is set, rather than silently starting an in-container database). |
 | `REDIS_MAXMEMORY` | `512mb` | Memory cap for the embedded Redis (embedded mode only). Lower it on memory-constrained hosts such as a Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopback port for the embedded PostgreSQL (embedded mode only). Change it only when the container shares a network where 5432 is taken, such as `--network host`. It must differ from `EMBEDDED_REDIS_PORT` and be above 1023, because PostgreSQL runs as an unprivileged user that can't bind a privileged port on the host network. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Same, for the embedded Redis, which also runs as an unprivileged user. |
@@ -118,7 +120,7 @@ Telemetry note: embedded mode inherits the image's analytics default like any ot
 | `MAX_CANVAS_PIXELS` | `0` (no limit) | Maximum canvas size in pixels for output images. Set to 0 for no limit. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Largest width times height, in pixels, the Resize tool may output (the default is 8192 x 8192). A larger output gets a `400` that names the limit. Set to 0 for no pixel limit; the per-side ceiling of 16383 still applies, so 0 tops out near 268 MP. A pipeline run also checks `MAX_PIPELINE_STEP_PIXELS`, so raise both when a step asks for more. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largest width times height, in pixels, Content-Aware Resize accepts as input or output (25 MP by default). A larger input or target gets a `400` that names the configured limit. Seam carving is much more expensive than a plain resize, so this is lower than `MAX_RESIZE_OUTPUT_PIXELS`. Set to 0 for no pixel limit; the per-side ceiling of 16383 and the 2x enlargement ceiling still apply. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Seconds added to the Content-Aware Resize timeout for each source megapixel, with a 120 s floor. The timeout error names the image's megapixels, the resulting budget, and this setting. Set to 0 for no per-image timeout; the long-job deadline (`JOB_TIMEOUT_LONG_S`) still applies. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Seconds added to the Content-Aware Resize timeout for each source megapixel, with a 120 s floor. The timeout error names the image's megapixels, the resulting budget, and this setting. Set to 0 for no per-image timeout; the long-job deadline (`JOB_TIMEOUT_LONG_S`) still applies. |
 | `MAX_SVG_SIZE_MB` | `50` | Largest SVG accepted before sanitizing, in megabytes. `0` behaves differently here than in the rows around it. It removes the pre-parse size cap entirely rather than raising it, so leave this one set. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Largest watermark image Watermark Image accepts, in kilobytes. A bigger file gets a `400` that names its size and the limit. Set to 0 for no limit. |
 | `MAX_SPLIT_GRID` | `100` | Largest number of columns or rows Image Split accepts on either axis. A grid over it gets a `400` that names the limit. One request is still capped at 400 tiles whatever this is set to. Set to 0 for no axis limit. |
@@ -152,6 +154,7 @@ These are read by the Python sidecar. Set them in the container environment (or 
 | `SD15_INPAINT_PROMPT` | (empty) | Text describing what to paint into the erased area. Empty works best for removal, because the model then continues the surroundings. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text describing what to keep out of the erased area. The default steers away from painting a new object in the gap. |
 | `SD15_INPAINT_SEED` | `0` | Random seed. A fixed seed makes the same image and mask erase the same way every time. Change it to get a different result. |
+| `AI_PRELOAD_BUNDLES` | (empty) | Install these AI feature bundles at boot, without an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). An unknown id stops the boot, and a bundle that is already installed is a no-op on the next boot. For a one-off install on a running server, run `snapotter-features preload --bundles all` inside the container. |
 
 ### Engines {#engines}
 
@@ -198,6 +201,7 @@ The published Compose files pass all of them through from `.env`, so setting the
 | `DEFAULT_THEME` | `light` | Default theme for new sessions. `light`, `dark`, or `system`. |
 | `DEFAULT_LOCALE` | `en` | Default interface language. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Default tool layout. `sidebar` or `fullscreen`. |
+| `DISABLED_TOOLS` | (empty) | Comma-separated tool ids to hide at first boot, for example `resize,crop,convert`. Seeds the Settings > Tools value on first boot only, so an admin's later change wins; empty disables nothing. Unknown ids are ignored with a startup warning. Disabling a base tool also disables its conversion and compress presets. |
 
 ### Docker permissions {#docker-permissions}
 

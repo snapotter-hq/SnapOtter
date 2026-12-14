@@ -510,32 +510,68 @@ def session_device(session, providers):
     return "cpu"
 
 
-def safe_onnx_session(model_path, providers=None):
-    """Create an ONNX Runtime InferenceSession with graceful CUDA EP fallback.
+def _reported_device(session, providers):
+    """Device a session built with `providers` really runs on, per onnxruntime."""
+    get_providers = getattr(session, "get_providers", None)
+    active_providers = get_providers() if callable(get_providers) else providers
+    return "cuda" if "CUDAExecutionProvider" in active_providers else "cpu"
 
-    Returns (session, device) where device is "cuda" or "cpu", read from the
-    providers the session actually runs on, so explicit providers report CUDA
-    too and a CUDA provider ONNX Runtime dropped reports CPU.
+
+def safe_onnx_session(model_path, providers=None):
+    """Return (session, device) for an ONNX model, reusing a cached session.
+
+    Every ONNX tool loads through here, so a warm request skips re-reading the
+    weights and regrowing the inference arena (#4181). The key is the model path
+    plus the requested providers, so a CPU request never receives a CUDA
+    session. `device` is read from the providers the session actually runs on,
+    so explicit providers report CUDA too and a CUDA provider ONNX Runtime
+    dropped reports CPU.
     """
     import onnxruntime as ort
+
+    from session_cache import evict_all, forget, get_session, session_cost
 
     if providers is None:
         providers, _ = onnx_providers()
 
+    def _create(prov_list):
+        session = ort.InferenceSession(model_path, providers=prov_list)
+        return session, _reported_device(session, prov_list)
+
+    def _cached(prov_list):
+        return get_session(
+            model_path,
+            prov_list,
+            lambda: _create(prov_list),
+            session_cost(model_path, prov_list),
+        )
+
+    def _reported(prov_list, session, device):
+        # A CUDA-keyed entry that runs on the CPU spends VRAM budget and serves
+        # every later request there (#5376). The caller keeps its own reference,
+        # so this request still finishes on it.
+        if device == "cpu" and "CUDAExecutionProvider" in prov_list:
+            forget(model_path, prov_list, "onnxruntime dropped CUDA")
+        return session, device
+
     try:
-        session = ort.InferenceSession(model_path, providers=providers)
+        session, device = _cached(providers)
     except Exception as e:
         if (
-            "CUDAExecutionProvider" in providers
-            and not _is_host_oom(e)
-            and not _is_model_load_error(e)
+            "CUDAExecutionProvider" not in providers
+            or _is_host_oom(e)
+            or _is_model_load_error(e)
         ):
-            emit_info(f"CUDA init failed ({e}), falling back to CPU")
-            session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
-            return session, "cpu"
-        raise
+            raise
+        # A cache holding other sessions can starve this load of VRAM. Give the
+        # memory back and retry once on CUDA before degrading to the CPU.
+        if _is_oom(e) and evict_all("GPU out of memory loading a session"):
+            try:
+                return _reported(providers, *_cached(providers))
+            except Exception as retry_err:
+                e = retry_err
+        emit_info(f"CUDA init failed ({e}), falling back to CPU")
+        cpu_providers = ["CPUExecutionProvider"]
+        return _cached(cpu_providers)
 
-    get_providers = getattr(session, "get_providers", None)
-    active_providers = get_providers() if callable(get_providers) else providers
-    device = "cuda" if "CUDAExecutionProvider" in active_providers else "cpu"
-    return session, device
+    return _reported(providers, session, device)

@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: 256fecd375e2
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 9dbcc5c1d4f6
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ i18n_hash_version: 2
 
 ### 인증 {#authentication}
 
-아래 두 불리언 값은 `true`과 `false`만 허용합니다. `1`, `yes`, `on` 같은 다른 값은 검증에 실패하고, 서버는 수신 대기를 시작하기 전에 종료됩니다.
+아래 불리언 값은 `true`와 `false`만 허용하지만, `AUTH_ENABLED`는 `optional`도 허용합니다. `1`, `yes`, `on` 같은 다른 값은 검증에 실패하고, 서버는 수신 대기를 시작하기 전에 종료됩니다.
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 로그인을 요구합니다. `false`로 설정하면 계정 없이 실행되며 모든 요청에 관리자 권한이 부여되므로, 신뢰할 수 있는 네트워크에서만 사용하세요. |
+| `AUTH_ENABLED` | `true` | 로그인을 요구합니다. 계정 없이 실행하려면 `false`로 설정하세요. 그러면 방문자는 설정된 익명 역할(기본값 admin)로 실행되므로, 이 기본값은 신뢰할 수 있는 네트워크에서만 사용하세요. 로그인 없이 앱을 열어 두면서 상단 표시줄의 로그인 항목으로 관리자가 로그인하고 로그아웃할 수 있게 하려면 `optional`로 설정하세요. 익명 방문자가 인스턴스 설정을 변경하지 못하도록 제한된 `ANONYMOUS_ROLE`(예: user)과 함께 사용하세요.  `sso`로 설정하면 로컬 비밀번호 로그인을 끄고 로그인 페이지를 구성된 OIDC 또는 SAML 공급자로 바로 보냅니다. `OIDC_ENABLED` 또는 `SAML_ENABLED`가 true여야 하며, 공급자가 고장 났을 때 되돌아갈 유일한 방법은 아래의 시간 제한 비상 액세스 변수입니다. |
+| `SSO_BREAK_GLASS_UNTIL` | (비어 있음) | `AUTH_ENABLED=sso`의 복구 기간입니다. 시간대가 포함된 미래의 ISO 8601 타임스탬프(예: `2026-12-31T18:00:00Z`)를 설정하면 그 시각까지 관리자 계정이 `/login?local=1`에서 로컬 비밀번호로 로그인할 수 있습니다. 관리자가 아닌 계정은 계속 차단됩니다. 기간은 스스로 만료되고 변경하려면 재시작이 필요하며 시작 시와 사용할 때마다 경고를 기록하므로 조용한 영구 우회가 될 수 없습니다. 공급자가 작동하면 비워 두세요. |
+| `ANONYMOUS_ROLE` | `admin` | 인증이 꺼져 있는 동안 가상의 익명 사용자에게 부여되는 역할입니다. 기본값 `admin`은 모든 요청에 전체 권한을 유지하며, 이는 이전 동작입니다. `user` 같은 제한된 역할은 도구를 실행할 수 있지만 인스턴스 설정을 변경하거나 사용자를 관리할 수 없고, 공유 파일 라이브러리도 꺼져 방문자가 서로의 파일을 볼 수 없습니다. 역할이 존재하고 `tools:use`와 `files:own`을 유지해야 하며, 그렇지 않으면 방문자는 아무것도 실행할 수 없습니다. |
 | `DEFAULT_USERNAME` | `admin` | 초기 관리자 계정의 사용자 이름입니다. 최초 실행 시에만 사용됩니다. |
 | `DEFAULT_PASSWORD` | `admin` | 초기 관리자 계정의 비밀번호입니다. 첫 로그인 후 변경하세요. |
 | `MAX_USERS` | `0` (무제한) | 등록할 수 있는 사용자 계정의 최대 수입니다. 0으로 설정하면 무제한입니다. |
@@ -48,7 +50,7 @@ i18n_hash_version: 2
 | 변수 | 기본값 | 설명 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 또는 `s3`입니다. S3와 MinIO를 쓰려면 s3_storage 기능이 포함된 라이선스와 아래의 `S3_*` 변수가 필요합니다. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 연결 문자열이며, 모든 요청이 처리되는 연결입니다. 2.3.0 이상에서는 `DATABASE_MIGRATION_URL`도 함께 설정하면 이 변수가 최소 권한 런타임 역할이 되어, 앱 테이블에 대한 DML 권한만 가집니다. Compose 스택은 이 변수를 `postgres` 서비스로 연결합니다. 임베디드 모드를 쓰려면 이 변수를 (`REDIS_URL`과 함께) 설정하지 않은 채로 두세요. 유닉스 소켓으로 연결하려면 `host`에 소켓 디렉터리를 지정하고(예: `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`) 그 디렉터리를 컨테이너에 마운트하세요. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 연결 문자열이며, 모든 요청이 처리되는 연결입니다. 2.3.0 이상에서는 `DATABASE_MIGRATION_URL`도 함께 설정하면 이 변수가 최소 권한 런타임 역할이 되어, 앱 테이블에 대한 DML 권한만 가집니다. Compose 스택은 이 변수를 `postgres` 서비스로 연결합니다. 설정하지 않은 채로 두면 컨테이너 안의 PostgreSQL이 시작됩니다. `REDIS_URL`은 Redis를 따로 결정합니다. 유닉스 소켓으로 연결하려면 `host`에 소켓 디렉터리를 지정하고(예: `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`) 그 디렉터리를 컨테이너에 마운트하세요. |
 | `DATABASE_MIGRATION_URL` | (비어 있음) | 부팅 중에만 마이그레이션을 실행하고 런타임 역할에 권한을 부여하는 데 쓰는 권한 있는 연결이며, 첫 요청 전에 닫힙니다. 비워 두면 SnapOtter는 단일 역할로 실행되며 `DATABASE_URL`이 두 작업을 모두 맡습니다. [최소 권한 역할](/ko/guide/database#least-privilege-roles)을 참고하세요. |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 연결 문자열입니다(BullMQ 작업 큐에 사용). Compose는 이 변수를 `redis` 서비스로 연결합니다. 유닉스 소켓에는 `unix:///run/redis/redis.sock?db=5`을 사용하고(Redis에 필요하면 `&password=...` 추가) 소켓을 컨테이너에 마운트하세요. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 처리 중 임시 파일을 두는 디렉터리입니다. 자동으로 정리됩니다. 이미지는 `/tmp/workspace`을 설정합니다. |
@@ -78,11 +80,11 @@ i18n_hash_version: 2
 
 ### 임베디드 모드 {#embedded-mode}
 
-`DATABASE_URL`과 `REDIS_URL` 없이 이미지를 실행하면 컨테이너 안에서 PostgreSQL 17과 Redis를 직접 시작합니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 이렇게 하면 빠른 시작, 홈랩, 1.x에서의 업그레이드를 위한 한 줄 `docker run` 환경이 되살아납니다. 이것은 편의를 위한 경로이며 프로덕션 배포용이 아닙니다. 프로덕션에서는 PostgreSQL과 Redis를 분리한 3컨테이너 Compose 스택을 실행하세요. 임베디드 모드는 컨테이너를 root로 실행해야 하며, 임의 UID 런타임(OpenShift, Kubernetes `runAsNonRoot`)과는 호환되지 않으므로 그런 환경에서는 Compose를 사용하세요.
+`DATABASE_URL`과 `REDIS_URL` 없이 이미지를 실행하면 컨테이너 안에서 PostgreSQL 17과 Redis를 직접 시작합니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 각 서비스는 자신의 변수를 따릅니다. `DATABASE_URL`을 관리형 PostgreSQL로 지정하고 `REDIS_URL`을 설정하지 않으면 Redis만 컨테이너에서 실행되며, 그 반대도 같습니다. Azure Container Apps처럼 영구 볼륨이 SMB 마운트인 플랫폼에서는 PostgreSQL이 데이터 디렉터리를 둘 수 없지만 Redis에는 그런 제한이 없어 이 형태가 필요합니다. SMB/CIFS에 있는 데이터 디렉터리는 `DATABASE_URL`을 안내하는 오류와 함께 부팅 시 거부됩니다. 둘 다 루프백에 바인딩되며 모든 데이터는 `/data` 볼륨에 저장됩니다. 이렇게 하면 빠른 시작, 홈랩, 1.x에서의 업그레이드를 위한 한 줄 `docker run` 환경이 되살아납니다. 이것은 편의를 위한 경로이며 프로덕션 배포용이 아닙니다. 프로덕션에서는 PostgreSQL과 Redis를 분리한 3컨테이너 Compose 스택을 실행하세요. 임베디드 모드는 컨테이너를 root로 실행해야 하며, 임의 UID 런타임(OpenShift, Kubernetes `runAsNonRoot`)과는 호환되지 않으므로 그런 환경에서는 Compose를 사용하세요.
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `EMBEDDED` | `auto` | `DATABASE_URL`와 `REDIS_URL`가 둘 다 설정되지 않았을 때 자동으로 켜집니다. `0`로 설정하면 끌 수 있으며, 이 경우 외부 `DATABASE_URL`/`REDIS_URL`가 없으면 앱이 컨테이너 내부 데이터베이스를 조용히 시작하는 대신 즉시 실패합니다. |
+| `EMBEDDED` | `auto` | URL이 설정되지 않은 데이터베이스를 컨테이너 안에서 시작합니다. 둘 다 설정하지 않으면 둘 다 실행되고, 한쪽만 설정하면 다른 서비스는 여기서 실행됩니다. `0`로 설정하면 끌 수 있으며, 이 경우 외부 `DATABASE_URL`/`REDIS_URL`가 없으면 앱이 컨테이너 내부 데이터베이스를 조용히 시작하는 대신 즉시 실패합니다. |
 | `REDIS_MAXMEMORY` | `512mb` | 임베디드 Redis의 메모리 상한입니다(임베디드 모드 전용). Raspberry Pi처럼 메모리가 제한된 호스트에서는 값을 낮추세요. |
 | `EMBEDDED_PG_PORT` | `5432` | 임베디드 PostgreSQL의 루프백 포트입니다(임베디드 모드 전용). `--network host`처럼 5432번 포트가 이미 사용 중인 네트워크를 컨테이너가 공유할 때만 변경하세요. PostgreSQL은 호스트 네트워크에서 특권 포트에 바인딩할 수 없는 비특권 사용자로 실행되므로, 이 값은 `EMBEDDED_REDIS_PORT`와 달라야 하며 1023보다 커야 합니다. |
 | `EMBEDDED_REDIS_PORT` | `6379` | 임베디드 Redis에 대한 같은 설정입니다. Redis도 비특권 사용자로 실행됩니다. |
@@ -122,7 +124,7 @@ i18n_hash_version: 2
 | `MAX_CANVAS_PIXELS` | `0` (제한 없음) | 출력 이미지의 최대 캔버스 크기(픽셀)입니다. 0으로 설정하면 제한이 없습니다. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 도구가 출력할 수 있는 최대 크기로, 가로 곱하기 세로 픽셀 수입니다(기본값은 8192 x 8192). 더 큰 출력은 한도를 명시한 `400`을 받습니다. 픽셀 한도가 없도록 하려면 0으로 설정하세요. 한 변 16383의 상한은 그대로 적용되므로 0이어도 최대 약 268 MP입니다. 파이프라인을 실행할 때는 `MAX_PIPELINE_STEP_PIXELS`도 확인하므로, 단계가 더 큰 크기를 요청하면 둘 다 올리세요. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | 콘텐츠 인식 크기 조정이 입력 또는 출력으로 허용하는 최대 너비×높이(픽셀, 기본 25 MP)입니다. 더 큰 입력이나 대상에는 설정된 한도를 알려주는 `400`이 반환됩니다. 심 카빙은 일반 크기 조정보다 훨씬 비싸므로 이 값은 `MAX_RESIZE_OUTPUT_PIXELS`보다 낮습니다. 픽셀 한도를 없애려면 0으로 설정하세요. 변당 16383 한도와 2배 확대 한도는 그대로 적용됩니다. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | 콘텐츠 인식 크기 조정의 타임아웃에 소스 메가픽셀당 추가되는 초(하한 120초)입니다. 타임아웃 메시지에는 이미지의 메가픽셀, 결과 예산, 이 설정이 표시됩니다. 이미지당 타임아웃을 없애려면 0으로 설정하세요. 장기 작업 마감(`JOB_TIMEOUT_LONG_S`)은 계속 적용됩니다. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | 콘텐츠 인식 크기 조정의 타임아웃에 소스 메가픽셀당 추가되는 초(하한 120초)입니다. 타임아웃 메시지에는 이미지의 메가픽셀, 결과 예산, 이 설정이 표시됩니다. 이미지당 타임아웃을 없애려면 0으로 설정하세요. 장기 작업 마감(`JOB_TIMEOUT_LONG_S`)은 계속 적용됩니다. |
 | `MAX_SVG_SIZE_MB` | `50` | 정리(sanitize)하기 전에 허용하는 가장 큰 SVG의 크기(MB)입니다. `0`은 이 변수에서만 주변 행과 다르게 동작합니다. 상한을 높이는 것이 아니라 파싱 전 크기 제한을 아예 없애므로, 이 변수는 값을 설정한 채로 두세요. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image가 허용하는 가장 큰 워터마크 이미지 크기(KB)입니다. 더 큰 파일에는 크기와 한도를 알려 주는 `400`이 반환됩니다. 제한이 없으면 0으로 설정하세요. |
 | `MAX_SPLIT_GRID` | `100` | Image Split이 각 축에서 허용하는 최대 열 또는 행 수입니다. 더 큰 그리드에는 한도를 알려 주는 `400`이 반환됩니다. 이 값과 관계없이 요청 하나는 400타일로 계속 제한됩니다. 축 제한이 없으면 0으로 설정하세요. |
@@ -156,6 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | (비어 있음) | 지워진 영역에 무엇을 그릴지 설명하는 텍스트입니다. 모델이 주변을 이어 그리므로, 제거에는 비워 두는 것이 가장 좋습니다. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 지워진 영역에 넣지 않을 것을 설명하는 텍스트입니다. 기본값은 빈 곳에 새로운 개체를 그리지 않도록 유도합니다. |
 | `SD15_INPAINT_SEED` | `0` | 난수 시드입니다. 시드를 고정하면 같은 이미지와 마스크가 매번 같은 방식으로 지워집니다. 다른 결과를 얻으려면 값을 바꾸세요. |
+| `AI_PRELOAD_BUNDLES` | (비어 있음) | 관리자 로그인 없이 부팅 시 이 AI 기능 번들을 설치합니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 id를 쉼표로 구분한 목록을 설정합니다. 알 수 없는 id는 부팅을 중단하며, 이미 설치된 번들은 다음 부팅에서 건너뜁니다. 실행 중인 서버에서 한 번만 설치하려면 컨테이너 안에서 `snapotter-features preload --bundles all`을 실행합니다. |
 
 ### 엔진 {#engines}
 
@@ -202,6 +205,7 @@ SnapOtter는 컨테이너 안의 `$PATH`에서 각 처리 바이너리를 찾으
 | `DEFAULT_THEME` | `light` | 새 세션의 기본 테마입니다. `light`, `dark`, `system` 중 하나입니다. |
 | `DEFAULT_LOCALE` | `en` | 기본 인터페이스 언어입니다. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 기본 도구 레이아웃입니다. `sidebar` 또는 `fullscreen`입니다. |
+| `DISABLED_TOOLS` | (비어 있음) | 첫 부팅 시 숨길 쉼표로 구분된 도구 ID입니다(예: `resize,crop,convert`). 설정 > 도구 값을 첫 부팅 시에만 설정하므로 이후 관리자가 변경한 값이 우선합니다. 비어 있으면 아무것도 비활성화되지 않습니다. 알 수 없는 ID는 시작 경고와 함께 무시됩니다. 기본 도구를 비활성화하면 해당 변환 및 압축 프리셋도 비활성화됩니다. |
 
 ### Docker 권한 {#docker-permissions}
 

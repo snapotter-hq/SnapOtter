@@ -6,12 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { resolveFfmpeg } from "@snapotter/media-engine";
-import {
-  hasServerErrorStatus,
-  isSafeMessageError,
-  SafeError,
-  wrapWithMemoryLimit,
-} from "@snapotter/shared";
+import { hasServerErrorStatus, isSafeMessageError, SafeError } from "@snapotter/shared";
+import { wrapWithMemoryLimit } from "@snapotter/shared/server";
 import sharp from "sharp";
 import { isBinarySpawnFailure } from "./binary-overrides.js";
 import { friendlyError } from "./errors.js";

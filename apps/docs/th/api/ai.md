@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิงเอนจิน AI พร้อมเครื่องมือ ML ในเครื่องทั้งหมด การลบพื้นหลัง การขยายภาพ OCR การตรวจจับใบหน้า การกู้คืนภาพถ่าย และอื่น ๆ"
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 1456ae6a370f
+i18n_output_hash: f23affd938ca
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA ถูกตรวจพบโดยอัตโนมัติแ�
 
 การเร่งความเร็ว iGPU ของ Intel/AMD ผ่าน VA-API, Quick Sync หรือ OpenCL ยังไม่รองรับสำหรับการอนุมาน AI ในปัจจุบัน การแมป `/dev/dri` เข้าไปในคอนเทนเนอร์ไม่ได้เร่งความเร็วเครื่องมือ Python sidecar เหล่านี้ เว้นแต่จะมี NVIDIA GPU ที่รองรับ CUDA พร้อมใช้งาน
 
-เครื่องมือ AI แบบ Python sidecar จำนวน 19 รายการครอบคลุมสี่โมดาลิตี (ภาพ เสียง วิดีโอ เอกสาร) พร้อมด้วยเครื่องมืออีก 2 รายการที่มีความสามารถ AI เสริม โมเดลทั้งหมดทำงานในเครื่อง ไม่ต้องใช้อินเทอร์เน็ตหลังจากดาวน์โหลดโมเดลครั้งแรก
+เครื่องมือ AI แบบ Python sidecar จำนวน 20 รายการครอบคลุมสี่โมดาลิตี (ภาพ เสียง วิดีโอ เอกสาร) พร้อมด้วยเครื่องมืออีก 2 รายการที่มีความสามารถ AI เสริม โมเดลทั้งหมดทำงานในเครื่อง ไม่ต้องใช้อินเทอร์เน็ตหลังจากดาวน์โหลดโมเดลครั้งแรก
 
 ## สถาปัตยกรรม {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker image มาพร้อมกับแอปพลิเคชันบ�
 | `object-eraser-colorize` | 1-2 GB | RAM 4 GB (เหลือว่าง ~2 GB) | LaMa inpainting/outpainting และ DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | RAM 8 GB (เหลือว่าง ~6 GB) | Stable Diffusion 1.5 inpainting คุณภาพสูง | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | RAM 4 GB (เหลือว่าง ~2.5 GB) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | RAM 4 GB (เหลือว่าง ~3 GB) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | RAM 4 GB (เหลือว่าง ~3 GB) | ไปป์ไลน์ซ่อมรอยขีดข่วนและกู้คืน | restore-photo |
 | `ocr` | ดาวน์โหลด ~208-234 MiB / ติดตั้ง ~409-488 MiB | หน่วยความจำที่มีผลจริง 4 GiB ตามที่กำหนดค่าไว้ (`fast` ทำงานที่ 2 GB) | อุปกรณ์เสริม RapidOCR 3.9.1, ONNX Runtime 1.20.1 และรุ่น PP-OCR ที่ปักหมุดไว้ | ocr, ocr-pdf (`balanced` และ `best` เท่านั้น) |
 | `transcription` | 800-900 MB | RAM 4 GB (เหลือว่าง ~2 GB) | โมเดลแปลงเสียงเป็นข้อความ faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Docker image มาพร้อมกับแอปพลิเคชันบ�
 
 เผื่อพื้นที่ดิสก์ไว้ก่อน เมื่อรวมกันแล้วบันเดิลทั้งหมดกินพื้นที่ติดตั้งราว 20-25 GB และจะไปอยู่ใน `/data/ai` บนโวลุ่มข้อมูลไม่ใช่ในอิมเมจ จึงอยู่รอดหลัง `docker compose down` และการสร้างคอนเทนเนอร์ใหม่ คุณติดตั้งเพียงครั้งเดียวต่อโฮสต์ ไม่ใช่ทุกครั้งที่อัปเกรด
 
-สำหรับการจัดเตรียมแบบไม่ต้องมีคนเฝ้า ซึ่งจะไม่มีใครคลิกอะไรเลย ให้ POST แต่ละบันเดิลไปยังปลายทางการติดตั้งด้วยคีย์ API ของผู้ดูแลระบบ เซิร์ฟเวอร์จะจัดคิวให้ ดังนั้นส่งทั้งแปดรายการได้โดยไม่ต้องรอ:
+สำหรับการจัดเตรียมแบบไม่ต้องมีคนเฝ้า ซึ่งจะไม่มีใครคลิกอะไรเลย ให้ POST แต่ละบันเดิลไปยังปลายทางการติดตั้งด้วยคีย์ API ของผู้ดูแลระบบ เซิร์ฟเวอร์จะจัดคิวให้ ดังนั้นส่งทั้งเก้ารายการได้โดยไม่ต้องรอ:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 การเรียกแต่ละครั้งจะคืน `202` พร้อม `jobId` และแฟล็ก `queued`: `false` สำหรับรายการที่เริ่มทันที และ `true` สำหรับรายการที่เหลือ บันเดิลที่ติดตั้งไว้แล้วจะคืน `409` และเพิกเฉยได้อย่างปลอดภัย ซึ่งทำให้ลูปนี้รันซ้ำได้ สอบถามความคืบหน้าด้วย `GET /api/v1/features`; ทุกบันเดิลจะอ่านเป็น `installed` เมื่อการรันเสร็จสิ้น
 
 มีสองสิ่งที่ควรคาดไว้ บันเดิล `ocr` จะรันการตรวจสอบความเข้ากันได้ของโฮสต์ล่วงหน้าและปฏิเสธโฮสต์ที่ต่ำกว่าขั้นต่ำที่ลงนามไว้ มันจึงอาจล้มเหลวขณะที่อีกเจ็ดรายการสำเร็จ (ดู [การติดตั้งรันไทม์ OCR ที่แม่นยำ](#accurate-ocr-runtime-installation)) และ `POST /api/v1/admin/features/reset` จะคืน `409` ขณะที่มีการติดตั้งใด ๆ กำลังดำเนินอยู่ การรันที่ยังไม่เสร็จจึงต้องทำให้เสร็จ หรือต้องรีสตาร์ตคอนเทนเนอร์ก่อนจึงจะล้างสภาพแวดล้อมได้
+
+`AI_PRELOAD_BUNDLES` บนคอนเทนเนอร์แอปจะจัดคิวการติดตั้งเดียวกันตอนเริ่มระบบ และ `snapotter-features preload --bundles all` จะรันครั้งเดียวในคอนเทนเนอร์ที่ทำงานอยู่ ทั้งสองวิธีไม่ต้องใช้คีย์ผู้ดูแล (ดู[เครื่องมือ AI](/guide/configuration#ai-tools))
 
 ### การติดตั้งรันไทม์ OCR ที่แม่นยำ {#accurate-ocr-runtime-installation}
 

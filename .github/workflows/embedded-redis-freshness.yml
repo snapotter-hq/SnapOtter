@@ -1,13 +1,12 @@
 name: Embedded Redis Freshness
 
 # #734 replaced the packages.redis.io deb with a source build (ARG REDIS_VERSION)
-# to escape the 4 KiB jemalloc page-size crash. That also removed the deb's
-# dpkg metadata, so Redis left Trivy's package findings, and Dependabot's
-# docker ecosystem never saw the pin. syft still records the binary through its
-# classifier, and release.yml asserts that component (#5834); this workflow
-# compares the pin with the newest stable redis/redis release daily. A red run
-# is the staleness signal (#961), and a bump changes the ARG and the coupled
-# inline sha256 in docker/Dockerfile.
+# to escape the 4 KiB jemalloc page-size crash. The build is repackaged into a
+# local deb (#5878), so Trivy still scans it, but Dependabot's docker ecosystem
+# never sees the pin. release.yml asserts the deb in the SBOM (#5834); this
+# workflow compares the pin with the newest stable redis/redis release daily. A
+# red run is the staleness signal (#961), and a bump changes the ARG and the
+# coupled inline sha256 in docker/Dockerfile.
 #
 # Scheduled only on purpose: an upstream release must not turn unrelated pull
 # requests red. Network failures are warnings in the script, so an API outage

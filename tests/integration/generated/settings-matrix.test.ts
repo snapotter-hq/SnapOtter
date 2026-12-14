@@ -96,6 +96,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "crop-video": VIDEO_FIX,
   "rotate-video": VIDEO_FIX,
   "change-fps": VIDEO_FIX,
+  "interpolate-video": VIDEO_FIX,
   "video-color": VIDEO_FIX,
   "video-speed": VIDEO_FIX,
   "stabilize-video": VIDEO_FIX,
@@ -146,6 +147,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "extract-pdf-images": PDF_IMAGES_FIX,
   "watermark-pdf": PDF_FIX,
   "unlock-pdf": PDF_FIX,
+  "unlock-office": { buffer: XLSX, filename: "test.xlsx" },
   "convert-document": { buffer: DOCX, filename: "test.docx" },
   "convert-spreadsheet": { buffer: XLSX, filename: "test.xlsx" },
   "convert-presentation": { buffer: PPTX, filename: "test.pptx" },
@@ -763,6 +765,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "fps max", settings: { fps: 120 } },
   ],
 
+  "interpolate-video": [
+    { label: "target 60", settings: { mode: "fps", fps: 60 } },
+    { label: "2x standard", settings: { mode: "multiplier", multiplier: 2 } },
+    { label: "4x high", settings: { mode: "multiplier", multiplier: 4, quality: "high" } },
+  ],
+
   "video-color": [
     { label: "brightness min", settings: { brightness: -1 } },
     { label: "brightness max", settings: { brightness: 1 } },
@@ -1190,6 +1198,11 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
 
   "unlock-pdf": [{ label: "with password", settings: { password: "testpass" } }],
 
+  "unlock-office": [
+    { label: "without password", settings: {} },
+    { label: "with password", settings: { password: "testpass" } },
+  ],
+
   "convert-document": [
     { label: "format docx", settings: { format: "docx" } },
     { label: "format odt", settings: { format: "odt" } },
@@ -1403,8 +1416,8 @@ describe("settings variation matrix", () => {
           }
 
           // A host without ffmpeg cannot run media tools at all. That is the
-          // operator's container, not a product failure, and CI shards ship
-          // without ffmpeg by design, so record it and move on.
+          // operator's container, not a product failure, and a local run need
+          // not have one, so record it and move on.
           if (isEngineUnavailableResponse(res.statusCode, res.body)) {
             accounting.skip("missing-host-binary", `engine unavailable for ${label}`);
             return;

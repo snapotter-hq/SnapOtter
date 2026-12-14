@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: accc8ebad108
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 6c6ff50ed8d8
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Alle configuratie verloopt via omgevingsvariabelen. Elke variabele heeft een zin
 
 ### Authenticatie {#authentication}
 
-De twee booleans hieronder accepteren alleen `true` en `false`. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
+De booleans hieronder accepteren alleen `true` en `false`, behalve `AUTH_ENABLED`, dat ook `optional` accepteert. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien, waardoor elk verzoek beheerdersrechten krijgt. Beperk dat dus tot een vertrouwd netwerk. |
+| `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien. De bezoeker draait dan als de geconfigureerde anonieme rol, standaard admin, dus beperk die standaard tot een vertrouwd netwerk. Stel in op `optional` om de app zonder login open te houden terwijl een login-item in de bovenbalk een beheerder nog laat in- en uitloggen. Combineer het met een beperkte `ANONYMOUS_ROLE`, zoals user, zodat anonieme bezoekers geen instantie-instellingen kunnen wijzigen.  Zet op `sso` om lokale wachtwoordaanmelding uit te schakelen en de aanmeldpagina direct naar de geconfigureerde OIDC- of SAML-provider te sturen; hiervoor moet `OIDC_ENABLED` of `SAML_ENABLED` true zijn, en de tijdelijke noodtoegangsvariabele hieronder is de enige weg terug als de provider uitvalt. |
+| `SSO_BREAK_GLASS_UNTIL` | (leeg) | Herstelvenster voor `AUTH_ENABLED=sso`. Zet het op een toekomstige ISO 8601-tijdstempel met tijdzone, zoals `2026-12-31T18:00:00Z`, zodat beheerdersaccounts tot dat moment met een lokaal wachtwoord kunnen aanmelden op `/login?local=1`. Accounts zonder beheerdersrol blijven geblokkeerd. Het venster verloopt vanzelf, vereist een herstart om te wijzigen en logt een waarschuwing bij het opstarten en bij elk gebruik, zodat het geen stille permanente omzeiling kan worden. Laat het leeg zodra de provider werkt. |
+| `ANONYMOUS_ROLE` | `admin` | Rol die de synthetische anonieme gebruiker krijgt terwijl authenticatie uit staat. De standaard `admin` behoudt volledige toegang voor elk verzoek, het historische gedrag. Een beperkte rol zoals `user` kan tools uitvoeren, maar kan geen instantie-instellingen wijzigen of gebruikers beheren, en de gedeelde bestandsbibliotheek staat uit zodat bezoekers nooit elkaars bestanden zien. De rol moet bestaan en `tools:use` en `files:own` behouden, anders kunnen bezoekers niets uitvoeren. |
 | `DEFAULT_USERNAME` | `admin` | Gebruikersnaam voor het eerste beheerdersaccount. Wordt alleen bij de eerste start gebruikt. |
 | `DEFAULT_PASSWORD` | `admin` | Wachtwoord voor het eerste beheerdersaccount. Wijzig dit na de eerste login. |
 | `MAX_USERS` | `0` (onbeperkt) | Maximaal aantal geregistreerde gebruikersaccounts. Stel in op 0 voor onbeperkt. |
@@ -48,7 +50,7 @@ De twee booleans hieronder accepteren alleen `true` en `false`. Al het andere, `
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` of `s3`. S3 en MinIO vereisen een licentie met de functie s3_storage plus de onderstaande `S3_*`-variabelen. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL-verbindingsreeks, en de verbinding waarop elk verzoek wordt afgehandeld. Vanaf 2.3.0 geldt: stel ook `DATABASE_MIGRATION_URL` in en dit wordt de runtimerol met minimale rechten, die alleen DML heeft op de tabellen van de app en niets anders. De Compose-stack wijst het naar de service `postgres`; laat het (samen met `REDIS_URL`) ongedefinieerd om de embedded-modus te krijgen. Om via een unix-socket te verbinden, noemt u de socketmap in `host`, zoals in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, en mount u die map in de container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL-verbindingsreeks, en de verbinding waarop elk verzoek wordt afgehandeld. Vanaf 2.3.0 geldt: stel ook `DATABASE_MIGRATION_URL` in en dit wordt de runtimerol met minimale rechten, die alleen DML heeft op de tabellen van de app en niets anders. De Compose-stack wijst het naar de service `postgres`; laat het ongedefinieerd zodat PostgreSQL in de container start; `REDIS_URL` bepaalt Redis apart. Om via een unix-socket te verbinden, noemt u de socketmap in `host`, zoals in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, en mount u die map in de container. |
 | `DATABASE_MIGRATION_URL` | (leeg) | Bevoorrechte verbinding, alleen tijdens het opstarten gebruikt om migraties uit te voeren en de runtimerol rechten te geven, en gesloten vóór het eerste verzoek. Laat u dit leeg, dan draait SnapOtter met één rol, waarbij `DATABASE_URL` beide taken uitvoert. Zie [Rollen met minimale rechten](/nl/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis-verbindingsreeks (gebruikt voor BullMQ-jobwachtrijen). Compose wijst dit naar de service `redis`. Gebruik voor een unix-socket `unix:///run/redis/redis.sock?db=5` (voeg `&password=...` toe als Redis er een nodig heeft) en mount de socket in de container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Map voor tijdelijke bestanden tijdens de verwerking. Wordt automatisch opgeruimd. De image stelt `/tmp/workspace` in. |
@@ -78,11 +80,11 @@ Wordt alleen gelezen wanneer `STORAGE_MODE=s3`. Ontbreekt een van de drie verpli
 
 ### Embedded-modus {#embedded-mode}
 
-Start u de image zonder `DATABASE_URL` en zonder `REDIS_URL`, dan start hij binnen de container zijn eigen PostgreSQL 17 en Redis, gebonden aan loopback, met alle gegevens op het volume `/data`. Dit herstelt de ervaring met één enkel `docker run`-commando voor snel starten, homelab en upgrades vanaf 1.x. Het is een gemaksroute, geen productie-implementatie: draai voor productie de Compose-stack met drie containers en aparte PostgreSQL en Redis. De embedded-modus vereist dat de container als root draait en is niet compatibel met runtimes met willekeurige UID (OpenShift, Kubernetes `runAsNonRoot`); gebruik daar Compose.
+Start u de image zonder `DATABASE_URL` en zonder `REDIS_URL`, dan start hij binnen de container zijn eigen PostgreSQL 17 en Redis, gebonden aan loopback, met alle gegevens op het volume `/data`. Elke service volgt zijn eigen variabele: wijs `DATABASE_URL` naar een beheerde PostgreSQL en laat `REDIS_URL` ongedefinieerd om alleen Redis in de container te houden, of andersom. Dat is de vorm die een platform met SMB-volumes nodig heeft, zoals Azure Container Apps, waar PostgreSQL zijn datamap niet kwijt kan maar Redis die beperking niet heeft; de boot weigert een datamap op SMB/CIFS met een fout die `DATABASE_URL` noemt. Dit herstelt de ervaring met één enkel `docker run`-commando voor snel starten, homelab en upgrades vanaf 1.x. Het is een gemaksroute, geen productie-implementatie: draai voor productie de Compose-stack met drie containers en aparte PostgreSQL en Redis. De embedded-modus vereist dat de container als root draait en is niet compatibel met runtimes met willekeurige UID (OpenShift, Kubernetes `runAsNonRoot`); gebruik daar Compose.
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
-| `EMBEDDED` | `auto` | Wordt automatisch ingeschakeld wanneer zowel `DATABASE_URL` als `REDIS_URL` niet zijn ingesteld. Stel in op `0` om uit te schakelen (de app stopt dan direct als er geen externe `DATABASE_URL`/`REDIS_URL` is ingesteld, in plaats van stilzwijgend een database in de container te starten). |
+| `EMBEDDED` | `auto` | Start de database in de container waarvan de URL niet is ingesteld: zonder beide draaien beide, met één ingesteld blijft de andere service hier. Stel in op `0` om uit te schakelen (de app stopt dan direct als er geen externe `DATABASE_URL`/`REDIS_URL` is ingesteld, in plaats van stilzwijgend een database in de container te starten). |
 | `REDIS_MAXMEMORY` | `512mb` | Geheugenlimiet voor de embedded Redis (alleen embedded-modus). Verlaag deze op hosts met weinig geheugen, zoals een Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopbackpoort voor de embedded PostgreSQL (alleen embedded-modus). Wijzig deze alleen als de container een netwerk deelt waarop 5432 al bezet is, zoals bij `--network host`. De poort moet verschillen van `EMBEDDED_REDIS_PORT` en boven 1023 liggen, omdat PostgreSQL draait als onbevoorrechte gebruiker die op het hostnetwerk geen bevoorrechte poort kan binden. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Hetzelfde, voor de embedded Redis, die ook als onbevoorrechte gebruiker draait. |
@@ -122,7 +124,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_CANVAS_PIXELS` | `0` (geen limiet) | Maximale canvasgrootte in pixels voor uitvoerafbeeldingen. Stel in op 0 voor geen limiet. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Grootste uitvoer die de Resize-tool mag produceren, als breedte maal hoogte in pixels (standaard 8192 x 8192). Een grotere uitvoer krijgt een `400` die de limiet noemt. Stel in op 0 voor geen pixellimiet; het plafond van 16383 per zijde geldt nog steeds, dus 0 komt uit op ongeveer 268 MP. Een pipelinerun controleert ook `MAX_PIPELINE_STEP_PIXELS`, dus verhoog beide wanneer een stap meer vraagt. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Maximale breedte maal hoogte, in pixels, die de inhoudsbewuste formaatwijziging als invoer of uitvoer accepteert (standaard 25 MP). Een grotere invoer of doel krijgt een `400` die de ingestelde limiet noemt. Seam carving is veel duurder dan een gewone formaatwijziging, daarom ligt deze waarde onder `MAX_RESIZE_OUTPUT_PIXELS`. Zet op 0 voor geen pixellimiet; het plafond van 16383 per zijde en de 2x-vergrotingslimiet blijven gelden. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Seconden die per bronmegapixel aan de time-out van de inhoudsbewuste formaatwijziging worden toegevoegd, met een ondergrens van 120 s. De time-outmelding noemt de megapixels van de afbeelding, het resulterende budget en deze instelling. Zet op 0 voor geen time-out per afbeelding; de deadline voor lange jobs (`JOB_TIMEOUT_LONG_S`) blijft gelden. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Seconden die per bronmegapixel aan de time-out van de inhoudsbewuste formaatwijziging worden toegevoegd, met een ondergrens van 120 s. De time-outmelding noemt de megapixels van de afbeelding, het resulterende budget en deze instelling. Zet op 0 voor geen time-out per afbeelding; de deadline voor lange jobs (`JOB_TIMEOUT_LONG_S`) blijft gelden. |
 | `MAX_SVG_SIZE_MB` | `50` | Grootste SVG die vóór het opschonen wordt geaccepteerd, in megabytes. `0` gedraagt zich hier anders dan in de rijen eromheen. Het verwijdert de groottelimiet vóór het parsen volledig in plaats van die te verhogen, dus laat deze ingesteld. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Grootste watermerkafbeelding die Watermark Image accepteert, in kilobytes. Een groter bestand krijgt een `400` die de grootte en de limiet noemt. Zet op 0 voor geen limiet. |
 | `MAX_SPLIT_GRID` | `100` | Hoogste aantal kolommen of rijen dat Image Split per as accepteert. Een groter raster krijgt een `400` die de limiet noemt. Eén verzoek blijft hoe dan ook beperkt tot 400 tegels. Zet op 0 voor geen aslimiet. |
@@ -156,6 +158,7 @@ Deze worden gelezen door de Python-sidecar. Stel ze in via de containeromgeving 
 | `SD15_INPAINT_PROMPT` | (leeg) | Tekst die beschrijft wat in het verwijderde gebied moet worden geschilderd. Leeg werkt het best voor verwijderen, omdat het model dan de omgeving voortzet. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst die beschrijft wat uit het verwijderde gebied moet blijven. De standaardwaarde zorgt ervoor dat er geen nieuw object in de opening wordt geschilderd. |
 | `SD15_INPAINT_SEED` | `0` | Willekeurige seed. Met een vaste seed worden dezelfde afbeelding en hetzelfde masker elke keer op dezelfde manier verwijderd. Wijzig hem voor een ander resultaat. |
+| `AI_PRELOAD_BUNDLES` | (leeg) | Installeert deze AI-featurebundels bij het opstarten, zonder beheerdersaanmelding. Stel `all` in, of een door komma's gescheiden lijst met id's uit de [bundeltabel](/nl/api/ai#feature-bundles). Een onbekende id stopt het opstarten, en een bundel die al is geïnstalleerd wordt bij de volgende start overgeslagen. Voor een eenmalige installatie op een draaiende server voert u `snapotter-features preload --bundles all` uit in de container. |
 
 ### Engines {#engines}
 
@@ -202,6 +205,7 @@ De gepubliceerde Compose-bestanden geven ze allemaal door vanuit `.env`, dus ins
 | `DEFAULT_THEME` | `light` | Standaardthema voor nieuwe sessies. `light`, `dark` of `system`. |
 | `DEFAULT_LOCALE` | `en` | Standaardtaal van de interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standaardindeling van de tools. `sidebar` of `fullscreen`. |
+| `DISABLED_TOOLS` | (leeg) | Door komma's gescheiden tool-ID's die bij de eerste start worden verborgen, bijvoorbeeld `resize,crop,convert`. Stelt de waarde van Instellingen > Tools alleen bij de eerste start in, dus een latere wijziging door een beheerder wint; leeg schakelt niets uit. Onbekende ID's worden genegeerd met een waarschuwing bij het opstarten. Een basistool uitschakelen schakelt ook de bijbehorende conversie- en compressievoorinstellingen uit. |
 
 ### Docker-rechten {#docker-permissions}
 

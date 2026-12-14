@@ -908,6 +908,41 @@ test.describe("Batch processing - Rotate tool", () => {
     await expect(page.getByText("2 / 2")).toBeVisible();
   });
 
+  test("a batch child result becomes its own next input (#6087)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/rotate");
+
+    const fileChooserPromise = page.waitForEvent("filechooser");
+    await page.locator("[class*='border-dashed']").first().click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles([FIXTURE_JPG, FIXTURE_PNG]);
+    await expect(page.getByText("Files (2)")).toBeVisible();
+
+    await page.locator("[data-testid='rotate-right']").click();
+    await page.getByRole("button", { name: /apply.*2 files/i }).click();
+    await waitForProcessing(page, 30_000);
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // The button names the unit it acts on: this one result, not the batch ZIP.
+    const useAsInput = page.getByTestId("use-result-as-input");
+    await expect(useAsInput).toBeVisible();
+    await expect(useAsInput).toHaveText(/use this result as input/i);
+    await useAsInput.click();
+
+    // The promoted child now starts from its own output, undoably.
+    await expect(page.getByTestId("promoted-input-undo")).toBeVisible();
+    await expect(page.getByTestId("use-result-as-input")).not.toBeVisible();
+
+    // The sibling keeps its result and offers the same affordance.
+    await page.locator("button[title='test-200x150.png']").click();
+    await expect(page.getByText("2 / 2")).toBeVisible();
+    await expect(page.getByTestId("use-result-as-input")).toBeVisible();
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible();
+  });
+
   test("batch rotate 3 images with flip and Download All available", async ({
     loggedInPage: page,
   }) => {

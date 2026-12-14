@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: f29ee2baf256
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: db7e38a9f072
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Vóór deze wijziging bewaarde een worker die op een 4xx-fout mislukte alleen he
 | `MFA_EXPIRED` | 401 | De MFA- of inschrijvingsuitdaging is verlopen of komt niet overeen. | Begin het inloggen opnieuw. |
 | `MFA_NOT_CONFIGURED` | 401 | Het account heeft geen TOTP-geheim, dus een code kan niet worden gecontroleerd. | Schrijf MFA in voordat u met een code inlogt. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA is al actief op het account. | Schrijf niet opnieuw in. |
+| `NO_PHOTOS_FOUND` | 400 | Er zijn geen losse foto's op de pagina gedetecteerd. | Verlaag de achtergronddrempel of de minimale fotogrootte en probeer het opnieuw. |
 | `NO_PENDING_ENROLLMENT` | 400 | Er kwam een inschrijvingsbevestiging binnen zonder lopende inschrijving. | Roep eerst het inschrijvings-endpoint aan. |
 | `MFA_NOT_ENABLED` | 400 | De actie vereist dat MFA aan staat, en voor deze gebruiker staat het uit. | Sla de actie over, of schakel eerst MFA in. |
 | `MFA_DECRYPTION_FAILED` | 500 | Het opgeslagen TOTP-geheim kan niet worden ontsleuteld. | Actie voor de beheerder. Meestal betekent dit dat de versleutelingssleutel is gewijzigd. Controleer `DATA_ENCRYPTION_KEY` en `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice of pandoc kon het document niet openen. Het kan beschadigd zijn, met een wachtwoord beveiligd zijn, of niet het formaat hebben dat de extensie aangeeft. | Controleer of het bestand in een office-app opent en stuur het daarna opnieuw. |
 | `PDF_DAMAGED` | 400 | De pdf-engine vond een kapotte documentstructuur. | Haal het bestand door Repair PDF en probeer het opnieuw. |
 | `PDF_PASSWORD_PROTECTED` | 400 | De pdf is versleuteld en deze tool kan hem niet openen. | Ontgrendel hem eerst met Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Het Office-bestand is versleuteld en er is geen wachtwoord opgegeven. | Voer het wachtwoord in waarmee het bestand opent en probeer het opnieuw. |
+| `NOT_OFFICE_PACKAGE` | 400 | Het bestand is geen geldig .xlsx-, .docx- of .pptx-pakket, of de items zijn beschadigd. | Controleer of het bestand in een Office-app opent, houd de oorspronkelijke extensie en upload het opnieuw. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Het Office-pakket komt boven de limiet van 512 MB uitgepakt uit. | Stuur een kleiner bestand, of verwijder ingesloten media en probeer het opnieuw. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Het versleutelingsschema van dit Office-bestand wordt niet ondersteund. | Sla het opnieuw op als modern .xlsx, .docx of .pptx in een Office-app en probeer het opnieuw. |
 | `NO_AUDIO_TRACK` | 400 | Het bestand heeft geen audiostream die een audiotool kan gebruiken. | Stuur een bestand met audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kon de audio of video niet lezen: er zijn geen pakketten, geen codecparameters, geen `moov`-atom of gegevens die het niet kan parseren. | Controleer of het bestand in een mediaspeler afspeelt, of exporteer het opnieuw, en probeer het daarna opnieuw. |
+| `SOURCE_FPS_UNKNOWN` | 400 | De framerate van de bron kon niet worden gelezen, dus een vermenigvuldiger kon niet worden bepaald. | Kies een doelframerate in plaats van een vermenigvuldiger, of exporteer de clip opnieuw met een leesbare framerate. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | De duur van de audio kon niet worden gelezen, dus een doeldossiergrootte kan niet worden gepland. | Gebruik in plaats daarvan de bitratemodus, of exporteer het bestand opnieuw en probeer het nog eens. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Er is een doelgrootte gevraagd voor een uitvoerformaat waarvan de bestandsgrootte niet zijn bitrate volgt: Vorbis is hier VBR, en FLAC en WAV zijn verliesloos. | Kies MP3- of M4A-uitvoer, of schakel over naar de bitratemodus. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Het doel is kleiner dan de audio kan bereiken bij de laagste ondersteunde bitrate. | Kies een groter doel, of knip de clip eerst bij. |
@@ -196,7 +202,7 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 
 | `code` | Status | Betekenis | Wat te doen |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden of een verwijderd bestand herstellen zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
 | `INVALID_STORED_NAME` | 400 | De server heeft een opgeslagen bestandsnaam afgewezen. | Upload het bestand opnieuw. |
 
 ## Opslag {#storage-codes}

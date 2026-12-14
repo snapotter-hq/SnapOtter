@@ -1,8 +1,8 @@
 ---
 description: "Tabellen uit een pdf naar een Excel-werkmap of CSV-bestanden exporteren."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 618584507152
+i18n_output_hash: 45d879b5dc2b
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Dit is een langdurige tool: één bestand levert `202` met een `jobId`, en de voortgang komt van `/api/v1/jobs/{jobId}/progress`.
 - Tabeldetectie leest de lijnen die een pdf rond cellen tekent. Een tabel die alleen met witruimte is gescheiden kan terugkomen met samengevoegde of gesplitste cellen, of helemaal niet; de modus `text` is voor zulke pagina's de eerlijke terugval. OCR hoort niet bij deze tool, dus een gescande pagina moet eerst door [PDF OCR](./ocr-pdf).
 - Cellen worden als tekst geschreven, zodat voorloopnullen en lange rekeningnummers behouden blijven. Excel kan na het openen aanbieden om cellen die op getallen lijken om te zetten.
+- Bij de uitvoer `csv` wordt een cel die begint met `=`, `+`, `-` of `@` met een apostrof ervoor geschreven, zodat Excel en LibreOffice die als tekst tonen in plaats van als formule uit te voeren. Gewone getallen zoals `-3` blijven ongewijzigd. De uitvoer `xlsx` slaat elke cel al als tekst op.
 - Alleen pagina's met een tekstlaag en gevonden tabellen worden bladen. Als elke pagina een scan is, mislukt het verzoek met een `NO_TEXT_LAYER`-422 die OCR aanbiedt; als de pagina's tekst hebben maar geen omkaderde tabellen, mislukt het met een 422 die modus `text` noemt. Overgeslagen pagina's in een gemengd document worden geteld in het veld `scannedPages`.
 - De velden `sheets`, `tables` en `pages` van het antwoord zeggen hoeveel er is geëxtraheerd.

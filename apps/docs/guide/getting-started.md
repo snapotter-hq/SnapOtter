@@ -20,7 +20,7 @@ Then open [http://localhost:1349](http://localhost:1349) and sign in with `admin
 
 Now open a tool. Pick one from the sidebar, or go straight to [Resize](http://localhost:1349/image/resize), drop in an image, and download the result.
 
-That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off automatically as soon as you set `DATABASE_URL`. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
+That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off per service as you set `DATABASE_URL` or `REDIS_URL`, so a managed PostgreSQL can sit outside while Redis stays here. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
 
 Job results are not kept in the data volume, so they disappear when the container is replaced (an image upgrade, for example) and their download links stop working. [Keeping job output](/guide/deployment#keeping-job-output) in the Deployment guide shows how to keep them.
 
@@ -139,11 +139,11 @@ pnpm dev
 
 | Modality | Count | Example Tools |
 |----------|-------|---------------|
-| **Image** | 117 | Resize, Crop, Scan Document, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
-| **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
-| **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
+| **Image** | 119 | Resize, Crop, Scan Document, Extract Photos, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
+| **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
+| **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF / Document** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **Files** | 33 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, format presets |
+| **Files** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, format presets |
 
 ### Pipelines {#pipelines}
 

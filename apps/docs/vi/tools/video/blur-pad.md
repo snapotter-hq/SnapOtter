@@ -1,8 +1,9 @@
 ---
 description: "Lấp đầy các thanh bằng một bản sao được làm mờ của video."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: ace4fdd6f723
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: caadb4c9cb22
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Giá trị làm mờ cao hơn tạo ra nền mềm hơn, trừu tượng hơn. Giá trị thấp hơn giữ nhiều chi tiết hiển thị hơn.
-- Nếu video đã khớp với tỷ lệ khung hình mục tiêu, tệp được trả về không thay đổi.
+- Nếu nguồn đã khớp với tỷ lệ mục tiêu, không có thanh nào để lấp và đầu ra giữ nguyên kích thước của nguồn.
 - Để có đệm màu đơn sắc, hãy dùng công cụ Aspect Pad thay thế.

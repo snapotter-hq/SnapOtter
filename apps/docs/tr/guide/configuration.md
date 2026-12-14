@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: 84c061f3bca8
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 4ab47bf9c9b5
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Tüm yapılandırma ortam değişkenleri üzerinden yapılır. Her değişkenin 
 
 ### Kimlik doğrulama {#authentication}
 
-Aşağıdaki iki boolean değişken yalnızca `true` ve `false` değerlerini kabul eder. Bunun dışındaki her değer (`1`, `yes` veya `on`) doğrulamadan geçemez ve sunucu dinlemeye başlamadan çıkar.
+Aşağıdaki boolean değişkenler yalnızca `true` ve `false` değerlerini kabul eder; `AUTH_ENABLED` ise `optional` değerini de kabul eder. Bunun dışındaki her değer (`1`, `yes` veya `on`) doğrulamadan geçemez ve sunucu dinlemeye başlamadan çıkar.
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Oturum açmayı zorunlu kılar. Hiç hesap olmadan çalıştırmak için `false` yapın; bu durumda her isteğe yönetici hakları verilir, bu yüzden yalnızca güvenilir bir ağda kullanın. |
+| `AUTH_ENABLED` | `true` | Oturum açmayı zorunlu kılar. Hiç hesap olmadan çalıştırmak için `false` yapın. Ziyaretçi ardından yapılandırılmış anonim rolle çalışır, varsayılanı admin'dir; bu varsayılanı yalnızca güvenilir bir ağda kullanın. Uygulamayı oturum açmadan açık tutmak ve üst çubuktaki oturum açma girişiyle bir yöneticinin girip çıkabilmesini sağlamak için `optional` yapın. Anonim ziyaretçilerin örnek ayarlarını değiştirememesi için kısıtlı bir `ANONYMOUS_ROLE` ile (örneğin user) birlikte kullanın.  Yerel parola oturum açmayı kapatmak ve giriş sayfasını doğrudan yapılandırılmış OIDC veya SAML sağlayıcısına göndermek için `sso` ayarlayın; bunun için `OIDC_ENABLED` veya `SAML_ENABLED` true olmalıdır ve sağlayıcı bozulursa geri dönmenin tek yolu aşağıdaki süre sınırlı acil durum değişkenidir. |
+| `SSO_BREAK_GLASS_UNTIL` | (boş) | `AUTH_ENABLED=sso` için kurtarma penceresi. Yönetici hesaplarının o ana kadar `/login?local=1` üzerinden yerel parolayla oturum açabilmesi için saat dilimli, gelecekteki bir ISO 8601 zaman damgasına ayarlayın, örneğin `2026-12-31T18:00:00Z`. Yönetici olmayan hesaplar engelli kalır. Pencere kendiliğinden sona erer, değiştirmek için yeniden başlatma gerekir ve açılışta ve her kullanımda uyarı kaydeder; böylece sessiz kalıcı bir atlatmaya dönüşemez. Sağlayıcı çalışmaya başlayınca boş bırakın. |
+| `ANONYMOUS_ROLE` | `admin` | Kimlik doğrulama kapalıyken yapay anonim kullanıcının alacağı rol. Varsayılan `admin` her istek için tam erişimi korur, önceki davranış budur. `user` gibi kısıtlı bir rol araçları çalıştırabilir, ancak örnek ayarlarını değiştiremez veya kullanıcıları yönetemez; paylaşılan dosya kitaplığı da ziyaretçilerin birbirinin dosyalarını görmemesi için kapatılır. Rolün var olması ve `tools:use` ile `files:own` izinlerini koruması gerekir, aksi halde ziyaretçiler hiçbir şey çalıştıramaz. |
 | `DEFAULT_USERNAME` | `admin` | İlk yönetici hesabının kullanıcı adı. Yalnızca ilk çalıştırmada kullanılır. |
 | `DEFAULT_PASSWORD` | `admin` | İlk yönetici hesabının parolası. İlk oturum açmadan sonra değiştirin. |
 | `MAX_USERS` | `0` (sınırsız) | Kayıtlı kullanıcı hesaplarının en fazla sayısı. Sınırsız için 0 yapın. |
@@ -48,7 +50,7 @@ Aşağıdaki iki boolean değişken yalnızca `true` ve `false` değerlerini kab
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` veya `s3`. S3 ve MinIO, s3_storage özelliğini içeren bir lisansın yanı sıra aşağıdaki `S3_*` değişkenlerini gerektirir. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL bağlantı dizesi ve her isteğin sunulduğu bağlantı. 2.3.0 ve sonrasında `DATABASE_MIGRATION_URL` değerini de ayarlayın; bu durumda bu bağlantı, uygulamanın tabloları üzerinde yalnızca DML yetkisine sahip olan en düşük yetkili çalışma zamanı rolü olur. Compose yığını bunu `postgres` servisine yönlendirir; gömülü modu kullanmak için bunu (`REDIS_URL` ile birlikte) ayarlamadan bırakın. Bir unix soketi üzerinden bağlanmak için soket dizinini `host` içinde, `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` örneğindeki gibi belirtin ve o dizini konteynere bağlayın. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL bağlantı dizesi ve her isteğin sunulduğu bağlantı. 2.3.0 ve sonrasında `DATABASE_MIGRATION_URL` değerini de ayarlayın; bu durumda bu bağlantı, uygulamanın tabloları üzerinde yalnızca DML yetkisine sahip olan en düşük yetkili çalışma zamanı rolü olur. Compose yığını bunu `postgres` servisine yönlendirir; ayarlamadan bırakın; konteynerdeki PostgreSQL başlar ve `REDIS_URL` Redis'i ayrıca belirler. Bir unix soketi üzerinden bağlanmak için soket dizinini `host` içinde, `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql` örneğindeki gibi belirtin ve o dizini konteynere bağlayın. |
 | `DATABASE_MIGRATION_URL` | (boş) | Yalnızca açılış sırasında, migrasyonları çalıştırmak ve çalışma zamanı rolüne yetki vermek için kullanılan, ilk istekten önce kapatılan yetkili bağlantı. Boş bırakırsanız SnapOtter tek rolle çalışır ve her iki işi de `DATABASE_URL` yapar. Bkz. [En düşük yetkili roller](/tr/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis bağlantı dizesi (BullMQ iş kuyrukları için kullanılır). Compose bunu `redis` servisine yönlendirir. Bir unix soketi için `unix:///run/redis/redis.sock?db=5` kullanın (Redis parola istiyorsa `&password=...` ekleyin) ve soketi konteynere bağlayın. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | İşleme sırasında geçici dosyalar için dizin. Otomatik olarak temizlenir. İmaj `/tmp/workspace` değerini ayarlar. |
@@ -78,11 +80,11 @@ Yalnızca `STORAGE_MODE=s3` olduğunda okunur. Zorunlu üç değişkenden biri e
 
 ### Gömülü mod {#embedded-mode}
 
-İmajı `DATABASE_URL` ve `REDIS_URL` olmadan çalıştırırsanız imaj, konteynerin içinde kendi PostgreSQL 17 ve Redis'ini başlatır; ikisi de loopback'e bağlıdır ve tüm veriler `/data` biriminde durur. Bu, hızlı başlangıç, homelab ve 1.x'ten yükseltmeler için tek komutluk `docker run` deneyimini geri getirir. Bu bir kolaylık yoludur, üretim dağıtımı değildir: üretimde ayrı PostgreSQL ve Redis içeren 3 konteynerli Compose yığınını çalıştırın. Gömülü mod konteynerin root olarak çalışmasını gerektirir ve keyfi UID kullanan çalışma zamanlarıyla (OpenShift, Kubernetes `runAsNonRoot`) uyumsuzdur; orada Compose kullanın.
+İmajı `DATABASE_URL` ve `REDIS_URL` olmadan çalıştırırsanız imaj, konteynerin içinde kendi PostgreSQL 17 ve Redis'ini başlatır; ikisi de loopback'e bağlıdır ve tüm veriler `/data` biriminde durur. Her hizmet kendi değişkenini izler: `DATABASE_URL`'i yönetilen bir PostgreSQL'e yönlendirin ve `REDIS_URL`'i ayarlamadan bırakın; böylece konteynerde yalnızca Redis kalır, tersi de geçerlidir. Azure Container Apps gibi kalıcı birimleri SMB olan platformların ihtiyaç duyduğu biçim budur: PostgreSQL veri dizinini oraya koyamaz, Redis'in ise böyle bir sınırı yoktur; önyükleme SMB/CIFS üzerindeki veri dizinini `DATABASE_URL`'i adlandıran bir hatayla reddeder. Bu, hızlı başlangıç, homelab ve 1.x'ten yükseltmeler için tek komutluk `docker run` deneyimini geri getirir. Bu bir kolaylık yoludur, üretim dağıtımı değildir: üretimde ayrı PostgreSQL ve Redis içeren 3 konteynerli Compose yığınını çalıştırın. Gömülü mod konteynerin root olarak çalışmasını gerektirir ve keyfi UID kullanan çalışma zamanlarıyla (OpenShift, Kubernetes `runAsNonRoot`) uyumsuzdur; orada Compose kullanın.
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `EMBEDDED` | `auto` | `DATABASE_URL` ve `REDIS_URL` ikisi de ayarlı değilse otomatik olarak etkinleşir. Kapatmak için `0` yapın (bu durumda harici bir `DATABASE_URL`/`REDIS_URL` ayarlı değilse uygulama, konteyner içinde sessizce bir veritabanı başlatmak yerine hemen hata verir). |
+| `EMBEDDED` | `auto` | URL'si ayarlı olmayan veritabanını konteynerde başlatır: ikisi de ayarlı değilse ikisi de çalışır, biri ayarlıysa diğer hizmet burada kalır. Kapatmak için `0` yapın (bu durumda harici bir `DATABASE_URL`/`REDIS_URL` ayarlı değilse uygulama, konteyner içinde sessizce bir veritabanı başlatmak yerine hemen hata verir). |
 | `REDIS_MAXMEMORY` | `512mb` | Gömülü Redis için bellek sınırı (yalnızca gömülü mod). Raspberry Pi gibi belleği kısıtlı ana makinelerde düşürün. |
 | `EMBEDDED_PG_PORT` | `5432` | Gömülü PostgreSQL için loopback portu (yalnızca gömülü mod). Bunu yalnızca konteyner, 5432 portunun dolu olduğu bir ağı paylaşıyorsa değiştirin; örneğin `--network host`. `EMBEDDED_REDIS_PORT` değerinden farklı ve 1023'ten büyük olmalıdır, çünkü PostgreSQL, ana makine ağında ayrıcalıklı bir porta bağlanamayan ayrıcalıksız bir kullanıcı olarak çalışır. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Gömülü Redis için aynısı; o da ayrıcalıksız bir kullanıcı olarak çalışır. |
@@ -122,7 +124,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_CANVAS_PIXELS` | `0` (sınır yok) | Çıktı görselleri için piksel cinsinden en büyük tuval boyutu. Sınır olmaması için 0 yapın. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize aracının üretebileceği en büyük çıktı, piksel cinsinden genişlik çarpı yükseklik olarak (varsayılan 8192 x 8192'dir). Daha büyük bir çıktı, sınırı belirten bir `400` alır. Piksel sınırı olmaması için 0 yapın; kenar başına 16383 sınırı hâlâ geçerlidir, bu yüzden 0 en fazla yaklaşık 268 MP'ye çıkar. Bir işlem hattı çalıştırması `MAX_PIPELINE_STEP_PIXELS` değerini de denetler; bir adım daha fazlasını istediğinde ikisini de yükseltin. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | İçerik Duyarlı Yeniden Boyutlandırma'nın girdi veya çıktı olarak kabul ettiği en büyük genişlik çarpı yükseklik değeri, piksel cinsinden (varsayılan 25 MP). Daha büyük bir girdi veya hedef, yapılandırılmış sınırı belirten bir `400` alır. Dikiş oyma, düz yeniden boyutlandırmadan çok daha pahalıdır, bu yüzden bu değer `MAX_RESIZE_OUTPUT_PIXELS` değerinin altındadır. Piksel sınırı olmaması için 0 yapın; 16383'lük kenar sınırı ve 2x büyütme sınırı hâlâ geçerlidir. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | İçerik Duyarlı Yeniden Boyutlandırma zaman aşımına kaynak megapiksel başına eklenen saniye, 120 s tabanla. Zaman aşımı mesajı görselin megapiksellerini, ortaya çıkan bütçeyi ve bu ayarı belirtir. Görsel başına zaman aşımı olmaması için 0 yapın; uzun işlerin süresi (`JOB_TIMEOUT_LONG_S`) hâlâ geçerlidir. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | İçerik Duyarlı Yeniden Boyutlandırma zaman aşımına kaynak megapiksel başına eklenen saniye, 120 s tabanla. Zaman aşımı mesajı görselin megapiksellerini, ortaya çıkan bütçeyi ve bu ayarı belirtir. Görsel başına zaman aşımı olmaması için 0 yapın; uzun işlerin süresi (`JOB_TIMEOUT_LONG_S`) hâlâ geçerlidir. |
 | `MAX_SVG_SIZE_MB` | `50` | Temizlemeden önce kabul edilen en büyük SVG, megabayt cinsinden. `0` burada çevresindeki satırlardan farklı davranır. Ön ayrıştırma boyut sınırını yükseltmek yerine tamamen kaldırır, bu yüzden bunu ayarlı bırakın. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image'ın kabul ettiği en büyük filigran görseli, kilobayt cinsinden. Daha büyük bir dosya boyutunu ve sınırı belirten bir `400` alır. Sınır olmaması için 0 yapın. |
 | `MAX_SPLIT_GRID` | `100` | Image Split'in her eksende kabul ettiği en fazla sütun veya satır sayısı. Daha büyük bir ızgara sınırı belirten bir `400` alır. Bu değer ne olursa olsun bir istek yine 400 karoyla sınırlıdır. Eksen sınırı olmaması için 0 yapın. |
@@ -156,6 +158,7 @@ Bunları Python sidecar okur. Kapsayıcı ortamında (veya yayımlanan Compose d
 | `SD15_INPAINT_PROMPT` | (boş) | Silinen alana ne çizileceğini anlatan metin. Silme için boş bırakmak en iyisidir, çünkü model o zaman çevreyi sürdürür. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Silinen alanın dışında tutulacakları anlatan metin. Varsayılan değer, boşluğa yeni bir nesne çizilmesini engeller. |
 | `SD15_INPAINT_SEED` | `0` | Rastgele tohum değeri. Sabit bir tohum, aynı görsel ve maskenin her seferinde aynı şekilde silinmesini sağlar. Farklı bir sonuç için değiştirin. |
+| `AI_PRELOAD_BUNDLES` | (boş) | Bu AI özellik paketlerini yönetici girişi olmadan önyükleme sırasında kurar. `all` veya [paket tablosundan](/tr/api/ai#feature-bundles) virgülle ayrılmış bir kimlik listesi ayarlayın. Bilinmeyen bir kimlik önyüklemeyi durdurur ve zaten kurulu olan bir paket sonraki önyüklemede atlanır. Çalışan bir sunucuda tek seferlik kurulum için kapsayıcı içinde `snapotter-features preload --bundles all` komutunu çalıştırın. |
 
 ### Motorlar {#engines}
 
@@ -202,6 +205,7 @@ Yayımlanan Compose dosyaları bunların hepsini `.env` dosyasından aktarır, b
 | `DEFAULT_THEME` | `light` | Yeni oturumlar için varsayılan tema. `light`, `dark` veya `system`. |
 | `DEFAULT_LOCALE` | `en` | Varsayılan arayüz dili. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Varsayılan araç düzeni. `sidebar` veya `fullscreen`. |
+| `DISABLED_TOOLS` | (boş) | İlk açılışta gizlenecek, virgülle ayrılmış araç kimlikleri, örneğin `resize,crop,convert`. Ayarlar > Araçlar değerini yalnızca ilk açılışta ayarlar, bu yüzden yöneticinin sonraki değişikliği geçerlidir; boş değer hiçbir şeyi devre dışı bırakmaz. Bilinmeyen kimlikler açılışta bir uyarıyla yok sayılır. Bir temel aracı devre dışı bırakmak, dönüştürme ve sıkıştırma ön ayarlarını da devre dışı bırakır. |
 
 ### Docker izinleri {#docker-permissions}
 

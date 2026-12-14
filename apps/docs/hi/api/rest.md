@@ -1,9 +1,9 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_hash_version: 2
-i18n_output_hash: 4332647e8474
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: dec9130065e2
+i18n_hash_version: 2
 ---
 
 # REST API संदर्भ {#rest-api-reference}
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
 
-`GET /api/v1/config/auth` हर instance पर `authEnabled` और `ssoEnforced` लौटाता है। OIDC केवल तब `oidcEnabled`, `oidcProviderName` (सेट न होने पर null) और `oidcLoginUrl` जोड़ता है जब OIDC सक्षम हो। SAML केवल तब `samlEnabled`, `samlProviderName` और `samlLoginUrl` जोड़ता है जब SAML सक्षम और लाइसेंस प्राप्त हो। `defaultCredentialsActive` केवल तब मौजूद होता है जब authentication सक्षम हो। `ssoEnforced` तब तक false रहता है जब तक instance SSO प्रवर्तन के लिए लाइसेंस प्राप्त न हो।
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. केवल-SSO मोड में `authMode` का मान `sso` होता है, और `breakGlassActive` बताता है कि समय-सीमित स्थानीय रिकवरी विंडो खुली है या नहीं।
 
 ### अनुमतियाँ {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | टूल ID | नाम | मुख्य सेटिंग्स |
 |---------|------|-------------|
-| `resize` | रीसाइज़ | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 सोशल मीडिया कैनवास आईडी), `background` (contain के लिए hex पैडिंग रंग) |
+| `resize` | रीसाइज़ | `width`, `height` (पिक्सेल, या जब `unit` `cm`/`mm`/`in` हो तो भौतिक आकार), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, डिफ़ॉल्ट 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 सोशल मीडिया कैनवास आईडी), `background` (contain के लिए hex पैडिंग रंग) |
 | `crop` | क्रॉप | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | दस्तावेज़ स्कैन करें | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | रोटेट और फ़्लिप | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; केवल PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF काले रहते हैं) |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | इमेज एन्हांसमेंट | विश्लेषण-आधारित | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | फ़ेस एन्हांसमेंट | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI रंगकरण | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | नॉइज़ हटाएँ | स्तरीय डीनॉइज़िंग | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | रेड आई हटाएँ | फ़ेस लैंडमार्क + रंग विश्लेषण | `sensitivity`, `strength` |
 | `restore-photo` | फ़ोटो रीस्टोरेशन | बहु-चरण पाइपलाइन | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | कोलाज / ग्रिड | `template`, `gap`, `backgroundColor`, `borderRadius` - मल्टी-फ़ाइल |
 | `stitch` | स्टिच / कम्बाइन | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - मल्टी-फ़ाइल |
 | `split` | इमेज स्प्लिटिंग | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | फ़ोटो निकालें | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | बॉर्डर और फ़्रेम | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | स्क्रीनशॉट सुंदर बनाएँ | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | सर्कल क्रॉप | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | वीडियो क्रॉप करें | `width`, `height`, `x`, `y` |
 | `rotate-video` | वीडियो रोटेट करें | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS बदलें | `fps` (1-120) |
+| `interpolate-video` | वीडियो इंटरपोलेशन | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | वीडियो रंग | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | टूल ID | नाम | मुख्य सेटिंग्स |
 |---------|------|-------------|
-| `convert-audio` | ऑडियो कन्वर्ट करें | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | ऑडियो कन्वर्ट करें | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | ऑडियो ट्रिम करें | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | वॉल्यूम समायोजित करें | `gainDb` (-30 से 30) |
 | `normalize-audio` | ऑडियो नॉर्मलाइज़ करें | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | ऑडियो स्प्लिट करें | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | रिंगटोन मेकर | `startS`, `durationS` (1-30) |
 | `waveform-image` | वेवफ़ॉर्म इमेज | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | वेवफ़ॉर्म से ऑडियो | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | ऑडियो मेटाडेटा | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | ऑडियो ट्रांसक्राइब करें (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | स्प्रेडशीट कन्वर्ट करें | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel से PDF | - |
 | `word-to-pdf` | Word से PDF | - |
+| `unlock-office` | Office फ़ाइल अनलॉक करें | `password` (वैकल्पिक) |
 | `powerpoint-to-pdf` | PowerPoint से PDF | - |
 | `html-to-pdf` | HTML से PDF | - (रिमोट संसाधन अक्षम) |
+| `docx-to-markdown` | Word से Markdown | - (ZIP जब डॉक्यूमेंट में छवियाँ हों) |
 | `markdown-to-docx` | Markdown से Word | - |
 | `markdown-to-html` | Markdown से HTML | - |
 | `markdown-to-pdf` | Markdown से PDF | - (रिमोट संसाधन अक्षम) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+जब कुछ फ़ाइलें पूरी होने के बाद किसी बैच को रद्द किया जाता है, तो वर्कर पूरी हुई फ़ाइलों को पैकेज करता है और स्ट्रीम को एक टर्मिनल `status: "completed"` फ़्रेम के साथ बंद करता है जो आंशिक ZIP को `result` के रूप में ले जाता है। वही जॉब `GET /api/v1/jobs/:jobId` से `status: "canceled"` के रूप में पढ़ा जाता है। यह अंतर जानबूझकर है: स्ट्रीम completed शब्दावली का पुनः उपयोग करता है ताकि टर्मिनल परिणाम की प्रतीक्षा करने वाले क्लाइंट जो बन चुका है उसे फिर भी डाउनलोड करें, और जॉब्स एंडपॉइंट ही एकमात्र जगह है जहाँ रद्द किए गए बैच को पूरी तरह चले बैच से अलग पहचाना जा सकता है। `completed` फ़्रेम को “हो गया, `result` मौजूद हो तो डाउनलोड करें” मानें, “हर फ़ाइल पूरी हो गई” नहीं।
+
 आप `POST /api/v1/jobs/:jobId/cancel` के साथ किसी क्यू किए गए या चल रहे जॉब के लिए रद्दीकरण का अनुरोध कर सकते हैं। प्रतिक्रिया `{"canceled":true|false}` है।
 
 ### जॉब स्थिति {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` इनमें से एक होता है: `queued`, `processing`, `completed`, `failed`, या `canceled`। विफल जॉब में `error.message` होता है, और उपलब्ध होने पर `error.code` भी। रद्द किए गए जॉब में फिर भी आंशिक `result` हो सकता है, जैसे पूरी हो चुकी फ़ाइलों का ZIP, इसलिए जब भी `result` मौजूद हो उसे पढ़ें।
+`status` इनमें से एक होता है: `queued`, `processing`, `completed`, `failed`, या `canceled`। विफल जॉब में `error.message` होता है, और उपलब्ध होने पर `error.code` भी। रद्द किए गए जॉब में फिर भी आंशिक `result` हो सकता है, जैसे पूरी हो चुकी फ़ाइलों का ZIP, इसलिए जब भी `result` मौजूद हो उसे पढ़ें। प्रोग्रेस स्ट्रीम उसी जॉब को उसी `result` के साथ `status: "completed"` बताता है (देखें [प्रगति ट्रैकिंग](#progress-tracking)), इसलिए यह जानने के लिए कि बैच रद्द हुआ या नहीं, `status` यहाँ पढ़ें, स्ट्रीम से नहीं।
+
+## सिग्नेचर हैंडऑफ़ {#signature-handoff}
+
+`sign-pdf` टूल किसी फ़ोन से हस्ताक्षर ले सकता है। हस्ताक्षर कार्य के लिए एक हैंडऑफ़ सत्र बनाएं, `/sign/<token>` को QR कोड के रूप में प्रस्तुत करें, और तब तक मतदान करें जब तक कि फ़ोन PNG अपलोड न कर दे। डेस्कटॉप मार्गों को सत्र टोकन की आवश्यकता होती है; दो सार्वजनिक मार्ग केवल हैंडऑफ़ टोकन लेते हैं।
+
+| मेथड | पथ | पहुँच | विवरण |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | प्रमाणित | `jobId` से एक सत्र बनाएं। `201` के साथ सत्र आईडी, टोकन, मोबाइल पथ और समाप्ति लौटाता है। |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | प्रमाणित | सत्र की जाँच करें. हस्ताक्षर के साथ `pending` स्थिति, या `ready` लौटाता है। केवल उसी कार्य की जाँच करने वाला निर्माता ही इसे पढ़ सकता है। |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है. `pending` या `used` स्थिति और समाप्ति लौटाता है। |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | सार्वजनिक | 1 एमबी तक एक पीएनजी हस्ताक्षर अपलोड करें। `{"ok":true}` लौटाता है। |
+
+टोकन फ़ोन को मिलने वाली संपूर्ण क्षमता है। यह एक बार वैध होता है, पांच मिनट के बाद समाप्त हो जाता है, और किसी दस्तावेज़, कार्य पंक्ति या उपयोगकर्ता डेटा तक नहीं पहुंचता है। एक लिंक एक अपलोड स्वीकार करता है; पहला मतदान जो हस्ताक्षर पाता है वह उसका उपभोग करता है। `404` का अर्थ है कि लिंक कभी अस्तित्व में नहीं था, `409` का अर्थ है कि यह पहले से ही उपयोग किया गया था, और `410` का अर्थ है कि यह समाप्त हो गया है। एक गैर-पीएनजी अपलोड को `415` मिलता है, एक गुम या अमान्य छवि को `400` मिलता है, और 1 एमबी से अधिक के अपलोड को `413` मिलता है। इन मार्गों पर प्रति मार्ग कोई दर सीमा निर्धारित नहीं है; वैश्विक सीमक अभी भी लागू है.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## फ़ाइल लाइब्रेरी {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px JPEG थंबनेल प्राप्त करें |
 | `DELETE` | `/api/v1/files` | फ़ाइलें और उनकी संस्करण श्रृंखलाएँ बल्क में हटाएँ (बॉडी: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | कई फ़ाइलें एक ZIP के रूप में download करें (बॉडी: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | हटाने के एक घंटे के भीतर हटाई गई फ़ाइलों और उनकी संस्करण श्रृंखलाओं को पुनर्स्थापित करें (बॉडी: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | URL-आधारित आयात के लिए रिमोट URL को वर्कस्पेस में लाएँ |
 | `POST` | `/api/v1/preview` | एक ब्राउज़र-संगत WebP प्रीव्यू जेनरेट करें (HEIC/HEIF/RAW फ़ॉर्मेट के लिए) |
 | `GET` | `/api/v1/files/:id/preview` | किसी सहेजी गई PDF, ऑफ़िस डॉक्यूमेंट, वीडियो, या ऑडियो फ़ाइल के लिए कैश किया गया या जेनरेट किया गया ब्राउज़र-संगत प्रीव्यू स्ट्रीम करें |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | किसी वर्कस्पेस से एक संसाधित फ़ाइल डाउनलोड करें |
 
 किसी टूल परिणाम को लाइब्रेरी में स्वतः सहेजने के लिए, किसी मौजूदा लाइब्रेरी फ़ाइल को संदर्भित करने वाले एक मल्टीपार्ट फ़ॉर्म फ़ील्ड के रूप में `fileId` शामिल करें। संसाधित परिणाम एक नए संस्करण के रूप में सहेजा जाएगा।
+
+## परिणाम साझा करना {#result-sharing}
+
+एक तैयार टूल परिणाम को सार्वजनिक लिंक के साथ साझा किया जा सकता है। लिंक `/s/<token>` पेज खोलता है, जिसमें कोई ऐप शेल नहीं है और किसी खाते की आवश्यकता नहीं है: यूआरएल में टोकन ही एकमात्र क्रेडेंशियल है। टोकन 43-वर्ण बेस 64url मान हैं, जिन्हें निर्माण के समय एक बार लौटाया जाता है और SHA-256 डाइजेस्ट के रूप में संग्रहीत किया जाता है, इसलिए पढ़ा गया डेटाबेस किसी लिंक को दोबारा नहीं चला सकता है।
+
+| मेथड | पथ | पहुँच | विवरण |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | प्रमाणित | कॉल करने वाले के स्वामित्व वाले एक तैयार आउटपुट के लिए एक लिंक बनाएं। शरीर `{jobId,filename,expiresIn,password?}`; `201` रिटर्न `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | प्रमाणित | एक लिंक निरस्त करें. निरस्त किया गया लिंक तुरंत समाधान करना बंद कर देता है |
+| `GET` | `/api/v1/shares/:token` | सार्वजनिक | लिंक अनलॉक होने तक मेटाडेटा, या `{requiresPassword,expiresAt}` का समाधान करें |
+| `POST` | `/api/v1/shares/:token/unlock` | सार्वजनिक | पासवर्ड जांचें और प्रति घंटा ब्राउज़र अनुदान सेट करें |
+| `GET` | `/api/v1/shares/:token/content` | सार्वजनिक | पूर्वावलोकन के लिए स्ट्रीम बाइट्स। रेखापुंज छवियाँ इनलाइन, अन्य प्रकार अनुलग्नक के लिए बाध्य |
+| `GET` | `/api/v1/shares/:token/download` | सार्वजनिक | अनुलग्नक के रूप में बाइट्स स्ट्रीम करें |
+
+`expiresIn` `1h`, `24h`, या `7d` है। समाप्ति कभी भी परिणाम की अवधारण समय सीमा को समाप्त नहीं करती है, और `clamped: true` का कहना है कि समय सीमा ने इसे छोटा कर दिया है। वैकल्पिक पासवर्ड 4 से 128 अक्षरों का है। पांच गलत प्रयास पंद्रह मिनट के लिए लिंक को लॉक कर देते हैं और `429` का उत्तर `Retry-After` से देते हैं; एक सही पासवर्ड लिंक समाप्ति तक प्रति घंटा अनुदान निर्धारित करता है।
+
+जब कार्य, आउटपुट, या शेष प्रतिधारण समाप्त हो जाए तो `404` के साथ प्रतिक्रिया बनाएं और साझाकरण अक्षम होने पर `403` के साथ प्रतिक्रिया बनाएं। यह उस उदाहरण पर होता है जिसका प्रत्येक विज़िटर एक ही प्रतिबंधित अनाम उपयोगकर्ता (#778) होता है, और वैकल्पिक-प्रमाणीकरण उदाहरणों पर तब तक होता है जब तक कोई साइन इन नहीं करता (#132)। अज्ञात, निरस्त, समाप्त हो चुके और स्वेप्ट लिंक सभी `404` के साथ प्रतिक्रिया करते हैं, कभी भी कोई अलग स्थिति नहीं होती जो टोकन के अस्तित्व की पुष्टि करती हो। एक पासवर्ड-सुरक्षित लिंक सामग्री और डाउनलोड मार्गों से `401` के साथ प्रतिक्रिया करता है जब तक कि `unlock` सफल नहीं हो जाता। `unlock` गलत पासवर्ड के लिए `401`, विकृत बॉडी के लिए `400` और मृत लिंक के लिए `404` के साथ प्रतिक्रिया करता है। किसी गुम या विदेशी लिंक के लिए रिवोक `404` के साथ प्रतिक्रिया देता है।
+
+मेटाडेटा, सामग्री और डाउनलोड मार्ग `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, और `X-Robots-Tag: noindex, nofollow` भेजते हैं। `/s/<token>` पेज `robots` और `referrer` मेटा टैग भी सेट करता है। प्रति-मार्ग दर सीमा निर्धारित नहीं है, इसलिए वैश्विक सीमक लागू होता है।
+
 
 ## API की प्रबंधन {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | वर्तमान उपयोगकर्ता की प्राथमिकताएँ `{ "preferences": { ... } }` के रूप में प्राप्त करें |
 | `PUT` | `/api/v1/preferences` | वर्तमान उपयोगकर्ता के लिए एक या अधिक प्राथमिकता कीज़ अपसर्ट करें |
+
+## सहेजे गए टूल प्रीसेट {#saved-tool-presets}
+
+प्रीसेट एक टूल के लिए एक नामित सेटिंग ऑब्जेक्ट है, जिसका दायरा फ़ाइल लाइब्रेरी की तरह होता है: उपयोगकर्ता अपनी पंक्तियों को देखते हैं और बदलते हैं, और `files:all` प्रत्येक मालिक तक पहुंचता है। एक टूल पेज अपने पास मौजूद सेटिंग्स को सहेजता है और उन्हें वापस उसी फॉर्म में लोड करता है, इसलिए `settings` वही JSON ऑब्जेक्ट है जिसे टूल अनुरोध स्वीकार करता है। यह 16 KB तक सीमित है.
+
+| मेथड | पथ | पहुँच | विवरण |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | प्रमाणित | एक टूल के लिए उपयोगकर्ता के प्रीसेट को सबसे पहले सूचीबद्ध करें |
+| `POST` | `/api/v1/tool-presets` | प्रमाणित | `{toolId,name,settings}` सहेजें और `201` के साथ `{preset}` लौटाएँ |
+| `PATCH` | `/api/v1/tool-presets/:id` | प्रमाणित | प्रीसेट का नाम बदलें, उसकी सेटिंग्स बदलें, या दोनों |
+| `DELETE` | `/api/v1/tool-presets/:id` | प्रमाणित | एक प्रीसेट हटाएं और `{ok:true}` लौटाएं |
+
+प्रत्येक उपयोगकर्ता और उपकरण के नाम अद्वितीय हैं; एक डुप्लिकेट `409` का उत्तर `CONFLICT` के साथ देता है। एक गुम, विदेशी, या पहले से ही हटा दिया गया प्रीसेट `404` का उत्तर `NOT_FOUND` के साथ देता है, कभी भी `403` का नहीं। सत्यापन एक अज्ञात टूल आईडी, एक रिक्त या 80-अक्षर से अधिक नाम, और एक गैर-ऑब्जेक्ट या `400` और `VALIDATION_ERROR` के साथ 16 KB से अधिक सेटिंग्स पेलोड को अस्वीकार करता है। ये मार्ग वैश्विक सीमक का उपयोग करते हैं और प्रति-मार्ग कोई सीमा निर्धारित नहीं करते हैं।
+
 
 ## भूमिकाएँ {#roles}
 

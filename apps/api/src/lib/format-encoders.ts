@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { qoiEncode } from "@snapotter/image-engine";
-import { wrapWithMemoryLimit } from "@snapotter/shared";
+import { wrapWithMemoryLimit } from "@snapotter/shared/server";
 import sharp from "sharp";
 import {
   asDecoderOutOfMemory,

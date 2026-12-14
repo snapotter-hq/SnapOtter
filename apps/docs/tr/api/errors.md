@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: aec813ac1a86
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 7617beb4402e
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Bu değişiklikten önce, 4xx hatasıyla başarısız olan bir worker yalnızca 
 | `MFA_EXPIRED` | 401 | MFA veya kayıt sınamasının süresi doldu ya da eşleşmiyor. | Oturum açmayı baştan başlatın. |
 | `MFA_NOT_CONFIGURED` | 401 | Hesabın TOTP sırrı yok, bu yüzden kod doğrulanamaz. | Kodla oturum açmadan önce MFA'ya kaydolun. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA hesapta zaten etkin. | Yeniden kaydolmayın. |
+| `NO_PHOTOS_FOUND` | 400 | Sayfada ayrı fotoğraf algılanmadı. | Arka plan eşiğini veya en küçük fotoğraf boyutunu düşürüp tekrar deneyin. |
 | `NO_PENDING_ENROLLMENT` | 400 | Bekleyen bir kayıt olmadan kayıt onayı geldi. | Önce kayıt uç noktasını çağırın. |
 | `MFA_NOT_ENABLED` | 400 | İşlem için MFA'nın açık olması gerekiyor, ancak bu kullanıcı için kapalı. | İşlemi atlayın veya önce MFA'yı etkinleştirin. |
 | `MFA_DECRYPTION_FAILED` | 500 | Saklanan TOTP sırrının şifresi çözülemiyor. | Operatör müdahalesi gerekir. Bu genellikle şifreleme anahtarının değiştiği anlamına gelir. `DATA_ENCRYPTION_KEY` ve `DATA_ENCRYPTION_KEY_PREVIOUS` değerlerini kontrol edin. |
@@ -170,8 +171,13 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice veya pandoc belgeyi açamadı. Belge hasarlı, parola korumalı ya da uzantısının belirttiği biçimde olmayabilir. | Dosyanın bir ofis uygulamasında açıldığını kontrol edin, ardından yeniden gönderin. |
 | `PDF_DAMAGED` | 400 | PDF motoru bozuk belge yapısı buldu. | Dosyayı Repair PDF'den geçirin, ardından yeniden deneyin. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF şifreli ve bu araç onu açamıyor. | Önce Unlock PDF ile kilidini açın. |
+| `PASSWORD_REQUIRED` | 400 | Office dosyası şifreli ve parola verilmedi. | Dosyayı açmak için kullanılan parolayı girin ve yeniden deneyin. |
+| `NOT_OFFICE_PACKAGE` | 400 | Dosya geçerli bir .xlsx, .docx veya .pptx paketi değil ya da girdileri bozuk. | Dosyanın bir Office uygulamasında açıldığını doğrulayın, özgün uzantısını koruyun ve yeniden yükleyin. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office paketi açıldığında 512 MB sınırını aşıyor. | Daha küçük bir dosya gönderin veya gömülü medyayı kaldırıp yeniden deneyin. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Bu Office dosyasının şifreleme düzeni desteklenmiyor. | Dosyayı bir Office uygulamasında modern .xlsx, .docx veya .pptx olarak yeniden kaydedin ve tekrar deneyin. |
 | `NO_AUDIO_TRACK` | 400 | Dosyada, bir ses aracının kullanabileceği ses akışı yok. | Sesli bir dosya gönderin. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg sesi veya videoyu okuyamadı: paket, codec parametresi, `moov` atomu veya ayrıştırabildiği veri bulamadı. | Dosyanın bir medya oynatıcıda çalıştığını kontrol edin veya yeniden dışa aktarın, ardından yeniden deneyin. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Kaynak kare hızı okunamadığı için çarpan hesaplanamadı. | Çarpan yerine hedef kare hızı seçin ya da klibi okunabilir bir kare hızıyla yeniden dışa aktarın. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Sesin süresi okunamadı, bu yüzden hedef dosya boyutu planlanamıyor. | Bunun yerine bit hızı modunu kullanın veya dosyayı yeniden dışa aktarıp tekrar deneyin. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Dosya boyutu bit hızını izlemeyen bir çıktı biçimi için hedef boyut istendi: Vorbis burada VBR, FLAC ve WAV ise kayıpsız. | MP3 veya M4A çıktısı seçin ya da bit hızı moduna geçin. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Hedef, sesin desteklenen en düşük bit hızında ulaşabileceğinden küçük. | Daha büyük bir hedef seçin veya önce klibi kırpın. |
@@ -196,7 +202,7 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 
 | `code` | Durum | Anlamı | Yapılacak |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek veya silinen bir dosyayı geri yüklemek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
 | `INVALID_STORED_NAME` | 400 | Sunucu, saklanan bir dosya adını reddetti. | Dosyayı yeniden yükleyin. |
 
 ## Depolama {#storage-codes}

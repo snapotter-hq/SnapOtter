@@ -83,6 +83,11 @@ describe("generated fuzz budgets", () => {
     expect(budget.caseTimeoutMs).toBeGreaterThanOrEqual(20_000);
   });
 
+  it("gives signature-for-forms the heavy budget for its 64-megapixel box (#6015)", () => {
+    const budget = fuzzBudgetFor({ id: "signature-for-forms", executionHint: "fast" }, 50);
+    expect(budget.costClass).toBe("heavy");
+  });
+
   it("only overrides real registered tool IDs", () => {
     const registered = new Set(TOOLS.map(({ id }) => id));
     expect(Object.keys(FUZZ_COST_OVERRIDES).filter((id) => !registered.has(id))).toEqual([]);

@@ -1,8 +1,9 @@
 ---
 description: "ملء الأشرطة بنسخة مموّهة من الفيديو."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 5650dd0bf91d
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 6aa88b1598ac
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - تُنتِج قيم التمويه الأعلى خلفية أنعم وأكثر تجريداً. وتُبقي القيم الأقل مزيداً من التفاصيل مرئية.
-- إذا كان الفيديو يطابق بالفعل نسبة الأبعاد المستهدفة، يُعاد الملف دون تغيير.
+- إذا كان المصدر يطابق بالفعل النسبة المستهدفة، فلا توجد أشرطة لملئها وتحتفظ المخرجات بأبعاد المصدر.
 - للحشو بلون خالص، استخدم أداة Aspect Pad بدلاً من ذلك.

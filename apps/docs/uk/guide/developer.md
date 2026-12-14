@@ -1,8 +1,8 @@
 ---
 description: "Локальне налаштування розробки, команди, конвенції коду та як додати новий інструмент до SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 927d603ec495
+i18n_output_hash: d6087cb77c87
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 Скриншот-тести не допускають жодного зміненого пікселя, а новий інструмент змінює те, що вони відмальовують: кількість інструментів на головній сторінці й у каталозі, нову картку в сітці та власну сторінку, на якій `tests/e2e/gui-visual-tools.spec.ts` падає з "snapshot doesn't exist", доки в неї немає еталона. Оновіть еталони в тому ж PR, що й інструмент, щоб нічне візуальне порівняння залишалося зеленим.
 
-CI генерує еталони як для `linux` (`ubuntu-latest`), так і для `darwin` (`macos-latest`). Надішліть свою гілку та запустіть на ній оновлення:
+CI генерує еталони як для `linux` (`ubuntu-24.04`), так і для `darwin` (`macos-latest`). Надішліть свою гілку та запустіть на ній оновлення:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

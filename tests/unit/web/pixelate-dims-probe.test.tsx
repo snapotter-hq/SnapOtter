@@ -205,4 +205,26 @@ describe("PixelateSettings dimension probe (#797)", () => {
       region: { left: 240, top: 180, width: 320, height: 240 },
     });
   });
+
+  // #5996: a 10x10 selection cannot fit the 12 px default block twice, so the
+  // server caps it at 5 px. The panel must report and send that 5 px block, not
+  // the 12 px the slider used to claim.
+  it("shows and sends the clamped block for a selection smaller than the block", () => {
+    seedFile({ originalWidth: 100, originalHeight: 100 });
+    render(<PixelateSettings />);
+    fireEvent.click(screen.getByTestId("pixelate-mode-selection"));
+
+    fireEvent.change(screen.getByTestId("pixelate-region-width"), { target: { value: "10" } });
+    fireEvent.change(screen.getByTestId("pixelate-region-height"), { target: { value: "10" } });
+
+    expect(screen.getByText("5px")).toBeInTheDocument();
+    expect(screen.getByText(/keeps a 2x2 grid/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("pixelate-submit"));
+    expect(processFiles).toHaveBeenCalledTimes(1);
+    expect(processFiles.mock.calls[0][1]).toMatchObject({
+      blockSize: 5,
+      region: { left: 30, top: 30, width: 10, height: 10 },
+    });
+  });
 });

@@ -1,9 +1,9 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_provenance: machine
-i18n_output_hash: 87519e7a36b5
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: e446e2e584ba
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # はじめに {#getting-started}
@@ -24,7 +24,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 次はツールを開きます。サイドバーから選ぶか、[リサイズ](http://localhost:1349/image/resize)に直接移動して画像をドロップし、結果をダウンロードしてください。
 
-インストールはこれだけです。この 1 つのコンテナだけで、必要なものがすべて動きます。[`DATABASE_URL`](/ja/guide/configuration#env-database-url) を設定しない場合、独自の PostgreSQL と Redis をループバックインターフェースで起動し（組み込みモード）、すべてのデータを `SnapOtter-data` ボリュームに保存します。SnapOtter を手早く試したり、ホームラボでセルフホストしたりするのに最適な方法です。組み込みモードは root（デフォルト）で動作し、`DATABASE_URL` を設定すると自動的に無効になります。本番環境では、PostgreSQL と Redis を別々のコンテナで動かす [Docker Compose スタック](#docker-compose)を使ってください。
+インストールはこれだけです。この 1 つのコンテナだけで、必要なものがすべて動きます。[`DATABASE_URL`](/ja/guide/configuration#env-database-url) を設定しない場合、独自の PostgreSQL と Redis をループバックインターフェースで起動し（組み込みモード）、すべてのデータを `SnapOtter-data` ボリュームに保存します。SnapOtter を手早く試したり、ホームラボでセルフホストしたりするのに最適な方法です。組み込みモードは root（デフォルト）で動作し、`DATABASE_URL` または `REDIS_URL` を設定するとサービス単位で無効になります。マネージド PostgreSQL を外に出したまま Redis だけをここで動かせます。本番環境では、PostgreSQL と Redis を別々のコンテナで動かす [Docker Compose スタック](#docker-compose)を使ってください。
 
 ジョブの結果はデータボリュームに保存されないため、コンテナが置き換えられると (たとえばイメージのアップグレード時に) 消え、ダウンロードリンクも使えなくなります。保持する方法はデプロイガイドの[ジョブ出力の保持](/ja/guide/deployment#keeping-job-output)で説明しています。
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | モダリティ | 数 | ツールの例 |
 |----------|-------|---------------|
-| **画像** | 117 | リサイズ、切り抜き、圧縮、変換、背景除去、アップスケール、OCR、透かし、コラージュ、カラー化、GIF ツール、フォーマットプリセット |
-| **動画** | 63 | トリミング、切り抜き、圧縮、変換、結合、音声抽出、自動字幕、動画から GIF へ、リサイズ、手ぶれ補正、フォーマットプリセット |
-| **音声** | 57 | トリミング、結合、変換、正規化、ノイズ低減、文字起こし、ピッチシフト、フェード、着信音メーカー、フォーマットプリセット |
+| **画像** | 119 | 写真を抽出, リサイズ、切り抜き、圧縮、変換、背景除去、アップスケール、OCR、透かし、コラージュ、カラー化、GIF ツール、フォーマットプリセット |
+| **動画** | 64 | トリミング、切り抜き、圧縮、変換、結合、音声抽出、自動字幕、動画から GIF へ、リサイズ、手ぶれ補正、フォーマットプリセット |
+| **音声** | 58 | トリミング、結合、変換、正規化、ノイズ低減、文字起こし、ピッチシフト、フェード、着信音メーカー、フォーマットプリセット |
 | **PDF / ドキュメント** | 40 | 結合、分割、圧縮、OCR、透かし、墨消し、Word から PDF へ、Excel から PDF へ、回転、保護、修復 |
-| **ファイル** | 33 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、フォーマットプリセット |
+| **ファイル** | 35 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、フォーマットプリセット |
 
 ### パイプライン {#pipelines}
 

@@ -54,6 +54,7 @@ import { ensureDefaultSettings } from "../../../apps/api/src/lib/settings-helper
 const originalTheme = env.DEFAULT_THEME;
 const originalLocale = env.DEFAULT_LOCALE;
 const originalToolView = env.DEFAULT_TOOL_VIEW;
+const originalDisabledTools = env.DISABLED_TOOLS;
 const originalAnalyticsDefault = env.SNAPOTTER_ANALYTICS_DEFAULT;
 
 beforeEach(() => {
@@ -63,6 +64,7 @@ beforeEach(() => {
   env.DEFAULT_THEME = originalTheme;
   env.DEFAULT_LOCALE = originalLocale;
   env.DEFAULT_TOOL_VIEW = originalToolView;
+  env.DISABLED_TOOLS = originalDisabledTools;
   env.SNAPOTTER_ANALYTICS_DEFAULT = originalAnalyticsDefault;
 });
 
@@ -152,6 +154,55 @@ describe("ensureDefaultSettings (#3964)", () => {
     );
     expect(source).toContain("await ensureDefaultSettings();");
     expect(source).not.toContain("async function ensureDefaultSettings");
+  });
+});
+
+describe("ensureDefaultSettings disabled tools (#123)", () => {
+  it("seeds disabledTools from DISABLED_TOOLS on first boot", async () => {
+    env.DISABLED_TOOLS = ["resize", "crop"];
+
+    await ensureDefaultSettings();
+
+    expect(store.inserted).toContainEqual({
+      key: "disabledTools",
+      value: JSON.stringify(["resize", "crop"]),
+    });
+    expect(store.upserted).toEqual([]);
+  });
+
+  it("seeds nothing when DISABLED_TOOLS is empty", async () => {
+    env.DISABLED_TOOLS = [];
+
+    await ensureDefaultSettings();
+
+    expect(store.rows.has("disabledTools")).toBe(false);
+    expect(store.inserted.some((row) => row.key === "disabledTools")).toBe(false);
+  });
+
+  it("leaves an admin's existing disabledTools choice alone", async () => {
+    // The env seeds the first boot only; Settings -> Tools wins from then on,
+    // including when the admin re-enables everything.
+    env.DISABLED_TOOLS = ["resize"];
+    store.rows.set("disabledTools", JSON.stringify(["crop"]));
+
+    await ensureDefaultSettings();
+
+    expect(store.rows.get("disabledTools")).toBe(JSON.stringify(["crop"]));
+    expect(store.inserted.some((row) => row.key === "disabledTools")).toBe(false);
+    expect(store.upserted.some((row) => row.key === "disabledTools")).toBe(false);
+  });
+
+  it("does not repair a malformed existing disabledTools row", async () => {
+    // Unlike the theme/locale/layout rows, this is a first-boot seed, so a
+    // corrupt stored value is left for registerToolRoutes to report, never
+    // silently replaced by the env.
+    env.DISABLED_TOOLS = ["resize"];
+    store.rows.set("disabledTools", "{corrupt");
+
+    await ensureDefaultSettings();
+
+    expect(store.rows.get("disabledTools")).toBe("{corrupt");
+    expect(store.upserted.some((row) => row.key === "disabledTools")).toBe(false);
   });
 });
 

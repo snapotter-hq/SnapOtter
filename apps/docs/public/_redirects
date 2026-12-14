@@ -2,6 +2,8 @@
 /tools/adjust-colors.html /tools/image/adjust-colors 301
 /tools/ai-canvas-expand /tools/image/ai-canvas-expand 301
 /tools/ai-canvas-expand.html /tools/image/ai-canvas-expand 301
+/tools/alt-text /tools/image/alt-text 301
+/tools/alt-text.html /tools/image/alt-text 301
 /tools/aspect-pad /tools/video/aspect-pad 301
 /tools/aspect-pad.html /tools/video/aspect-pad 301
 /tools/audio-channels /tools/audio/audio-channels 301
@@ -86,6 +88,8 @@
 /tools/csv-excel.html /tools/files/csv-excel 301
 /tools/csv-json /tools/files/csv-json 301
 /tools/csv-json.html /tools/files/csv-json 301
+/tools/docx-to-markdown /tools/files/docx-to-markdown 301
+/tools/docx-to-markdown.html /tools/files/docx-to-markdown 301
 /tools/duotone /tools/image/duotone 301
 /tools/duotone.html /tools/image/duotone 301
 /tools/edit-metadata /tools/image/edit-metadata 301

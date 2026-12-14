@@ -26,6 +26,7 @@ services:
       # Login seeding and the auth toggle, from your shell or Compose `.env`.
       # Default is 'admin' -- CHANGE THE PASSWORD for any non-local deployment.
       - AUTH_ENABLED=${AUTH_ENABLED:-true}
+      - ANONYMOUS_ROLE=${ANONYMOUS_ROLE:-admin}
       - DEFAULT_USERNAME=${DEFAULT_USERNAME:-admin}
       - DEFAULT_PASSWORD=${DEFAULT_PASSWORD:-admin}
       - SKIP_MUST_CHANGE_PASSWORD=${SKIP_MUST_CHANGE_PASSWORD:-false}
@@ -39,10 +40,13 @@ services:
       - STORAGE_MODE=${STORAGE_MODE:-local}
       - FILE_MAX_AGE_HOURS=${FILE_MAX_AGE_HOURS:-72}
       - CLEANUP_INTERVAL_MINUTES=${CLEANUP_INTERVAL_MINUTES:-60}
+      - LIBRARY_ORPHAN_SWEEP_GRACE_HOURS=${LIBRARY_ORPHAN_SWEEP_GRACE_HOURS:-24}
+      - LIBRARY_ORPHAN_SWEEP_DRY_RUN=${LIBRARY_ORPHAN_SWEEP_DRY_RUN:-false}
       - MAX_URLS_PER_REQUEST=${MAX_URLS_PER_REQUEST:-50}
       - MAX_OCR_INPUT_PIXELS=${MAX_OCR_INPUT_PIXELS:-40000000}
       - MAX_OCR_PDF_PAGES=${MAX_OCR_PDF_PAGES:-50}
       - MAX_AI_JOBS_PER_USER=${MAX_AI_JOBS_PER_USER:-5}
+      - AI_PRELOAD_BUNDLES=${AI_PRELOAD_BUNDLES:-}
       - SUBPROCESS_MEMORY_LIMIT_MB=${SUBPROCESS_MEMORY_LIMIT_MB:-0}
       - GIF_BG_MAX_FRAMES=${GIF_BG_MAX_FRAMES:-150}
       - BATCH_RATE_LIMIT_PER_MIN=${BATCH_RATE_LIMIT_PER_MIN:-20}
@@ -54,7 +58,7 @@ services:
       - MAX_CANVAS_PIXELS=${MAX_CANVAS_PIXELS:-0}
       - MAX_RESIZE_OUTPUT_PIXELS=${MAX_RESIZE_OUTPUT_PIXELS:-67108864}
       - CONTENT_AWARE_MAX_PIXELS=${CONTENT_AWARE_MAX_PIXELS:-25000000}
-      - CONTENT_AWARE_TIMEOUT_S_PER_MP=${CONTENT_AWARE_TIMEOUT_S_PER_MP:-10}
+      - CONTENT_AWARE_TIMEOUT_S_PER_MP=${CONTENT_AWARE_TIMEOUT_S_PER_MP:-80}
       - MAX_SETTINGS_PAYLOAD_KB=${MAX_SETTINGS_PAYLOAD_KB:-64}
       - MAX_SUBTITLE_SIZE_MB=${MAX_SUBTITLE_SIZE_MB:-1}
       - MAX_CONVERSION_INPUT_SIZE_MB=${MAX_CONVERSION_INPUT_SIZE_MB:-10}
@@ -98,6 +102,7 @@ services:
       - SNAPOTTER_ALLOW_MODEL_DOWNLOAD=${SNAPOTTER_ALLOW_MODEL_DOWNLOAD:-0}
       - DEFAULT_THEME=${DEFAULT_THEME:-light}
       - DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}
+      - DISABLED_TOOLS=${DISABLED_TOOLS:-}
       # Believe X-Forwarded-For only from a peer on a private network. Set to
       # `true` only if a proxy you control sits in front on a public address.
       - TRUST_PROXY=${TRUST_PROXY:-loopback,linklocal,uniquelocal}
@@ -141,6 +146,9 @@ services:
       # commented because enabling OIDC needs several values at once.
       - OIDC_RP_LOGOUT=${OIDC_RP_LOGOUT:-true}
       - OIDC_POST_LOGOUT_URL=${OIDC_POST_LOGOUT_URL:-}
+      # AUTH_ENABLED=sso only: a future ISO 8601 timestamp until which admin
+      # accounts may still use a local password to recover from a broken IdP.
+      - SSO_BREAK_GLASS_UNTIL=${SSO_BREAK_GLASS_UNTIL:-}
       # - COOKIE_SECRET=
       #
       # Telemetry, analytics and tracing. An empty value keeps each code default,

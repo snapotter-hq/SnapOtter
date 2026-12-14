@@ -112,6 +112,24 @@ if (
     raise SystemExit("OCR artifact identity does not match the native target")
 if artifact.get("capabilities", {}).get("providers") != ["CPUExecutionProvider"]:
     raise SystemExit("OCR artifact must declare only CPUExecutionProvider")
+if artifact.get("capabilities", {}).get("searchablePdf") is not True:
+    raise SystemExit("OCR artifact must declare the searchable-PDF text layer")
+if not any(
+    isinstance(record, dict) and record.get("path") == "ocr_pdf_layer.py"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the searchable-PDF layer writer")
+if not any(
+    isinstance(record, dict)
+    and record.get("path") == "models/ScheherazadeNew-Regular.ttf"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the Arabic text-layer font")
+if not any(
+    isinstance(material, dict) and material.get("id") == "ofl-1.1"
+    for material in artifact.get("legalMaterials", [])
+):
+    raise SystemExit("OCR artifact is missing the OFL-1.1 font license")
 resources = artifact.get("resources", {})
 if (
     not isinstance(resources, dict)

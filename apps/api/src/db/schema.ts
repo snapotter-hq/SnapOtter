@@ -232,22 +232,74 @@ export const roles = pgTable("roles", {
     .$defaultFn(() => new Date()),
 });
 
-export const userFiles = pgTable("user_files", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
-  originalName: text("original_name").notNull(),
-  storedName: text("stored_name").notNull(),
-  mimeType: text("mime_type").notNull(),
-  size: integer("size").notNull(),
-  width: integer("width"),
-  height: integer("height"),
-  version: integer("version").notNull().default(1),
-  parentId: text("parent_id"),
-  toolChain: jsonb("tool_chain").$type<string[]>(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
+export const userFiles = pgTable(
+  "user_files",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    originalName: text("original_name").notNull(),
+    storedName: text("stored_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    version: integer("version").notNull().default(1),
+    parentId: text("parent_id"),
+    toolChain: jsonb("tool_chain").$type<string[]>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    /**
+     * Set when the user deletes the file; the row and blob stay until the
+     * trash sweep purges them after the grace period so Undo can bring the
+     * whole version chain back (#5436). Every library read filters on null.
+     */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [index("user_files_deleted_at_idx").on(table.deletedAt)],
+);
+
+/**
+ * One result exposed by an unauthenticated share link. The raw link token and
+ * the optional password are never stored: the columns hold scrypt and SHA-256
+ * digests, so a database read is not a working link or a working password.
+ *
+ * `jobId` cascades with the job row, and `expiresAt` is clamped to the job's
+ * retention deadline at creation, so a share can never outlive the bytes it
+ * serves or keep them alive. `accessTokenHash` holds the one-time grant issued
+ * after a correct password, and `failedAttempts`/`lockedUntil` are the per-link
+ * brute-force lockout.
+ */
+export const resultShares = pgTable(
+  "result_shares",
+  {
+    id: text("id").primaryKey(),
+    tokenHash: text("token_hash").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    filename: text("filename").notNull(),
+    passwordHash: text("password_hash"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    failedAttempts: integer("failed_attempts").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    accessTokenHash: text("access_token_hash"),
+    accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("result_shares_token_hash_idx").on(table.tokenHash),
+    index("result_shares_user_id_idx").on(table.userId),
+    index("result_shares_job_id_idx").on(table.jobId),
+    index("result_shares_expires_at_idx").on(table.expiresAt),
+  ],
+);
 
 export const userPreferences = pgTable(
   "user_preferences",
@@ -263,4 +315,29 @@ export const userPreferences = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [primaryKey({ columns: [table.userId, table.key] })],
+);
+
+export const toolPresets = pgTable(
+  "tool_presets",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toolId: text("tool_id").notNull(),
+    name: text("name").notNull(),
+    settings: jsonb("settings").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  // One name per tool per user keeps the dropdown readable and the default
+  // "Preset N" naming unambiguous.
+  (table) => [
+    uniqueIndex("tool_presets_user_tool_name_idx").on(table.userId, table.toolId, table.name),
+  ],
 );

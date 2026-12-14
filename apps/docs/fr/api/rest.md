@@ -1,9 +1,9 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_hash_version: 2
-i18n_output_hash: f1d51404fceb
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 294161f4ebfd
+i18n_hash_version: 2
 ---
 
 # Référence de l'API REST {#rest-api-reference}
@@ -102,7 +102,7 @@ Les clés sont préfixées par `si_` et stockées sous forme de hachages scrypt 
 
 Lorsque l'authentification multifacteur est activée pour un utilisateur, `POST /api/auth/login` renvoie `{"requiresMfa":true,"mfaToken":"..."}` au lieu d'un jeton de session. Envoyez ce `mfaToken` accompagné d'un code TOTP ou d'un code de récupération à `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` renvoie `authEnabled` et `ssoEnforced` sur chaque instance. OIDC ajoute `oidcEnabled`, `oidcProviderName` (null s'il n'est pas défini) et `oidcLoginUrl` uniquement lorsque OIDC est activé. SAML ajoute `samlEnabled`, `samlProviderName` et `samlLoginUrl` uniquement lorsque SAML est activé et sous licence. `defaultCredentialsActive` n'est présent que lorsque l'authentification est activée. `ssoEnforced` reste false sauf si l'instance est sous licence pour l'application du SSO.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. En mode SSO uniquement, `authMode` vaut `sso` et `breakGlassActive` indique si la fenêtre locale de récupération limitée dans le temps est ouverte.
 
 ### Autorisations {#permissions}
 
@@ -168,7 +168,7 @@ Les préréglages de compression fonctionnent de la même manière. `compress-im
 
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
-| `resize` | Redimensionner | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identifiants de canevas de réseaux sociaux), `background` (couleur de remplissage hexadécimale pour contain) |
+| `resize` | Redimensionner | `width`, `height` (en pixels, ou une taille physique lorsque `unit` vaut `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, 300 par défaut), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 identifiants de canevas de réseaux sociaux), `background` (couleur de remplissage hexadécimale pour contain) |
 | `crop` | Rogner | `left`, `top`, `width`, `height`, `unit` (px/pourcentage) |
 | `document-scanner` | Scanner un document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Pivoter et retourner | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool ; PNG/WebP/AVIF/TIFF/JXL uniquement, JPEG/GIF restent noirs) |
@@ -217,6 +217,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `image-enhancement` | Amélioration d'image | Basé sur l'analyse | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Amélioration des visages | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | Colorisation par IA | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Suppression du bruit | Débruitage à plusieurs niveaux | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Suppression des yeux rouges | Points de repère du visage + analyse des couleurs | `sensitivity`, `strength` |
 | `restore-photo` | Restauration de photos | Pipeline multi-étapes | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `collage` | Collage / Grille | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-fichiers |
 | `stitch` | Assembler / Combiner | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-fichiers |
 | `split` | Découpe d'image | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extraire les photos | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Bordure et cadre | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Embellir une capture d'écran | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Rognage circulaire | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `crop-video` | Rogner une vidéo | `width`, `height`, `x`, `y` |
 | `rotate-video` | Pivoter une vidéo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Modifier les images par seconde | `fps` (1-120) |
+| `interpolate-video` | Interpoler une vidéo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Couleur de la vidéo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Vitesse de la vidéo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverser une vidéo | - (max 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 
 | ID de l'outil | Nom | Paramètres principaux |
 |---------|------|-------------|
-| `convert-audio` | Convertir l'audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Convertir l'audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Découper l'audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ajuster le volume | `gainDb` (-30 à 30) |
 | `normalize-audio` | Normaliser l'audio | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `split-audio` | Diviser l'audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Créateur de sonnerie | `startS`, `durationS` (1-30) |
 | `waveform-image` | Image de forme d'onde | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Forme d'onde vers audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Métadonnées audio | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcrire l'audio (IA) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `convert-spreadsheet` | Convertir une feuille de calcul | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel vers PDF | - |
 | `word-to-pdf` | Word vers PDF | - |
+| `unlock-office` | Déverrouiller un fichier Office | `password` (facultatif) |
 | `powerpoint-to-pdf` | PowerPoint vers PDF | - |
 | `html-to-pdf` | HTML vers PDF | - (ressources distantes désactivées) |
+| `docx-to-markdown` | Word vers Markdown | - (ZIP lorsque le document contient des images) |
 | `markdown-to-docx` | Markdown vers Word | - |
 | `markdown-to-html` | Markdown vers HTML | - |
 | `markdown-to-pdf` | Markdown vers PDF | - (ressources distantes désactivées) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Lorsqu'un lot est annulé après que certains fichiers ont terminé, le worker empaquette les fichiers terminés et ferme le flux par une trame terminale `status: "completed"` qui porte le ZIP partiel dans `result`. La même tâche se relit comme `status: "canceled"` via `GET /api/v1/jobs/:jobId`. Cet écart est délibéré : le flux réutilise le vocabulaire « completed » pour que les clients qui attendent un résultat terminal téléchargent tout de même ce qui a été produit, et le point de terminaison des tâches est le seul endroit qui distingue un lot annulé d'un lot allé au bout. Traitez une trame `completed` comme « terminé, téléchargez `result` s'il est présent », et non comme « tous les fichiers ont terminé ».
+
 Vous pouvez demander l'annulation d'une tâche en file d'attente ou en cours d'exécution avec `POST /api/v1/jobs/:jobId/cancel`. La réponse est `{"canceled":true|false}`.
 
 ### Statut d'une tâche {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent.
+`status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent. Le flux de progression signale cette même tâche comme `status: "completed"` avec le même `result` (voir [Suivi de la progression](#progress-tracking)), donc lisez `status` ici, pas dans le flux, lorsque vous devez savoir si le lot a été annulé.
+
+## Transfert de signature {#signature-handoff}
+
+L'outil `sign-pdf` peut prendre une signature à partir d'un téléphone. Créez une session de transfert pour la tâche de signature, affichez `/sign/<token>` sous forme de code QR et interrogez jusqu'à ce que le téléphone télécharge un PNG. Les routes de bureau ont besoin du jeton de session ; les deux routes publiques n'empruntent que le jeton de transfert.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Créez une session à partir d'un `jobId`. Renvoie l'ID de session, le jeton, le chemin mobile et l'expiration avec `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Vérifiez la séance. Renvoie un statut `pending`, ou `ready` avec la signature. Seul le créateur vérifiant le même travail peut le lire. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | Le téléphone vérifie le lien. Renvoie le statut `pending` ou `used` et l'expiration. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Téléchargez une signature PNG, jusqu'à 1 Mo. Renvoie `{"ok":true}`. |
+
+Le jeton représente l’ensemble des capacités dont dispose le téléphone. Il est valide une fois, expire au bout de cinq minutes et n'atteint aucun document, ligne de tâche ou donnée utilisateur. Un lien accepte un téléchargement ; le premier sondage qui trouve la signature la consomme. `404` signifie que le lien n'a jamais existé, `409` signifie qu'il a déjà été utilisé et `410` signifie qu'il a expiré. Un téléchargement non PNG obtient `415`, une image manquante ou invalide obtient `400` et un téléchargement de plus de 1 Mo obtient `413`. Ces itinéraires ne fixent aucune limite de tarif par itinéraire ; le limiteur global s'applique toujours.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Bibliothèque de fichiers {#file-library}
 
@@ -580,6 +617,7 @@ Stockage de fichiers persistant avec historique des versions.
 | `GET` | `/api/v1/files/:id/thumbnail` | Récupère une miniature JPEG de 300 px |
 | `DELETE` | `/api/v1/files` | Supprime en masse des fichiers et leurs chaînes de versions (corps : `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Télécharge plusieurs fichiers dans un seul ZIP (corps : `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Restaure les fichiers supprimés et leurs chaînes de versions dans l'heure suivant la suppression (corps : `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Récupère des URL distantes dans l'espace de travail pour les imports basés sur URL |
 | `POST` | `/api/v1/preview` | Génère un aperçu WebP compatible avec le navigateur (pour les formats HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Diffuse un aperçu mis en cache ou généré, compatible avec le navigateur, pour un PDF, un document bureautique, une vidéo ou un fichier audio enregistré |
@@ -587,6 +625,26 @@ Stockage de fichiers persistant avec historique des versions.
 | `GET` | `/api/v1/download/:jobId/:filename` | Télécharge un fichier traité depuis un espace de travail |
 
 Pour enregistrer automatiquement le résultat d'un outil dans la bibliothèque, incluez `fileId` comme champ de formulaire multipart référençant un fichier existant de la bibliothèque. Le résultat traité sera enregistré comme nouvelle version.
+
+## Partage des résultats {#result-sharing}
+
+Le résultat d'un outil fini peut être partagé avec un lien public. Le lien ouvre la page `/s/<token>`, qui n'a pas de shell d'application et ne nécessite aucun compte : le jeton dans l'URL est le seul identifiant. Les jetons sont des valeurs base64url de 43 caractères, renvoyées une fois lors de la création et stockées sous forme de résumés SHA-256, de sorte qu'une lecture de base de données ne peut pas relire un lien.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Créez un lien pour une sortie terminée que possède l'appelant. Corps `{jobId,filename,expiresIn,password?}` ; `201` renvoie `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Révoquer un lien. Un lien révoqué cesse de se résoudre immédiatement |
+| `GET` | `/api/v1/shares/:token` | Public | Résolvez les métadonnées, ou `{requiresPassword,expiresAt}` jusqu'à ce que le lien soit déverrouillé |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Vérifiez le mot de passe et définissez une allocation horaire du navigateur |
+| `GET` | `/api/v1/shares/:token/content` | Public | Flux d'octets pour l'aperçu. Images raster en ligne, autres types forcés à une pièce jointe |
+| `GET` | `/api/v1/shares/:token/download` | Public | Diffusez des octets en pièce jointe |
+
+`expiresIn` est `1h`, `24h` ou `7d`. L'expiration ne dépasse jamais le délai de conservation du résultat, et `clamped: true` indique que le délai l'a raccourci. Le mot de passe facultatif comprend 4 à 128 caractères. Cinq tentatives erronées verrouillent le lien pendant quinze minutes et répondent `429` par `Retry-After` ; un mot de passe correct définit une allocation horaire plafonnée par l'expiration du lien.
+
+Create répond par `404` lorsque la tâche, la sortie ou la rétention restante a disparu, et `403` lorsque le partage est désactivé. Cela se produit sur une instance dont chaque visiteur est le même utilisateur anonyme restreint (#778) et sur des instances à authentification facultative jusqu'à ce que quelqu'un se connecte (#132). Les liens inconnus, révoqués, expirés et balayés répondent tous par `404`, jamais un statut différent qui confirmerait l'existence d'un jeton. Un lien protégé par mot de passe répond par `401` à partir du contenu et des itinéraires de téléchargement jusqu'à ce que `unlock` réussisse. `unlock` répond par `401` pour un mot de passe erroné, `400` pour un corps mal formé et `404` pour un lien mort. Revoke répond avec `404` pour un lien manquant ou étranger.
+
+Les métadonnées, le contenu et les itinéraires de téléchargement envoient `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` et `X-Robots-Tag: noindex, nofollow`. La page `/s/<token>` définit également les balises méta `robots` et `referrer`. Aucune limite de tarif par itinéraire n'est définie, le limiteur global s'applique donc.
+
 
 ## Gestion des clés d'API {#api-key-management}
 
@@ -625,6 +683,20 @@ Les préférences par utilisateur sont distinctes des paramètres de l'instance.
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Récupère les préférences de l'utilisateur actuel sous forme de `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insère ou met à jour une ou plusieurs clés de préférence pour l'utilisateur actuel |
+
+## Préréglages d'outils enregistrés {#saved-tool-presets}
+
+Un préréglage est un objet de paramètres nommé pour un outil, dont la portée est la même que celle de la bibliothèque de fichiers : les utilisateurs voient et modifient leurs propres lignes, et `files:all` atteint chaque propriétaire. Une page d'outil enregistre les paramètres dont elle dispose et les charge dans le même formulaire, donc `settings` est le même objet JSON que la demande d'outil accepte. Il est limité à 16 Ko.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Répertoriez les préréglages de l'utilisateur pour un outil, le plus récent en premier |
+| `POST` | `/api/v1/tool-presets` | Auth | Enregistrez `{toolId,name,settings}` et renvoyez `{preset}` avec `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Renommez le préréglage, remplacez ses paramètres, ou les deux |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Supprimer un préréglage et renvoyer `{ok:true}` |
+
+Les noms sont uniques par utilisateur et par outil ; un double répond `409` par `CONFLICT`. Un préréglage manquant, étranger ou déjà supprimé répond `404` par `NOT_FOUND`, jamais `403`. La validation rejette un ID d'outil inconnu, un nom vide ou comportant plus de 80 caractères et une charge utile de paramètres non-objet ou supérieure à 16 Ko avec `400` et `VALIDATION_ERROR`. Ces itinéraires utilisent le limiteur global et ne fixent aucune limite par itinéraire.
+
 
 ## Rôles {#roles}
 

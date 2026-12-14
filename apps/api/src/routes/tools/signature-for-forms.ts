@@ -62,12 +62,13 @@ async function runSignature(inputBuffer: Buffer, settings: SignatureSettings, fi
 
   let encoded: Awaited<ReturnType<typeof compressDetailed>>;
   try {
-    // compressDetailed's target-size search keeps the pixel box whenever the
-    // cap is reachable at full size. Its resize passes are the exact case the
-    // issue says to refuse, so a resizedTo result counts as unreachable here.
+    // A signature box keeps its exact pixel size, so the search must not
+    // scale it down. Skipping those passes also keeps an unreachable cap on a
+    // large box from burning seconds before it is refused (#6015).
     encoded = await compressDetailed(prepared.image, {
       format: outputFormat === "jpeg" ? "jpg" : "png",
       targetSizeBytes: maxBytes,
+      allowResize: false,
     });
   } catch (err) {
     if (isToolInputError(err)) throw unreachableCapError(settings, maxBytes);

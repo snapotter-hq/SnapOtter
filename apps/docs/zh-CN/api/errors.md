@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: fe54ed1cf5ff
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 1d5cd7609421
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ i18n_hash_version: 2
 | `MFA_EXPIRED` | 401 | MFA 或注册质询已过期或不匹配。 | 重新开始登录。 |
 | `MFA_NOT_CONFIGURED` | 401 | 该账户没有 TOTP 密钥，因此无法校验验证码。 | 在使用验证码登录之前先注册 MFA。 |
 | `MFA_ALREADY_ENABLED` | 409 | 该账户已启用 MFA。 | 请勿再次注册。 |
+| `NO_PHOTOS_FOUND` | 400 | 页面中未检测到独立照片。 | 请降低背景阈值或照片最小尺寸，然后重试。 |
 | `NO_PENDING_ENROLLMENT` | 400 | 收到了注册确认，但没有待处理的注册。 | 请先调用注册端点。 |
 | `MFA_NOT_ENABLED` | 400 | 该操作需要开启 MFA，而此用户未开启。 | 跳过该操作，或先启用 MFA。 |
 | `MFA_DECRYPTION_FAILED` | 500 | 已存储的 TOTP 密钥无法解密。 | 需要运维人员处理。这通常意味着加密密钥已更改。请检查 `DATA_ENCRYPTION_KEY` 和 `DATA_ENCRYPTION_KEY_PREVIOUS`。 |
@@ -170,8 +171,13 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 无法打开该文档。它可能已损坏、受密码保护，或实际格式与扩展名不符。 | 确认该文件能在办公软件中打开，然后重新发送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎发现文档结构已损坏。 | 先用修复 PDF 处理该文件，然后重试。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 该 PDF 已加密，此工具无法打开。 | 先用解锁 PDF 将其解锁。 |
+| `PASSWORD_REQUIRED` | 400 | Office 文件已加密，但未提供密码。 | 输入用于打开文件的密码，然后重试。 |
+| `NOT_OFFICE_PACKAGE` | 400 | 文件不是有效的 .xlsx、.docx 或 .pptx 包，或其条目已损坏。 | 确认文件能在 Office 应用中打开，保留原始扩展名后重新上传。 |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office 包解压后超过 512 MB 的限制。 | 发送更小的文件，或删除嵌入的媒体后重试。 |
+| `ENCRYPTION_UNSUPPORTED` | 400 | 不支持此 Office 文件的加密方案。 | 在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `SOURCE_FPS_UNKNOWN` | 400 | 无法读取源帧率，因此无法计算倍数。 | 请改用目标帧率，或将片段以可读取的帧率重新导出。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | 目标小于音频在支持的最低比特率下能达到的大小。 | 请选择更大的目标，或先裁剪片段。 |
@@ -196,7 +202,7 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件或恢复已删除的文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
 | `INVALID_STORED_NAME` | 400 | 服务器拒绝了已存储的文件名。 | 重新上传文件。 |
 
 ## 存储 {#storage-codes}

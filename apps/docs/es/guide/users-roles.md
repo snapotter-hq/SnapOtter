@@ -1,8 +1,8 @@
 ---
 description: "Gestiona usuarios, roles integrados y personalizados, permisos, claves de API, equipos, sesiones y el registro de auditoría en SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: d67b4402ed02
+i18n_output_hash: 21bb4997740b
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Los usuarios pueden autenticarse mediante varios métodos:
 
 ### Desactivar la autenticación {#disabling-authentication}
 
-Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo se usa un usuario anónimo sintético con el rol `admin` para todas las solicitudes. No se requiere inicio de sesión.
+Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo cada solicitud se ejecuta como un usuario anónimo sintético cuyo rol procede de `ANONYMOUS_ROLE` (por defecto `admin`). Para una instancia pública, usa un rol restringido como `user`: los visitantes pueden ejecutar herramientas, pero la biblioteca de archivos compartida queda desactivada y la configuración de la instancia sigue los permisos del rol. En ambos casos no se requiere iniciar sesión.
 
 ::: warning 
-Desactivar la autenticación otorga acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en entornos de confianza.
+Dejar `ANONYMOUS_ROLE` en `admin` concede acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en una red de confianza. Un rol restringido sigue compartiendo una única identidad, así que no puede distinguir entre visitantes; por eso la biblioteca permanece desactivada.
 :::
 
 ## Roles integrados {#built-in-roles}
@@ -260,7 +260,7 @@ Establece [`AUDIT_RETENTION_DAYS`](/es/guide/configuration#env-audit-retention-d
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Claves de API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Configuración |
-| `FILE_UPLOADED`, `FILE_DELETED` | Archivos |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Archivos |
 | `TOOL_EXECUTED` | Herramientas (participación voluntaria) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

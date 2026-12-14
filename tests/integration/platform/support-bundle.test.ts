@@ -9,6 +9,7 @@ import AdmZip from "adm-zip";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { required } from "../../helpers/narrow.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
@@ -62,7 +63,7 @@ describe("GET /api/v1/admin/support-bundle", () => {
 
     // config.json must exist and parse
     expect(entryNames).toContain("config.json");
-    const configBuf = zip.getEntry("config.json")!.getData();
+    const configBuf = required(zip.getEntry("config.json"), "config.json in the bundle").getData();
     const config = JSON.parse(configBuf.toString("utf-8"));
 
     // DATABASE_URL must be redacted (userinfo masked)
@@ -85,7 +86,10 @@ describe("GET /api/v1/admin/support-bundle", () => {
 
     // failed-jobs.json must exist and be a non-empty array
     expect(entryNames).toContain("failed-jobs.json");
-    const failedBuf = zip.getEntry("failed-jobs.json")!.getData();
+    const failedBuf = required(
+      zip.getEntry("failed-jobs.json"),
+      "failed-jobs.json in the bundle",
+    ).getData();
     const failedJobs = JSON.parse(failedBuf.toString("utf-8"));
     expect(Array.isArray(failedJobs)).toBe(true);
     expect(failedJobs.length).toBeGreaterThan(0);
@@ -93,13 +97,16 @@ describe("GET /api/v1/admin/support-bundle", () => {
 
     // db-counts.json must exist and parse
     expect(entryNames).toContain("db-counts.json");
-    const countsBuf = zip.getEntry("db-counts.json")!.getData();
+    const countsBuf = required(
+      zip.getEntry("db-counts.json"),
+      "db-counts.json in the bundle",
+    ).getData();
     const dbCounts = JSON.parse(countsBuf.toString("utf-8"));
     expect(Array.isArray(dbCounts)).toBe(true);
 
     // host.json must exist and parse
     expect(entryNames).toContain("host.json");
-    const hostBuf = zip.getEntry("host.json")!.getData();
+    const hostBuf = required(zip.getEntry("host.json"), "host.json in the bundle").getData();
     const host = JSON.parse(hostBuf.toString("utf-8"));
     expect(host.platform).toBeDefined();
   });

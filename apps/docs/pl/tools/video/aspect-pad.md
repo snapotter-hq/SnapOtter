@@ -1,13 +1,14 @@
 ---
-description: "Dodaj jednolite kolorowe pasy, aby dopasować do docelowych proporcji obrazu."
-i18n_source_hash: b8e17dffc341
-i18n_provenance: human
-i18n_output_hash: 7410d0220c2a
+description: "Dopasuj film do proporcji społecznościowych za pomocą jednolitych pasów, rozmytego wypełnienia lub przycięcia."
+i18n_source_hash: 85ecab94a80b
+i18n_provenance: machine
+i18n_output_hash: e939a82cb63e
+i18n_hash_version: 2
 ---
 
 # Aspect Pad {#aspect-pad}
 
-Dodaj jednolite kolorowe pasy typu letterbox lub pillarbox, aby dopasować film do docelowych proporcji obrazu bez przycinania.
+Dopasuj film do docelowych proporcji obrazu. Narzędzie może dodać jednolite kolorowe pasy, wypełnić dodatkowe miejsce rozmytymi kopiami filmu lub przyciąć kadr do docelowego kształtu.
 
 ## API Endpoint {#api-endpoint}
 
@@ -19,8 +20,42 @@ Przyjmuje dane formularza multipart z plikiem wideo oraz polem JSON `settings`.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| target | string | No | `"9:16"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
-| color | string | No | `"#000000"` | Kolor szesnastkowy pasów wypełnienia (np. `"#000000"` dla czerni) |
+| target | string | No | `"9:16"` | Docelowe proporcje obrazu: `16:9`, `9:16`, `1:1`, `4:5`, `4:3`, `3:4` lub `custom` |
+| ratioW | integer | No | `1` | Szerokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
+| ratioH | integer | No | `1` | Wysokość proporcji niestandardowych (1-100), używana gdy `target` ma wartość `custom` |
+| fill | string | No | `"pad"` | Sposób osiągnięcia docelowych proporcji: `pad`, `blur` lub `crop` |
+| color | string | No | `"#000000"` | Kolor szesnastkowy pasów, gdy `fill` ma wartość `pad` (np. `"#000000"` dla czerni) |
+| blur | number | No | `20` | Sigma rozmycia gaussowskiego tła, gdy `fill` ma wartość `blur` (2-50) |
+
+## Presety i tryby wypełnienia {#presets-and-fill-modes}
+
+Cztery presety obejmują najczęstsze formaty społecznościowe. Wynik zachowuje rozdzielczość źródła, więc kanwa rośnie (lub jest przycinana) wokół filmu, zamiast być renderowana w stałym rozmiarze pikseli.
+
+| Preset | Typowe zastosowanie |
+|--------|-------------|
+| `9:16` | Reels, TikTok, Shorts, Relacje |
+| `4:5` | Posty w kanale Instagrama |
+| `1:1` | Kwadratowe posty w kanale |
+| `16:9` | YouTube i inne filmy poziome |
+
+Dla innego kształtu ustaw `target` na `custom` i podaj `ratioW` oraz `ratioH` jako liczby całkowite od 1 do 100. Na przykład `ratioW: 21` i `ratioH: 9` dają kadr ultrapanoramiczny 21:9.
+
+Ustawienie `fill` decyduje, co stanie się z przestrzenią między filmem a docelowymi proporcjami:
+
+| Tryb | Wynik |
+|------|--------|
+| `pad` | Zachowuje kadr w natywnym rozmiarze i dodaje wokół jednolite pasy w kolorze `color`. |
+| `blur` | Zachowuje kadr w natywnym rozmiarze na rozmytej, przeskalowanej kopii filmu. `blur` ustawia siłę rozmycia od 2 do 50. |
+| `crop` | Skaluje film tak, aby pokrył docelowy kształt, i przycina nadmiar. Kanwa to największe docelowe proporcje mieszczące się w źródle, więc przycinanie nigdy nie powiększa filmu. |
+
+Na przykład, aby przyciąć poziomy klip do posta w kanale Instagrama:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@clip.mp4" \
+  -F 'settings={"target": "4:5", "fill": "crop"}'
+```
 
 ## Example Request {#example-request}
 
@@ -44,6 +79,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/aspect-pad \
 
 ## Notes {#notes}
 
-- Jeśli film już odpowiada docelowym proporcjom obrazu, plik jest zwracany bez zmian.
-- Użyj `9:16` dla pionowych/portretowych formatów mediów społecznościowych (TikTok, Reels, Shorts).
-- Aby uzyskać rozmyte wypełnienie zamiast jednolitego koloru, użyj narzędzia Blur Pad.
+- Jeśli źródło już odpowiada docelowym proporcjom, nie ma pasów do dodania, a wynik zachowuje wymiary źródła.
+- Użyj `9:16` dla pionowych/portretowych formatów mediów społecznościowych (TikTok, Reels, Shorts) i `4:5` dla postów w kanale Instagrama, które pokazują więcej pionowej przestrzeni niż 1:1 bez wysokości całego Reela.
+- Ścieżka audio jest kopiowana bez ponownego kodowania, a wynik zachowuje kontener wejściowy.
+- Aby uzyskać rozmyte wypełnienie zamiast jednolitego koloru, ustaw `fill` na `blur`.

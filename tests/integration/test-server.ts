@@ -16,7 +16,9 @@ import { mkdirSync } from "node:fs";
 // 1. Ensure the workspace directory exists. The Postgres database is already
 //    created by per-fork-env.ts (cloned from the migrated template).
 // ---------------------------------------------------------------------------
-mkdirSync(process.env.WORKSPACE_PATH!, { recursive: true });
+const workspacePath = process.env.WORKSPACE_PATH;
+if (!workspacePath) throw new Error("WORKSPACE_PATH is unset; per-fork-env.ts must run first");
+mkdirSync(workspacePath, { recursive: true });
 
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
@@ -86,7 +88,10 @@ import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
+import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
+import { registerSignPdfHandoff } from "../../apps/api/src/routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "../../apps/api/src/routes/teams.js";
+import { toolPresetRoutes } from "../../apps/api/src/routes/tool-presets.js";
 import { registerToolRoutes } from "../../apps/api/src/routes/tools/index.js";
 import { userFileRoutes } from "../../apps/api/src/routes/user-files.js";
 
@@ -286,6 +291,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // Tool routes
   await registerToolRoutes(app);
 
+  // QR signature handoff for sign-pdf
+  registerSignPdfHandoff(app);
+
   // Batch processing routes
   await registerBatchRoutes(app);
 
@@ -301,12 +309,16 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // Job control routes (cancel) -- shares the production handler so the
   // ownership check is exercised by integration tests, not a divergent copy.
   registerJobRoutes(app);
+  registerShareRoutes(app);
 
   // API key management routes
   await apiKeyRoutes(app);
 
   // Per-user preferences
   await preferencesRoutes(app);
+
+  // Saved per-user tool presets
+  await toolPresetRoutes(app);
 
   // Settings routes
   await settingsRoutes(app);

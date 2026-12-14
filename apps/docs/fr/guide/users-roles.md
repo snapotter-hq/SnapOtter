@@ -1,8 +1,8 @@
 ---
 description: "Gérez les utilisateurs, les rôles intégrés et personnalisés, les permissions, les clés API, les équipes, les sessions et le journal d'audit dans SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 23f36e5b6ce9
+i18n_output_hash: 9f2d94c66770
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Les utilisateurs peuvent s'authentifier par plusieurs méthodes :
 
 ### Désactiver l'authentification {#disabling-authentication}
 
-Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, un utilisateur anonyme synthétique doté du rôle `admin` est utilisé pour toutes les requêtes. Aucune connexion n'est requise.
+Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, chaque requête s'exécute en tant qu'utilisateur anonyme synthétique dont le rôle vient de `ANONYMOUS_ROLE` (`admin` par défaut). Pour une instance publique, utilisez un rôle restreint comme `user` : les visiteurs peuvent exécuter des outils, mais la bibliothèque de fichiers partagée est désactivée et les paramètres de l'instance suivent les permissions du rôle. Aucune connexion n'est requise dans les deux cas.
 
 ::: warning 
-Désactiver l'authentification accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que dans des environnements de confiance.
+Laisser `ANONYMOUS_ROLE` sur `admin` accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que sur un réseau de confiance. Un rôle restreint partage toujours une seule identité et ne peut donc pas distinguer les visiteurs ; c'est pourquoi la bibliothèque reste désactivée.
 :::
 
 ## Rôles intégrés {#built-in-roles}
@@ -260,7 +260,7 @@ Définissez [`AUDIT_RETENTION_DAYS`](/fr/guide/configuration#env-audit-retention
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rôles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Clés API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Paramètres |
-| `FILE_UPLOADED`, `FILE_DELETED` | Fichiers |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Fichiers |
 | `TOOL_EXECUTED` | Outils (activation au choix) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

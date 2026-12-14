@@ -70,6 +70,26 @@ describe("generated fixture discovery", () => {
     ).toBe("tiny-subs.mkv");
   });
 
+  // The pairwise and fuzz campaigns feed each tool its first fixture, and the
+  // first PDF in the pool has no form, image or table, so these tools refused
+  // every case (#5821).
+  it.each([
+    ["fill-pdf-form", "form-acroform.pdf"],
+    ["extract-pdf-images", "pdf-with-images.pdf"],
+    ["pdf-to-excel", "ruled-table.pdf"],
+  ])("leads %s with %s from the real fixture pool", (toolId, filename) => {
+    const tool = TOOLS.find((candidate) => candidate.id === toolId);
+    if (!tool) throw new Error(`missing tool metadata for ${toolId}`);
+
+    const [first] = selectFixturesForTool(
+      buildGeneratedFixtureIndex(generatedFixtureDirectories()),
+      tool,
+    );
+
+    expect(first?.filename).toBe(filename);
+    expect(existsSync(`${first?.dir}/${first?.filename}`)).toBe(true);
+  });
+
   // Every fixture in the format matrix's directory is a still image, which
   // remove-gif-background refuses, so it needs an animated positive control (#4930).
   it("gives remove-gif-background an animated format-matrix positive control", async () => {

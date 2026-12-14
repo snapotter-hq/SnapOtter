@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: 9b738cd3482a
+i18n_output_hash: 813fc4780b12
 i18n_hash_version: 2
 ---
 
@@ -265,6 +265,10 @@ cat ~/snapotter.creds
 
 Aynı değer, `DEFAULT_PASSWORD` olarak `/opt/snapotter_data/.env` içinde de bulunur. Bu değişken hesabı yalnızca ilk çalıştırmada oluşturur; dolayısıyla parolayı sonradan uygulamada değiştirdiyseniz dosya artık onunla eşleşmez.
 
+## Konteynerde Redis ile yönetilen PostgreSQL {#managed-postgres-embedded-redis}
+
+Bazı platformlar gömülü PostgreSQL'i barındıramaz: veri dizini yerel bir POSIX dosya sistemi gerektirir ve SMB veya NFS birimi başarısız olur ya da veriyi bozar. Azure Container Apps bunlardan biridir. Oralarda tek konteyneri `DATABASE_URL` yönetilen bir PostgreSQL'e işaret edecek şekilde ve `REDIS_URL` ayarlanmadan çalıştırın: konteyner yalnızca Redis'i ve uygulamayı başlatır, `initdb`'yi atlar ve `/data/postgres` dizinine hiç yazmaz.
+
 ## Donanım Gereksinimleri {#hardware-requirements}
 
 Bu sayılar, NVIDIA RTX 4070'li modern bir amd64 iş istasyonundan bir Raspberry Pi'ye kadar çeşitli sistemlerde yapılan kıyaslamalardan gelir: her sistemde araç kataloğunun tamamı çalıştırıldı ve gerçek alt sınırı bulmak için Docker kaynak sınırları taranarak denendi.
@@ -276,7 +280,7 @@ Bu katmanların küçük ucunda (bir Pi, eski bir dizüstü bilgisayar, 2 GB'lı
 | Katman | Kullanım Senaryosu | CPU | RAM | GPU | Depolama |
 |------|----------|-----|-----|-----|---------|
 | Minimum | AI olmayan araçlar (görüntü, dosyalar, hafif PDF) ile yerleşik Hızlı OCR ve yüz algılama; tek kullanıcı; küçük toplu işler | 2 çekirdek | 2 GB | Yok | ~7 GB |
-| Önerilen | Video, PDF ve CPU üzerinde standart AI paketleri dahil beş modalitenin tümü; toplu işler; birkaç kullanıcı | 4 çekirdek | 4 GB (HQ inpainting için 8 GB) | Yok | ~25 GB |
+| Önerilen | Video, PDF ve CPU üzerinde standart AI paketleri dahil beş modalitenin tümü; toplu işler; birkaç kullanıcı | 4 çekirdek | 4 GB (HQ inpainting için 8 GB) | Yok | ~27 GB |
 | Tam | GPU AI dahil her şey hızlı; büyük toplu işler; çok sayıda kullanıcı | 6-8 çekirdek | 8 GB | NVIDIA 8 GB+ VRAM (12 GB rahat) | ~35 GB |
 
 **Mimari: yalnızca 64 bit** (`linux/amd64` veya `linux/arm64`). SnapOtter; Intel/AMD sunucularda, Apple Silicon Mac'lerde ve **Raspberry Pi 4 ve 5** (4-8 GB) dahil 64 bit ARM kartlarda yerel olarak çalışır. 32 bit ARM'da (`armv7`/`armhf`) çalışmaz, bunun için imaj üretilmez; Pi Zero gibi bellek alt sınırının altında kalan 512 MB sınıfı kartlarda da çalışmaz (aşağıya bakın).
@@ -343,8 +347,9 @@ Bazı araçlar birden fazla paylaşılan pakete bağlıdır. Örneğin Passport 
 | Arka plan kaldırma | 4-5 GB | 4 GB ana makine RAM'i (~2,5 GB boş) |
 | Büyütme + Yüz iyileştirme + Gürültü giderme | 5-6 GB | 4 GB ana makine RAM'i (~2,5 GB boş) |
 | Fotoğraf restorasyonu | 4-5 GB | 4 GB ana makine RAM'i (~3 GB boş) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Yüksek Kaliteli Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB ana makine RAM'i (~6 GB boş) |
-| **Tüm paketler** | **~25 GB kurulu** | **4 GB (`inpaint-hq` ile 8 GB)** |
+| **Tüm paketler** | **~27 GB kurulu** | **4 GB (`inpaint-hq` ile 8 GB)** |
 
 Hızlı OCR, Tesseract aracılığıyla imaja yerleşiktir, yaklaşık 25 MiB ekler ve isteğe bağlı OCR paketini ya da onun 4 GiB bellek gereksinimini gerektirmez. Hızlı OCR `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler; Korece (`ko`) ve Arapçayı (`ar`) desteklemez. Her ikisi de `balanced` veya `best` kullanır, dolayısıyla doğru paketi gerektirir. Doğru paket resmi Linux amd64 ve arm64 konteynerlerinde bulunur ve ONNX Runtime'ı CPU üzerinde çalıştırır. NVIDIA ana makineleri de aynı CPU OCR çalışma zamanını kullanır, bu nedenle OCR, CUDA sürümüne ya da GPU mimarisine bağlı değildir. Doğru çalışma zamanı en az 4 GiB etkin bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, o yoksa ana makine belleği. SnapOtter, imzalı uyumluluk alt sınırının altındaki sistemleri paketi indirmeden önce reddeder. Doğru paket kurulumu, libc ve Python ABI'sinin garanti edilemediği bare-metal/hazır arşivlerde de reddedilir. Bu desteklenmeyen ana makinelerde Korece ve Arapça OCR açık bir uyumsuzluk hatası döndürür ve sessizce Hızlı OCR'a geri dönmez. Korece için açıkça istenen bir Hızlı OCR isteği, iş kuyruğa alınmadan önce `FEATURE_INCOMPATIBLE` döndürür ve nedeni `fast-korean-unsupported` olarak bildirir.
 

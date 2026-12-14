@@ -9,6 +9,7 @@ import { useTimeouts } from "@/hooks/use-timeouts";
 import { clearToken, setToken } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { format, plural } from "@/lib/format";
+import { pickIdpLoginUrl } from "@/lib/sso-redirect";
 import { copyToClipboard } from "@/lib/utils";
 
 /**
@@ -311,10 +312,15 @@ export function LoginPage() {
   const { t, locale } = useTranslation();
   const {
     loading: authLoading = false,
+    authMode,
+    breakGlassActive,
+    isAuthenticated,
     oidcEnabled,
     oidcProviderName,
+    oidcLoginUrl,
     samlEnabled,
     samlProviderName,
+    samlLoginUrl,
     ssoEnforced,
     defaultCredentialsActive,
   } = useAuth();
@@ -409,6 +415,49 @@ export function LoginPage() {
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, t, later, clearMfaState]);
+
+  // AUTH_ENABLED=sso: the login entry is the identity provider. Suppress the
+  // redirect for the whole page load when the visitor arrived with an auth
+  // signal (an error, an MFA token, a notice, or ?local=1), so a failed
+  // provider round trip can never bounce straight back into another one.
+  const autoRedirectRef = useRef(
+    !searchParams.get("error") &&
+      !searchParams.get("mfaToken") &&
+      !searchParams.get("notice") &&
+      searchParams.get("local") !== "1",
+  );
+  const localRequested = searchParams.get("local") === "1";
+  // The mode decides whether local sign-in is offered, not whether a provider
+  // happened to be advertised: an sso instance whose IdP is misconfigured still
+  // refuses local passwords, so showing the normal form would only invite 401s.
+  const ssoOnly = authMode === "sso";
+  const idpAvailable = oidcEnabled || samlEnabled;
+  const showLocalForm = !ssoOnly || (localRequested && breakGlassActive);
+  // Hide the SSO buttons while the break-glass form is on screen; the form
+  // offers its own way back once it is showing.
+  const ssoButtonsVisible =
+    (ssoEnforced || ssoOnly) && idpAvailable && !(ssoOnly && localRequested && breakGlassActive);
+
+  useEffect(() => {
+    if (!autoRedirectRef.current) return;
+    if (authLoading || isAuthenticated || showMfaPrompt || showMfaEnrollment) return;
+    const target = pickIdpLoginUrl(
+      { authMode, oidcEnabled, oidcLoginUrl, samlEnabled, samlLoginUrl },
+      searchParams,
+    );
+    if (target) window.location.replace(appUrl(target));
+  }, [
+    authLoading,
+    isAuthenticated,
+    authMode,
+    oidcEnabled,
+    oidcLoginUrl,
+    samlEnabled,
+    samlLoginUrl,
+    searchParams,
+    showMfaPrompt,
+    showMfaEnrollment,
+  ]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -834,11 +883,11 @@ export function LoginPage() {
             </div>
           ) : (
             <>
-              {ssoEnforced && (oidcEnabled || samlEnabled) && (
+              {ssoButtonsVisible && (
                 <div className="space-y-3">
                   {oidcEnabled && (
                     <a
-                      href={appUrl("/api/auth/oidc/login")}
+                      href={appUrl(oidcLoginUrl ?? "/api/auth/oidc/login")}
                       className="w-full py-3 px-4 rounded-lg bg-primary text-primary-foreground font-medium shadow-sm hover:bg-primary-light transition-colors flex items-center justify-center gap-2.5"
                     >
                       <KeyRound className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -847,124 +896,161 @@ export function LoginPage() {
                   )}
                   {samlEnabled && (
                     <a
-                      href={appUrl("/api/auth/saml/login")}
+                      href={appUrl(samlLoginUrl ?? "/api/auth/saml/login")}
                       className="w-full py-3 px-4 rounded-lg bg-primary text-primary-foreground font-medium shadow-sm hover:bg-primary-light transition-colors flex items-center justify-center gap-2.5"
                     >
                       <KeyRound className="w-[18px] h-[18px]" aria-hidden="true" />
                       {format(t.auth.signInWith, { provider: samlProviderName || "SSO" })}
                     </a>
                   )}
-                  <div className="flex items-center gap-3 my-4">
-                    <div className="flex-1 border-t border-border" />
-                    <span className="text-sm text-muted-foreground">{t.auth.or}</span>
-                    <div className="flex-1 border-t border-border" />
-                  </div>
-                  <p className="text-sm text-muted-foreground text-center">
-                    {t.auth.ssoEnforcedLocalRestricted}
-                  </p>
-                </div>
-              )}
-              <form
-                onSubmit={handleSubmit}
-                className={`space-y-4${ssoEnforced ? " opacity-60" : ""}`}
-              >
-                {defaultCredentialsActive && !ssoEnforced && (
-                  <p
-                    data-testid="default-credentials-hint"
-                    className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground"
-                  >
-                    {format(t.auth.defaultCredentialsHint, {
-                      username: "admin",
-                      password: "admin",
-                    })}
-                  </p>
-                )}
-                <div>
-                  <label
-                    htmlFor="username"
-                    className="block text-sm font-medium mb-1 text-foreground"
-                  >
-                    {t.auth.username}
-                  </label>
-                  <input
-                    id="username"
-                    type="text"
-                    name="username"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder={t.auth.enterUsername}
-                    className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-[1fr_auto] items-center gap-y-1">
-                  {/* The button comes after the input in the DOM so Tab goes username, password,
-                      then this button. The grid keeps it on the label's row. */}
-                  <label
-                    htmlFor="password"
-                    className="col-start-1 row-start-1 text-sm font-medium text-foreground"
-                  >
-                    {t.auth.password}
-                  </label>
-                  <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t.auth.enterPassword}
-                    className="col-span-2 row-start-2 w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowForgot((open) => !open)}
-                    aria-expanded={showForgot}
-                    aria-controls="forgot-password-help"
-                    className="col-start-2 row-start-1 text-xs text-primary-ink hover:underline focus:outline-none focus-visible:underline"
-                  >
-                    {t.auth.forgotPassword}
-                  </button>
-                  {showForgot && (
-                    <div
-                      id="forgot-password-help"
-                      className="col-span-2 mt-1 space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground"
-                    >
-                      <p>{t.auth.forgotPasswordHelp}</p>
-                      <code
-                        dir="ltr"
-                        className="block break-all rounded bg-background px-2 py-1.5 font-mono text-foreground"
-                      >
-                        docker exec -it snapotter snapotter-admin reset-password{" "}
-                        {username || "<username>"}
-                      </code>
-                      <a
-                        href="https://docs.snapotter.com/guide/account-recovery#reset-a-forgotten-password"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block text-primary-ink underline"
-                      >
-                        {t.auth.forgotPasswordGuide}
-                      </a>
-                    </div>
+                  {ssoEnforced && (
+                    <>
+                      <div className="flex items-center gap-3 my-4">
+                        <div className="flex-1 border-t border-border" />
+                        <span className="text-sm text-muted-foreground">{t.auth.or}</span>
+                        <div className="flex-1 border-t border-border" />
+                      </div>
+                      <p className="text-sm text-muted-foreground text-center">
+                        {t.auth.ssoEnforcedLocalRestricted}
+                      </p>
+                    </>
                   )}
                 </div>
-                {!errorFromRedirect && error && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {error}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={loading || !username || !password}
-                  className="w-full py-3 rounded-lg bg-primary/80 text-primary-foreground font-medium hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              )}
+              {ssoOnly && !(localRequested && breakGlassActive) && (
+                <div className="space-y-3">
+                  {breakGlassActive ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchParams({ local: "1" })}
+                      className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {t.auth.breakGlassSignIn}
+                    </button>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center">
+                      {t.auth.ssoOnlyLocalDisabled}
+                    </p>
+                  )}
+                </div>
+              )}
+              {showLocalForm && (
+                <form
+                  onSubmit={handleSubmit}
+                  className={`space-y-4${ssoEnforced ? " opacity-60" : ""}`}
                 >
-                  {loading ? t.auth.loggingIn : t.auth.loginButton}
+                  {ssoOnly && (
+                    <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+                      {t.auth.breakGlassHeading}
+                    </p>
+                  )}
+                  {defaultCredentialsActive && !ssoEnforced && (
+                    <p
+                      data-testid="default-credentials-hint"
+                      className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground"
+                    >
+                      {format(t.auth.defaultCredentialsHint, {
+                        username: "admin",
+                        password: "admin",
+                      })}
+                    </p>
+                  )}
+                  <div>
+                    <label
+                      htmlFor="username"
+                      className="block text-sm font-medium mb-1 text-foreground"
+                    >
+                      {t.auth.username}
+                    </label>
+                    <input
+                      id="username"
+                      type="text"
+                      name="username"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder={t.auth.enterUsername}
+                      className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      required
+                    />
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto] items-center gap-y-1">
+                    {/* The button comes after the input in the DOM so Tab goes username, password,
+                      then this button. The grid keeps it on the label's row. */}
+                    <label
+                      htmlFor="password"
+                      className="col-start-1 row-start-1 text-sm font-medium text-foreground"
+                    >
+                      {t.auth.password}
+                    </label>
+                    <input
+                      id="password"
+                      type="password"
+                      name="password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={t.auth.enterPassword}
+                      className="col-span-2 row-start-2 w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowForgot((open) => !open)}
+                      aria-expanded={showForgot}
+                      aria-controls="forgot-password-help"
+                      className="col-start-2 row-start-1 text-xs text-primary-ink hover:underline focus:outline-none focus-visible:underline"
+                    >
+                      {t.auth.forgotPassword}
+                    </button>
+                    {showForgot && (
+                      <div
+                        id="forgot-password-help"
+                        className="col-span-2 mt-1 space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground"
+                      >
+                        <p>{t.auth.forgotPasswordHelp}</p>
+                        <code
+                          dir="ltr"
+                          className="block break-all rounded bg-background px-2 py-1.5 font-mono text-foreground"
+                        >
+                          docker exec -it snapotter snapotter-admin reset-password{" "}
+                          {username || "<username>"}
+                        </code>
+                        <a
+                          href="https://docs.snapotter.com/guide/account-recovery#reset-a-forgotten-password"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block text-primary-ink underline"
+                        >
+                          {t.auth.forgotPasswordGuide}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                  {!errorFromRedirect && error && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {error}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={loading || !username || !password}
+                    className="w-full py-3 rounded-lg bg-primary/80 text-primary-foreground font-medium hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? t.auth.loggingIn : t.auth.loginButton}
+                  </button>
+                </form>
+              )}
+              {ssoOnly && localRequested && (
+                <button
+                  type="button"
+                  onClick={() => setSearchParams({})}
+                  className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t.auth.useSsoInstead}
                 </button>
-              </form>
-              {!ssoEnforced && (oidcEnabled || samlEnabled) && (
+              )}
+              {!ssoEnforced && !ssoOnly && (oidcEnabled || samlEnabled) && (
                 <>
                   <div className="flex items-center gap-3 my-4">
                     <div className="flex-1 border-t border-border" />
@@ -973,7 +1059,7 @@ export function LoginPage() {
                   </div>
                   {oidcEnabled && (
                     <a
-                      href={appUrl("/api/auth/oidc/login")}
+                      href={appUrl(oidcLoginUrl ?? "/api/auth/oidc/login")}
                       className="group w-full py-3 px-4 rounded-lg border border-border bg-card text-foreground font-medium shadow-sm hover:border-primary hover:bg-primary-subtle transition-colors flex items-center justify-center gap-2.5"
                     >
                       <KeyRound
@@ -985,7 +1071,7 @@ export function LoginPage() {
                   )}
                   {samlEnabled && (
                     <a
-                      href={appUrl("/api/auth/saml/login")}
+                      href={appUrl(samlLoginUrl ?? "/api/auth/saml/login")}
                       className="group w-full mt-2 py-3 px-4 rounded-lg border border-border bg-card text-foreground font-medium shadow-sm hover:border-primary hover:bg-primary-subtle transition-colors flex items-center justify-center gap-2.5"
                     >
                       <KeyRound

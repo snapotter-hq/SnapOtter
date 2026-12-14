@@ -9,9 +9,10 @@ import { describe, expect, it } from "vitest";
 // passes. The Vite dev server doesn't: it maps the built-in to an empty stub,
 // the named import fails to link, and the app renders nothing. That's how
 // #1332 blanked `pnpm dev` and the analytics nightly (#1394). Server-only code
-// in this package reaches for built-ins at call time (process.getBuiltinModule)
-// instead of at module load.
+// lives behind the `@snapotter/shared/server` entry, which this scan skips; the
+// root barrel and everything else it reaches must stay browser-safe.
 const SHARED_SRC = join(__dirname, "../../../packages/shared/src");
+const SERVER_SRC = join(SHARED_SRC, "server");
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -24,9 +25,11 @@ function sourceFiles(dir: string): string[] {
 const BUILTINS = new Set(builtinModules.map((name) => name.replace(/^node:/, "")));
 
 describe("packages/shared stays loadable in the browser (#1394)", () => {
-  it("has no static import of a Node built-in", () => {
+  it("has no static import of a Node built-in outside the server entry", () => {
     const offenders: string[] = [];
-    const files = sourceFiles(SHARED_SRC);
+    const files = sourceFiles(SHARED_SRC).filter((file) =>
+      relative(SERVER_SRC, file).startsWith(".."),
+    );
     // A scan that finds nothing would pass without checking anything.
     expect(files.length).toBeGreaterThan(20);
     for (const file of files) {
@@ -47,5 +50,26 @@ describe("packages/shared stays loadable in the browser (#1394)", () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it("keeps server-only code out of the root barrel", async () => {
+    const pkg = JSON.parse(readFileSync(join(SHARED_SRC, "../package.json"), "utf8")) as {
+      exports: Record<string, string>;
+    };
+    expect(pkg.exports["./server"]).toBe("./src/server/index.ts");
+    // The scan above is only meaningful if the directory it skips exists.
+    expect(sourceFiles(SERVER_SRC).length).toBeGreaterThan(0);
+
+    const root = await import("../../../packages/shared/src/index.js");
+    const server = await import("../../../packages/shared/src/server/index.js");
+    for (const symbol of [
+      "wrapWithMemoryLimit",
+      "engineCrashError",
+      "engineCrashSignal",
+      "isEngineCrash",
+    ] as const) {
+      expect(symbol in server, `${symbol} must come from the server entry`).toBe(true);
+      expect(symbol in root, `${symbol} must not leak into the root barrel`).toBe(false);
+    }
   });
 });

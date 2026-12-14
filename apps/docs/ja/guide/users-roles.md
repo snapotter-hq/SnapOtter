@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter でユーザー、組み込みおよびカスタムロール、権限、API キー、チーム、セッション、監査ログを管理します。"
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: ed50c8420dc9
+i18n_output_hash: c6e2c724a1e6
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ SnapOtter は 3 つの組み込みロール、17 の細粒度な権限、そし�
 
 ### 認証の無効化 {#disabling-authentication}
 
-`AUTH_ENABLED=false` を設定すると認証を完全に無効化できます。このモードでは、すべてのリクエストに対して `admin` ロールを持つ合成の匿名ユーザーが使用されます。ログインは不要です。
+`AUTH_ENABLED=false` を設定すると認証を完全に無効化できます。このモードでは、すべてのリクエストが `ANONYMOUS_ROLE`（既定は `admin`）から取得したロールを持つ合成の匿名ユーザーとして実行されます。公開インスタンスでは `user` のような制限付きロールを設定してください。訪問者はツールを実行できますが、共有ファイルライブラリは無効になり、インスタンス設定はロールの権限に従います。どちらの場合もログインは不要です。
 
 ::: warning 
-認証を無効化すると、インスタンスに到達できる誰もが完全な管理者アクセスを得ます。信頼できる環境でのみ使用してください。
+`ANONYMOUS_ROLE` を `admin` のままにすると、インスタンスに到達できる誰もが完全な管理者アクセスを得ます。信頼できるネットワークでのみ使用してください。制限付きロールでも単一の ID を共有するため訪問者を区別できません。そのためライブラリは無効のままです。
 :::
 
 ## 組み込みロール {#built-in-roles}
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | ロール |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API キー |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | 設定 |
-| `FILE_UPLOADED`, `FILE_DELETED` | ファイル |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | ファイル |
 | `TOOL_EXECUTED` | ツール（オプトイン） |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

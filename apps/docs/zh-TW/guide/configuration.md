@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: c14e49de8a11
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 948cd8d1a4c3
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ i18n_hash_version: 2
 
 ### 驗證 {#authentication}
 
-下列兩個布林值只接受 `true` 與 `false`。其他任何值，包括 `1`、`yes` 或 `on`，都會驗證失敗，伺服器在開始監聽之前就會結束。
+下列這些布林值只接受 `true` 與 `false`，但 `AUTH_ENABLED` 也接受 `optional`。其他任何值，包括 `1`、`yes` 或 `on`，都會驗證失敗，伺服器在開始監聽之前就會結束。
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 是否要求登入。設為 `false` 時完全不使用帳號，每個請求都擁有管理員權限，因此請僅在受信任的網路中使用。 |
+| `AUTH_ENABLED` | `true` | 是否要求登入。設為 `false` 時完全不使用帳號執行。訪客隨後以設定的匿名角色執行，預設為 admin，因此請僅在受信任的網路中使用此預設值。設為 `optional` 時應用程式無需登入即可使用，同時頂部列的登入項目仍允許管理員登入與登出。請搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名訪客變更執行個體設定。  設為 `sso` 可關閉本機密碼登入，並把登入頁直接交給已設定的 OIDC 或 SAML 提供者；需要將 `OIDC_ENABLED` 或 `SAML_ENABLED` 設為 true，而下方限時的緊急存取變數是提供者故障時唯一的返回方式。 |
+| `SSO_BREAK_GLASS_UNTIL` | (空) | `AUTH_ENABLED=sso` 的復原視窗。設為帶時區的未來 ISO 8601 時間戳（例如 `2026-12-31T18:00:00Z`），管理員帳號即可在該時刻之前透過 `/login?local=1` 使用本機密碼登入。非管理員帳號仍被封鎖。視窗會自行到期，修改需要重新啟動，並會在啟動時與每次使用時記錄警告，因此不會變成無聲的永久繞過。提供者恢復後請留空。 |
+| `ANONYMOUS_ROLE` | `admin` | 關閉驗證時授予合成匿名使用者的角色。預設值 `admin` 保留對每個要求的完整存取權，即原有行為。像 `user` 這樣的受限角色可以執行工具，但無法變更執行個體設定或管理使用者，共用檔案庫也會關閉，訪客永遠看不到彼此的檔案。該角色必須存在並保留 `tools:use` 與 `files:own`，否則訪客無法執行任何內容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理員帳號的使用者名稱。僅在首次執行時使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理員帳號的密碼。首次登入後請立即變更。 |
 | `MAX_USERS` | `0`（無限制） | 已註冊使用者帳號的數量上限。設為 0 表示無限制。 |
@@ -48,7 +50,7 @@ i18n_hash_version: 2
 | 變數 | 預設值 | 說明 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 或 `s3`。S3 與 MinIO 需要具備 s3_storage 功能的授權，並設定下方的 `S3_*` 變數。 |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 連線字串，也是處理每個請求所用的連線。在 2.3.0 及更新版本中，同時設定 `DATABASE_MIGRATION_URL` 後，此連線會成為最小權限的執行階段角色，僅擁有應用程式資料表的 DML 權限，別無其他。Compose 堆疊會將它指向 `postgres` 服務；若要使用內嵌模式，請將它（連同 `REDIS_URL`）保持未設定。若要透過 unix socket 連線，請在 `host` 中指定 socket 目錄，例如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，並將該目錄掛載到容器中。 |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 連線字串，也是處理每個請求所用的連線。在 2.3.0 及更新版本中，同時設定 `DATABASE_MIGRATION_URL` 後，此連線會成為最小權限的執行階段角色，僅擁有應用程式資料表的 DML 權限，別無其他。Compose 堆疊會將它指向 `postgres` 服務；保持未設定即可啟動容器內的 PostgreSQL；`REDIS_URL` 會另外決定 Redis。若要透過 unix socket 連線，請在 `host` 中指定 socket 目錄，例如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，並將該目錄掛載到容器中。 |
 | `DATABASE_MIGRATION_URL` | （空） | 特權連線，僅在啟動期間用於執行遷移並授權給執行階段角色，在處理第一個請求之前即關閉。若留空，SnapOtter 會以單一角色執行，由 `DATABASE_URL` 同時負責這兩項工作。請參閱[最小權限角色](/zh-TW/guide/database#least-privilege-roles)。 |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 連線字串（供 BullMQ 工作佇列使用）。Compose 會將它指向 `redis` 服務。若要使用 unix socket，請使用 `unix:///run/redis/redis.sock?db=5`（若 Redis 需要密碼，請加上 `&password=...`），並將 socket 掛載到容器中。 |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 處理期間存放暫存檔案的目錄，會自動清理。映像檔將其設為 `/tmp/workspace`。 |
@@ -78,11 +80,11 @@ i18n_hash_version: 2
 
 ### 內嵌模式 {#embedded-mode}
 
-若在未設定 `DATABASE_URL` 與 `REDIS_URL` 的情況下執行映像檔，它會在容器內自行啟動 PostgreSQL 17 與 Redis，僅綁定於回送位址，所有資料都存放在 `/data` 磁碟區。這恢復了單一指令 `docker run` 的使用體驗，適合快速入門、家用實驗室，以及從 1.x 升級。這只是方便的途徑，並非正式環境的部署方式：正式環境請執行三個容器的 Compose 堆疊，使用獨立的 PostgreSQL 與 Redis。內嵌模式需要以 root 身分執行容器，與任意 UID 的執行環境（OpenShift、Kubernetes `runAsNonRoot`）不相容；這些環境請使用 Compose。
+若在未設定 `DATABASE_URL` 與 `REDIS_URL` 的情況下執行映像檔，它會在容器內自行啟動 PostgreSQL 17 與 Redis，僅綁定於回送位址，所有資料都存放在 `/data` 磁碟區。每個服務各自遵循對應的變數：將 `DATABASE_URL` 指向託管 PostgreSQL 並保持 `REDIS_URL` 未設定，就只讓 Redis 留在容器內，反之亦然。這正是持久卷使用 SMB 掛載的平台所需要的形態，例如 Azure Container Apps：PostgreSQL 無法把資料目錄放在那裡，而 Redis 沒有這個限制。啟動時會拒絕位於 SMB/CIFS 上的資料目錄，並在錯誤中指出 `DATABASE_URL`。這恢復了單一指令 `docker run` 的使用體驗，適合快速入門、家用實驗室，以及從 1.x 升級。這只是方便的途徑，並非正式環境的部署方式：正式環境請執行三個容器的 Compose 堆疊，使用獨立的 PostgreSQL 與 Redis。內嵌模式需要以 root 身分執行容器，與任意 UID 的執行環境（OpenShift、Kubernetes `runAsNonRoot`）不相容；這些環境請使用 Compose。
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `EMBEDDED` | `auto` | 當 `DATABASE_URL` 與 `REDIS_URL` 皆未設定時自動啟用。設為 `0` 可停用（此時若未設定外部的 `DATABASE_URL`/`REDIS_URL`，應用程式會立即失敗，而不是默默啟動容器內的資料庫）。 |
+| `EMBEDDED` | `auto` | 啟動 URL 未設定的那個容器內資料庫：兩個都不設定就都啟動，只設定一個則另一個服務仍在這裡執行。設為 `0` 可停用（此時若未設定外部的 `DATABASE_URL`/`REDIS_URL`，應用程式會立即失敗，而不是默默啟動容器內的資料庫）。 |
 | `REDIS_MAXMEMORY` | `512mb` | 內嵌 Redis 的記憶體上限（僅限內嵌模式）。在記憶體受限的主機（例如 Raspberry Pi）上可調低此值。 |
 | `EMBEDDED_PG_PORT` | `5432` | 內嵌 PostgreSQL 的回送連接埠（僅限內嵌模式）。只有在容器共用的網路中 5432 已被占用時才需要變更，例如 `--network host`。它必須與 `EMBEDDED_REDIS_PORT` 不同，且大於 1023，因為 PostgreSQL 以非特權使用者身分執行，無法在主機網路上綁定特權連接埠。 |
 | `EMBEDDED_REDIS_PORT` | `6379` | 同上，適用於內嵌 Redis，它同樣以非特權使用者身分執行。 |
@@ -122,7 +124,7 @@ i18n_hash_version: 2
 | `MAX_CANVAS_PIXELS` | `0`（無限制） | 輸出圖片的畫布大小上限，單位為像素。設為 0 表示無限制。 |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 工具可輸出的最大尺寸，以寬乘高的像素數表示（預設為 8192 x 8192）。更大的輸出會收到標明上限的 `400`。設為 0 表示不限制像素數；單邊 16383 的上限仍然生效，所以 0 最多只能到約 268 MP。執行管線時還會檢查 `MAX_PIPELINE_STEP_PIXELS`，因此當某個步驟要求更大尺寸時，請同時提高兩者。 |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | 內容感知縮放作為輸入或輸出接受的最大寬度乘以高度（像素，預設 25 MP）。更大的輸入或目標會收到一個 `400`，其中寫明設定的上限。接縫裁剪比一般縮放昂貴得多，因此此值低於 `MAX_RESIZE_OUTPUT_PIXELS`。設為 0 表示不限制像素；每邊 16383 的上限和 2 倍放大上限仍然適用。 |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | 每來源百萬像素為內容感知縮放逾時增加的秒數，最低 120 秒。逾時訊息會寫明影像的百萬像素、得到的預算以及此設定。設為 0 表示不限制每張影像的逾時；長工作截止時間（`JOB_TIMEOUT_LONG_S`）仍然適用。 |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | 每來源百萬像素為內容感知縮放逾時增加的秒數，最低 120 秒。逾時訊息會寫明影像的百萬像素、得到的預算以及此設定。設為 0 表示不限制每張影像的逾時；長工作截止時間（`JOB_TIMEOUT_LONG_S`）仍然適用。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理前可接受的最大 SVG，單位為 MB。`0` 在這裡的行為與前後各列不同：它會完全移除解析前的大小上限，而不是調高上限，因此請保留此項的設定值。 |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大浮水印圖片大小，單位為 KB。較大的檔案會收到 `400`，其中說明了檔案大小與限制。設為 0 表示不限制。 |
 | `MAX_SPLIT_GRID` | `100` | Image Split 在每個軸上接受的最大欄數或列數。較大的格線會收到 `400`，其中說明了限制。無論此值為何，單一請求仍限制為 400 個圖塊。設為 0 表示不限制軸數。 |
@@ -156,6 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | （空） | 描述要在被擦除區域繪製什麼內容的文字。擦除時留空效果最好，因為模型會延續周圍的內容。 |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出現在被擦除區域的內容的文字。預設值會避免在空缺處繪製新物件。 |
 | `SD15_INPAINT_SEED` | `0` | 隨機種子。固定種子可使同一張圖片與遮罩每次都以相同方式擦除。變更它可得到不同的結果。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在啟動時安裝這些 AI 功能套件包，無需管理員登入。設為 `all`，或以逗號分隔的 id 清單，取值來自[功能套件包表](/zh-TW/api/ai#feature-bundles)。未知 id 會中止啟動，已安裝的功能套件包在下次啟動時略過。若要在執行中的伺服器上一次性安裝，請在容器內執行 `snapotter-features preload --bundles all`。 |
 
 ### 引擎 {#engines}
 
@@ -202,6 +205,7 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 | `DEFAULT_THEME` | `light` | 新工作階段的預設主題。`light`、`dark` 或 `system`。 |
 | `DEFAULT_LOCALE` | `en` | 預設介面語言。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 預設工具版面配置。`sidebar` 或 `fullscreen`。 |
+| `DISABLED_TOOLS` | （空） | 首次啟動時要隱藏的工具 ID 清單，以逗號分隔，例如 `resize,crop,convert`。僅在首次啟動時設定「設定 > 工具」的值，因此管理員之後的變更優先；留空則不隱藏任何工具。未知 ID 會被忽略並在啟動時發出警告。停用基礎工具也會停用其轉換與壓縮預設集。 |
 
 ### Docker 權限 {#docker-permissions}
 

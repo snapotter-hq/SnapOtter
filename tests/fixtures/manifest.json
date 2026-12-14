@@ -113,6 +113,14 @@
       "bytes": 1049673
     },
     {
+      "path": "document/valid/ruled-table.pdf",
+      "sourceUrl": "gen-ruled-table-pdf.py (PyMuPDF, project-generated)",
+      "license": "CC0",
+      "toolsServed": [],
+      "sha256": "1f50c631005691a4b439a263d2bb1af86aa2c667dd221ae9b27cfaadf86a6f26",
+      "bytes": 3160
+    },
+    {
       "path": "document/valid/test-3page.pdf",
       "sourceUrl": "Project-generated minimal 3-page PDF test fixture",
       "license": "CC0",

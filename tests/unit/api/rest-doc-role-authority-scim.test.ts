@@ -218,7 +218,8 @@ describe("role-authority and SCIM token requirements in REST docs (#616, #3349)"
       const loaded = await docsAdapter.load(locale);
       const entry = loaded.get("api/rest.md");
       expect(entry?.text).toBeTruthy();
-      expect(entry?.provenance).toBe("human");
+      // A --refresh-stale batch stamps a re-translated page `machine` (#6080).
+      expect(["human", "machine"]).toContain(entry?.provenance);
       expect(entry?.sourceHash).toBe(expectedRestDocSourceHash);
       expect(entry?.outputHash).toBe(hash(entry?.text as string));
       expect(entry?.stale).toBe(false);

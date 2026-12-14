@@ -14,6 +14,14 @@ export const videoToGifSettingsSchema = z.object({
   durationS: z.number().positive().max(60).default(5),
 });
 
+/**
+ * Frames in a durationS clip at fps, never fewer than one. The epsilon keeps
+ * float noise (0.1 * 30 is 3.0000000000000004) from adding a frame.
+ */
+export function gifFrameCount(durationS: number, fps: number): number {
+  return Math.max(1, Math.ceil(durationS * fps - 1e-9));
+}
+
 export function registerVideoToGif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-gif",
@@ -34,10 +42,14 @@ export function registerVideoToGif(app: FastifyInstance) {
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
         // Batch and pipeline runs skip preValidate, so keep the guard here too.
         assertStartWithinDuration(settings.startS, info.durationS);
-        // Place -ss/-t AFTER -i (output-side seeking) so ffmpeg decodes
-        // from the start.  Input-side seeking relies on a keyframe index
-        // which FLV (and some other legacy containers) often lack, causing
-        // zero decoded frames and exit 234.
+        // Place -ss AFTER -i (output-side seeking) so ffmpeg decodes from
+        // the start.  Input-side seeking relies on a keyframe index which FLV
+        // (and some other legacy containers) often lack, causing zero decoded
+        // frames and exit 234.
+        // Bound the clip by frame count rather than -t: the fps filter emits
+        // frames at a fixed rate, so the count is the duration, and a window
+        // shorter than the gap before the first frame still yields one frame
+        // instead of an empty GIF (#6010).
         return [
           "-fflags",
           "+genpts",
@@ -45,8 +57,8 @@ export function registerVideoToGif(app: FastifyInstance) {
           inPath,
           "-ss",
           formatFfmpegSeconds(settings.startS),
-          "-t",
-          formatFfmpegSeconds(settings.durationS),
+          "-frames:v",
+          String(gifFrameCount(settings.durationS, settings.fps)),
           "-vf",
           `fps=${settings.fps},scale=${settings.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
           out,

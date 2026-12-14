@@ -1,8 +1,8 @@
 ---
 description: "Implante o SnapOtter em produção com Docker. Requisitos de hardware, configuração de GPU e configurações de proxy reverso para Nginx, Traefik e Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: 5e67f6be20c3
+i18n_output_hash: 9a8446f2d095
 i18n_hash_version: 2
 ---
 
@@ -265,6 +265,10 @@ cat ~/snapotter.creds
 
 O mesmo valor está em `DEFAULT_PASSWORD` em `/opt/snapotter_data/.env`. Essa variável apenas cria a conta na primeira execução, então, se você já alterou a senha no app, o arquivo deixa de corresponder a ela.
 
+## PostgreSQL gerenciado com Redis no contêiner {#managed-postgres-embedded-redis}
+
+Algumas plataformas não conseguem hospedar o PostgreSQL embutido: seu diretório de dados exige um sistema de arquivos POSIX local, e um volume SMB ou NFS falha ou o corrompe. O Azure Container Apps é uma delas. Nelas, execute o contêiner único com `DATABASE_URL` apontando para um PostgreSQL gerenciado e deixe `REDIS_URL` sem definir: o contêiner inicia apenas o Redis e o app, pula o `initdb` e nunca grava `/data/postgres`.
+
 ## Requisitos de hardware {#hardware-requirements}
 
 Estes números vêm de benchmarks em diversos sistemas, de uma estação de trabalho amd64 moderna com NVIDIA RTX 4070 até um Raspberry Pi, executando todo o catálogo de ferramentas em cada um e variando os limites de recursos do Docker para encontrar o piso real.
@@ -276,7 +280,7 @@ Vai rodar na faixa pequena destes níveis (um Pi, um notebook antigo, uma VPS de
 | Nível | Caso de uso | CPU | RAM | GPU | Armazenamento |
 |------|----------|-----|-----|-----|---------|
 | Mínimo | Ferramentas sem IA (imagem, arquivos, PDF leve) mais OCR Rápido e detecção de rostos integrados; um único usuário; lotes pequenos | 2 núcleos | 2 GB | Nenhuma | ~7 GB |
-| Recomendado | Todas as cinco modalidades, incluindo vídeo, PDF e pacotes de IA padrão na CPU; lotes; alguns usuários | 4 núcleos | 4 GB (8 GB para inpainting HQ) | Nenhuma | ~25 GB |
+| Recomendado | Todas as cinco modalidades, incluindo vídeo, PDF e pacotes de IA padrão na CPU; lotes; alguns usuários | 4 núcleos | 4 GB (8 GB para inpainting HQ) | Nenhuma | ~27 GB |
 | Completo | Tudo em alta velocidade, incluindo IA em GPU; lotes grandes; muitos usuários | 6-8 núcleos | 8 GB | NVIDIA com 8 GB+ de VRAM (12 GB com folga) | ~35 GB |
 
 **Arquitetura: somente 64 bits** (`linux/amd64` ou `linux/arm64`). O SnapOtter roda nativamente em servidores Intel/AMD, Macs com Apple Silicon e placas ARM de 64 bits, incluindo o **Raspberry Pi 4 e 5** (4-8 GB). Ele **não** roda em ARM de 32 bits (`armv7`/`armhf`), pois nenhuma imagem é gerada para essa arquitetura, nem em placas da classe de 512 MB, como o Pi Zero, que ficam abaixo do piso de memória (veja abaixo).
@@ -343,8 +347,9 @@ Armazenamento dos pacotes de IA opcionais e pisos de memória da CPU (o SnapOtte
 | Remoção de fundo | 4-5 GB | 4 GB de RAM do host (~2,5 GB livres) |
 | Ampliação + Melhoria de rostos + Remoção de ruído | 5-6 GB | 4 GB de RAM do host (~2,5 GB livres) |
 | Restauração de fotos | 4-5 GB | 4 GB de RAM do host (~3 GB livres) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting de alta qualidade (`inpaint-hq`) | 5-7 GB | 8 GB de RAM do host (~6 GB livres) |
-| **Todos os pacotes** | **~25 GB instalados** | **4 GB (8 GB com `inpaint-hq`)** |
+| **Todos os pacotes** | **~27 GB instalados** | **4 GB (8 GB com `inpaint-hq`)** |
 
 O OCR Rápido é integrado à imagem por meio do Tesseract, acrescenta cerca de 25 MiB e não exige o pacote de OCR opcional nem seus 4 GiB de memória. O modo Rápido suporta `auto`, `en`, `de`, `es`, `fr`, `zh` e `ja`, mas não coreano (`ko`) nem árabe (`ar`). Ambos usam `balanced` ou `best` e, portanto, exigem o pacote preciso. O pacote preciso está disponível nos contêineres Linux oficiais amd64 e arm64 e executa o ONNX Runtime na CPU. Hosts NVIDIA usam esse mesmo runtime de OCR em CPU, então o OCR não depende da versão do CUDA nem da arquitetura da GPU. O runtime preciso exige pelo menos 4 GiB de memória efetiva: o limite do cgroup do contêiner configurado ou, na ausência dele, a memória do host. O SnapOtter rejeita sistemas abaixo desse mínimo de compatibilidade assinado antes de baixar o pacote. A instalação do pacote preciso também é rejeitada em arquivos bare-metal/pré-compilados cuja libc e ABI do Python não podem ser garantidas. Nesses hosts sem suporte, o OCR de coreano e árabe retorna um erro explícito de incompatibilidade e nunca recorre silenciosamente ao modo Rápido. Uma solicitação explícita do modo Rápido para coreano retorna `FEATURE_INCOMPATIBLE` com o motivo `fast-korean-unsupported` antes de o job entrar na fila.
 

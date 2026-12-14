@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: fd1a6aed210e
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 2b0fb2ae2423
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen. Jede Variable hat ei
 
 ### Authentifizierung {#authentication}
 
-Die beiden folgenden booleschen Werte akzeptieren nur `true` und `false`. Alles andere, `1` oder `yes` oder `on`, besteht die Validierung nicht, und der Server beendet sich, bevor er zu lauschen beginnt.
+Die booleschen Werte unten akzeptieren nur `true` und `false`, außer `AUTH_ENABLED`, das auch `optional` annimmt. Alles andere, `1` oder `yes` oder `on`, besteht die Validierung nicht, und der Server beendet sich, bevor er zu lauschen beginnt.
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Eine Anmeldung verlangen. Auf `false` setzen, um ganz ohne Konten zu arbeiten. Dadurch erhält jede Anfrage Administratorrechte, beschränken Sie das also auf ein vertrauenswürdiges Netzwerk. |
+| `AUTH_ENABLED` | `true` | Eine Anmeldung verlangen. Auf `false` setzen, um ganz ohne Konten zu arbeiten. Der Besucher läuft dann als konfigurierte anonyme Rolle, standardmäßig admin; lassen Sie den Standard also nur in einem vertrauenswürdigen Netzwerk. Auf `optional` setzen, damit die App ohne Anmeldung offen bleibt und ein Anmeldeeintrag in der oberen Leiste einem Administrator weiterhin die An- und Abmeldung erlaubt. Kombinieren Sie es mit einer eingeschränkten `ANONYMOUS_ROLE`, etwa user, damit anonyme Besucher keine Instanzeinstellungen ändern können.  Auf `sso` setzen, um die lokale Passwortanmeldung zu deaktivieren und die Anmeldeseite direkt zum konfigurierten OIDC- oder SAML-Anbieter zu schicken; dafür muss `OIDC_ENABLED` oder `SAML_ENABLED` true sein, und die zeitlich begrenzte Break-Glass-Variable unten ist der einzige Weg zurück, falls der Anbieter ausfällt. |
+| `SSO_BREAK_GLASS_UNTIL` | (leer) | Wiederherstellungsfenster für `AUTH_ENABLED=sso`. Auf einen zukünftigen ISO-8601-Zeitstempel mit Zeitzone setzen, etwa `2026-12-31T18:00:00Z`, damit sich Administratorkonten bis zu diesem Zeitpunkt unter `/login?local=1` mit einem lokalen Passwort anmelden können. Andere Konten bleiben gesperrt. Das Fenster läuft von selbst ab, erfordert einen Neustart zum Ändern und protokolliert beim Start und bei jeder Nutzung eine Warnung, sodass es keine stille dauerhafte Umgehung werden kann. Leer lassen, sobald der Anbieter funktioniert. |
+| `ANONYMOUS_ROLE` | `admin` | Rolle, die der synthetische anonyme Benutzer erhält, während die Authentifizierung aus ist. Der Standard `admin` behält den vollen Zugriff für jede Anfrage, das bisherige Verhalten. Eine eingeschränkte Rolle wie `user` kann Werkzeuge ausführen, aber keine Instanzeinstellungen ändern oder Benutzer verwalten, und die gemeinsame Dateibibliothek ist ausgeschaltet, damit Besucher nie die Dateien anderer sehen. Die Rolle muss existieren und `tools:use` sowie `files:own` behalten, sonst können Besucher nichts ausführen. |
 | `DEFAULT_USERNAME` | `admin` | Benutzername für das anfängliche Administratorkonto. Wird nur beim ersten Start verwendet. |
 | `DEFAULT_PASSWORD` | `admin` | Passwort für das anfängliche Administratorkonto. Ändern Sie es nach der ersten Anmeldung. |
 | `MAX_USERS` | `0` (unbegrenzt) | Maximale Anzahl registrierter Benutzerkonten. Auf 0 setzen für unbegrenzt. |
@@ -48,7 +50,7 @@ Die beiden folgenden booleschen Werte akzeptieren nur `true` und `false`. Alles 
 | Variable | Standard | Beschreibung |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` oder `s3`. S3 und MinIO benötigen eine Lizenz mit dem Feature s3_storage sowie die unten aufgeführten `S3_*`-Variablen. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL-Verbindungszeichenfolge und die Verbindung, über die jede Anfrage bedient wird. Ab 2.3.0 setzen Sie zusätzlich `DATABASE_MIGRATION_URL`, und diese Verbindung wird zur Laufzeitrolle mit minimalen Rechten, die DML auf den Tabellen der App besitzt und sonst nichts. Der Compose-Stack verweist damit auf seinen `postgres`-Dienst; lassen Sie sie (zusammen mit `REDIS_URL`) ungesetzt, um den eingebetteten Modus zu erhalten. Um sich über einen Unix-Socket zu verbinden, nennen Sie das Socket-Verzeichnis in `host`, etwa `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, und binden Sie dieses Verzeichnis in den Container ein. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL-Verbindungszeichenfolge und die Verbindung, über die jede Anfrage bedient wird. Ab 2.3.0 setzen Sie zusätzlich `DATABASE_MIGRATION_URL`, und diese Verbindung wird zur Laufzeitrolle mit minimalen Rechten, die DML auf den Tabellen der App besitzt und sonst nichts. Der Compose-Stack verweist damit auf seinen `postgres`-Dienst; lassen Sie sie ungesetzt, damit PostgreSQL im Container startet; `REDIS_URL` entscheidet Redis unabhängig davon. Um sich über einen Unix-Socket zu verbinden, nennen Sie das Socket-Verzeichnis in `host`, etwa `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, und binden Sie dieses Verzeichnis in den Container ein. |
 | `DATABASE_MIGRATION_URL` | (leer) | Privilegierte Verbindung, die nur während des Starts verwendet wird, um Migrationen auszuführen und die Laufzeitrolle zu berechtigen, und die vor der ersten Anfrage wieder geschlossen wird. Lassen Sie sie leer, dann läuft SnapOtter mit einer einzigen Rolle, wobei `DATABASE_URL` beide Aufgaben übernimmt. Siehe [Rollen mit minimalen Rechten](/de/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis-Verbindungszeichenfolge (für die BullMQ-Job-Warteschlangen). Compose verweist damit auf seinen `redis`-Dienst. Für einen Unix-Socket verwenden Sie `unix:///run/redis/redis.sock?db=5` (fügen Sie `&password=...` hinzu, falls Redis eines verlangt) und binden Sie den Socket in den Container ein. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Verzeichnis für temporäre Dateien während der Verarbeitung. Wird automatisch bereinigt. Das Image setzt `/tmp/workspace`. |
@@ -78,11 +80,11 @@ Wird nur gelesen, wenn `STORAGE_MODE=s3`. Fehlt eine der drei erforderlichen Var
 
 ### Eingebetteter Modus {#embedded-mode}
 
-Starten Sie das Image ohne `DATABASE_URL` und ohne `REDIS_URL`, dann startet es im Container seine eigene PostgreSQL-17- und Redis-Instanz, an Loopback gebunden, mit allen Daten auf dem Volume `/data`. Das stellt das `docker run`-Erlebnis mit einem einzigen Befehl für Schnellstart, Homelab und Upgrades von 1.x wieder her. Es ist ein Komfortpfad und keine Produktionsbereitstellung: Betreiben Sie in der Produktion den Compose-Stack mit drei Containern und getrennten PostgreSQL- und Redis-Instanzen. Der eingebettete Modus erfordert, dass der Container als root läuft, und ist mit Laufzeitumgebungen mit beliebiger UID nicht kompatibel (OpenShift, Kubernetes `runAsNonRoot`); verwenden Sie dort Compose.
+Starten Sie das Image ohne `DATABASE_URL` und ohne `REDIS_URL`, dann startet es im Container seine eigene PostgreSQL-17- und Redis-Instanz, an Loopback gebunden, mit allen Daten auf dem Volume `/data`. Jeder Dienst folgt seiner eigenen Variable: Mit `DATABASE_URL` auf ein verwaltetes PostgreSQL und ohne `REDIS_URL` läuft nur Redis im Container, oder umgekehrt. Das ist die Form, die eine Plattform mit SMB-Volumes braucht, etwa Azure Container Apps, wo PostgreSQL sein Datenverzeichnis nicht ablegen kann, Redis aber schon; der Start lehnt ein Datenverzeichnis auf SMB/CIFS mit einem Fehler ab, der `DATABASE_URL` nennt. Das stellt das `docker run`-Erlebnis mit einem einzigen Befehl für Schnellstart, Homelab und Upgrades von 1.x wieder her. Es ist ein Komfortpfad und keine Produktionsbereitstellung: Betreiben Sie in der Produktion den Compose-Stack mit drei Containern und getrennten PostgreSQL- und Redis-Instanzen. Der eingebettete Modus erfordert, dass der Container als root läuft, und ist mit Laufzeitumgebungen mit beliebiger UID nicht kompatibel (OpenShift, Kubernetes `runAsNonRoot`); verwenden Sie dort Compose.
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
-| `EMBEDDED` | `auto` | Wird automatisch aktiviert, wenn `DATABASE_URL` und `REDIS_URL` beide nicht gesetzt sind. Auf `0` setzen, um ihn zu deaktivieren (die App bricht dann sofort ab, wenn kein externes `DATABASE_URL`/`REDIS_URL` gesetzt ist, statt stillschweigend eine Datenbank im Container zu starten). |
+| `EMBEDDED` | `auto` | Startet die Datenbank im Container, deren URL nicht gesetzt ist: bleiben beide ungesetzt, laufen beide, und mit einer gesetzten URL bleibt der andere Dienst hier. Auf `0` setzen, um ihn zu deaktivieren (die App bricht dann sofort ab, wenn kein externes `DATABASE_URL`/`REDIS_URL` gesetzt ist, statt stillschweigend eine Datenbank im Container zu starten). |
 | `REDIS_MAXMEMORY` | `512mb` | Speicherobergrenze für das eingebettete Redis (nur im eingebetteten Modus). Verringern Sie sie auf Hosts mit knappem Speicher wie einem Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopback-Port für das eingebettete PostgreSQL (nur im eingebetteten Modus). Ändern Sie ihn nur, wenn der Container ein Netzwerk teilt, in dem 5432 belegt ist, etwa mit `--network host`. Er muss sich von `EMBEDDED_REDIS_PORT` unterscheiden und über 1023 liegen, weil PostgreSQL als unprivilegierter Benutzer läuft, der im Host-Netzwerk keinen privilegierten Port binden kann. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Dasselbe für das eingebettete Redis, das ebenfalls als unprivilegierter Benutzer läuft. |
@@ -122,7 +124,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_CANVAS_PIXELS` | `0` (kein Limit) | Maximale Canvas-Größe in Pixeln für Ausgabebilder. Auf 0 setzen für kein Limit. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Größte Ausgabe, die das Resize-Tool erzeugen darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Eine größere Ausgabe erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Pixel-Limit; die Obergrenze von 16383 pro Seite gilt weiterhin, 0 endet also bei etwa 268 MP. Ein Pipeline-Lauf prüft außerdem `MAX_PIPELINE_STEP_PIXELS`, erhöhen Sie also beide, wenn ein Schritt mehr verlangt. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Größte Breite mal Höhe in Pixeln, die die inhaltsbasierte Skalierung als Eingabe oder Ausgabe akzeptiert (standardmäßig 25 MP). Eine größere Eingabe oder ein größeres Ziel erhält einen `400`, der das konfigurierte Limit nennt. Seam Carving ist deutlich teurer als eine einfache Größenänderung, daher liegt dieser Wert unter `MAX_RESIZE_OUTPUT_PIXELS`. Auf 0 setzen für kein Pixellimit; die Obergrenze von 16383 pro Seite und die 2x-Vergrößerungsgrenze gelten weiterhin. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunden, die pro Quellmegapixel zum Timeout der inhaltsbasierten Skalierung hinzukommen, mit einer Untergrenze von 120 s. Die Timeout-Meldung nennt die Megapixel des Bildes, das resultierende Budget und diese Einstellung. Auf 0 setzen für kein Timeout pro Bild; die Frist für lange Jobs (`JOB_TIMEOUT_LONG_S`) gilt weiterhin. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Sekunden, die pro Quellmegapixel zum Timeout der inhaltsbasierten Skalierung hinzukommen, mit einer Untergrenze von 120 s. Die Timeout-Meldung nennt die Megapixel des Bildes, das resultierende Budget und diese Einstellung. Auf 0 setzen für kein Timeout pro Bild; die Frist für lange Jobs (`JOB_TIMEOUT_LONG_S`) gilt weiterhin. |
 | `MAX_SVG_SIZE_MB` | `50` | Größte vor dem Bereinigen akzeptierte SVG-Datei in Megabyte. `0` verhält sich hier anders als in den Zeilen darum herum. Es hebt die Größenobergrenze vor dem Parsen vollständig auf, statt sie anzuheben, also lassen Sie diesen Wert gesetzt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Größtes Wasserzeichenbild, das Watermark Image akzeptiert, in Kilobytes. Eine größere Datei erhält ein `400`, das ihre Größe und das Limit nennt. Auf 0 setzen für kein Limit. |
 | `MAX_SPLIT_GRID` | `100` | Höchste Spalten- oder Zeilenzahl, die Image Split pro Achse akzeptiert. Ein größeres Raster erhält ein `400`, das das Limit nennt. Eine Anfrage bleibt unabhängig davon auf 400 Kacheln begrenzt. Auf 0 setzen für kein Achsenlimit. |
@@ -156,6 +158,7 @@ Diese Variablen liest der Python-Sidecar. Setzen Sie sie in der Container-Umgebu
 | `SD15_INPAINT_PROMPT` | (leer) | Text, der beschreibt, was in den entfernten Bereich gemalt werden soll. Leer funktioniert beim Entfernen am besten, weil das Modell dann die Umgebung fortsetzt. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text, der beschreibt, was im entfernten Bereich nicht vorkommen soll. Der Standardwert hält das Modell davon ab, ein neues Objekt in die Lücke zu malen. |
 | `SD15_INPAINT_SEED` | `0` | Zufalls-Seed. Mit einem festen Seed werden dasselbe Bild und dieselbe Maske jedes Mal gleich entfernt. Ändern Sie ihn, um ein anderes Ergebnis zu erhalten. |
+| `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles beim Start, ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/de/api/ai#feature-bundles). Eine unbekannte ID stoppt den Start, und ein bereits installiertes Bundle wird beim nächsten Start übersprungen. Für eine einmalige Installation auf einem laufenden Server führen Sie `snapotter-features preload --bundles all` im Container aus. |
 
 ### Engines {#engines}
 
@@ -202,6 +205,7 @@ Die veröffentlichten Compose-Dateien reichen sie alle aus `.env` durch, es gen�
 | `DEFAULT_THEME` | `light` | Standard-Theme für neue Sitzungen. `light`, `dark` oder `system`. |
 | `DEFAULT_LOCALE` | `en` | Standardsprache der Oberfläche. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standardlayout der Tools. `sidebar` oder `fullscreen`. |
+| `DISABLED_TOOLS` | (leer) | Kommagetrennte Tool-IDs, die beim ersten Start ausgeblendet werden, zum Beispiel `resize,crop,convert`. Setzt den Wert unter Einstellungen > Tools nur beim ersten Start; eine spätere Änderung durch einen Administrator hat Vorrang. Leer deaktiviert nichts. Unbekannte IDs werden mit einer Startwarnung ignoriert. Das Deaktivieren eines Basistools deaktiviert auch seine Konvertierungs- und Komprimierungs-Presets. |
 
 ### Docker-Berechtigungen {#docker-permissions}
 

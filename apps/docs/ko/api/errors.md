@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: d4cc6f9c9138
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 72615f4fc2d8
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ worker가 실패를 생성한 경우 실패한 작업은 `error.code`와 `error.
 | `MFA_EXPIRED` | 401 | MFA 또는 등록 챌린지가 만료되었거나 일치하지 않습니다. | 로그인을 다시 시작하세요. |
 | `MFA_NOT_CONFIGURED` | 401 | 계정에 TOTP 비밀 키가 없어 코드를 확인할 수 없습니다. | 코드로 로그인하기 전에 MFA를 등록하세요. |
 | `MFA_ALREADY_ENABLED` | 409 | 계정에서 MFA가 이미 활성화되어 있습니다. | 다시 등록하지 마세요. |
+| `NO_PHOTOS_FOUND` | 400 | 페이지에서 개별 사진이 감지되지 않았습니다. | 배경 임계값이나 최소 사진 크기를 낮춘 뒤 다시 시도하세요. |
 | `NO_PENDING_ENROLLMENT` | 400 | 대기 중인 등록이 없는데 등록 확인 요청이 도착했습니다. | 먼저 등록 엔드포인트를 호출하세요. |
 | `MFA_NOT_ENABLED` | 400 | 이 작업은 MFA가 켜져 있어야 하는데, 이 사용자는 꺼져 있습니다. | 작업을 건너뛰거나 먼저 MFA를 활성화하세요. |
 | `MFA_DECRYPTION_FAILED` | 500 | 저장된 TOTP 비밀 키를 복호화할 수 없습니다. | 운영자 조치가 필요합니다. 대개 암호화 키가 변경되었다는 뜻입니다. `DATA_ENCRYPTION_KEY`와 `DATA_ENCRYPTION_KEY_PREVIOUS`를 확인하세요. |
@@ -170,8 +171,13 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 또는 pandoc이 문서를 열 수 없었습니다. 문서가 손상되었거나, 암호로 보호되어 있거나, 확장자와 다른 형식일 수 있습니다. | 오피스 앱에서 파일이 열리는지 확인한 후 다시 보내세요. |
 | `PDF_DAMAGED` | 400 | PDF 엔진이 손상된 문서 구조를 발견했습니다. | 파일을 PDF 복구로 처리한 후 다시 시도하세요. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF가 암호화되어 있어 이 도구로 열 수 없습니다. | 먼저 PDF 잠금 해제로 잠금을 해제하세요. |
+| `PASSWORD_REQUIRED` | 400 | Office 파일이 암호화되어 있지만 암호가 제공되지 않았습니다. | 파일을 열 때 사용한 암호를 입력한 후 다시 시도하세요. |
+| `NOT_OFFICE_PACKAGE` | 400 | 파일이 유효한 .xlsx, .docx, .pptx 패키지가 아니거나 항목이 손상되었습니다. | Office 앱에서 파일이 열리는지 확인하고 원래 확장자를 유지한 채 다시 업로드하세요. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office 패키지가 압축 해제 기준 512MB 한도를 초과합니다. | 더 작은 파일을 보내거나 포함된 미디어를 제거한 후 다시 시도하세요. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | 이 Office 파일의 암호화 방식은 지원되지 않습니다. | Office 앱에서 최신 .xlsx, .docx, .pptx로 다시 저장한 후 재시도하세요. |
 | `NO_AUDIO_TRACK` | 400 | 오디오 도구가 사용할 오디오 스트림이 파일에 없습니다. | 오디오가 있는 파일을 보내세요. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg가 오디오 또는 비디오를 읽을 수 없었습니다. 패킷, 코덱 매개변수, `moov` 아톰을 찾지 못했거나 파싱할 수 없는 데이터가 있습니다. | 미디어 플레이어에서 파일이 재생되는지 확인하거나 다시 내보낸 후 다시 시도하세요. |
+| `SOURCE_FPS_UNKNOWN` | 400 | 원본 프레임 레이트를 읽을 수 없어 배율을 계산하지 못했습니다. | 배율 대신 목표 프레임 레이트를 선택하거나 읽을 수 있는 프레임 레이트로 클립을 다시 내보내세요. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 오디오 길이를 읽을 수 없어 대상 파일 크기를 계획할 수 없습니다. | 대신 비트레이트 모드를 사용하거나 파일을 다시 내보낸 후 다시 시도하세요. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 파일 크기가 비트레이트를 따르지 않는 출력 형식에 대상 크기가 요청되었습니다. 여기서 Vorbis는 VBR이고 FLAC과 WAV는 무손실입니다. | MP3 또는 M4A 출력을 선택하거나 비트레이트 모드로 전환하세요. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | 대상 크기가 지원되는 가장 낮은 비트레이트에서 오디오가 도달할 수 있는 크기보다 작습니다. | 더 큰 대상을 선택하거나 먼저 클립을 자르세요. |
@@ -196,7 +202,7 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 
 | `code` | 상태 | 의미 | 대응 방법 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 파일에 저장하면 사용자의 저장 용량 할당량을 초과합니다. | 파일을 삭제하거나 관리자에게 더 많은 공간을 요청하세요. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 파일에 저장하거나 삭제된 파일을 복원하면 사용자의 저장 용량 할당량을 초과합니다. | 파일을 삭제하거나 관리자에게 더 많은 공간을 요청하세요. |
 | `INVALID_STORED_NAME` | 400 | 서버가 저장된 파일 이름을 거부했습니다. | 파일을 다시 업로드하세요. |
 
 ## 스토리지 {#storage-codes}

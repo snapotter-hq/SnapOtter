@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 9ec53d0a2ee4
+i18n_output_hash: 9ee51d576947
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA terdeteksi secara otomatis dan digunakan oleh runtime yang mendukung
 
 Akselerasi iGPU Intel/AMD melalui VA-API, Quick Sync, atau OpenCL saat ini tidak didukung untuk inferensi AI. Memetakan `/dev/dri` ke dalam sebuah kontainer tidak mempercepat alat sidecar Python ini kecuali tersedia GPU NVIDIA yang mendukung CUDA.
 
-19 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
+20 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
 
 ## Arsitektur {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Sebagian besar alat AI memerlukan satu atau lebih paket fitur sebelum dapat dija
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB bebas) | inpainting/outpainting LaMa dan DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB bebas) | inpainting kualitas tinggi Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB bebas) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB bebas) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB bebas) | pipeline perbaikan goresan dan restorasi | restore-photo |
 | `ocr` | ~208-234 MiB unduhan / ~409-488 MiB terpasang | 4 GiB memori efektif yang dikonfigurasi (`fast` berjalan pada 2 GB) | Opsional RapidOCR 3.9.1, ONNX Runtime 1.20.1, dan model PP-OCR yang disematkan | ocr, ocr-pdf (hanya `balanced` dan `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Di Settings, AI Features terdapat tombol **Install All** yang mengantrekan setia
 
 Perhitungkan disk terlebih dahulu. Secara keseluruhan, bundel-bundel ini berukuran sekitar 20-25 GB setelah terpasang, dan disimpan di `/data/ai` pada volume data, bukan di dalam image, sehingga tetap ada setelah `docker compose down` dan pembuatan ulang kontainer. Anda memasangnya sekali per host, bukan sekali per upgrade.
 
-Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kedelapan bundel tanpa menunggu:
+Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kesembilan bundel tanpa menunggu:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 Setiap panggilan mengembalikan `202` dengan `jobId` dan flag `queued`: `false` untuk bundel yang mulai segera, `true` untuk sisanya. Bundel yang sudah terpasang mengembalikan `409` dan aman untuk diabaikan, sehingga loop dapat dijalankan ulang. Pantau `GET /api/v1/features` untuk progres; setiap bundel terbaca `installed` saat proses selesai.
 
 Dua hal yang perlu diantisipasi. Bundel `ocr` menjalankan preflight kompatibilitas host dan menolak host di bawah minimum yang ditandatangani, sehingga bundel itu bisa gagal sementara tujuh lainnya berhasil (lihat [Instalasi runtime OCR yang akurat](#accurate-ocr-runtime-installation)). Dan `POST /api/v1/admin/features/reset` mengembalikan `409` selama ada pemasangan yang sedang berlangsung, jadi proses yang sudah berjalan harus diselesaikan atau kontainer harus dimulai ulang sebelum lingkungan dapat dihapus.
+
+`AI_PRELOAD_BUNDLES` pada kontainer aplikasi mengantrekan instalasi yang sama saat boot, dan `snapotter-features preload --bundles all` menjalankannya sekali di kontainer yang berjalan, keduanya tanpa kunci admin (lihat [Alat AI](/guide/configuration#ai-tools)).
 
 ### Instalasi runtime OCR yang akurat {#accurate-ocr-runtime-installation}
 

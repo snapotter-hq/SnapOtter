@@ -26,6 +26,7 @@ import {
   registerToolProcessFn,
   type ToolProcessCtx,
 } from "../../../apps/api/src/routes/tool-factory.js";
+import { required } from "../../helpers/narrow.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import {
   AcceptedJobTimeoutError,
@@ -104,11 +105,10 @@ describe("Job spine", () => {
 
     await enqueueToolJob(data);
 
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
     // buildOutputName adds _spine-echo suffix since filename is unchanged
-    expect(result!.filename).toBe("test_spine-echo.png");
-    expect(result!.outputRefs.length).toBeGreaterThan(0);
+    expect(result.filename).toBe("test_spine-echo.png");
+    expect(result.outputRefs.length).toBeGreaterThan(0);
 
     // Verify durable DB row
     const [job] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
@@ -121,7 +121,7 @@ describe("Job spine", () => {
     expect(job.completedAt).not.toBeNull();
     expect(job.outputRefs).toBeDefined();
     expect((job.outputRefs as string[]).length).toBeGreaterThan(0);
-    expect(result!.outputRefs).toEqual(job!.outputRefs);
+    expect(result.outputRefs).toEqual(job.outputRefs);
   });
 
   it("cancel-active aborts a running job (spine-slow)", async () => {
@@ -248,9 +248,8 @@ describe("QueueEvents warm-up (sync-wait flake guard)", () => {
 
     // A warmed consumer observes the completion promptly; a regression (cold or
     // missed event) would null out only when this window expires.
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
-    expect(result!.outputRefs.length).toBeGreaterThan(0);
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
+    expect(result.outputRefs.length).toBeGreaterThan(0);
   }, 20_000);
 });
 

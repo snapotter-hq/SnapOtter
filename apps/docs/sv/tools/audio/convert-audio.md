@@ -1,8 +1,8 @@
 ---
 description: "Konvertera ljud mellan formaten MP3, WAV, OGG, FLAC och M4A, eller till en målfilstorlek."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 4ff202a7a596
+i18n_output_hash: 3b91b1dad3da
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Accepterar multipart-formulärdata med en ljudfil och ett JSON `settings`-fält.
 | mode | string | Nej | `"bitrate"` | Konverteringsläge: `bitrate` eller `targetSize` |
 | bitrateKbps | integer | Nej | `192` | Utdatabithastighet i kbps (32 till 320). Används när läget är `bitrate` |
 | targetSizeKb | number | Nej | - | Målfilstorlek i KB (1 KB = 1000 byte). Krävs när läget är `targetSize`. Endast `mp3` och `m4a` kan uppfylla den |
-| sampleRate | integer | Nej | källans frekvens | Utdatasamplingsfrekvens i Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` eller `96000`. Utelämna för att behålla källans frekvens |
+| sampleRate | integer | Nej | källans frekvens | Utdatasamplingsfrekvens i Hz: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` eller `96000`. 96000 är tillgängligt för andra format än mp3; mp3 går som högst till 48000. Utelämna för att behålla källans frekvens |
 
 ## Exempelförfrågan {#example-request}
 

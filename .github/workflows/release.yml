@@ -8,6 +8,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_version:
+        description: "Fail before tagging unless semantic-release computes this exact version (for example 2.5.0)"
+        required: false
+        type: string
 
 permissions: {}
 
@@ -61,6 +66,13 @@ jobs:
 
       - name: Verify production Node dependency licenses and notices
         run: pnpm check:production-node-licenses
+
+      - name: Check expected release version
+        if: inputs.expected_version != ''
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/release/check-expected-version.mjs "${EXPECTED_VERSION}"
 
       - name: Run semantic-release
         env:
@@ -202,7 +214,7 @@ jobs:
           rm -rf apps/web/src apps/web/public apps/web/index.html apps/web/tsconfig.json
           rm -rf apps/landing apps/docs apps/demo
           rm -rf tests .husky scripts
-          rm -rf .releaserc.json biome.json .editorconfig .gitattributes
+          rm -rf .releaserc.json biome.jsonc .editorconfig .gitattributes
           rm -f CHANGELOG.md README.md CONTRIBUTING.md SECURITY.md
 
           ARCHIVE_NAME="snapotter-v${VERSION}-linux-${ARCH}.tar.gz"
@@ -810,11 +822,11 @@ jobs:
           syft scan "$IMAGE" -o "cyclonedx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.cdx.json"
           syft scan "$IMAGE" -o "spdx-json=snapotter-v${VERSION}-image-${{ matrix.platform }}-sbom.spdx.json"
 
-      # The embedded Redis is a source build, so its only SBOM record is syft's
-      # binary classifier reading /usr/local/bin/redis-server (#5834). A syft
-      # bump or classifier change would drop it without any other signal, and
-      # Trivy cannot cover the binary from a package database. Fail the release
-      # instead of publishing an SBOM that lost the pin.
+      # The embedded Redis is installed from a local deb (#5878), so syft reads
+      # redis-server out of the dpkg database and both image SBOMs carry it at
+      # the packaged version (#5834). A syft bump or a packaging change would
+      # drop it without any other signal. Fail the release instead of
+      # publishing an SBOM that lost the pin.
       - name: Verify the SBOMs name the embedded Redis pin
         env:
           VERSION: ${{ needs.release.outputs.new_version }}

@@ -107,6 +107,9 @@ const AiCanvasExpandSettings = lazy(() =>
     default: m.AiCanvasExpandSettings,
   })),
 );
+const AltTextSettings = lazy(() =>
+  import("@/components/tools/alt-text-settings").then((m) => ({ default: m.AltTextSettings })),
+);
 const CropSettings = lazy(() =>
   import("@/components/tools/crop-settings").then((m) => ({ default: m.CropSettings })),
 );
@@ -255,6 +258,11 @@ const SplitSettings = lazy(() =>
 );
 const SplitCanvas = lazy(() =>
   import("@/components/tools/split-canvas").then((m) => ({ default: m.SplitCanvas })),
+);
+const MultiPhotoExtractSettings = lazy(() =>
+  import("@/components/tools/multi-photo-extract-settings").then((m) => ({
+    default: m.MultiPhotoExtractSettings,
+  })),
 );
 const BorderSettings = lazy(() =>
   import("@/components/tools/border-settings").then((m) => ({ default: m.BorderSettings })),
@@ -467,6 +475,11 @@ const ChangeFpsSettings = lazy(() =>
     default: m.ChangeFpsSettings,
   })),
 );
+const InterpolateVideoSettings = lazy(() =>
+  import("@/components/tools/interpolate-video-settings").then((m) => ({
+    default: m.InterpolateVideoSettings,
+  })),
+);
 const VideoColorSettings = lazy(() =>
   import("@/components/tools/video-color-settings").then((m) => ({
     default: m.VideoColorSettings,
@@ -652,6 +665,11 @@ const WaveformImageSettings = lazy(() =>
     default: m.WaveformImageSettings,
   })),
 );
+const WaveformToAudioSettings = lazy(() =>
+  import("@/components/tools/waveform-to-audio-settings").then((m) => ({
+    default: m.WaveformToAudioSettings,
+  })),
+);
 const MergePdfSettings = lazy(() =>
   import("@/components/tools/merge-pdf-settings").then((m) => ({
     default: m.MergePdfSettings,
@@ -745,6 +763,11 @@ const ProtectPdfSettings = lazy(() =>
 const UnlockPdfSettings = lazy(() =>
   import("@/components/tools/unlock-pdf-settings").then((m) => ({
     default: m.UnlockPdfSettings,
+  })),
+);
+const UnlockOfficeSettings = lazy(() =>
+  import("@/components/tools/unlock-office-settings").then((m) => ({
+    default: m.UnlockOfficeSettings,
   })),
 );
 const RepairPdfSettings = lazy(() =>
@@ -883,6 +906,11 @@ const MarkdownToHtmlSettings = lazy(() =>
 const MarkdownToDocxSettings = lazy(() =>
   import("@/components/tools/markdown-to-docx-settings").then((m) => ({
     default: m.MarkdownToDocxSettings,
+  })),
+);
+const DocxToMarkdownSettings = lazy(() =>
+  import("@/components/tools/docx-to-markdown-settings").then((m) => ({
+    default: m.DocxToMarkdownSettings,
   })),
 );
 const EpubConvertSettings = lazy(() =>
@@ -1107,6 +1135,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["collage", { Settings: CollageSettings, ResultsPanel: CollagePreview }],
   ["stitch", { Settings: StitchSettings }],
   ["split", { Settings: SplitSettings, ResultsPanel: SplitCanvas }],
+  ["multi-photo-extract", { Settings: MultiPhotoExtractSettings }],
   ["border", { livePreview: true, Settings: BorderSettings as never }],
   ["beautify", { livePreview: true, Settings: BeautifySettings as never }],
   ["circle-crop", { livePreview: true, Settings: CircleCropSettings }],
@@ -1143,6 +1172,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["color-blindness", { Settings: ColorBlindnessSettings }],
 
   // AI Tools
+  ["alt-text", { Settings: AltTextSettings }],
   ["remove-background", { Settings: RemoveBgSettings }],
   ["remove-gif-background", { Settings: RemoveGifBackgroundSettings }],
   ["upscale", { Settings: UpscaleSettings }],
@@ -1176,6 +1206,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["crop-video", { accept: VIDEO_INPUTS.join(","), Settings: CropVideoSettings }],
   ["rotate-video", { accept: VIDEO_INPUTS.join(","), Settings: RotateVideoSettings }],
   ["change-fps", { accept: VIDEO_INPUTS.join(","), Settings: ChangeFpsSettings }],
+  ["interpolate-video", { accept: VIDEO_INPUTS.join(","), Settings: InterpolateVideoSettings }],
   ["video-color", { accept: VIDEO_INPUTS.join(","), Settings: VideoColorSettings }],
   ["video-speed", { accept: VIDEO_INPUTS.join(","), Settings: VideoSpeedSettings }],
   ["reverse-video", { accept: VIDEO_INPUTS.join(","), Settings: ReverseVideoSettings }],
@@ -1235,6 +1266,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["split-audio", { accept: AUDIO_INPUTS.join(","), Settings: SplitAudioSettings }],
   ["volume-adjust", { accept: AUDIO_INPUTS.join(","), Settings: VolumeAdjustSettings }],
   ["waveform-image", { accept: AUDIO_INPUTS.join(","), Settings: WaveformImageSettings }],
+  ["waveform-to-audio", { accept: IMAGE_INPUTS.join(","), Settings: WaveformToAudioSettings }],
 
   // PDF & Document tools
   ["merge-pdf", { accept: ".pdf", Settings: MergePdfSettings }],
@@ -1253,6 +1285,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["convert-spreadsheet", { accept: ".xlsx,.xls,.ods,.csv", Settings: ConvertSpreadsheetSettings }],
   ["convert-presentation", { accept: ".pptx,.ppt,.odp", Settings: ConvertPresentationSettings }],
   ["markdown-to-html", { accept: ".md,.markdown", Settings: MarkdownToHtmlSettings }],
+  ["docx-to-markdown", { accept: ".docx", Settings: DocxToMarkdownSettings }],
   ["markdown-to-docx", { accept: ".md,.markdown", Settings: MarkdownToDocxSettings }],
   ["epub-convert", { accept: ".epub", Settings: EpubConvertSettings }],
   ["to-epub", { accept: ".docx,.md,.html,.txt", Settings: ToEpubSettings }],
@@ -1270,6 +1303,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ],
   ["protect-pdf", { accept: ".pdf", Settings: ProtectPdfSettings }],
   ["unlock-pdf", { accept: ".pdf", Settings: UnlockPdfSettings }],
+  ["unlock-office", { accept: ".xlsx,.docx,.pptx", Settings: UnlockOfficeSettings }],
   ["repair-pdf", { accept: ".pdf", Settings: RepairPdfSettings }],
   ["crop-pdf", { accept: ".pdf", Settings: CropPdfSettings }],
   ["resize-pdf-pages", { accept: ".pdf", Settings: ResizePdfPagesSettings }],

@@ -1,8 +1,8 @@
 ---
 description: "Configurazione dell'ambiente di sviluppo locale, comandi, convenzioni di codice e come aggiungere un nuovo strumento a SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 571cf28d85e8
+i18n_output_hash: 58eb7aea577d
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Aggiungi un attributo `data-testid` al tuo pulsante di azione (come mostrato sop
 
 I test con screenshot non ammettono alcun pixel modificato, e un nuovo strumento cambia ciò che mostrano: i conteggi degli strumenti nella home e nel catalogo, una nuova scheda nella griglia e una pagina tutta sua su cui `tests/e2e/gui-visual-tools.spec.ts` fallisce con "snapshot doesn't exist" finché non ha una baseline. Aggiorna le baseline nella stessa PR dello strumento, così il confronto visivo notturno resta verde.
 
-La CI genera sia le baseline `linux` (`ubuntu-latest`) sia quelle `darwin` (`macos-latest`). Fai push del tuo branch, poi avvia l'aggiornamento su di esso:
+La CI genera sia le baseline `linux` (`ubuntu-24.04`) sia quelle `darwin` (`macos-latest`). Fai push del tuo branch, poi avvia l'aggiornamento su di esso:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

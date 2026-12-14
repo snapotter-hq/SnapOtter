@@ -1,6 +1,12 @@
 import { isIP } from "node:net";
 import { availableParallelism } from "node:os";
-import { SUPPORTED_LOCALES } from "@snapotter/shared";
+import {
+  FEATURE_BUNDLES,
+  isValidRoleName,
+  normalizeRoleName,
+  SUPPORTED_LOCALES,
+  TOOLS,
+} from "@snapotter/shared";
 import { z } from "zod";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "./trust-proxy.js";
 
@@ -22,6 +28,54 @@ function supportedLocaleMap(): ReadonlyMap<string, string> {
 }
 
 export type ResolvedDefaultLocale = { locale: string; unsupported: boolean };
+
+export type ParsedDisabledTools = { ids: string[]; unknown: string[] };
+
+let knownToolIds: ReadonlySet<string> | undefined;
+
+/**
+ * Split DISABLED_TOOLS into the ids of tools that exist. The value is a
+ * comma-separated list; surrounding whitespace, blanks, and repeated ids are
+ * dropped. Ids that name no tool in the canonical TOOLS registry go to
+ * `unknown` instead of failing the boot: a typo, or an id an upgrade removed,
+ * must not stop the server. TOOLS includes the generated conversion and
+ * compress presets, so a preset id is accepted as well as its base tool.
+ */
+export function parseDisabledToolsEnv(raw: string): ParsedDisabledTools {
+  knownToolIds ??= new Set(TOOLS.map((tool) => tool.id));
+  const ids: string[] = [];
+  const unknown: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw.split(",")) {
+    const id = entry.trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    if (knownToolIds.has(id)) ids.push(id);
+    else unknown.push(id);
+  }
+  return { ids, unknown };
+}
+
+/**
+ * Parse AI_PRELOAD_BUNDLES for both the boot preload and the `features:preload`
+ * CLI. Empty disables it, "all" selects every bundle, and anything else is a
+ * comma-separated list of ids. An unknown id throws, so a typo fails loudly
+ * instead of quietly installing nothing (#1048).
+ */
+export function parsePreloadBundleIds(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.toLowerCase() === "all") return Object.keys(FEATURE_BUNDLES);
+  const ids = trimmed.split(",").map((id) => id.trim());
+  const unknown = ids.filter((id) => !FEATURE_BUNDLES[id]);
+  if (unknown.length > 0) {
+    const listed = unknown.map((id) => (id === "" ? '""' : `"${id}"`)).join(", ");
+    throw new Error(
+      `AI_PRELOAD_BUNDLES names unknown bundle id(s) ${listed}; use "all" or a comma-separated list from: ${Object.keys(FEATURE_BUNDLES).join(", ")}`,
+    );
+  }
+  return [...new Set(ids)];
+}
 
 /**
  * The supported locale code for a configured DEFAULT_LOCALE (#4265). A blank
@@ -95,7 +149,16 @@ function normalizeExternalUrl(raw: string): string {
 // Lowercase only, so one instance never shows up in analytics under two spellings.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const envSchema = z
+// A timestamp an operator can read back without guessing which timezone it
+// meant. Date.parse alone accepts "2026" and other ambiguous shapes.
+const ISO_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isIsoTimestamp(value: string): boolean {
+  return ISO_TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+}
+
+const validatedEnvSchema = z
   .object({
     PORT: z.coerce.number().default(1349),
     // The address the API binds. Containers keep 0.0.0.0 so published ports
@@ -139,10 +202,28 @@ const envSchema = z
       .refine((value) => !/^\/(api|assets)(\/|$)/.test(value), {
         message: "BASE_PATH cannot start with /api or /assets; those are SnapOtter's own paths",
       }),
-    AUTH_ENABLED: z
-      .enum(["true", "false"])
-      .default("true")
-      .transform((v) => v === "true"),
+    // true requires a login; false runs every request as the anonymous user;
+    // optional lets anyone use the app as that anonymous user while a visible
+    // sign-in entry still reaches an admin account (#132); sso disables local
+    // password sign-in and sends the login page straight to the identity
+    // provider (#781).
+    AUTH_ENABLED: z.enum(["true", "false", "optional", "sso"]).default("true"),
+    // The role the synthetic anonymous user gets while AUTH_ENABLED=false, and
+    // while nobody is signed in on an AUTH_ENABLED=optional instance. The
+    // default keeps every existing no-login install on admin; a restricted role
+    // lets a public instance run tools without handing out instance settings or
+    // a shared file library (#778). Blank counts as unset.
+    ANONYMOUS_ROLE: z
+      .string()
+      .default("admin")
+      .transform((value) => normalizeRoleName(value) || "admin")
+      .refine(isValidRoleName, {
+        message:
+          "ANONYMOUS_ROLE must be a role name (2-30 lowercase letters, digits, hyphens, or underscores)",
+      })
+      .refine((value) => value !== "disabled" && !value.startsWith("disabled:"), {
+        message: "ANONYMOUS_ROLE cannot name a disabled role",
+      }),
     DEFAULT_USERNAME: z.string().default("admin"),
     DEFAULT_PASSWORD: z.string().default("admin"),
     SKIP_MUST_CHANGE_PASSWORD: z
@@ -163,6 +244,15 @@ const envSchema = z
     SNAPOTTER_LICENSE_KEY: z.string().default(""),
     FILE_MAX_AGE_HOURS: z.coerce.number().default(72),
     CLEANUP_INTERVAL_MINUTES: z.coerce.number().default(60),
+    // How old a library blob with no user_files row must be before the orphan
+    // sweep may delete it. The default covers an in-flight upload between the
+    // blob write and the row insert. 0 disables the sweep.
+    LIBRARY_ORPHAN_SWEEP_GRACE_HOURS: z.coerce.number().default(24),
+    // Log the orphan sweep's candidates without deleting them.
+    LIBRARY_ORPHAN_SWEEP_DRY_RUN: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
     // These two defaults apply only to source and dev runs. docker/Dockerfile and
     // the published Compose files set both to 0 (unlimited), which is what the
     // image ships. apps/docs/guide/configuration.md states both values, so change
@@ -206,6 +296,13 @@ const envSchema = z
       .default("en")
       .transform((value) => resolveDefaultLocale(value).locale),
     DEFAULT_TOOL_VIEW: z.enum(["sidebar", "fullscreen"]).default("sidebar"),
+    // Comma-separated tool ids seeded into the disabledTools setting on first
+    // boot only; an admin's later Settings -> Tools choice always stands.
+    // Unknown ids are dropped with a boot warning, never a fatal parse error.
+    DISABLED_TOOLS: z
+      .string()
+      .default("")
+      .transform((value) => parseDisabledToolsEnv(value).ids),
     CORS_ORIGIN: z.string().default(""),
     MAX_USERS: z.coerce.number().default(0),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
@@ -227,8 +324,9 @@ const envSchema = z
     CONTENT_AWARE_MAX_PIXELS: z.coerce.number().int().min(0).default(25_000_000),
     // Seconds added to caire's timeout per source megapixel, with a 120 s
     // floor. 0 removes the per-image timeout; JOB_TIMEOUT_LONG_S still bounds
-    // the job.
-    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(10),
+    // the job. caire recomputes its energy map per seam, so a deep carve on a
+    // slow host needs far more than the old 10 s/MP (#6137).
+    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(80),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
@@ -252,11 +350,29 @@ const envSchema = z
     // AI pool runs at concurrency 1, so this stops one user from starving it.
     // 0 = unlimited. Batch/pipeline AI are bounded separately and not counted.
     MAX_AI_JOBS_PER_USER: z.coerce.number().default(5),
+    // Queue these AI bundles at boot, with no admin session or API key. Empty
+    // (default) does nothing, which keeps an unattended host from downloading
+    // 20+ GB nobody asked for. "all" selects every bundle; the preload skips a
+    // host-incompatible OCR before queueing it. A typo fails the parse (#1048).
+    AI_PRELOAD_BUNDLES: z
+      .string()
+      .default("")
+      .transform((value, ctx) => {
+        try {
+          return parsePreloadBundleIds(value);
+        } catch (error) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: error instanceof Error ? error.message : String(error),
+          });
+          return z.NEVER;
+        }
+      }),
     // Optional per-process address-space cap (MB) for the native media/doc
     // engines (ffmpeg, ghostscript, qpdf, libreoffice, pandoc, pdfcpu). 0 =
     // disabled (the container memory limit is the primary backstop). Not applied
     // to the AI sidecar (torch/CUDA reserve huge virtual space). See
-    // packages/shared/src/subprocess-limit.ts.
+    // packages/shared/src/server/subprocess-limit.ts.
     SUBPROCESS_MEMORY_LIMIT_MB: z.coerce.number().default(0),
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
@@ -291,6 +407,19 @@ const envSchema = z
     // dev` and a bare `node` deployment cannot end up on a different
     // authentication boundary than a container. See lib/trust-proxy.ts.
     TRUST_PROXY: z.string().default(DEFAULT_TRUST_PROXY),
+    // Break-glass for AUTH_ENABLED=sso (#781). When set to a future ISO 8601
+    // timestamp, admin accounts may still sign in with a local password until
+    // that moment, so a misconfigured identity provider cannot lock the owner
+    // out for good. Empty disables it. It is time-limited on purpose and needs a
+    // restart to change, so it cannot become a silent permanent bypass.
+    SSO_BREAK_GLASS_UNTIL: z
+      .string()
+      .trim()
+      .default("")
+      .refine((value) => value === "" || isIsoTimestamp(value), {
+        message:
+          "SSO_BREAK_GLASS_UNTIL must be an ISO 8601 timestamp with a timezone, such as 2026-12-31T18:00:00Z, or empty",
+      }),
     OIDC_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -392,6 +521,16 @@ const envSchema = z
     DATA_ENCRYPTION_KEY_PREVIOUS: z.string().default(""),
   })
   .superRefine((data, ctx) => {
+    // SSO-only mode has no local fallback, so booting it without a provider
+    // would leave the login page with nothing to redirect to (#781).
+    if (data.AUTH_ENABLED === "sso" && !data.OIDC_ENABLED && !data.SAML_ENABLED) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["AUTH_ENABLED"],
+        message:
+          "AUTH_ENABLED=sso requires an identity provider: set OIDC_ENABLED=true or SAML_ENABLED=true",
+      });
+    }
     if (data.STORAGE_MODE === "s3") {
       if (!data.S3_BUCKET) {
         ctx.addIssue({
@@ -579,7 +718,59 @@ const envSchema = z
     }
   });
 
+export type AuthMode = "required" | "optional" | "disabled" | "sso";
+
+const envSchema = validatedEnvSchema.transform((data) => {
+  const mode: AuthMode =
+    data.AUTH_ENABLED === "false"
+      ? "disabled"
+      : data.AUTH_ENABLED === "optional"
+        ? "optional"
+        : data.AUTH_ENABLED === "sso"
+          ? "sso"
+          : "required";
+  return {
+    ...data,
+    // The rest of the API keeps reading one boolean: true whenever a session
+    // can exist (required or optional), false only when auth is off.
+    AUTH_ENABLED: data.AUTH_ENABLED !== "false",
+    AUTH_MODE: mode,
+  };
+});
+
 export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Whether anyone may use the app without a session while a visible sign-in
+ * entry still reaches an account. A partial test mock without AUTH_MODE reads
+ * as required, matching the historical behavior.
+ */
+export function isAuthOptional(parsed: Pick<Env, "AUTH_ENABLED" | "AUTH_MODE">): boolean {
+  return parsed.AUTH_ENABLED && parsed.AUTH_MODE === "optional";
+}
+
+/**
+ * Whether AUTH_ENABLED=sso turned off local password sign-in and made the
+ * identity provider the only way in (#781). A partial test mock without
+ * AUTH_MODE reads as required.
+ */
+export function isSsoOnly(parsed: Pick<Env, "AUTH_MODE">): boolean {
+  return parsed.AUTH_MODE === "sso";
+}
+
+/**
+ * Whether the time-limited break-glass window is open (#781). Only admin
+ * accounts may use it, and only until SSO_BREAK_GLASS_UNTIL passes. An expired,
+ * empty, or unparseable value reads as closed. `now` lets tests move the clock.
+ */
+export function isSsoBreakGlassActive(
+  parsed: Pick<Env, "AUTH_MODE" | "SSO_BREAK_GLASS_UNTIL">,
+  now = Date.now(),
+): boolean {
+  if (!isSsoOnly(parsed) || !parsed.SSO_BREAK_GLASS_UNTIL) return false;
+  const until = Date.parse(parsed.SSO_BREAK_GLASS_UNTIL);
+  return Number.isFinite(until) && now < until;
+}
 
 /** Whether a field's schema parses a number, looking through default/optional/effects wrappers. */
 function parsesNumber(field: z.ZodTypeAny): boolean {
@@ -601,7 +792,7 @@ function parsesNumber(field: z.ZodTypeAny): boolean {
 }
 
 // Read from the schema, so a new numeric variable is covered without a second list.
-const NUMERIC_ENV_KEYS = Object.entries(envSchema.innerType().shape)
+const NUMERIC_ENV_KEYS = Object.entries(validatedEnvSchema.innerType().shape)
   .filter(([, field]) => parsesNumber(field))
   .map(([name]) => name);
 
@@ -652,6 +843,25 @@ export function warnIfDefaultLocaleUnsupported(
   log.warn(
     { configuredDefaultLocale: configured, fallbackLocale: "en" },
     `DEFAULT_LOCALE ${JSON.stringify(configured)} is not a supported locale; using "en". Supported codes: ${SUPPORTED_LOCALES.map((locale) => locale.code).join(", ")}.`,
+  );
+}
+
+/**
+ * Log once at boot when DISABLED_TOOLS names ids the tool registry doesn't
+ * have, mirroring DEFAULT_LOCALE's warning. Parsing already dropped them, so
+ * this only makes the typo, or an id an upgrade removed, visible.
+ */
+export function warnIfDisabledToolsUnknown(
+  log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+  rawEnv: NodeJS.ProcessEnv = process.env,
+): void {
+  const configured = rawEnv.DISABLED_TOOLS;
+  if (!configured?.trim()) return;
+  const { unknown } = parseDisabledToolsEnv(configured);
+  if (unknown.length === 0) return;
+  log.warn(
+    { unknownDisabledTools: unknown },
+    `DISABLED_TOOLS names ${unknown.length} id(s) that are not in the tool registry: ${unknown.join(", ")}. They are ignored. Known ids are still disabled at first boot.`,
   );
 }
 

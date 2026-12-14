@@ -76,9 +76,14 @@ async function resizeAndMeta(
 }
 
 /** Helper: POST settings to resize and return the raw response. */
-async function postResize(settings: Record<string, unknown>, file = PNG) {
+async function postResize(
+  settings: Record<string, unknown>,
+  file = PNG,
+  filename = "test.png",
+  fileCt = "image/png",
+) {
   const { body, contentType } = createMultipartPayload([
-    { name: "file", filename: "test.png", contentType: "image/png", content: file },
+    { name: "file", filename, contentType: fileCt, content: file },
     { name: "settings", content: JSON.stringify(settings) },
   ]);
 
@@ -486,5 +491,111 @@ describe("Resize social media presets (#1071)", () => {
     const res = await postResize({ preset: "myspace-top-eight" });
     expect(res.statusCode).toBe(400);
     expect(JSON.parse(res.body).details).toMatch(/Unknown preset/i);
+  });
+});
+
+describe("Resize physical units (#1063)", () => {
+  it("converts a centimetre box to pixels and writes the density tag", async () => {
+    const meta = await resizeAndMeta({
+      width: 3.5,
+      height: 4.5,
+      unit: "cm",
+      dpi: 300,
+      fit: "fill",
+    });
+    // 3.5 cm and 4.5 cm at 300 DPI, rounded per physicalToPixels.
+    expect(meta.width).toBe(413);
+    expect(meta.height).toBe(531);
+    expect(meta.density).toBe(300);
+  });
+
+  it("converts inches at the requested DPI", async () => {
+    const meta = await resizeAndMeta({
+      width: 2,
+      height: 2,
+      unit: "in",
+      dpi: 150,
+      fit: "fill",
+    });
+    expect(meta.width).toBe(300);
+    expect(meta.height).toBe(300);
+    expect(meta.density).toBe(150);
+  });
+
+  it("defaults to 300 DPI and derives the other side from the aspect ratio", async () => {
+    // 2.54 cm is exactly 1 inch, 300 px wide; the 200x150 source gives 225 tall.
+    const meta = await resizeAndMeta({ width: 2.54, unit: "cm" });
+    expect(meta.width).toBe(300);
+    expect(meta.height).toBe(225);
+    expect(meta.density).toBe(300);
+  });
+
+  it("leaves a pixel-mode output without a density tag", async () => {
+    const meta = await resizeAndMeta({ width: 100 });
+    expect(meta.density).toBeUndefined();
+  });
+
+  it("rejects a physical unit combined with percentage", async () => {
+    const res = await postResize({ width: 3.5, unit: "cm", percentage: 50 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/physical unit/i);
+  });
+
+  it("rejects a physical unit combined with a preset", async () => {
+    const res = await postResize({ preset: "instagram-story", unit: "cm", dpi: 300 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/physical unit/i);
+  });
+
+  it("requires a width or height in physical mode", async () => {
+    const res = await postResize({ unit: "cm", dpi: 300 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/at least one of width, height/i);
+  });
+
+  it("rejects a converted side over the per-side pixel ceiling", async () => {
+    // 100 in at 300 DPI is 30,000 px, over MAX_RESIZE_OUTPUT_DIMENSION.
+    const res = await postResize({ width: 100, unit: "in", dpi: 300 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/16383/);
+  });
+
+  it("rejects a converted box over the total pixel cap", async () => {
+    // 80 x 80 cm at 300 DPI is 9449 x 9449 px, over the 67 MP default cap.
+    const res = await postResize({ width: 80, height: 80, unit: "cm", dpi: 300 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toMatch(/pixel/i);
+  });
+
+  it("refuses physical mode for an animated APNG instead of rebuilding its frames", async () => {
+    const apng = readFixture(fixtures.image.animated.apng);
+    const res = await postResize({ width: 3.5, unit: "cm", dpi: 300 }, apng);
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).code).toBe("INVALID_SETTINGS");
+    expect(JSON.parse(res.body).error).toMatch(/animated/i);
+  });
+
+  it("refuses physical mode for a multi-page TIFF", async () => {
+    const tiff = readFixture(fixtures.image.multipageTiff);
+    const res = await postResize(
+      { width: 3.5, unit: "cm", dpi: 300 },
+      tiff,
+      "pages.tiff",
+      "image/tiff",
+    );
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).code).toBe("INVALID_SETTINGS");
+    expect(JSON.parse(res.body).error).toMatch(/multi-page/i);
+  });
+
+  it("refuses physical mode when the output format cannot store a density", async () => {
+    const res = await postResize(
+      { width: 2, unit: "in", dpi: 300 },
+      WEBP,
+      "photo.webp",
+      "image/webp",
+    );
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).code).toBe("DPI_UNSUPPORTED_FORMAT");
   });
 });

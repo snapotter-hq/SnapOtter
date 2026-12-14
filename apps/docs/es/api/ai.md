@@ -1,8 +1,8 @@
 ---
 description: "Referencia del motor de IA con todas las herramientas de ML locales. Eliminación de fondo, escalado, OCR, detección de rostros, restauración de fotos y más."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 6780fda0e36f
+i18n_output_hash: 6ca3faf16dd8
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA se detecta automáticamente y lo utilizan los tiempos de ejecución 
 
 La aceleración con iGPU de Intel/AMD a través de VA-API, Quick Sync u OpenCL no es compatible hoy con la inferencia de IA. Mapear `/dev/dri` dentro de un contenedor no acelera estas herramientas del sidecar de Python a menos que haya disponible una GPU NVIDIA compatible con CUDA.
 
-19 herramientas de IA del sidecar de Python en cuatro modalidades (imagen, audio, video, documento), más 2 herramientas con capacidades de IA opcionales. Todos los modelos se ejecutan localmente: no se requiere internet tras la descarga inicial del modelo.
+20 herramientas de IA del sidecar de Python en cuatro modalidades (imagen, audio, video, documento), más 2 herramientas con capacidades de IA opcionales. Todos los modelos se ejecutan localmente: no se requiere internet tras la descarga inicial del modelo.
 
 ## Arquitectura {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ La mayoría de las herramientas de IA requieren uno o más paquetes de funciones
 | `object-eraser-colorize` | 1-2 GB | 4 GB de RAM (~2 GB libres) | inpainting/outpainting con LaMa y DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB de RAM (~6 GB libres) | inpainting de alta calidad con Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB de RAM (~2.5 GB libres) | RealESRGAN, GFPGAN / CodeFormer, reducción de ruido | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB de RAM (~3 GB libres) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB de RAM (~3 GB libres) | reparación de arañazos y pipeline de restauración | restore-photo |
 | `ocr` | ~208-234 MiB descargar / ~409-488 MiB instalado | 4 GiB de memoria efectiva configurada (`fast` funciona con 2 GB) | Modelos opcionales RapidOCR 3.9.1, ONNX Runtime 1.20.1 y PP-OCR con clavijas | ocr, ocr-pdf (solo `balanced` y `best`) |
 | `transcription` | 800-900 MB | 4 GB de RAM (~2 GB libres) | modelos de voz a texto faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ En Ajustes > Funciones de IA hay un botón **Instalar todo** que pone en cola to
 
 Calcula primero el espacio en disco necesario. En conjunto, los paquetes ocupan aproximadamente 20-25 GB instalados, y se guardan en `/data/ai`, en el volumen de datos y no en la imagen, así que sobreviven a `docker compose down` y a la recreación del contenedor. Se instalan una vez por host, no una vez por actualización.
 
-Para el aprovisionamiento desatendido en el que nadie va a hacer clic, envía cada paquete al endpoint de instalación con una clave de API de administrador. El servidor los pone en cola, así que envía los ocho sin esperar:
+Para el aprovisionamiento desatendido en el que nadie va a hacer clic, envía cada paquete al endpoint de instalación con una clave de API de administrador. El servidor los pone en cola, así que envía los nueve sin esperar:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 Cada llamada devuelve `202` con un `jobId` y un indicador `queued`: `false` para el que empieza de inmediato y `true` para el resto. Un paquete que ya está instalado devuelve `409` y es seguro ignorarlo, lo que hace que el bucle se pueda volver a ejecutar. Consulta `GET /api/v1/features` para ver el progreso; todos los paquetes aparecen como `installed` cuando la ejecución termina.
 
 Hay dos cosas que tener en cuenta. El paquete `ocr` ejecuta una comprobación previa de compatibilidad con el host y rechaza los hosts por debajo de su mínimo firmado, así que puede fallar mientras los otros siete tienen éxito (consulta [Instalación precisa del tiempo de ejecución de OCR](#accurate-ocr-runtime-installation)). Y `POST /api/v1/admin/features/reset` devuelve `409` mientras haya una instalación en curso, así que una ejecución a medio camino tiene que terminar o hay que reiniciar el contenedor antes de poder borrar el entorno.
+
+`AI_PRELOAD_BUNDLES` en el contenedor de la app encola las mismas instalaciones al arrancar, y `snapotter-features preload --bundles all` las ejecuta una vez en un contenedor en marcha, ambos sin clave de administrador (consulta [Herramientas de IA](/guide/configuration#ai-tools)).
 
 ### Instalación precisa del tiempo de ejecución de OCR {#accurate-ocr-runtime-installation}
 

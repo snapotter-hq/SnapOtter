@@ -1,8 +1,8 @@
 ---
 description: "Estrai le tabelle di un PDF in una cartella di lavoro Excel o in file CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: f7feb883fa38
+i18n_output_hash: 99c939b29aa1
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - È uno strumento di lunga durata: un singolo file restituisce `202` con un `jobId`, e l'avanzamento arriva da `/api/v1/jobs/{jobId}/progress`.
 - Il rilevamento delle tabelle legge le linee che il PDF traccia intorno alle celle. Una tabella separata solo da spazi può tornare con celle unite o divise, oppure non tornare affatto; la modalità `text` è il ripiego onesto per quelle pagine. L'OCR non fa parte di questo strumento, quindi una pagina scansionata deve prima passare da [PDF OCR](./ocr-pdf).
 - Le celle sono scritte come testo, così gli zeri iniziali e i numeri di conto lunghi sopravvivono. Dopo l'apertura Excel può proporre di convertire le celle che sembrano numeriche.
+- Con l'output `csv`, una cella che inizia con `=`, `+`, `-` o `@` viene scritta con un apostrofo iniziale, così Excel e LibreOffice la mostrano come testo invece di eseguirla come formula. I numeri semplici come `-3` restano invariati. L'output `xlsx` salva già ogni cella come testo.
 - Diventano fogli solo le pagine con livello di testo e tabelle rilevate. Quando ogni pagina è una scansione la richiesta fallisce con un 422 `NO_TEXT_LAYER` che propone l'OCR; quando le pagine hanno testo ma nessuna tabella con linee fallisce con un 422 che nomina la modalità `text`. Le pagine saltate in un documento misto sono contate nel campo `scannedPages`.
 - I campi `sheets`, `tables` e `pages` della risposta indicano quanto è stato estratto.

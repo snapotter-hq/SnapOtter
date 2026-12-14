@@ -237,12 +237,15 @@ describe("Dockerfile build args", () => {
     );
   });
 
-  it("keeps the amd64 CUDA base on the cu126 runtime family", () => {
+  it("keeps the amd64 CUDA base on the cu128 runtime family for Blackwell", () => {
     const baseLine = dockerfile
       .split(/\r?\n/)
       .find((line) => line.includes(" AS base-linux-amd64"));
 
-    expect(baseLine).toContain("nvidia/cuda:12.6.");
+    // CUDA 12.8 is the first toolkit with sm_120 kernels and matches the
+    // cu128 torch/torchvision pins in docker/feature-manifest.json. CUDA 12.9
+    // raises the driver floor to R575, which strands common 570.x hosts.
+    expect(baseLine).toContain("nvidia/cuda:12.8.");
     expect(baseLine).toContain("cudnn-runtime-ubuntu24.04");
     expect(baseLine).not.toContain("nvidia/cuda:12.9.");
   });
@@ -385,6 +388,23 @@ describe("Dockerfile build args", () => {
     expect(dockerfile, "Dockerfile must chmod +x snapotter/finish").toContain(
       "/etc/s6-overlay/s6-rc.d/snapotter/finish",
     );
+  });
+
+  it("ships the unattended bundle preload CLI with the embedded database URLs (#1048)", () => {
+    expect(dockerfile).toContain(
+      "COPY docker/snapotter-features /usr/local/bin/snapotter-features",
+    );
+    expect(dockerfile).toContain("chmod +x /usr/local/bin/snapotter-features");
+
+    const dest = dockerfile.match(/^COPY docker\/embedded-lib\.sh (\S+)$/m)?.[1];
+    expect(dest).toBeDefined();
+    const features = readFileSync(resolve(root, "docker/snapotter-features"), "utf8");
+    // Same `docker exec` problem the recovery CLI has: the queue writes job
+    // rows, so it needs the embedded database URL the entrypoint exported.
+    expect(features).toContain(`. ${dest}`);
+    expect(features).toMatch(/decide_run_mode/);
+    expect(features).toContain("cd /app/apps/api && exec ./node_modules/.bin/tsx");
+    expect(features).toContain('src/scripts/preload-features.ts "$@"');
   });
 
   it("gives snapotter-admin the embedded database URLs the entrypoint exports", () => {

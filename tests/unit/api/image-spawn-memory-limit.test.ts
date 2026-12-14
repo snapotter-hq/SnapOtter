@@ -17,8 +17,8 @@ import multipart from "@fastify/multipart";
 import Fastify from "fastify";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@snapotter/shared", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@snapotter/shared")>();
+vi.mock("@snapotter/shared/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/shared/server")>();
   return { ...actual, wrapWithMemoryLimit: vi.fn(actual.wrapWithMemoryLimit) };
 });
 
@@ -38,7 +38,8 @@ vi.mock("../../../apps/api/src/lib/format-decoders.js", async (importOriginal) =
   };
 });
 
-const { apiToolPath, wrapWithMemoryLimit } = await import("@snapotter/shared");
+const { apiToolPath } = await import("@snapotter/shared");
+const { wrapWithMemoryLimit } = await import("@snapotter/shared/server");
 const { encodeJp2, encodeJxl } = await import("../../../apps/api/src/lib/format-encoders.js");
 const { decodeHeic, encodeHeic } = await import("../../../apps/api/src/lib/heic-converter.js");
 const { inspectMetadata, readImageDimensions, writeMetadata } = await import(

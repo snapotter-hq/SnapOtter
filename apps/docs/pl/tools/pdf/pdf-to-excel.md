@@ -1,8 +1,8 @@
 ---
 description: "Wyodrębnij tabele z PDF-a do skoroszytu Excel lub plików CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 1a7cfc4f77a9
+i18n_output_hash: 8e977e477e66
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - To narzędzie działa długo: pojedynczy plik zwraca `202` z `jobId`, a postęp jest przesyłany z `/api/v1/jobs/{jobId}/progress`.
 - Wykrywanie tabel czyta linie, które PDF rysuje wokół komórek. Tabela rozdzielona tylko odstępami może wrócić ze scalonymi lub rozdzielonymi komórkami albo wcale; tryb `text` jest dla takich stron uczciwym rozwiązaniem zastępczym. OCR nie jest częścią tego narzędzia, więc zeskanowaną stronę trzeba najpierw przepuścić przez [PDF OCR](./ocr-pdf).
 - Komórki są zapisywane jako tekst, dzięki czemu zera wiodące i długie numery kont przetrwają. Po otwarciu pliku Excel może zaproponować konwersję komórek wyglądających na liczby.
+- W wyniku `csv` komórka zaczynająca się od `=`, `+`, `-` lub `@` jest zapisywana z apostrofem na początku, dzięki czemu Excel i LibreOffice pokazują ją jako tekst, zamiast wykonywać jako formułę. Zwykłe liczby, takie jak `-3`, pozostają bez zmian. Wynik `xlsx` już zapisuje każdą komórkę jako tekst.
 - Arkuszami stają się tylko strony z warstwą tekstową i wykrytymi tabelami. Gdy każda strona jest skanem, żądanie kończy się błędem 422 `NO_TEXT_LAYER`, który proponuje OCR; gdy strony mają tekst, ale nie mają tabel z liniami, kończy się błędem 422 wskazującym tryb `text`. Pominięte strony w mieszanym dokumencie są liczone w polu `scannedPages`.
 - Pola odpowiedzi `sheets`, `tables` i `pages` mówią, ile wyodrębniono.

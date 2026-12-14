@@ -5,6 +5,7 @@ import {
   setEncoderInventoryForTests,
   VAAPI_DEVICE,
   VAAPI_FILTER,
+  videoBitrateArgs,
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "../../../packages/media-engine/src/encoders.js";
@@ -227,6 +228,45 @@ describe("videoCodecArgs", () => {
         if (accel) expect(args).not.toContain("-crf");
       }
     }
+  });
+});
+
+describe("videoBitrateArgs", () => {
+  it("spends the bitrate as -b:v with -maxrate and a two-second -bufsize", () => {
+    setEncoderInventoryForTests(ALL_ENCODERS);
+    delete process.env.SNAPOTTER_HW_ACCEL;
+    expect(videoBitrateArgs("h264", 1_000_000)).toEqual([
+      "-c:v",
+      "libx264",
+      "-b:v",
+      "1000000",
+      "-maxrate",
+      "1250000",
+      "-bufsize",
+      "2000000",
+      "-preset",
+      "medium",
+    ]);
+  });
+
+  // #6008: a 141 MB target on a 1 s clip asked for ~1.07 Gbit/s, and the
+  // doubled -bufsize overflowed ffmpeg's 32-bit buffer size, so the encode
+  // failed instead of landing far under budget.
+  it("caps a huge bitrate so -bufsize stays inside ffmpeg's int32 range", () => {
+    setEncoderInventoryForTests(ALL_ENCODERS);
+    delete process.env.SNAPOTTER_HW_ACCEL;
+    const args = videoBitrateArgs("h264", 1_073_717_000);
+    const value = (flag: string) => Number(args[args.indexOf(flag) + 1]);
+    expect(value("-bufsize")).toBeLessThanOrEqual(2_147_483_647);
+    expect(value("-b:v")).toBe(200_000_000);
+    expect(value("-maxrate")).toBe(250_000_000);
+    expect(value("-bufsize")).toBe(400_000_000);
+  });
+
+  it("rejects a bitrate that is not positive", () => {
+    setEncoderInventoryForTests(ALL_ENCODERS);
+    expect(() => videoBitrateArgs("h264", 0)).toThrow(/must be positive/);
+    expect(() => videoBitrateArgs("h264", Number.NaN)).toThrow(/must be positive/);
   });
 });
 

@@ -3,11 +3,10 @@
  * Fail when the source-built embedded Redis pin falls behind upstream.
  *
  * #734 moved the embedded Redis off the packages.redis.io deb onto a source
- * build in docker/Dockerfile. That stopped the jemalloc page-size crash, but it
- * also removed the deb's dpkg metadata, so Redis left Trivy's package findings,
- * and Dependabot's docker ecosystem only bumps FROM digests and never sees
- * `ARG REDIS_VERSION` (#961). syft still records the binary through its
- * classifier, and release.yml asserts that component (#5834).
+ * build in docker/Dockerfile. That stopped the jemalloc page-size crash. The
+ * build is repackaged into a local deb (#5878), so Trivy still scans it, but
+ * Dependabot's docker ecosystem only bumps FROM digests and never sees
+ * `ARG REDIS_VERSION` (#961). release.yml asserts the deb in the SBOM (#5834).
  *
  * This is the staleness signal. It reads the pin out of the Dockerfile, compares
  * it with the newest stable redis/redis release, and fails when upstream has

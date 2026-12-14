@@ -236,8 +236,11 @@ describe("encodeEps", () => {
       const hires = boundingBox(result, "HiResBoundingBox");
       expect(hires?.[0]).toBe(0);
       expect(hires?.[1]).toBe(0);
-      expect(hires?.[2]).toBeCloseTo((640 * 72) / 300, 1);
-      expect(hires?.[3]).toBeCloseTo((426 * 72) / 300, 1);
+      // Half a point of slack: ImageMagick 6.9.11 (Debian bookworm, the docker
+      // test image) writes this page as 153.6 x 102 where 6.9.12 writes 102.24
+      // (#5820). Forcing 72 dpi would give a 640 x 426 page, far outside it.
+      expect(hires?.[2]).toBeCloseTo((640 * 72) / 300, 0);
+      expect(hires?.[3]).toBeCloseTo((426 * 72) / 300, 0);
     } catch (err) {
       if (err instanceof Error && err.message.includes("No ImageMagick")) return;
       throw err;

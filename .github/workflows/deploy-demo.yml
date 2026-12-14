@@ -51,7 +51,9 @@ env:
 jobs:
   deploy:
     name: Deploy
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
     # Headroom for a degraded-apt-mirror day (#876): bounded install-deps
     # attempts plus the smoke tests still fit.
     timeout-minutes: 25

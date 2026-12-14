@@ -43,6 +43,11 @@ RUN go mod download all && go mod verify && \
 # redis-server in the image, which fails the same way #734 did.
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
 ARG REDIS_VERSION=8.10.1
+# The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.1 above the
+# 7.0.15 fixes in the 24.04 tracker. Without it every already-patched CVE would
+# look unfixed and fail the release gate. Revision is ours, not Debian's.
+ARG REDIS_DEB_EPOCH=5
+ARG REDIS_DEB_REVISION=1
 RUN set -eux; \
     for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $((i * 15)); done; \
     apt-get install -y --no-install-recommends ca-certificates gcc g++ libc6-dev make; \
@@ -78,6 +83,31 @@ RUN set -eux; \
     test -x /usr/local/bin/redis-server; \
     test -x /usr/local/bin/redis-cli
 
+# Package the verified binaries into a local deb. A bare COPY left Trivy with
+# no package database to read, so the embedded Redis had no CVE findings
+# (#5878). The package name and Source match Ubuntu's so the tracker lookup
+# lands on the redis source package; no maintainer scripts run redis-server.
+RUN set -eux; \
+    redisDebArch="$(dpkg --print-architecture)"; \
+    install -d /tmp/redis-deb/DEBIAN /tmp/redis-deb/usr/local/bin; \
+    cp /usr/local/bin/redis-server /usr/local/bin/redis-cli /tmp/redis-deb/usr/local/bin/; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-aof; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-rdb; \
+    printf '%s\n' \
+      "Package: redis-server" \
+      "Source: redis" \
+      "Version: ${REDIS_DEB_EPOCH}:${REDIS_VERSION}-${REDIS_DEB_REVISION}" \
+      "Architecture: ${redisDebArch}" \
+      "Maintainer: SnapOtter <snapotter.hq@gmail.com>" \
+      "Section: database" \
+      "Priority: optional" \
+      "Description: Embedded Redis server built from the upstream release" \
+      " Redis from the source build the image has shipped since #734. The" \
+      " package exists so dpkg, syft and Trivy can see the version." \
+      > /tmp/redis-deb/DEBIAN/control; \
+    dpkg-deb --build --root-owner-group /tmp/redis-deb /tmp/redis.deb; \
+    dpkg-deb --info /tmp/redis.deb
+
 # ============================================
 # Stage 1: Build the frontend (Vite + React)
 # ============================================
@@ -102,6 +132,7 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
 
 # pnpm patchedDependencies (package.json) needs the patch files present before
 # install, or `pnpm install` aborts with ENOENT on the patch.
@@ -322,12 +353,15 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # Pin tags to a stable upstream series; release digests provide artifact provenance.
 # ============================================
 FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 AS base-linux-arm64
-# CUDA base must match the remaining GPU AI bundles' torch/onnxruntime wheels
-# (cu126) and the libcublas-12-6 install below. It also sets the NVIDIA_REQUIRE_CUDA
-# driver gate enforced by nvidia-container-toolkit at container start: a 12.6 base
-# needs driver R560+, vs 12.9 which needs R575+ and fails to start on common
-# production drivers (e.g. 570.x / CUDA 12.8). Keep this at 12.6.x.
-FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356 AS base-linux-amd64
+# CUDA base must match the GPU AI bundles' torch/onnxruntime wheels (cu128) and
+# the libcublas-12-8 install below. CUDA 12.8 is the first toolkit whose cuBLAS
+# and cuFFT ship Blackwell (sm_100/sm_120) kernels, and PyTorch's 2.7.0+cu128
+# wheels carry sm_120 SASS. This also sets NVIDIA_REQUIRE_CUDA, the driver gate
+# nvidia-container-toolkit enforces at container start: the 12.8 GA toolkit
+# ships with driver R570.26 and Blackwell needs R570+ regardless, while a 12.9
+# base raises the floor to R575 and fails to start on common 570.x production
+# drivers. Keep this at 12.8.x; dependabot blocks 12.9+.
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc AS base-linux-amd64
 
 # Node.js donor: provides Node binaries for both Ubuntu runtime images without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
@@ -421,8 +455,8 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
     && install-image-codecs.sh all \
-    && if apt-cache show libcublas-12-6 >/dev/null 2>&1; then \
-         apt-get install -y --no-install-recommends libcublas-12-6; \
+    && if apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
+         apt-get install -y --no-install-recommends libcublas-12-8; \
        fi \
     && case "$TARGETARCH" in \
          amd64) PANDOC_ARCH=amd64; PANDOC_SHA256=d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf ;; \
@@ -469,23 +503,23 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # to drag in. Nothing here executes redis-server: PR #519 removed the one step
 # that did, because a cross-build emulates it and jemalloc is what falls over.
 #
-# Being a source build rather than a deb changes how Redis is watched. syft
-# still finds it: its binary classifier reads the version out of
-# /usr/local/bin/redis-server, so the image SBOMs carry
-# pkg:generic/redis@<ARG REDIS_VERSION>. The release workflow asserts that
-# component is present at this pin, so a syft change cannot drop it silently
-# (#5834). The archive SBOM has no Redis entry because the archive ships no
-# Redis binary. Trivy has no data source for a binary outside a package
-# manager, so its vulnerability report does not cover Redis; the scheduled
-# Embedded Redis Freshness workflow is the drift alarm (#961). Dependabot only
-# bumps FROM digests, never REDIS_VERSION, and a bump changes the ARG and the
-# checksum literal above together.
-COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
-# redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
-# is on, and a truncated AOF makes redis-server tell the operator to run
-# redis-check-aof; the apt package used to supply it. COPY would deref them.
-RUN ln -s redis-server /usr/local/bin/redis-check-aof \
-    && ln -s redis-server /usr/local/bin/redis-check-rdb
+# The redis-builder stage packs the same verified binaries into a local deb,
+# and this stage installs it instead of copying them. The deb is the whole
+# point of #5878: dpkg now owns /usr/local/bin/redis-server and redis-cli, so
+# syft reads them from the package database and Trivy matches them against
+# Ubuntu's redis advisories. A bare binary has no data source in Trivy, so the
+# previous COPY left Redis out of the CVE report entirely. The version carries
+# Ubuntu's epoch, so the pin sorts above the distro's patched 7.0.15 builds and
+# only real findings survive.
+#
+# The release workflow asserts the SBOM names this package at the pin, so a
+# syft or packaging change cannot drop it silently (#5834). The archive SBOM
+# has no Redis entry because the archive ships no Redis. Dependabot only bumps
+# FROM digests, never REDIS_VERSION, so the scheduled Embedded Redis Freshness
+# workflow stays the drift alarm (#961); a bump changes the ARG, the checksum
+# literal above, and the deb version together.
+COPY --from=redis-builder /tmp/redis.deb /tmp/redis.deb
+RUN dpkg -i /tmp/redis.deb && rm -f /tmp/redis.deb
 
 # s6-overlay supervises the embedded service tree (postgres + redis + app).
 # Pinned and checksum-verified against repository-controlled literal hashes.
@@ -569,7 +603,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         PyMuPDF==1.27.2.3 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
-        markdown==3.10.2 && \
+        markdown==3.10.2 \
+        msoffcrypto-tool==6.1.0 && \
     # Trivy scans setuptools' vendored dist-info metadata, so replace the
     # vulnerable vendored copies with the fixed packages pinned above.
     rm -rf "$SITE_PACKAGES/setuptools/_vendor/wheel" \
@@ -625,6 +660,7 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
 # packages/enterprise is required for ALL commercial features (license validation,
 # SAML/SCIM/MFA gates, S3 storage, OTel tracing gate, GDPR/audit/SIEM routes).
 # Without it, apps/api's `@snapotter/enterprise: workspace:*` link dangles and every
@@ -711,6 +747,9 @@ COPY apps/api/src ./apps/api/src
 # the runtime image, so this wraps the direct tsx invocation.
 COPY docker/snapotter-admin /usr/local/bin/snapotter-admin
 RUN chmod +x /usr/local/bin/snapotter-admin
+# Unattended AI bundle preload CLI (see apps/api/src/scripts/preload-features.ts).
+COPY docker/snapotter-features /usr/local/bin/snapotter-features
+RUN chmod +x /usr/local/bin/snapotter-features
 COPY apps/api/drizzle ./apps/api/drizzle
 COPY apps/api/static ./apps/api/static
 
@@ -751,6 +790,7 @@ ENV PORT=1349 \
     DEFAULT_THEME=light \
     DEFAULT_LOCALE=en \
     DEFAULT_TOOL_VIEW=sidebar \
+    DISABLED_TOOLS= \
     FILE_MAX_AGE_HOURS=72 \
     CLEANUP_INTERVAL_MINUTES=60 \
     MAX_UPLOAD_SIZE_MB=0 \
@@ -773,6 +813,7 @@ ENV PORT=1349 \
     MAX_SPLIT_GRID=100 \
     MAX_PDF_PAGES=0 \
     SESSION_DURATION_HOURS=168 \
+    ANONYMOUS_ROLE=admin \
     LOGIN_ATTEMPT_LIMIT=30 \
     LOG_LEVEL=info \
     LOG_DIR=/data/logs \

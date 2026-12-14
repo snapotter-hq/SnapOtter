@@ -1,8 +1,8 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: 45f5b320d5be
+i18n_output_hash: b2147cacbd01
 i18n_hash_version: 2
 ---
 
@@ -265,6 +265,10 @@ cat ~/snapotter.creds
 
 `DEFAULT_PASSWORD` と同じ値が `/opt/snapotter_data/.env` にもあります。この変数は初回起動時にアカウントを作成するときだけ使われるため、その後アプリ内でパスワードを変更した場合、このファイルの内容はもう一致しません。
 
+## マネージド PostgreSQL とコンテナ内 Redis {#managed-postgres-embedded-redis}
+
+組み込み PostgreSQL をホストできないプラットフォームがあります。データディレクトリにはローカルの POSIX ファイルシステムが必要で、SMB や NFS のボリュームでは失敗するか破損します。Azure Container Apps はその一例です。その場合は単一コンテナを `DATABASE_URL` でマネージド PostgreSQL に向け、`REDIS_URL` を未設定のまま実行してください。コンテナは Redis とアプリだけを起動し、`initdb` を省略して `/data/postgres` を書き込みません。
+
 ## ハードウェア要件 {#hardware-requirements}
 
 ここに示す数値は、NVIDIA RTX 4070 を搭載した最新の amd64 ワークステーションから Raspberry Pi までさまざまなシステムでベンチマークを取り、それぞれでツールカタログ全体を実行しつつ Docker のリソース制限を変えながら実際の下限を探ったものです。
@@ -276,7 +280,7 @@ cat ~/snapotter.creds
 | 階層 | 用途 | CPU | RAM | GPU | ストレージ |
 |------|----------|-----|-----|-----|---------|
 | 最小 | AI を使わないツール (画像、ファイル、軽量な PDF) と内蔵の Fast OCR および顔検出、単一ユーザー、小規模なバッチ | 2 コア | 2 GB | なし | 約 7 GB |
-| 推奨 | 動画、PDF、標準の AI バンドルを CPU で使う 5 つのモダリティすべて、バッチ、数人のユーザー | 4 コア | 4 GB (HQ インペインティングは 8 GB) | なし | 約 25 GB |
+| 推奨 | 動画、PDF、標準の AI バンドルを CPU で使う 5 つのモダリティすべて、バッチ、数人のユーザー | 4 コア | 4 GB (HQ インペインティングは 8 GB) | なし | 約 27 GB |
 | フル | GPU AI を含むすべてを高速に、大規模なバッチ、多数のユーザー | 6-8 コア | 8 GB | NVIDIA 8 GB 以上の VRAM (12 GB なら余裕あり) | 約 35 GB |
 
 **アーキテクチャ: 64 ビットのみ** (`linux/amd64` または `linux/arm64`)。SnapOtter は、Intel/AMD サーバー、Apple Silicon の Mac、**Raspberry Pi 4 と 5** (4-8 GB) を含む 64 ビット ARM ボードでネイティブに動作します。32 ビット ARM (`armv7`/`armhf`) では動作しません。そのためのイメージはビルドされていません。また、Pi Zero のような 512 MB クラスのボードもメモリの下限を下回るため動作しません (後述)。
@@ -343,8 +347,9 @@ SnapOtter は、これらのモデルのダウンロードを意図的に Docker
 | 背景除去 | 4-5 GB | ホスト RAM 4 GB (空き約 2.5 GB) |
 | アップスケール + 顔補正 + ノイズ除去 | 5-6 GB | ホスト RAM 4 GB (空き約 2.5 GB) |
 | 写真修復 | 4-5 GB | ホスト RAM 4 GB (空き約 3 GB) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高品質インペインティング (`inpaint-hq`) | 5-7 GB | ホスト RAM 8 GB (空き約 6 GB) |
-| **すべてのバンドル** | **インストール後約 25 GB** | **4 GB (`inpaint-hq` を使う場合は 8 GB)** |
+| **すべてのバンドル** | **インストール後約 27 GB** | **4 GB (`inpaint-hq` を使う場合は 8 GB)** |
 
 Fast OCR は Tesseract を通じてイメージに組み込まれており、容量は約 25 MiB 増えるだけで、オプションの OCR パックも 4 GiB のメモリ要件も必要ありません。Fast は `auto`、`en`、`de`、`es`、`fr`、`zh`、`ja` に対応していますが、韓国語 (`ko`) とアラビア語 (`ar`) には対応していません。この 2 つは `balanced` または `best` を使うため、高精度パックが必要です。高精度パックは公式の Linux amd64 および arm64 コンテナで利用でき、ONNX Runtime を CPU 上で実行します。NVIDIA ホストでもその同じ CPU OCR ランタイムを使うため、OCR は CUDA のバージョンや GPU アーキテクチャに依存しません。高精度ランタイムには、少なくとも 4 GiB の実効メモリが必要です。これは設定されたコンテナの cgroup 制限で、設定がなければホストのメモリです。SnapOtter は、署名付きの互換性の最小要件を下回るシステムを、パックをダウンロードする前に拒否します。また、libc と Python ABI を保証できないベアメタル / ビルド済みアーカイブでは、高精度パックのインストールも拒否されます。そうしたサポート対象外のホストでは、韓国語とアラビア語の OCR は明示的な非互換エラーを返し、黙って Fast にフォールバックすることはありません。韓国語に対して Fast を明示的に要求した場合は、ジョブがキューに入る前に `FEATURE_INCOMPATIBLE` が `fast-korean-unsupported` の理由とともに返されます。
 

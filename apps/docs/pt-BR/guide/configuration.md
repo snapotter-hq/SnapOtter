@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: ae96171a913e
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: d134bf97e737
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Toda a configuração é feita por meio de variáveis de ambiente. Cada variáve
 
 ### Autenticação {#authentication}
 
-Os dois booleanos abaixo aceitam apenas `true` e `false`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
+Os booleanos abaixo aceitam apenas `true` e `false`, exceto `AUTH_ENABLED`, que também aceita `optional`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta, o que concede direitos de administrador a toda requisição, então mantenha isso em uma rede confiável. |
+| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta. O visitante passa a rodar com o papel anônimo configurado, admin por padrão, então mantenha esse valor apenas em uma rede confiável. Defina como `optional` para manter o aplicativo aberto sem login enquanto uma entrada de login na barra superior ainda permite que um administrador entre e saia. Combine com um `ANONYMOUS_ROLE` restrito, como user, para que visitantes anônimos não possam alterar configurações da instância.  Defina `sso` para desativar o login local com senha e enviar a página de login direto ao provedor OIDC ou SAML configurado; exige que `OIDC_ENABLED` ou `SAML_ENABLED` seja true, e a variável de acesso de emergência com tempo limitado abaixo é o único caminho de volta se o provedor falhar. |
+| `SSO_BREAK_GLASS_UNTIL` | (vazio) | Janela de recuperação para `AUTH_ENABLED=sso`. Defina-a como um carimbo de data/hora ISO 8601 futuro com fuso horário, como `2026-12-31T18:00:00Z`, para que contas de administrador possam entrar com uma senha local até esse momento em `/login?local=1`. Contas que não são de administrador continuam bloqueadas. A janela expira sozinha, exige reinício para mudar e registra um aviso na inicialização e a cada uso, então não pode virar um bypass permanente silencioso. Deixe vazia quando o provedor funcionar. |
+| `ANONYMOUS_ROLE` | `admin` | Papel que o usuário anônimo sintético recebe enquanto a autenticação está desativada. O padrão `admin` mantém acesso total a cada requisição, o comportamento histórico. Um papel restrito como `user` pode executar ferramentas, mas não pode alterar configurações da instância nem gerenciar usuários, e a biblioteca de arquivos compartilhada fica desativada para que visitantes nunca vejam os arquivos uns dos outros. O papel precisa existir e manter `tools:use` e `files:own`, ou os visitantes não conseguirão executar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nome de usuário da conta de administrador inicial. Usado apenas na primeira execução. |
 | `DEFAULT_PASSWORD` | `admin` | Senha da conta de administrador inicial. Altere-a após o primeiro login. |
 | `MAX_USERS` | `0` (ilimitado) | Número máximo de contas de usuário registradas. Defina como 0 para ilimitado. |
@@ -48,7 +50,7 @@ Os dois booleanos abaixo aceitam apenas `true` e `false`. Qualquer outro valor, 
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` ou `s3`. S3 e MinIO exigem uma licença com o recurso s3_storage, além das variáveis `S3_*` abaixo. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | String de conexão do PostgreSQL e a conexão pela qual toda requisição é atendida. Na versão 2.3.0 e posteriores, defina também `DATABASE_MIGRATION_URL` e esta passa a ser a função de execução com privilégio mínimo, com DML nas tabelas do app e nada além disso. A stack Compose a aponta para o serviço `postgres`; deixe-a sem definir (junto com `REDIS_URL`) para obter o modo embutido. Para se conectar por um socket unix, indique o diretório do socket em `host`, como em `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, e monte esse diretório no contêiner. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | String de conexão do PostgreSQL e a conexão pela qual toda requisição é atendida. Na versão 2.3.0 e posteriores, defina também `DATABASE_MIGRATION_URL` e esta passa a ser a função de execução com privilégio mínimo, com DML nas tabelas do app e nada além disso. A stack Compose a aponta para o serviço `postgres`; deixe-a sem definir para iniciar o PostgreSQL do contêiner; `REDIS_URL` decide o Redis separadamente. Para se conectar por um socket unix, indique o diretório do socket em `host`, como em `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, e monte esse diretório no contêiner. |
 | `DATABASE_MIGRATION_URL` | (vazio) | Conexão privilegiada, usada apenas durante a inicialização para executar migrações e conceder permissões à função de execução, e então fechada antes da primeira requisição. Deixe vazia e o SnapOtter roda com uma única função, com `DATABASE_URL` fazendo as duas tarefas. Veja [Funções com privilégio mínimo](/pt-BR/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | String de conexão do Redis (usada para as filas de jobs do BullMQ). O Compose a aponta para o serviço `redis`. Para um socket unix, use `unix:///run/redis/redis.sock?db=5` (adicione `&password=...` se o Redis exigir uma) e monte o socket no contêiner. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Diretório de arquivos temporários durante o processamento. Limpo automaticamente. A imagem define `/tmp/workspace`. |
@@ -78,11 +80,11 @@ Lido apenas quando `STORAGE_MODE=s3`. Se faltar qualquer uma das três obrigató
 
 ### Modo embutido {#embedded-mode}
 
-Execute a imagem sem `DATABASE_URL` e sem `REDIS_URL` e ela inicia o próprio PostgreSQL 17 e Redis dentro do contêiner, vinculados ao loopback, com todos os dados no volume `/data`. Isso restaura a experiência de um único comando `docker run` para início rápido, homelab e atualizações a partir da 1.x. É um caminho de conveniência, não uma implantação de produção: em produção, execute a stack Compose de 3 contêineres com PostgreSQL e Redis separados. O modo embutido exige executar o contêiner como root e é incompatível com runtimes de UID arbitrário (OpenShift, Kubernetes `runAsNonRoot`); use Compose nesses casos.
+Execute a imagem sem `DATABASE_URL` e sem `REDIS_URL` e ela inicia o próprio PostgreSQL 17 e Redis dentro do contêiner, vinculados ao loopback, com todos os dados no volume `/data`. Cada serviço segue sua própria variável: aponte `DATABASE_URL` para um PostgreSQL gerenciado e deixe `REDIS_URL` sem definir para manter só o Redis no contêiner, ou o contrário. É o formato que uma plataforma com volumes SMB precisa, como o Azure Container Apps, onde o PostgreSQL não consegue colocar seu diretório de dados, mas o Redis não tem essa limitação; a inicialização recusa um diretório de dados em SMB/CIFS com um erro que nomeia `DATABASE_URL`. Isso restaura a experiência de um único comando `docker run` para início rápido, homelab e atualizações a partir da 1.x. É um caminho de conveniência, não uma implantação de produção: em produção, execute a stack Compose de 3 contêineres com PostgreSQL e Redis separados. O modo embutido exige executar o contêiner como root e é incompatível com runtimes de UID arbitrário (OpenShift, Kubernetes `runAsNonRoot`); use Compose nesses casos.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `EMBEDDED` | `auto` | Ativado automaticamente quando `DATABASE_URL` e `REDIS_URL` não estão definidos. Defina como `0` para desativá-lo (o app então falha imediatamente se nenhum `DATABASE_URL`/`REDIS_URL` externo estiver definido, em vez de iniciar silenciosamente um banco de dados dentro do contêiner). |
+| `EMBEDDED` | `auto` | Inicia o banco de dados no contêiner cujo URL não está definido: sem nenhum dos dois, ambos sobem, e com um definido o outro serviço fica aqui. Defina como `0` para desativá-lo (o app então falha imediatamente se nenhum `DATABASE_URL`/`REDIS_URL` externo estiver definido, em vez de iniciar silenciosamente um banco de dados dentro do contêiner). |
 | `REDIS_MAXMEMORY` | `512mb` | Limite de memória do Redis embutido (somente no modo embutido). Reduza em hosts com pouca memória, como um Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Porta de loopback do PostgreSQL embutido (somente no modo embutido). Altere-a apenas quando o contêiner compartilhar uma rede em que a 5432 já esteja em uso, como `--network host`. Ela deve ser diferente de `EMBEDDED_REDIS_PORT` e maior que 1023, porque o PostgreSQL roda como um usuário sem privilégios, que não pode se vincular a uma porta privilegiada na rede do host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | O mesmo, para o Redis embutido, que também roda como um usuário sem privilégios. |
@@ -122,7 +124,7 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Maior saída que a ferramenta Resize pode produzir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma saída maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de pixels; o teto de 16383 por lado continua valendo, então 0 chega a cerca de 268 MP. Uma execução de pipeline também verifica `MAX_PIPELINE_STEP_PIXELS`, então aumente os dois quando uma etapa pedir mais. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largura vezes altura máxima, em pixels, que o redimensionamento com reconhecimento de conteúdo aceita como entrada ou saída (25 MP por padrão). Uma entrada ou um destino maior recebe um `400` que informa o limite configurado. O corte de costura custa muito mais que um redimensionamento simples, por isso este valor é menor que `MAX_RESIZE_OUTPUT_PIXELS`. Defina 0 para nenhum limite de pixels; o teto de 16383 por lado e o limite de ampliação de 2x continuam valendo. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
 | `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |
@@ -156,6 +158,7 @@ Elas são lidas pelo sidecar Python. Defina-as no ambiente do contêiner (ou em 
 | `SD15_INPAINT_PROMPT` | (vazio) | Texto que descreve o que pintar na área apagada. Vazio funciona melhor para remoção, porque o modelo então continua o entorno. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texto que descreve o que manter fora da área apagada. O padrão evita que um objeto novo seja pintado no espaço. |
 | `SD15_INPAINT_SEED` | `0` | Semente aleatória. Uma semente fixa faz a mesma imagem e a mesma máscara serem apagadas do mesmo jeito sempre. Altere para obter um resultado diferente. |
+| `AI_PRELOAD_BUNDLES` | (vazio) | Instala estes pacotes de recursos de IA na inicialização, sem login de administrador. Use `all` ou uma lista de ids separados por vírgula da [tabela de pacotes](/pt-BR/api/ai#feature-bundles). Um id desconhecido interrompe a inicialização, e um pacote já instalado é ignorado na próxima inicialização. Para uma instalação única em um servidor em execução, execute `snapotter-features preload --bundles all` no contêiner. |
 
 ### Engines {#engines}
 
@@ -202,6 +205,7 @@ Os arquivos Compose publicados repassam todas elas a partir de `.env`, então de
 | `DEFAULT_THEME` | `light` | Tema padrão para novas sessões. `light`, `dark` ou `system`. |
 | `DEFAULT_LOCALE` | `en` | Idioma padrão da interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout padrão das ferramentas. `sidebar` ou `fullscreen`. |
+| `DISABLED_TOOLS` | (vazio) | IDs de ferramentas separados por vírgulas para ocultar no primeiro início, por exemplo `resize,crop,convert`. Define o valor de Configurações > Ferramentas apenas no primeiro início, então uma alteração posterior do administrador prevalece; vazio não desativa nada. IDs desconhecidos são ignorados com um aviso na inicialização. Desativar uma ferramenta base também desativa os presets de conversão e compressão dela. |
 
 ### Permissões do Docker {#docker-permissions}
 

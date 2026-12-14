@@ -3,6 +3,8 @@ import os
 import sys
 import types
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import gpu  # noqa: E402
 
@@ -421,6 +423,139 @@ def test_safe_onnx_session_reports_cpu_for_cpu_providers(monkeypatch):
     _fake_onnxruntime(monkeypatch, used={"CUDAExecutionProvider", "CPUExecutionProvider"})
     _, device = gpu.safe_onnx_session("model.onnx", providers=["CPUExecutionProvider"])
     assert device == "cpu"
+
+
+# --- safe_onnx_session() caching (#4181) ------------------------------------
+#
+# Colorize, inpaint, outpaint and restore all load their models through
+# safe_onnx_session, so reuse there is what keeps weights in VRAM between
+# requests. The cached value has to be the (session, device) pair the function
+# returns, and the key has to carry the providers as well as the model path.
+
+CUDA_PROVIDERS = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+CPU_PROVIDERS = ["CPUExecutionProvider"]
+
+
+@pytest.fixture
+def onnx_cache(monkeypatch, tmp_path):
+    """Fake onnxruntime, two real model files, and a budget that can cache them."""
+    import session_cache
+
+    monkeypatch.setenv("AI_SESSION_CACHE_BYTES", str(1024 * 1024))
+    session_cache._entries.clear()
+    state = types.SimpleNamespace(
+        created=[], create_error=None, dropped_cuda=False, cuda_model=tmp_path / "cuda.onnx"
+    )
+    state.cpu_model = tmp_path / "cpu.onnx"
+    for path in (state.cuda_model, state.cpu_model):
+        path.write_bytes(b"x" * 4096)
+
+    class FakeSession:
+        def __init__(self, _path, providers):
+            state.created.append((str(_path), tuple(providers)))
+            self.providers = list(providers)
+
+        def get_providers(self):
+            if state.dropped_cuda:
+                return ["CPUExecutionProvider"]
+            return list(self.providers)
+
+    def fake_inference_session(model_path, providers=None):
+        if state.create_error is not None and "CUDAExecutionProvider" in providers:
+            err, state.create_error = state.create_error, None
+            raise err
+        return FakeSession(model_path, providers)
+
+    fake_ort = types.SimpleNamespace(InferenceSession=fake_inference_session)
+    monkeypatch.setitem(sys.modules, "onnxruntime", fake_ort)
+    monkeypatch.setattr(gpu, "onnx_providers", lambda: (list(CUDA_PROVIDERS), "cuda"))
+    yield state
+    session_cache._entries.clear()
+
+
+def test_safe_onnx_session_reuses_the_session_across_calls(onnx_cache):
+    first, first_device = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS
+    )
+    second, second_device = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS
+    )
+    assert second is first
+    assert (first_device, second_device) == ("cuda", "cuda")
+    assert onnx_cache.created == [(str(onnx_cache.cuda_model), tuple(CUDA_PROVIDERS))]
+
+
+def test_safe_onnx_session_caches_each_model_path_separately(onnx_cache):
+    cuda_session, _ = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS
+    )
+    cpu_model_session, _ = gpu.safe_onnx_session(
+        str(onnx_cache.cpu_model), providers=CUDA_PROVIDERS
+    )
+    assert cuda_session is not cpu_model_session
+    assert [path for path, _ in onnx_cache.created] == [
+        str(onnx_cache.cuda_model),
+        str(onnx_cache.cpu_model),
+    ]
+    import session_cache
+
+    assert set(session_cache._entries) == {
+        (str(onnx_cache.cuda_model), tuple(CUDA_PROVIDERS)),
+        (str(onnx_cache.cpu_model), tuple(CUDA_PROVIDERS)),
+    }
+
+
+def test_safe_onnx_session_keeps_cpu_and_cuda_sessions_apart(onnx_cache):
+    import session_cache
+
+    cuda_session, cuda_device = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS
+    )
+    cpu_session, cpu_device = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CPU_PROVIDERS
+    )
+    assert (cuda_device, cpu_device) == ("cuda", "cpu")
+    assert cuda_session is not cpu_session
+    assert [providers for _, providers in onnx_cache.created] == [
+        tuple(CUDA_PROVIDERS),
+        tuple(CPU_PROVIDERS),
+    ]
+    assert set(session_cache._entries) == {
+        (str(onnx_cache.cuda_model), tuple(CUDA_PROVIDERS)),
+        (str(onnx_cache.cuda_model), tuple(CPU_PROVIDERS)),
+    }
+
+
+def test_safe_onnx_session_frees_the_cache_before_retrying_cuda_out_of_memory(onnx_cache):
+    import session_cache
+
+    gpu.safe_onnx_session(str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS)
+    onnx_cache.create_error = RuntimeError("CUDA out of memory. Tried to allocate 2.00 GiB")
+    _, device = gpu.safe_onnx_session(str(onnx_cache.cpu_model), providers=CUDA_PROVIDERS)
+
+    assert device == "cuda"
+    assert [path for path, _ in onnx_cache.created] == [
+        str(onnx_cache.cuda_model),
+        str(onnx_cache.cpu_model),
+    ]
+    assert list(session_cache._entries) == [(str(onnx_cache.cpu_model), tuple(CUDA_PROVIDERS))]
+
+
+def test_safe_onnx_session_does_not_keep_a_cuda_keyed_cpu_session(onnx_cache):
+    import session_cache
+
+    onnx_cache.dropped_cuda = True
+    _, device = gpu.safe_onnx_session(str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS)
+    assert device == "cpu"
+    assert not session_cache._entries
+
+    # The next request tries CUDA again instead of serving the CPU fallback out
+    # of the CUDA key, which is what #5376 was.
+    _, second_device = gpu.safe_onnx_session(
+        str(onnx_cache.cuda_model), providers=CUDA_PROVIDERS
+    )
+    assert second_device == "cpu"
+    assert len(onnx_cache.created) == 2
 
 # --- ONNX CUDA detection via the driver probe ------------------------------
 #

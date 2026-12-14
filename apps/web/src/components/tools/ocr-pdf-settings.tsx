@@ -20,19 +20,13 @@ export function OcrPdfSettings() {
   const [pages, setPages] = useState("all");
   const [enhance, setEnhance] = useState(quality === "best");
   const [enhanceManuallySet, setEnhanceManuallySet] = useState(false);
-  // Searchable PDF is rendered by the bundled Fast tier, so a later quality
-  // change falls back to the transcript instead of a request the API rejects.
+  // The packed OCR runtime draws an accurate text layer itself once the pack
+  // declares the capability; older packs answer with an update prompt (#5891).
   const [outputFormat, setOutputFormat] = useState<"text" | "pdf">("text");
-
-  const searchablePdfAvailable = quality === "fast";
 
   useEffect(() => {
     if (!enhanceManuallySet) setEnhance(quality === "best");
   }, [enhanceManuallySet, quality]);
-
-  useEffect(() => {
-    if (!searchablePdfAvailable) setOutputFormat("text");
-  }, [searchablePdfAvailable]);
 
   const ts = t.toolSettings["ocr-pdf"];
   const hasFile = files.length > 0;
@@ -127,13 +121,8 @@ export function OcrPdfSettings() {
           className="border-border bg-background w-full rounded-md border px-3 py-2 text-sm"
         >
           <option value="text">{ts.outputText}</option>
-          <option value="pdf" disabled={!searchablePdfAvailable}>
-            {ts.outputPdf}
-          </option>
+          <option value="pdf">{ts.outputPdf}</option>
         </select>
-        {!searchablePdfAvailable && (
-          <p className="mt-1 text-xs text-muted-foreground">{ts.outputPdfHint}</p>
-        )}
       </div>
 
       {/* Progress / Submit */}

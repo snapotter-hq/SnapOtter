@@ -629,6 +629,19 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/api/v1/jobs/some-id/progress")).toBe(true);
   });
 
+  it("exempts only the phone's half of the signature handoff (#1102)", () => {
+    expect(isPublicRoute("/api/v1/sign-pdf-handoff/some-token")).toBe(true);
+    expect(isPublicRoute("/api/v1/sign-pdf-handoff/some-token/signature")).toBe(true);
+    // The desktop's create and poll routes stay behind the session and the
+    // tool access gate.
+    expect(isPublicRoute("/api/v1/tools/pdf/sign-pdf/handoff")).toBe(false);
+    expect(isPublicRoute("/api/v1/tools/pdf/sign-pdf/handoff/some-id")).toBe(false);
+  });
+
+  it("treats a shared result link as public", () => {
+    expect(isPublicRoute("/api/v1/shares/abcdefghijklmnopqrstuvwxyz0123456789_-abc")).toBe(true);
+  });
+
   it("treats docs as public", () => {
     expect(isPublicRoute("/api/docs")).toBe(true);
     expect(isPublicRoute("/api/v1/openapi.yaml")).toBe(true);
@@ -661,10 +674,12 @@ describe("isPublicRoute", () => {
       "/api/auth/",
       "/api/v1/download/",
       "/api/v1/jobs/",
+      "/api/v1/shares/",
       "/api/docs",
       "/api/v1/openapi.yaml",
       "/api/v1/openapi.json",
       "/api/v1/meme-templates/",
+      "/api/v1/sign-pdf-handoff/",
       "/api/v1/scim/",
     ]);
   });

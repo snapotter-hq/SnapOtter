@@ -106,6 +106,7 @@ function makeFakeStage(pointer = { x: 0, y: 0 }) {
     scale: vi.fn(),
     position: vi.fn(),
     draw: vi.fn(),
+    find: vi.fn(() => []),
     getPointerPosition: () => pointer,
     toCanvas: vi.fn(() => ({ getContext: () => ctx, width: 2, height: 2 })),
   };

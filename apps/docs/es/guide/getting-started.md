@@ -1,9 +1,9 @@
 ---
 description: "Instale SnapOtter con Docker en un solo comando, inicie sesión y abra su primera herramienta. Cubre la aceleración por GPU, las máquinas pequeñas, Docker Compose y la compilación desde el código fuente."
-i18n_provenance: machine
-i18n_output_hash: acc443ef56df
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: 3bdfbaa84b58
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeros pasos {#getting-started}
@@ -24,7 +24,7 @@ Después abra [http://localhost:1349](http://localhost:1349) e inicie sesión co
 
 Ahora abra una herramienta. Elija una en la barra lateral o vaya directamente a [Redimensionar](http://localhost:1349/image/resize), suelte una imagen y descargue el resultado.
 
-Esa es toda la instalación. Este único contenedor ejecuta todo lo que necesita: sin [`DATABASE_URL`](/es/guide/configuration#env-database-url) definido, inicia su propio PostgreSQL y Redis en la interfaz loopback (modo integrado) y guarda todos los datos en el volumen `SnapOtter-data`. Es la forma más rápida de probar SnapOtter o de alojarlo usted mismo en un homelab. El modo integrado se ejecuta como root (el valor predeterminado) y se desactiva automáticamente en cuanto define `DATABASE_URL`. Para producción, utilice el [stack de Docker Compose](#docker-compose), que mantiene PostgreSQL y Redis en sus propios contenedores.
+Esa es toda la instalación. Este único contenedor ejecuta todo lo que necesita: sin [`DATABASE_URL`](/es/guide/configuration#env-database-url) definido, inicia su propio PostgreSQL y Redis en la interfaz loopback (modo integrado) y guarda todos los datos en el volumen `SnapOtter-data`. Es la forma más rápida de probar SnapOtter o de alojarlo usted mismo en un homelab. El modo integrado se ejecuta como root (el valor predeterminado) y se desactiva por servicio en cuanto define `DATABASE_URL` o `REDIS_URL`, así que un PostgreSQL gestionado puede quedar fuera mientras Redis sigue aquí. Para producción, utilice el [stack de Docker Compose](#docker-compose), que mantiene PostgreSQL y Redis en sus propios contenedores.
 
 Los resultados de los trabajos no se guardan en el volumen de datos, así que desaparecen cuando se reemplaza el contenedor (al actualizar la imagen, por ejemplo) y sus enlaces de descarga dejan de funcionar. [Conservar la salida de los trabajos](/es/guide/deployment#keeping-job-output) en la guía de despliegue explica cómo conservarlos.
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalidad | Cantidad | Herramientas de ejemplo |
 |----------|-------|---------------|
-| **Imagen** | 117 | Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato |
-| **Vídeo** | 63 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
-| **Audio** | 57 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
+| **Imagen** | 119 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato |
+| **Vídeo** | 64 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
+| **Audio** | 58 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
 | **PDF / Documento** | 40 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Word a PDF, Excel a PDF, Rotar, Proteger, Reparar |
-| **Archivos** | 33 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, preajustes de formato |
+| **Archivos** | 35 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, preajustes de formato |
 
 ### Pipelines {#pipelines}
 

@@ -74,6 +74,9 @@ describe("production Node dependency license policy", () => {
           homepage: "https://example.test/z",
         },
         { name: "a-package", versions: ["1.0.0"], license: "MIT" },
+        // A Linux-only build that collapses to a platform-only family: it must
+        // not appear in a file generated on macOS (#6074).
+        { name: "@napi-rs/lzma-linux-x64-gnu", versions: ["1.5.1"], license: "MIT" },
       ],
     };
 
@@ -84,6 +87,7 @@ describe("production Node dependency license policy", () => {
       notices.indexOf("z-package@1.0.0,2.0.0"),
     );
     expect(notices).toContain("https://example.test/z");
+    expect(notices).not.toContain("lzma");
     expect(notices).not.toContain(root);
   });
 

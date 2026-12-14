@@ -1,7 +1,8 @@
 // html-to-pdf integration suite.
-// Requires WeasyPrint (Python). Skips unless the resolved interpreter has it,
-// which no automated lane arranges yet (#1174); locally, symlink a venv that
-// does to .venv.
+// Requires WeasyPrint (Python). Skips unless the resolved interpreter has it.
+// docker/Dockerfile.test bakes it into /app/.venv and the lane sets
+// REQUIRE_PYTHON_WEASYPRINT=1, so `pnpm test:docker` runs this; locally,
+// symlink a venv that has it to .venv.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";

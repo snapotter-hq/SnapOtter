@@ -1,9 +1,9 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_hash_version: 2
-i18n_output_hash: 6f9c9e1d4f89
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 31dacbf9254b
+i18n_hash_version: 2
 ---
 
 # REST API-referens {#rest-api-reference}
@@ -102,7 +102,7 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 
 När MFA är aktiverat för en användare returnerar `POST /api/auth/login` `{"requiresMfa":true,"mfaToken":"..."}` istället för en sessionstoken. Skicka den `mfaToken` plus en TOTP- eller återställningskod till `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returnerar `authEnabled` och `ssoEnforced` på varje instans. OIDC lägger till `oidcEnabled`, `oidcProviderName` (null när det inte är angett) och `oidcLoginUrl` endast när OIDC är aktiverat. SAML lägger till `samlEnabled`, `samlProviderName` och `samlLoginUrl` endast när SAML är aktiverat och licensierat. `defaultCredentialsActive` finns endast när autentisering är aktiverad. `ssoEnforced` förblir false om instansen inte är licensierad för att framtvinga SSO.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. I SSO-läget är `authMode` lika med `sso`, och `breakGlassActive` anger om det tidsbegränsade lokala återställningsfönstret är öppet.
 
 ### Behörigheter {#permissions}
 
@@ -168,7 +168,7 @@ Komprimeringsförinställningar fungerar på samma sätt. `compress-image-to-20k
 
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
-| `resize` | Ändra storlek | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 canvas-ID:n för sociala medier), `background` (hexfärg för utfyllnad vid contain) |
+| `resize` | Ändra storlek | `width`, `height` (pixlar, eller en fysisk storlek när `unit` är `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, standard 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 canvas-ID:n för sociala medier), `background` (hexfärg för utfyllnad vid contain) |
 | `crop` | Beskär | `left`, `top`, `width`, `height`, `unit` (px/procent) |
 | `document-scanner` | Skanna dokument | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Rotera och vänd | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; endast PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF förblir svarta) |
@@ -217,6 +217,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `image-enhancement` | Bildförbättring | Analysbaserad | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Ansiktsförbättring | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI-färgläggning | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Brusreducering | Nivåindelad brusreducering | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Borttagning av röda ögon | Ansiktslandmärke + färganalys | `sensitivity`, `strength` |
 | `restore-photo` | Fotorestaurering | Flerstegspipeline | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `collage` | Kollage / rutnät | `template`, `gap`, `backgroundColor`, `borderRadius` - flerfil |
 | `stitch` | Sy ihop / kombinera | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - flerfil |
 | `split` | Bilddelning | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extrahera foton | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Ram och kant | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Försköna skärmbild | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Cirkelbeskärning | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `crop-video` | Beskär video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Rotera video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Ändra FPS | `fps` (1-120) |
+| `interpolate-video` | Interpolera video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Videofärg | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 
 | Verktygs-ID | Namn | Nyckelinställningar |
 |---------|------|-------------|
-| `convert-audio` | Konvertera ljud | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Konvertera ljud | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Trimma ljud | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Justera volym | `gainDb` (-30 till 30) |
 | `normalize-audio` | Normalisera ljud | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `split-audio` | Dela ljud | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Ringsignalskapare | `startS`, `durationS` (1-30) |
 | `waveform-image` | Vågformsbild | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Vågform till ljud | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Ljudmetadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transkribera ljud (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `convert-spreadsheet` | Konvertera kalkylark | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel till PDF | - |
 | `word-to-pdf` | Word till PDF | - |
+| `unlock-office` | Lås upp Office-fil | `password` (valfritt) |
 | `powerpoint-to-pdf` | PowerPoint till PDF | - |
 | `html-to-pdf` | HTML till PDF | - (fjärresurser inaktiverade) |
+| `docx-to-markdown` | Word till Markdown | - (ZIP när dokumentet innehåller bilder) |
 | `markdown-to-docx` | Markdown till Word | - |
 | `markdown-to-html` | Markdown till HTML | - |
 | `markdown-to-pdf` | Markdown till PDF | - (fjärresurser inaktiverade) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+När ett batchjobb avbryts efter att några filer blivit klara paketerar workern de färdiga filerna och stänger strömmen med en terminal `status: "completed"`-frame som bär den partiella ZIP-filen i `result`. Samma jobb läses tillbaka som `status: "canceled"` från `GET /api/v1/jobs/:jobId`. Den skillnaden är avsiktlig: strömmen återanvänder completed-vokabulären så att klienter som väntar på ett terminalt resultat ändå laddar ner det som producerats, och jobb-endpointen är den enda platsen där du skiljer ett avbrutet batchjobb från ett som körts klart. Behandla en `completed`-frame som "klart, ladda ner `result` om det finns", inte som "varje fil är klar".
+
 Du kan begära avbrytning av ett köat eller körande jobb med `POST /api/v1/jobs/:jobId/cancel`. Svaret är `{"canceled":true|false}`.
 
 ### Jobbstatus {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` är en av `queued`, `processing`, `completed`, `failed` eller `canceled`. Ett misslyckat jobb innehåller `error.message` och, när den finns, `error.code`. Ett avbrutet jobb kan ändå ha ett partiellt `result`, till exempel en ZIP med de filer som blev klara, så läs `result` när det finns.
+`status` är en av `queued`, `processing`, `completed`, `failed` eller `canceled`. Ett misslyckat jobb innehåller `error.message` och, när den finns, `error.code`. Ett avbrutet jobb kan ändå ha ett partiellt `result`, till exempel en ZIP med de filer som blev klara, så läs `result` när det finns. Förloppsströmmen rapporterar samma jobb som `status: "completed"` med samma `result` (se [Förloppsspårning](#progress-tracking)), så läs `status` här, inte från strömmen, när du behöver veta om batchjobbet avbröts.
+
+## Signatur Handoff {#signature-handoff}
+
+Verktyget `sign-pdf` kan ta en signatur från en telefon. Skapa en överlämningssession för signeringsjobbet, återge `/sign/<token>` som en QR-kod och polla tills telefonen laddar upp en PNG. Skrivbordsrutterna behöver sessionstoken; de två allmänna vägarna tar endast handoff-token.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Skapa en session från en `jobId`. Returnerar sessions-ID, token, mobilsökväg och utgång med `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Kontrollera sessionen. Returnerar statusen `pending`, eller `ready` med signaturen. Endast skaparen som kontrollerar samma jobb kan läsa det. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telefonen kollar länken. Returnerar statusen `pending` eller `used` och utgången. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Ladda upp en PNG-signatur, upp till 1 MB. Returnerar `{"ok":true}`. |
+
+Token är hela kapaciteten telefonen får. Den är giltig en gång, löper ut efter fem minuter och når inga dokument, jobbrader eller användardata. En länk accepterar en uppladdning; den första omröstningen som hittar signaturen förbrukar den. `404` betyder att länken aldrig har funnits, `409` betyder att den redan användes och `410` betyder att den har löpt ut. En uppladdning som inte är PNG får `415`, en saknad eller ogiltig bild får `400` och en uppladdning över 1 MB får `413`. Dessa rutter sätter ingen gräns per rutt; den globala begränsningen gäller fortfarande.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Filbibliotek {#file-library}
 
@@ -580,6 +617,7 @@ Persistent fillagring med versionshistorik.
 | `GET` | `/api/v1/files/:id/thumbnail` | Hämta 300px JPEG-miniatyr |
 | `DELETE` | `/api/v1/files` | Massradera filer och deras versionskedjor (kropp: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Ladda ner flera filer som en ZIP (kropp: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Återställ borttagna filer och deras versionskedjor inom en timme efter borttagningen (kropp: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Hämta fjärr-URL:er till arbetsytan för URL-baserade importer |
 | `POST` | `/api/v1/preview` | Generera en webbläsarkompatibel WebP-förhandsvisning (för HEIC/HEIF/RAW-format) |
 | `GET` | `/api/v1/files/:id/preview` | Strömma en cachad eller genererad webbläsarkompatibel förhandsvisning för en sparad PDF, ett Office-dokument, en video- eller ljudfil |
@@ -587,6 +625,26 @@ Persistent fillagring med versionshistorik.
 | `GET` | `/api/v1/download/:jobId/:filename` | Ladda ner en bearbetad fil från en arbetsyta |
 
 För att automatiskt spara ett verktygsresultat till biblioteket, inkludera `fileId` som ett multipart-formulärfält som refererar till en befintlig biblioteksfil. Det bearbetade resultatet sparas som en ny version.
+
+## Resultatdelning {#result-sharing}
+
+Ett färdigt verktygsresultat kan delas med en offentlig länk. Länken öppnar sidan `/s/<token>`, som inte har något app-skal och inte behöver något konto: token i URL:en är den enda referensen. Tokens är 43-tecken base64url-värden, returneras en gång vid skapandet och lagras som SHA-256-sammandrag, så en databasläsning kan inte spela upp en länk igen.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Skapa en länk för en färdig utgång som den som ringer äger. Kropp `{jobId,filename,expiresIn,password?}`; `201` returnerar `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Återkalla en länk. En återkallad länk slutar lösas omedelbart |
+| `GET` | `/api/v1/shares/:token` | Publik | Lös metadata, eller `{requiresPassword,expiresAt}` tills länken är upplåst |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Kontrollera lösenordet och ställ in ett webbläsarbidrag varje timme |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Strömma byte för förhandsgranskningen. Rasterbilder inline, andra typer tvingade till en bilaga |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streama bytes som en bilaga |
+
+`expiresIn` är `1h`, `24h` eller `7d`. Förfallotiden överlever aldrig resultatets bevarandedeadline, och `clamped: true` säger att tidsfristen förkortade den. Det valfria lösenordet är 4 till 128 tecken. Fem felaktiga försök låser länken i femton minuter och svarar `429` med `Retry-After`; ett korrekt lösenord sätter ett timbidrag som begränsas av länkens utgång.
+
+Skapa svarar med `404` när jobbet, utdata eller kvarvarande retention är borta och `403` när delning är inaktiverat. Det händer på en instans vars varje besökare är samma begränsade anonyma användare (#778), och på valfria instanser tills någon loggar in (#132). Okända, återkallade, utgångna och svepande länkar svarar alla med `404`, aldrig en annan status som skulle bekräfta att en token existerade. En lösenordsskyddad länk svarar med `401` från innehållet och nedladdningsvägarna tills `unlock` lyckas. `unlock` svarar med `401` för ett fel lösenord, `400` för en felaktig kropp och `404` för en död länk. Revoke svarar med `404` för en saknad eller främmande länk.
+
+Metadata, innehåll och nedladdningsvägar skickar `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` och `X-Robots-Tag: noindex, nofollow`. Sidan `/s/<token>` ställer också in metataggar för `robots` och `referrer`. Ingen hastighetsgräns per rutt är inställd, så den globala begränsningen gäller.
+
 
 ## Hantering av API-nycklar {#api-key-management}
 
@@ -625,6 +683,20 @@ Per-användarinställningar är separata från instansinställningar. Alla auten
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Hämta den aktuella användarens inställningar som `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Infoga eller uppdatera en eller flera inställningsnycklar för den aktuella användaren |
+
+## Sparade verktygsförinställningar {#saved-tool-presets}
+
+En förinställning är ett namngivet inställningsobjekt för ett verktyg, med omfattning som filbiblioteket: användare ser och ändrar sina egna rader och `files:all` når varje ägare. En verktygssida sparar inställningarna den har och laddar tillbaka dem till samma formulär, så `settings` är samma JSON-objekt som verktygsbegäran accepterar. Den är begränsad till 16 KB.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Lista användarens förinställningar för ett verktyg, det senaste först |
+| `POST` | `/api/v1/tool-presets` | Auth | Spara `{toolId,name,settings}` och returnera `{preset}` med `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Byt namn på förinställningen, ersätt dess inställningar eller båda |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Ta bort en förinställning och returnera `{ok:true}` |
+
+Namnen är unika per användare och verktyg; en dubblett svarar `409` med `CONFLICT`. En saknad, främmande eller redan raderad förinställning svarar `404` med `NOT_FOUND`, aldrig `403`. Validering avvisar ett okänt verktygs-ID, ett tomt namn eller namn på över 80 tecken, och en nyttolast av icke-objekt eller över 16 KB med `400` och `VALIDATION_ERROR`. Dessa rutter använder den globala begränsningen och anger ingen gräns per rutt.
+
 
 ## Roller {#roles}
 

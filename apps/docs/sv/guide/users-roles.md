@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 1a0160436110
+i18n_output_hash: e73e8ac6975e
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Användare kan autentisera sig via flera metoder:
 
 ### Inaktivera autentisering {#disabling-authentication}
 
-Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget används en syntetisk anonym användare med rollen `admin` för alla förfrågningar. Ingen inloggning krävs.
+Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget körs varje förfrågan som en syntetisk anonym användare vars roll kommer från `ANONYMOUS_ROLE` (standard `admin`). Använd en begränsad roll som `user` för en offentlig instans: besökare kan köra verktyg, men det delade filbiblioteket är avstängt och instansens inställningar följer rollens behörigheter. Ingen inloggning krävs i något av fallen.
 
 ::: warning 
-Att inaktivera autentisering ger full administratörsåtkomst till alla som kan nå instansen. Använd endast detta i betrodda miljöer.
+Om `ANONYMOUS_ROLE` lämnas på `admin` får alla som kan nå instansen full administratörsåtkomst. Använd det bara i ett betrott nätverk. En begränsad roll delar fortfarande en identitet och kan därför inte skilja besökare åt; därför förblir biblioteket avstängt.
 :::
 
 ## Inbyggda roller {#built-in-roles}
@@ -260,7 +260,7 @@ Ange [`AUDIT_RETENTION_DAYS`](/sv/guide/configuration#env-audit-retention-days) 
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-nycklar |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Inställningar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Filer |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Filer |
 | `TOOL_EXECUTED` | Verktyg (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

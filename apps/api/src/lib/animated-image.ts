@@ -365,14 +365,30 @@ async function mapFrames(
       ? sourceFrames[page]
       : await sharp(buffer, { page, pages: 1 }).png().toBuffer();
     if (!frame) throw new Error(`animation rebuild is missing frame ${page}`);
-    const { data: out, info: outInfo } = await sharp(await transform(frame, page))
-      .png()
-      .toBuffer({ resolveWithObject: true });
-    if (page === 0) assertOutputWorkload(outInfo.width, outInfo.height, info.pages);
-    rebuilt.push(out);
+    const transformed = await transform(frame, page);
+    if (container === "apng") {
+      // encodeApng normalises and encodes every frame itself with
+      // encoderOptions; re-encoding to default PNG here would decode every
+      // frame twice and discard options like level-9 compression (#5932).
+      if (page === 0) {
+        const outMeta = await sharp(transformed).metadata();
+        if (outMeta.width !== undefined && outMeta.height !== undefined) {
+          assertOutputWorkload(outMeta.width, outMeta.height, info.pages);
+        }
+      }
+      rebuilt.push(transformed);
+    } else {
+      const { data: out, info: outInfo } = await sharp(transformed)
+        .png()
+        .toBuffer({ resolveWithObject: true });
+      if (page === 0) assertOutputWorkload(outInfo.width, outInfo.height, info.pages);
+      rebuilt.push(out);
+    }
   }
 
-  if (container === "apng") return await encodeApng(rebuilt, info.delay, info.loop ?? 0);
+  if (container === "apng") {
+    return await encodeApng(rebuilt, info.delay, info.loop ?? 0, encoderOptions);
+  }
 
   const joined = sharp(rebuilt, { join: { across: 1, animated: true } });
   // LZW to match outputFormatFor's TIFF encoder; Sharp's own default is JPEG,

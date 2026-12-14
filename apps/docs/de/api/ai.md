@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: f10e24ad9a95
+i18n_output_hash: 1215b6130142
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA wird automatisch erkannt und von Laufzeiten verwendet, die es unters
 
 Eine iGPU-Beschleunigung von Intel/AMD über VA-API, Quick Sync oder OpenCL wird für KI-Inferenz derzeit nicht unterstützt. Das Durchreichen von `/dev/dri` in einen Container beschleunigt diese Python-Sidecar-Werkzeuge nicht, sofern keine CUDA-fähige NVIDIA-GPU verfügbar ist.
 
-19 KI-Werkzeuge im Python-Sidecar über vier Modalitäten hinweg (Bild, Audio, Video, Dokument), plus 2 Werkzeuge mit optionalen KI-Fähigkeiten. Alle Modelle laufen lokal - nach dem ersten Modell-Download ist kein Internet erforderlich.
+20 KI-Werkzeuge im Python-Sidecar über vier Modalitäten hinweg (Bild, Audio, Video, Dokument), plus 2 Werkzeuge mit optionalen KI-Fähigkeiten. Alle Modelle laufen lokal - nach dem ersten Modell-Download ist kein Internet erforderlich.
 
 
 ## Architektur {#architecture}
@@ -41,6 +41,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -67,6 +68,7 @@ Die meisten KI-Tools erfordern ein oder mehrere Funktionspakete, bevor sie ausge
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB frei) | LaMa Inpainting/Outpainting und DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB frei) | Stable Diffusion 1.5 Inpainting in hoher Qualität | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB frei) | RealESRGAN, GFPGAN / CodeFormer, Rauschunterdrückung | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB frei) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB frei) | Kratzerreparatur und Restaurierungs-Pipeline | restore-photo |
 | `ocr` | ~208-234 MiB herunterladen / ~409-488 MiB installiert | 4 GiB effektiver Speicher (konfiguriert) (`fast` läuft mit 2 GB) | Optionale Modelle RapidOCR 3.9.1, ONNX Runtime 1.20.1 und angeheftete PP-OCR-Modelle | ocr, ocr-pdf (nur `balanced` und `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB frei) | faster-whisper Sprache-zu-Text-Modelle | transcribe-audio, auto-subtitles |
@@ -90,12 +92,12 @@ Unter **Einstellungen → KI-Funktionen** gibt es eine Schaltfläche **Alle inst
 
 Kalkulieren Sie zuerst den Speicherplatz ein. Zusammen belegen die Bundles installiert etwa 20-25 GB, und sie landen in `/data/ai` auf dem Daten-Volume statt im Image, sodass sie `docker compose down` und das Neuerstellen des Containers überstehen. Sie installieren sie einmal pro Host, nicht einmal pro Upgrade.
 
-Für die unbeaufsichtigte Bereitstellung, bei der niemand etwas anklicken wird, senden Sie jedes Bundle mit einem Admin-API-Schlüssel an den Installationsendpunkt. Der Server stellt sie in die Warteschlange, also senden Sie alle acht, ohne zu warten:
+Für die unbeaufsichtigte Bereitstellung, bei der niemand etwas anklicken wird, senden Sie jedes Bundle mit einem Admin-API-Schlüssel an den Installationsendpunkt. Der Server stellt sie in die Warteschlange, also senden Sie alle neun, ohne zu warten:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,6 +106,8 @@ done
 Jeder Aufruf gibt `202` mit einer `jobId` und einem `queued`-Flag zurück: `false` für das Bundle, das sofort startet, `true` für die übrigen. Ein bereits installiertes Bundle gibt `409` zurück und kann gefahrlos ignoriert werden, wodurch die Schleife erneut ausführbar ist. Fragen Sie `GET /api/v1/features` ab, um den Fortschritt zu verfolgen; jedes Bundle zeigt `installed`, sobald der Lauf abgeschlossen ist.
 
 Zwei Dinge sollten Sie erwarten. Das Bundle `ocr` führt eine Host-Kompatibilitätsprüfung durch und lehnt Hosts unterhalb seines signierten Minimums ab, sodass es fehlschlagen kann, während die anderen sieben erfolgreich sind (siehe [Genaue OCR-Laufzeitinstallation](#accurate-ocr-runtime-installation)). Und `POST /api/v1/admin/features/reset` gibt `409` zurück, solange eine Installation läuft, sodass ein teilweise abgeschlossener Lauf beendet werden muss oder der Container neu gestartet werden muss, bevor die Umgebung geleert werden kann.
+
+`AI_PRELOAD_BUNDLES` in der App-Container-Umgebung reiht dieselben Installationen beim Start ein, und `snapotter-features preload --bundles all` führt sie einmal in einem laufenden Container aus, beides ohne Admin-Schlüssel (siehe [KI-Tools](/guide/configuration#ai-tools)).
 
 ### Genaue OCR-Laufzeitinstallation {#accurate-ocr-runtime-installation}
 

@@ -16,6 +16,7 @@ import {
   sanitizeValue,
 } from "@snapotter/image-engine";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 
 let png200x150: Buffer;
 let jpg100x100: Buffer;
@@ -193,7 +194,7 @@ describe("parseExif", () => {
   it("parses EXIF from test fixture with metadata fields", async () => {
     const metadata = await sharp(jpgWithExif).metadata();
     expect(metadata.exif).toBeTruthy();
-    const result = parseExif(metadata.exif!);
+    const result = parseExif(required(metadata.exif, "EXIF metadata"));
     expect(result.image).toBeDefined();
     expect(result.photo).toBeDefined();
     expect(result.iop).toBeDefined();
@@ -306,7 +307,7 @@ describe("parseExif", () => {
       .toBuffer();
     const metadata = await sharp(buf).metadata();
     expect(metadata.exif).toBeTruthy();
-    const result = parseExif(metadata.exif!);
+    const result = parseExif(required(metadata.exif, "EXIF metadata"));
     // The GPSInfo section should be populated with sanitized values
     expect(typeof result.gps).toBe("object");
     expect(Object.keys(result.gps).length).toBeGreaterThan(0);
@@ -333,7 +334,7 @@ describe("parseExif", () => {
 
     const metadata = await sharp(base).metadata();
     expect(metadata.exif).toBeTruthy();
-    const result = parseExif(metadata.exif!);
+    const result = parseExif(required(metadata.exif, "EXIF metadata"));
     // The Iop section should always be initialized as an object
     expect(typeof result.iop).toBe("object");
     // Even if it is empty, the Image section should be populated

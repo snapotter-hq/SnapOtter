@@ -23,7 +23,7 @@ import { trackEvent } from "../lib/analytics.js";
 import { isAnonymousUserId } from "../lib/anonymous-user.js";
 import { auditFromRequest, sanitizeAuditInput } from "../lib/audit.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
-import { isHttpsUrl } from "../lib/env.js";
+import { isAuthOptional, isHttpsUrl, isSsoBreakGlassActive, isSsoOnly } from "../lib/env.js";
 import { reportError } from "../lib/error-report.js";
 import { isHealthProbe } from "../lib/health-probe.js";
 import { assertNotLastAdmin, LastAdminError } from "../lib/last-admin.js";
@@ -446,15 +446,25 @@ async function defaultTeamId(): Promise<string> {
 }
 
 export async function ensureAnonymousUser(): Promise<void> {
+  const role = env.ANONYMOUS_ROLE;
   const [existing] = await db.select().from(schema.users).where(eq(schema.users.id, "anonymous"));
-  if (existing) return;
+  if (existing) {
+    // The env is the source of truth for this synthetic row, so flipping
+    // ANONYMOUS_ROLE and restarting takes effect instead of being ignored by
+    // the early return this used to have (#778).
+    if (existing.role !== role) {
+      await db.update(schema.users).set({ role }).where(eq(schema.users.id, "anonymous"));
+      logger.info(`Anonymous user role changed to '${role}'`);
+    }
+    return;
+  }
 
   await db
     .insert(schema.users)
     .values({
       id: "anonymous",
       username: "anonymous",
-      role: "admin",
+      role,
       team: await defaultTeamId(),
       mustChangePassword: false,
       authProvider: "local",
@@ -642,6 +652,18 @@ async function isLocalLoginRefusedBySso(username: string): Promise<boolean> {
   return username !== ((await getSettingStrict("ssoBreakGlassUsername")) ?? "");
 }
 
+/**
+ * Whether AUTH_ENABLED=sso refuses this account's local password (#781). The
+ * mode has no per-user opt-out: every non-admin loses local sign-in, and even
+ * an admin only gets it back inside the time-limited break-glass window. That
+ * window needs a restart to change, so it cannot be flipped on silently.
+ */
+function isLocalLoginRefusedBySsoOnly(user: { role: string } | undefined): boolean {
+  if (!isSsoOnly(env)) return false;
+  if (user?.role !== "admin") return true;
+  return !isSsoBreakGlassActive(env);
+}
+
 // ── Auth routes ────────────────────────────────────────────────────
 
 /** One place to emit a password login failure, so every path forwards a bounded reason (#4216). */
@@ -752,8 +774,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       // break-glass one is refused the way a wrong password is: same cost,
       // same throttle, same 401, whether or not the password was right. Any
       // other answer would let a caller tell the accounts apart, or test a
-      // password that SSO is meant to have replaced.
-      const ssoRefused = await isLocalLoginRefusedBySso(body.username);
+      // password that SSO is meant to have replaced. AUTH_ENABLED=sso applies
+      // the same rule from the env alone; only an admin inside the time-limited
+      // break-glass window is exempt (#781).
+      const ssoOnlyRefused = isLocalLoginRefusedBySsoOnly(user);
+      const ssoRefused = ssoOnlyRefused || (await isLocalLoginRefusedBySso(body.username));
 
       if (ssoRefused || !user?.passwordHash) {
         // Pay the same scrypt cost a real password check would take, so
@@ -1026,7 +1051,21 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
       authAttempts.inc({ method: "password", result: "success" });
       void trackEvent(ANALYTICS_EVENTS.AUTH_LOGIN, { method: "password" });
-      await audit("LOGIN_SUCCESS", { userId: user.id, username: user.username });
+      const breakGlass = isSsoOnly(env) && user.role === "admin" && isSsoBreakGlassActive(env);
+      await audit("LOGIN_SUCCESS", {
+        userId: user.id,
+        username: user.username,
+        ...(breakGlass && { via: "sso-break-glass" }),
+      });
+      if (breakGlass) {
+        // SSO-only mode normally has no local sign-in, so making an exception
+        // visible is the difference between a documented recovery and a
+        // silent bypass.
+        request.log.warn(
+          { userId: user.id, until: env.SSO_BREAK_GLASS_UNTIL },
+          "SSO-only break-glass: an admin signed in with a local password",
+        );
+      }
 
       setSessionCookie(request, reply, token);
 
@@ -1166,9 +1205,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         user: {
           id: "anonymous",
           username: "anonymous",
-          role: "admin",
+          role: env.ANONYMOUS_ROLE,
           mustChangePassword: false,
-          permissions: await getPermissions("admin"),
+          permissions: await getPermissions(env.ANONYMOUS_ROLE),
         },
         expiresAt: null,
       });
@@ -2141,10 +2180,14 @@ export const PUBLIC_PATHS = [
   "/api/auth/",
   "/api/v1/download/",
   "/api/v1/jobs/",
+  "/api/v1/shares/",
   "/api/docs",
   "/api/v1/openapi.yaml",
   "/api/v1/openapi.json",
   "/api/v1/meme-templates/",
+  // The phone's half of the sign-pdf QR handoff. The token is the whole
+  // capability; see apps/api/src/routes/sign-pdf-handoff.ts (#1102).
+  "/api/v1/sign-pdf-handoff/",
   "/api/v1/scim/",
 ];
 
@@ -2177,6 +2220,19 @@ async function shouldAuditApiKeyAuthFailure(prefix: string, ip: string): Promise
   }
 }
 
+/**
+ * Attach the synthetic user to a request that has no usable session. Used when
+ * auth is off, and on an optional-auth instance whenever nobody signed in or
+ * the presented session expired, so the app keeps working instead of 401ing.
+ */
+function attachAnonymousUser(request: FastifyRequest): void {
+  (request as FastifyRequest & { user?: AuthUser }).user = {
+    id: "anonymous",
+    username: "anonymous",
+    role: env.ANONYMOUS_ROLE,
+  };
+}
+
 export async function authMiddleware(app: FastifyInstance): Promise<void> {
   // preParsing is the last hook before Fastify reads the body. A preHandler
   // let an anonymous caller make any protected JSON route buffer and parse up
@@ -2194,20 +2250,21 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
     if (isHealthProbe(request)) return;
 
     if (!env.AUTH_ENABLED) {
-      (request as FastifyRequest & { user?: AuthUser }).user = {
-        id: "anonymous",
-        username: "anonymous",
-        role: "admin",
-      };
+      attachAnonymousUser(request);
       return;
     }
 
     const isPublic = isPublicRoute(request.url);
+    const optional = isAuthOptional(env);
 
     const token = extractToken(request);
     if (!token) {
       // Public routes don't require a token
       if (isPublic) return;
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "Authentication required" });
     }
 
@@ -2294,6 +2351,12 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
 
       // Public routes can proceed without a valid session
       if (isPublic) return;
+      // An expired or unknown session on an optional-auth instance falls back to
+      // the anonymous user, so a stale cookie never locks the app out.
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "Session expired or invalid" });
     }
 
@@ -2301,6 +2364,10 @@ export async function authMiddleware(app: FastifyInstance): Promise<void> {
 
     if (!user) {
       if (isPublic) return;
+      if (optional) {
+        attachAnonymousUser(request);
+        return;
+      }
       return reply.status(401).send({ error: "User not found" });
     }
 

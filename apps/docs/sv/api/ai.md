@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: eb66892609f7
+i18n_output_hash: 99b356f352b6
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA upptäcks automatiskt och används av körtider som stöder det. OCR
 
 Acceleration via Intel/AMD-iGPU genom VA-API, Quick Sync eller OpenCL stöds inte för AI-inferens idag. Att mappa `/dev/dri` in i en container accelererar inte dessa Python-sidecar-verktyg om inte en CUDA-kapabel NVIDIA-GPU finns tillgänglig.
 
-19 Python-sidecar-AI-verktyg över fyra modaliteter (bild, ljud, video, dokument), plus 2 verktyg med valfria AI-funktioner. Alla modeller körs lokalt - ingen internetuppkoppling krävs efter den första nedladdningen av modellerna.
+20 Python-sidecar-AI-verktyg över fyra modaliteter (bild, ljud, video, dokument), plus 2 verktyg med valfria AI-funktioner. Alla modeller körs lokalt - ingen internetuppkoppling krävs efter den första nedladdningen av modellerna.
 
 ## Arkitektur {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ De flesta AI-verktyg kräver ett eller flera funktionspaket innan de kan köras.
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB ledigt) | LaMa inpainting/outpainting och DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB ledigt) | högkvalitativ inpainting med Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2,5 GB ledigt) | RealESRGAN, GFPGAN / CodeFormer, brusreducering | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB ledigt) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB ledigt) | pipeline för reparation av repor och restaurering | restore-photo |
 | `ocr` | ~208-234 MiB nedladdning / ~409-488 MiB installerad | 4 GiB konfigurerat effektivt minne (`fast` körs på 2 GB) | Tillval RapidOCR 3.9.1, ONNX Runtime 1.20.1 och stiftade PP-OCR-modeller | ocr, ocr-pdf (endast `balanced` och `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB ledigt) | faster-whisper tal-till-text-modeller | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Under Inställningar > AI-funktioner finns knappen **Installera alla** som köar
 
 Räkna med disken först. Tillsammans är paketen ungefär 20-25 GB installerade, och de hamnar i `/data/ai` på datavolymen i stället för i avbildningen, så de överlever `docker compose down` och att containern skapas om. Du installerar dem en gång per värd, inte en gång per uppgradering.
 
-För oövervakad provisionering där ingen kommer att klicka på något, POST:a varje paket till installationsslutpunkten med en administratörs-API-nyckel. Servern köar dem, så skicka alla åtta utan att vänta:
+För oövervakad provisionering där ingen kommer att klicka på något, POST:a varje paket till installationsslutpunkten med en administratörs-API-nyckel. Servern köar dem, så skicka alla nio utan att vänta:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 Varje anrop returnerar `202` med ett `jobId` och en `queued`-flagga: `false` för den som startar direkt, `true` för resten. Ett paket som redan är installerat returnerar `409` och kan ignoreras, vilket gör loopen körbar igen. Polla `GET /api/v1/features` för förloppet; varje paket läses som `installed` när körningen är klar.
 
 Två saker att förvänta sig. Paketet `ocr` kör en förkontroll av värdkompatibilitet och vägrar värdar under sitt signerade minimum, så det kan misslyckas medan de andra sju lyckas (se [Exakt OCR runtime installation](#accurate-ocr-runtime-installation)). Och `POST /api/v1/admin/features/reset` returnerar `409` medan en installation pågår, så en körning som är halvvägs måste bli klar eller containern måste startas om innan miljön kan rensas.
+
+`AI_PRELOAD_BUNDLES` på appcontainern köar samma installationer vid start, och `snapotter-features preload --bundles all` kör dem en gång i en körande container, båda utan adminkyckel (se [AI-verktyg](/guide/configuration#ai-tools)).
 
 ### Exakt OCR runtime installation {#accurate-ocr-runtime-installation}
 

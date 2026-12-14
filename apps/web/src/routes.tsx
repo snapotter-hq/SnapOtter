@@ -10,7 +10,7 @@ import { RouteAnnouncer } from "./components/common/route-announcer";
 import { UsageSurveyOverlay } from "./components/onboarding/usage-survey-overlay";
 import { useAuth } from "./hooks/use-auth";
 import { fetchRecentTools } from "./hooks/use-recent-tools";
-import { AUTH_GUARD_UNGATED_PATHS } from "./lib/auth-routes";
+import { isAuthGuardUngatedPath } from "./lib/auth-routes";
 
 // Lazy-load all pages so each page's JS (and its icons/deps) is only
 // downloaded when the user navigates there, shrinking the main bundle.
@@ -22,10 +22,12 @@ const ChangePasswordPage = lazy(() =>
 );
 const FilesPage = lazy(() => import("./pages/files-page").then((m) => ({ default: m.FilesPage })));
 const HomePage = lazy(() => import("./pages/home-page").then((m) => ({ default: m.HomePage })));
+const JobsPage = lazy(() => import("./pages/jobs-page").then((m) => ({ default: m.JobsPage })));
 const LoginPage = lazy(() => import("./pages/login-page").then((m) => ({ default: m.LoginPage })));
 const PrivacyPolicyPage = lazy(() =>
   import("./pages/privacy-policy-page").then((m) => ({ default: m.PrivacyPolicyPage })),
 );
+const SharePage = lazy(() => import("./pages/share-page").then((m) => ({ default: m.SharePage })));
 const EditorPage = lazy(() =>
   import("./pages/editor-page").then((m) => ({ default: m.EditorPage })),
 );
@@ -33,9 +35,12 @@ const ToolPage = lazy(() => import("./pages/tool-page").then((m) => ({ default: 
 const NotFoundPage = lazy(() =>
   import("./pages/not-found-page").then((m) => ({ default: m.NotFoundPage })),
 );
+const SignOnPhonePage = lazy(() =>
+  import("./pages/sign-on-phone-page").then((m) => ({ default: m.SignOnPhonePage })),
+);
 
 function AuthGuard({ children }: { children: ReactNode }) {
-  const { loading, authEnabled, isAuthenticated, mustChangePassword } = useAuth();
+  const { loading, authEnabled, authOptional, isAuthenticated, mustChangePassword } = useAuth();
   const location = useLocation();
 
   // Recent tools follow the account like pins (#5454). Start the sync as soon
@@ -57,7 +62,7 @@ function AuthGuard({ children }: { children: ReactNode }) {
   }
 
   // Don't guard the login or change-password pages
-  if (AUTH_GUARD_UNGATED_PATHS.has(location.pathname)) {
+  if (isAuthGuardUngatedPath(location.pathname)) {
     return <>{children}</>;
   }
 
@@ -72,7 +77,9 @@ function AuthGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (authEnabled && !isAuthenticated) {
+  // Optional auth keeps the app reachable while nobody is signed in; only a
+  // required login sends a visitor to the login page (#132).
+  if (authEnabled && !authOptional && !isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
@@ -91,6 +98,17 @@ function PageLoader() {
       <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
   );
+}
+
+/**
+ * A restricted no-login instance has no shared file library (#778), so the page
+ * itself is unreachable even from a bookmark.
+ */
+function LibraryGuard({ children }: { children: ReactNode }) {
+  const { loading, libraryEnabled } = useAuth();
+  if (loading) return <PageLoader />;
+  if (!libraryEnabled) return <Navigate to="/" replace />;
+  return <>{children}</>;
 }
 
 /**
@@ -126,7 +144,7 @@ function RootLayout() {
           <NavigationGuard />
           <MigrationBanner />
           <UsageSurveyOverlay />
-          {!AUTH_GUARD_UNGATED_PATHS.has(pathname) && <CommandPalette />}
+          {!isAuthGuardUngatedPath(pathname) && <CommandPalette />}
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
@@ -141,14 +159,36 @@ function RootLayout() {
  * test can import the same array the router uses instead of scraping App.tsx.
  */
 export const routes: RouteObject[] = [
+  // The phone's half of the sign-pdf QR handoff (#1102). Deliberately outside
+  // RootLayout so AuthGuard does not require a session it cannot have: the
+  // token in the URL is the whole capability the API accepts.
+  {
+    path: "/sign/:token",
+    element: (
+      <Suspense fallback={<PageLoader />}>
+        <SignOnPhonePage />
+      </Suspense>
+    ),
+  },
   {
     element: <RootLayout />,
     children: [
       { path: "/login", element: <LoginPage /> },
       { path: "/change-password", element: <ChangePasswordPage /> },
       { path: "/automate", element: <AutomatePage /> },
-      { path: "/files", element: <FilesPage /> },
+      {
+        path: "/files",
+        element: (
+          <LibraryGuard>
+            <FilesPage />
+          </LibraryGuard>
+        ),
+      },
       { path: "/privacy", element: <PrivacyPolicyPage /> },
+      { path: "/s/:token", element: <SharePage /> },
+      // Per-user run history (#1058). Not behind LibraryGuard: it is the
+      // caller's own jobs, and AUTH_ENABLED=false still has a user row.
+      { path: "/jobs", element: <JobsPage /> },
       { path: "/editor", element: <EditorPage /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section

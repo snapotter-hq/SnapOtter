@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -61,8 +61,15 @@ afterEach(() => {
 const presetLink = () => document.querySelector('a[href$="/heic-to-jpg"]');
 const siblingLink = () => document.querySelector('a[href$="/resize"]');
 
+function searchHome(query: string) {
+  const input = document.querySelector("[data-search-input]");
+  if (!input) throw new Error("home search input not found");
+  fireEvent.change(input, { target: { value: query } });
+}
+
 // #4462: the API drops a preset's route when its base tool is disabled (#4288),
-// so the web filters must hide the preset by the same rule.
+// so the web filters must hide the preset by the same rule. Presets no longer
+// sit in the browse grid (#5434), so the home surface that shows them is search.
 describe("home page hides presets whose base tool is disabled", () => {
   function renderHome(disabledTools: string[]) {
     useSettingsStore.setState({
@@ -79,15 +86,17 @@ describe("home page hides presets whose base tool is disabled", () => {
     );
   }
 
-  it("lists the preset when nothing is disabled", () => {
+  it("returns the preset from search when nothing is disabled", () => {
     renderHome([]);
+    searchHome("heic to jpg");
     expect(presetLink()).not.toBeNull();
   });
 
-  it("hides the preset when its base is disabled and keeps unrelated tools", () => {
+  it("hides the preset from search when its base is disabled and keeps unrelated tools", () => {
     renderHome(["convert"]);
-    expect(presetLink()).toBeNull();
     expect(siblingLink()).not.toBeNull();
+    searchHome("heic to jpg");
+    expect(presetLink()).toBeNull();
   });
 });
 

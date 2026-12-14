@@ -87,6 +87,9 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
   "change-fps": lazy(() =>
     import("./change-fps-settings").then((m) => ({ default: m.ChangeFpsControls })),
   ),
+  "interpolate-video": lazy(() =>
+    import("./interpolate-video-settings").then((m) => ({ default: m.InterpolateVideoControls })),
+  ),
   "video-color": lazy(() =>
     import("./video-color-settings").then((m) => ({ default: m.VideoColorControls })),
   ),
@@ -173,6 +176,11 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
 };
 
 const COLOR_TOOL_IDS = new Set(["adjust-colors"]);
+
+/** Whether a pipeline step for this tool has settings worth saving as a preset. */
+export function hasConfigurablePipelineSettings(toolId: string): boolean {
+  return Boolean(CONTROLS[toolId]) || COLOR_TOOL_IDS.has(toolId);
+}
 
 // ColorControls needs an extra toolId prop so it lives outside the shared map.
 const LazyColorControls = lazy(() =>

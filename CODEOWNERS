@@ -7,7 +7,7 @@
 scripts/ @snapotter-hq
 
 # Config files (protected by hooks, no external changes)
-biome.json @snapotter-hq
+biome.jsonc @snapotter-hq
 tsconfig*.json @snapotter-hq
 
 # AI sidecar (requires prior discussion)

@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { engineCrashError } from "@snapotter/shared";
+import { engineCrashError } from "@snapotter/shared/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mediaEngine = vi.hoisted(() => ({
@@ -100,7 +100,13 @@ describe("MediaInputHandler AbortSignal handling (#3709)", () => {
         scratchDir,
         signal: controller.signal,
       }),
-    ).resolves.toEqual({ buffer: input, filename: "clip.mp4", durationS: 1.5 });
+    ).resolves.toEqual({
+      buffer: input,
+      filename: "clip.mp4",
+      durationS: 1.5,
+      width: 320,
+      height: 240,
+    });
 
     expect(fsPromisesSpy.writeFile).toHaveBeenCalledWith(expect.stringMatching(/input$/), input, {
       signal: controller.signal,

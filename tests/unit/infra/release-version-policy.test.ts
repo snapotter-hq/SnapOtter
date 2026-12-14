@@ -8,6 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -248,5 +249,69 @@ describe("release version domains", () => {
     expect(ahead, `DOCKERHUB.md claims ${exact} but the repo is at ${rootPackage.version}`).toBe(
       false,
     );
+  });
+
+  it("checks an optional expected version before semantic-release tags anything", () => {
+    const workflow = readFileSync(path.resolve(root, ".github/workflows/release.yml"), "utf8");
+    const checkStep = workflow.indexOf("- name: Check expected release version");
+    const realRelease = workflow.indexOf("- name: Run semantic-release");
+
+    expect(workflow).toContain("expected_version:");
+    expect(workflow).toContain("inputs.expected_version != ''");
+    expect(checkStep, "the expected-version check step is missing").toBeGreaterThan(0);
+    expect(checkStep, "the check must run before the real semantic-release").toBeLessThan(
+      realRelease,
+    );
+    expect(workflow).toContain("node scripts/release/check-expected-version.mjs");
+    expect(
+      existsSync(path.resolve(root, "scripts/release/check-expected-version.mjs")),
+      "the expected-version script is missing",
+    ).toBe(true);
+  });
+
+  it("uses the conventionalcommits preset so feat! and fix! count as breaking", async () => {
+    const releaseConfig = JSON.parse(readFileSync(path.resolve(root, ".releaserc.json"), "utf8"));
+    const byName = (name: string) =>
+      releaseConfig.plugins.find(
+        (plugin: unknown) => (Array.isArray(plugin) ? plugin[0] : plugin) === name,
+      );
+    const analyzer = byName("@semantic-release/commit-analyzer");
+    const notes = byName("@semantic-release/release-notes-generator");
+
+    expect(analyzer?.[1]?.preset, "commit-analyzer must not fall back to angular").toBe(
+      "conventionalcommits",
+    );
+    expect(notes?.[1]?.preset, "release-notes-generator must not fall back to angular").toBe(
+      "conventionalcommits",
+    );
+    expect(
+      JSON.parse(readFileSync(path.resolve(root, "package.json"), "utf8")).devDependencies,
+      "the preset must be installed for semantic-release to load it",
+    ).toHaveProperty("conventional-changelog-conventionalcommits");
+
+    // Run the real analyzer with the real config. Angular treats feat! as no
+    // release at all; conventionalcommits has to report a major bump.
+    const { analyzeCommits } = createRequire(import.meta.url)(
+      "@semantic-release/commit-analyzer",
+    ) as {
+      analyzeCommits: (
+        pluginConfig: { preset?: string },
+        context: {
+          commits: Array<{ message: string; hash: string }>;
+          cwd: string;
+          logger: { log: () => void };
+        },
+      ) => Promise<string | null>;
+    };
+    const analyze = (message: string) =>
+      analyzeCommits(analyzer[1], {
+        commits: [{ message, hash: "a".repeat(40) }],
+        cwd: root,
+        logger: { log: () => {} },
+      });
+
+    expect(await analyze("feat!: drop node 20")).toBe("major");
+    expect(await analyze("fix!: correct the endpoint")).toBe("major");
+    expect(await analyze("feat: add a thing")).toBe("minor");
   });
 });

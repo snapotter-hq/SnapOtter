@@ -142,11 +142,14 @@ export async function seamCarve(
     if (options.blurRadius !== undefined) args.push("-blur", String(options.blurRadius));
     if (options.sobelThreshold !== undefined) args.push("-sobel", String(options.sobelThreshold));
 
-    const currentMp = (currentW * currentH) / 1_000_000;
-    const timeoutMs = resolveContentAwareTimeoutMs(
-      currentW * currentH,
-      options.timeoutPerMegapixelS,
-    );
+    // caire removes a seam at a time and recomputes its energy map each pass,
+    // so the carve gets dearer with every seam and every source pixel. The
+    // budget is documented per *source* megapixel, so use the source here:
+    // measuring the pre-resized carve underfunded a width-only request by the
+    // ratio of the two sizes (#6137).
+    const sourcePixels = width * height;
+    const sourceMp = sourcePixels / 1_000_000;
+    const timeoutMs = resolveContentAwareTimeoutMs(sourcePixels, options.timeoutPerMegapixelS);
     try {
       await execFileAsync(cairePath, args, {
         ...(timeoutMs > 0 ? { timeout: timeoutMs } : {}),
@@ -162,7 +165,7 @@ export async function seamCarve(
       if ((err as { killed?: boolean }).killed) {
         const budgetS = Math.round(timeoutMs / 1000);
         throw new SafeError(
-          `Content-aware resize timed out after ${budgetS}s on this ${currentMp.toFixed(1)} MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.`,
+          `Content-aware resize timed out after ${budgetS}s on this ${sourceMp.toFixed(1)} MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.`,
           { kind: "operational", code: "PROCESSING_TIMEOUT", statusCode: 422, cause: err },
         );
       }

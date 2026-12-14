@@ -55,7 +55,7 @@ jobs:
       aipython: ${{ steps.filter.outputs.aipython }}
       i18n: ${{ steps.filter.outputs.i18n }}
       docker: ${{ steps.filter.outputs.docker }}
-      # Whether a PR touched a surface that can move a screenshot (#1873).
+      # Whether a PR touched a surface that can move a screenshot (#6011).
       visual: ${{ steps.filter.outputs.visual }}
       # Whether the routed jobs may use the self-hosted `snapotter-fleet`
       # runners (#4965). This repo is public: only a push to main or a PR from
@@ -156,10 +156,15 @@ jobs:
                   docker/*|.dockerignore|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig.base.json|LICENSE|patches/*|apps/*/package.json|apps/*/tsconfig.json|apps/*/vite.config.ts|apps/web/index.html|apps/web/postcss.config.js|packages/*/package.json|packages/*/tsconfig.json|scripts/bake-analytics.mjs|scripts/install-image-codecs.sh|packages/ai/python/*) docker=true; break ;;
                 esac
               done
+              # `visual`: the UI and the copy it renders changed, so the
+              # committed screenshots may be stale (#6011). apps/web and the
+              # reference locale are what the home page and tool pages draw;
+              # tests/e2e and the config decide what the visual lane renders.
+              # packages/shared is left out because most of it is server-only.
               visual=false
               for f in $changed; do
                 case "$f" in
-                  apps/web/*|packages/shared/*|tests/e2e/*|playwright.config.ts) visual=true; break ;;
+                  apps/web/*|packages/shared/src/i18n/en.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
                 esac
               done
             else
@@ -358,9 +363,11 @@ jobs:
     runs-on: ${{ needs.changes.outputs.fleet == 'true' && fromJSON('["self-hosted","snapotter-fleet"]') || 'ubuntu-24.04' }}
     # Headroom for a degraded-apt-mirror day (#876, #2007). Same apt-install
     # ladder as test-unit (~34m worst case since #1971, plus up to 3m of KILL
-    # grace), plus the rest of a shard, which took up to ~8m on main. Re-derive
-    # this if the ladder's budgets change.
-    timeout-minutes: 45
+    # grace), plus the rest of a shard, which took up to ~8m on main, plus the
+    # doc-tool modules (~2m) and a cold caire build (~5m) that only the first
+    # uncached hosted run pays (#4444). Re-derive this if any of those budgets
+    # change.
+    timeout-minutes: 55
     needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
@@ -371,9 +378,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The fleet runner user has no sudo; the host carries these packages,
-      # the EXR coder, pandoc, pdfcpu and an EPS-readable ImageMagick policy
-      # already (#4965).
-      - name: Install system dependencies (image formats + docs + Fast OCR)
+      # the EXR coder, pandoc, pdfcpu, ffmpeg, caire and an EPS-readable
+      # ImageMagick policy already (#4965). The media suites and the WeasyPrint
+      # doc suites used to skip here for want of them (#4444).
+      - name: Install system dependencies (image formats + media + docs + Fast OCR)
         if: runner.environment == 'github-hosted'
         uses: ./.github/actions/apt-install
         with:
@@ -381,10 +389,13 @@ jobs:
             libheif-examples libheif-plugin-x265 libheif-plugin-libde265
             libimage-exiftool-perl libraw-bin imagemagick ghostscript
             libjxl-tools libopenjp2-tools
+            ffmpeg
             qpdf libreoffice-calc libreoffice-impress libreoffice-writer
             tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu
             tesseract-ocr-fra tesseract-ocr-spa
             tesseract-ocr-chi-sim tesseract-ocr-jpn
+            libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0
+            fonts-dejavu-core
 
       - if: runner.environment == 'github-hosted'
         uses: ./.github/actions/imagemagick-exr
@@ -428,11 +439,128 @@ jobs:
             done
             [ -n "$ok" ] || { echo "::error::could not pull $img after 5 attempts"; exit 1; }
           done
+
+      # The document suites gate on these modules through
+      # tests/helpers/python-gate.ts, which resolves <repo>/.venv/bin/python3
+      # before the system interpreter. Pins match docker/Dockerfile, and
+      # tests/unit/infra/test-image-python-modules.test.ts keeps it that way.
+      # Without them the pikepdf, weasyprint, markdown, pdf2docx, fitz and
+      # msoffcrypto suites skip here and the shard still reports green (#4444).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the production doc-tool Python modules into .venv
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --no-cache-dir \
+            numpy==1.26.4 \
+            opencv-python-headless==4.10.0.84 \
+            pikepdf==10.8.0 \
+            PyMuPDF==1.27.2.3 \
+            weasyprint==70.0 \
+            pdf2docx==0.5.13 \
+            markdown==3.10.2 \
+            msoffcrypto-tool==6.1.0 && \
+            .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
+
+      # content-aware resize shells out to caire, which no Ubuntu package ships.
+      # Build it from the same checksummed module graph docker/Dockerfile uses so
+      # the suite runs the binary users get, and cache the result: it is a CGO
+      # build of gioui.org/app and takes minutes cold. The fleet image carries
+      # caire, so only hosted runners take this path (#4444). The graphics
+      # libraries install on every hosted run, not only on a cache miss: the
+      # binary links against libEGL and friends, so a shard that restored it
+      # without them dies with "error while loading shared libraries".
+      - name: Restore the caire build
+        id: caire
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/snapotter/caire
+          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
+
+      - name: Install the caire runtime and build libraries
+        if: runner.environment == 'github-hosted'
+        uses: ./.github/actions/apt-install
+        with:
+          packages: >-
+            libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev
+            libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev
+            libxrandr-dev libxinerama-dev libxi-dev libxxf86vm-dev
+            libvulkan-dev libxfixes-dev pkg-config
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
+        with:
+          go-version: "1.27.3"
+          cache: false
+
+      - name: Build caire from the pinned module graph
+        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.cache/snapotter/caire" "$RUNNER_TEMP/caire-build"
+          cp docker/go-tools/caire/go.mod docker/go-tools/caire/go.sum "$RUNNER_TEMP/caire-build/"
+          cd "$RUNNER_TEMP/caire-build"
+          go mod download all
+          go mod verify
+          go build -trimpath -mod=readonly -o "$HOME/.cache/snapotter/caire/caire" github.com/esimov/caire/cmd/caire
+
+      - name: Save the caire build
+        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/snapotter/caire
+          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
+
+      - name: Put caire on PATH
+        run: |
+          if command -v caire >/dev/null 2>&1; then
+            echo "caire: $(command -v caire)"
+          elif [ -x "$HOME/.cache/snapotter/caire/caire" ]; then
+            echo "$HOME/.cache/snapotter/caire" >> "$GITHUB_PATH"
+          else
+            echo "::error::caire is missing: this runner carries none and the build produced none"
+            exit 1
+          fi
+
+      # A skip is not a pass. Prove every optional engine is here before the
+      # shard starts, so a host that lost one fails instead of quoting green
+      # (#4444).
+      - name: Verify the media and content-aware engines
+        run: |
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          caire -help >/dev/null
+
+      # Same guard the Docker lane and nightly run: with every REQUIRE_PYTHON_*
+      # set, a module the gate cannot import fails here instead of skipping its
+      # suites. After the pre-pull, because vitest's global setup starts the
+      # same containers.
+      - name: Check the Python gate finds the doc-tool modules
+        run: pnpm vitest run tests/unit/infra/test-image-python-modules.test.ts
+        env:
+          REQUIRE_PYTHON_FITZ: "1"
+          REQUIRE_PYTHON_PIKEPDF: "1"
+          REQUIRE_PYTHON_PDF2DOCX: "1"
+          REQUIRE_PYTHON_WEASYPRINT: "1"
+          REQUIRE_PYTHON_MARKDOWN: "1"
+          REQUIRE_PYTHON_MSOFFCRYPTO: "1"
+
       - run: pnpm vitest run tests/integration/ --reporter=verbose --shard=${{ matrix.shard }}/6
         env:
           # A fleet runner is long-lived and shared, so a cancelled run would
           # leak its Postgres and Redis containers without the reaper (#4965).
           TESTCONTAINERS_RYUK_DISABLED: ${{ runner.environment == 'github-hosted' && 'true' || 'false' }}
+          # caire's budget is max(120s, 20s per source megapixel). The 12 MP
+          # stress fixture is a width-only carve that takes ~81s on the fleet
+          # host and more than the 120s floor on a 4-vCPU hosted runner, where
+          # the job then retries and never settles inside the test's window
+          # (#4444). 20s per *source* megapixel lifts that budget to 240s, the
+          # same ceiling the old 80s-per-carved-megapixel value produced, so
+          # the carve finishes on slow hardware inside the test's 270s window
+          # (#6137). Small images stay on the 120s floor.
+          CONTENT_AWARE_TIMEOUT_S_PER_MP: "20"
 
   test-integration-result:
     # Single gate job for branch protection so changing the shard count (or
@@ -648,9 +776,9 @@ jobs:
       # and still fits the fleet runners' 7 GB cgroup cap (#4965).
       NODE_OPTIONS: --max-old-space-size=6144
     # vitepress build renders ~3,800 pages and then runs Pagefind over them,
-    # which the config allows up to 10 minutes for on a loaded machine. The
-    # extra 10 is degraded-apt-mirror headroom (#876).
-    timeout-minutes: 40
+    # which the config allows up to 30 minutes for on a loaded machine. The
+    # extra 20 is suite runtime and degraded-apt-mirror headroom (#876).
+    timeout-minutes: 50
     needs: changes
     if: needs.changes.outputs.docs == 'true'
     steps:
@@ -683,14 +811,17 @@ jobs:
           path: test-results/e2e-runs/e2e-docs/docs/playwright-report/
           retention-days: 7
 
-  # Non-required visual comparison on a PR that can move a screenshot (#1873).
-  # It runs on ubuntu-latest because that is where the committed linux baselines
-  # were rendered; the fleet's Ubuntu release draws fonts differently and fails
-  # every shot. Same two lanes as nightly.yml's e2e-visual.
+  # Non-required visual comparison on a PR that can move a screenshot (#6011).
+  # It runs on ubuntu-24.04 because that is where the committed linux baselines
+  # were rendered; another Ubuntu release draws fonts differently and fails
+  # every shot. ubuntu-latest is now 26.04, where playwright install-deps also
+  # fails (#5958). Desktop only, unlike nightly.yml's e2e-visual: the desktop
+  # lane is what went stale on PRs (#6011) and it keeps this check short enough
+  # to sit in a PR's wait. The device lanes stay nightly-only.
   e2e-visual-pr:
     name: E2E Visual Comparison (PR)
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'
     env:
@@ -740,30 +871,20 @@ jobs:
         env:
           PW_WORKERS: "2"
           PLAYWRIGHT_RUN_ID: visual-desktop
-      - name: Compare device screenshots
-        id: device
-        if: ${{ !cancelled() }}
-        run: pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests
-        env:
-          PW_WORKERS: "2"
-          PLAYWRIGHT_RUN_ID: visual-device
       - name: Upload diff report on failure
-        if: ${{ !cancelled() && (steps.desktop.outcome == 'failure' || steps.device.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.desktop.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: |
             test-results/e2e-runs/visual-desktop/playwright-report/
-            test-results/e2e-runs/visual-device/playwright-report/
             test-results/e2e-runs/visual-desktop/playwright-output/
-            test-results/e2e-runs/visual-device/playwright-output/
           if-no-files-found: error
           retention-days: 14
       - name: Summarize
         if: ${{ !cancelled() }}
         env:
           DESKTOP: ${{ steps.desktop.outcome }}
-          DEVICE: ${{ steps.device.outcome }}
           REPO: ${{ github.repository }}
           REF: ${{ github.head_ref }}
         run: |
@@ -773,9 +894,8 @@ jobs:
             echo "| Lane | Result |"
             echo "| --- | --- |"
             echo "| Desktop (chromium-visual) | $DESKTOP |"
-            echo "| Devices (mobile-chromium, tablet-chromium @visual) | $DEVICE |"
             echo
-            if [ "$DESKTOP" != success ] || [ "$DEVICE" != success ]; then
+            if [ "$DESKTOP" != success ]; then
               echo "A screenshot no longer matches its committed linux baseline, or has none. The \`$ARTIFACT_NAME\` artifact holds the Playwright report with the expected, actual and diff image for each failing shot (open it with \`pnpm exec playwright show-report <dir>\`)."
               echo
             fi
@@ -783,6 +903,11 @@ jobs:
             echo
             echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). See the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`)."
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DESKTOP" != success ]; then
+            # An annotation rides along with the failed check run, so the fix
+            # shows up on the PR itself and not only on the run's summary tab.
+            echo "::error title=Visual baselines are stale::A screenshot differs from its linux baseline. If the change is intended, run: gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all, then commit the regenerated PNGs to this branch. Otherwise the diff is the regression."
+          fi
 
   pip-audit:
     name: Python Dependency Audit
@@ -958,7 +1083,8 @@ jobs:
             Pillow==13.0.0 \
             numpy==1.26.4 \
             opencv-python-headless==4.10.0.84 \
-            huggingface-hub==0.36.2
+            huggingface-hub==0.36.2 \
+            PyMuPDF==1.27.2.3
 
       - name: Run the Python sidecar suites
         # REQUIRE_PYTHON_TEST_DEPS turns a skip for a missing module into a

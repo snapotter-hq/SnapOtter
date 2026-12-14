@@ -2,6 +2,7 @@ import { cpuFitDimensions, cpuFitRefuses } from "@snapotter/shared";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -303,6 +304,7 @@ export function UpscaleSettings() {
     resultPayload,
   } = useToolProcessor("upscale");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("upscale", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -317,7 +319,7 @@ export function UpscaleSettings() {
 
   return (
     <div className="space-y-4">
-      <UpscaleControls onChange={setSettings} />
+      <UpscaleControls key={applyKey} settings={settings} onChange={setSettings} />
 
       <UpscaleCpuFitHint
         width={dimensions?.width ?? null}

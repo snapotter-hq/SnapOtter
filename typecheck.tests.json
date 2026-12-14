@@ -16,6 +16,7 @@
       "@snapotter/media-engine": ["packages/media-engine/src/index.ts"],
       "@snapotter/doc-engine": ["packages/doc-engine/src/index.ts"],
       "@snapotter/ai": ["packages/ai/src/index.ts"],
+      "@test/fflate": ["apps/api/node_modules/fflate"],
       "@aws-sdk/client-s3": ["packages/enterprise/node_modules/@aws-sdk/client-s3"],
       "*": ["apps/api/node_modules/@types/*", "apps/api/node_modules/*"]
     }
@@ -38,6 +39,7 @@
     "tests/unit/*.mts",
     "tests/unit/ai/**/*",
     "tests/unit/api/**/*",
+    "tests/unit/cli/**/*",
     "tests/unit/docs/**/*",
     "tests/unit/features/**/*",
     "tests/unit/fixtures/**/*",

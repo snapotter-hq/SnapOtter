@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: d3ef721fcf07
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: c8beb640334f
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Przed tą zmianą worker, który kończył się błędem 4xx, zachowywał tylko 
 | `MFA_EXPIRED` | 401 | Wyzwanie MFA lub rejestracji wygasło albo nie pasuje. | Rozpocząć logowanie od nowa. |
 | `MFA_NOT_CONFIGURED` | 401 | Konto nie ma sekretu TOTP, więc nie można sprawdzić kodu. | Zarejestrować MFA przed zalogowaniem za pomocą kodu. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA jest już aktywne na koncie. | Nie rejestrować ponownie. |
+| `NO_PHOTOS_FOUND` | 400 | Na stronie nie wykryto osobnych zdjęć. | Zmniejsz próg tła lub minimalny rozmiar zdjęcia i spróbuj ponownie. |
 | `NO_PENDING_ENROLLMENT` | 400 | Potwierdzenie rejestracji nadeszło bez oczekującej rejestracji. | Najpierw wywołać endpoint rejestracji. |
 | `MFA_NOT_ENABLED` | 400 | Akcja wymaga włączonego MFA, a dla tego użytkownika jest wyłączone. | Pominąć akcję lub najpierw włączyć MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Zapisanego sekretu TOTP nie można odszyfrować. | Działanie operatora. Zwykle oznacza to, że klucz szyfrowania się zmienił. Sprawdzić `DATA_ENCRYPTION_KEY` i `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice lub pandoc nie mogły otworzyć dokumentu. Może być uszkodzony, chroniony hasłem lub w innym formacie, niż wskazuje rozszerzenie. | Sprawdzić, czy plik otwiera się w aplikacji biurowej, a następnie wysłać go ponownie. |
 | `PDF_DAMAGED` | 400 | Silnik PDF wykrył uszkodzoną strukturę dokumentu. | Przepuścić plik przez Repair PDF, a następnie spróbować ponownie. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF jest zaszyfrowany i to narzędzie nie może go otworzyć. | Najpierw odblokować go za pomocą Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Plik Office jest zaszyfrowany, a hasła nie podano. | Wpisz hasło używane do otwarcia pliku i spróbuj ponownie. |
+| `NOT_OFFICE_PACKAGE` | 400 | Plik nie jest prawidłowym pakietem .xlsx, .docx lub .pptx albo jego wpisy są uszkodzone. | Sprawdź, czy plik otwiera się w aplikacji Office, zachowaj oryginalne rozszerzenie i wyślij go ponownie. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Pakiet Office przekracza limit 512 MB po rozpakowaniu. | Wyślij mniejszy plik lub usuń osadzone multimedia i spróbuj ponownie. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Schemat szyfrowania tego pliku Office nie jest obsługiwany. | Zapisz go ponownie jako nowoczesny .xlsx, .docx lub .pptx w aplikacji Office, a następnie spróbuj ponownie. |
 | `NO_AUDIO_TRACK` | 400 | Plik nie ma strumienia audio, którego mogłoby użyć narzędzie audio. | Wysłać plik z dźwiękiem. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg nie mógł odczytać audio ani wideo: nie znalazł pakietów, parametrów kodeka, atomu `moov` ani danych, które potrafi sparsować. | Sprawdzić, czy plik odtwarza się w odtwarzaczu multimediów, lub wyeksportować go ponownie, a następnie spróbować ponownie. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Nie udało się odczytać liczby klatek źródła, więc nie można było wyznaczyć mnożnika. | Wybierz docelową liczbę klatek zamiast mnożnika albo wyeksportuj klip ponownie z czytelną liczbą klatek. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Nie udało się odczytać długości dźwięku, więc nie można zaplanować docelowego rozmiaru pliku. | Użyj zamiast tego trybu bitrate albo wyeksportuj plik ponownie i spróbuj jeszcze raz. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Zażądano docelowego rozmiaru dla formatu wyjściowego, którego rozmiar pliku nie zależy od bitrate: Vorbis jest tutaj VBR, a FLAC i WAV są bezstratne. | Wybierz wyjście MP3 lub M4A albo przełącz na tryb bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Cel jest mniejszy niż to, co dźwięk może osiągnąć przy najniższym obsługiwanym bitrate. | Wybierz większy cel albo najpierw przytnij klip. |
@@ -196,7 +202,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 
 | `code` | Status | Znaczenie | Co zrobić |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików lub przywrócenie usuniętego pliku przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
 | `INVALID_STORED_NAME` | 400 | Serwer odrzucił zapisaną nazwę pliku. | Wgrać plik ponownie. |
 
 ## Pamięć masowa {#storage-codes}

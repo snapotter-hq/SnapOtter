@@ -1,8 +1,8 @@
 ---
 description: "Trích xuất bảng trong PDF sang sổ làm việc Excel hoặc tệp CSV."
-i18n_source_hash: df87f3f5b1dc
+i18n_source_hash: 1f892d38c233
 i18n_provenance: machine
-i18n_output_hash: 402a7669a948
+i18n_output_hash: 619b3fdbb483
 i18n_hash_version: 2
 ---
 
@@ -53,5 +53,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - Đây là công cụ chạy lâu: một tệp trả về `202` kèm `jobId`, và tiến trình được truyền từ `/api/v1/jobs/{jobId}/progress`.
 - Việc phát hiện bảng đọc các đường kẻ mà PDF vẽ quanh ô. Bảng chỉ phân cách bằng khoảng trắng có thể trả về với ô bị gộp hoặc tách, hoặc không trả về gì; chế độ `text` là phương án dự phòng trung thực cho những trang đó. OCR không thuộc công cụ này, nên trang quét phải qua [PDF OCR](./ocr-pdf) trước.
 - Các ô được ghi dưới dạng văn bản, nên số 0 ở đầu và số tài khoản dài vẫn giữ nguyên. Sau khi mở tệp, Excel có thể đề nghị chuyển các ô trông như số.
+- Với đầu ra `csv`, ô bắt đầu bằng `=`, `+`, `-` hoặc `@` được ghi kèm dấu nháy đơn ở đầu, để Excel và LibreOffice hiển thị nó dưới dạng văn bản thay vì chạy như công thức. Các số thông thường như `-3` được giữ nguyên. Đầu ra `xlsx` vốn đã lưu mọi ô dưới dạng văn bản.
 - Chỉ những trang có lớp văn bản và bảng phát hiện được mới thành trang tính. Khi mọi trang đều là bản quét, yêu cầu thất bại với `NO_TEXT_LAYER` 422 kèm gợi ý OCR; khi các trang có văn bản nhưng không có bảng kẻ đường, yêu cầu thất bại với 422 nêu chế độ `text`. Các trang bị bỏ qua trong tài liệu hỗn hợp được đếm trong trường `scannedPages`.
 - Các trường `sheets`, `tables` và `pages` trong phản hồi cho biết đã trích xuất được bao nhiêu.

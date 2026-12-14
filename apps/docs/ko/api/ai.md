@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 10fdcf45b538
+i18n_output_hash: f73bfdc17cec
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA 는 이를 지원하는 런타임에서 자동 감지되고 사용�
 
 VA-API, Quick Sync, OpenCL을 통한 Intel/AMD iGPU 가속은 현재 AI 추론에 지원되지 않는다. CUDA를 지원하는 NVIDIA GPU가 없는 한, 컨테이너에 `/dev/dri`를 매핑해도 이러한 Python 사이드카 도구는 가속되지 않는다.
 
-네 가지 모달리티(이미지, 오디오, 비디오, 문서)에 걸쳐 19개의 Python 사이드카 AI 도구가 있으며, 여기에 선택적 AI 기능을 갖춘 2개의 도구가 추가된다. 모든 모델은 로컬에서 실행되며, 최초 모델 다운로드 이후에는 인터넷이 필요하지 않다.
+네 가지 모달리티(이미지, 오디오, 비디오, 문서)에 걸쳐 20개의 Python 사이드카 AI 도구가 있으며, 여기에 선택적 AI 기능을 갖춘 2개의 도구가 추가된다. 모든 모델은 로컬에서 실행되며, 최초 모델 다운로드 이후에는 인터넷이 필요하지 않다.
 
 ## 아키텍처 {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (여유 메모리 ~2 GB) | LaMa 인페인팅/아웃페인팅 및 DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (여유 메모리 ~6 GB) | Stable Diffusion 1.5 고품질 인페인팅 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (여유 메모리 ~2.5 GB) | RealESRGAN, GFPGAN / CodeFormer, 노이즈 제거 | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (여유 메모리 ~3 GB) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (여유 메모리 ~3 GB) | 스크래치 복구 및 복원 파이프라인 | restore-photo |
 | `ocr` | ~208-234 MiB 다운로드 / ~409-488 MiB 설치됨 | 구성된 유효 메모리 4 GiB (`fast`는 2 GB에서 실행) | 옵션 RapidOCR 3.9.1, ONNX Runtime 1.20.1 및 고정형 PP-OCR 모델 | ocr, ocr-pdf(`balanced` 및 `best`에만 해당) |
 | `transcription` | 800-900 MB | 4 GB RAM (여유 메모리 ~2 GB) | faster-whisper 음성-텍스트 변환 모델 | transcribe-audio, auto-subtitles |
@@ -89,12 +91,13 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 
 디스크 공간을 먼저 확보하세요. 번들을 모두 합치면 설치 후 대략 20-25 GB이며, 이미지가 아닌 데이터 볼륨의 `/data/ai`에 저장되므로 `docker compose down`과 컨테이너 재생성 후에도 유지됩니다. 업그레이드할 때마다가 아니라 호스트당 한 번만 설치하면 됩니다.
 
-아무도 클릭하지 않는 무인 프로비저닝 환경이라면 관리자 API 키와 함께 각 번들을 설치 엔드포인트로 POST하세요. 서버가 대기열에 추가하므로 여덟 개를 기다리지 않고 모두 보내면 됩니다:
+아무도 클릭하지 않는 무인 프로비저닝 환경이라면 관리자 API 키와 함께 각 번들을 설치 엔드포인트로 POST하세요. 서버가 대기열에 추가하므로 아홉 개를 기다리지 않고 모두 보내면 됩니다:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +106,8 @@ done
 각 호출은 `202`를 반환하며 `jobId`와 `queued` 플래그를 담습니다. 즉시 시작되는 번들은 `false`, 나머지는 `true`입니다. 이미 설치된 번들은 `409`를 반환하며 무시해도 안전하므로 이 루프는 다시 실행할 수 있습니다. 진행 상황은 `GET /api/v1/features`를 폴링해 확인하며, 실행이 끝나면 모든 번들이 `installed`로 표시됩니다.
 
 예상할 점이 두 가지 있습니다. `ocr` 번들은 호스트 호환성 사전 검사를 실행하고 서명된 최소 사양에 미달하는 호스트를 거부하므로, 나머지 일곱 개가 성공해도 실패할 수 있습니다([정확한 OCR 런타임 설치](#accurate-ocr-runtime-installation) 참고). 그리고 설치가 진행 중인 동안에는 `POST /api/v1/admin/features/reset`가 `409`를 반환하므로, 진행 중인 실행이 끝나거나 컨테이너를 재시작한 뒤에야 환경을 초기화할 수 있습니다.
+
+앱 컨테이너의 `AI_PRELOAD_BUNDLES`는 부팅 시 같은 설치를 대기열에 넣고, `snapotter-features preload --bundles all`은 실행 중인 컨테이너에서 한 번 실행합니다. 둘 다 관리자 키가 필요 없습니다([AI 도구](/guide/configuration#ai-tools) 참고).
 
 ### 정확한 OCR 런타임 설치 {#accurate-ocr-runtime-installation}
 

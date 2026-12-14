@@ -1,9 +1,9 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_hash_version: 2
-i18n_output_hash: 6cefb57ec50b
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: bf1c7ce1d3c5
+i18n_hash_version: 2
 ---
 
 # Довідник REST API {#rest-api-reference}
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Коли для користувача ввімкнено MFA, `POST /api/auth/login` повертає `{"requiresMfa":true,"mfaToken":"..."}` замість токена сесії. Надішліть цей `mfaToken` разом із кодом TOTP або кодом відновлення на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` повертає `authEnabled` і `ssoEnforced` на кожному екземплярі. OIDC додає `oidcEnabled`, `oidcProviderName` (null, якщо не задано) і `oidcLoginUrl` лише коли OIDC увімкнено. SAML додає `samlEnabled`, `samlProviderName` і `samlLoginUrl` лише коли SAML увімкнено й ліцензовано. `defaultCredentialsActive` присутній лише коли автентифікацію ввімкнено. `ssoEnforced` залишається false, якщо екземпляр не ліцензовано для примусового SSO.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. У режимі лише SSO `authMode` дорівнює `sso`, а `breakGlassActive` показує, чи відкрито обмежене в часі локальне вікно відновлення.
 
 ### Дозволи {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `resize` | Зміна розміру | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID полотен для соцмереж), `background` (hex-колір заливки для contain) |
+| `resize` | Зміна розміру | `width`, `height` (пікселі або фізичний розмір, коли `unit` дорівнює `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, типово 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID полотен для соцмереж), `background` (hex-колір заливки для contain) |
 | `crop` | Обрізання | `left`, `top`, `width`, `height`, `unit` (px/percent) |
 | `document-scanner` | Сканувати документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Обертання і віддзеркалення | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; лише PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF залишаються чорними) |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | Покращення зображення | На основі аналізу | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Покращення облич | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI-розфарбовування | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Видалення шуму | Багаторівневе шумозаглушення | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Видалення ефекту червоних очей | Орієнтири обличчя + аналіз кольору | `sensitivity`, `strength` |
 | `restore-photo` | Реставрація фото | Багатокроковий конвеєр | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | Колаж / Сітка | `template`, `gap`, `backgroundColor`, `borderRadius` - багатофайловий |
 | `stitch` | Зшивання / Об'єднання | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - багатофайловий |
 | `split` | Розділення зображення | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Видобути фотографії | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Рамка й обрамлення | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Прикрашання скріншота | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Кругле обрізання | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | Обрізання відео за краями | `width`, `height`, `x`, `y` |
 | `rotate-video` | Обертання відео | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Зміна FPS | `fps` (1-120) |
+| `interpolate-video` | Інтерполяція відео | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Колір відео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Швидкість відео | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Реверс відео | - (типово макс. 5 хвилин; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | ID інструмента | Назва | Ключові налаштування |
 |---------|------|-------------|
-| `convert-audio` | Конвертація аудіо | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Конвертація аудіо | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Обрізання аудіо | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулювання гучності | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормалізація звуку | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | Розділення аудіо | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Створення рінгтона | `startS`, `durationS` (1-30) |
 | `waveform-image` | Зображення хвилі | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Хвильова форма в аудіо | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Метадані аудіо | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Транскрибування аудіо (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | Конвертація електронної таблиці | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel у PDF | - |
 | `word-to-pdf` | Word у PDF | - |
+| `unlock-office` | Розблокувати файл Office | `password` (необов'язково) |
 | `powerpoint-to-pdf` | PowerPoint у PDF | - |
 | `html-to-pdf` | HTML у PDF | - (віддалені ресурси вимкнено) |
+| `docx-to-markdown` | Word у Markdown | - (ZIP, якщо в документі є зображення) |
 | `markdown-to-docx` | Markdown у Word | - |
 | `markdown-to-html` | Markdown у HTML | - |
 | `markdown-to-pdf` | Markdown у PDF | - (віддалені ресурси вимкнено) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Коли пакетне завдання скасовують після завершення частини файлів, воркер пакує готові файли й закриває потік термінальним кадром `status: "completed"`, який несе частковий ZIP у `result`. Те саме завдання читається як `status: "canceled"` через `GET /api/v1/jobs/:jobId`. Ця розбіжність навмисна: потік повторно використовує лексику completed, щоб клієнти, які чекають на термінальний результат, усе одно завантажили те, що вже створено, а ендпоінт завдань залишається єдиним місцем, де скасований пакет відрізняється від повністю виконаного. Сприймайте кадр `completed` як «готово, завантажте `result`, якщо він є», а не як «усі файли завершено».
+
 Ви можете запросити скасування поставленого в чергу або запущеного завдання за допомогою `POST /api/v1/jobs/:jobId/cancel`. Відповідь: `{"canceled":true|false}`.
 
 ### Статус завдання {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. Невдале завдання містить `error.message` і, якщо він є, `error.code`. Скасоване завдання все одно може містити частковий `result`, наприклад ZIP із завершеними файлами, тож читайте `result` щоразу, коли він присутній.
+`status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. Невдале завдання містить `error.message` і, якщо він є, `error.code`. Скасоване завдання все одно може містити частковий `result`, наприклад ZIP із завершеними файлами, тож читайте `result` щоразу, коли він присутній. Потік прогресу повідомляє про те саме завдання як `status: "completed"` з тим самим `result` (див. [Відстеження прогресу](#progress-tracking)), тому читайте `status` тут, а не з потоку, коли потрібно дізнатися, чи пакетне завдання скасовано.
+
+## Передача підпису {#signature-handoff}
+
+Інструмент `sign-pdf` може отримати підпис із телефону. Створіть сеанс передачі для завдання підпису, відтворіть `/sign/<token>` як QR-код і опитуйте, доки телефон не завантажить PNG. Для маршрутів робочого столу потрібен маркер сеансу; два публічні маршрути приймають лише маркер передачі.
+
+| Метод | Шлях | Доступ | Опис |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Автентиф. | Create a session from a `jobId`. Повертає ідентифікатор сеансу, маркер, мобільний шлях і термін дії з `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Автентиф. | Перевірте сеанс. Повертає статус `pending` або `ready` з підписом. Лише автор, який перевіряє ту саму роботу, може її прочитати. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публічний | Телефон перевіряє посилання. Повертає статус `pending` або `used` і термін дії. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Публічний | Завантажте один підпис у форматі PNG до 1 Мб. Повертає `{"ok":true}`. |
+
+Маркер це вся можливість, яку отримує телефон. Він дійсний один раз, термін дії закінчується через п’ять хвилин і не стосується документів, рядків завдань або даних користувача. Посилання приймає одне завантаження; перше опитування, яке знаходить підпис, споживає його. `404` означає, що посилання ніколи не існувало, `409` означає, що воно вже використовувалося, а `410` означає, що воно втратило чинність. Завантаження без формату PNG отримує `415`, відсутнє або недійсне зображення отримує `400`, а завантаження понад 1 МБ отримує `413`. Ці маршрути не встановлюють обмеження швидкості для кожного маршруту; глобальний обмежувач все ще застосовується.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Бібліотека файлів {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | Отримати мініатюру JPEG 300px |
 | `DELETE` | `/api/v1/files` | Масове видалення файлів та їхніх ланцюжків версій (тіло: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Завантажити кілька файлів одним ZIP (тіло: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Відновити видалені файли та їхні ланцюжки версій протягом години після видалення (тіло: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Отримати віддалені URL у робочу область для імпорту на основі URL |
 | `POST` | `/api/v1/preview` | Згенерувати сумісний з браузером попередній перегляд WebP (для форматів HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Передати кешований або згенерований сумісний з браузером попередній перегляд для збереженого PDF, офісного документа, відео чи аудіофайлу |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | Завантажити оброблений файл з робочої області |
 
 Щоб автоматично зберегти результат інструмента в бібліотеку, включіть `fileId` як поле multipart-форми, що посилається на наявний файл бібліотеки. Оброблений результат буде збережено як нову версію.
+
+## Обмін результатами {#result-sharing}
+
+Готовим результатом інструменту можна поділитися за допомогою загальнодоступного посилання. Посилання відкриває сторінку `/s/<token>`, яка не має оболонки програми та не потребує облікового запису: маркер в URL-адресі є єдиним обліковим даним. Токени, це 43-символьні значення base64url, які повертаються один раз під час створення та зберігаються як дайджести SHA-256, тому прочитана база даних не може відтворити посилання.
+
+| Метод | Шлях | Доступ | Опис |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Автентиф. | Створіть посилання для одного завершеного виводу, яким володіє абонент. Тіло `{jobId,filename,expiresIn,password?}`; `201` повертає `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Автентиф. | Відкликати посилання. Відкликане посилання негайно припиняє роботу |
+| `GET` | `/api/v1/shares/:token` | Публічний | Вирішіть метадані або `{requiresPassword,expiresAt}`, поки посилання не буде розблоковано |
+| `POST` | `/api/v1/shares/:token/unlock` | Публічний | Перевірте пароль і встановіть щогодинний дозвіл браузера |
+| `GET` | `/api/v1/shares/:token/content` | Публічний | Потік байтів для попереднього перегляду. Растрові зображення вбудовані, інші типи примусово вкладені |
+| `GET` | `/api/v1/shares/:token/download` | Публічний | Потік байтів як вкладення |
+
+`expiresIn`, це `1h`, `24h` або `7d`. Термін дії ніколи не перевищує терміну зберігання результату, і `clamped: true` каже, що термін його скоротив. Додатковий пароль становить від 4 до 128 символів. П'ять неправильних спроб блокують посилання на п'ятнадцять хвилин і відповідають на `429` `Retry-After`; правильний пароль встановлює погодинний грант, обмежений закінченням терміну дії посилання.
+
+Create відповідає `404`, коли завдання, вивід або залишок утримання зникає, і `403`, коли спільний доступ вимкнено. Це відбувається в екземплярі, кожен відвідувач якого є тим самим обмеженим анонімним користувачем (#778), і в екземплярах з необов’язковою автентифікацією, доки хтось не ввійде (#132). Усі невідомі, відкликані, прострочені та переміщені посилання відповідають `404`, ніколи не мають іншого статусу, який би підтверджував існування маркера. Захищене паролем посилання відповідає `401` з маршрутів вмісту та завантаження, доки `unlock` не вдасться. `unlock` відповідає `401` за неправильний пароль, `400` за неправильне тіло та `404` за мертве посилання. Revoke відповідає `404` за відсутнє або чуже посилання.
+
+Метадані, вміст і маршрути завантаження надсилають `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` та `X-Robots-Tag: noindex, nofollow`. Сторінка `/s/<token>` також встановлює мета-теги `robots` і `referrer`. Обмеження швидкості для кожного маршруту не встановлено, тому застосовується глобальний обмежувач.
+
 
 ## Керування API-ключами {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Отримати уподобання поточного користувача як `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Вставити або оновити один чи кілька ключів уподобань для поточного користувача |
+
+## Збережені стилі інструментів {#saved-tool-presets}
+
+Попередній набір, це один іменований об’єкт налаштувань для одного інструменту, який має область дії, як бібліотека файлів: користувачі бачать і змінюють власні рядки, а `files:all` досягає кожного власника. Сторінка інструменту зберігає свої налаштування та завантажує їх назад у ту саму форму, тому `settings`, це той самий об’єкт JSON, який приймає запит інструмента. Він обмежений 16 Кб.
+
+| Метод | Шлях | Доступ | Опис |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Автентиф. | Список попередніх налаштувань користувача для одного інструменту, спочатку найновіші |
+| `POST` | `/api/v1/tool-presets` | Автентиф. | Збережіть `{toolId,name,settings}` і поверніть `{preset}` за допомогою `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Автентиф. | Перейменуйте стиль, замініть його налаштування або обидва |
+| `DELETE` | `/api/v1/tool-presets/:id` | Автентиф. | Видалити стиль і повернути `{ok:true}` |
+
+Імена є унікальними для кожного користувача та інструменту; дублікат відповідає на `409` `CONFLICT`. Відсутній, чужий або вже видалений стиль відповідає `404` `NOT_FOUND`, ніколи не `403`. Перевірка відхиляє невідомий ідентифікатор інструменту, порожнє ім’я або ім’я, що містить понад 80 символів, а також корисне навантаження налаштувань, що не є об’єктом або перевищує 16 КБ, із `400` та `VALIDATION_ERROR`. Ці маршрути використовують глобальний обмежувач і не встановлюють обмеження для кожного маршруту.
+
 
 ## Ролі {#roles}
 

@@ -349,6 +349,59 @@ describe("demo mock API", () => {
     };
     expect(list.files.some((f) => f.id === "file_assets")).toBe(false);
   });
+
+  it("saves, lists, renames, and deletes tool presets for the session", async () => {
+    const created = matchDemoRoute(
+      "/api/v1/tool-presets",
+      "POST",
+      JSON.stringify({
+        toolId: "resize",
+        name: "Demo preset",
+        settings: { width: 1200, height: 630 },
+      }),
+    );
+    expect(created?.status).toBe(201);
+    const { preset } = (await readJson(created as Response)) as {
+      preset: { id: string; name: string; settings: Record<string, unknown> };
+    };
+    expect(preset.settings).toEqual({ width: 1200, height: 630 });
+
+    const listed = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(listed.presets.some((row) => row.id === preset.id)).toBe(true);
+
+    const renamed = (await readJson(
+      matchDemoRoute(
+        `/api/v1/tool-presets/${preset.id}`,
+        "PATCH",
+        JSON.stringify({ name: "Renamed in demo" }),
+      ) as Response,
+    )) as { preset: { name: string } };
+    expect(renamed.preset.name).toBe("Renamed in demo");
+
+    const deleted = matchDemoRoute(`/api/v1/tool-presets/${preset.id}`, "DELETE");
+    expect(deleted?.status).toBe(200);
+    const after = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(after.presets.some((row) => row.id === preset.id)).toBe(false);
+  });
+
+  it("restores what the last delete removed so the Undo toast works (#5436)", async () => {
+    matchDemoRoute("/api/v1/files", "DELETE", JSON.stringify({ ids: ["file_mockup"] }));
+    const restored = matchDemoRoute(
+      "/api/v1/files/restore",
+      "POST",
+      JSON.stringify({ ids: ["file_mockup"] }),
+    );
+    expect(restored?.status).toBe(200);
+    expect(((await readJson(restored as Response)) as { restored: number }).restored).toBe(1);
+    const list = (await readJson(matchDemoRoute("/api/v1/files", "GET") as Response)) as {
+      files: Array<{ id: string }>;
+    };
+    expect(list.files.some((f) => f.id === "file_mockup")).toBe(true);
+  });
 });
 
 /**

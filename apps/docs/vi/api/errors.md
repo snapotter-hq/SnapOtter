@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 37b1d6b3a309
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 0ae83853e2a9
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Trước thay đổi này, worker thất bại với lỗi 4xx chỉ giữ lại
 | `MFA_EXPIRED` | 401 | Thử thách MFA hoặc đăng ký đã hết hạn hoặc không khớp. | Bắt đầu đăng nhập lại. |
 | `MFA_NOT_CONFIGURED` | 401 | Tài khoản không có khóa bí mật TOTP, nên không thể kiểm tra mã. | Đăng ký MFA trước khi đăng nhập bằng mã. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA đã được kích hoạt trên tài khoản. | Không đăng ký lại. |
+| `NO_PHOTOS_FOUND` | 400 | Không phát hiện ảnh riêng nào trên trang. | Giảm ngưỡng nền hoặc kích thước ảnh tối thiểu rồi thử lại. |
 | `NO_PENDING_ENROLLMENT` | 400 | Một xác nhận đăng ký đến mà không có đăng ký nào đang chờ. | Hãy gọi endpoint đăng ký trước. |
 | `MFA_NOT_ENABLED` | 400 | Thao tác cần MFA đang bật, nhưng người dùng này đang tắt. | Bỏ qua thao tác, hoặc bật MFA trước. |
 | `MFA_DECRYPTION_FAILED` | 500 | Không thể giải mã khóa bí mật TOTP đã lưu. | Cần nhà vận hành xử lý. Thường điều này có nghĩa là khóa mã hóa đã thay đổi. Kiểm tra `DATA_ENCRYPTION_KEY` và `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice hoặc pandoc không mở được tài liệu. Tài liệu có thể bị hỏng, được bảo vệ bằng mật khẩu, hoặc không đúng định dạng như phần mở rộng cho biết. | Kiểm tra tệp mở được trong ứng dụng văn phòng, rồi gửi lại. |
 | `PDF_DAMAGED` | 400 | Engine PDF phát hiện cấu trúc tài liệu bị hỏng. | Chạy tệp qua Repair PDF, rồi thử lại. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |
+| `PASSWORD_REQUIRED` | 400 | Tệp Office được mã hóa nhưng không có mật khẩu nào được cung cấp. | Nhập mật khẩu dùng để mở tệp rồi thử lại. |
+| `NOT_OFFICE_PACKAGE` | 400 | Tệp không phải là gói .xlsx, .docx hoặc .pptx hợp lệ, hoặc các mục bên trong bị hỏng. | Kiểm tra tệp mở được trong ứng dụng Office, giữ nguyên phần mở rộng gốc rồi tải lên lại. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Gói Office vượt quá giới hạn 512 MB khi giải nén. | Gửi tệp nhỏ hơn, hoặc xóa phương tiện nhúng rồi thử lại. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Lược đồ mã hóa của tệp Office này không được hỗ trợ. | Lưu lại dưới dạng .xlsx, .docx hoặc .pptx hiện đại trong ứng dụng Office rồi thử lại. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Không đọc được tốc độ khung hình nguồn nên không thể xác định hệ số nhân. | Chọn tốc độ đích thay vì hệ số nhân, hoặc xuất lại clip với tốc độ khung hình đọc được. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Kích thước mục tiêu được yêu cầu cho định dạng đầu ra có kích thước tệp không theo bitrate: Vorbis là VBR ở đây, còn FLAC và WAV là không mất dữ liệu. | Chọn đầu ra MP3 hoặc M4A, hoặc chuyển sang chế độ bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Mục tiêu nhỏ hơn mức âm thanh có thể đạt ở bitrate thấp nhất được hỗ trợ. | Chọn mục tiêu lớn hơn, hoặc cắt đoạn trước. |
@@ -196,7 +202,7 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files hoặc khôi phục tệp đã xóa sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
 | `INVALID_STORED_NAME` | 400 | Máy chủ từ chối tên của một tệp đã lưu. | Tải tệp lên lại. |
 
 ## Lưu trữ {#storage-codes}

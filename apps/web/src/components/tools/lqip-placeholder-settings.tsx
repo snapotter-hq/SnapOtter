@@ -2,6 +2,7 @@ import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { Check, Copy, X } from "lucide-react";
 import { useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -91,23 +92,15 @@ export function LqipPlaceholderSettings() {
       </div>
 
       {/* Width */}
-      <div>
-        <div className="flex justify-between items-center">
-          <label htmlFor="lqip-width" className="text-xs text-muted-foreground">
-            {t.toolSettings["lqip-placeholder"].width}
-          </label>
-          <span className="text-xs font-mono text-foreground">{width}px</span>
-        </div>
-        <input
-          id="lqip-width"
-          type="range"
-          min={4}
-          max={TOOL_SETTING_LIMITS["lqip-placeholder"].width}
-          value={width}
-          onChange={(e) => setWidth(Number(e.target.value))}
-          className="w-full mt-1"
-        />
-      </div>
+      <NumberSlider
+        id="lqip-width"
+        label={t.toolSettings["lqip-placeholder"].width}
+        value={width}
+        onChange={setWidth}
+        min={4}
+        max={TOOL_SETTING_LIMITS["lqip-placeholder"].width}
+        unit="px"
+      />
 
       {/* Blur (only for blur strategy) */}
       {strategy === "blur" && (

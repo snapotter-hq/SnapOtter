@@ -70,6 +70,14 @@ function getOptionsComponent(tool: ToolType): React.ComponentType | null {
 export function EditorOptionsBar() {
   const activeTool = useEditorStore((s) => s.activeTool);
 
+  // Selecting a text object with the move or transform tool still needs the text
+  // properties (font, size, curve), which otherwise only show for the text tool.
+  const hasSelectedText = useEditorStore((s) => {
+    if (s.selectedObjectIds.length !== 1) return false;
+    const id = s.selectedObjectIds[0];
+    return s.objects.some((obj) => obj.id === id && obj.type === "text");
+  });
+
   const OptionsComponent = getOptionsComponent(activeTool);
 
   // The eyedropper reads its sample size and hover preview color from the store so
@@ -95,6 +103,7 @@ export function EditorOptionsBar() {
       <div className="h-4 w-px bg-border shrink-0" />
       <div className="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto">
         {OptionsComponent && <OptionsComponent />}
+        {hasSelectedText && activeTool !== "text" && <TextOptions />}
         {activeTool === "eyedropper" && (
           <EyedropperOptions
             sampleSize={eyedropperSampleSize}

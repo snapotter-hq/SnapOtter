@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type PngOptions } from "sharp";
 
 /**
  * Read, decode and write APNG (#1181).
@@ -400,18 +400,44 @@ function frameControl(
 }
 
 /**
+ * Lossless PNG encoder knobs safe for APNG frames (#5932).
+ *
+ * Deliberately excludes palette and quality options: Sharp reads `quality` on
+ * PNG as palette quantisation, which alters IHDR colour type and produces a
+ * distinct palette per frame that APNG cannot share.
+ */
+export interface ApngEncodeOptions {
+  compressionLevel?: number;
+  adaptiveFiltering?: boolean;
+}
+
+/**
  * Assemble full-canvas PNG frames into an APNG.
  *
  * Each frame is written as `APNG_BLEND_OP_SOURCE` over the whole canvas with no
  * dispose, so a player shows exactly the frame the tool produced; there is no
- * partial-rectangle optimisation to get wrong. The frames' own zlib streams are
- * reused as-is, so nothing is re-compressed. Delays come from the source
- * animation in milliseconds.
+ * partial-rectangle optimisation to get wrong. Each frame is normalised to
+ * 8-bit RGBA PNG once (honouring `options`) so every frame shares one IHDR, and
+ * the resulting zlib streams are packed directly into IDAT/fdAT chunks. Delays
+ * come from the source animation in milliseconds.
  */
-export async function encodeApng(frames: Buffer[], delays?: number[], loop = 0): Promise<Buffer> {
+export async function encodeApng(
+  frames: Buffer[],
+  delays?: number[],
+  loop = 0,
+  options?: ApngEncodeOptions,
+): Promise<Buffer> {
   if (frames.length === 0) throw new Error("APNG encode: no frames");
+  const pngOptions: PngOptions = {};
+  if (options?.compressionLevel !== undefined) {
+    pngOptions.compressionLevel = options.compressionLevel;
+  }
+  if (options?.adaptiveFiltering !== undefined) {
+    pngOptions.adaptiveFiltering = options.adaptiveFiltering;
+  }
+  const encodeOptions = Object.keys(pngOptions).length > 0 ? pngOptions : undefined;
   const encoded = await Promise.all(
-    frames.map((frame) => sharp(frame).ensureAlpha().png().toBuffer()),
+    frames.map((frame) => sharp(frame).ensureAlpha().png(encodeOptions).toBuffer()),
   );
   const parts = encoded.map(splitEncodedPng);
   const first = parts[0];

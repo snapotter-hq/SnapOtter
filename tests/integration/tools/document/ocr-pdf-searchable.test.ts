@@ -12,6 +12,7 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { getOcrRuntimeCapability } from "@snapotter/ai";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import { waitForDownloadedJobArtifact } from "../../settle-job.js";
@@ -37,6 +38,12 @@ function hasEnglishTraineddata(): boolean {
 const HAS_TESSERACT = hasBinary("tesseract") && hasEnglishTraineddata();
 const HAS_GHOSTSCRIPT = hasBinary("gs");
 const HAS_QPDF = hasBinary("qpdf");
+// The accurate tiers draw their text layer inside the OCR runtime, which needs
+// PyMuPDF and the writer from #5891. A pack built before that change reports no
+// text-layer capability, so this suite skips until the rebuilt pack is
+// installed instead of failing on every host without it.
+const OCR_CAPABILITY = getOcrRuntimeCapability();
+const HAS_ACCURATE_TEXT_LAYER = OCR_CAPABILITY.available && OCR_CAPABILITY.searchablePdf === true;
 
 function pdfTextLayer(buffer: Buffer): string {
   const res = spawnSync(
@@ -123,5 +130,34 @@ describe.skipIf(!HAS_TESSERACT || !HAS_GHOSTSCRIPT || !HAS_QPDF)(
       expect(artifact.filename).toBe("ocr-scanned_ocr.txt");
       expect(artifact.buffer.toString("utf8")).toMatch(/redis/iu);
     }, 240_000);
+  },
+);
+
+// #5891: the accurate tiers carry line geometry out of the runtime and draw
+// their own invisible text layer with PyMuPDF. Runs only where an OCR pack built
+// with the text-layer writer is installed.
+describe.skipIf(!HAS_TESSERACT || !HAS_GHOSTSCRIPT || !HAS_QPDF || !HAS_ACCURATE_TEXT_LAYER)(
+  "ocr-pdf searchable PDF on an accurate tier (requires a text-layer OCR pack)",
+  () => {
+    it("returns a PDF whose recognized text is a selectable layer", async () => {
+      const res = await runOcr({ quality: "balanced", language: "en", outputFormat: "pdf" });
+      expect(res.statusCode).toBe(202);
+      const { jobId } = JSON.parse(res.body) as { jobId: string };
+
+      const artifact = await waitForDownloadedJobArtifact(
+        testApp.app,
+        adminToken,
+        "ocr-pdf",
+        jobId,
+        300_000,
+      );
+
+      expect(artifact.contentType).toBe("application/pdf");
+      expect(artifact.filename).toBe("ocr-scanned_ocr.pdf");
+      expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
+      const text = pdfTextLayer(artifact.buffer);
+      expect(text).toMatch(/redis/iu);
+      expect(text.trim().length).toBeGreaterThan(40);
+    }, 360_000);
   },
 );

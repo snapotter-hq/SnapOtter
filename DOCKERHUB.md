@@ -105,11 +105,11 @@ The same image runs on CPU or NVIDIA CUDA. Intel/AMD iGPU acceleration through V
 ## Features
 
 - **200+ tools across 5 modalities**
-  - **Image (117):** resize, crop, scan documents, compress, convert, set print DPI, sign forms, watermark, color adjust, beautify screenshots, generate memes, vectorize, optimize SVG, GIF tools, find duplicates, passport photos, and more. Supports 55+ input formats (including 23 camera RAW formats) and 17 output formats.
-  - **Video (63):** convert, compress, trim, resize, crop, merge, video-to-GIF, extract audio, stabilize, change FPS, burn, extract or convert subtitles, and more.
-  - **Audio (57):** convert, trim, normalize, volume, fade, pitch shift, silence removal, noise reduction, merge or split, waveform, and more.
+  - **Image (119):** resize, crop, scan documents, extract photos from scans, compress, convert, set print DPI, sign forms, watermark, color adjust, beautify screenshots, generate memes, vectorize, optimize SVG, GIF tools, find duplicates, passport photos, alt text for accessibility, and more. Supports 55+ input formats (including 23 camera RAW formats) and 17 output formats.
+  - **Video (64):** convert, compress, trim, resize, crop, merge, video-to-GIF, extract audio, stabilize, change FPS, interpolate frames, burn, extract or convert subtitles, and more.
+  - **Audio (58):** convert, trim, normalize, volume, fade, pitch shift, silence removal, noise reduction, merge or split, waveform, and more.
   - **Documents / PDF (40):** merge, split, compress, convert (Word, Excel, PowerPoint, EPUB), fill or flatten forms, protect or unlock, redact, watermark, page numbers, multi-tool page editor, OCR, PDF to Excel, PDF to Markdown, extract the embedded images, resize pages to 4x6 shipping labels, and more.
-  - **Files (33):** CSV, JSON, XML, and YAML conversion, CSV merge or split, spreadsheet to SQL, chart maker, font conversion, text case conversion, proportion calculator, ZIP create or extract, merge text files, Base64 text encode or decode.
+  - **Files (35):** Word to Markdown conversion, CSV, JSON, XML, and YAML conversion, CSV merge or split, spreadsheet to SQL, chart maker, font conversion, text case conversion, proportion calculator, unlock Office files, ZIP create or extract, merge text files, Base64 text encode or decode.
 - **Image editor:** layer-based editor with brushes, shapes, adjustments, filters, curves, and keyboard shortcuts. Runs in your browser, processes on your hardware.
 - **Local AI:** remove backgrounds, upscale images, restore and colorize old photos, erase objects, blur faces, enhance faces, extract text (OCR from images and PDFs), transcribe audio, auto-generate video subtitles, expand canvas, and fix transparency. All on your hardware, no internet required. Built-in Fast OCR adds about 25 MiB to the official image; the optional accuracy pack installs on demand.
 - **OIDC / SSO:** log in with Google, GitHub, Okta, or any OpenID Connect provider.
@@ -127,7 +127,9 @@ Common environment variables (set on the `snapotter` service). Use `0` for unlim
 | `DATABASE_URL` | (unset) | PostgreSQL connection string, and the connection every request is served on. Required for the Compose stack. Leave it and `REDIS_URL` unset and the container runs its own PostgreSQL and Redis. |
 | `DATABASE_MIGRATION_URL` | (unset) | Privileged connection for migrations and grants, opened at boot and closed before the first request. Set it and `DATABASE_URL` becomes a role that can only read and write rows. Leave it unset to run single-role. |
 | `REDIS_URL` | (unset) | Redis connection string. Same rule as `DATABASE_URL`. |
-| `AUTH_ENABLED` | `true` | Set `false` to run without login (creates a synthetic anonymous admin). |
+| `AUTH_ENABLED` | `true` | Set `false` to run without login. Visitors then run as the `ANONYMOUS_ROLE` user, admin by default. Set `optional` to keep the app open without a login while a sign-in entry in the top nav still lets an admin sign in and back out. Set `sso` to turn off local password sign-in and redirect the login page to your OIDC or SAML provider; configure that provider first. |
+| `SSO_BREAK_GLASS_UNTIL` | (empty) | Recovery window for `AUTH_ENABLED=sso`. A future ISO 8601 timestamp with a timezone, such as `2026-12-31T18:00:00Z`, lets admin accounts sign in with a local password at `/login?local=1` until then. Other accounts stay blocked. It expires on its own and needs a restart to change. Clear it after the provider works. |
+| `ANONYMOUS_ROLE` | `admin` | Role for the no-login anonymous user. A restricted role such as `user` runs tools without instance settings or the shared file library. |
 | `DEFAULT_USERNAME` | `admin` | Initial admin username. |
 | `DEFAULT_PASSWORD` | `admin` | Initial admin password. Change this for any non-local deployment. |
 | `MAX_UPLOAD_SIZE_MB` | `0` | Max upload size in MB. `0` is unlimited. |

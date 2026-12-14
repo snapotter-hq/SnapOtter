@@ -1,8 +1,8 @@
 ---
 description: "Kelola pengguna, peran bawaan dan kustom, izin, kunci API, tim, sesi, dan log audit di SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 9d75c99b5acb
+i18n_output_hash: 9b9484d8bd39
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Pengguna dapat terautentikasi melalui beberapa metode:
 
 ### Menonaktifkan autentikasi {#disabling-authentication}
 
-Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, pengguna anonim sintetis dengan peran `admin` digunakan untuk semua permintaan. Tidak ada login yang diperlukan.
+Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, setiap permintaan berjalan sebagai pengguna anonim sintetis yang perannya berasal dari `ANONYMOUS_ROLE` (default `admin`). Untuk instans publik, setel peran terbatas seperti `user`: pengunjung dapat menjalankan alat, tetapi pustaka file bersama dimatikan dan pengaturan instans mengikuti izin peran. Tidak ada login yang diperlukan dalam kedua kasus.
 
 ::: warning 
-Menonaktifkan autentikasi memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Hanya gunakan ini di lingkungan tepercaya.
+Membiarkan `ANONYMOUS_ROLE` pada `admin` memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Gunakan itu hanya di jaringan tepercaya. Peran terbatas tetap berbagi satu identitas, sehingga tidak dapat membedakan pengunjung; karena itu pustaka tetap mati.
 :::
 
 ## Peran bawaan {#built-in-roles}
@@ -260,7 +260,7 @@ Setel [`AUDIT_RETENTION_DAYS`](/id/guide/configuration#env-audit-retention-days)
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`, `FILE_DELETED` | Files |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

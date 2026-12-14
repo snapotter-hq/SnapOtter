@@ -5,7 +5,7 @@ import { open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { wrapWithMemoryLimit } from "@snapotter/shared";
+import { wrapWithMemoryLimit } from "@snapotter/shared/server";
 import sharp from "sharp";
 import {
   asDecoderOutOfMemory,

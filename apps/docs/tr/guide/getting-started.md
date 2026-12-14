@@ -1,9 +1,9 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_provenance: machine
-i18n_output_hash: 8ab91ba848a5
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: f81c20dc03f6
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Başlangıç {#getting-started}
@@ -24,7 +24,7 @@ Ardından [http://localhost:1349](http://localhost:1349) adresini açın ve `adm
 
 Şimdi bir araç açın. Kenar çubuğundan birini seçin ya da doğrudan [Resize](http://localhost:1349/image/resize) aracına gidin, bir görsel bırakın ve sonucu indirin.
 
-Kurulum bu kadar. Bu tek kapsayıcı ihtiyaç duyduğu her şeyi çalıştırır: [`DATABASE_URL`](/tr/guide/configuration#env-database-url) ayarlanmadığında kendi PostgreSQL ve Redis'ini loopback arayüzünde başlatır (gömülü mod) ve tüm verileri `SnapOtter-data` biriminde tutar. SnapOtter'ı denemenin ya da bir homelab'da kendi sunucunuzda barındırmanın en hızlı yoludur. Gömülü mod root olarak çalışır (varsayılan) ve `DATABASE_URL` ayarlandığı anda otomatik olarak kapanır. Üretim için PostgreSQL ve Redis'i kendi kapsayıcılarında tutan [Docker Compose yığınını](#docker-compose) kullanın.
+Kurulum bu kadar. Bu tek kapsayıcı ihtiyaç duyduğu her şeyi çalıştırır: [`DATABASE_URL`](/tr/guide/configuration#env-database-url) ayarlanmadığında kendi PostgreSQL ve Redis'ini loopback arayüzünde başlatır (gömülü mod) ve tüm verileri `SnapOtter-data` biriminde tutar. SnapOtter'ı denemenin ya da bir homelab'da kendi sunucunuzda barındırmanın en hızlı yoludur. Gömülü mod root olarak çalışır (varsayılan) ve `DATABASE_URL` veya `REDIS_URL` ayarlandığında hizmet bazında kapanır; böylece yönetilen bir PostgreSQL dışarıda kalırken Redis burada çalışmaya devam eder. Üretim için PostgreSQL ve Redis'i kendi kapsayıcılarında tutan [Docker Compose yığınını](#docker-compose) kullanın.
 
 İş sonuçları veri biriminde tutulmaz, bu yüzden kapsayıcı değiştirildiğinde (örneğin bir imaj yükseltmesinde) kaybolur ve indirme bağlantıları çalışmaz hale gelir. Dağıtım kılavuzundaki [İş çıktısını saklama](/tr/guide/deployment#keeping-job-output) bölümü bunları nasıl koruyacağınızı açıklar.
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 117 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
-| **Video** | 63 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
-| **Ses** | 57 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
+| **Görsel** | 119 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
+| **Video** | 64 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
+| **Ses** | 58 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
 | **PDF / Belge** | 40 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
-| **Dosyalar** | 33 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, CSV / Excel'den SQL'e, biçim ön ayarları |
+| **Dosyalar** | 35 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, CSV / Excel'den SQL'e, biçim ön ayarları |
 
 ### İş Hatları {#pipelines}
 

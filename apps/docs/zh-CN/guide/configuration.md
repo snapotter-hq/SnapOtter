@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: d1bbe93405d5
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: ccbb6ed89c04
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ i18n_hash_version: 2
 
 ### 认证 {#authentication}
 
-下面两个布尔值只接受 `true` 和 `false`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
+下面这些布尔值只接受 `true` 和 `false`，但 `AUTH_ENABLED` 还接受 `optional`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行，这会让每个请求都拥有管理员权限，因此请仅在受信任的网络中使用。 |
+| `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。设为 `optional` 时应用无需登录即可使用，同时顶部栏中的登录入口仍允许管理员登录和退出。请搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名访客更改实例设置。  设为 `sso` 可关闭本地密码登录，并把登录页直接交给已配置的 OIDC 或 SAML 提供方；需要将 `OIDC_ENABLED` 或 `SAML_ENABLED` 设为 true，而下方限时的应急访问变量是提供方故障时唯一的返回方式。 |
+| `SSO_BREAK_GLASS_UNTIL` | (空) | `AUTH_ENABLED=sso` 的恢复窗口。设为带时区的未来 ISO 8601 时间戳（例如 `2026-12-31T18:00:00Z`），管理员账户即可在该时刻之前通过 `/login?local=1` 使用本地密码登录。非管理员账户仍被阻止。窗口会自行到期，修改需要重启，并会在启动时和每次使用时记录警告，因此不会变成静默的永久绕过。提供方恢复后请留空。 |
+| `ANONYMOUS_ROLE` | `admin` | 关闭身份验证时授予合成匿名用户的角色。默认值 `admin` 保留对每个请求的完整访问权限，即原有行为。像 `user` 这样的受限角色可以运行工具，但无法更改实例设置或管理用户，共享文件库也会关闭，访客永远看不到彼此的文件。该角色必须存在并保留 `tools:use` 和 `files:own`，否则访客无法运行任何内容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理员账户的用户名。仅在首次运行时使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理员账户的密码。请在首次登录后修改。 |
 | `MAX_USERS` | `0`（无限制） | 已注册用户账户的最大数量。设为 0 表示无限制。 |
@@ -48,7 +50,7 @@ i18n_hash_version: 2
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` 或 `s3`。S3 和 MinIO 需要包含 s3_storage 功能的许可证，以及下面的 `S3_*` 变量。 |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 连接字符串，也是处理每个请求所用的连接。在 2.3.0 及更高版本中，同时设置 `DATABASE_MIGRATION_URL` 后，它会成为最小权限的运行时角色，只拥有应用数据表上的 DML 权限，别无其他。Compose 栈将它指向其 `postgres` 服务；将它（连同 `REDIS_URL`）保持未设置即可进入内置模式。要通过 unix 套接字连接，请在 `host` 中指明套接字目录，如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，并将该目录挂载到容器中。 |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL 连接字符串，也是处理每个请求所用的连接。在 2.3.0 及更高版本中，同时设置 `DATABASE_MIGRATION_URL` 后，它会成为最小权限的运行时角色，只拥有应用数据表上的 DML 权限，别无其他。Compose 栈将它指向其 `postgres` 服务；保持未设置即可启动容器内的 PostgreSQL；`REDIS_URL` 单独决定 Redis。要通过 unix 套接字连接，请在 `host` 中指明套接字目录，如 `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`，并将该目录挂载到容器中。 |
 | `DATABASE_MIGRATION_URL` | （空） | 特权连接，仅在启动期间用于运行迁移并授权给运行时角色，然后在第一个请求之前关闭。留空时，SnapOtter 以单一角色运行，由 `DATABASE_URL` 承担这两项工作。参见[最小权限角色](/zh-CN/guide/database#least-privilege-roles)。 |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 连接字符串（用于 BullMQ 作业队列）。Compose 将其指向其 `redis` 服务。对于 unix 套接字，请使用 `unix:///run/redis/redis.sock?db=5`（如果 Redis 需要密码，请添加 `&password=...`），并将套接字挂载到容器中。 |
 | `WORKSPACE_PATH` | `./tmp/workspace` | 处理期间用于存放临时文件的目录。会自动清理。镜像将其设置为 `/tmp/workspace`。 |
@@ -78,11 +80,11 @@ i18n_hash_version: 2
 
 ### 内置模式 {#embedded-mode}
 
-在不设置 `DATABASE_URL` 和 `REDIS_URL` 的情况下运行镜像，它会在容器内启动自己的 PostgreSQL 17 和 Redis，绑定到回环地址，所有数据都放在 `/data` 卷上。这恢复了用于快速开始、家庭实验室以及从 1.x 升级的单命令 `docker run` 体验。它是一条便利路径，而不是生产部署：生产环境请运行带有独立 PostgreSQL 和 Redis 的 3 容器 Compose 栈。内置模式要求以 root 身份运行容器，与任意 UID 运行时（OpenShift、Kubernetes `runAsNonRoot`）不兼容；在这些环境请使用 Compose。
+在不设置 `DATABASE_URL` 和 `REDIS_URL` 的情况下运行镜像，它会在容器内启动自己的 PostgreSQL 17 和 Redis，绑定到回环地址，所有数据都放在 `/data` 卷上。每项服务各自遵循对应的变量：将 `DATABASE_URL` 指向托管 PostgreSQL 并保持 `REDIS_URL` 未设置，就只让 Redis 留在容器内，反之亦然。这正是持久卷使用 SMB 挂载的平台所需要的形态，例如 Azure Container Apps：PostgreSQL 无法把数据目录放在那里，而 Redis 没有这个限制。启动时会拒绝位于 SMB/CIFS 上的数据目录，并在错误中点名 `DATABASE_URL`。这恢复了用于快速开始、家庭实验室以及从 1.x 升级的单命令 `docker run` 体验。它是一条便利路径，而不是生产部署：生产环境请运行带有独立 PostgreSQL 和 Redis 的 3 容器 Compose 栈。内置模式要求以 root 身份运行容器，与任意 UID 运行时（OpenShift、Kubernetes `runAsNonRoot`）不兼容；在这些环境请使用 Compose。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `EMBEDDED` | `auto` | 当 `DATABASE_URL` 和 `REDIS_URL` 都未设置时自动启用。设为 `0` 可禁用它（此时如果没有设置外部的 `DATABASE_URL`/`REDIS_URL`，应用会快速失败，而不是悄悄启动容器内的数据库）。 |
+| `EMBEDDED` | `auto` | 启动 URL 未设置的那个容器内数据库：两个都不设置就都启动，只设置一个则另一个服务仍在这里运行。设为 `0` 可禁用它（此时如果没有设置外部的 `DATABASE_URL`/`REDIS_URL`，应用会快速失败，而不是悄悄启动容器内的数据库）。 |
 | `REDIS_MAXMEMORY` | `512mb` | 内置 Redis 的内存上限（仅限内置模式）。在 Raspberry Pi 等内存受限的主机上请调低它。 |
 | `EMBEDDED_PG_PORT` | `5432` | 内置 PostgreSQL 的回环端口（仅限内置模式）。仅当容器共享的网络中 5432 已被占用时才需要更改，例如 `--network host`。它必须不同于 `EMBEDDED_REDIS_PORT` 且大于 1023，因为 PostgreSQL 以非特权用户身份运行，无法在主机网络上绑定特权端口。 |
 | `EMBEDDED_REDIS_PORT` | `6379` | 同上，针对内置 Redis，它同样以非特权用户身份运行。 |
@@ -122,7 +124,7 @@ i18n_hash_version: 2
 | `MAX_CANVAS_PIXELS` | `0`（无限制） | 输出图像的最大画布尺寸，单位为像素。设为 0 表示不设限制。 |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Resize 工具可输出的最大尺寸，以宽乘高的像素数表示（默认为 8192 x 8192）。更大的输出会收到标明上限的 `400`。设为 0 表示不限制像素数；单边 16383 的上限仍然生效，所以 0 最多只能到约 268 MP。运行流水线时还会检查 `MAX_PIPELINE_STEP_PIXELS`，因此当某个步骤要求更大尺寸时，请同时提高两者。 |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | 内容感知缩放作为输入或输出接受的最大宽度乘以高度（像素，默认 25 MP）。更大的输入或目标会收到一个 `400`，其中写明配置的上限。接缝裁剪比普通缩放昂贵得多，因此该值低于 `MAX_RESIZE_OUTPUT_PIXELS`。设为 0 表示不限制像素；每边 16383 的上限和 2 倍放大上限仍然适用。 |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | 每源兆像素为内容感知缩放的超时增加的秒数，最低 120 秒。超时消息会写明图像的兆像素、得到的预算以及此设置。设为 0 表示不限制每张图像的超时；长任务截止时间（`JOB_TIMEOUT_LONG_S`）仍然适用。 |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | 每源兆像素为内容感知缩放的超时增加的秒数，最低 120 秒。超时消息会写明图像的兆像素、得到的预算以及此设置。设为 0 表示不限制每张图像的超时；长任务截止时间（`JOB_TIMEOUT_LONG_S`）仍然适用。 |
 | `MAX_SVG_SIZE_MB` | `50` | 清理之前接受的最大 SVG，单位为 MB。`0` 在这里的行为与周围各行不同。它会完全移除解析前的大小上限，而不是将其调高，所以请保持设置此项。 |
 | `MAX_LOGO_SIZE_KB` | `2048` | Watermark Image 接受的最大水印图片大小，单位为 KB。更大的文件会收到 `400`，其中说明文件大小和限制。设为 0 表示不限制。 |
 | `MAX_SPLIT_GRID` | `100` | Image Split 在每个轴上接受的最大列数或行数。更大的网格会收到 `400`，其中说明限制。无论此值如何，单个请求仍限制为 400 个图块。设为 0 表示不限制轴数。 |
@@ -156,6 +158,7 @@ i18n_hash_version: 2
 | `SD15_INPAINT_PROMPT` | （空） | 描述要在被擦除区域绘制什么内容的文本。擦除时留空效果最好，因为模型会延续周围的内容。 |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出现在被擦除区域的内容的文本。默认值会避免在空缺处绘制新物体。 |
 | `SD15_INPAINT_SEED` | `0` | 随机种子。固定种子可使同一图像和遮罩每次都以相同方式擦除。更改它可获得不同的结果。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在启动时安装这些 AI 功能包，无需管理员登录。设为 `all`，或用逗号分隔的 id 列表，取值来自[功能包表](/zh-CN/api/ai#feature-bundles)。未知 id 会中止启动，已安装的功能包在下次启动时跳过。若要在运行中的服务器上一次性安装，请在容器内运行 `snapotter-features preload --bundles all`。 |
 
 ### 引擎 {#engines}
 
@@ -202,6 +205,7 @@ SnapOtter 会在容器内的 `$PATH` 上查找每个处理用的二进制文件�
 | `DEFAULT_THEME` | `light` | 新会话的默认主题。`light`、`dark` 或 `system`。 |
 | `DEFAULT_LOCALE` | `en` | 默认界面语言。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 默认工具布局。`sidebar` 或 `fullscreen`。 |
+| `DISABLED_TOOLS` | （空） | 首次启动时要隐藏的工具 ID 列表，用逗号分隔，例如 `resize,crop,convert`。仅在首次启动时设置“设置 > 工具”的值，因此管理员之后的更改优先；留空则不隐藏任何工具。未知 ID 会被忽略并在启动时发出警告。禁用基础工具也会禁用其转换和压缩预设。 |
 
 ### Docker 权限 {#docker-permissions}
 

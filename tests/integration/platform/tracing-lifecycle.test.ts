@@ -8,12 +8,13 @@ import {
   SpanStatusCode,
   trace,
 } from "@opentelemetry/api";
-import { core } from "@opentelemetry/sdk-node";
+import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import { afterEach, describe, expect, it } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 /**
  * Minimal AsyncLocalStorage-based context manager for tests.
- * OTel v2 BasicTracerProvider no longer registers one automatically,
+ * OTel's TracerProvider no longer registers one automatically,
  * and @opentelemetry/context-async-hooks is not a direct dependency.
  */
 class TestContextManager implements ContextManager {
@@ -56,16 +57,16 @@ describe("tracing lifecycle", () => {
   it("propagates trace context through inject/extract cycle", async () => {
     // Create HTTP span, inject to carrier, extract in "worker", create child
     // Assert same traceId, different spanId, correct parent-child
-    const { InMemorySpanExporter, SimpleSpanProcessor, BasicTracerProvider } = await import(
-      "@opentelemetry/sdk-trace-base"
+    const { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } = await import(
+      "@opentelemetry/sdk-trace"
     );
 
     context.setGlobalContextManager(new TestContextManager());
-    propagation.setGlobalPropagator(new core.W3CTraceContextPropagator());
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
     const exporter = new InMemorySpanExporter();
-    const provider = new BasicTracerProvider({
-      spanProcessors: [new SimpleSpanProcessor(exporter)],
+    const provider = new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
     });
     trace.setGlobalTracerProvider(provider);
 
@@ -103,26 +104,32 @@ describe("tracing lifecycle", () => {
 
     // OTel SDK v2: parent reference is parentSpanContext (SpanContext object),
     // not parentSpanId (string).
-    const jobFinished = spans.find((s) => s.name === "job.process")!;
+    const jobFinished = required(
+      spans.find((s) => s.name === "job.process"),
+      'a "job.process" span',
+    );
     expect(jobFinished.parentSpanContext?.spanId).toBe(httpSpan.spanContext().spanId);
 
-    const toolFinished = spans.find((s) => s.name === "tool.process")!;
+    const toolFinished = required(
+      spans.find((s) => s.name === "tool.process"),
+      'a "tool.process" span',
+    );
     expect(toolFinished.parentSpanContext?.spanId).toBe(jobSpan.spanContext().spanId);
 
     await provider.shutdown();
   });
 
   it("records error status on failed spans", async () => {
-    const { InMemorySpanExporter, SimpleSpanProcessor, BasicTracerProvider } = await import(
-      "@opentelemetry/sdk-trace-base"
+    const { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } = await import(
+      "@opentelemetry/sdk-trace"
     );
 
     context.setGlobalContextManager(new TestContextManager());
-    propagation.setGlobalPropagator(new core.W3CTraceContextPropagator());
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
     const exporter = new InMemorySpanExporter();
-    const provider = new BasicTracerProvider({
-      spanProcessors: [new SimpleSpanProcessor(exporter)],
+    const provider = new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
     });
     trace.setGlobalTracerProvider(provider);
 
@@ -136,7 +143,10 @@ describe("tracing lifecycle", () => {
     span.end();
 
     const spans = exporter.getFinishedSpans();
-    const finished = spans.find((s) => s.name === "job.process")!;
+    const finished = required(
+      spans.find((s) => s.name === "job.process"),
+      'a "job.process" span',
+    );
 
     expect(finished.status.code).toBe(SpanStatusCode.ERROR);
     expect(finished.status.message).toBe("Tool processing failed");
@@ -153,16 +163,16 @@ describe("tracing lifecycle", () => {
   });
 
   it("tracing failures do not block request processing", async () => {
-    const { InMemorySpanExporter, SimpleSpanProcessor, BasicTracerProvider } = await import(
-      "@opentelemetry/sdk-trace-base"
+    const { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } = await import(
+      "@opentelemetry/sdk-trace"
     );
 
     context.setGlobalContextManager(new TestContextManager());
-    propagation.setGlobalPropagator(new core.W3CTraceContextPropagator());
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
     const exporter = new InMemorySpanExporter();
-    const provider = new BasicTracerProvider({
-      spanProcessors: [new SimpleSpanProcessor(exporter)],
+    const provider = new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
     });
     trace.setGlobalTracerProvider(provider);
 
@@ -181,16 +191,16 @@ describe("tracing lifecycle", () => {
   });
 
   it("supports retry spans under the same trace", async () => {
-    const { InMemorySpanExporter, SimpleSpanProcessor, BasicTracerProvider } = await import(
-      "@opentelemetry/sdk-trace-base"
+    const { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } = await import(
+      "@opentelemetry/sdk-trace"
     );
 
     context.setGlobalContextManager(new TestContextManager());
-    propagation.setGlobalPropagator(new core.W3CTraceContextPropagator());
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
     const exporter = new InMemorySpanExporter();
-    const provider = new BasicTracerProvider({
-      spanProcessors: [new SimpleSpanProcessor(exporter)],
+    const provider = new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
     });
     trace.setGlobalTracerProvider(provider);
 

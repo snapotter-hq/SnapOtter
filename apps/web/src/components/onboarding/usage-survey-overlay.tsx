@@ -9,7 +9,7 @@ import { useLocation } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { apiPut } from "@/lib/api";
-import { AUTH_GUARD_UNGATED_PATHS } from "@/lib/auth-routes";
+import { isAuthGuardUngatedPath } from "@/lib/auth-routes";
 import {
   canRecordFeedback,
   type FeedbackDiscoverySource,
@@ -71,7 +71,7 @@ export function UsageSurveyOverlay() {
   const shownTrackedRef = useRef(false);
 
   const eligibleAuthState = role === "admin" && !mustChangePassword;
-  const eligibleRoute = !AUTH_GUARD_UNGATED_PATHS.has(location.pathname);
+  const eligibleRoute = !isAuthGuardUngatedPath(location.pathname);
 
   useEffect(() => {
     if (!eligibleAuthState || !eligibleRoute) return;

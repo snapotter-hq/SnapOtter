@@ -1,8 +1,8 @@
 ---
 description: "MP3, WAV, OGG, FLAC, M4A 형식 간 또는 목표 파일 크기로 오디오를 변환합니다."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 849bb4eca233
+i18n_output_hash: 18452c951a80
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ i18n_hash_version: 2
 | mode | string | No | `"bitrate"` | 변환 모드: `bitrate` 또는 `targetSize` |
 | bitrateKbps | integer | No | `192` | 출력 비트레이트(kbps, 32~320). 모드가 `bitrate`일 때 사용 |
 | targetSizeKb | number | No | - | 목표 파일 크기(KB, 1 KB = 1000바이트). 모드가 `targetSize`일 때 필수. `mp3`와 `m4a`만 이를 충족할 수 있습니다 |
-| sampleRate | integer | No | 원본 레이트 | 출력 샘플 레이트(Hz 단위): `8000`, `16000`, `22050`, `32000`, `44100`, `48000` 또는 `96000`. 생략하면 원본 레이트 유지 |
+| sampleRate | integer | No | 원본 레이트 | 출력 샘플 레이트(Hz 단위): `8000`, `16000`, `22050`, `32000`, `44100`, `48000` 또는 `96000`. 96000은 mp3 이외의 형식에서 사용할 수 있으며, mp3는 최대 48000입니다. 생략하면 원본 레이트 유지 |
 
 ## 요청 예시 {#example-request}
 

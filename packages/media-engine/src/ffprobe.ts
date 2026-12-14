@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveFfprobe } from "./binaries.js";
 import { markIfInputError } from "./ffmpeg.js";
 
@@ -8,6 +8,8 @@ export interface MediaStreamInfo {
   codec: string;
   width?: number;
   height?: number;
+  /** Average frame rate for a video stream, from avg_frame_rate. */
+  fps?: number;
   sampleRate?: number;
   channels?: number;
   /** ffmpeg sample format, e.g. "s16", "s32", "flt", "fltp". */
@@ -139,6 +141,18 @@ export async function runFfprobe(args: string[], opts: ProbeOptions = {}): Promi
   });
 }
 
+/**
+ * ffprobe reports frame rates as a rational such as "30000/1001" and uses
+ * "0/0" for a stream with no usable rate (a still image, or an audio file's
+ * `other` streams). Only a finite, positive value becomes a frame rate.
+ */
+function parseFrameRate(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  const [num, den] = value.split("/").map(Number);
+  const fps = den === undefined ? num : num / den;
+  return Number.isFinite(fps) && fps > 0 ? fps : undefined;
+}
+
 /** Capped, time-limited ffprobe of a file path (spec 4.7). */
 export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Promise<MediaInfo> {
   const stdout = await runFfprobe(
@@ -169,6 +183,8 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       codec_name?: string;
       width?: number;
       height?: number;
+      avg_frame_rate?: string;
+      r_frame_rate?: string;
       sample_rate?: string;
       channels?: number;
       sample_fmt?: string;
@@ -199,6 +215,7 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
         codec: s.codec_name ?? "unknown",
         width: s.width,
         height: s.height,
+        fps: parseFrameRate(s.avg_frame_rate ?? s.r_frame_rate),
         sampleRate: Number.isFinite(sr) && (sr as number) > 0 ? sr : undefined,
         channels: typeof s.channels === "number" && s.channels > 0 ? s.channels : undefined,
         sampleFmt: s.sample_fmt,

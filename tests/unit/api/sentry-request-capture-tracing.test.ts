@@ -7,10 +7,13 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  CLIENT_IP,
   expectNoSecrets,
   expectNothingCollected,
   type Harness,
+  PASSWORD,
   REQUESTS,
+  spanData,
   startHarness,
 } from "./sentry-request-harness.js";
 
@@ -31,11 +34,14 @@ describe("a failing request on a diagnostic instance, tracing on (#1880)", () =>
     expectNothingCollected(rawRequests);
     expectNoSecrets(event, REQUESTS.login.secrets);
     for (const t of transactions) expectNoSecrets(t, REQUESTS.login.secrets);
+    // The classified error event keeps the route reportError tags, as it did
+    // before Sentry 11 moved route decoration out of the http integration.
+    expect((event.tags as Record<string, string>).route).toBe("/api/auth/login");
     // The server span still names the route it measured.
     const server = transactions.find((t) => t.transaction === "POST /api/auth/login");
     const data = (server?.contexts as { trace?: { data?: Record<string, unknown> } })?.trace?.data;
     expect(data?.["http.route"]).toBe("/api/auth/login");
-    expect(data?.["http.target"]).toBe("/api/auth/login");
+    expect(data?.["url.path"]).toBe("/api/auth/login");
   });
 
   it("keeps the SAMLResponse out of the event and transaction", async () => {
@@ -79,6 +85,42 @@ describe("a failing request on a diagnostic instance, tracing on (#1880)", () =>
     const client = spans.filter((s) => s.op === "http.client");
     expect(client.length).toBeGreaterThanOrEqual(2);
     for (const s of client) expect(s.description).toMatch(/^POST http:\/\/127\.0\.0\.1:\d+$/);
+  });
+});
+
+describe("envelope shape and data-collection privacy under Sentry 11 (#6074)", () => {
+  it("sends transaction envelopes with their spans, not streamed span items", async () => {
+    const { transactions, itemTypes } = await harness.send(
+      REQUESTS.login.path,
+      REQUESTS.login.init,
+    );
+    // traceLifecycle: "static" keeps the transaction envelope. Streamed span
+    // items would mean the default switched under us.
+    expect(itemTypes).toContain("transaction");
+    expect(itemTypes).not.toContain("span");
+    const tx = transactions[0] as Record<string, unknown>;
+    expect(tx.type).toBe("transaction");
+    expect(tx.transaction).toBe("POST /api/auth/login");
+    expect(Array.isArray(tx.spans)).toBe(true);
+    expect((tx.transaction_info as { source?: string }).source).toBe("route");
+  });
+
+  it("collects no bodies, cookies, auth headers, client IPs, or query params", async () => {
+    const { transactions } = await harness.send(REQUESTS.login.path, REQUESTS.login.init);
+    for (const t of transactions) {
+      expect(Object.keys(t)).not.toContain("user");
+      expect(JSON.stringify(t)).not.toContain(CLIENT_IP);
+      expect(JSON.stringify(t)).not.toContain(PASSWORD);
+      for (const data of spanData(t)) {
+        expect(data["http.request.body.data"]).toBeUndefined();
+        for (const key of Object.keys(data)) {
+          expect(key).not.toMatch(/(^|\.)(query|fragment)$/);
+          expect(key).not.toMatch(
+            /^http\.(request|response)\.header\.(cookie|set[-_]cookie|authorization|x[-_]forwarded[-_]for)/,
+          );
+        }
+      }
+    }
   });
 });
 

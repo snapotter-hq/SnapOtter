@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: a12ec5ff5c89
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 6f3b1ff0e2e9
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Mọi cấu hình đều được thực hiện thông qua biến môi trường
 
 ### Xác thực {#authentication}
 
-Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bất cứ giá trị nào khác, `1` hay `yes` hay `on`, đều không qua được bước kiểm tra và máy chủ thoát trước khi bắt đầu lắng nghe.
+Các giá trị boolean bên dưới chỉ chấp nhận `true` và `false`, trừ `AUTH_ENABLED` cũng chấp nhận `optional`. Bất cứ giá trị nào khác, `1` hay `yes` hay `on`, đều không qua được bước kiểm tra và máy chủ thoát trước khi bắt đầu lắng nghe.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào, điều này cấp quyền quản trị cho mọi yêu cầu, vì vậy chỉ nên dùng trong một mạng đáng tin cậy. |
+| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào. Khách truy cập sau đó chạy với vai trò ẩn danh đã cấu hình, mặc định là admin, vì vậy chỉ giữ mặc định này trên một mạng đáng tin cậy. Đặt là `optional` để ứng dụng luôn mở mà không cần đăng nhập, trong khi mục đăng nhập trên thanh trên cùng vẫn cho quản trị viên đăng nhập và đăng xuất. Kết hợp với `ANONYMOUS_ROLE` hạn chế, chẳng hạn user, để khách ẩn danh không thể thay đổi cài đặt phiên bản.  Đặt `sso` để tắt đăng nhập bằng mật khẩu cục bộ và chuyển trang đăng nhập thẳng đến nhà cung cấp OIDC hoặc SAML đã cấu hình; cần đặt `OIDC_ENABLED` hoặc `SAML_ENABLED` thành true, và biến đăng nhập khẩn cấp có giới hạn thời gian bên dưới là cách duy nhất để quay lại nếu nhà cung cấp gặp sự cố. |
+| `SSO_BREAK_GLASS_UNTIL` | (trống) | Cửa sổ khôi phục cho `AUTH_ENABLED=sso`. Đặt thành dấu thời gian ISO 8601 trong tương lai kèm múi giờ, chẳng hạn `2026-12-31T18:00:00Z`, để tài khoản quản trị có thể đăng nhập bằng mật khẩu cục bộ cho đến thời điểm đó tại `/login?local=1`. Tài khoản không phải quản trị vẫn bị chặn. Cửa sổ tự hết hạn, cần khởi động lại để thay đổi và ghi cảnh báo khi khởi động và mỗi lần dùng, nên không thể thành lối vòng tránh vĩnh viễn âm thầm. Để trống khi nhà cung cấp hoạt động. |
+| `ANONYMOUS_ROLE` | `admin` | Vai trò mà người dùng ẩn danh giả lập nhận được khi xác thực đang tắt. Giá trị mặc định `admin` giữ toàn quyền cho mọi yêu cầu, hành vi trước đây. Một vai trò hạn chế như `user` có thể chạy công cụ nhưng không thể thay đổi cài đặt phiên bản hay quản lý người dùng, và thư viện tệp dùng chung bị tắt để khách truy cập không bao giờ thấy tệp của nhau. Vai trò phải tồn tại và giữ `tools:use` cùng `files:own`, nếu không khách truy cập sẽ không chạy được gì. |
 | `DEFAULT_USERNAME` | `admin` | Tên người dùng cho tài khoản quản trị ban đầu. Chỉ dùng ở lần chạy đầu tiên. |
 | `DEFAULT_PASSWORD` | `admin` | Mật khẩu cho tài khoản quản trị ban đầu. Hãy đổi nó sau lần đăng nhập đầu tiên. |
 | `MAX_USERS` | `0` (không giới hạn) | Số tài khoản người dùng đã đăng ký tối đa. Đặt là 0 để không giới hạn. |
@@ -48,7 +50,7 @@ Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bấ
 | Biến | Mặc định | Mô tả |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` hoặc `s3`. S3 và MinIO cần giấy phép có tính năng s3_storage cùng các biến `S3_*` bên dưới. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó (cùng với `REDIS_URL`) để dùng chế độ nhúng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó để PostgreSQL trong container khởi động; `REDIS_URL` quyết định Redis riêng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
 | `DATABASE_MIGRATION_URL` | (trống) | Kết nối có đặc quyền, chỉ dùng trong lúc khởi động để chạy migration và cấp quyền cho vai trò runtime, sau đó đóng trước yêu cầu đầu tiên. Để trống thì SnapOtter chạy với một vai trò duy nhất, với `DATABASE_URL` đảm nhiệm cả hai việc. Xem [Vai trò đặc quyền tối thiểu](/vi/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Chuỗi kết nối Redis (dùng cho hàng đợi công việc BullMQ). Compose trỏ biến này đến dịch vụ `redis` của nó. Với unix socket, dùng `unix:///run/redis/redis.sock?db=5` (thêm `&password=...` nếu Redis cần) và mount socket vào container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Thư mục cho các tệp tạm trong lúc xử lý. Được dọn dẹp tự động. Image đặt `/tmp/workspace`. |
@@ -78,11 +80,11 @@ Chỉ được đọc khi `STORAGE_MODE=s3`. Thiếu bất kỳ biến nào tron
 
 ### Chế độ nhúng {#embedded-mode}
 
-Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
+Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Mỗi dịch vụ theo biến riêng của nó: trỏ `DATABASE_URL` đến PostgreSQL được quản lý và để trống `REDIS_URL` để chỉ giữ Redis trong container, hoặc ngược lại. Đây là hình dạng mà nền tảng có volume SMB cần, như Azure Container Apps, nơi PostgreSQL không thể đặt thư mục dữ liệu nhưng Redis không có giới hạn đó; quá trình khởi động từ chối thư mục dữ liệu trên SMB/CIFS bằng lỗi nêu tên `DATABASE_URL`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `EMBEDDED` | `auto` | Tự động bật khi cả `DATABASE_URL` và `REDIS_URL` đều chưa được đặt. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
+| `EMBEDDED` | `auto` | Khởi động cơ sở dữ liệu trong container mà URL của nó chưa được đặt: nếu không đặt cả hai, cả hai sẽ chạy; nếu đặt một cái, dịch vụ còn lại vẫn chạy tại đây. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
 | `REDIS_MAXMEMORY` | `512mb` | Giới hạn bộ nhớ cho Redis nhúng (chỉ ở chế độ nhúng). Hạ thấp nó trên các máy chủ bị hạn chế bộ nhớ như Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Cổng loopback cho PostgreSQL nhúng (chỉ ở chế độ nhúng). Chỉ đổi nó khi container dùng chung một mạng mà cổng 5432 đã bị chiếm, chẳng hạn `--network host`. Nó phải khác `EMBEDDED_REDIS_PORT` và lớn hơn 1023, vì PostgreSQL chạy dưới một người dùng không có đặc quyền, không thể bind vào cổng đặc quyền trên mạng host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Tương tự, cho Redis nhúng, vốn cũng chạy dưới một người dùng không có đặc quyền. |
@@ -122,7 +124,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Chiều rộng nhân chiều cao tối đa, tính bằng pixel, mà Thay đổi kích thước theo nội dung chấp nhận làm đầu vào hoặc đầu ra (25 MP theo mặc định). Đầu vào hoặc đích lớn hơn sẽ nhận `400` nêu rõ giới hạn đã cấu hình. Khắc đường nối tốn kém hơn nhiều so với thay đổi kích thước thường, nên giá trị này thấp hơn `MAX_RESIZE_OUTPUT_PIXELS`. Đặt 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh và giới hạn phóng to 2x vẫn áp dụng. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
 | `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
@@ -156,6 +158,7 @@ Các biến này do Python sidecar đọc. Đặt chúng trong môi trường co
 | `SD15_INPAINT_PROMPT` | (trống) | Văn bản mô tả thứ cần vẽ vào vùng đã xóa. Để trống cho kết quả tốt nhất khi xóa vật thể, vì khi đó mô hình tiếp nối phần xung quanh. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Văn bản mô tả thứ cần tránh đưa vào vùng đã xóa. Mặc định giúp tránh vẽ một vật thể mới vào khoảng trống. |
 | `SD15_INPAINT_SEED` | `0` | Hạt giống ngẫu nhiên. Seed cố định giúp cùng một ảnh và mặt nạ luôn được xóa theo cùng một cách. Đổi seed để có kết quả khác. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/vi/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
 
 ### Engine {#engines}
 
@@ -202,6 +205,7 @@ Các tệp Compose được phát hành truyền tất cả các biến này t�
 | `DEFAULT_THEME` | `light` | Chủ đề mặc định cho các phiên mới. `light`, `dark` hoặc `system`. |
 | `DEFAULT_LOCALE` | `en` | Ngôn ngữ giao diện mặc định. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Bố cục công cụ mặc định. `sidebar` hoặc `fullscreen`. |
+| `DISABLED_TOOLS` | (trống) | ID công cụ phân tách bằng dấu phẩy sẽ bị ẩn ở lần khởi động đầu tiên, ví dụ `resize,crop,convert`. Chỉ đặt giá trị Cài đặt > Công cụ ở lần khởi động đầu tiên, nên thay đổi sau đó của quản trị viên sẽ được ưu tiên; để trống không vô hiệu hóa gì. ID không xác định bị bỏ qua kèm cảnh báo khi khởi động. Vô hiệu hóa một công cụ cơ sở cũng vô hiệu hóa các cài đặt trước chuyển đổi và nén của nó. |
 
 ### Quyền Docker {#docker-permissions}
 

@@ -17,6 +17,7 @@ import {
   type TranslationKeys,
 } from "@snapotter/shared";
 import {
+  Activity,
   BarChart3,
   Check,
   Copy,
@@ -83,6 +84,7 @@ import { OtterLogo } from "../common/otter-logo";
 import { AdminInstallFeedbackCard } from "../feedback/admin-install-feedback-card";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { AiFeaturesSection } from "./ai-features-section";
+import { SystemHealthSection } from "./system-health-section";
 import { TwoFactorSettings } from "./two-factor-settings";
 import { UsageSection } from "./usage-section";
 
@@ -106,6 +108,7 @@ interface DraftSectionProps {
 type Section =
   | "general"
   | "system"
+  | "system-health"
   | "security"
   | "people"
   | "teams"
@@ -131,12 +134,23 @@ function useNavItems() {
   const { t } = useTranslation();
   return useMemo<NavItem[]>(
     () => [
-      { id: "general", label: t.settings.nav.general, icon: Settings },
+      {
+        id: "general",
+        label: t.settings.nav.general,
+        icon: Settings,
+        requiredPermission: "settings:read",
+      },
       {
         id: "system",
         label: t.settings.nav.systemSettings,
         icon: Monitor,
         requiredPermissions: ["settings:read", "settings:write"],
+      },
+      {
+        id: "system-health",
+        label: t.settings.nav.systemHealth,
+        icon: Activity,
+        requiredPermission: "system:health",
       },
       { id: "security", label: t.settings.nav.security, icon: Shield, authRequired: true },
       {
@@ -198,7 +212,7 @@ function useNavItems() {
 
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [section, setSection] = useState<Section>("general");
-  const { hasPermission, authEnabled } = useAuth();
+  const { hasPermission, authEnabled, isAnonymous } = useAuth();
   const { t } = useTranslation();
   const isMobile = useMobile();
   const NAV_ITEMS = useNavItems();
@@ -212,7 +226,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       (!item.requiredPermission || hasPermission(item.requiredPermission)) &&
       (!item.requiredPermissions || item.requiredPermissions.every((p) => hasPermission(p))) &&
       (!item.requiredAnyPermission || item.requiredAnyPermission.some((p) => hasPermission(p)));
-    return permitted && (!item.authRequired || authEnabled);
+    // Account-owned sections need a real session, so an optional-auth visitor
+    // running as the anonymous user does not see Security, People, or Teams.
+    return permitted && (!item.authRequired || (authEnabled && !isAnonymous));
   });
 
   const activeSection: Section = visibleNavItems.some((item) => item.id === section)
@@ -341,7 +357,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [open, requestClose]);
 
-  if (!open) return null;
+  // Settings follows the settings:read permission rather than the auth flag, so
+  // a restricted no-login role never reaches it (#778).
+  if (!open || !hasPermission("settings:read")) return null;
 
   const discardPrompt = pendingIntent ? (
     <ConfirmDialog
@@ -412,6 +430,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "system" && (
             <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
           )}
+          {activeSection === "system-health" && <SystemHealthSection />}
           {activeSection === "security" && (
             <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
           )}
@@ -492,6 +511,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           {activeSection === "system" && (
             <SystemSection onDirtyChange={markSystemDirty} saveHandlerRef={saveHandlerRef} />
           )}
+          {activeSection === "system-health" && <SystemHealthSection />}
           {activeSection === "security" && (
             <SecuritySection onDirtyChange={markSecurityDirty} saveHandlerRef={saveHandlerRef} />
           )}
@@ -573,7 +593,7 @@ function readStoredUsername(): string {
 
 export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t, locale, setLocale, supportedLocales } = useTranslation();
-  const { authEnabled } = useAuth();
+  const { authEnabled, isAnonymous } = useAuth();
   const hideSponsor = useSettingsStore((s) => s.hideSponsor);
   const setHideSponsor = useSettingsStore((s) => s.setHideSponsor);
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -680,7 +700,7 @@ export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionPr
     setSaveMsg((prev) => (prev?.type === "success" ? null : prev));
   }, []);
 
-  const username = user?.username || "admin";
+  const username = user?.username || (isAnonymous ? "anonymous" : "admin");
   const role = user?.role || t.settings.general.roleUnknown;
 
   return (
@@ -705,7 +725,7 @@ export function GeneralSection({ onDirtyChange, saveHandlerRef }: DraftSectionPr
             <p className="text-xs text-muted-foreground capitalize">{role}</p>
           </div>
         </div>
-        {authEnabled && (
+        {authEnabled && !isAnonymous && (
           <div className="flex flex-col items-end gap-1">
             <button
               type="button"

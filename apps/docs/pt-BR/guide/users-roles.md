@@ -1,8 +1,8 @@
 ---
 description: "Gerencie usuários, papéis integrados e personalizados, permissões, chaves de API, times, sessões e o log de auditoria no SnapOtter."
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: 9f0c63f860fd
+i18n_output_hash: 8943c6d9d3e3
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Os usuários podem se autenticar por vários métodos:
 
 ### Desativando a autenticação {#disabling-authentication}
 
-Defina `AUTH_ENABLED=false` para desativar a autenticação por completo. Nesse modo, um usuário anônimo sintético com o papel `admin` é usado para todas as requisições. Nenhum login é necessário.
+Defina `AUTH_ENABLED=false` para desativar a autenticação por completo. Nesse modo, cada requisição roda como um usuário anônimo sintético cujo papel vem de `ANONYMOUS_ROLE` (padrão `admin`). Para uma instância pública, use um papel restrito como `user`: visitantes podem executar ferramentas, mas a biblioteca de arquivos compartilhada fica desativada e as configurações da instância seguem as permissões do papel. Nenhum login é necessário nos dois casos.
 
 ::: warning 
-Desativar a autenticação concede acesso total de admin a qualquer pessoa que consiga alcançar a instância. Use isso apenas em ambientes confiáveis.
+Deixar `ANONYMOUS_ROLE` em `admin` concede acesso total de admin a qualquer pessoa que consiga alcançar a instância. Use isso apenas em uma rede confiável. Um papel restrito ainda compartilha uma única identidade, então não consegue distinguir visitantes; por isso a biblioteca permanece desativada.
 :::
 
 ## Papéis integrados {#built-in-roles}
@@ -260,7 +260,7 @@ Defina [`AUDIT_RETENTION_DAYS`](/pt-BR/guide/configuration#env-audit-retention-d
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Papéis |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Chaves de API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Configurações |
-| `FILE_UPLOADED`, `FILE_DELETED` | Arquivos |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Arquivos |
 | `TOOL_EXECUTED` | Ferramentas (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

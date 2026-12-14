@@ -118,6 +118,31 @@ describe("encodeApng", () => {
     // the encoder re-deflates it.
     expect(await centrePixel(decoded[0])).toBe(await centrePixel(source[0]));
   });
+
+  it("honours compressionLevel and adaptiveFiltering losslessly (#5932)", async () => {
+    const fixture = readFixture(fixtures.image.animated.apng);
+    const apng = readApng(fixture);
+    if (!apng) throw new Error("fixture must be an APNG");
+    const frames = await decodeApngFrames(fixture);
+    const delays = apng.frames.map((frame) => frame.delayMs);
+
+    const fast = await encodeApng(frames, delays, apng.loop, {
+      compressionLevel: 0,
+      adaptiveFiltering: false,
+    });
+    const maxZlib = await encodeApng(frames, delays, apng.loop, {
+      compressionLevel: 9,
+      adaptiveFiltering: true,
+    });
+
+    expect(apngFrameCount(maxZlib)).toBe(4);
+    expect(maxZlib.length).toBeLessThan(fast.length);
+    const decodedFast = await decodeApngFrames(fast);
+    const decodedMax = await decodeApngFrames(maxZlib);
+    expect(await Promise.all(decodedMax.map(centrePixel))).toEqual(
+      await Promise.all(decodedFast.map(centrePixel)),
+    );
+  });
 });
 
 describe("sampleApngFrames", () => {

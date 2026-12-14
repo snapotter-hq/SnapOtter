@@ -1,9 +1,9 @@
 ---
 description: "Instale o SnapOtter com Docker em um único comando, entre e abra sua primeira ferramenta. Inclui aceleração por GPU, máquinas pequenas, Docker Compose e compilação a partir do código-fonte."
-i18n_provenance: machine
-i18n_output_hash: dc50ba58e20a
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: 8f75a276561b
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Primeiros passos {#getting-started}
@@ -24,7 +24,7 @@ Depois abra [http://localhost:1349](http://localhost:1349) e entre com `admin` /
 
 Agora abra uma ferramenta. Escolha uma na barra lateral ou vá direto para [Redimensionar](http://localhost:1349/image/resize), solte uma imagem e baixe o resultado.
 
-Essa é a instalação inteira. Este único contêiner executa tudo de que precisa: sem [`DATABASE_URL`](/pt-BR/guide/configuration#env-database-url) definido, ele inicia o próprio PostgreSQL e o próprio Redis na interface de loopback (modo embutido) e mantém todos os dados no volume `SnapOtter-data`. É a forma mais rápida de experimentar o SnapOtter ou de hospedá-lo em um homelab. O modo embutido roda como root (o padrão) e é desativado automaticamente assim que você define `DATABASE_URL`. Para produção, use a [stack Docker Compose](#docker-compose), que mantém o PostgreSQL e o Redis em seus próprios contêineres.
+Essa é a instalação inteira. Este único contêiner executa tudo de que precisa: sem [`DATABASE_URL`](/pt-BR/guide/configuration#env-database-url) definido, ele inicia o próprio PostgreSQL e o próprio Redis na interface de loopback (modo embutido) e mantém todos os dados no volume `SnapOtter-data`. É a forma mais rápida de experimentar o SnapOtter ou de hospedá-lo em um homelab. O modo embutido roda como root (o padrão) e é desativado por serviço assim que você define `DATABASE_URL` ou `REDIS_URL`, então um PostgreSQL gerenciado pode ficar fora enquanto o Redis permanece aqui. Para produção, use a [stack Docker Compose](#docker-compose), que mantém o PostgreSQL e o Redis em seus próprios contêineres.
 
 Os resultados dos jobs não ficam no volume de dados, então desaparecem quando o contêiner é substituído (em uma atualização da imagem, por exemplo) e os links de download deixam de funcionar. [Manter a saída dos jobs](/pt-BR/guide/deployment#keeping-job-output) no guia de implantação explica como mantê-los.
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalidade | Quantidade | Exemplos de ferramentas |
 |----------|-------|---------------|
-| **Imagem** | 117 | Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
-| **Vídeo** | 63 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
-| **Áudio** | 57 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
+| **Imagem** | 119 | Extrair fotos, Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
+| **Vídeo** | 64 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
+| **Áudio** | 58 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
 | **PDF / Documento** | 40 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |
-| **Arquivos** | 33 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, predefinições de formato |
+| **Arquivos** | 35 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, predefinições de formato |
 
 ### Pipelines {#pipelines}
 

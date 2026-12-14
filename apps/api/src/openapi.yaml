@@ -146,6 +146,7 @@ components:
           schema:
             type: string
             format: binary
+          example: "(binary data)"
 
   schemas:
     Error:
@@ -166,6 +167,30 @@ components:
           type: string
           description: Request ID for support and log correlation.
           example: req-42
+
+    ToolPreset:
+      type: object
+      required: [id, toolId, name, settings, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: Tool the preset belongs to.
+        name:
+          type: string
+          description: Preset name shown to the user, unique per user and tool.
+        settings:
+          type: object
+          additionalProperties: true
+          description: Tool settings payload, stored as given. The same object the tool form sends.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
 
     JobStatus:
       type: object
@@ -422,6 +447,131 @@ components:
             plan:
               type: string
 
+    ScimUser:
+      type: object
+      required: [schemas, id, userName, active, emails, name, groups, meta]
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        userName:
+          type: string
+        externalId:
+          type: string
+        active:
+          type: boolean
+        emails:
+          type: array
+          items:
+            type: object
+            required: [value, primary]
+            properties:
+              value:
+                type: string
+              primary:
+                type: boolean
+        name:
+          type: object
+          required: [formatted]
+          properties:
+            formatted:
+              type: string
+        groups:
+          type: array
+          items:
+            type: object
+            required: [value, display]
+            properties:
+              value:
+                type: string
+              display:
+                type: string
+        meta:
+          type: object
+          required: [resourceType]
+          properties:
+            resourceType:
+              type: string
+            created:
+              type: string
+              format: date-time
+            lastModified:
+              type: string
+              format: date-time
+
+    ScimGroup:
+      type: object
+      required: [schemas, id, displayName, members, meta]
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        displayName:
+          type: string
+        members:
+          type: array
+          items:
+            type: object
+            required: [value, display]
+            properties:
+              value:
+                type: string
+              display:
+                type: string
+        meta:
+          type: object
+          required: [resourceType]
+          properties:
+            resourceType:
+              type: string
+            created:
+              type: string
+              format: date-time
+
+    ScimUserListResponse:
+      type: object
+      required: [schemas, totalResults, startIndex, itemsPerPage, Resources]
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        totalResults:
+          type: integer
+        startIndex:
+          type: integer
+        itemsPerPage:
+          type: integer
+        Resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScimUser"
+
+    ScimGroupListResponse:
+      type: object
+      required: [schemas, totalResults, startIndex, itemsPerPage, Resources]
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        totalResults:
+          type: integer
+        startIndex:
+          type: integer
+        itemsPerPage:
+          type: integer
+        Resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScimGroup"
+
 security:
   - bearerAuth: []
 
@@ -474,8 +624,10 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `width` (number, optional) - Target width in pixels
-                    - `height` (number, optional) - Target height in pixels
+                    - `width` (number, optional) - Target width. Pixels when `unit` is `px` (whole number); a physical size in the chosen unit otherwise
+                    - `height` (number, optional) - Target height. Pixels when `unit` is `px` (whole number); a physical size in the chosen unit otherwise
+                    - `unit` (string, default "px") - One of: px, cm, mm, in. cm, mm and in convert width and height to pixels at `dpi`; they cannot be combined with `percentage` or `preset`
+                    - `dpi` (whole number, default 300, max 2400) - Print resolution used to convert physical units and written into the output. Physical mode is refused for animated APNGs, multi-page TIFFs, and formats that cannot store a density (WebP, GIF, AVIF, JXL)
                     - `fit` (string, default "contain", or "cover" with a preset) - One of: contain, cover, fill, inside, outside
                     - `withoutEnlargement` (boolean, default false) - Prevent upscaling
                     - `percentage` (number, optional) - Scale by percentage instead of fixed dimensions
@@ -483,7 +635,7 @@ paths:
                     - `background` (string, optional) - Six-digit hex padding colour for `fit: "contain"`, like #ffffff
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         "200":
           description: Processed image
@@ -554,7 +706,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -633,7 +785,7 @@ paths:
                     - `unit` (string, optional) - One of: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         "200":
           description: Processed image
@@ -816,7 +968,7 @@ paths:
                     - `quality` (number 1-100, optional) - Output quality
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         "200":
           description: Processed image
@@ -1016,7 +1168,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -1090,7 +1242,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -1164,7 +1316,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -1238,7 +1390,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -1312,7 +1464,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -1806,7 +1958,7 @@ paths:
                   description: Same settings as the main optimize-for-web endpoint
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Optimized image binary
@@ -2721,6 +2873,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/colorize:
     post:
@@ -2817,6 +2971,103 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureNotInstalledError"
+
+  /api/v1/tools/image/alt-text:
+    post:
+      operationId: altText
+      tags: [Image]
+      summary: Generate alt text
+      description: |
+        Describe an image in one sentence for use as an `alt` attribute. Runs the
+        Salesforce BLIP image-captioning model locally and returns a plain-text
+        caption. Requires the `blip-image-captioning` feature bundle. Captions
+        are model-generated, so review them before publishing.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to describe
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `length` (string, default "short") - One of: short, medium, detailed
+                    - `style` (string, default "neutral") - One of: neutral, descriptive
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file: photo.jpg
+              settings: '{"length":"short","style":"neutral"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "202":
+          description: Accepted for async processing. Track progress via SSE at /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Status URL for the job (same value as statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "409":
+          description: Feature not installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureNotInstalledError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: Processing failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/enhance-faces:
     post:
@@ -3061,7 +3312,7 @@ paths:
                     - `rotation` (number -360 to 360, default 0) - Text rotation angle
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         "200":
           description: Processed image
@@ -3130,7 +3381,7 @@ paths:
                     - `shadow` (boolean, default true) - Add text shadow
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         "200":
           description: Processed image
@@ -3705,7 +3956,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -4175,6 +4426,108 @@ paths:
               example: (binary data)
         "400":
           description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags: [Image]
+      summary: Extract Photos
+      description: Detect separate photos on a scanned album page with a background threshold and connected regions, crop each one, and return a ZIP with one file per photo. Best on photos with clear margins on a light, even background.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Scanned album page to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `backgroundTolerance` (integer 1-255, default 28) - How far a pixel must differ from the page background to count as part of a photo. Raise for dark or noisy scans, lower when a pale photo is missed
+                    - `minArea` (number 0.1-50, default 1) - Smallest photo box as a percentage of the page area
+                    - `maxPhotos` (integer 1-50, default 20) - Maximum number of photos to return
+                    - `padding` (integer 0-200, default 0) - Pixels to add around each crop
+                    - `outputFormat` (string, default "png") - One of: png, jpg, webp
+                    - `quality` (integer 1-100, default 90) - Output quality for jpg and webp
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        "200":
+          description: ZIP archive with one cropped file per detected photo
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ToolResponse"
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Photos detected and cropped
+                      width:
+                        type: integer
+                        description: Oriented source width in pixels
+                      height:
+                        type: integer
+                        description: Oriented source height in pixels
+                      photos:
+                        type: array
+                        description: Detected boxes in source pixel coordinates, in reading order
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        "400":
+          description: Invalid input, or a page with no detected photos
           content:
             application/json:
               schema:
@@ -6325,6 +6678,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/html-to-image:
     post:
@@ -6447,7 +6802,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "503":
-          description: Browser service unavailable
+          description: >-
+            Browser service unavailable (`BROWSER_NOT_AVAILABLE` when Chromium is
+            not installed, `BROWSER_CRASHED` when the browser was disabled or
+            became unavailable after repeated render crashes), or the server
+            cannot store the capture input or result (`workspace-cap`,
+            `disk-free-floor`, `storage-full`, `storage-not-writable`,
+            `storage-write-failed`, or `storage-unavailable`). Retry after a
+            short wait; a storage fault clears when space is freed or the
+            storage service recovers.
           content:
             application/json:
               schema:
@@ -7526,6 +7889,388 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags: [Files]
+      summary: Create result share link
+      description: Create a public link for one finished output the caller owns. The link expires after the chosen window, capped by the result's retention deadline. Sharing is disabled when the instance runs a restricted shared anonymous role.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobId, filename, expiresIn]
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: Job that produced the output
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Output filename from the job's result, without a path
+                expiresIn:
+                  type: string
+                  enum: [1h, 24h, 7d]
+                  description: Requested link lifetime
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: Optional password required before the file is shown
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        "201":
+          description: Share link created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, token, path, expiresAt, passwordProtected, clamped]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: Opaque link token. The raw token is returned once and stored as a SHA-256 digest.
+                  path:
+                    type: string
+                    description: Public preview path for the link
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: True when the result retention deadline shortened the requested lifetime.
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: "2026-12-15T10:00:00.000Z"
+                passwordProtected: true
+                clamped: false
+        "400":
+          description: Invalid share request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Result sharing is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Result not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags: [Files]
+      summary: Revoke result share link
+      description: Revoke one of the caller's links. A revoked link stops resolving immediately. A missing or foreign link responds with the same 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Share ID returned at creation
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Share revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, id]
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags: [Files]
+      summary: Resolve result share link
+      description: No authentication required. Return metadata for a live link, or only the password gate until the link is unlocked. Unknown, revoked, expired, and swept links all respond with 404. Responses carry noindex and no-referrer headers.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Share metadata or password gate
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requiresPassword, expiresAt]
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: Present only after the password gate is passed, when the link has one.
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: "2026-12-15T10:00:00.000Z"
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags: [Files]
+      summary: Unlock result share link
+      description: No authentication required. Check the link password and set an hourly browser grant, capped by the link expiry. Five wrong passwords lock the link for fifteen minutes. A link without a password responds ok without a grant.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        "200":
+          description: Link unlocked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "400":
+          description: Invalid password body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags: [Files]
+      summary: Render result share content
+      description: No authentication required. Stream the shared file for the preview page. Raster images render inline; every other type is forced to an attachment. Password-protected links need the unlock grant first.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Shared file bytes
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "(binary data)"
+        "401":
+          description: Password required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags: [Files]
+      summary: Download shared result
+      description: No authentication required. Stream the shared file as an attachment. Password-protected links need the unlock grant first.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Shared file bytes
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "(binary data)"
+        "401":
+          description: Password required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /api/v1/files:
     get:
       operationId: listFiles
@@ -7610,13 +8355,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "429":
           $ref: "#/components/responses/RateLimited"
     delete:
       operationId: bulkDeleteFiles
       tags: [Files]
       summary: Bulk delete saved files
-      description: Delete files and their entire version chains. Non-admin users can only delete their own files.
+      description: Delete files and their entire version chains. Non-admin users can only delete their own files. A deleted file stays restorable for one hour with POST /api/v1/files/restore, and its bytes stop counting toward the storage quota immediately.
       security:
         - bearerAuth: []
       requestBody:
@@ -7660,6 +8411,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -7734,6 +8491,82 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/v1/files/restore:
+    post:
+      operationId: restoreFiles
+      tags: [Files]
+      summary: Restore deleted files
+      description: >-
+        Undoes a bulk delete. Each ID restores its whole version chain, under the
+        same ownership rule as delete: without files:all, every ID must be one of
+        your own files. A file is restorable for one hour after deletion, and the
+        trash purge job removes it after that. If charging the bytes back would
+        put an owner over their storage quota, the request answers 413 and
+        restores nothing.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  description: Deleted file IDs to restore (restores each one's entire version chain)
+            example:
+              ids:
+                - example
+      responses:
+        "200":
+          description: Restore result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restored:
+                    type: integer
+                    description: Total number of records restored across all version chains
+              example:
+                restored: 1
+        "400":
+          description: The ids list is missing, empty, or holds a non-string value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "413":
+          description: >-
+            Restoring would take an owner over their storage quota. Nothing is
+            restored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Storage quota exceeded. Used 1030.0MB of 1024.0MB
+                code: STORAGE_QUOTA_EXCEEDED
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
   /api/v1/files/upload:
     post:
       operationId: saveFileToLibrary
@@ -7783,6 +8616,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "413":
           description: >-
             A file is over the upload limit (`MAX_UPLOAD_SIZE_MB`), or storing
@@ -7854,6 +8693,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: Parent file not found
           content:
@@ -7950,6 +8795,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -7990,6 +8841,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -8024,6 +8881,12 @@ paths:
                 type: string
                 format: binary
               example: (binary data)
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
           content:
@@ -9288,7 +10151,7 @@ paths:
       description: |
         Check whether authentication is enabled on this instance and which sign-in methods the login page should offer. Public endpoint used by the frontend to determine the login flow.
 
-        `authEnabled` and `ssoEnforced` are always present. The OIDC keys (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) appear only when OIDC is enabled, and `oidcProviderName` is null when no provider name is set. The SAML keys (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) appear only when SAML is enabled and licensed. `defaultCredentialsActive` appears only when authentication is enabled. `ssoEnforced` is false unless the instance is licensed for SSO enforcement.
+        `authEnabled`, `libraryEnabled` and `ssoEnforced` are always present. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still offers a sign-in entry, so the web app knows to show it. The OIDC keys (`oidcEnabled`, `oidcProviderName`, `oidcLoginUrl`) appear only when OIDC is enabled, and `oidcProviderName` is null when no provider name is set. The SAML keys (`samlEnabled`, `samlProviderName`, `samlLoginUrl`) appear only when SAML is enabled and licensed. `defaultCredentialsActive` appears only when authentication is enabled. `anonymousRole` and `anonymousPermissions` appear only when authentication is disabled, so the web app knows the synthetic user's real role and permissions; on an optional instance they also appear while nobody has signed in. `ssoEnforced` is false unless the instance is licensed for SSO enforcement.
       security: []
       responses:
         "200":
@@ -9299,10 +10162,33 @@ paths:
                 type: object
                 required:
                   - authEnabled
+                  - authMode
+                  - authOptional
+                  - breakGlassActive
+                  - libraryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
                     type: boolean
+                  authMode:
+                    type: string
+                    enum:
+                      - required
+                      - optional
+                      - disabled
+                      - sso
+                  authOptional:
+                    type: boolean
+                  breakGlassActive:
+                    type: boolean
+                  libraryEnabled:
+                    type: boolean
+                  anonymousRole:
+                    type: string
+                  anonymousPermissions:
+                    type: array
+                    items:
+                      type: string
                   oidcEnabled:
                     type: boolean
                   oidcProviderName:
@@ -9323,6 +10209,10 @@ paths:
                     type: boolean
               example:
                 authEnabled: true
+                authMode: required
+                authOptional: false
+                breakGlassActive: false
+                libraryEnabled: true
                 ssoEnforced: false
 
   /api/v1/jobs/{jobId}:
@@ -10965,7 +11855,7 @@ paths:
                     - `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         "200":
           description: Processed video
@@ -11168,7 +12058,7 @@ paths:
                     - `preset` (string, default "custom") - One of: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. When "custom", at least width or height is required
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         "200":
           description: Processed video
@@ -11230,7 +12120,7 @@ paths:
                     - `y` (integer >= 0, default 0) - Vertical offset from top-left
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         "200":
           description: Processed video
@@ -11289,7 +12179,7 @@ paths:
                     - `transform` (string, required) - One of: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         "200":
           description: Processed video
@@ -11363,6 +12253,72 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/video/interpolate-video:
+    post:
+      operationId: interpolateVideo
+      tags: [Video]
+      summary: Interpolate Video
+      description: Raise the frame rate of a video by generating new in-between frames.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Video file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `mode` (string, default "fps") - "fps" sets an absolute target rate, "multiplier" multiplies the source rate
+                    - `fps` (number 1-240, default 60) - Target frame rate, used when mode is "fps"
+                    - `multiplier` (number, default 2) - Source-rate multiplier. One of: 2, 4. Used when mode is "multiplier"
+                    - `quality` (string, default "standard") - Motion search preset. One of: standard, high
+                clientJobId:
+                  type: string
+                  pattern: '^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file: clip.mp4
+              settings: '{"mode":"multiplier","multiplier":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Processed video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/clip_interpolated.mp4
+                originalSize: 12500000
+                processedSize: 18400000
         "400":
           description: Invalid input
           content:
@@ -11763,7 +12719,7 @@ paths:
                     - `color` (string, default "#ffffff") - Hex color for the text (e.g. "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         "200":
           description: Processed video
@@ -12873,7 +13829,7 @@ paths:
                     - `mode` (string, default "bitrate") - One of: bitrate, targetSize
                     - `bitrateKbps` (integer 32-320, default 192) - Output bitrate in kbps. Used when mode is "bitrate"
                     - `targetSizeKb` (number, required with mode "targetSize") - Target file size in KB, where 1 KB = 1000 bytes. Target mode needs mp3 or m4a output and derives a constant bitrate from the probed duration, never below 32 kbps; the response then adds `targetKb`, `targetMet`, and the chosen `bitrateKbps`. Other formats are refused with AUDIO_TARGET_FORMAT_UNSUPPORTED, and a target below the floor with AUDIO_TARGET_UNREACHABLE
-                    - `sampleRate` (integer, one of 8000, 16000, 22050, 32000, 44100, 48000, 96000; default source rate) - Output sample rate in Hz. Omit to keep the source rate.
+                    - `sampleRate` (integer, one of 8000, 16000, 22050, 32000, 44100, 48000, 96000; default source rate) - Output sample rate in Hz. 96000 is available for formats other than mp3; mp3 tops out at 48000. Omit to keep the source rate.
             example:
               file: photo.png
               settings: '{}'
@@ -12936,7 +13892,7 @@ paths:
                     - `endS` (number, required) - End time in seconds (must be after start)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         "200":
           description: Processed audio
@@ -13339,7 +14295,7 @@ paths:
                     - `mode` (string, required) - One of: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         "200":
           description: Processed audio
@@ -13738,6 +14694,69 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/audio/waveform-to-audio:
+    post:
+      operationId: waveformToAudio
+      tags: [Audio]
+      summary: Waveform to Audio
+      description: Rebuild an audio envelope from a waveform image.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file holding the waveform
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `duration` (number 0.5-120, default 5) - Output length in seconds
+                    - `carrier` (string, default "tone") - One of: tone, noise
+                    - `frequency` (number 40-12000, default 220) - Tone pitch in Hz, ignored for noise
+                    - `gainDb` (number -30 to 24, default 0) - Gain in dB
+                    - `channelMode` (string, default "mono") - One of: mono, stereo
+            example:
+              file: photo.png
+              settings: '{}'
+      responses:
+        "200":
+          description: Processed audio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.wav
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/audio/audio-metadata:
     post:
       operationId: audioMetadata
@@ -13986,7 +15005,7 @@ paths:
                     - `everyN` (integer 1-500, optional) - Split into chunks of N pages (required when mode is "every")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         "200":
           description: Split PDF or ZIP archive of parts
@@ -14119,7 +15138,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -14203,7 +15222,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -14287,7 +15306,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -14371,7 +15390,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -14455,7 +15474,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -14590,7 +15609,7 @@ paths:
                     - `range` (string, required) - Page range in qpdf syntax, e.g. "1-5,8,10-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         "200":
           description: Extracted pages as a new PDF
@@ -14649,7 +15668,7 @@ paths:
                     - `pages` (string, required) - Page range to remove in qpdf syntax, e.g. "3,5-7"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         "200":
           description: PDF with pages removed
@@ -14708,7 +15727,7 @@ paths:
                     - `order` (string, required) - Desired page order in qpdf syntax, e.g. "3,1,2,5-z"
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         "200":
           description: Reorganized PDF
@@ -14771,7 +15790,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         "200":
           description: Assembled PDF
@@ -14831,7 +15850,7 @@ paths:
                     - `ownerPassword` (string 1-256 chars, optional) - Owner password for permissions; defaults to userPassword if omitted
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         "200":
           description: Encrypted PDF
@@ -14890,7 +15909,7 @@ paths:
                     - `password` (string 1-256 chars, required) - Password to decrypt the PDF
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         "200":
           description: Decrypted PDF
@@ -14904,6 +15923,64 @@ paths:
                 originalSize: 1
                 processedSize: 1
                 previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/tools/files/unlock-office:
+    post:
+      operationId: unlockOffice
+      tags: [Files]
+      summary: Unlock Office file
+      description: Remove sheet and workbook protection from an .xlsx, .docx, or .pptx file, or decrypt it with a known password. Passwords are redacted from audit logs.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Office file (.xlsx, .docx, or .pptx)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `password` (string 1-256 chars, optional) - Password to decrypt an encrypted file
+            example:
+              file: budget.xlsx
+              settings: '{}'
+      responses:
+        "200":
+          description: Unlocked Office file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.xlsx
+                originalSize: 18200
+                processedSize: 18140
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         "400":
           description: Invalid input
@@ -15411,7 +16488,7 @@ paths:
                     - `rotation` (number -180 to 180, default 45) - Rotation angle in degrees
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         "200":
           description: Watermarked PDF
@@ -15534,7 +16611,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -15614,7 +16691,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -15694,7 +16771,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -16038,6 +17115,59 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/tools/files/docx-to-markdown:
+    post:
+      operationId: docxToMarkdown
+      tags: [Files]
+      summary: Word to Markdown
+      description: Convert a Word document (.docx) to Markdown. A document with images comes back as a ZIP holding the Markdown file and a media folder; a document without images comes back as a single .md file. A corrupt DOCX is refused with 400 and code DOCUMENT_UNREADABLE.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Word document to convert (.docx)
+            example:
+              file: photo.png
+      responses:
+        "200":
+          description: Markdown file, or a ZIP when the document has images
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolResponse"
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
   /api/v1/tools/files/markdown-to-docx:
     post:
       operationId: markdownToDocx
@@ -16250,7 +17380,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -16513,7 +17643,7 @@ paths:
                     - `caseSensitive` (boolean, default false) - Whether matching is case-sensitive
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         "200":
           description: Processed PDF
@@ -17909,8 +19039,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/convert-font:
     post:
@@ -18041,8 +19169,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/base64:
     post:
@@ -18116,8 +19242,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
 
   /api/v1/tools/files/create-zip:
     post:
@@ -18491,6 +19615,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
   /api/v1/tools/image/aspect-ratio-calculator:
     post:
@@ -19622,6 +20748,272 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/v1/tools/pdf/sign-pdf/handoff:
+    post:
+      operationId: createSignPdfHandoff
+      tags: [PDF]
+      summary: Create signature handoff
+      description: Create a one-time mobile signing link for a desktop signing job. The link expires after five minutes and carries nothing but the signature it receives.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobId]
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: Desktop signing job ID the link is bound to
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "201":
+          description: Handoff session created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, token, mobilePath, expiresAt]
+                properties:
+                  sessionId:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                  mobilePath:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                sessionId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                mobilePath: /sign/6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                expiresAt: "2026-12-14T10:05:00.000Z"
+        "400":
+          description: Missing or invalid jobId
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+
+  /api/v1/tools/pdf/sign-pdf/handoff/{sessionId}:
+    get:
+      operationId: getSignPdfHandoff
+      tags: [PDF]
+      summary: Get signature handoff status
+      description: Check the handoff session with the desktop's own session. The first request that finds a signature consumes it, so the signature is readable once.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Handoff session ID returned at creation
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        - name: jobId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Desktop signing job ID the session is bound to
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Handoff status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, expiresAt]
+                properties:
+                  status:
+                    type: string
+                    enum: [pending, ready]
+                  signature:
+                    type: string
+                    description: Signature PNG as a data URL, present only when status is ready
+                  jobId:
+                    type: string
+                    description: Desktop signing job ID, present only when status is ready
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: "2026-12-14T10:05:00.000Z"
+        "400":
+          description: Missing or invalid jobId
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Signing session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "410":
+          description: Signing session expired or signature already delivered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/sign-pdf-handoff/{token}:
+    get:
+      operationId: getSignPdfHandoffLink
+      tags: [PDF]
+      summary: Check signature handoff link
+      description: No authentication required. The phone checks whether the scanned link still works. The token is the whole capability, it reaches no other data, and it is valid once for five minutes.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Handoff token from the QR link
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      responses:
+        "200":
+          description: Link status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, expiresAt]
+                properties:
+                  status:
+                    type: string
+                    enum: [pending, used]
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: "2026-12-14T10:05:00.000Z"
+        "400":
+          description: Invalid link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Link not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "410":
+          description: Link expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/sign-pdf-handoff/{token}/signature:
+    post:
+      operationId: uploadSignPdfHandoffSignature
+      tags: [PDF]
+      summary: Upload signature for handoff link
+      description: No authentication required. Upload one PNG signature for the link's session, up to 1 MB. A link accepts one upload, and the desktop reads it once.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Handoff token from the QR link
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Signature PNG, up to 1 MB
+            example:
+              file: signature.png
+      responses:
+        "200":
+          description: Signature stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "400":
+          description: Missing or invalid signature image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Link not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Link already used
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "410":
+          description: Link expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          description: Signature must be a PNG
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /api/v1/tools/image/jpg-to-png:
     post:
       operationId: jpgToPngTool
@@ -19656,7 +21048,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -19729,7 +21121,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -19802,7 +21194,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -19875,7 +21267,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -19948,7 +21340,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20021,7 +21413,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20094,7 +21486,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20167,7 +21559,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20240,7 +21632,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20313,7 +21705,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20386,7 +21778,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20459,7 +21851,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20532,7 +21924,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20605,7 +21997,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20678,7 +22070,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20751,7 +22143,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20824,7 +22216,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20897,7 +22289,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -20970,7 +22362,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21043,7 +22435,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21116,7 +22508,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21189,7 +22581,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21262,7 +22654,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21335,7 +22727,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21408,7 +22800,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21481,7 +22873,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21554,7 +22946,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21627,7 +23019,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21700,7 +23092,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21773,7 +23165,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21846,7 +23238,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21919,7 +23311,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -21987,7 +23379,7 @@ paths:
                     Optional settings: quality (number 1-100). The output format is locked by the endpoint.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22054,7 +23446,7 @@ paths:
                     Optional settings: quality (number 1-100). The output format is locked by the endpoint.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22124,7 +23516,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22194,7 +23586,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22264,7 +23656,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22334,7 +23726,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22404,7 +23796,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22474,7 +23866,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22544,7 +23936,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22611,7 +24003,7 @@ paths:
                     The output format is locked by the endpoint.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22756,7 +24148,7 @@ paths:
                     The output format is locked by the endpoint.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -22901,7 +24293,7 @@ paths:
                     The output format is locked by the endpoint.
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
       responses:
         "200":
           description: Processed file
@@ -23051,7 +24443,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23139,7 +24531,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23227,7 +24619,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23315,7 +24707,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23403,7 +24795,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23491,7 +24883,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23579,7 +24971,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23667,7 +25059,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23755,7 +25147,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23843,7 +25235,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -23931,7 +25323,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24019,7 +25411,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24107,7 +25499,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24195,7 +25587,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24283,7 +25675,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24371,7 +25763,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24459,7 +25851,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -24547,7 +25939,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24620,7 +26012,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24693,7 +26085,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24766,7 +26158,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24839,7 +26231,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24912,7 +26304,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -24985,7 +26377,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25058,7 +26450,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25131,7 +26523,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25204,7 +26596,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25277,7 +26669,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25350,7 +26742,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25423,7 +26815,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25496,7 +26888,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25569,7 +26961,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25642,7 +27034,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25715,7 +27107,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25788,7 +27180,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25861,7 +27253,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -25934,7 +27326,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26007,7 +27399,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26080,7 +27472,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26153,7 +27545,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26226,7 +27618,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26299,7 +27691,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26372,7 +27764,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26445,7 +27837,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26518,7 +27910,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26591,7 +27983,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26664,7 +28056,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26737,7 +28129,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26810,7 +28202,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26883,7 +28275,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -26956,7 +28348,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27029,7 +28421,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27102,7 +28494,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27175,7 +28567,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27248,7 +28640,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27321,7 +28713,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27394,7 +28786,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27467,7 +28859,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27540,7 +28932,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27613,7 +29005,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27686,7 +29078,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27759,7 +29151,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27832,7 +29224,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27905,7 +29297,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -27978,7 +29370,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28051,7 +29443,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28124,7 +29516,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28197,7 +29589,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28270,7 +29662,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28343,7 +29735,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28416,7 +29808,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28489,7 +29881,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28562,7 +29954,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "202":
@@ -28650,7 +30042,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28723,7 +30115,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28796,7 +30188,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28869,7 +30261,7 @@ paths:
                   description: Client-provided job ID for SSE progress tracking
             example:
               file: photo.png
-              settings: example
+              settings: '{}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         "200":
@@ -28918,6 +30310,33 @@ paths:
       responses:
         "200":
           description: Instance is ready to receive traffic
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - postgres
+                  - redis
+                  - disk
+                  - s3
+                properties:
+                  ok:
+                    type: boolean
+                  postgres:
+                    type: boolean
+                  redis:
+                    type: boolean
+                  disk:
+                    type: boolean
+                  s3:
+                    type: boolean
+              example:
+                ok: true
+                postgres: true
+                redis: true
+                disk: true
+                s3: true
         "503":
           description: Instance is not ready to receive traffic
 
@@ -28939,10 +30358,274 @@ paths:
       responses:
         "200":
           description: Cancellation request result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - canceled
+                properties:
+                  canceled:
+                    type: boolean
+              example:
+                canceled: true
         "401":
           description: Authentication required
         "429":
           $ref: "#/components/responses/RateLimited"
+
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags: [Settings]
+      summary: List tool presets
+      description: List the user's saved presets for one tool. A user with `files:all` sees every owner's presets.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Tool ID whose presets to list
+          example: resize
+      responses:
+        "200":
+          description: Preset list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [presets]
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ToolPreset"
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: "2026-12-14T10:00:00.000Z"
+                    updatedAt: "2026-12-14T10:00:00.000Z"
+        "400":
+          description: Missing or unknown tool id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+    post:
+      operationId: createToolPreset
+      tags: [Settings]
+      summary: Create tool preset
+      description: Save a named settings payload for one tool. Names are unique per user and tool, and the settings object is limited to 16 KB.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [toolId, name, settings]
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Tool the preset belongs to
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Preset name, unique per user and tool
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Tool settings payload, up to 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        "201":
+          description: Preset created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [preset]
+                properties:
+                  preset:
+                    $ref: "#/components/schemas/ToolPreset"
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: "2026-12-14T10:00:00.000Z"
+                  updatedAt: "2026-12-14T10:00:00.000Z"
+        "400":
+          description: Invalid preset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "409":
+          description: A preset with that name already exists for this tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags: [Settings]
+      summary: Update tool preset
+      description: Rename a preset, replace its settings, or both. Names stay unique per user and tool.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Preset identifier
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: New preset name
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Replacement settings payload, up to 16 KB
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        "200":
+          description: Preset updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [preset]
+                properties:
+                  preset:
+                    $ref: "#/components/schemas/ToolPreset"
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: "2026-12-14T10:00:00.000Z"
+                  updatedAt: "2026-12-14T10:05:00.000Z"
+        "400":
+          description: Invalid preset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Preset not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: A preset with that name already exists for this tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteToolPreset
+      tags: [Settings]
+      summary: Delete tool preset
+      description: Delete one preset the user owns, or any preset when the user has `files:all`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Preset identifier
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Preset deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Preset not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /api/v1/preferences:
     get:
@@ -28955,6 +30638,18 @@ paths:
       responses:
         "200":
           description: Preference map
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preferences
+                properties:
+                  preferences:
+                    type: object
+                    additionalProperties: true
+              example:
+                preferences: {}
         "401":
           description: Authentication required
         "429":
@@ -28976,6 +30671,17 @@ paths:
       responses:
         "200":
           description: Preferences updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: Invalid preferences body
         "401":
@@ -28994,6 +30700,24 @@ paths:
       responses:
         "200":
           description: Enrollment URI and recovery codes
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - uri
+                  - recoveryCodes
+                properties:
+                  uri:
+                    type: string
+                  recoveryCodes:
+                    type: array
+                    items:
+                      type: string
+              example:
+                uri: example
+                recoveryCodes:
+                  - example
         "401":
           description: Authentication required
         "403":
@@ -29024,6 +30748,17 @@ paths:
       responses:
         "200":
           description: MFA enabled
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: No pending enrollment or invalid body
         "401":
@@ -29109,6 +30844,51 @@ paths:
       responses:
         "200":
           description: Session token and user profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                  - user
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    required:
+                      - id
+                      - username
+                      - role
+                    properties:
+                      id:
+                        type: string
+                      username:
+                        type: string
+                      role:
+                        type: string
+                      mustChangePassword:
+                        type: boolean
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                      teamName:
+                        type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                token: example
+                user:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  username: example
+                  role: example
+                  mustChangePassword: true
+                  permissions:
+                    - example
+                  teamName: example
+                expiresAt: '2026-11-04T09:00:00.000Z'
         "400":
           description: Invalid request body
         "401":
@@ -29137,6 +30917,17 @@ paths:
       responses:
         "200":
           description: MFA disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: MFA is not enabled or body is invalid
         "401":
@@ -29163,6 +30954,17 @@ paths:
       responses:
         "200":
           description: MFA reset
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "401":
           description: Authentication required
         "403":
@@ -29180,6 +30982,12 @@ paths:
       responses:
         "302":
           description: Redirect to identity provider
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
         "500":
           description: OIDC provider discovery failed
 
@@ -29193,6 +31001,12 @@ paths:
       responses:
         "302":
           description: Redirect to the application
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
 
   /api/auth/saml/metadata:
     get:
@@ -29204,6 +31018,11 @@ paths:
       responses:
         "200":
           description: SAML metadata XML
+          content:
+            application/xml:
+              schema:
+                type: string
+              example: example
 
   /api/auth/saml/login:
     get:
@@ -29215,6 +31034,12 @@ paths:
       responses:
         "302":
           description: Redirect to identity provider
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
 
   /api/auth/saml/callback:
     post:
@@ -29223,9 +31048,30 @@ paths:
       summary: SAML callback
       description: Assertion consumer service endpoint for SAML login.
       security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [SAMLResponse]
+              properties:
+                SAMLResponse:
+                  type: string
+                RelayState:
+                  type: string
+            example:
+              SAMLResponse: PHNhbWxwOlJlc3BvbnNlPjwvc2FtbHA6UmVzcG9uc2U+
+              RelayState: example-state
       responses:
         "302":
           description: Redirect to the application
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              example: https://example.com/
 
   /api/v1/files/{id}/preview:
     get:
@@ -29245,10 +31091,32 @@ paths:
       responses:
         "200":
           description: Preview binary
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         "400":
           description: Preview not supported
         "401":
           description: Authentication required
+        "403":
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
         "404":
           description: File not found
         "422":
@@ -29280,6 +31148,17 @@ paths:
       responses:
         "200":
           description: Preview binary
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         "400":
           description: Unsupported file type or missing file
         "413":
@@ -29302,6 +31181,25 @@ paths:
       responses:
         "200":
           description: Current log level
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - level
+                properties:
+                  level:
+                    type: string
+                    enum:
+                      - fatal
+                      - error
+                      - warn
+                      - info
+                      - debug
+                      - trace
+                      - silent
+              example:
+                level: fatal
         "403":
           description: Insufficient permissions
     post:
@@ -29327,6 +31225,25 @@ paths:
       responses:
         "200":
           description: New log level
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - level
+                properties:
+                  level:
+                    type: string
+                    enum:
+                      - fatal
+                      - error
+                      - warn
+                      - info
+                      - debug
+                      - trace
+                      - silent
+              example:
+                level: fatal
         "400":
           description: Invalid log level
         "403":
@@ -29343,6 +31260,11 @@ paths:
       responses:
         "200":
           description: Prometheus text format
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: example
         "403":
           description: Insufficient permissions
 
@@ -29357,6 +31279,12 @@ paths:
       responses:
         "200":
           description: Support bundle ZIP
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
         "403":
           description: Insufficient permissions
 
@@ -29378,6 +31306,131 @@ paths:
       responses:
         "200":
           description: Usage dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - days
+                  - jobsPerDay
+                  - topTools
+                  - perUser
+                  - durations
+                  - storage
+                  - teamStorage
+                properties:
+                  days:
+                    type: integer
+                  jobsPerDay:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - day
+                        - total
+                        - completed
+                        - failed
+                      properties:
+                        day:
+                          type: string
+                        total:
+                          type: integer
+                        completed:
+                          type: integer
+                        failed:
+                          type: integer
+                  topTools:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - toolId
+                        - runs
+                      properties:
+                        toolId:
+                          type: string
+                        runs:
+                          type: integer
+                  perUser:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - username
+                        - runs
+                        - bytesIn
+                      properties:
+                        username:
+                          type: [string, "null"]
+                        runs:
+                          type: integer
+                        bytesIn:
+                          type: string
+                  durations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - pool
+                        - p50Ms
+                        - p95Ms
+                      properties:
+                        pool:
+                          type: string
+                        p50Ms:
+                          type: [integer, "null"]
+                        p95Ms:
+                          type: [integer, "null"]
+                  storage:
+                    type: object
+                    required:
+                      - libraryBytes
+                      - libraryFiles
+                    properties:
+                      libraryBytes:
+                        type: string
+                      libraryFiles:
+                        type: integer
+                  teamStorage:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - teamName
+                        - totalBytes
+                        - userCount
+                      properties:
+                        teamName:
+                          type: string
+                        totalBytes:
+                          type: string
+                        userCount:
+                          type: integer
+              example:
+                days: 1
+                jobsPerDay:
+                  - day: example
+                    total: 1
+                    completed: 1
+                    failed: 1
+                topTools:
+                  - toolId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    runs: 1
+                perUser:
+                  - username: example
+                    runs: 1
+                    bytesIn: example
+                durations:
+                  - pool: example
+                    p50Ms: 1
+                    p95Ms: 1
+                storage:
+                  libraryBytes: example
+                  libraryFiles: 1
+                teamStorage:
+                  - teamName: example
+                    totalBytes: example
+                    userCount: 1
         "400":
           description: Invalid query parameters
         "403":
@@ -29394,6 +31447,43 @@ paths:
       responses:
         "200":
           description: Backup status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - lastBackup
+                  - status
+                  - ageHours
+                properties:
+                  lastBackup:
+                    type: [object, "null"]
+                    properties:
+                      timestamp:
+                        type: string
+                        format: date-time
+                      type:
+                        type: string
+                      sizeBytes:
+                        type: [integer, "null"]
+                      notes:
+                        type: string
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - warning
+                      - critical
+                  ageHours:
+                    type: [number, "null"]
+              example:
+                lastBackup:
+                  timestamp: '2026-11-04T09:00:00.000Z'
+                  type: example
+                  sizeBytes: 1
+                  notes: example
+                status: ok
+                ageHours: 1
         "403":
           description: Insufficient permissions
     post:
@@ -29424,6 +31514,22 @@ paths:
       responses:
         "200":
           description: Backup status recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - timestamp
+                properties:
+                  success:
+                    type: boolean
+                  timestamp:
+                    type: string
+                    format: date-time
+              example:
+                success: true
+                timestamp: '2026-11-04T09:00:00.000Z'
         "400":
           description: Invalid backup status
         "403":
@@ -29470,6 +31576,21 @@ paths:
       responses:
         "200":
           description: Bundle verified, imported, and activated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - bundleId
+                  - version
+                properties:
+                  bundleId:
+                    type: string
+                  version:
+                    type: string
+              example:
+                bundleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                version: example
         "400":
           description: Invalid archive
         "403":
@@ -29504,6 +31625,21 @@ paths:
       responses:
         "201":
           description: SCIM token created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                  - message
+                properties:
+                  token:
+                    type: string
+                  message:
+                    type: string
+              example:
+                token: example
+                message: example
         "403":
           description: SCIM feature not licensed or insufficient permissions
     delete:
@@ -29532,6 +31668,140 @@ paths:
       responses:
         "200":
           description: SCIM service provider capabilities
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - documentationUri
+                  - patch
+                  - bulk
+                  - filter
+                  - changePassword
+                  - sort
+                  - etag
+                  - authenticationSchemes
+                  - meta
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  documentationUri:
+                    type: string
+                    format: uri
+                  patch:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  bulk:
+                    type: object
+                    required:
+                      - supported
+                      - maxOperations
+                      - maxPayloadSize
+                    properties:
+                      supported:
+                        type: boolean
+                      maxOperations:
+                        type: integer
+                      maxPayloadSize:
+                        type: integer
+                  filter:
+                    type: object
+                    required:
+                      - supported
+                      - maxResults
+                    properties:
+                      supported:
+                        type: boolean
+                      maxResults:
+                        type: integer
+                  changePassword:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  sort:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  etag:
+                    type: object
+                    required:
+                      - supported
+                    properties:
+                      supported:
+                        type: boolean
+                  authenticationSchemes:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - type
+                        - name
+                        - description
+                        - specUri
+                        - primary
+                      properties:
+                        type:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        specUri:
+                          type: string
+                          format: uri
+                        primary:
+                          type: boolean
+                  meta:
+                    type: object
+                    required:
+                      - resourceType
+                      - location
+                    properties:
+                      resourceType:
+                        type: string
+                      location:
+                        type: string
+              example:
+                schemas:
+                  - example
+                documentationUri: https://example.com/
+                patch:
+                  supported: true
+                bulk:
+                  supported: true
+                  maxOperations: 1
+                  maxPayloadSize: 1
+                filter:
+                  supported: true
+                  maxResults: 1
+                changePassword:
+                  supported: true
+                sort:
+                  supported: true
+                etag:
+                  supported: true
+                authenticationSchemes:
+                  - type: example
+                    name: example
+                    description: example
+                    specUri: https://example.com/
+                    primary: true
+                meta:
+                  resourceType: example
+                  location: example
 
   /api/v1/scim/v2/Schemas:
     get:
@@ -29543,6 +31813,40 @@ paths:
       responses:
         "200":
           description: SCIM schemas
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - totalResults
+                  - startIndex
+                  - itemsPerPage
+                  - Resources
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  totalResults:
+                    type: integer
+                  startIndex:
+                    type: integer
+                  itemsPerPage:
+                    type: integer
+                  Resources:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - {}
 
   /api/v1/scim/v2/ResourceTypes:
     get:
@@ -29554,6 +31858,40 @@ paths:
       responses:
         "200":
           description: SCIM resource types
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - schemas
+                  - totalResults
+                  - startIndex
+                  - itemsPerPage
+                  - Resources
+                properties:
+                  schemas:
+                    type: array
+                    items:
+                      type: string
+                  totalResults:
+                    type: integer
+                  startIndex:
+                    type: integer
+                  itemsPerPage:
+                    type: integer
+                  Resources:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - {}
 
   /api/v1/scim/v2/Users:
     get:
@@ -29566,6 +31904,35 @@ paths:
       responses:
         "200":
           description: SCIM user list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUserListResponse'
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - schemas:
+                      - example
+                    id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    userName: example
+                    externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    active: true
+                    emails:
+                      - value: example
+                        primary: true
+                    name:
+                      formatted: example
+                    groups:
+                      - value: example
+                        display: example
+                    meta:
+                      resourceType: example
+                      created: '2026-11-04T09:00:00.000Z'
+                      lastModified: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     post:
@@ -29575,9 +31942,63 @@ paths:
       tags: [Enterprise]
       summary: Create SCIM user
       description: Create a SCIM user. Requires the SCIM bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userName]
+              properties:
+                userName:
+                  type: string
+                externalId:
+                  type: [string, "null"]
+                active:
+                  type: boolean
+                emails:
+                  type: array
+                  items:
+                    type: object
+                    required: [value]
+                    properties:
+                      value:
+                        type: string
+                      primary:
+                        type: boolean
+            example:
+              userName: jane.doe
+              externalId: okta-12345
+              active: true
+              emails:
+                - value: jane.doe@example.com
+                  primary: true
       responses:
         "201":
           description: SCIM user created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -29599,6 +32020,29 @@ paths:
       responses:
         "200":
           description: SCIM user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     put:
@@ -29618,6 +32062,29 @@ paths:
       responses:
         "200":
           description: SCIM user updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                userName: example
+                externalId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                active: true
+                emails:
+                  - value: example
+                    primary: true
+                name:
+                  formatted: example
+                groups:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
+                  lastModified: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     delete:
@@ -29635,7 +32102,7 @@ paths:
             type: string
           example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
-        "200":
+        "204":
           description: SCIM user deactivated
         "429":
           $ref: "#/components/responses/RateLimited"
@@ -29720,6 +32187,27 @@ paths:
       responses:
         "200":
           description: SCIM group list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroupListResponse'
+              example:
+                schemas:
+                  - example
+                totalResults: 1
+                startIndex: 1
+                itemsPerPage: 1
+                Resources:
+                  - schemas:
+                      - example
+                    id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    displayName: example
+                    members:
+                      - value: example
+                        display: example
+                    meta:
+                      resourceType: example
+                      created: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     post:
@@ -29729,9 +32217,49 @@ paths:
       tags: [Enterprise]
       summary: Create SCIM group
       description: Create a SCIM group. Requires the SCIM bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required: [value]
+                    properties:
+                      value:
+                        type: string
+                      display:
+                        type: string
+            example:
+              displayName: Engineering
+              members:
+                - value: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  display: Jane Doe
       responses:
         "201":
           description: SCIM group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -29753,6 +32281,21 @@ paths:
       responses:
         "200":
           description: SCIM group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     put:
@@ -29772,6 +32315,21 @@ paths:
       responses:
         "200":
           description: SCIM group updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+              example:
+                schemas:
+                  - example
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                displayName: example
+                members:
+                  - value: example
+                    display: example
+                meta:
+                  resourceType: example
+                  created: '2026-11-04T09:00:00.000Z'
         "429":
           $ref: "#/components/responses/RateLimited"
     delete:
@@ -29874,6 +32432,53 @@ paths:
       responses:
         "200":
           description: Audit export
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - action
+                    - createdAt
+                  properties:
+                    id:
+                      type: string
+                    actorId:
+                      type: string
+                    actorUsername:
+                      type: string
+                    action:
+                      type: string
+                    targetType:
+                      type: string
+                    targetId:
+                      type: string
+                    details:
+                      type: string
+                    ipAddress:
+                      type: string
+                    requestId:
+                      type: string
+                    createdAt:
+                      type: string
+                      format: date-time
+              example:
+                - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  actorId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  actorUsername: example
+                  action: example
+                  targetType: example
+                  targetId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  details: example
+                  ipAddress: example
+                  requestId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  createdAt: '2026-11-04T09:00:00.000Z'
+            text/csv:
+              schema:
+                type: string
+              example: example
         "400":
           description: Invalid query parameters
         "403":
@@ -29893,6 +32498,71 @@ paths:
       responses:
         "200":
           description: Configuration export
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - configSchemaVersion
+                  - appVersion
+                  - exportedAt
+                  - settings
+                  - roles
+                  - teams
+                properties:
+                  configSchemaVersion:
+                    type: integer
+                  appVersion:
+                    type: string
+                  exportedAt:
+                    type: string
+                    format: date-time
+                  settings:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  roles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        permissions:
+                          type: array
+                          items:
+                            type: string
+                        toolPermissions:
+                          type: [object, "null"]
+                          additionalProperties: true
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        storageQuota:
+                          type: [integer, "null"]
+                        retentionHours:
+                          type: [integer, "null"]
+              example:
+                configSchemaVersion: 1
+                appVersion: example
+                exportedAt: '2026-11-04T09:00:00.000Z'
+                settings: {}
+                roles:
+                  - name: example
+                    description: example
+                    permissions:
+                      - example
+                    toolPermissions: {}
+                teams:
+                  - name: example
+                    storageQuota: 1
+                    retentionHours: 1
         "403":
           description: Feature not licensed or insufficient permissions
 
@@ -29907,9 +32577,116 @@ paths:
         missing any administrator permission do not qualify.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [config]
+              properties:
+                dryRun:
+                  type: boolean
+                config:
+                  type: object
+                  required: [configSchemaVersion]
+                  properties:
+                    configSchemaVersion:
+                      type: integer
+                    settings:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    roles:
+                      type: array
+                      items:
+                        type: object
+                        required: [name, permissions]
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                    teams:
+                      type: array
+                      items:
+                        type: object
+                        required: [name]
+                        properties:
+                          name:
+                            type: string
+                          storageQuota:
+                            type: integer
+            example:
+              dryRun: true
+              config:
+                configSchemaVersion: 1
+                settings:
+                  DEFAULT_LOCALE: en
+                roles:
+                  - name: support
+                    description: Read every file, change none of the settings
+                    permissions: [files:all]
+                teams:
+                  - name: Support
+                    storageQuota: 1073741824
       responses:
         "200":
           description: Import result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applied:
+                    type: boolean
+                  dryRun:
+                    type: boolean
+                  changes:
+                    type: object
+                    properties:
+                      settings:
+                        type: integer
+                      roles:
+                        type: integer
+                      teams:
+                        type: integer
+                  details:
+                    type: object
+                    properties:
+                      settings:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      roles:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      teams:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+              example:
+                applied: true
+                dryRun: true
+                changes:
+                  settings: 1
+                  roles: 1
+                  teams: 1
+                details:
+                  settings:
+                    - {}
+                  roles:
+                    - {}
+                  teams:
+                    - {}
         "400":
           description: Invalid import payload
         "403":
@@ -29926,6 +32703,20 @@ paths:
       responses:
         "200":
           description: IP allowlist
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - cidrs
+                properties:
+                  cidrs:
+                    type: array
+                    items:
+                      type: string
+              example:
+                cidrs:
+                  - example
         "403":
           description: Feature not licensed or insufficient permissions
     put:
@@ -29938,6 +32729,21 @@ paths:
       responses:
         "200":
           description: IP allowlist updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - count
+                properties:
+                  ok:
+                    type: boolean
+                  count:
+                    type: integer
+              example:
+                ok: true
+                count: 1
         "400":
           description: Invalid CIDR entries
         "403":
@@ -29954,6 +32760,45 @@ paths:
       responses:
         "200":
           description: Legal holds
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - users
+                  - teams
+                properties:
+                  users:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - username
+                      properties:
+                        id:
+                          type: string
+                        username:
+                          type: string
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - name
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+              example:
+                users:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    username: example
+                teams:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
         "403":
           description: Feature not licensed or insufficient permissions
     put:
@@ -29966,6 +32811,29 @@ paths:
       responses:
         "200":
           description: Legal hold updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - targetType
+                  - targetId
+                  - hold
+                properties:
+                  success:
+                    type: boolean
+                  targetType:
+                    type: string
+                  targetId:
+                    type: string
+                  hold:
+                    type: boolean
+              example:
+                success: true
+                targetType: example
+                targetId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                hold: true
         "400":
           description: Invalid request body
         "403":
@@ -29982,6 +32850,29 @@ paths:
       responses:
         "200":
           description: SIEM config
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - webhookUrl
+                  - authHeader
+                  - flushIntervalSeconds
+                  - enabled
+                properties:
+                  webhookUrl:
+                    type: string
+                  authHeader:
+                    type: string
+                  flushIntervalSeconds:
+                    type: integer
+                  enabled:
+                    type: boolean
+              example:
+                webhookUrl: example
+                authHeader: example
+                flushIntervalSeconds: 1
+                enabled: true
         "403":
           description: Feature not licensed or insufficient permissions
     put:
@@ -29994,6 +32885,17 @@ paths:
       responses:
         "200":
           description: SIEM config updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: Invalid SIEM config
         "403":
@@ -30010,6 +32912,50 @@ paths:
       responses:
         "200":
           description: Webhook destinations
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - destinations
+                properties:
+                  destinations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - url
+                      properties:
+                        name:
+                          type: string
+                        url:
+                          type: string
+                        authHeader:
+                          type: string
+                        eventFilter:
+                          type: array
+                          items:
+                            type: string
+                        batchIntervalSeconds:
+                          type: integer
+                        enabled:
+                          type: boolean
+                        type:
+                          type: string
+                          enum:
+                            - siem
+                            - alerts
+              example:
+                destinations:
+                  - name: example
+                    url: example
+                    authHeader: example
+                    eventFilter:
+                      - example
+                    batchIntervalSeconds: 1
+                    enabled: true
+                    type: siem
         "403":
           description: Feature not licensed or insufficient permissions
     post:
@@ -30019,9 +32965,61 @@ paths:
       description: Create a webhook destination. Requires webhooks:manage permission.
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, url]
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                url:
+                  type: string
+                  format: uri
+                authHeader:
+                  type: string
+                eventFilter:
+                  type: array
+                  items:
+                    type: string
+                batchIntervalSeconds:
+                  type: integer
+                  minimum: 10
+                  maximum: 3600
+                enabled:
+                  type: boolean
+                type:
+                  type: string
+                  enum: [siem, alerts]
+            example:
+              name: SIEM collector
+              url: https://siem.example.com/ingest
+              authHeader: Bearer example-token
+              eventFilter: [audit, auth]
+              batchIntervalSeconds: 30
+              enabled: true
+              type: siem
       responses:
         "201":
           description: Webhook created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - index
+                properties:
+                  ok:
+                    type: boolean
+                  index:
+                    type: integer
+              example:
+                ok: true
+                index: 1
         "400":
           description: Invalid webhook destination
         "403":
@@ -30045,6 +33043,17 @@ paths:
       responses:
         "200":
           description: Webhook updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: Invalid index or destination
         "404":
@@ -30066,6 +33075,17 @@ paths:
       responses:
         "200":
           description: Webhook deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
         "400":
           description: Invalid index
         "404":
@@ -30089,6 +33109,23 @@ paths:
       responses:
         "200":
           description: Test result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+                  statusCode:
+                    type: [integer, "null"]
+                  error:
+                    type: [string, "null"]
+              example:
+                ok: true
+                statusCode: 1
+                error: example
         "400":
           description: Invalid index
         "404":
@@ -30164,6 +33201,24 @@ paths:
       responses:
         "200":
           description: Export status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  downloadUrl:
+                    type: string
+                  error:
+                    type: string
+                  progress:
+                    type: number
+              example:
+                status: example
+                downloadUrl: example
+                error: example
+                progress: 1
         "404":
           description: Export job not found
 
@@ -30189,6 +33244,21 @@ paths:
       responses:
         "200":
           description: User purged
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - purgedUserId
+                properties:
+                  success:
+                    type: boolean
+                  purgedUserId:
+                    type: string
+              example:
+                success: true
+                purgedUserId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         "400":
           description: Confirmation required
         "403":
@@ -30218,6 +33288,25 @@ paths:
       responses:
         "200":
           description: Team purged
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - purgedTeamId
+                  - purgedUsers
+                properties:
+                  success:
+                    type: boolean
+                  purgedTeamId:
+                    type: string
+                  purgedUsers:
+                    type: integer
+              example:
+                success: true
+                purgedTeamId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                purgedUsers: 1
         "400":
           description: Confirmation required
         "403":
@@ -30236,6 +33325,31 @@ paths:
       responses:
         "200":
           description: Version metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - version
+                  - nodeVersion
+                  - pendingMigrations
+                properties:
+                  version:
+                    type: string
+                  buildDate:
+                    type: [string, "null"]
+                  nodeVersion:
+                    type: string
+                  schemaVersion:
+                    type: [string, "null"]
+                  pendingMigrations:
+                    type: integer
+              example:
+                version: example
+                buildDate: example
+                nodeVersion: example
+                schemaVersion: example
+                pendingMigrations: 1
         "403":
           description: Feature not licensed or insufficient permissions
 
@@ -30250,6 +33364,45 @@ paths:
       responses:
         "200":
           description: Migration status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - migrations
+                  - appliedCount
+                  - totalCount
+                properties:
+                  migrations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - idx
+                        - tag
+                        - when
+                        - applied
+                      properties:
+                        idx:
+                          type: integer
+                        tag:
+                          type: string
+                        when:
+                          type: number
+                        applied:
+                          type: boolean
+                  appliedCount:
+                    type: integer
+                  totalCount:
+                    type: integer
+              example:
+                migrations:
+                  - idx: 1
+                    tag: example
+                    when: 1
+                    applied: true
+                appliedCount: 1
+                totalCount: 1
         "403":
           description: Feature not licensed or insufficient permissions
 
@@ -30264,6 +33417,71 @@ paths:
       responses:
         "200":
           description: Upgrade readiness result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ready
+                  - checks
+                properties:
+                  ready:
+                    type: boolean
+                  checks:
+                    type: object
+                    required:
+                      - diskSpace
+                      - inFlightJobs
+                      - databaseConnected
+                      - redisConnected
+                    properties:
+                      diskSpace:
+                        type: object
+                        required:
+                          - ok
+                          - freeGb
+                        properties:
+                          ok:
+                            type: boolean
+                          freeGb:
+                            type: number
+                      inFlightJobs:
+                        type: object
+                        required:
+                          - ok
+                          - activeCount
+                        properties:
+                          ok:
+                            type: boolean
+                          activeCount:
+                            type: integer
+                      databaseConnected:
+                        type: object
+                        required:
+                          - ok
+                        properties:
+                          ok:
+                            type: boolean
+                      redisConnected:
+                        type: object
+                        required:
+                          - ok
+                        properties:
+                          ok:
+                            type: boolean
+              example:
+                ready: true
+                checks:
+                  diskSpace:
+                    ok: true
+                    freeGb: 1
+                  inFlightJobs:
+                    ok: true
+                    activeCount: 1
+                  databaseConnected:
+                    ok: true
+                  redisConnected:
+                    ok: true
         "403":
           description: Feature not licensed or insufficient permissions
         "429":

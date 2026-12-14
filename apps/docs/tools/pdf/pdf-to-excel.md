@@ -49,5 +49,6 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/pdf-to-excel \
 - This is a long-running tool: a single file returns `202` with a `jobId`, and progress streams from `/api/v1/jobs/{jobId}/progress`.
 - Table detection reads the ruling lines a PDF draws around cells. A table separated only by whitespace can come back with merged or split cells, or not at all; `text` mode is the honest fallback for those pages. OCR is not part of this tool, so a scanned page has to go through [PDF OCR](./ocr-pdf) first.
 - Cells are written as text, so leading zeros and long account numbers survive. Excel may offer to convert numeric-looking cells after the file opens.
+- With `csv` output, a cell that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel and LibreOffice show it as text instead of running it as a formula. Plain numbers such as `-3` are left as they are. The `xlsx` output stores every cell as text already.
 - Only pages with a text layer and detected tables become sheets. When every page is a scan the request fails with a `NO_TEXT_LAYER` 422 that offers OCR, and when the pages have text but no ruled tables it fails with a 422 naming `text` mode. Pages that were skipped in a mixed document are counted in the `scannedPages` field.
 - The response's `sheets`, `tables` and `pages` fields say how much was extracted.

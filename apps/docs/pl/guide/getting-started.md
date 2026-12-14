@@ -1,9 +1,9 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_provenance: machine
-i18n_output_hash: 88b27bfa0af7
+i18n_source_hash: 06efe0ea0cd0
+i18n_provenance: human
+i18n_output_hash: 2d663c21a0b3
 i18n_hash_version: 2
-i18n_source_hash: c9ac54d86b4e
 ---
 
 # Pierwsze kroki {#getting-started}
@@ -24,7 +24,7 @@ Następnie należy otworzyć [http://localhost:1349](http://localhost:1349) i za
 
 Teraz można otworzyć narzędzie. Wystarczy wybrać jedno z paska bocznego albo przejść od razu do [Zmiany rozmiaru](http://localhost:1349/image/resize), upuścić obraz i pobrać wynik.
 
-To cała instalacja. Ten pojedynczy kontener uruchamia wszystko, czego potrzebuje: bez ustawionego [`DATABASE_URL`](/pl/guide/configuration#env-database-url) startuje własne PostgreSQL i Redis na interfejsie loopback (tryb wbudowany) i przechowuje wszystkie dane w woluminie `SnapOtter-data`. To najszybszy sposób na wypróbowanie SnapOtter lub samodzielne hostowanie w domowym laboratorium. Tryb wbudowany działa jako root (domyślnie) i wyłącza się automatycznie, gdy tylko zostanie ustawione `DATABASE_URL`. W środowisku produkcyjnym należy użyć [stosu Docker Compose](#docker-compose), który trzyma PostgreSQL i Redis w osobnych kontenerach.
+To cała instalacja. Ten pojedynczy kontener uruchamia wszystko, czego potrzebuje: bez ustawionego [`DATABASE_URL`](/pl/guide/configuration#env-database-url) startuje własne PostgreSQL i Redis na interfejsie loopback (tryb wbudowany) i przechowuje wszystkie dane w woluminie `SnapOtter-data`. To najszybszy sposób na wypróbowanie SnapOtter lub samodzielne hostowanie w domowym laboratorium. Tryb wbudowany działa jako root (domyślnie) i wyłącza się dla każdej usługi osobno, gdy ustawisz `DATABASE_URL` lub `REDIS_URL`, więc zarządzany PostgreSQL może działać na zewnątrz, a Redis pozostaje tutaj. W środowisku produkcyjnym należy użyć [stosu Docker Compose](#docker-compose), który trzyma PostgreSQL i Redis w osobnych kontenerach.
 
 Wyniki zadań nie są przechowywane w wolumenie danych, więc znikają po wymianie kontenera (na przykład przy aktualizacji obrazu), a ich linki do pobrania przestają działać. [Zachowywanie wyników zadań](/pl/guide/deployment#keeping-job-output) w przewodniku wdrożenia wyjaśnia, jak je zachować.
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalność | Liczba | Przykładowe narzędzia |
 |----------|-------|---------------|
-| **Obraz** | 117 | Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów |
-| **Wideo** | 63 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
-| **Audio** | 57 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
+| **Obraz** | 119 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów |
+| **Wideo** | 64 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
+| **Audio** | 58 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
 | **PDF / Dokument** | 40 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Word do PDF, Excel do PDF, Obracanie, Zabezpieczanie, Naprawa |
-| **Pliki** | 33 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, presety formatów |
+| **Pliki** | 35 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, presety formatów |
 
 ### Potoki {#pipelines}
 

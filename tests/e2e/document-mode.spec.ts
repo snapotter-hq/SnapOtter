@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test, waitForProcessing } from "./helpers";
+import { expect, test, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 const PDF_FIXTURE = path.join(
   process.cwd(),
@@ -17,16 +17,7 @@ test.describe("Document display mode (rotate-pdf)", () => {
     await page.goto("/pdf/rotate-pdf");
 
     // Upload test-3page.pdf via file chooser
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-    if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await uploadButton.click();
-    } else {
-      await page.locator("[class*='border-dashed']").first().click();
-    }
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(PDF_FIXTURE);
-    await page.waitForTimeout(500);
+    await uploadViaDropzone(page, PDF_FIXTURE);
 
     // The document canvas should show the source PDF immediately
     const canvas = page.locator("[data-testid='document-canvas']");
@@ -51,16 +42,7 @@ test.describe("Document display mode (rotate-pdf)", () => {
     await page.goto("/pdf/rotate-pdf");
 
     // Upload test-3page.pdf
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-    if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await uploadButton.click();
-    } else {
-      await page.locator("[class*='border-dashed']").first().click();
-    }
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(PDF_FIXTURE);
-    await page.waitForTimeout(500);
+    await uploadViaDropzone(page, PDF_FIXTURE);
 
     // Wait for the canvas to render the first page
     const canvas = page.locator("[data-testid='document-canvas']");

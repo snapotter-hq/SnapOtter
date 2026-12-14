@@ -9,7 +9,7 @@ import { buildTestApp, type TestApp } from "./test-server.js";
 
 // Mirror of PASSWORD_TOOLS in apps/api/src/routes/pipeline.ts. These cannot be
 // persisted or run in a saved/template pipeline.
-const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf"]);
+const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf", "unlock-office"]);
 
 describe("pipeline templates drift guard", () => {
   let testApp: TestApp;
@@ -26,14 +26,13 @@ describe("pipeline templates drift guard", () => {
     for (const tpl of PIPELINE_TEMPLATES) {
       for (const step of tpl.steps) {
         const config = getToolConfig(step.toolId);
-        expect(
-          config,
-          `template "${tpl.id}" references unregistered tool "${step.toolId}"`,
-        ).toBeDefined();
+        if (!config) {
+          throw new Error(`template "${tpl.id}" references unregistered tool "${step.toolId}"`);
+        }
         expect(PASSWORD_TOOLS.has(step.toolId), `template "${tpl.id}" uses a password tool`).toBe(
           false,
         );
-        const parsed = config!.settingsSchema.safeParse(step.settings);
+        const parsed = config.settingsSchema.safeParse(step.settings);
         expect(
           parsed.success,
           `template "${tpl.id}" step "${step.toolId}" invalid settings: ${

@@ -1,14 +1,14 @@
 ---
-description: "依像素、百分比或使用符合模式來調整圖片大小。"
-i18n_source_hash: 156bd44896ea
+description: "依像素、百分比、選定 DPI 下的實體尺寸或使用符合模式調整圖片大小。"
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: 85eb0d702519
+i18n_output_hash: ef91746d4c35
 i18n_hash_version: 2
 ---
 
 # 調整影像大小 {#resize}
 
-透過指定確切的像素尺寸、百分比縮放係數，或控制圖片如何適應目標尺寸的符合模式來調整圖片大小。
+透過指定確切的像素尺寸、選定 DPI 下以公分、公釐或英吋為單位的實體尺寸、百分比縮放係數，或控制圖片如何符合目標尺寸的符合模式來調整圖片大小。
 
 ## API 端點 {#api-endpoint}
 
@@ -20,8 +20,10 @@ i18n_hash_version: 2
 
 | 參數 | 類型 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | 否 | - | 目標寬度（像素，最大 16383） |
-| height | integer | 否 | - | 目標高度（像素，最大 16383） |
+| width | number | 否 | - | 當 `unit` 為 `px` 時的目標寬度（像素，最大 16383），否則為所選單位下的實體尺寸 |
+| height | number | 否 | - | 當 `unit` 為 `px` 時的目標高度（像素，最大 16383），否則為所選單位下的實體尺寸 |
+| unit | string | 否 | `"px"` | `width` 和 `height` 的單位：`px`、`cm`、`mm` 或 `in`。實體單位會依 `dpi` 轉換為像素，且不能與 `percentage` 或 `preset` 組合使用 |
+| dpi | integer | 否 | `300` | 用於轉換實體單位並寫入輸出的列印解析度，範圍 1 到 2400 |
 | fit | string | 否 | `"contain"` | 圖片如何符合尺寸：`contain`、`cover`、`fill`、`inside`、`outside` |
 | withoutEnlargement | boolean | 否 | `false` | 若圖片小於目標則避免放大 |
 | percentage | number | 否 | - | 依百分比縮放（例如 50 表示縮至一半大小） |
@@ -52,6 +54,14 @@ i18n_hash_version: 2
 - Pinterest: `pinterest-pin`
 - Threads: `threads-post-image`
 
+### 實體尺寸 {#physical-sizes}
+
+將 `unit` 設為 `cm`、`mm` 或 `in`，即可將 `width` 和 `height` 作為列印尺寸而不是像素格線來指定。每一邊都會依 `dpi` 使用 `Math.round` 轉換為像素，因此 300 DPI 下的 3.5 公分為 413 px。只需指定一個維度，另一個維度會像像素模式一樣依來源圖片長寬比推導。
+
+實體模式會將 16383 像素的邊長限制和總像素上限套用於轉換後的尺寸，而不是你送出的數值。它會把 DPI 寫入輸出的密度標籤，讓檔案以所需尺寸列印。`dpi` 預設為 300，接受 1 到 2400 的整數。
+
+實體尺寸不能與 `percentage` 或 `preset` 組合使用。它也不適用於動畫 APNG、多頁 TIFF，以及無法儲存密度標籤的輸出格式（WebP、GIF、AVIF、JXL）。請先將檔案轉換為 PNG、JPEG 或 TIFF，或依像素調整大小。
+
 ## 範例請求 {#example-request}
 
 ```bash
@@ -68,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+調整為列印尺寸：
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## 範例回應 {#example-response}

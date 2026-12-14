@@ -57,6 +57,9 @@ export function featureIncompatibleMessage(
   if (error.compatibilityReason === "fast-arabic-unsupported") {
     return t.toolSettings.ocr.fastArabicUnsupported;
   }
+  if (error.compatibilityReason === "ocr-pack-update-required") {
+    return t.errors.codes.OCR_RUNTIME_UNAVAILABLE;
+  }
   const feature = bundleName(t, { id: error.feature, name: error.featureName });
   return format(t.errors.featureIncompatible, { feature });
 }

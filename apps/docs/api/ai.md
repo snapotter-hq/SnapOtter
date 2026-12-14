@@ -10,7 +10,7 @@ NVIDIA CUDA is auto-detected and used by runtimes that support it. OCR uses CPU 
 
 Intel/AMD iGPU acceleration through VA-API, Quick Sync, or OpenCL is not supported for AI inference today. Mapping `/dev/dri` into a container does not accelerate these Python sidecar tools unless a CUDA-capable NVIDIA GPU is available.
 
-19 Python sidecar AI tools across four modalities (image, audio, video, document), plus 2 tools with optional AI capabilities. All models run locally - no internet required after initial model download.
+20 Python sidecar AI tools across four modalities (image, audio, video, document), plus 2 tools with optional AI capabilities. All models run locally - no internet required after initial model download.
 
 ## Architecture {#architecture}
 
@@ -36,6 +36,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,6 +63,7 @@ Most AI tools require one or more feature bundles before they can run. The admin
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB free) | LaMa inpainting/outpainting and DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB free) | Stable Diffusion 1.5 high-quality inpainting | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB free) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB free) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB free) | scratch repair and restoration pipeline | restore-photo |
 | `ocr` | ~208-234 MiB download / ~409-488 MiB installed | 4 GiB configured effective memory (`fast` runs on 2 GB) | Optional RapidOCR 3.9.1, ONNX Runtime 1.20.1, and pinned PP-OCR models | ocr, ocr-pdf (`balanced` and `best` only) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB free) | faster-whisper speech-to-text models | transcribe-audio, auto-subtitles |
@@ -83,14 +85,14 @@ Bundle archives and the accurate OCR runtime download from huggingface.co. Where
 
 Settings, AI Features has an **Install All** button that queues every bundle the host can run. It skips anything already installed, skips bundles reported incompatible with the host, and retries a failed bundle once before moving on. For a normal instance that button is the whole answer, and nothing below is needed.
 
-Budget the disk first. Together the bundles are roughly 20-25 GB installed, and they land in `/data/ai` on the data volume rather than in the image, so they survive `docker compose down` and container recreation. You install them once per host, not once per upgrade.
+Budget the disk first. Together the bundles are roughly 22-27 GB installed, and they land in `/data/ai` on the data volume rather than in the image, so they survive `docker compose down` and container recreation. You install them once per host, not once per upgrade.
 
-For unattended provisioning where nobody is going to click anything, POST each bundle to the install endpoint with an admin API key. The server queues them, so send all eight without waiting:
+For unattended provisioning where nobody is going to click anything, POST each bundle to the install endpoint with an admin API key. The server queues them, so send all nine without waiting:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -99,6 +101,8 @@ done
 Each call returns `202` with a `jobId` and a `queued` flag: `false` for the one that starts immediately, `true` for the rest. A bundle that is already installed returns `409` and is safe to ignore, which makes the loop re-runnable. Poll `GET /api/v1/features` for progress; every bundle reads `installed` when the run is done.
 
 Two things to expect. The `ocr` bundle runs a host-compatibility preflight and refuses hosts below its signed minimum, so it can fail while the other seven succeed (see [Accurate OCR runtime installation](#accurate-ocr-runtime-installation)). And `POST /api/v1/admin/features/reset` returns `409` while any install is in progress, so a run that is part way through has to finish or the container has to be restarted before the environment can be wiped.
+
+`AI_PRELOAD_BUNDLES` on the app container queues the same installs at boot, and `snapotter-features preload --bundles all` runs them once in a live container, both without an admin key (see [AI tools](/guide/configuration#ai-tools)).
 
 ### Accurate OCR runtime installation {#accurate-ocr-runtime-installation}
 

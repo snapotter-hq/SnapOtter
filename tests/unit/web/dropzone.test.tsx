@@ -16,6 +16,7 @@ import { Dropzone, isImageFile } from "@/components/common/dropzone";
 import { UrlImportModal } from "@/components/common/url-import-modal";
 import { type AddReadyFilesResult, useUrlImport } from "@/hooks/use-url-import";
 import { toolAcceptsCameraPhotos } from "@/lib/camera-capture";
+import { required } from "../../helpers/narrow.js";
 
 afterEach(() => {
   cleanup();
@@ -292,7 +293,7 @@ describe("Dropzone", () => {
       render(<Dropzone accept="image/*" />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
       expect(input.accept).toContain("image/*");
       expect(input.accept).toContain(".heic");
       expect(input.accept).toContain(".psd");
@@ -304,7 +305,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const file = makeFile("photo.png");
       Object.defineProperty(input, "files", { value: [file], configurable: true });
@@ -319,7 +320,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const files = [makeFile("a.png"), makeFile("b.jpg", "image/jpeg")];
       Object.defineProperty(input, "files", { value: files, configurable: true });
@@ -334,7 +335,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       Object.defineProperty(input, "files", { value: [], configurable: true });
       input.onchange?.({ target: input } as unknown as Event);
@@ -1013,7 +1014,7 @@ describe("Dropzone", () => {
       render(<Dropzone cameraCapture onFiles={onFiles} fileFilter={isImageFile} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Take photo" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const photo = makeFile("capture.jpg", "image/jpeg");
       Object.defineProperty(input, "files", { value: [photo], configurable: true });

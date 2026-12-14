@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: d1e94b32d2a0
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 0ac67c5b7715
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ All konfiguration görs med miljövariabler. Varje variabel har ett rimligt stan
 
 ### Autentisering {#authentication}
 
-De två booleska värdena nedan accepterar bara `true` och `false`. Allt annat, `1` eller `yes` eller `on`, misslyckas vid valideringen och servern avslutas innan den börjar lyssna.
+De booleska värdena nedan accepterar bara `true` och `false`, utom `AUTH_ENABLED`, som även accepterar `optional`. Allt annat, `1` eller `yes` eller `on`, misslyckas vid valideringen och servern avslutas innan den börjar lyssna.
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Kräv inloggning. Ange `false` för att köra helt utan konton, vilket ger varje förfrågan administratörsbehörighet, så begränsa det till ett betrott nätverk. |
+| `AUTH_ENABLED` | `true` | Kräv inloggning. Ange `false` för att köra helt utan konton. Besökaren körs då som den konfigurerade anonyma rollen, admin som standard, så begränsa standardvärdet till ett betrott nätverk. Ange `optional` för att hålla appen öppen utan inloggning medan en inloggningspost i den övre raden fortfarande låter en administratör logga in och ut. Kombinera med en begränsad `ANONYMOUS_ROLE`, till exempel user, så att anonyma besökare inte kan ändra instansens inställningar.  Sätt till `sso` för att stänga av lokal lösenordsinloggning och skicka inloggningssidan direkt till den konfigurerade OIDC- eller SAML-leverantören; det kräver att `OIDC_ENABLED` eller `SAML_ENABLED` är true, och den tidsbegränsade nödvariabeln nedan är enda vägen tillbaka om leverantören slutar fungera. |
+| `SSO_BREAK_GLASS_UNTIL` | (tomt) | Återställningsfönster för `AUTH_ENABLED=sso`. Sätt det till en framtida ISO 8601-tidsstämpel med tidszon, till exempel `2026-12-31T18:00:00Z`, så att administratörskonton kan logga in med ett lokalt lösenord fram till dess på `/login?local=1`. Konton utan administratörsroll förblir blockerade. Fönstret löper ut av sig självt, kräver omstart för att ändras och loggar en varning vid start och vid varje användning, så det kan inte bli en tyst permanent kringgång. Lämna det tomt när leverantören fungerar. |
+| `ANONYMOUS_ROLE` | `admin` | Roll som den syntetiska anonyma användaren får medan autentiseringen är avstängd. Standardvärdet `admin` behåller full åtkomst för varje förfrågan, det tidigare beteendet. En begränsad roll som `user` kan köra verktyg, men kan inte ändra instansens inställningar eller hantera användare, och det delade filbiblioteket stängs av så att besökare aldrig ser varandras filer. Rollen måste finnas och behålla `tools:use` och `files:own`, annars kan besökare inte köra något. |
 | `DEFAULT_USERNAME` | `admin` | Användarnamn för det första administratörskontot. Används bara vid första körningen. |
 | `DEFAULT_PASSWORD` | `admin` | Lösenord för det första administratörskontot. Ändra det efter första inloggningen. |
 | `MAX_USERS` | `0` (obegränsat) | Högsta antal registrerade användarkonton. Ange 0 för obegränsat. |
@@ -48,7 +50,7 @@ De två booleska värdena nedan accepterar bara `true` och `false`. Allt annat, 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` eller `s3`. S3 och MinIO kräver en licens med funktionen s3_storage samt variablerna `S3_*` nedan. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Anslutningssträng till PostgreSQL, och anslutningen som alla förfrågningar betjänas på. Från och med 2.3.0, ange även `DATABASE_MIGRATION_URL` så blir detta rollen med lägst behörighet vid körning, med DML på appens tabeller och inget annat. Compose-stacken pekar den mot sin tjänst `postgres`; lämna den osatt (tillsammans med `REDIS_URL`) för att få inbäddat läge. För att ansluta över en unix-socket, ange socketkatalogen i `host`, som i `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, och montera den katalogen i containern. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Anslutningssträng till PostgreSQL, och anslutningen som alla förfrågningar betjänas på. Från och med 2.3.0, ange även `DATABASE_MIGRATION_URL` så blir detta rollen med lägst behörighet vid körning, med DML på appens tabeller och inget annat. Compose-stacken pekar den mot sin tjänst `postgres`; lämna den osatt så startar PostgreSQL i containern; `REDIS_URL` bestämmer Redis separat. För att ansluta över en unix-socket, ange socketkatalogen i `host`, som i `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, och montera den katalogen i containern. |
 | `DATABASE_MIGRATION_URL` | (tom) | Privilegierad anslutning, används bara under uppstart för att köra migreringar och ge behörigheter till körningsrollen, och stängs sedan före den första förfrågan. Lämnas den tom kör SnapOtter med en enda roll, där `DATABASE_URL` gör båda jobben. Se [Roller med lägst behörighet](/sv/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Anslutningssträng till Redis (används för BullMQ-jobbköer). Compose pekar den mot sin tjänst `redis`. För en unix-socket, använd `unix:///run/redis/redis.sock?db=5` (lägg till `&password=...` om Redis behöver ett) och montera socketen i containern. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Katalog för temporära filer under bearbetning. Rensas automatiskt. Avbilden sätter `/tmp/workspace`. |
@@ -78,11 +80,11 @@ Läses bara när `STORAGE_MODE=s3`. Saknas någon av de tre obligatoriska missly
 
 ### Inbäddat läge {#embedded-mode}
 
-Kör avbilden utan `DATABASE_URL` och utan `REDIS_URL` så startar den sin egen PostgreSQL 17 och Redis inuti containern, bundna till loopback, med all data på volymen `/data`. Detta återställer upplevelsen av ett enda kommando, `docker run`, för snabbstart, hemmalabb och uppgraderingar från 1.x. Det är en bekvämlighetsväg, inte en produktionsdistribution: kör i produktion den tre containrar stora Compose-stacken med separata PostgreSQL och Redis. Inbäddat läge kräver att containern körs som root och är inkompatibelt med körmiljöer med godtyckligt UID (OpenShift, Kubernetes `runAsNonRoot`); använd Compose där.
+Kör avbilden utan `DATABASE_URL` och utan `REDIS_URL` så startar den sin egen PostgreSQL 17 och Redis inuti containern, bundna till loopback, med all data på volymen `/data`. Varje tjänst följer sin egen variabel: peka `DATABASE_URL` mot en hanterad PostgreSQL och lämna `REDIS_URL` osatt för att bara behålla Redis i containern, eller tvärtom. Det är formen som en plattform med SMB-volymer behöver, som Azure Container Apps, där PostgreSQL inte kan lägga sin datakatalog men Redis inte har den begränsningen; starten vägrar en datakatalog på SMB/CIFS med ett fel som namnger `DATABASE_URL`. Detta återställer upplevelsen av ett enda kommando, `docker run`, för snabbstart, hemmalabb och uppgraderingar från 1.x. Det är en bekvämlighetsväg, inte en produktionsdistribution: kör i produktion den tre containrar stora Compose-stacken med separata PostgreSQL och Redis. Inbäddat läge kräver att containern körs som root och är inkompatibelt med körmiljöer med godtyckligt UID (OpenShift, Kubernetes `runAsNonRoot`); använd Compose där.
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
-| `EMBEDDED` | `auto` | Aktiveras automatiskt när både `DATABASE_URL` och `REDIS_URL` är osatta. Ange `0` för att inaktivera det (appen avslutas då direkt om ingen extern `DATABASE_URL`/`REDIS_URL` är satt, i stället för att tyst starta en databas i containern). |
+| `EMBEDDED` | `auto` | Startar databasen i containern vars URL inte är satt: utan båda körs båda, och med en satt stannar den andra tjänsten här. Ange `0` för att inaktivera det (appen avslutas då direkt om ingen extern `DATABASE_URL`/`REDIS_URL` är satt, i stället för att tyst starta en databas i containern). |
 | `REDIS_MAXMEMORY` | `512mb` | Minnestak för den inbäddade Redis (endast inbäddat läge). Sänk det på minnesbegränsade värdar som en Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopback-port för den inbäddade PostgreSQL (endast inbäddat läge). Ändra den bara när containern delar ett nätverk där 5432 är upptagen, till exempel `--network host`. Den måste skilja sig från `EMBEDDED_REDIS_PORT` och vara över 1023, eftersom PostgreSQL körs som en oprivilegierad användare som inte kan binda en privilegierad port i värdens nätverk. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Samma sak, för den inbäddade Redis, som också körs som en oprivilegierad användare. |
@@ -122,7 +124,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_CANVAS_PIXELS` | `0` (ingen gräns) | Största dukstorlek i pixlar för utdatabilder. Ange 0 för ingen gräns. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Största utdata som Resize-verktyget får skapa, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Större utdata får ett `400` som namnger gränsen. Ange 0 för ingen pixelgräns; taket på 16383 per sida gäller fortfarande, så 0 når som mest cirka 268 MP. En pipelinekörning kontrollerar också `MAX_PIPELINE_STEP_PIXELS`, så höj båda när ett steg begär mer. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Största bredd gånger höjd, i pixlar, som den innehållsmedvetna storleksändringen accepterar som indata eller utdata (25 MP som standard). En större indata eller mål får ett `400` som anger den konfigurerade gränsen. Seam carving är mycket dyrare än en vanlig storleksändring, så detta värde ligger under `MAX_RESIZE_OUTPUT_PIXELS`. Sätt till 0 för ingen pixelgräns; taket på 16383 per sida och 2x-förstoringsgränsen gäller fortfarande. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunder som läggs till tidsgränsen för den innehållsmedvetna storleksändringen per källmegapixel, med ett golv på 120 s. Tidsgränsmeddelandet anger bildens megapixlar, den resulterande budgeten och den här inställningen. Sätt till 0 för ingen tidsgräns per bild; tidsfristen för långa jobb (`JOB_TIMEOUT_LONG_S`) gäller fortfarande. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Sekunder som läggs till tidsgränsen för den innehållsmedvetna storleksändringen per källmegapixel, med ett golv på 120 s. Tidsgränsmeddelandet anger bildens megapixlar, den resulterande budgeten och den här inställningen. Sätt till 0 för ingen tidsgräns per bild; tidsfristen för långa jobb (`JOB_TIMEOUT_LONG_S`) gäller fortfarande. |
 | `MAX_SVG_SIZE_MB` | `50` | Största SVG som accepteras före sanering, i megabyte. `0` beter sig annorlunda här än i raderna omkring. Det tar bort storleksgränsen före tolkning helt i stället för att höja den, så låt denna vara satt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Största vattenstämpelbild som Watermark Image accepterar, i kilobyte. En större fil får ett `400` som anger storleken och gränsen. Sätt till 0 för ingen gräns. |
 | `MAX_SPLIT_GRID` | `100` | Största antal kolumner eller rader som Image Split accepterar per axel. Ett större rutnät får ett `400` som anger gränsen. En begäran är fortfarande begränsad till 400 brickor oavsett detta värde. Sätt till 0 för ingen axelgräns. |
@@ -156,6 +158,7 @@ Dessa läses av Python-sidecaren. Ställ in dem i containermiljön (eller i `.en
 | `SD15_INPAINT_PROMPT` | (tom) | Text som beskriver vad som ska målas in i det raderade området. Tomt fungerar bäst för borttagning, eftersom modellen då fortsätter omgivningen. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text som beskriver vad som ska hållas utanför det raderade området. Standardvärdet styr bort från att måla ett nytt objekt i luckan. |
 | `SD15_INPAINT_SEED` | `0` | Slumpfrö. Ett fast frö raderar samma bild och mask på samma sätt varje gång. Ändra det för att få ett annat resultat. |
+| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
 
 ### Motorer {#engines}
 
@@ -202,6 +205,7 @@ De publicerade Compose-filerna skickar vidare alla dessa från `.env`, så det r
 | `DEFAULT_THEME` | `light` | Standardtema för nya sessioner. `light`, `dark` eller `system`. |
 | `DEFAULT_LOCALE` | `en` | Standardspråk för gränssnittet. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standardlayout för verktyg. `sidebar` eller `fullscreen`. |
+| `DISABLED_TOOLS` | (tom) | Kommaseparerade verktygs-ID:n som döljs vid första starten, till exempel `resize,crop,convert`. Anger värdet för Inställningar > Verktyg endast vid första starten, så en senare ändring av en administratör gäller; tomt inaktiverar inget. Okända ID:n ignoreras med en varning vid start. Att inaktivera ett basverktyg inaktiverar även dess konverterings- och komprimeringsförval. |
 
 ### Docker-behörigheter {#docker-permissions}
 

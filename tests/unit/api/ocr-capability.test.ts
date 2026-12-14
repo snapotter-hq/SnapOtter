@@ -33,6 +33,7 @@ const artifactIncompatibleCapability: OcrRuntimeCapability = {
 function readyCapability(
   qualities: readonly ("balanced" | "best")[],
   installedLanguages: readonly string[] = ["ar"],
+  searchablePdf = true,
 ): OcrRuntimeCapability {
   return {
     available: true,
@@ -40,6 +41,7 @@ function readyCapability(
     qualities,
     providers: ["CPUExecutionProvider"],
     installedLanguages,
+    searchablePdf,
     descriptor: {} as never,
   };
 }
@@ -393,6 +395,48 @@ describe("resolveOcrIngressSettings", () => {
       code: "FEATURE_INCOMPATIBLE",
       reason: "quality-not-supported",
       requestedQuality: "best",
+    });
+  });
+
+  it("gates an accurate searchable PDF on the pack's text-layer capability", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "best", outputFormat: "pdf" },
+        { readCapability: () => readyCapability(["balanced", "best"], ["ar"], false) },
+      ),
+    ).toEqual({
+      ok: false,
+      code: "FEATURE_INCOMPATIBLE",
+      reason: "ocr-pack-update-required",
+      requestedQuality: "best",
+      guidance: expect.stringContaining("Update the Accurate OCR pack"),
+    });
+  });
+
+  it("admits an accurate searchable PDF when the pack declares the text layer", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "balanced", outputFormat: "pdf" },
+        { readCapability: () => readyCapability(["balanced", "best"]) },
+      ),
+    ).toEqual({
+      ok: true,
+      settings: { quality: "balanced", outputFormat: "pdf" },
+    });
+  });
+
+  it("leaves an accurate transcript request independent of the text-layer flag", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "balanced" },
+        { readCapability: () => readyCapability(["balanced"], [], false) },
+      ),
+    ).toEqual({
+      ok: true,
+      settings: { quality: "balanced" },
     });
   });
 });

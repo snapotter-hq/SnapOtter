@@ -9,6 +9,10 @@ const bundleBuilder = readFileSync(
   join(import.meta.dirname, "../../../docker/build-bundle.sh"),
   "utf-8",
 );
+const dockerfileSource = readFileSync(
+  join(import.meta.dirname, "../../../docker/Dockerfile"),
+  "utf-8",
+);
 
 function getAllPackages(bundleId: string): string[] {
   const bundle = bundles[bundleId];
@@ -41,13 +45,14 @@ describe("Feature manifest structure", () => {
     expect(manifest.basePackages).toBeInstanceOf(Array);
   });
 
-  it("all 8 bundles are defined", () => {
-    expect(Object.keys(bundles)).toHaveLength(8);
+  it("all 9 bundles are defined", () => {
+    expect(Object.keys(bundles)).toHaveLength(9);
     expect(bundles["background-removal"]).toBeDefined();
     expect(bundles["face-detection"]).toBeDefined();
     expect(bundles["object-eraser-colorize"]).toBeDefined();
     expect(bundles["inpaint-hq"]).toBeDefined();
     expect(bundles["upscale-enhance"]).toBeDefined();
+    expect(bundles["blip-image-captioning"]).toBeDefined();
     expect(bundles["photo-restoration"]).toBeDefined();
     expect(bundles.ocr).toBeDefined();
     expect(bundles.transcription).toBeDefined();
@@ -371,6 +376,57 @@ describe("Feature manifest: torch dependents install after the pinned torch (#47
   }
 });
 
+describe("Feature manifest: Blackwell GPU stack alignment (#120)", () => {
+  // Blackwell (sm_100/sm_120) needs both halves of the GPU stack on CUDA 12.8:
+  // the base image, whose cuBLAS/cuFFT ship the Blackwell kernels, and the
+  // torch wheels, which carry the sm_120 SASS. The cu126 pair was the failure
+  // in #120, so a one-sided bump has to fail here instead of on a user's card.
+  const baseLine =
+    dockerfileSource.split(/\r?\n/).find((line) => line.includes(" AS base-linux-amd64")) ?? "";
+  const baseMatch = baseLine.match(/nvidia\/cuda:(\d+)\.(\d+)\./);
+  const cudaFamily = baseMatch ? `${baseMatch[1]}${baseMatch[2]}` : "";
+
+  it("pins the amd64 CUDA base to a recognizable version", () => {
+    expect(cudaFamily).toBe("128");
+  });
+
+  for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+    const amd64 = (bundle.packages as Record<string, string[]>).amd64 ?? [];
+    if (!amd64.some((spec) => /\btorch==/.test(spec))) continue;
+    it(`${id} amd64 torch pins match the CUDA ${baseMatch?.[1]}.${baseMatch?.[2]} base`, () => {
+      const spec = amd64.join(" ");
+      expect(spec, `${id} pins torch outside the cu${cudaFamily} family`).toContain(
+        `+cu${cudaFamily}`,
+      );
+      expect(spec, `${id} uses a different wheel index than the base image`).toContain(
+        `https://download.pytorch.org/whl/cu${cudaFamily}`,
+      );
+      expect(spec, `${id} still carries the pre-Blackwell cu126 wheels`).not.toContain("cu126");
+    });
+  }
+
+  it("ships torch in all three GPU bundles the Blackwell fix covers", () => {
+    for (const id of ["upscale-enhance", "photo-restoration", "inpaint-hq"]) {
+      expect(
+        (bundles[id].packages.amd64 as string[]).some((spec) => /\btorch==/.test(spec)),
+        `${id} amd64 must pin torch`,
+      ).toBe(true);
+    }
+  });
+
+  it("leaves the arm64 bundles on the CPU wheel index", () => {
+    for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+      const arm64 = (bundle.packages as Record<string, string[]>).arm64 ?? [];
+      if (!arm64.some((spec) => /\btorch==/.test(spec))) continue;
+      const spec = arm64.join(" ");
+      expect(spec, `${id} arm64 must stay CPU-only`).not.toContain("+cu");
+      expect(spec, `${id} arm64 must use the CPU wheel index`).toContain(
+        "https://download.pytorch.org/whl/cpu",
+      );
+    }
+  });
+});
+
 describe("Feature manifest: enablesTools consistency with shared features", () => {
   it("manifest enablesTools matches features.ts for each bundle", async () => {
     const { FEATURE_BUNDLES } = await import("@snapotter/shared");
@@ -505,9 +561,13 @@ describe("Manifest v2 archive fields", () => {
     expect(manifest.bundleRepo).toBe("SnapOtter/feature-bundles");
   });
 
-  it("every legacy v2 bundle has archives with both arch variants", () => {
+  it("every legacy v2 bundle has archives with both arch variants, except one prepared for its first publication", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      // A bundle can land its manifest definition before its first archive is
+      // published (#175). `pendingPublication` makes that state explicit, and
+      // the install path refuses it until the archives are filled in.
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, unknown>;
       expect(archives, `${id} missing archives`).toBeDefined();
       for (const arch of ARCH_VARIANTS) {
@@ -516,9 +576,18 @@ describe("Manifest v2 archive fields", () => {
     }
   });
 
+  it("keeps the pending bundle publishable: no archives and an explicit flag", () => {
+    const pending = Object.entries<Record<string, unknown>>(bundles).filter(
+      ([, bundle]) => bundle.pendingPublication,
+    );
+    expect(pending.map(([id]) => id)).toEqual(["blip-image-captioning"]);
+    expect(pending[0][1].archives).toEqual({});
+  });
+
   it("each legacy v2 archive entry has file, sha256, compressedSize, extractedSize", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         const entry = archives[arch];
@@ -563,6 +632,7 @@ describe("Manifest v2 archive fields", () => {
     const version = manifest.imageVersion;
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         expect(

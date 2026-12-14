@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 2c4f6137a5c0
-i18n_provenance: machine
-i18n_output_hash: a83bf11c515b
+i18n_source_hash: ed3a5cb56414
+i18n_provenance: human
+i18n_output_hash: 9fa27585a389
 i18n_hash_version: 2
 ---
 
@@ -29,11 +29,13 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 
 ### Authentication {#authentication}
 
-Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
+Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali, yang memberi setiap permintaan hak admin, jadi batasi hanya untuk jaringan tepercaya. |
+| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. Atur ke `optional` agar aplikasi tetap terbuka tanpa login sementara entri login di bilah atas tetap memungkinkan admin masuk dan keluar. Padukan dengan `ANONYMOUS_ROLE` terbatas, seperti user, agar pengunjung anonim tidak dapat mengubah pengaturan instans.  Setel `sso` untuk menonaktifkan login kata sandi lokal dan mengarahkan halaman login langsung ke penyedia OIDC atau SAML yang dikonfigurasi; ini memerlukan `OIDC_ENABLED` atau `SAML_ENABLED` bernilai true, dan variabel akses darurat berbatas waktu di bawah adalah satu-satunya jalan masuk kembali jika penyedia bermasalah. |
+| `SSO_BREAK_GLASS_UNTIL` | (kosong) | Jendela pemulihan untuk `AUTH_ENABLED=sso`. Setel ke stempel waktu ISO 8601 di masa depan dengan zona waktu, misalnya `2026-12-31T18:00:00Z`, agar akun admin dapat masuk dengan kata sandi lokal sampai saat itu di `/login?local=1`. Akun non-admin tetap diblokir. Jendela berakhir sendiri, perlu restart untuk mengubah, dan mencatat peringatan saat boot serta setiap penggunaan, jadi tidak bisa menjadi jalan pintas permanen yang senyap. Biarkan kosong setelah penyedia berfungsi. |
+| `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna, dan pustaka file bersama dimatikan agar pengunjung tidak pernah melihat file satu sama lain. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
 | `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
 | `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |
 | `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |
@@ -48,7 +50,7 @@ Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1
 | Variable | Default | Description |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` atau `s3`. S3 dan MinIO memerlukan lisensi dengan fitur s3_storage plus variabel `S3_*` di bawah. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur (bersama `REDIS_URL`) untuk mendapatkan mode embedded. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur agar PostgreSQL di dalam container berjalan; `REDIS_URL` menentukan Redis secara terpisah. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
 | `DATABASE_MIGRATION_URL` | (kosong) | Koneksi istimewa, hanya dipakai saat boot untuk menjalankan migrasi dan memberi grant ke role runtime, lalu ditutup sebelum permintaan pertama. Biarkan kosong dan SnapOtter berjalan dengan satu role, dengan `DATABASE_URL` mengerjakan kedua tugas. Lihat [Least-privilege roles](/id/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Connection string Redis (dipakai untuk antrean job BullMQ). Compose mengarahkannya ke service `redis`-nya. Untuk unix socket, gunakan `unix:///run/redis/redis.sock?db=5` (tambahkan `&password=...` jika Redis memerlukannya) dan mount socket ke dalam container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Direktori untuk file sementara selama pemrosesan. Dibersihkan otomatis. Image mengatur `/tmp/workspace`. |
@@ -78,11 +80,11 @@ Hanya dibaca saat `STORAGE_MODE=s3`. Jika salah satu dari tiga yang wajib tidak 
 
 ### Embedded mode {#embedded-mode}
 
-Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
+Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Setiap service mengikuti variabelnya sendiri: arahkan `DATABASE_URL` ke PostgreSQL terkelola dan biarkan `REDIS_URL` tidak diatur agar hanya Redis yang berjalan di container, atau sebaliknya. Inilah bentuk yang dibutuhkan platform dengan volume SMB, seperti Azure Container Apps, tempat PostgreSQL tidak dapat menaruh direktori datanya tetapi Redis tidak punya batasan itu; boot menolak direktori data di SMB/CIFS dengan error yang menyebut `DATABASE_URL`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
 
 | Variable | Default | Description |
 |---|---|---|
-| `EMBEDDED` | `auto` | Aktif otomatis saat `DATABASE_URL` dan `REDIS_URL` sama-sama tidak diatur. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
+| `EMBEDDED` | `auto` | Menjalankan database di dalam container yang URL-nya tidak diatur: tanpa keduanya, keduanya berjalan, dan dengan satu diatur, service lainnya tetap di sini. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
 | `REDIS_MAXMEMORY` | `512mb` | Batas memori untuk Redis tertanam (hanya embedded mode). Turunkan pada host dengan memori terbatas seperti Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Port loopback untuk PostgreSQL tertanam (hanya embedded mode). Ubah hanya jika container berbagi jaringan tempat port 5432 sudah dipakai, seperti `--network host`. Nilainya harus berbeda dari `EMBEDDED_REDIS_PORT` dan di atas 1023, karena PostgreSQL berjalan sebagai user tanpa hak istimewa yang tidak dapat melakukan bind ke port istimewa di jaringan host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Sama, untuk Redis tertanam, yang juga berjalan sebagai user tanpa hak istimewa. |
@@ -122,7 +124,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output terbesar yang boleh dihasilkan alat Resize, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Output yang lebih besar mendapat `400` yang menyebut batasnya. Atur ke 0 untuk tanpa batas piksel; batas 16383 per sisi tetap berlaku, jadi 0 berhenti di sekitar 268 MP. Menjalankan pipeline juga memeriksa `MAX_PIPELINE_STEP_PIXELS`, jadi naikkan keduanya saat sebuah langkah meminta lebih. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Lebar kali tinggi maksimum, dalam piksel, yang diterima Pengubahan Ukuran Sadar-Konten sebagai masukan atau keluaran (25 MP secara default). Masukan atau target yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Seam carving jauh lebih mahal daripada pengubahan ukuran biasa, jadi nilai ini lebih rendah dari `MAX_RESIZE_OUTPUT_PIXELS`. Setel ke 0 untuk tanpa batas piksel; batas 16383 per sisi dan batas pembesaran 2x tetap berlaku. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Detik yang ditambahkan ke batas waktu Pengubahan Ukuran Sadar-Konten untuk setiap megapiksel sumber, dengan lantai 120 s. Pesan batas waktu menyebutkan megapiksel gambar, anggaran yang dihasilkan, dan setelan ini. Setel ke 0 untuk tanpa batas waktu per gambar; tenggat tugas panjang (`JOB_TIMEOUT_LONG_S`) tetap berlaku. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Detik yang ditambahkan ke batas waktu Pengubahan Ukuran Sadar-Konten untuk setiap megapiksel sumber, dengan lantai 120 s. Pesan batas waktu menyebutkan megapiksel gambar, anggaran yang dihasilkan, dan setelan ini. Setel ke 0 untuk tanpa batas waktu per gambar; tenggat tugas panjang (`JOB_TIMEOUT_LONG_S`) tetap berlaku. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
 | `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |
@@ -156,6 +158,7 @@ Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di 
 | `SD15_INPAINT_PROMPT` | (kosong) | Teks yang menjelaskan apa yang dilukis ke area yang dihapus. Dibiarkan kosong paling baik untuk penghapusan, karena model lalu melanjutkan area sekitarnya. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Teks yang menjelaskan apa yang harus dijauhkan dari area yang dihapus. Default mengarahkan model agar tidak melukis objek baru di celah itu. |
 | `SD15_INPAINT_SEED` | `0` | Seed acak. Seed tetap membuat gambar dan mask yang sama terhapus dengan cara yang sama setiap kali. Ubah untuk mendapatkan hasil berbeda. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Menginstal bundel fitur AI ini saat boot, tanpa login admin. Setel `all` atau daftar id yang dipisahkan koma dari [tabel bundel](/id/api/ai#feature-bundles). Id yang tidak dikenal menghentikan boot, dan bundel yang sudah terinstal dilewati pada boot berikutnya. Untuk instalasi sekali jalan di server yang berjalan, jalankan `snapotter-features preload --bundles all` di dalam kontainer. |
 
 ### Engines {#engines}
 
@@ -202,6 +205,7 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 | `DEFAULT_THEME` | `light` | Tema default untuk sesi baru. `light`, `dark`, atau `system`. |
 | `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Tata letak tool default. `sidebar` atau `fullscreen`. |
+| `DISABLED_TOOLS` | (kosong) | ID alat yang dipisahkan koma untuk disembunyikan saat boot pertama, misalnya `resize,crop,convert`. Hanya menetapkan nilai Pengaturan > Alat saat boot pertama, jadi perubahan Administrator di kemudian hari tetap menang; kosong tidak menonaktifkan apa pun. ID yang tidak dikenal diabaikan dengan peringatan saat startup. Menonaktifkan alat dasar juga menonaktifkan preset konversi dan kompresinya. |
 
 ### Docker permissions {#docker-permissions}
 

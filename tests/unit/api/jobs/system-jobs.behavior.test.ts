@@ -7,6 +7,7 @@ const dbExecuteMock = vi.hoisted(() => vi.fn());
 const dbUpdateMock = vi.hoisted(() => vi.fn());
 const deletePrefixMock = vi.hoisted(() => vi.fn());
 const storageReconciliationJobMock = vi.hoisted(() => vi.fn());
+const libraryOrphanSweepJobMock = vi.hoisted(() => vi.fn());
 const reconcileStrandedJobsMock = vi.hoisted(() => vi.fn());
 const gdprExportJobMock = vi.hoisted(() => vi.fn());
 const evaluateAlertsMock = vi.hoisted(() => vi.fn());
@@ -23,6 +24,7 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
   deletePrefixMock.mockReset();
   deletePrefixMock.mockResolvedValue(undefined);
   storageReconciliationJobMock.mockReset();
+  libraryOrphanSweepJobMock.mockReset();
   reconcileStrandedJobsMock.mockReset();
   gdprExportJobMock.mockReset();
   evaluateAlertsMock.mockReset();
@@ -88,6 +90,10 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
 
   vi.doMock("../../../../apps/api/src/jobs/storage-reconciliation.js", () => ({
     storageReconciliationJob: storageReconciliationJobMock,
+  }));
+
+  vi.doMock("../../../../apps/api/src/jobs/library-orphan-sweep.js", () => ({
+    libraryOrphanSweepJob: libraryOrphanSweepJobMock,
   }));
 
   vi.doMock("../../../../apps/api/src/jobs/job-reconciliation.js", () => ({
@@ -198,6 +204,7 @@ describe("system jobs behavior", () => {
     runSiemForwardMock.mockResolvedValue({ forwarded: 2 });
     gdprExportJobMock.mockResolvedValue({ outputRef: "outputs/export-job/gdpr-export.zip" });
     storageReconciliationJobMock.mockResolvedValue(undefined);
+    libraryOrphanSweepJobMock.mockResolvedValue({ scanned: 0, deleted: 0 });
     evaluateAlertsMock.mockResolvedValue(undefined);
 
     await expect(runSystemJob({ name: SYSTEM_JOBS.siemForward } as never)).resolves.toEqual({
@@ -206,6 +213,10 @@ describe("system jobs behavior", () => {
     await expect(runSystemJob({ name: SYSTEM_JOBS.storageReconciliation } as never)).resolves.toBe(
       undefined,
     );
+    await expect(runSystemJob({ name: SYSTEM_JOBS.libraryOrphanSweep } as never)).resolves.toEqual({
+      scanned: 0,
+      deleted: 0,
+    });
     await expect(
       runSystemJob({
         name: SYSTEM_JOBS.gdprExport,

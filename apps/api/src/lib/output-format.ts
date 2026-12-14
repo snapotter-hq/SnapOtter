@@ -46,6 +46,8 @@ export interface EncoderOptions {
   quality?: number;
   reuse?: false;
   compression?: "lzw";
+  compressionLevel?: number;
+  adaptiveFiltering?: boolean;
 }
 
 const FORMAT_MAP: Record<string, { format: SharpFormat; extension: string; contentType: string }> =

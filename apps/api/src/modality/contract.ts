@@ -34,6 +34,13 @@ export interface PreparedInput {
    * start offset past the end before enqueue without a second ffprobe.
    */
   durationS?: number | null;
+  /**
+   * Video stream dimensions read by the media handler's intake ffprobe (null
+   * when no video stream reports them). Lets video tools like aspect-pad
+   * validate derived output canvases in preValidate without a second ffprobe.
+   */
+  width?: number | null;
+  height?: number | null;
 }
 
 /**
@@ -55,6 +62,8 @@ export interface InputHandler {
       lenient?: boolean;
       /** Reject encrypted PDFs when the consuming tool has no password input. */
       rejectPasswordProtected?: boolean;
+      /** Accept an encrypted OOXML container (an OLE2 file) for a tool that decrypts it. */
+      allowEncryptedOffice?: boolean;
       /** Reject images whose decoded dimensions exceed this pixel count. */
       maxPixels?: number;
       /** Reject images whose decoded width or height exceeds this side length. */

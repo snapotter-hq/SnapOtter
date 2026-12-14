@@ -11,7 +11,7 @@
     "packages/shared/src/features.ts",
     "packages/shared/src/conversion-presets.ts",
     "packages/shared/src/tool-errors.ts",
-    "packages/shared/src/subprocess-limit.ts",
+    "packages/shared/src/server/subprocess-limit.ts",
     "packages/shared/src/permissions.ts",
     "packages/shared/src/pipeline-templates.ts",
     "packages/shared/src/library-save.ts",

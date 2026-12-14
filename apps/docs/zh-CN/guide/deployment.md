@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: 63dd2b2b97bd
+i18n_output_hash: 9b3c6d52235b
 i18n_hash_version: 2
 ---
 
@@ -265,6 +265,10 @@ cat ~/snapotter.creds
 
 同样的值也存放在 `DEFAULT_PASSWORD` 中，位于 `/opt/snapotter_data/.env` 里。该变量只会在首次运行时用于创建账户，因此如果你之后在应用中修改了密码，该文件就不再与之一致。
 
+## 托管 PostgreSQL 与容器内 Redis {#managed-postgres-embedded-redis}
+
+有些平台无法承载内置 PostgreSQL：它的数据目录需要本地 POSIX 文件系统，SMB 或 NFS 卷会失败或损坏数据。Azure Container Apps 就是其中之一。在这些平台上，运行单容器并将 `DATABASE_URL` 指向托管 PostgreSQL，同时保持 `REDIS_URL` 未设置：容器随后只启动 Redis 和应用，跳过 `initdb`，也不会写入 `/data/postgres`。
+
 ## 硬件要求 {#hardware-requirements}
 
 这些数据来自在一系列系统上进行的基准测试，范围从配备 NVIDIA RTX 4070 的现代 amd64 工作站到树莓派。我们在每台设备上运行了完整的工具目录，并通过调整 Docker 资源限制来找出真实的下限。
@@ -276,7 +280,7 @@ cat ~/snapotter.creds
 | 档位 | 使用场景 | CPU | 内存 | GPU | 存储 |
 |------|----------|-----|-----|-----|---------|
 | 最低 | 非 AI 工具（图像、文件、轻量 PDF），加上内置的快速 OCR 和人脸检测；单用户；小批量 | 2 核 | 2 GB | 无 | 约 7 GB |
-| 推荐 | 全部五类模态，包括视频、PDF 和 CPU 上的标准 AI 功能包；批量处理；少量用户 | 4 核 | 4 GB（HQ 修复为 8 GB） | 无 | 约 25 GB |
+| 推荐 | 全部五类模态，包括视频、PDF 和 CPU 上的标准 AI 功能包；批量处理；少量用户 | 4 核 | 4 GB（HQ 修复为 8 GB） | 无 | 约 27 GB |
 | 完整 | 全速运行所有功能，包括 GPU AI；大批量；多用户 | 6-8 核 | 8 GB | NVIDIA 8 GB 以上显存（12 GB 更宽裕） | 约 35 GB |
 
 **架构：仅支持 64 位**（`linux/amd64` 或 `linux/arm64`）。SnapOtter 可在 Intel/AMD 服务器、Apple Silicon Mac 以及 64 位 ARM 开发板（包括 **树莓派 4 和 5**，4-8 GB）上原生运行。它**不能**在 32 位 ARM（`armv7`/`armhf`）上运行，因为没有为其构建镜像，也不能在 Pi Zero 这类 512 MB 级别的开发板上运行，这类开发板低于内存下限（见下文）。
@@ -343,8 +347,9 @@ SnapOtter 有意不把这些模型下载内置到 Docker 镜像中。AI 功能�
 | 背景移除 | 4-5 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 放大 + 人脸增强 + 降噪 | 5-6 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 照片修复 | 4-5 GB | 4 GB 主机内存（约 3 GB 可用） |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高质量修复（`inpaint-hq`） | 5-7 GB | 8 GB 主机内存（约 6 GB 可用） |
-| **全部功能包** | **安装后约 25 GB** | **4 GB（使用 `inpaint-hq` 时为 8 GB）** |
+| **全部功能包** | **安装后约 27 GB** | **4 GB（使用 `inpaint-hq` 时为 8 GB）** |
 
 快速 OCR 通过 Tesseract 内置于镜像中，仅增加约 25 MiB，不需要可选的 OCR 包，也不需要其 4 GiB 内存要求。快速模式支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）或阿拉伯语（`ar`）。这两种语言都使用 `balanced` 或 `best`，因此需要精确包。精确包可用于官方 Linux amd64 和 arm64 容器，并在 CPU 上运行 ONNX Runtime。NVIDIA 主机也使用同样的 CPU OCR 运行时，因此 OCR 不依赖 CUDA 版本或 GPU 架构。精确运行时要求至少 4 GiB 的有效内存：即配置的容器 cgroup 限制，若未配置则取主机内存。在下载该包之前，SnapOtter 会拒绝低于此签名兼容性最低要求的系统。对于无法保证 libc 和 Python ABI 的裸机或预构建归档，同样会拒绝安装精确包。在这些不受支持的主机上，韩语和阿拉伯语 OCR 会返回明确的不兼容错误，绝不会静默回退到快速模式。显式请求使用快速模式处理韩语时，会在任务入队之前返回 `FEATURE_INCOMPATIBLE` 以及 `fast-korean-unsupported` 原因。
 

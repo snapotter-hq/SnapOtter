@@ -1,8 +1,8 @@
 ---
 description: "Wdrażanie SnapOtter w środowisku produkcyjnym z użyciem Docker. Wymagania sprzętowe, konfiguracja GPU i konfiguracje reverse proxy dla Nginx, Traefik i Cloudflare."
-i18n_source_hash: 2517689c7027
+i18n_source_hash: 9399ee7209cd
 i18n_provenance: machine
-i18n_output_hash: a441fe3ecfb1
+i18n_output_hash: beaaba483971
 i18n_hash_version: 2
 ---
 
@@ -265,6 +265,10 @@ cat ~/snapotter.creds
 
 Ta sama wartość znajduje się w `DEFAULT_PASSWORD` w `/opt/snapotter_data/.env`. Ta zmienna tylko zakłada konto przy pierwszym uruchomieniu, więc jeśli hasło zostało później zmienione w aplikacji, plik już mu nie odpowiada.
 
+## Zarządzany PostgreSQL z Redisem w kontenerze {#managed-postgres-embedded-redis}
+
+Niektóre platformy nie mogą hostować wbudowanego PostgreSQL: jego katalog danych wymaga lokalnego systemu plików POSIX, a wolumen SMB lub NFS zawodzi albo go uszkadza. Azure Container Apps jest jedną z nich. Tam uruchom pojedynczy kontener z `DATABASE_URL` wskazującym zarządzany PostgreSQL i pozostaw `REDIS_URL` bez ustawienia: kontener uruchomi wtedy tylko Redis i aplikację, pominie `initdb` i nigdy nie zapisze `/data/postgres`.
+
 ## Wymagania sprzętowe {#hardware-requirements}
 
 Te liczby pochodzą z testów wydajności na różnych systemach, od nowoczesnej stacji roboczej amd64 z NVIDIA RTX 4070 po Raspberry Pi, z uruchomieniem całego katalogu narzędzi na każdym z nich i przeglądem limitów zasobów Docker w celu znalezienia rzeczywistego minimum.
@@ -276,7 +280,7 @@ Uruchamiasz na dolnym końcu tych poziomów (Pi, stary laptop, VPS z 2 GB)? [Kon
 | Poziom | Zastosowanie | CPU | RAM | GPU | Pamięć masowa |
 |------|----------|-----|-----|-----|---------|
 | Minimalny | Narzędzia bez AI (obrazy, pliki, lekkie PDF) oraz wbudowany Fast OCR i wykrywanie twarzy; jeden użytkownik; małe partie | 2 rdzenie | 2 GB | Brak | ~7 GB |
-| Zalecany | Wszystkie pięć modalności, w tym wideo, PDF i standardowe pakiety AI na CPU; partie; kilku użytkowników | 4 rdzenie | 4 GB (8 GB dla inpaintingu HQ) | Brak | ~25 GB |
+| Zalecany | Wszystkie pięć modalności, w tym wideo, PDF i standardowe pakiety AI na CPU; partie; kilku użytkowników | 4 rdzenie | 4 GB (8 GB dla inpaintingu HQ) | Brak | ~27 GB |
 | Pełny | Wszystko w pełnej szybkości, w tym AI na GPU; duże partie; wielu użytkowników | 6-8 rdzeni | 8 GB | NVIDIA 8 GB+ VRAM (12 GB komfortowo) | ~35 GB |
 
 **Architektura: tylko 64-bitowa** (`linux/amd64` lub `linux/arm64`). SnapOtter działa natywnie na serwerach Intel/AMD, komputerach Mac z Apple Silicon i 64-bitowych płytkach ARM, w tym **Raspberry Pi 4 i 5** (4-8 GB). **Nie** działa na 32-bitowym ARM (`armv7`/`armhf`, ponieważ nie budujemy dla niego obrazu), ani na płytkach klasy 512 MB, takich jak Pi Zero, które są poniżej progu pamięci (patrz niżej).
@@ -343,8 +347,9 @@ Pamięć masowa opcjonalnych pakietów AI i progi pamięci CPU (SnapOtter sprawd
 | Usuwanie tła | 4-5 GB | 4 GB RAM hosta (~2,5 GB wolne) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB RAM hosta (~2,5 GB wolne) |
 | Restauracja zdjęć | 4-5 GB | 4 GB RAM hosta (~3 GB wolne) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting wysokiej jakości (`inpaint-hq`) | 5-7 GB | 8 GB RAM hosta (~6 GB wolne) |
-| **Wszystkie pakiety** | **~25 GB po instalacji** | **4 GB (8 GB z `inpaint-hq`)** |
+| **Wszystkie pakiety** | **~27 GB po instalacji** | **4 GB (8 GB z `inpaint-hq`)** |
 
 Fast OCR jest wbudowany w obraz przez Tesseract, dodaje około 25 MiB i nie wymaga opcjonalnego pakietu OCR ani jego wymogu 4 GiB pamięci. Fast obsługuje `auto`, `en`, `de`, `es`, `fr`, `zh` i `ja`, ale nie koreański (`ko`) ani arabski (`ar`). Oba używają `balanced` lub `best`, a zatem wymagają dokładnego pakietu. Dokładny pakiet jest dostępny w oficjalnych kontenerach Linux amd64 i arm64 i uruchamia ONNX Runtime na CPU. Hosty NVIDIA używają tego samego środowiska OCR na CPU, więc OCR nie zależy od wersji CUDA ani architektury GPU. Dokładne środowisko wymaga co najmniej 4 GiB pamięci efektywnej: skonfigurowanego limitu cgroup kontenera, a w jego braku pamięci hosta. SnapOtter odrzuca systemy poniżej tego podpisanego minimum zgodności przed pobraniem pakietu. Instalacja dokładnego pakietu jest też odrzucana na archiwach bare-metal/prebuilt, których libc i ABI Pythona nie można zagwarantować. Na takich nieobsługiwanych hostach OCR dla koreańskiego i arabskiego zwraca jawny błąd niezgodności i nigdy po cichu nie przechodzi na Fast. Jawne żądanie Fast dla koreańskiego zwraca `FEATURE_INCOMPATIBLE` z przyczyną `fast-korean-unsupported` przed umieszczeniem zadania w kolejce.
 

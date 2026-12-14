@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 770cf9657328
+i18n_output_hash: e9172bb0f2bb
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA は自動検出され、それをサポートするランタイム�
 
 VA-API、Quick Sync、OpenCL を介した Intel/AMD の iGPU アクセラレーションは、現時点では AI 推論に対応していません。`/dev/dri` をコンテナにマッピングしても、CUDA 対応の NVIDIA GPU が利用できない限り、これらの Python サイドカーツールは高速化されません。
 
-4 つのモダリティ（画像、音声、動画、ドキュメント）にわたる 19 個の Python サイドカー AI ツールに加え、AI 機能をオプションで備えた 2 個のツールがあります。すべてのモデルはローカルで動作します。初回のモデルダウンロード後はインターネットは不要です。
+4 つのモダリティ（画像、音声、動画、ドキュメント）にわたる 20 個の Python サイドカー AI ツールに加え、AI 機能をオプションで備えた 2 個のツールがあります。すべてのモデルはローカルで動作します。初回のモデルダウンロード後はインターネットは不要です。
 
 ## アーキテクチャ {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM（空き約 2 GB） | LaMa インペインティング/アウトペインティングと DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM（空き約 6 GB） | Stable Diffusion 1.5 高品質インペインティング | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM（空き約 2.5 GB） | RealESRGAN、GFPGAN / CodeFormer、ノイズ除去 | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM（空き約 3 GB） | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM（空き約 3 GB） | 傷の修復と復元パイプライン | restore-photo |
 | `ocr` | ~208-234 MiB ダウンロード / ~409-488 MiB インストール済み | 4 GiB の構成済み有効メモリ（`fast` は 2 GB で動作） | オプションの RapidOCR 3.9.1、ONNX Runtime 1.20.1、および固定された PP-OCR モデル | ocr、ocr-pdf (`balanced` および `best` のみ) |
 | `transcription` | 800-900 MB | 4 GB RAM（空き約 2 GB） | faster-whisper 音声認識モデル | transcribe-audio, auto-subtitles |
@@ -89,12 +91,13 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 
 まずディスク容量を見積もってください。バンドルをすべて合わせるとインストール後はおよそ 20〜25 GB になり、イメージ内ではなくデータボリュームの `/data/ai` に配置されるため、`docker compose down` やコンテナの再作成後も残ります。インストールはホストごとに一度だけ行えばよく、アップグレードのたびにやり直す必要はありません。
 
-誰も操作しない無人プロビジョニングでは、管理者 API キーを使って各バンドルをインストール エンドポイントに POST します。サーバー側でキューに入るため、8 つすべてを待たずに送信できます:
+誰も操作しない無人プロビジョニングでは、管理者 API キーを使って各バンドルをインストール エンドポイントに POST します。サーバー側でキューに入るため、9 つすべてを待たずに送信できます:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +106,8 @@ done
 各呼び出しは `202` を、`jobId` と `queued` フラグを伴って返します。即座に開始される 1 つは `false`、残りは `true` です。インストール済みのバンドルは `409` を返しますが、無視して問題ありません。そのためこのループは何度でも再実行できます。進捗は `GET /api/v1/features` をポーリングしてください。実行が完了すると、すべてのバンドルが `installed` と表示されます。
 
 想定しておくべき点が 2 つあります。`ocr` バンドルはホスト互換性の事前チェックを実行し、署名された最小要件を下回るホストを拒否するため、他の 7 つが成功してもこれだけが失敗することがあります（[正確な OCR ランタイム インストール](#accurate-ocr-runtime-installation) を参照）。また、`POST /api/v1/admin/features/reset` はインストールの進行中は `409` を返すため、途中の実行を完了させるか、コンテナを再起動するまで環境を消去できません。
+
+アプリコンテナの `AI_PRELOAD_BUNDLES` は起動時に同じインストールをキューに入れ、`snapotter-features preload --bundles all` は稼働中のコンテナで一度だけ実行します。どちらも管理者キーは不要です（[AI ツール](/guide/configuration#ai-tools)を参照）。
 
 ### 正確な OCR ランタイム インストール {#accurate-ocr-runtime-installation}
 

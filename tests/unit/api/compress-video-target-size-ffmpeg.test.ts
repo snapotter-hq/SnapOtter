@@ -92,6 +92,17 @@ describe.skipIf(!ffmpegPresent)("compress-video target size against real ffmpeg"
     expect(result.resultPayload).toEqual({ targetKb: 200, targetMet: true });
   });
 
+  // #6008: 300 MB over a 2 s clip asks for ~1.14 Gbit/s, whose doubled
+  // -bufsize used to overflow ffmpeg's int32 and fail the encode.
+  it("lands far under a target much larger than the clip needs", async () => {
+    const result = await encode({ mode: "targetSize", targetSizeKb: 300_000 });
+    const size = statSync(result.scratchPath).size;
+
+    expect(size).toBeGreaterThan(0);
+    expect(size).toBeLessThanOrEqual(300_000_000);
+    expect(result.resultPayload).toEqual({ targetKb: 300_000, targetMet: true });
+  });
+
   it("refuses a target it cannot reach instead of returning a slideshow", async () => {
     await expect(encode({ mode: "targetSize", targetSizeKb: 1 })).rejects.toMatchObject({
       isToolInputError: true,

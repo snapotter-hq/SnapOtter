@@ -3,6 +3,8 @@ import {
   type AppVersionMask,
   expect,
   expectNoPinnedSection,
+  hideJobsTrayBadge,
+  hideServerRecentTools,
   maskAppVersion,
   openSettings,
   test,
@@ -159,7 +161,7 @@ async function takeThemedScreenshots(
   // applies to a full-page screenshot. `extra` carries masks, such as
   // maskAppVersion()'s.
   const subject = target ?? page;
-  const opts = target ? { ...extra } : { fullPage: false, ...extra };
+  const opts = hideJobsTrayBadge(target ? { ...extra } : { fullPage: false, ...extra });
 
   // Light theme
   await setTheme(page, "light");
@@ -172,6 +174,14 @@ async function takeThemedScreenshots(
   // Reset to light for next test
   await setTheme(page, "light");
 }
+
+// Recent tools are a server preference of the one admin every spec shares
+// (#5663), so the home page's Recent row shows whatever tools other specs in
+// the run happened to open first, and the baselines flip between runs
+// (#5819). Hide it so every run renders the same home page.
+test.beforeEach(async ({ page }) => {
+  await hideServerRecentTools(page);
+});
 
 // ---------------------------------------------------------------------------
 // Desktop visual regression: 1280x720

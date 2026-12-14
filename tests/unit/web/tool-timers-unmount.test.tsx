@@ -159,6 +159,7 @@ beforeEach(() => {
   stubBlobUrls({ createObjectURL: () => "blob:otter" });
   useAuth.mockReturnValue({
     hasPermission: () => true,
+    libraryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
     samlEnabled: false,

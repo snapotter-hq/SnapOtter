@@ -1,8 +1,8 @@
 ---
 description: "Sesi MP3, WAV, OGG, FLAC ve M4A formatları arasında veya hedef dosya boyutuna dönüştürün."
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: 90cca339ee99
+i18n_output_hash: 31913a0a2228
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ Bir ses dosyası ve bir JSON `settings` alanı içeren multipart form verisini k
 | mode | string | Hayır | `"bitrate"` | Dönüştürme modu: `bitrate` veya `targetSize` |
 | bitrateKbps | integer | Hayır | `192` | kbps cinsinden çıktı bit hızı (32 ile 320 arası). Mod `bitrate` olduğunda kullanılır |
 | targetSizeKb | number | Hayır | - | KB cinsinden hedef dosya boyutu (1 KB = 1000 bayt). Mod `targetSize` olduğunda gerekli. Yalnızca `mp3` ve `m4a` bunu karşılayabilir |
-| sampleRate | integer | Hayır | kaynak hızı | Hz cinsinden çıktı örnekleme hızı: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` veya `96000`. Kaynak hızını korumak için atlayın |
+| sampleRate | integer | Hayır | kaynak hızı | Hz cinsinden çıktı örnekleme hızı: `8000`, `16000`, `22050`, `32000`, `44100`, `48000` veya `96000`. 96000, mp3 dışındaki formatlarda kullanılabilir; mp3 en fazla 48000 destekler. Kaynak hızını korumak için atlayın |
 
 ## Örnek İstek {#example-request}
 

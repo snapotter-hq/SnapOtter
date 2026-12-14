@@ -46,7 +46,7 @@ test("meme generator top text is reachable on a phone", async ({ page }) => {
   await expect(scroller).toBeVisible();
 
   const scrollerBox = await scroller.boundingBox();
-  expect(scrollerBox).not.toBeNull();
+  if (!scrollerBox) throw new Error("the meme editor scroller was not measurable");
 
   // Try to scroll to the top
   await scroller.evaluate((el) => {
@@ -55,8 +55,9 @@ test("meme generator top text is reachable on a phone", async ({ page }) => {
 
   // Re-measure after scroll
   const newPreviewBox = await preview.boundingBox();
+  if (!newPreviewBox) throw new Error("the meme preview was not measurable");
 
   // If the top of the preview box is ABOVE the top of the scroller, and we are scrolled to 0,
   // it means the top content is unreachable!
-  expect(newPreviewBox!.y).toBeGreaterThanOrEqual(scrollerBox!.y);
+  expect(newPreviewBox.y).toBeGreaterThanOrEqual(scrollerBox.y);
 });

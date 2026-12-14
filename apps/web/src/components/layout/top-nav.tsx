@@ -7,6 +7,7 @@ import {
   Heart,
   HelpCircle,
   LayoutGrid,
+  ListChecks,
   MessageSquare,
   Moon,
   Search,
@@ -16,6 +17,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useMobile } from "@/hooks/use-mobile";
 import { useTheme } from "@/hooks/use-theme";
 import { withAnalytics } from "@/lib/lazy-analytics";
@@ -25,6 +27,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { ImageEditIcon } from "../common/image-edit-icon";
 import { OtterLogo } from "../common/otter-logo";
 import { AvatarDropdown } from "./avatar-dropdown.js";
+import { JobsTray } from "./jobs-tray.js";
 
 interface TopNavProps {
   variant?: "light" | "dark";
@@ -43,11 +46,14 @@ interface NavLinkItem {
 
 function useNavLinks(): NavLinkItem[] {
   const { t } = useTranslation();
+  const { libraryEnabled } = useAuth();
   return [
     { label: t.sidebar.tools, href: "/", icon: LayoutGrid },
     { label: t.sidebar.automate, href: "/automate", icon: Workflow },
     { label: t.sidebar.editor, href: "/editor", icon: ImageEditIcon, badge: t.sidebar.editorBadge },
-    { label: t.sidebar.files, href: "/files", icon: FolderOpen },
+    { label: t.sidebar.jobs, href: "/jobs", icon: ListChecks },
+    // A restricted no-login instance has no shared file library (#778).
+    ...(libraryEnabled ? [{ label: t.sidebar.files, href: "/files", icon: FolderOpen }] : []),
   ];
 }
 
@@ -134,6 +140,8 @@ export function TopNav({
         >
           <Search className="h-5 w-5" />
         </button>
+
+        <JobsTray isDark={isDark} />
 
         {onFeedbackClick && (
           <button
@@ -289,6 +297,8 @@ export function TopNav({
 
         {!isMobile && <ThemeToggle isDark={isDark} />}
         {!isMobile && <LanguageSelector isDark={isDark} />}
+
+        <JobsTray isDark={isDark} />
 
         {onFeedbackClick && (
           <button

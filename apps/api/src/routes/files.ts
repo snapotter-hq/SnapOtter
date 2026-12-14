@@ -72,7 +72,7 @@ export function isPathTraversal(segment: string): boolean {
  * stream, so it never forces the source into flowing mode and always respects
  * backpressure: a slow or paused client is never mistaken for a stalled stream.
  */
-function guardedDownloadStream(
+export function guardedDownloadStream(
   request: FastifyRequest,
   reply: FastifyReply,
   source: Readable,

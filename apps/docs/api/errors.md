@@ -89,6 +89,7 @@ Before this change, a worker that failed on a 4xx error kept only its message, s
 | `MFA_EXPIRED` | 401 | The MFA or enrollment challenge expired or does not match. | Start the sign-in again. |
 | `MFA_NOT_CONFIGURED` | 401 | The account has no TOTP secret, so a code cannot be checked. | Enroll MFA before signing in with a code. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA is already active on the account. | Do not enroll again. |
+| `NO_PHOTOS_FOUND` | 400 | No separate photos were detected on the page. | Lower the background threshold or the minimum photo size and try again. |
 | `NO_PENDING_ENROLLMENT` | 400 | An enrollment confirmation arrived with no pending enrollment. | Call the enroll endpoint first. |
 | `MFA_NOT_ENABLED` | 400 | The action needs MFA to be on, and it is off for this user. | Skip the action, or enable MFA first. |
 | `MFA_DECRYPTION_FAILED` | 500 | The stored TOTP secret cannot be decrypted. | Operator action. This usually means the encryption key changed. Check `DATA_ENCRYPTION_KEY` and `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -166,8 +167,13 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice or pandoc couldn't open the document. It may be damaged, password-protected, or not the format its extension says. | Check the file opens in an office app, then send it again. |
 | `PDF_DAMAGED` | 400 | The PDF engine found broken document structure. | Run the file through Repair PDF, then retry. |
 | `PDF_PASSWORD_PROTECTED` | 400 | The PDF is encrypted and this tool can't open it. | Unlock it with Unlock PDF first. |
+| `PASSWORD_REQUIRED` | 400 | The Office file is encrypted and no password was supplied. | Enter the password used to open the file, then retry. |
+| `NOT_OFFICE_PACKAGE` | 400 | The file is not a valid .xlsx, .docx, or .pptx package, or its entries are malformed. | Check the file opens in an Office app, keep its original extension, and upload it again. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | The Office package expands past the 512 MB uncompressed limit. | Send a smaller file, or remove embedded media and try again. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | This Office file's encryption scheme is not supported. | Re-save it as a modern .xlsx, .docx, or .pptx in an Office app, then retry. |
 | `NO_AUDIO_TRACK` | 400 | The file has no audio stream for an audio tool to use. | Send a file that has audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg couldn't read the audio or video: it found no packets, no codec parameters, no `moov` atom, or data it can't parse. | Check the file plays in a media player, or re-export it, then retry. |
+| `SOURCE_FPS_UNKNOWN` | 400 | The source frame rate couldn't be read, so a multiplier couldn't be resolved. | Choose a target frame rate instead of a multiplier, or re-export the clip with a readable frame rate. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | The audio's length couldn't be read, so a target file size can't be planned. | Use bitrate mode instead, or re-export the file and retry. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Target size was requested for an output format whose file size doesn't follow its bitrate: Vorbis is VBR here, and FLAC and WAV are lossless. | Choose MP3 or M4A output, or switch to bitrate mode. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | The target is smaller than the audio can reach at the lowest supported bitrate. | Choose a larger target, or trim the clip first. |
@@ -193,7 +199,7 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 
 | `code` | Status | Meaning | What to do |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files or restoring a deleted file would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
 | `INVALID_STORED_NAME` | 400 | The server rejected a stored file name. | Upload the file again. |
 
 ## Storage {#storage-codes}

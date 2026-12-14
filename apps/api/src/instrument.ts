@@ -43,11 +43,27 @@ if (dsn && !telemetryEnvKilled()) {
       dsn,
       release,
       environment: process.env.SNAPOTTER_ENV || "production",
-      sendDefaultPii: false,
-      // No request bodies or cookies collected (#1880); the beforeSend hooks
-      // below strip query strings and auth headers. Spotlight, when an operator
-      // sets SENTRY_SPOTLIGHT, sits behind the analytics gate (#1966). See
-      // sentry-integrations.ts.
+      // Sentry 11 replaced sendDefaultPii with per-category dataCollection.
+      // Bodies, cookies, query params, and user info stay off (#1880); the
+      // beforeSend hooks below strip query strings and auth headers from what
+      // the SDK still collects. Request headers stay on so diagnostic events
+      // can name the request's shape; beforeSend allowlists them. Spotlight,
+      // when an operator sets SENTRY_SPOTLIGHT, sits behind the analytics gate
+      // (#1966). See sentry-integrations.ts.
+      dataCollection: {
+        httpBodies: [],
+        cookies: false,
+        urlQueryParams: false,
+        userInfo: false,
+      },
+      // Static keeps the transaction envelopes the #1880/#1898 tests and the
+      // quota math assume. Sentry 11 defaults to streamed span envelopes, which
+      // is a quota decision for later, not this migration.
+      traceLifecycle: "static",
+      // apps/api/src/tracing.ts runs the NodeSDK for the OTLP export. Letting
+      // Sentry register its own tracer provider would take spans out of that
+      // pipeline.
+      enableOpenTelemetrySetup: false,
       integrations: buildSentryIntegrations(Sentry, tracingEnabled, sentryActive),
       ...(tracingEnabled
         ? {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -252,6 +253,7 @@ export function SignatureForFormsSettings() {
     resultPayload,
   } = useToolProcessor("signature-for-forms");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("signature-for-forms", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -278,7 +280,7 @@ export function SignatureForFormsSettings() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <SignatureForFormsControls onChange={setSettings} />
+      <SignatureForFormsControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

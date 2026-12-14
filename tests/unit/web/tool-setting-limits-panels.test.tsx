@@ -103,3 +103,71 @@ describe("settings panel caps match the shared tool-setting limits", () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ hue: 540 }));
   });
 });
+
+// #5808: dragging cannot land on an exact value across ranges this wide, and a
+// keyboard nudge moves one step, so every wide slider pairs with a number input
+// clamped to the same shared table.
+describe("settings panels expose exact value entry beside the wide sliders", () => {
+  const getInput = (id: string) => document.querySelector(`#${id}-input`) as HTMLInputElement;
+
+  const expectInputClampedTo = (id: string, min: number, max: number) => {
+    const input = getInput(id);
+    expect(input).toHaveAttribute("min", String(min));
+    expect(input).toHaveAttribute("max", String(max));
+    fireEvent.change(input, { target: { value: String(max + 1) } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue(max);
+  };
+
+  it("gates border width at the shared ceiling", () => {
+    render(<BorderControls />);
+    expectInputClampedTo("border-width", 0, TOOL_SETTING_LIMITS.border.borderWidth);
+  });
+
+  it("gates watermark font size at the shared ceiling", () => {
+    render(<WatermarkTextControls />);
+    expectInputClampedTo(
+      "watermark-text-font-size",
+      8,
+      TOOL_SETTING_LIMITS["watermark-text"].fontSize,
+    );
+  });
+
+  it("gates lqip width at the shared ceiling", () => {
+    render(<LqipPlaceholderSettings />);
+    expectInputClampedTo("lqip-width", 4, TOOL_SETTING_LIMITS["lqip-placeholder"].width);
+  });
+
+  it("gates the unsharp amount at the shared ceiling", () => {
+    render(<SharpeningSettings />);
+    fireEvent.click(screen.getByRole("button", { name: en.toolSettings.sharpening.unsharpMask }));
+    expectInputClampedTo("sharpen-slider-amount", 0, TOOL_SETTING_LIMITS.sharpening.amount);
+  });
+
+  it("gates QR size at the shared ceiling and the documented 100 minimum", () => {
+    render(<QrGenerateSettings />);
+    expectInputClampedTo("qr-size", 100, TOOL_SETTING_LIMITS["qr-generate"].size);
+    expect(document.querySelector("#qr-size")).toHaveAttribute("min", "100");
+  });
+
+  it("does not clamp a below-minimum draft on each keystroke", () => {
+    render(<WatermarkTextControls />);
+    const input = getInput("watermark-text-font-size");
+    fireEvent.change(input, { target: { value: "1" } });
+    expect(input).toHaveValue(1);
+    fireEvent.change(input, { target: { value: "12" } });
+    expect(input).toHaveValue(12);
+    const slider = document.querySelector("#watermark-text-font-size") as HTMLInputElement;
+    expect(slider.value).toBe("12");
+  });
+
+  it("accepts an unwrapped hue through exact entry", () => {
+    const onChange = vi.fn();
+    render(<ColorControls toolId="adjust-colors" onChange={onChange} />);
+    const input = getInput("color-slider-hue");
+    fireEvent.change(input, { target: { value: "540" } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue(540);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ hue: 540 }));
+  });
+});

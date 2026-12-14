@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 5a8b9b904591
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: ba7382a46edf
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Vor dieser Änderung behielt ein Worker, der an einem 4xx-Fehler scheiterte, nur
 | `MFA_EXPIRED` | 401 | Die MFA- oder Registrierungs-Challenge ist abgelaufen oder passt nicht. | Starten Sie die Anmeldung erneut. |
 | `MFA_NOT_CONFIGURED` | 401 | Das Konto hat kein TOTP-Geheimnis, daher kann ein Code nicht geprüft werden. | Registrieren Sie MFA, bevor Sie sich mit einem Code anmelden. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA ist für das Konto bereits aktiv. | Nicht erneut registrieren. |
+| `NO_PHOTOS_FOUND` | 400 | Auf der Seite wurden keine einzelnen Fotos erkannt. | Verringern Sie die Hintergrundschwelle oder die Mindestgröße der Fotos und versuchen Sie es erneut. |
 | `NO_PENDING_ENROLLMENT` | 400 | Eine Registrierungsbestätigung ging ohne ausstehende Registrierung ein. | Rufen Sie zuerst den Registrierungsendpunkt auf. |
 | `MFA_NOT_ENABLED` | 400 | Die Aktion erfordert aktivierte MFA, und für diesen Benutzer ist sie deaktiviert. | Überspringen Sie die Aktion oder aktivieren Sie zuerst MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Das gespeicherte TOTP-Geheimnis kann nicht entschlüsselt werden. | Maßnahme des Betreibers. Meist bedeutet das, dass sich der Verschlüsselungsschlüssel geändert hat. Prüfen Sie `DATA_ENCRYPTION_KEY` und `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice oder pandoc konnte das Dokument nicht öffnen. Es ist möglicherweise beschädigt, passwortgeschützt oder nicht im Format, das seine Dateiendung angibt. | Prüfen Sie, ob sich die Datei in einer Office-App öffnen lässt, und senden Sie sie dann erneut. |
 | `PDF_DAMAGED` | 400 | Die PDF-Engine hat eine beschädigte Dokumentstruktur gefunden. | Lassen Sie die Datei durch Repair PDF laufen und versuchen Sie es dann erneut. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Die PDF ist verschlüsselt, und dieses Tool kann sie nicht öffnen. | Entsperren Sie sie zuerst mit Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Die Office-Datei ist verschlüsselt und es wurde kein Passwort angegeben. | Geben Sie das Passwort ein, mit dem die Datei geöffnet wird, und versuchen Sie es erneut. |
+| `NOT_OFFICE_PACKAGE` | 400 | Die Datei ist kein gültiges .xlsx-, .docx- oder .pptx-Paket, oder ihre Einträge sind fehlerhaft. | Prüfen Sie, ob die Datei in einer Office-App geöffnet wird, behalten Sie die ursprüngliche Endung und laden Sie sie erneut hoch. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Das Office-Paket überschreitet beim Entpacken die Grenze von 512 MB. | Senden Sie eine kleinere Datei oder entfernen Sie eingebettete Medien und versuchen Sie es erneut. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Das Verschlüsselungsverfahren dieser Office-Datei wird nicht unterstützt. | Speichern Sie die Datei in einer Office-App als modernes .xlsx, .docx oder .pptx und versuchen Sie es erneut. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Die Bildrate der Quelle konnte nicht gelesen werden, daher ließ sich kein Multiplikator auflösen. | Wählen Sie eine Zielbildrate statt eines Multiplikators oder exportieren Sie den Clip mit lesbarer Bildrate erneut. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Die Zielgröße wurde für ein Ausgabeformat angefordert, dessen Dateigröße nicht seiner Bitrate folgt: Vorbis ist hier VBR, FLAC und WAV sind verlustfrei. | Wählen Sie die Ausgabe MP3 oder M4A, oder wechseln Sie in den Bitraten-Modus. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Das Ziel ist kleiner, als das Audio bei der niedrigsten unterstützten Bitrate erreichen kann. | Wählen Sie ein größeres Ziel, oder kürzen Sie den Abschnitt zuerst. |
@@ -196,7 +202,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 
 | `code` | Status | Bedeutung | Was zu tun ist |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien oder das Wiederherstellen einer gelöschten Datei würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
 | `INVALID_STORED_NAME` | 400 | Der Server hat einen gespeicherten Dateinamen abgelehnt. | Laden Sie die Datei erneut hoch. |
 
 ## Storage {#storage-codes}

@@ -1,8 +1,8 @@
 ---
 description: "مرجع محرك الذكاء الاصطناعي مع جميع أدوات التعلم الآلي المحلية. إزالة الخلفية، وتحسين الدقة، وقراءة النصوص (OCR)، واكتشاف الوجوه، وترميم الصور، والمزيد."
-i18n_source_hash: 899cea891885
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: f6e7397b4dd6
+i18n_output_hash: 788d6255686e
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 تسريع وحدة معالجة الرسومات المدمجة من Intel/AMD عبر VA-API أو Quick Sync أو OpenCL غير مدعوم لاستدلال الذكاء الاصطناعي حاليًا. تعيين `/dev/dri` داخل حاوية لا يسرّع أدوات Python الجانبية هذه ما لم تتوفر وحدة معالجة رسومات NVIDIA قادرة على تشغيل CUDA.
 
-19 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
+20 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
 
 ## البنية المعمارية {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -66,6 +67,7 @@ Node.js Tool Route
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB متاحة) | الرسم الداخلي/الخارجي بـ LaMa و DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB متاحة) | رسم داخلي عالي الجودة بـ Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB متاحة) | RealESRGAN و GFPGAN / CodeFormer وإزالة التشويش | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB متاحة) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB متاحة) | مسار إصلاح الخدوش والترميم | restore-photo |
 | `ocr` | ~208-234 MiB تنزيل / ~409-488 MiB مثبتة | 4 GiB ذاكرة فعلية مهيأة (`fast` يعمل على 2 GB) | اختياري RapidOCR 3.9.1، ONNX Runtime 1.20.1، ونماذج PP-OCR المثبتة | ocr وocr-pdf (`balanced` و`best` فقط) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
@@ -89,12 +91,12 @@ Node.js Tool Route
 
 خصّص مساحة القرص أولًا. تبلغ الحزم مجتمعةً نحو 20-25 غيغابايت مثبَّتة، وتحطّ في `/data/ai` على وحدة البيانات لا داخل الصورة، لذا تصمد أمام `docker compose down` وإعادة إنشاء الحاوية. تُثبَّت مرة واحدة لكل مضيف، لا مرة لكل ترقية.
 
-للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم الثماني دون انتظار:
+للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم التسع دون انتظار:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -103,6 +105,8 @@ done
 يعيد كل استدعاء `202` مع `jobId` وراية `queued`: `false` للاستدعاء الذي يبدأ فورًا، و`true` للبقية. الحزمة المثبّتة بالفعل تعيد `409` ويمكن تجاهلها بأمان، ما يجعل الحلقة قابلة لإعادة التشغيل. استعلم عن `GET /api/v1/features` لمعرفة التقدم؛ تقرأ كل حزمة `installed` عند اكتمال التشغيل.
 
 أمران ينبغي توقعهما. تشغّل حزمة `ocr` فحصًا مسبقًا لتوافق المضيف وترفض المضيفين دون حدها الأدنى الموقّع، لذا قد تفشل بينما تنجح السبع الأخرى (انظر [التثبيت الدقيق لوقت تشغيل OCR](#accurate-ocr-runtime-installation)). كما تعيد `POST /api/v1/admin/features/reset` رمز `409` أثناء أي عملية تثبيت جارية، لذا يجب أن يكتمل التشغيل الجاري أو تُعاد الحاوية إلى التشغيل قبل إمكانية مسح البيئة.
+
+`AI_PRELOAD_BUNDLES` في حاوية التطبيق يضع عمليات التثبيت نفسها في قائمة الانتظار عند بدء التشغيل، وينفّذها `snapotter-features preload --bundles all` مرة واحدة في حاوية قيد التشغيل، وكلاهما دون مفتاح مسؤول (انظر [أدوات الذكاء الاصطناعي](/guide/configuration#ai-tools)).
 
 ### التثبيت الدقيق لوقت تشغيل OCR {#accurate-ocr-runtime-installation}
 

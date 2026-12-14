@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: b354cf3e55d3
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 2310e7a2a65e
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Före den här ändringen behöll en worker som misslyckades med ett 4xx-fel bar
 | `MFA_EXPIRED` | 401 | MFA-utmaningen eller registreringsutmaningen har gått ut eller stämmer inte. | Starta inloggningen på nytt. |
 | `MFA_NOT_CONFIGURED` | 401 | Kontot har ingen TOTP-hemlighet, så en kod kan inte kontrolleras. | Registrera MFA innan du loggar in med en kod. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA är redan aktivt på kontot. | Registrera inte igen. |
+| `NO_PHOTOS_FOUND` | 400 | Inga separata foton hittades på sidan. | Sänk bakgrundströskeln eller minsta fotostorlek och försök igen. |
 | `NO_PENDING_ENROLLMENT` | 400 | En bekräftelse av registrering kom in utan någon väntande registrering. | Anropa registreringsslutpunkten först. |
 | `MFA_NOT_ENABLED` | 400 | Åtgärden kräver att MFA är på, och det är av för den här användaren. | Hoppa över åtgärden eller aktivera MFA först. |
 | `MFA_DECRYPTION_FAILED` | 500 | Den lagrade TOTP-hemligheten kan inte dekrypteras. | Åtgärd av driftansvarig. Det betyder oftast att krypteringsnyckeln har ändrats. Kontrollera `DATA_ENCRYPTION_KEY` och `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice eller pandoc kunde inte öppna dokumentet. Det kan vara skadat, lösenordsskyddat eller inte ha det format som filändelsen anger. | Kontrollera att filen öppnas i ett kontorsprogram och skicka den sedan igen. |
 | `PDF_DAMAGED` | 400 | PDF-motorn hittade trasig dokumentstruktur. | Kör filen genom Repair PDF och försök sedan igen. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF-filen är krypterad och det här verktyget kan inte öppna den. | Lås upp den med Unlock PDF först. |
+| `PASSWORD_REQUIRED` | 400 | Office-filen är krypterad och inget lösenord angavs. | Ange lösenordet som öppnar filen och försök igen. |
+| `NOT_OFFICE_PACKAGE` | 400 | Filen är inte ett giltigt .xlsx-, .docx- eller .pptx-paket, eller så är posterna skadade. | Kontrollera att filen öppnas i en Office-app, behåll originaltillägget och ladda upp den igen. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office-paketet överskrider gränsen på 512 MB uppackat. | Skicka en mindre fil, eller ta bort inbäddade medier och försök igen. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Det här Office-filens krypteringsschema stöds inte. | Spara om den som modern .xlsx, .docx eller .pptx i en Office-app och försök igen. |
 | `NO_AUDIO_TRACK` | 400 | Filen har ingen ljudström som ett ljudverktyg kan använda. | Skicka en fil som har ljud. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kunde inte läsa ljudet eller videon: den hittade inga paket, inga kodekparametrar, ingen `moov`-atom eller data som den inte kan tolka. | Kontrollera att filen spelas upp i en mediespelare, eller exportera den på nytt, och försök sedan igen. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Källans bildfrekvens kunde inte läsas, så en multiplikator kunde inte beräknas. | Välj en målbildfrekvens i stället för en multiplikator, eller exportera om klippet med en läsbar bildfrekvens. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Ljudets längd kunde inte läsas, så en målfilstorlek kan inte planeras. | Använd bitrateläget i stället, eller exportera om filen och försök igen. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | En målstorlek begärdes för ett utformat vars filstorlek inte följer bitraten: Vorbis är VBR här, och FLAC och WAV är förlustfria. | Välj MP3- eller M4A-utdata, eller byt till bitrateläget. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | Målet är mindre än vad ljudet kan nå vid den lägsta bitraten som stöds. | Välj ett större mål, eller klipp först. |
@@ -196,7 +202,7 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 
 | `code` | Status | Betydelse | Vad du ska göra |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer eller återställa en borttagen fil skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
 | `INVALID_STORED_NAME` | 400 | Servern avvisade ett lagrat filnamn. | Ladda upp filen igen. |
 
 ## Lagring {#storage-codes}

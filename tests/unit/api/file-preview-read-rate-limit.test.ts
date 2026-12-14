@@ -30,7 +30,9 @@ async function buildApp(perMinute: number) {
   vi.resetModules();
 
   vi.doMock("drizzle-orm", () => ({
+    and: (...args: unknown[]) => ({ op: "and", args }),
     eq: (col: unknown, val: unknown) => ({ op: "eq", col, val }),
+    isNull: (col: unknown) => ({ op: "isNull", col }),
   }));
   vi.doMock("../../../apps/api/src/config.js", () => ({
     env: {
@@ -52,6 +54,7 @@ async function buildApp(perMinute: number) {
         id: "user_files.id",
         userId: "user_files.user_id",
         storedName: "user_files.stored_name",
+        deletedAt: "user_files.deleted_at",
       },
     },
   }));

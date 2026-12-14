@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { db } from "../../apps/api/src/db/index.js";
 import { userFiles, users } from "../../apps/api/src/db/schema.js";
 import { autoSaveToLibrary } from "../../apps/api/src/jobs/postprocess.js";
+import { required } from "../helpers/narrow.js";
 import { buildTestApp, type TestApp } from "./test-server.js";
 
 let testApp: TestApp;
@@ -108,7 +109,7 @@ test("autoSaveToLibrary successfully increments storageUsed", async () => {
   const childFiles = await db
     .select()
     .from(userFiles)
-    .where(eq(userFiles.id, autoSaveResult.fileId!));
+    .where(eq(userFiles.id, required(autoSaveResult.fileId, "the auto-save to return a file id")));
   expect(childFiles.length).toBe(1);
 
   const [user] = await db.select().from(users).where(eq(users.id, userId));

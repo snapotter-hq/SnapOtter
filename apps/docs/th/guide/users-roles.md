@@ -1,8 +1,8 @@
 ---
 description: "จัดการผู้ใช้ บทบาทในตัวและบทบาทกำหนดเอง สิทธิ์ API key ทีม เซสชัน และบันทึกการตรวจสอบใน SnapOtter"
-i18n_source_hash: 2fb6adf1146e
+i18n_source_hash: c789a2511f42
 i18n_provenance: machine
-i18n_output_hash: b2c8f736419f
+i18n_output_hash: aec8e4b31f82
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ SnapOtter มาพร้อมบทบาทในตัวสามบทบ�
 
 ### การปิดการยืนยันตัวตน {#disabling-authentication}
 
-ตั้งค่า `AUTH_ENABLED=false` เพื่อปิดการยืนยันตัวตนทั้งหมด ในโหมดนี้จะใช้ผู้ใช้นิรนามสังเคราะห์ที่มีบทบาท `admin` สำหรับทุกคำขอ ไม่จำเป็นต้องเข้าสู่ระบบ
+ตั้งค่า `AUTH_ENABLED=false` เพื่อปิดการยืนยันตัวตนทั้งหมด ในโหมดนี้ทุกคำขอจะทำงานในฐานะผู้ใช้นิรนามสังเคราะห์ที่มีบทบาทมาจาก `ANONYMOUS_ROLE` (ค่าเริ่มต้น `admin`) สำหรับอินสแตนซ์สาธารณะ ให้ตั้งบทบาทที่จำกัดเช่น `user` ผู้เยี่ยมชมสามารถเรียกใช้เครื่องมือได้ แต่คลังไฟล์ที่แชร์ร่วมกันจะถูกปิด และการตั้งค่าอินสแตนซ์จะเป็นไปตามสิทธิ์ของบทบาท ไม่จำเป็นต้องเข้าสู่ระบบในทั้งสองกรณี
 
 ::: warning 
-การปิดการยืนยันตัวตนให้สิทธิ์ผู้ดูแลระบบเต็มรูปแบบแก่ใครก็ตามที่เข้าถึงอินสแตนซ์ได้ ใช้สิ่งนี้เฉพาะในสภาพแวดล้อมที่เชื่อถือได้เท่านั้น
+การปล่อย `ANONYMOUS_ROLE` ไว้ที่ `admin` จะให้สิทธิ์ผู้ดูแลระบบเต็มแก่ใครก็ตามที่เข้าถึงอินสแตนซ์ได้ ใช้เฉพาะในเครือข่ายที่เชื่อถือได้ บทบาทที่จำกัดยังคงใช้ตัวตนเดียวกัน จึงแยกผู้เยี่ยมชมออกจากกันไม่ได้ ด้วยเหตุนี้คลังไฟล์จึงยังคงปิดอยู่
 :::
 
 ## บทบาทในตัว {#built-in-roles}
@@ -260,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | บทบาท |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API key |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | การตั้งค่า |
-| `FILE_UPLOADED`, `FILE_DELETED` | ไฟล์ |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | ไฟล์ |
 | `TOOL_EXECUTED` | เครื่องมือ (เลือกเข้าร่วม) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

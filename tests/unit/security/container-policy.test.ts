@@ -111,10 +111,20 @@ describe("release container policy", () => {
     );
 
     // Scope the COPY to the final stage: landing it in a builder would ship an
-    // image with no Redis at all and still match a whole-file regex.
+    // image with no Redis at all and still match a whole-file regex. The deb
+    // built from these binaries is what puts Redis in the package database, so
+    // it has to carry both the server and the CLI (#5878).
+    const redisBuilder = dockerfile.slice(
+      dockerfile.indexOf("AS redis-builder"),
+      dockerfile.indexOf("AS builder"),
+    );
+    expect(redisBuilder).toContain("redis-server");
+    expect(redisBuilder).toContain("redis-cli");
+    expect(redisBuilder).toMatch(/dpkg-deb --build --root-owner-group[^\n]*redis\.deb/);
+
     const production = dockerfile.slice(dockerfile.indexOf("AS production"));
-    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis-server/);
-    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis-cli/);
+    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis\.deb/);
+    expect(production).toMatch(/dpkg -i [^\n]*redis\.deb/);
   });
 
   it("never installs the 4 KiB-page Redis apt build into the embedded image", () => {

@@ -1,9 +1,9 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_hash_version: 2
-i18n_output_hash: 6296598ce64f
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: 08d2b3a41294
+i18n_hash_version: 2
 ---
 
 # REST API Başvurusu {#rest-api-reference}
@@ -102,7 +102,7 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 
 Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir oturum belirteci yerine `{"requiresMfa":true,"mfaToken":"..."}` döndürür. Bu `mfaToken` değerini bir TOTP veya kurtarma kodu ile birlikte `/api/auth/mfa/complete` adresine gönderin.
 
-`GET /api/v1/config/auth`, her örnekte `authEnabled` ve `ssoEnforced` döndürür. OIDC, yalnızca OIDC etkinleştirildiğinde `oidcEnabled`, `oidcProviderName` (ayarlanmadığında null) ve `oidcLoginUrl` ekler. SAML, yalnızca SAML etkinleştirildiğinde ve lisanslandığında `samlEnabled`, `samlProviderName` ve `samlLoginUrl` ekler. `defaultCredentialsActive` yalnızca kimlik doğrulama etkinleştirildiğinde bulunur. Örnek SSO zorlaması için lisanslı değilse `ssoEnforced` false kalır.
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. Yalnızca SSO modunda `authMode` değeri `sso` olur ve `breakGlassActive` süre sınırlı yerel kurtarma penceresinin açık olup olmadığını gösterir.
 
 ### İzinler {#permissions}
 
@@ -168,7 +168,7 @@ Sıkıştırma ön ayarları da aynı şekilde çalışır. `compress-image-to-2
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `resize` | Yeniden Boyutlandır | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
+| `resize` | Yeniden Boyutlandır | `width`, `height` (piksel veya `unit` `cm`/`mm`/`in` olduğunda fiziksel boyut), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, varsayılan 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 sosyal medya tuval kimliği), `background` (contain için hex dolgu rengi) |
 | `crop` | Kırp | `left`, `top`, `width`, `height`, `unit` (px/yüzde) |
 | `document-scanner` | Belge Tara | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | Döndür ve Çevir | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; yalnızca PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF siyah kalır) |
@@ -217,6 +217,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `image-enhancement` | Görüntü İyileştirme | Analiz tabanlı | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Yüz İyileştirme | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | Yapay Zeka Renklendirme | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Gürültü Kaldırma | Kademeli gürültü giderme | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Kırmızı Göz Giderme | Yüz işaret noktası + renk analizi | `sensitivity`, `strength` |
 | `restore-photo` | Fotoğraf Onarımı | Çok adımlı işlem hattı | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -261,6 +262,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `collage` | Kolaj / Izgara | `template`, `gap`, `backgroundColor`, `borderRadius` - çok dosyalı |
 | `stitch` | Birleştir / Bir Araya Getir | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - çok dosyalı |
 | `split` | Görüntü Bölme | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Fotoğrafları çıkar | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Kenarlık ve Çerçeve | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Ekran Görüntüsünü Güzelleştir | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Dairesel Kırpma | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -290,6 +292,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `crop-video` | Video Kırpma | `width`, `height`, `x`, `y` |
 | `rotate-video` | Videoyu Döndür | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS'yi Değiştir | `fps` (1-120) |
+| `interpolate-video` | Video Ara Değerleme | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Video Rengi | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -317,7 +320,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 
 | Araç Kimliği | Ad | Anahtar ayarlar |
 |---------|------|-------------|
-| `convert-audio` | Ses Dönüştür | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb` |
+| `convert-audio` | Ses Dönüştür | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Sesi Kırp | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Ses Düzeyini Ayarla | `gainDb` (-30 ile 30 arası) |
 | `normalize-audio` | Sesi Normalleştir | - (EBU R128, -16 LUFS) |
@@ -332,6 +335,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `split-audio` | Sesi Böl | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Zil Sesi Oluşturucu | `startS`, `durationS` (1-30) |
 | `waveform-image` | Dalga Formu Görüntüsü | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Dalga Formundan Sese | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Ses Meta Verileri | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Sesi Metne Dök (Yapay Zeka) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -374,8 +378,10 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `convert-spreadsheet` | Elektronik Tablo Dönüştür | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel'den PDF'ye | - |
 | `word-to-pdf` | Word'den PDF'ye | - |
+| `unlock-office` | Office Dosyasının Kilidini Aç | `password` (isteğe bağlı) |
 | `powerpoint-to-pdf` | PowerPoint'ten PDF'ye | - |
 | `html-to-pdf` | HTML'den PDF'ye | - (uzak kaynaklar devre dışı) |
+| `docx-to-markdown` | Word'den Markdown'a | - (belge görsel içeriyorsa ZIP) |
 | `markdown-to-docx` | Markdown'dan Word'e | - |
 | `markdown-to-html` | Markdown'dan HTML'ye | - |
 | `markdown-to-pdf` | Markdown'dan PDF'ye | - (uzak kaynaklar devre dışı) |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+Bir toplu iş, bazı dosyalar tamamlandıktan sonra iptal edilirse worker tamamlanan dosyaları paketler ve akışı, kısmi ZIP'i `result` içinde taşıyan terminal `status: "completed"` çerçevesiyle kapatır. Aynı iş, `GET /api/v1/jobs/:jobId` üzerinden `status: "canceled"` olarak okunur. Bu fark bilinçlidir: akış, terminal bir sonuç bekleyen istemcilerin üretilen dosyayı yine de indirebilmesi için completed sözlüğünü yeniden kullanır ve iptal edilen bir toplu işi tamamlanmış olandan ayırmanın tek yolu işler uç noktasıdır. `completed` çerçevesini "bitti, `result` varsa indir" olarak değerlendirin, "her dosya tamamlandı" olarak değil.
+
 Kuyruğa alınan veya çalışan bir iş için `POST /api/v1/jobs/:jobId/cancel` ile iptal talep edebilirsiniz. Yanıt `{"canceled":true|false}` şeklindedir.
 
 ### İş durumu {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun.
+`status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun. İlerleme akışı aynı işi aynı `result` ile `status: "completed"` olarak bildirir (bkz. [İlerleme İzleme](#progress-tracking)); bu nedenle toplu işin iptal edilip edilmediğini bilmeniz gerektiğinde `status` değerini akıştan değil buradan okuyun.
+
+## İmza Aktarımı {#signature-handoff}
+
+`sign-pdf` aracı bir telefondan imza alabilir. İmzalama işi için bir geçiş oturumu oluşturun, `/sign/<token>`'yi QR kodu olarak işleyin ve telefon bir PNG yükleyene kadar yoklayın. Masaüstü rotaları oturum belirtecine ihtiyaç duyar; iki genel rota yalnızca aktarma jetonunu alır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Kimlik doğrulamalı | `jobId`'dan bir oturum oluşturun. `201` ile oturum kimliğini, belirteci, mobil yolu ve sona erme tarihini döndürür. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Kimlik doğrulamalı | Oturumu kontrol edin. İmzayla birlikte `pending` durumunu veya `ready` değerini döndürür. Yalnızca aynı işi kontrol eden yaratıcı bunu okuyabilir. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Herkese açık | Telefon bağlantıyı kontrol eder. `pending` veya `used` durumunu ve sona erme tarihini döndürür. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Herkese açık | 1 MB'a kadar bir PNG imzası yükleyin. `{"ok":true}` değerini döndürür. |
+
+Belirteç, telefonun sahip olduğu tüm yetenektir. Bir kez geçerlidir, beş dakika sonra sona erer ve hiçbir belgeye, iş satırına veya kullanıcı verisine ulaşmaz. Bir bağlantı bir yüklemeyi kabul eder; imzayı bulan ilk anket onu tüketir. `404` bağlantının hiç var olmadığı, `409` zaten kullanıldığı ve `410` süresinin dolduğu anlamına gelir. PNG olmayan bir yükleme `415`, eksik veya geçersiz bir resim `400` ve 1 MB'ın üzerindeki yükleme `413` alır. Bu rotalar, rota başına hız sınırı belirlemez; küresel sınırlayıcı hala geçerlidir.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Dosya Kitaplığı {#file-library}
 
@@ -580,6 +617,7 @@ Sürüm geçmişiyle kalıcı dosya depolama.
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px JPEG küçük resmini al |
 | `DELETE` | `/api/v1/files` | Dosyaları ve sürüm zincirlerini toplu olarak sil (gövde: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Birden çok dosyayı tek bir ZIP olarak indir (gövde: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Silinen dosyaları ve sürüm zincirlerini silme işleminden sonraki bir saat içinde geri yükle (gövde: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | URL tabanlı içe aktarmalar için uzak URL'leri çalışma alanına getir |
 | `POST` | `/api/v1/preview` | Tarayıcı uyumlu bir WebP önizlemesi oluştur (HEIC/HEIF/RAW biçimleri için) |
 | `GET` | `/api/v1/files/:id/preview` | Kayıtlı bir PDF, office belgesi, video veya ses dosyası için önbelleğe alınmış ya da oluşturulmuş tarayıcı uyumlu önizlemeyi akışa al |
@@ -587,6 +625,26 @@ Sürüm geçmişiyle kalıcı dosya depolama.
 | `GET` | `/api/v1/download/:jobId/:filename` | Bir çalışma alanından işlenmiş bir dosya indir |
 
 Bir araç sonucunu kitaplığa otomatik kaydetmek için, mevcut bir kitaplık dosyasına başvuran bir multipart form alanı olarak `fileId` ekleyin. İşlenen sonuç yeni bir sürüm olarak kaydedilir.
+
+## Sonuç Paylaşımı {#result-sharing}
+
+Tamamlanan bir araç sonucu genel bir bağlantıyla paylaşılabilir. Bağlantı, uygulama kabuğu olmayan ve hesap gerektirmeyen `/s/<token>` sayfasını açar: URL'deki belirteç tek kimlik bilgisidir. Belirteçler, oluşturma sırasında bir kez döndürülen ve SHA-256 özetleri olarak depolanan 43 karakterlik base64url değerleridir, dolayısıyla bir veritabanı okuması bir bağlantıyı yeniden oynatamaz.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Kimlik doğrulamalı | Arayanın sahip olduğu bitmiş bir çıktı için bir bağlantı oluşturun. Gövde `{jobId,filename,expiresIn,password?}`; `201`, `{id,token,path,expiresAt,passwordProtected,clamped}` değerini döndürür |
+| `DELETE` | `/api/v1/result-shares/:id` | Kimlik doğrulamalı | Bir bağlantıyı iptal edin. İptal edilen bir bağlantının çözümlenmesi anında durdurulur |
+| `GET` | `/api/v1/shares/:token` | Herkese açık | Bağlantının kilidi açılana kadar meta verileri çözümleyin veya `{requiresPassword,expiresAt}` |
+| `POST` | `/api/v1/shares/:token/unlock` | Herkese açık | Şifreyi kontrol edin ve saatlik bir tarayıcı izni ayarlayın |
+| `GET` | `/api/v1/shares/:token/content` | Herkese açık | Önizleme için akış baytları. Raster görüntüler satır içi, diğer türler bir eke zorlanır |
+| `GET` | `/api/v1/shares/:token/download` | Herkese açık | Baytları ek olarak aktarın |
+
+`expiresIn`, `1h`, `24h` veya `7d`'dir. Son kullanma tarihi hiçbir zaman sonucun saklama son tarihini aşmaz ve `clamped: true` son tarihin onu kısalttığını söylüyor. İsteğe bağlı şifre 4 ila 128 karakter arasındadır. Beş yanlış deneme, bağlantıyı on beş dakika süreyle kilitler ve `429`'ye `Retry-After` ile yanıt verir; doğru bir şifre, bağlantının geçerlilik süresinin sona ermesiyle sınırlanan saatlik bir hibe belirler.
+
+İş, çıktı veya kalan saklama sona erdiğinde `404` ile, paylaşım devre dışı bırakıldığında ise `403` ile yanıt oluşturun. Bu, her ziyaretçisi aynı kısıtlı anonim kullanıcı (#778) olan bir örnekte ve birisi oturum açana kadar (#132) isteğe bağlı kimlik doğrulama örneklerinde gerçekleşir. Bilinmeyen, iptal edilmiş, süresi dolmuş ve süpürülmüş bağlantıların tümü `404` ile yanıt verir; hiçbir zaman bir belirtecin var olduğunu doğrulayacak farklı bir durum olmaz. Parola korumalı bir bağlantı, `unlock` başarılı olana kadar içerikten ve indirme yollarından `401` ile yanıt verir. `unlock` yanlış şifre için `401`, hatalı biçimlendirilmiş gövde için `400` ve ölü bağlantı için `404` ile yanıt verir. İptal, eksik veya yabancı bir bağlantı için `404` ile yanıt verir.
+
+Meta veriler, içerik ve indirme yolları `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` ve `X-Robots-Tag: noindex, nofollow` gönderir. `/s/<token>` sayfası aynı zamanda `robots` ve `referrer` meta etiketlerini de ayarlar. Rota başına hız sınırı ayarlanmadığından genel sınırlayıcı uygulanır.
+
 
 ## API Anahtarı Yönetimi {#api-key-management}
 
@@ -625,6 +683,20 @@ Kullanıcı başına tercihler, örnek ayarlarından ayrıdır. Kimliği doğrul
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Geçerli kullanıcının tercihlerini `{ "preferences": { ... } }` olarak al |
 | `PUT` | `/api/v1/preferences` | Geçerli kullanıcı için bir veya daha fazla tercih anahtarını ekle/güncelle |
+
+## Kaydedilmiş Araç Ön Ayarları {#saved-tool-presets}
+
+Ön ayar, dosya kitaplığı gibi kapsamı olan, bir araç için adlandırılmış ayarlar nesnesidir: kullanıcılar kendi satırlarını görür ve değiştirir ve `files:all` her sahipe ulaşır. Bir araç sayfası, sahip olduğu ayarları kaydeder ve bunları aynı forma geri yükler; dolayısıyla `settings`, araç isteğinin kabul ettiği JSON nesnesinin aynısıdır. 16 KB ile sınırlıdır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Kimlik doğrulamalı | Kullanıcının bir araç için ön ayarlarını, en yenisi önce gelecek şekilde listeleyin |
+| `POST` | `/api/v1/tool-presets` | Kimlik doğrulamalı | `{toolId,name,settings}` kaydedin ve `{preset}` ile `201` değerini döndürün |
+| `PATCH` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Ön ayarı yeniden adlandırın, ayarlarını değiştirin veya her ikisini birden yapın |
+| `DELETE` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Bir ön ayarı silin ve `{ok:true}` değerini döndürün |
+
+Adlar kullanıcı ve araç başına benzersizdir; bir kopya `409` ile `CONFLICT` yanıtını verir. Eksik, yabancı veya önceden silinmiş bir ön ayar `404`'yi `NOT_FOUND` ile yanıtlar, asla `403` ile yanıt vermez. Doğrulama, bilinmeyen bir araç kimliğini, boş veya 80 karakterden uzun bir adı ve `400` ve `VALIDATION_ERROR` ile nesne olmayan veya 16 KB'nin üzerinde ayar yükünü reddeder. Bu rotalar genel sınırlayıcıyı kullanır ve rota başına sınır belirlemez.
+
 
 ## Roller {#roles}
 

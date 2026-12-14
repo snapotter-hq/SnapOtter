@@ -1,9 +1,9 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_hash_version: 2
-i18n_output_hash: 25adca58b112
-i18n_source_hash: 83e517e1fb84
+i18n_source_hash: 30391db13196
 i18n_provenance: human
+i18n_output_hash: f10d34128667
+i18n_hash_version: 2
 ---
 
 # REST API 參考 {#rest-api-reference}
@@ -102,7 +102,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` 在每個執行個體上傳回 `authEnabled` 與 `ssoEnforced`。OIDC 僅在啟用 OIDC 時加入 `oidcEnabled`、`oidcProviderName`（未設定時為 null）與 `oidcLoginUrl`。SAML 僅在啟用 SAML 並取得授權時加入 `samlEnabled`、`samlProviderName` 與 `samlLoginUrl`。`defaultCredentialsActive` 僅在啟用驗證時存在。除非執行個體取得強制 SSO 的授權，否則 `ssoEnforced` 維持 false。
+`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. 在僅 SSO 模式下，`authMode` 為 `sso`，`breakGlassActive` 表示限時的本機復原視窗是否開放。
 
 ### 權限 {#permissions}
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `resize` | 調整大小 | `width`、`height`、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 個社群媒體畫布 ID）、`background`（contain 用的十六進位填充顏色） |
+| `resize` | 調整大小 | `width`、`height`（像素，或當 `unit` 為 `cm`/`mm`/`in` 時的實體尺寸）、`unit`（`px`/`cm`/`mm`/`in`）、`dpi`（1-2400，預設 300）、`fit`（cover/contain/fill/inside/outside）、`percentage`、`withoutEnlargement`、`preset`（23 個社群媒體畫布 ID）、`background`（contain 用的十六進位填充顏色） |
 | `crop` | 裁切 | `left`、`top`、`width`、`height`、`unit`（px/percent） |
 | `document-scanner` | 掃描文件 | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
 | `rotate` | 旋轉與翻轉 | `angle`、`horizontal`（bool）、`vertical`（bool）、`transparent`（bool；僅 PNG/WebP/AVIF/TIFF/JXL，JPEG/GIF 保持黑色） |
@@ -217,6 +217,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `image-enhancement` | 影像強化 | 以分析為基礎 | `mode`（auto/exposure/contrast/color/sharpness）、`strength` |
 | `enhance-faces` | 臉部強化 | GFPGAN / CodeFormer | `model`（gfpgan/codeformer）、`strength`、`sensitivity`、`centerFace` |
 | `colorize` | AI 上色 | DDColor | `intensity`、`model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | 雜訊移除 | 分層降噪 | `tier`（quick/balanced/quality/maximum）、`strength`、`detailPreservation`、`colorNoise`、`format`、`quality` |
 | `red-eye-removal` | 移除紅眼 | 臉部特徵點 + 色彩分析 | `sensitivity`、`strength` |
 | `restore-photo` | 照片修復 | 多步驟管線 | `mode`（auto/light/heavy）、`scratchRemoval`、`faceEnhancement`、`fidelity`、`denoise`、`denoiseStrength`、`colorize` |
@@ -261,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | 拼貼／網格 | `template`、`gap`、`backgroundColor`、`borderRadius` - 多檔案 |
 | `stitch` | 拼接／合併 | `direction`（horizontal/vertical/grid）、`gap`、`backgroundColor`、`alignment` - 多檔案 |
 | `split` | 影像分割 | `mode`（grid/rows/cols）、`rows`、`cols`、`tileWidth`、`tileHeight` |
+| `multi-photo-extract` | 擷取照片 | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | 邊框與框架 | `width`、`color`、`style`（solid/gradient/pattern）、`borderRadius`、`padding`、`shadow` |
 | `beautify` | 美化螢幕截圖 | `backgroundType`（solid/linear-gradient/radial-gradient/image/transparent）、`gradientStops`、`padding`、`borderRadius`、`shadowPreset`、`frame`（none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...）、`socialPreset`（none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt）、`watermarkText`、`outputFormat` |
 | `circle-crop` | 圓形裁切 | `zoom`（1-5）、`offsetX`、`offsetY`、`borderWidth`、`borderColor`、`background`（transparent/hex）、`outputSize` |
@@ -290,6 +292,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `crop-video` | 裁切影片 | `width`、`height`、`x`、`y` |
 | `rotate-video` | 旋轉影片 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 變更 FPS | `fps`（1-120） |
+| `interpolate-video` | 影片補幀 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 影片色彩 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |
@@ -317,7 +320,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 
 | Tool ID | 名稱 | 主要設定 |
 |---------|------|-------------|
-| `convert-audio` | 轉換音訊 | `format`（mp3/wav/ogg/flac/m4a）、`mode`（bitrate/targetSize）、`bitrateKbps`（32-320）、`targetSizeKb` |
+| `convert-audio` | 轉換音訊 | `format`（mp3/wav/ogg/flac/m4a）、`mode`（bitrate/targetSize）、`bitrateKbps`（32-320）、`targetSizeKb`、`sampleRate` |
 | `trim-audio` | 修剪音訊 | `mode`（range/ends）、`startS`、`endS`、`cutStartS`、`cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 至 30） |
 | `normalize-audio` | 正規化音訊 | - （EBU R128，-16 LUFS） |
@@ -332,6 +335,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `split-audio` | 分割音訊 | `mode`（time/parts/silence）、`segmentS`、`parts`、`thresholdDb`、`minSilenceS` |
 | `ringtone-maker` | 鈴聲製作 | `startS`、`durationS`（1-30） |
 | `waveform-image` | 波形圖 | `width`、`height`、`color`（hex） |
+| `waveform-to-audio` | 波形轉音訊 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音訊中繼資料 | `strip`（bool）、`title`、`artist`、`album` |
 | `transcribe-audio` | 音訊轉錄（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）、`outputFormat`（txt/srt/vtt） |
 
@@ -374,8 +378,10 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `convert-spreadsheet` | 轉換試算表 | `format`（xlsx/ods/csv） |
 | `excel-to-pdf` | Excel 轉 PDF | - |
 | `word-to-pdf` | Word 轉 PDF | - |
+| `unlock-office` | 解鎖 Office 檔案 | `password` (選用) |
 | `powerpoint-to-pdf` | PowerPoint 轉 PDF | - |
 | `html-to-pdf` | HTML 轉 PDF | - （已停用遠端資源） |
+| `docx-to-markdown` | Word 轉 Markdown | -（文件含圖片時為 ZIP） |
 | `markdown-to-docx` | Markdown 轉 Word | - |
 | `markdown-to-html` | Markdown 轉 HTML | - |
 | `markdown-to-pdf` | Markdown 轉 PDF | - （已停用遠端資源） |
@@ -551,6 +557,8 @@ data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalF
 data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
 
+當批次工作在部分檔案完成後被取消時，worker 會封裝已完成的檔案，並以攜帶部分 ZIP（作為 `result`）的終止訊框 `status: "completed"` 關閉串流。同一個工作從 `GET /api/v1/jobs/:jobId` 讀回時是 `status: "canceled"`。這種不一致是刻意的：串流沿用 completed 這套詞彙，讓等待終止結果的用戶端仍能下載已經產生的內容；而工作端點才是區分已取消批次與完整跑完的唯一位置。請把 `completed` 訊框理解為「已結束，如有 `result` 就下載」，而不是「所有檔案都已完成」。
+
 你可以用 `POST /api/v1/jobs/:jobId/cancel` 對排入佇列或執行中的工作要求取消。回應為 `{"canceled":true|false}`。
 
 ### 工作狀態 {#job-status}
@@ -563,7 +571,36 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。失敗的工作會包含 `error.message`，有錯誤代碼時也會包含 `error.code`。已取消的工作仍可能帶有部分 `result`，例如已完成檔案的 ZIP，因此只要有 `result` 就應讀取。
+`status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。失敗的工作會包含 `error.message`，有錯誤代碼時也會包含 `error.code`。已取消的工作仍可能帶有部分 `result`，例如已完成檔案的 ZIP，因此只要有 `result` 就應讀取。 進度串流會把同一個工作回報為帶相同 `result` 的 `status: "completed"`（參見[進度追蹤](#progress-tracking)），因此需要知道批次工作是否被取消時，請在這裡讀取 `status`，而不是從串流讀取。
+
+## 簽章移交 {#signature-handoff}
+
+`sign-pdf` 工具可以從手機取得簽章。為簽署作業建立移交工作階段，將 `/sign/<token>` 渲染成 QR 碼，並持續檢查，直到手機上傳 PNG。桌面路由需要工作階段權杖；兩個公開路由只使用移交權杖。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | 以 `jobId` 建立工作階段。以 `201` 回傳工作階段 ID、權杖、行動路徑與到期時間。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | 檢查工作階段。回傳 `pending` 狀態，或附帶簽章的 `ready`。只有檢查同一作業的建立者可以讀取。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 手機會檢查連結。回傳 `pending` 或 `used` 狀態與到期時間。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 上傳一個最大 1 MB 的 PNG 簽章。回傳 `{"ok":true}`。 |
+
+權杖就是手機取得的全部能力。它只能使用一次，五分鐘後到期，且不會觸及任何文件、作業資料列或使用者資料。每個連結只接受一次上傳；第一個找到簽章的檢查會取走它。`404` 表示連結從未存在，`409` 表示連結已使用，`410` 表示連結已到期。非 PNG 上傳會得到 `415`，缺少或無效的影像會得到 `400`，超過 1 MB 的上傳會得到 `413`。這些路由沒有設定個別速率限制；全域限制器仍然適用。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## 檔案庫 {#file-library}
 
@@ -580,6 +617,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | 取得 300px JPEG 縮圖 |
 | `DELETE` | `/api/v1/files` | 批次刪除檔案及其版本鏈（主體：`{ ids: [...] }`） |
 | `POST` | `/api/v1/files/download` | 將多個檔案下載為一個 ZIP（主體：`{ ids: [...] }`） |
+| `POST` | `/api/v1/files/restore` | 在刪除後一小時內還原已刪除的檔案及其版本鏈（主體：`{ ids: [...] }`） |
 | `POST` | `/api/v1/fetch-urls` | 將遠端 URL 抓取進工作區，用於以 URL 為基礎的匯入 |
 | `POST` | `/api/v1/preview` | 產生瀏覽器相容的 WebP 預覽（適用於 HEIC/HEIF/RAW 格式） |
 | `GET` | `/api/v1/files/:id/preview` | 為已儲存的 PDF、Office 文件、影片或音訊檔串流已快取或已產生的瀏覽器相容預覽 |
@@ -587,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | 從工作區下載已處理的檔案 |
 
 若要將工具結果自動儲存至檔案庫，請將 `fileId` 作為 multipart 表單欄位傳入，參照現有的檔案庫檔案。處理結果會另存為新版本。
+
+## 成果分享 {#result-sharing}
+
+完成的工具成果可以透過公開連結分享。連結會開啟 `/s/<token>` 頁面，該頁面沒有應用程式外殼，也不需要帳號：URL 中的權杖就是唯一憑證。權杖是 43 個字元的 base64url 值，建立時只回傳一次，並以 SHA-256 摘要儲存，因此讀取資料庫也無法重播連結。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 為使用者擁有的一個已完成輸出建立連結。內容為 `{jobId,filename,expiresIn,password?}`；`201` 回傳 `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | 撤銷連結。撤銷後立即停止解析 |
+| `GET` | `/api/v1/shares/:token` | Public | 解析中繼資料，或在解鎖前只回傳 `{requiresPassword,expiresAt}` |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | 檢查密碼並設定一小時的瀏覽器授權 |
+| `GET` | `/api/v1/shares/:token/content` | Public | 串流預覽用的位元組。點陣影像內嵌顯示，其他類型一律作為附件 |
+| `GET` | `/api/v1/shares/:token/download` | Public | 以附件串流位元組 |
+
+`expiresIn` 可以是 `1h`、`24h` 或 `7d`。到期時間不會超過成果的保留期限，`clamped: true` 表示期限已被縮短。選填密碼長度為 4 到 128 個字元。連續五次輸入錯誤會將連結鎖定十五分鐘，並以 `Retry-After` 回傳 `429`；密碼正確時會設定一小時授權，並以連結到期時間為上限。
+
+當作業、輸出或剩餘保留期限不存在時，建立連結會回傳 `404`；分享功能停用時則回傳 `403`。後者發生在每位訪客都是同一個受限匿名使用者的執行個體（#778），以及選用驗證的執行個體在有人登入之前（#132）。未知、已撤銷、已過期與位元組已清除的連結一律回傳 `404`，不會用其他狀態碼洩漏權杖是否存在。受密碼保護的連結在 `unlock` 成功前，內容與下載路由會回傳 `401`。`unlock` 對錯誤密碼回傳 `401`，對格式錯誤的內容回傳 `400`，對失效連結回傳 `404`。撤銷時，缺少或不屬於自己的連結回傳 `404`。
+
+中繼資料、內容與下載路由會送出 `Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff` 與 `X-Robots-Tag: noindex, nofollow`。`/s/<token>` 頁面也會設定 `robots` 與 `referrer` meta 標籤。這些路由沒有設定個別速率限制，因此適用全域限制器。
+
 
 ## API Key 管理 {#api-key-management}
 
@@ -625,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 以 `{ "preferences": { ... } }` 取得目前使用者的偏好設定 |
 | `PUT` | `/api/v1/preferences` | 為目前使用者新增或更新一個以上的偏好設定 key |
+
+## 儲存的工具預設 {#saved-tool-presets}
+
+預設是某個工具的一組具名設定物件，範圍比照檔案庫：使用者可以查看並修改自己的資料列，而 `files:all` 可以觸及所有擁有者。工具頁面會儲存目前的設定，並載入回同一個表單，因此 `settings` 就是工具請求所接受的 JSON 物件。大小上限為 16 KB。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 列出使用者對某個工具的預設，最新的在前 |
+| `POST` | `/api/v1/tool-presets` | Auth | 儲存 `{toolId,name,settings}`，以 `201` 回傳 `{preset}` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | 重新命名預設、取代其設定，或兩者都做 |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | 刪除預設並回傳 `{ok:true}` |
+
+名稱依使用者與工具各自唯一；重複時回傳 `409` 與 `CONFLICT`。缺少、屬於他人或已刪除的預設一律回傳 `404` 與 `NOT_FOUND`，不會是 `403`。驗證會以 `400` 與 `VALIDATION_ERROR` 拒絕未知的工具 ID、空白或超過 80 個字元的名稱，以及非物件或超過 16 KB 的設定內容。這些路由使用全域限制器，沒有設定個別路由的限制。
+
 
 ## 角色 {#roles}
 

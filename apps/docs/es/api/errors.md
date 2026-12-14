@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 5310a9b87852
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: f6fc0a2ccf51
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Antes de este cambio, un worker que fallaba con un error 4xx solo conservaba el 
 | `MFA_EXPIRED` | 401 | El desafío de MFA o de registro expiró o no coincide. | Inicie sesión de nuevo. |
 | `MFA_NOT_CONFIGURED` | 401 | La cuenta no tiene secreto TOTP, por lo que no se puede comprobar un código. | Registre MFA antes de iniciar sesión con un código. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA ya está activo en la cuenta. | No vuelva a registrarlo. |
+| `NO_PHOTOS_FOUND` | 400 | No se detectaron fotos separadas en la página. | Baja el umbral de fondo o el tamaño mínimo de foto e inténtalo de nuevo. |
 | `NO_PENDING_ENROLLMENT` | 400 | Llegó una confirmación de registro sin un registro pendiente. | Llame primero al endpoint de registro. |
 | `MFA_NOT_ENABLED` | 400 | La acción requiere que MFA esté activado, y está desactivado para este usuario. | Omita la acción o active MFA primero. |
 | `MFA_DECRYPTION_FAILED` | 500 | El secreto TOTP almacenado no se puede descifrar. | Acción del operador. Normalmente significa que la clave de cifrado cambió. Revise `DATA_ENCRYPTION_KEY` y `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc no pudo abrir el documento. Puede estar dañado, protegido con contraseña o no ser del formato que indica su extensión. | Compruebe que el archivo se abre en una aplicación ofimática y envíelo de nuevo. |
 | `PDF_DAMAGED` | 400 | El motor de PDF encontró una estructura de documento rota. | Pase el archivo por Repair PDF y reintente. |
 | `PDF_PASSWORD_PROTECTED` | 400 | El PDF está cifrado y esta herramienta no puede abrirlo. | Desbloquéelo primero con Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | El archivo de Office está cifrado y no se proporcionó ninguna contraseña. | Introduce la contraseña con la que se abre el archivo y vuelve a intentarlo. |
+| `NOT_OFFICE_PACKAGE` | 400 | El archivo no es un paquete .xlsx, .docx o .pptx válido, o sus entradas están dañadas. | Comprueba que el archivo se abre en una aplicación de Office, conserva su extensión original y vuelve a subirlo. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | El paquete de Office supera el límite de 512 MB sin comprimir. | Envía un archivo más pequeño o elimina los medios incrustados y vuelve a intentarlo. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | El esquema de cifrado de este archivo de Office no es compatible. | Vuelve a guardarlo como .xlsx, .docx o .pptx moderno en una aplicación de Office y reinténtalo. |
 | `NO_AUDIO_TRACK` | 400 | El archivo no tiene flujo de audio que pueda usar una herramienta de audio. | Envíe un archivo que tenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg no pudo leer el audio o el video: no encontró paquetes, ni parámetros del códec, ni el átomo `moov`, o encontró datos que no puede analizar. | Compruebe que el archivo se reproduce en un reproductor multimedia, o expórtelo de nuevo, y reintente. |
+| `SOURCE_FPS_UNKNOWN` | 400 | No se pudo leer la tasa de fotogramas de origen, así que no se pudo resolver un multiplicador. | Elige una tasa de destino en lugar de un multiplicador, o vuelve a exportar el clip con una tasa legible. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | No se pudo leer la duración del audio, así que no se puede planificar un tamaño de archivo objetivo. | Use el modo de tasa de bits, o vuelva a exportar el archivo y reintente. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Se pidió un tamaño objetivo para un formato de salida cuyo tamaño de archivo no sigue su tasa de bits: Vorbis es VBR aquí, y FLAC y WAV no tienen pérdida. | Elija salida MP3 o M4A, o cambie al modo de tasa de bits. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | El objetivo es más pequeño de lo que el audio puede alcanzar con la tasa de bits más baja compatible. | Elija un objetivo mayor, o recorte el clip primero. |
@@ -196,7 +202,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos o restaurar un archivo eliminado superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
 
 ## Almacenamiento {#storage-codes}

@@ -59,6 +59,10 @@ export const FUZZ_COST_OVERRIDES = {
   border: "heavy",
   // Up to 400 per-tile JXL/AVIF encodes plus a ZIP; bounded and correct.
   split: "heavy",
+  // The schema allows a signature box up to the 64-megapixel output cap, and
+  // its target-size search palette-encodes that full box several times: about
+  // 7 s on an M2 Max, more on a loaded runner (#6015).
+  "signature-for-forms": "heavy",
 } as const satisfies Record<string, FuzzCostClass>;
 
 function parseInteger(

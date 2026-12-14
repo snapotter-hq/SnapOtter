@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 567b9df32dbf
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 4dfa97a4c070
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Avant ce changement, un worker qui échouait sur une erreur 4xx ne conservait qu
 | `MFA_EXPIRED` | 401 | Le défi MFA ou d'inscription a expiré ou ne correspond pas. | Recommencez la connexion. |
 | `MFA_NOT_CONFIGURED` | 401 | Le compte n'a pas de secret TOTP, un code ne peut donc pas être vérifié. | Inscrivez la MFA avant de vous connecter avec un code. |
 | `MFA_ALREADY_ENABLED` | 409 | La MFA est déjà active sur le compte. | Ne vous inscrivez pas à nouveau. |
+| `NO_PHOTOS_FOUND` | 400 | Aucune photo séparée n'a été détectée sur la page. | Baissez le seuil du fond ou la taille minimale d'une photo, puis réessayez. |
 | `NO_PENDING_ENROLLMENT` | 400 | Une confirmation d'inscription est arrivée sans inscription en attente. | Appelez d'abord l'endpoint d'inscription. |
 | `MFA_NOT_ENABLED` | 400 | L'action exige que la MFA soit activée, et elle est désactivée pour cet utilisateur. | Ignorez l'action, ou activez d'abord la MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Le secret TOTP stocké ne peut pas être déchiffré. | Action de l'opérateur. Cela signifie généralement que la clé de chiffrement a changé. Vérifiez `DATA_ENCRYPTION_KEY` et `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice ou pandoc n'a pas pu ouvrir le document. Il est peut-être endommagé, protégé par mot de passe, ou n'est pas au format indiqué par son extension. | Vérifiez que le fichier s'ouvre dans une application bureautique, puis renvoyez-le. |
 | `PDF_DAMAGED` | 400 | Le moteur PDF a trouvé une structure de document corrompue. | Passez le fichier dans Repair PDF, puis réessayez. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Le PDF est chiffré et cet outil ne peut pas l'ouvrir. | Déverrouillez-le d'abord avec Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Le fichier Office est chiffré et aucun mot de passe n'a été fourni. | Saisissez le mot de passe utilisé pour ouvrir le fichier, puis réessayez. |
+| `NOT_OFFICE_PACKAGE` | 400 | Le fichier n'est pas un package .xlsx, .docx ou .pptx valide, ou ses entrées sont malformées. | Vérifiez que le fichier s'ouvre dans une application Office, conservez son extension d'origine et renvoyez-le. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Le package Office dépasse la limite de 512 Mo non compressés. | Envoyez un fichier plus petit, ou supprimez les médias intégrés, puis réessayez. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Le schéma de chiffrement de ce fichier Office n'est pas pris en charge. | Enregistrez-le à nouveau au format .xlsx, .docx ou .pptx moderne dans une application Office, puis réessayez. |
 | `NO_AUDIO_TRACK` | 400 | Le fichier n'a pas de flux audio utilisable par un outil audio. | Envoyez un fichier qui contient de l'audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg n'a pas pu lire l'audio ou la vidéo : il n'a trouvé aucun paquet, aucun paramètre de codec, aucun atome `moov`, ou des données qu'il ne sait pas analyser. | Vérifiez que le fichier se lit dans un lecteur multimédia, ou réexportez-le, puis réessayez. |
+| `SOURCE_FPS_UNKNOWN` | 400 | La cadence source n’a pas pu être lue, donc aucun multiplicateur n’a pu être résolu. | Choisissez une fréquence d’images cible au lieu d’un multiplicateur, ou réexportez le clip avec une cadence lisible. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | La durée de l'audio n'a pas pu être lue, donc une taille de fichier cible ne peut pas être planifiée. | Utilisez plutôt le mode débit, ou réexportez le fichier puis réessayez. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Une taille cible a été demandée pour un format de sortie dont la taille de fichier ne suit pas son débit : Vorbis est en VBR ici, et FLAC et WAV sont sans perte. | Choisissez une sortie MP3 ou M4A, ou passez en mode débit. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | La cible est plus petite que ce que l'audio peut atteindre au débit le plus bas pris en charge. | Choisissez une cible plus grande, ou coupez d'abord le clip. |
@@ -196,7 +202,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 
 | `code` | Statut | Signification | Que faire |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers ou la restauration d'un fichier supprimé dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
 | `INVALID_STORED_NAME` | 400 | Le serveur a rejeté un nom de fichier stocké. | Téléversez à nouveau le fichier. |
 
 ## Stockage {#storage-codes}

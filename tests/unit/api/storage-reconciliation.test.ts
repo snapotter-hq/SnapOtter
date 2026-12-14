@@ -44,6 +44,10 @@ describe("storage-reconciliation structure", () => {
     expect(source).toContain("groupBy(schema.userFiles.userId)");
   });
 
+  it("sums only live files, since trashed ones were released at delete time (#5436)", () => {
+    expect(source).toContain(".where(liveFile())");
+  });
+
   it("corrects only users whose storageUsed differs from actual", () => {
     expect(source).toMatch(/storageUsed\}\s*!=\s*\$\{totalSize\}/);
   });
@@ -80,7 +84,7 @@ describe("storage-reconciliation behavior", () => {
     let callIndex = 0;
 
     const groupByMock = vi.fn().mockResolvedValue(actualRows);
-    const fromMock = vi.fn(() => ({ groupBy: groupByMock }));
+    const fromMock = vi.fn(() => ({ where: vi.fn(() => ({ groupBy: groupByMock })) }));
     const selectMock = vi.fn(() => ({ from: fromMock }));
 
     const whereMock = vi.fn((cond: unknown) => {
@@ -97,6 +101,7 @@ describe("storage-reconciliation behavior", () => {
     vi.doMock("drizzle-orm", () => ({
       and: vi.fn((...args: unknown[]) => ({ op: "and", args })),
       eq: vi.fn((col: unknown, val: unknown) => ({ op: "eq", col, val })),
+      isNull: vi.fn((col: unknown) => ({ op: "isNull", col })),
       notInArray: vi.fn((col: unknown, vals: unknown[]) => ({ op: "notInArray", col, vals })),
       sql: (strings: TemplateStringsArray, ...values: unknown[]) =>
         strings.reduce(
@@ -114,6 +119,7 @@ describe("storage-reconciliation behavior", () => {
         userFiles: {
           userId: "userFiles.userId",
           size: "userFiles.size",
+          deletedAt: "userFiles.deletedAt",
         },
         users: {
           id: "users.id",

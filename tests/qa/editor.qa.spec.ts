@@ -1062,7 +1062,8 @@ test.describe("Editor Autosave", () => {
       localStorage.getItem("snapotter-editor-autosave"),
     );
     expect(autosaveData).not.toBeNull();
-    const parsed = JSON.parse(autosaveData!);
+    if (!autosaveData) throw new Error("editor autosave data is missing");
+    const parsed = JSON.parse(autosaveData);
     expect(parsed.version).toBe(1);
     expect(parsed.timestamp).toBeGreaterThan(0);
     expect(parsed.state.canvasSize.width).toBeGreaterThan(0);

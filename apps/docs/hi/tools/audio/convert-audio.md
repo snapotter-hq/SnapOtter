@@ -1,8 +1,8 @@
 ---
 description: "MP3, WAV, OGG, FLAC, और M4A फ़ॉर्मैट के बीच audio रूपांतरित करें, या लक्ष्य फ़ाइल आकार तक।"
-i18n_source_hash: 7a3c4828e209
+i18n_source_hash: 181f374ac8f1
 i18n_provenance: human
-i18n_output_hash: bf563f8f14d1
+i18n_output_hash: 0b20834b38cf
 i18n_hash_version: 2
 ---
 
@@ -24,7 +24,7 @@ audio फ़ाइलों को MP3, WAV, OGG, FLAC, और M4A सहित 
 | mode | string | No | `"bitrate"` | रूपांतरण मोड: `bitrate` या `targetSize` |
 | bitrateKbps | integer | No | `192` | kbps में आउटपुट बिटरेट (32 से 320)। mode `bitrate` होने पर उपयोग होता है |
 | targetSizeKb | number | No | - | KB में लक्ष्य फ़ाइल आकार (1 KB = 1000 बाइट)। mode `targetSize` होने पर आवश्यक। केवल `mp3` और `m4a` इसे पूरा कर सकते हैं |
-| sampleRate | integer | No | मूल रेट | Hz में आउटपुट सैंपल रेट: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, या `96000`। मूल रेट बनाए रखने के लिए छोड़ दें |
+| sampleRate | integer | No | मूल रेट | Hz में आउटपुट सैंपल रेट: `8000`, `16000`, `22050`, `32000`, `44100`, `48000`, या `96000`। 96000 mp3 के अलावा अन्य फ़ॉर्मेट के लिए उपलब्ध है; mp3 अधिकतम 48000 तक जाता है। मूल रेट बनाए रखने के लिए छोड़ दें |
 
 ## Example Request {#example-request}
 

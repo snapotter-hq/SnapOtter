@@ -2,11 +2,13 @@
  * Weekly storage reconciliation job.
  *
  * Recomputes each user's storageUsed counter from the actual sum of
- * their userFiles rows and corrects any drift caused by race conditions,
+ * their live userFiles rows (trashed files are already released, see
+ * lib/library-trash.ts) and corrects any drift caused by race conditions,
  * crashes, or bugs. Scheduled for 3 AM Sunday via system-jobs.
  */
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import { db, schema } from "../db/index.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 
 export async function storageReconciliationJob(): Promise<void> {
@@ -17,6 +19,7 @@ export async function storageReconciliationJob(): Promise<void> {
       totalSize: sql<number>`coalesce(sum(${schema.userFiles.size}), 0)`,
     })
     .from(schema.userFiles)
+    .where(liveFile())
     .groupBy(schema.userFiles.userId);
 
   let updated = 0;

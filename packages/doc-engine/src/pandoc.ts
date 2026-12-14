@@ -1,10 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
-import {
-  engineCrashError,
-  engineCrashSignal,
-  markToolInputError,
-  wrapWithMemoryLimit,
-} from "@snapotter/shared";
+import { markToolInputError } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 
 /** Resolve the pandoc binary, honoring PANDOC_PATH for parity with the other doc-engine wrappers. */
 function pandocBin(): string {

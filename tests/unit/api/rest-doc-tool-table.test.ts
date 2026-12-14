@@ -119,26 +119,44 @@ describe("REST guide target-size rows (#5981)", () => {
     expect(audio, `${relPath}: convert-audio mode values`).toContain("bitrate/targetSize");
     expect(audio, `${relPath}: convert-audio target`).toContain("`targetSizeKb`");
   });
+});
 
-  // A human-provenance page keeps prose the pipeline will not overwrite, so the
-  // stamps are the only proof the copy was revisited after the English changed.
-  describe("i18n stamps", () => {
-    const adapter = createDocsAdapter();
-    const unitId = "api/rest.md";
-    let englishHash = "";
+// #5998: the convert-audio route accepts sampleRate (8000-96000), and #5974
+// made target mode derive the MP3 bitrate cap from that rate, so a reader who
+// cannot see the setting cannot see what caps the derived bitrate.
+describe("REST guide convert-audio sampleRate (#5998)", () => {
+  it("documents sampleRate in the English row", () => {
+    expect(rowSettings("api/rest.md", "convert-audio")).toContain("`sampleRate`");
+  });
 
-    beforeAll(async () => {
-      const unit = (await adapter.extract()).find((u) => u.id === unitId);
-      expect(unit).toBeDefined();
-      englishHash = hash(unit?.sourceText ?? "");
-    });
+  it.each(["en", ...LOCALES])("%s rest.md lists sampleRate", (locale) => {
+    const relPath = locale === "en" ? "api/rest.md" : `${locale}/api/rest.md`;
+    expect(rowSettings(relPath, "convert-audio")).toContain("`sampleRate`");
+  });
+});
 
-    it.each(LOCALES)("%s was restamped from the current English", async (locale) => {
-      const entry = (await adapter.load(locale)).get(unitId);
-      expect(entry).toBeDefined();
-      expect(entry?.provenance).toBe("human");
-      expect(entry?.sourceHash).toBe(englishHash);
-      expect(entry?.outputHash).toBe(hash(entry?.text ?? ""));
-    });
+// rest.md carries human-refined copy, so the stamps are the only proof the copy
+// was revisited after the English changed (#5981, restamped again by #5998).
+// Either provenance is valid: a refresh through the documented --refresh-stale
+// batch re-translates a stale human page and stamps it `machine` (#6080). What
+// the stamps must show is a current source hash and an output hash matching the
+// text, which also proves nobody hand-edited the copy after the last write.
+describe("REST guide i18n stamps", () => {
+  const adapter = createDocsAdapter();
+  const unitId = "api/rest.md";
+  let englishHash = "";
+
+  beforeAll(async () => {
+    const unit = (await adapter.extract()).find((u) => u.id === unitId);
+    expect(unit).toBeDefined();
+    englishHash = hash(unit?.sourceText ?? "");
+  });
+
+  it.each(LOCALES)("%s was restamped from the current English", async (locale) => {
+    const entry = (await adapter.load(locale)).get(unitId);
+    expect(entry).toBeDefined();
+    expect(["human", "machine"]).toContain(entry?.provenance);
+    expect(entry?.sourceHash).toBe(englishHash);
+    expect(entry?.outputHash).toBe(hash(entry?.text ?? ""));
   });
 });

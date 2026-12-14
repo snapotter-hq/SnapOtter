@@ -62,6 +62,49 @@ describe.skipIf(!ffmpegAvailable())("video-to-gif (requires ffmpeg)", () => {
     }
   });
 
+  async function gifFrames(
+    input: { buffer: Buffer; filename: string },
+    settings: Record<string, number>,
+  ): Promise<number> {
+    const config = getToolConfig("video-to-gif");
+    if (!config?.processV2) throw new Error("video-to-gif processV2 must be registered");
+    const scratchDir = await mkdtemp(join(tmpdir(), "snapotter-video-to-gif-test-"));
+    try {
+      const result = await config.processV2({
+        inputs: [{ ...input, ref: `test/${input.filename}` }],
+        settings,
+        scratchDir,
+        signal: new AbortController().signal,
+        report: () => undefined,
+      });
+      if (!result.scratchPath) throw new Error("video-to-gif must return a scratch path");
+      const meta = await sharp(await readFile(result.scratchPath), { animated: true }).metadata();
+      expect(meta.format).toBe("gif");
+      return meta.pages ?? 1;
+    } finally {
+      await rm(scratchDir, { recursive: true, force: true });
+    }
+  }
+
+  // tiny-subs.mkv's first video frame sits at 0.023s, so a time-bounded
+  // 0.001s window closed before any frame arrived and ffmpeg wrote an empty
+  // GIF (exit 234). The fuzz lane found it (#6010).
+  it("gives a one-frame GIF when the window is shorter than the first frame offset", async () => {
+    const pages = await gifFrames(
+      { buffer: readFixture(fixtures.video.subs.mkv), filename: "tiny-subs.mkv" },
+      { fps: 22, width: 64, startS: 0, durationS: 0.001 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("keeps the frame count at duration times fps", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 8, width: 64, startS: 0, durationS: 0.5 },
+    );
+    expect(pages).toBe(4);
+  });
+
   it("rejects a start time beyond the video instead of running an empty encode", async () => {
     const config = getToolConfig("video-to-gif");
     if (!config?.processV2) throw new Error("video-to-gif processV2 must be registered");

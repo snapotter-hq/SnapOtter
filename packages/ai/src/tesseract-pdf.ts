@@ -81,6 +81,12 @@ export interface TesseractPdfPdfPage {
 export interface PreparedPdfOcrPage {
   page: number;
   path: string;
+  /**
+   * Resolution the page was rasterized at. The accurate text layer uses it to
+   * keep the PDF page's physical size, so invisible line boxes land on the
+   * image pixels that produced them (#5891).
+   */
+  dpi: number;
 }
 
 export interface PreparedPdfOcrPages {
@@ -534,7 +540,7 @@ export async function preparePdfOcrPages(
         jobScratchDir,
         retainedRasterBytes,
       );
-      pages.push({ page: pageNumber, path: rasterPath });
+      pages.push({ page: pageNumber, path: rasterPath, dpi });
     }
 
     return {

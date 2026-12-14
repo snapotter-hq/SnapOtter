@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -239,6 +240,7 @@ export function NoiseRemovalSettings() {
     progress,
   } = useToolProcessor("noise-removal");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const { applyKey } = useToolPresetBridge("noise-removal", settings, setSettings);
 
   const handleProcess = () => {
     if (files.length > 1) {
@@ -257,7 +259,7 @@ export function NoiseRemovalSettings() {
 
   return (
     <div className="space-y-4">
-      <NoiseRemovalControls onChange={setSettings} />
+      <NoiseRemovalControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {/* GIF + AI tier warning */}
       {isGif && isAiTier && (

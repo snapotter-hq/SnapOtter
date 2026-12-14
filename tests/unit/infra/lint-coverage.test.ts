@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { load } from "js-yaml";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -55,6 +56,20 @@ const ROOT_SCRATCH_FILE = /^(?:i\d+-.*|.*\.patch|file-issue\.txt|humanize-script
 interface PackageJson {
   name?: string;
   scripts?: Record<string, string>;
+}
+
+/**
+ * The Biome config is `biome.jsonc` because it carries a comment explaining the
+ * docs `.vue` overrides, and JSON has no comments. `ts.parseConfigFileTextToJson`
+ * reads JSONC, so the tests see the same object Biome does.
+ */
+function readBiomeConfig(): Record<string, unknown> {
+  const { config, error } = ts.parseConfigFileTextToJson(
+    "biome.jsonc",
+    readFileSync(path.join(root, "biome.jsonc"), "utf8"),
+  );
+  if (error) throw new Error(`biome.jsonc did not parse: ${error.messageText}`);
+  return config as Record<string, unknown>;
 }
 
 function readPackageJson(directory: string): PackageJson {
@@ -161,7 +176,7 @@ describe("lint gate coverage", () => {
   // domain explicitly forces the rule on for nested packages, and the test
   // below proves it actually fires there rather than only pinning the key.
   it("enables the turborepo env-var rule for nested workspaces (#5689)", () => {
-    const config = JSON.parse(readFileSync(path.join(root, "biome.json"), "utf8")) as {
+    const config = readBiomeConfig() as {
       linter?: { domains?: Record<string, string> };
     };
     expect(config.linter?.domains?.turborepo).toBe("all");
@@ -170,7 +185,7 @@ describe("lint gate coverage", () => {
   it("reports an undeclared env var in a nested package (#5689)", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "snapotter-env-lint-"));
     try {
-      copyFileSync(path.join(root, "biome.json"), path.join(dir, "biome.json"));
+      copyFileSync(path.join(root, "biome.jsonc"), path.join(dir, "biome.jsonc"));
       copyFileSync(path.join(root, "turbo.json"), path.join(dir, "turbo.json"));
       writeFileSync(
         path.join(dir, "package.json"),

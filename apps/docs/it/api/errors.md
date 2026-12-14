@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: b572a1bb2bda
-i18n_provenance: human
-i18n_output_hash: 389ed6e89e99
+i18n_source_hash: d379cb4c666c
+i18n_provenance: machine
+i18n_output_hash: 5cc37270bf0d
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Prima di questa modifica, un worker che falliva con un errore 4xx conservava sol
 | `MFA_EXPIRED` | 401 | La sfida MFA o di registrazione è scaduta oppure non corrisponde. | Avvii di nuovo l'accesso. |
 | `MFA_NOT_CONFIGURED` | 401 | L'account non ha un segreto TOTP, quindi non è possibile verificare un codice. | Registri l'MFA prima di accedere con un codice. |
 | `MFA_ALREADY_ENABLED` | 409 | L'MFA è già attiva sull'account. | Non effettui di nuovo la registrazione. |
+| `NO_PHOTOS_FOUND` | 400 | Nessuna foto separata rilevata nella pagina. | Riduci la soglia dello sfondo o la dimensione minima della foto e riprova. |
 | `NO_PENDING_ENROLLMENT` | 400 | È arrivata una conferma di registrazione senza alcuna registrazione in sospeso. | Chiami prima l'endpoint di registrazione. |
 | `MFA_NOT_ENABLED` | 400 | L'azione richiede che l'MFA sia attiva, e per questo utente è disattivata. | Salti l'azione, oppure attivi prima l'MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Il segreto TOTP memorizzato non può essere decifrato. | Intervento dell'operatore. Di solito significa che la chiave di crittografia è cambiata. Controlli `DATA_ENCRYPTION_KEY` e `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -170,8 +171,13 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc non è riuscito ad aprire il documento. Potrebbe essere danneggiato, protetto da password o non essere nel formato indicato dalla sua estensione. | Verifichi che il file si apra in un'applicazione office, quindi lo invii di nuovo. |
 | `PDF_DAMAGED` | 400 | Il motore PDF ha trovato una struttura del documento danneggiata. | Passi il file in Repair PDF, quindi riprovi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Il PDF è cifrato e questo strumento non può aprirlo. | Lo sblocchi prima con Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Il file Office è crittografato e non è stata fornita una password. | Inserisci la password usata per aprire il file, poi riprova. |
+| `NOT_OFFICE_PACKAGE` | 400 | Il file non è un pacchetto .xlsx, .docx o .pptx valido, oppure le sue voci sono danneggiate. | Verifica che il file si apra in un'app Office, mantieni l'estensione originale e caricalo di nuovo. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Il pacchetto Office supera il limite di 512 MB non compressi. | Invia un file più piccolo, oppure rimuovi i contenuti multimediali incorporati e riprova. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Lo schema di crittografia di questo file Office non è supportato. | Salvalo di nuovo come .xlsx, .docx o .pptx moderno in un'app Office, poi riprova. |
 | `NO_AUDIO_TRACK` | 400 | Il file non ha un flusso audio che uno strumento audio possa usare. | Invii un file che contenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg non è riuscito a leggere l'audio o il video: non ha trovato pacchetti, parametri del codec, l'atom `moov`, oppure ha trovato dati che non riesce ad analizzare. | Verifichi che il file venga riprodotto in un lettore multimediale, oppure lo riesporti, quindi riprovi. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Non è stato possibile leggere la frequenza di origine, quindi non è stato possibile risolvere un moltiplicatore. | Scegli una frequenza obiettivo invece di un moltiplicatore, oppure riesporta la clip con una frequenza leggibile. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Non è stato possibile leggere la durata dell'audio, quindi non si può pianificare una dimensione file obiettivo. | Usa invece la modalità bitrate, oppure riesporta il file e riprova. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | È stata richiesta una dimensione obiettivo per un formato di output la cui dimensione file non segue il bitrate: qui Vorbis è VBR, mentre FLAC e WAV sono lossless. | Scegli un output MP3 o M4A, oppure passa alla modalità bitrate. |
 | `AUDIO_TARGET_UNREACHABLE` | 400 | L'obiettivo è più piccolo di quanto l'audio possa raggiungere al bitrate più basso supportato. | Scegli un obiettivo più grande, oppure ritaglia prima la clip. |
@@ -196,7 +202,7 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File o il ripristino di un file eliminato supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
 
 ## Archiviazione {#storage-codes}
