@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: d51e5b183c4b
+i18n_output_hash: 1d5cf04dbc31
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Per-användarinställningar är separata från instansinställningar. Alla auten
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Hämta den aktuella användarens inställningar som `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Infoga eller uppdatera en eller flera inställningsnycklar för den aktuella användaren |
+
+## Sparade verktygsförinställningar {#saved-tool-presets}
+
+En förinställning är ett namngivet inställningsobjekt för ett verktyg, med omfattning som filbiblioteket: användare ser och ändrar sina egna rader och `files:all` når varje ägare. En verktygssida sparar inställningarna den har och laddar tillbaka dem till samma formulär, så `settings` är samma JSON-objekt som verktygsbegäran accepterar. Den är begränsad till 16 KB.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Lista användarens förinställningar för ett verktyg, det senaste först |
+| `POST` | `/api/v1/tool-presets` | Auth | Spara `{toolId,name,settings}` och returnera `{preset}` med `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Byt namn på förinställningen, ersätt dess inställningar eller båda |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Ta bort en förinställning och returnera `{ok:true}` |
+
+Namnen är unika per användare och verktyg; en dubblett svarar `409` med `CONFLICT`. En saknad, främmande eller redan raderad förinställning svarar `404` med `NOT_FOUND`, aldrig `403`. Validering avvisar ett okänt verktygs-ID, ett tomt namn eller namn på över 80 tecken, och en nyttolast av icke-objekt eller över 16 KB med `400` och `VALIDATION_ERROR`. Dessa rutter använder den globala begränsningen och anger ingen gräns per rutt.
+
 
 ## Roller {#roles}
 

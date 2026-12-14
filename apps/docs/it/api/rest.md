@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: a0982c3f018d
+i18n_output_hash: b0ba9be98658
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Le preferenze per utente sono separate dalle impostazioni dell'istanza. Qualsias
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Ottiene le preferenze dell'utente corrente come `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Inserisce o aggiorna una o più chiavi di preferenza per l'utente corrente |
+
+## Preimpostazioni degli strumenti salvate {#saved-tool-presets}
+
+Una preimpostazione è un oggetto impostazioni denominato per uno strumento, con ambito simile alla libreria di file: gli utenti vedono e modificano le proprie righe e `files:all` raggiunge ogni proprietario. Una pagina dello strumento salva le impostazioni di cui dispone e le ricarica nello stesso modulo, quindi `settings` è lo stesso oggetto JSON accettato dalla richiesta dello strumento. È limitato a 16 KB.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Elenca le preimpostazioni dell'utente per uno strumento, iniziando dal più recente |
+| `POST` | `/api/v1/tool-presets` | Auth | Salva `{toolId,name,settings}` e restituisce `{preset}` con `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rinominare la preimpostazione, sostituirne le impostazioni o entrambe le cose |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Elimina una preimpostazione e restituisce `{ok:true}` |
+
+I nomi sono univoci per utente e strumento; un duplicato risponde `409` con `CONFLICT`. Una preimpostazione mancante, estranea o già eliminata risponde `404` con `NOT_FOUND`, mai `403`. La convalida rifiuta un ID strumento sconosciuto, un nome vuoto o di oltre 80 caratteri e un payload di impostazioni non oggetto o superiore a 16 KB con `400` e `VALIDATION_ERROR`. Questi percorsi utilizzano il limitatore globale e non impostano alcun limite per percorso.
+
 
 ## Ruoli {#roles}
 

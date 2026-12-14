@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 44bfebee1f96
+i18n_output_hash: f5d38cc84f9c
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ As preferências por usuário são separadas das configurações da instância. 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Obtém as preferências do usuário atual como `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insere ou atualiza uma ou mais chaves de preferência para o usuário atual |
+
+## Predefinições de ferramentas salvas {#saved-tool-presets}
+
+Uma predefinição é um objeto de configurações nomeado para uma ferramenta, com escopo semelhante ao da biblioteca de arquivos: os usuários veem e alteram suas próprias linhas e `files:all` atinge todos os proprietários. Uma página de ferramenta salva as configurações que possui e as carrega de volta no mesmo formato, então `settings` é o mesmo objeto JSON que a solicitação de ferramenta aceita. É limitado a 16 KB.
+
+| Método | Caminho | Acesso | Descrição |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Autenticado | Liste as predefinições do usuário para uma ferramenta, a mais recente primeiro |
+| `POST` | `/api/v1/tool-presets` | Autenticado | Salve `{toolId,name,settings}` e retorne `{preset}` com `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Autenticado | Renomeie a predefinição, substitua suas configurações ou ambos |
+| `DELETE` | `/api/v1/tool-presets/:id` | Autenticado | Exclua uma predefinição e retorne `{ok:true}` |
+
+Os nomes são exclusivos por usuário e ferramenta; uma duplicata responde `409` com `CONFLICT`. Uma predefinição ausente, externa ou já excluída responde `404` com `NOT_FOUND`, nunca `403`. A validação rejeita um ID de ferramenta desconhecido, um nome em branco ou com mais de 80 caracteres e uma carga útil de configurações que não seja de objeto ou com mais de 16 KB com `400` e `VALIDATION_ERROR`. Essas rotas usam o limitador global e não definem limite por rota.
+
 
 ## Papéis {#roles}
 

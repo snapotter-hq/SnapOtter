@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 26f28b6c7bda
+i18n_output_hash: 2b8a63f3c305
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Preferensi per pengguna terpisah dari pengaturan instans. Setiap pengguna teraut
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Dapatkan preferensi pengguna saat ini sebagai `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert satu atau lebih kunci preferensi untuk pengguna saat ini |
+
+## Preset Alat Tersimpan {#saved-tool-presets}
+
+Preset adalah objek pengaturan bernama untuk satu alat, yang memiliki cakupan seperti pustaka file: pengguna melihat dan mengubah baris mereka sendiri, dan `files:all` menjangkau setiap pemilik. Halaman alat menyimpan pengaturan yang dimilikinya dan memuatnya kembali ke bentuk yang sama, jadi `settings` adalah objek JSON yang sama dengan yang diterima permintaan alat. Ini dibatasi hingga 16 KB.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Buat daftar preset pengguna untuk satu alat, yang terbaru terlebih dahulu |
+| `POST` | `/api/v1/tool-presets` | Auth | Simpan `{toolId,name,settings}` dan kembalikan `{preset}` dengan `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Ganti nama preset, ganti pengaturannya, atau keduanya |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Hapus preset dan kembalikan `{ok:true}` |
+
+Nama bersifat unik untuk setiap pengguna dan alat; jawaban duplikat `409` dengan `CONFLICT`. Jawaban preset yang hilang, asing, atau sudah dihapus `404` dengan `NOT_FOUND`, tidak pernah `403`. Validasi menolak ID alat yang tidak diketahui, nama kosong atau lebih dari 80 karakter, dan payload pengaturan non-objek atau lebih dari 16 KB dengan `400` dan `VALIDATION_ERROR`. Rute-rute ini menggunakan pembatas global dan tidak menetapkan batasan per rute.
+
 
 ## Peran {#roles}
 

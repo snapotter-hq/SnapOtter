@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: edcc98058b67
+i18n_output_hash: 6e3c16db8417
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Kullanıcı başına tercihler, örnek ayarlarından ayrıdır. Kimliği doğrul
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Geçerli kullanıcının tercihlerini `{ "preferences": { ... } }` olarak al |
 | `PUT` | `/api/v1/preferences` | Geçerli kullanıcı için bir veya daha fazla tercih anahtarını ekle/güncelle |
+
+## Kaydedilmiş Araç Ön Ayarları {#saved-tool-presets}
+
+Ön ayar, dosya kitaplığı gibi kapsamı olan, bir araç için adlandırılmış ayarlar nesnesidir: kullanıcılar kendi satırlarını görür ve değiştirir ve `files:all` her sahipe ulaşır. Bir araç sayfası, sahip olduğu ayarları kaydeder ve bunları aynı forma geri yükler; dolayısıyla `settings`, araç isteğinin kabul ettiği JSON nesnesinin aynısıdır. 16 KB ile sınırlıdır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Kimlik doğrulamalı | Kullanıcının bir araç için ön ayarlarını, en yenisi önce gelecek şekilde listeleyin |
+| `POST` | `/api/v1/tool-presets` | Kimlik doğrulamalı | `{toolId,name,settings}` kaydedin ve `{preset}` ile `201` değerini döndürün |
+| `PATCH` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Ön ayarı yeniden adlandırın, ayarlarını değiştirin veya her ikisini birden yapın |
+| `DELETE` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Bir ön ayarı silin ve `{ok:true}` değerini döndürün |
+
+Adlar kullanıcı ve araç başına benzersizdir; bir kopya `409` ile `CONFLICT` yanıtını verir. Eksik, yabancı veya önceden silinmiş bir ön ayar `404`'yi `NOT_FOUND` ile yanıtlar, asla `403` ile yanıt vermez. Doğrulama, bilinmeyen bir araç kimliğini, boş veya 80 karakterden uzun bir adı ve `400` ve `VALIDATION_ERROR` ile nesne olmayan veya 16 KB'nin üzerinde ayar yükünü reddeder. Bu rotalar genel sınırlayıcıyı kullanır ve rota başına sınır belirlemez.
+
 
 ## Roller {#roles}
 

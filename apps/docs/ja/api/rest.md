@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 5677303487eb
+i18n_output_hash: b02b4b87ae05
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 現在のユーザーの環境設定を `{ "preferences": { ... } }` として取得 |
 | `PUT` | `/api/v1/preferences` | 現在のユーザーの 1 つ以上の環境設定キーをアップサート |
+
+## 保存されたツールプリセット {#saved-tool-presets}
+
+プリセットは 1 つのツールの 1 つの名前付き設定オブジェクトであり、ファイル ライブラリのようにスコープが設定されています。ユーザーは自分の行を表示および変更し、`files:all` はすべての所有者に届きます。ツール ページはその設定を保存し、同じフォームに再度読み込みます。そのため、`settings` はツール リクエストが受け入れるのと同じ JSON オブジェクトです。 16 KB に制限されています。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 1 つのツールのユーザーのプリセットを最新のものから順にリストします。 |
+| `POST` | `/api/v1/tool-presets` | Auth | `{toolId,name,settings}` を保存し、`201` で `{preset}` を返します |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | プリセットの名前を変更するか、その設定を置き換えるか、あるいはその両方を行います |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | プリセットを削除して `{ok:true}` を返す |
+
+名前はユーザーおよびツールごとに一意です。重複したものは `409` に `CONFLICT` で応答します。欠落しているプリセット、外部のプリセット、またはすでに削除されているプリセットは、`404` で `NOT_FOUND` を返しますが、`403` は返しません。検証では、不明なツール ID、空白または 80 文字を超える名前、`400` および `VALIDATION_ERROR` を含む非オブジェクトまたは 16 KB を超える設定ペイロードは拒否されます。これらのルートはグローバル リミッターを使用し、ルートごとの制限は設定しません。
+
 
 ## ロール {#roles}
 

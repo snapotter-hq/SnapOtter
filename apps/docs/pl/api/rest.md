@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 2a4e57fdfb39
+i18n_output_hash: 14be3b705149
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Preferencje poszczególnych użytkowników są oddzielone od ustawień instancji
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Pobierz preferencje bieżącego użytkownika jako `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Zapisz lub zaktualizuj jeden lub więcej kluczy preferencji dla bieżącego użytkownika |
+
+## Zapisane ustawienia wstępne narzędzi {#saved-tool-presets}
+
+Ustawienie wstępne to jeden nazwany obiekt ustawień dla jednego narzędzia, o zakresie podobnym do biblioteki plików: użytkownicy widzą i zmieniają swoje własne wiersze, a `files:all` dociera do każdego właściciela. Strona narzędzia zapisuje posiadane ustawienia i ładuje je z powrotem do tej samej formy, więc `settings` jest tym samym obiektem JSON, który akceptuje żądanie narzędzia. Jest on ograniczony do 16 KB.
+
+| Metoda | Ścieżka | Dostęp | Opis |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Uwierzytelniony | Wyświetl listę ustawień użytkownika dla jednego narzędzia, zaczynając od najnowszych |
+| `POST` | `/api/v1/tool-presets` | Uwierzytelniony | Zapisz `{toolId,name,settings}` i zwróć `{preset}` z `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Uwierzytelniony | Zmień nazwę ustawienia wstępnego, zastąp jego ustawienia lub jedno i drugie |
+| `DELETE` | `/api/v1/tool-presets/:id` | Uwierzytelniony | Usuń ustawienie wstępne i wróć `{ok:true}` |
+
+Nazwy są unikalne dla każdego użytkownika i narzędzia; duplikat odpowiada `409` z `CONFLICT`. Brakujący, obcy lub już usunięty preset odpowiada `404` z `NOT_FOUND`, nigdy `403`. Weryfikacja odrzuca nieznany identyfikator narzędzia, pustą nazwę lub nazwę zawierającą ponad 80 znaków oraz ładunek ustawień niebędący obiektem lub ładunek ustawień przekraczający 16 KB z `400` i `VALIDATION_ERROR`. Trasy te korzystają z globalnego limitera i nie ustawiają żadnych limitów na trasę.
+
 
 ## Role {#roles}
 

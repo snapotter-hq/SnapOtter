@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 12fc9b4ea8b1
+i18n_output_hash: a0c1ece40592
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Las preferencias por usuario están separadas de los ajustes de la instancia. Cu
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Obtener las preferencias del usuario actual como `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insertar o actualizar una o varias claves de preferencia para el usuario actual |
+
+## Valores preestablecidos de herramientas guardadas {#saved-tool-presets}
+
+Un ajuste preestablecido es un objeto de configuración con nombre para una herramienta, con un alcance similar al de la biblioteca de archivos: los usuarios ven y cambian sus propias filas, y `files:all` llega a todos los propietarios. Una página de herramienta guarda la configuración que tiene y la vuelve a cargar en el mismo formulario, por lo que `settings` es el mismo objeto JSON que acepta la solicitud de herramienta. Está limitado a 16 KB.
+
+| Método | Ruta | Acceso | Descripción |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Enumere los ajustes preestablecidos del usuario para una herramienta, la más nueva primero |
+| `POST` | `/api/v1/tool-presets` | Auth | Guarde `{toolId,name,settings}` y devuelva `{preset}` con `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Cambie el nombre del ajuste preestablecido, reemplace su configuración o ambas cosas |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Eliminar un ajuste preestablecido y devolver `{ok:true}` |
+
+Los nombres son únicos por usuario y herramienta; un duplicado responde `409` con `CONFLICT`. Un ajuste preestablecido faltante, extraño o ya eliminado responde `404` con `NOT_FOUND`, nunca `403`. La validación rechaza una ID de herramienta desconocida, un nombre en blanco o de más de 80 caracteres y una carga útil de configuración que no sea de objeto o de más de 16 KB con `400` y `VALIDATION_ERROR`. Estas rutas utilizan el limitador global y no establecen ningún límite por ruta.
+
 
 ## Roles {#roles}
 

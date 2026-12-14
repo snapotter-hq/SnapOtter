@@ -659,6 +659,19 @@ Per-user preferences are separate from instance settings. Any authenticated user
 | `GET` | `/api/v1/preferences` | Get the current user's preferences as `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert one or more preference keys for the current user |
 
+## Saved Tool Presets {#saved-tool-presets}
+
+A preset is one named settings object for one tool, scoped like the file library: users see and change their own rows, and `files:all` reaches every owner. A tool page saves the settings it has and loads them back into the same form, so `settings` is the same JSON object the tool request accepts. It is limited to 16 KB.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | List the caller's presets for one tool, newest first |
+| `POST` | `/api/v1/tool-presets` | Auth | Save `{toolId,name,settings}` and return `{preset}` with `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rename the preset, replace its settings, or both |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Delete a preset and return `{ok:true}` |
+
+Names are unique per user and tool; a duplicate answers `409` with `CONFLICT`. A missing, foreign, or already deleted preset answers `404` with `NOT_FOUND`, never `403`. Validation rejects an unknown tool ID, a blank or over-80-character name, and a non-object or over-16 KB settings payload with `400` and `VALIDATION_ERROR`. These routes use the global limiter and set no per-route limit.
+
 ## Roles {#roles}
 
 Custom role management with granular permissions.

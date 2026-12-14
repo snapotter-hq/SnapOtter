@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: ac72dd3a15d0
+i18n_output_hash: 102eacb6b23a
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ Les préférences par utilisateur sont distinctes des paramètres de l'instance.
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Récupère les préférences de l'utilisateur actuel sous forme de `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insère ou met à jour une ou plusieurs clés de préférence pour l'utilisateur actuel |
+
+## Préréglages d'outils enregistrés {#saved-tool-presets}
+
+Un préréglage est un objet de paramètres nommé pour un outil, dont la portée est la même que celle de la bibliothèque de fichiers : les utilisateurs voient et modifient leurs propres lignes, et `files:all` atteint chaque propriétaire. Une page d'outil enregistre les paramètres dont elle dispose et les charge dans le même formulaire, donc `settings` est le même objet JSON que la demande d'outil accepte. Il est limité à 16 Ko.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Répertoriez les préréglages de l'utilisateur pour un outil, le plus récent en premier |
+| `POST` | `/api/v1/tool-presets` | Auth | Enregistrez `{toolId,name,settings}` et renvoyez `{preset}` avec `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Renommez le préréglage, remplacez ses paramètres, ou les deux |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Supprimer un préréglage et renvoyer `{ok:true}` |
+
+Les noms sont uniques par utilisateur et par outil ; un double répond `409` par `CONFLICT`. Un préréglage manquant, étranger ou déjà supprimé répond `404` par `NOT_FOUND`, jamais `403`. La validation rejette un ID d'outil inconnu, un nom vide ou comportant plus de 80 caractères et une charge utile de paramètres non-objet ou supérieure à 16 Ko avec `400` et `VALIDATION_ERROR`. Ces itinéraires utilisent le limiteur global et ne fixent aucune limite par itinéraire.
+
 
 ## Rôles {#roles}
 

@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 201fbd651f34
+i18n_output_hash: a6b8709d279a
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 以 `{ "preferences": { ... } }` 获取当前用户的偏好设置 |
 | `PUT` | `/api/v1/preferences` | 为当前用户新增或更新一个或多个偏好键 |
+
+## 保存的工具预设 {#saved-tool-presets}
+
+预设是一个工具的命名设置对象，其范围类似于文件库：用户查看并更改自己的行，并且 `files:all` 到达每个所有者。工具页面保存其拥有的设置并将它们加载回相同的表单，因此 `settings` 与工具请求接受的 JSON 对象相同。它限制为 16 KB。
+
+| 方法 | 路径 | 访问权限 | 说明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | 需身份验证 | 列出用户对一个工具的预设，最新的在前 |
+| `POST` | `/api/v1/tool-presets` | 需身份验证 | 保存 `{toolId,name,settings}` 并返回 `{preset}` 和 `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | 需身份验证 | 重命名预设、替换其设置，或两者同时进行 |
+| `DELETE` | `/api/v1/tool-presets/:id` | 需身份验证 | 删除预设并返回 `{ok:true}` |
+
+Names are unique per user and tool; a duplicate answers `409` with `CONFLICT`.丢失、外来或已删除的预设会用 `NOT_FOUND` 回答 `404`，而绝不会回答 `403`。验证会拒绝未知的工具 ID、空白或超过 80 个字符的名称以及带有 `400` 和 `VALIDATION_ERROR` 的非对象或超过 16 KB 设置负载。这些路由使用全局限制器并且不设置每条路由的限制。
+
 
 ## 角色 {#roles}
 

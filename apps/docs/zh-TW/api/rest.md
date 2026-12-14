@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 61632c9fe71c
+i18n_source_hash: c12635ceb073
 i18n_provenance: human
-i18n_output_hash: 45fb7f0a9ba8
+i18n_output_hash: 4c9e3a21c554
 i18n_hash_version: 2
 ---
 
@@ -663,6 +663,20 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 以 `{ "preferences": { ... } }` 取得目前使用者的偏好設定 |
 | `PUT` | `/api/v1/preferences` | 為目前使用者新增或更新一個以上的偏好設定 key |
+
+## 儲存的工具預設 {#saved-tool-presets}
+
+預設是某個工具的一組具名設定物件，範圍比照檔案庫：使用者可以查看並修改自己的資料列，而 `files:all` 可以觸及所有擁有者。工具頁面會儲存目前的設定，並載入回同一個表單，因此 `settings` 就是工具請求所接受的 JSON 物件。大小上限為 16 KB。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 列出使用者對某個工具的預設，最新的在前 |
+| `POST` | `/api/v1/tool-presets` | Auth | 儲存 `{toolId,name,settings}`，以 `201` 回傳 `{preset}` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | 重新命名預設、取代其設定，或兩者都做 |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | 刪除預設並回傳 `{ok:true}` |
+
+名稱依使用者與工具各自唯一；重複時回傳 `409` 與 `CONFLICT`。缺少、屬於他人或已刪除的預設一律回傳 `404` 與 `NOT_FOUND`，不會是 `403`。驗證會以 `400` 與 `VALIDATION_ERROR` 拒絕未知的工具 ID、空白或超過 80 個字元的名稱，以及非物件或超過 16 KB 的設定內容。這些路由使用全域限制器，沒有設定個別路由的限制。
+
 
 ## 角色 {#roles}
 
