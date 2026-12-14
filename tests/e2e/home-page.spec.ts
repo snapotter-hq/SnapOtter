@@ -14,15 +14,15 @@ test.describe("Home Page", () => {
 
   test("modality tabs are visible", async ({ loggedInPage: page }) => {
     // 2.0 home page has modality tabs: All, Image, Video, Audio, PDF & Documents,
-    // Other files. Tab buttons render label + a count span, so the accessible
-    // name is e.g. "Image5" (no word boundary before the digit), match on the
-    // label prefix.
-    await expect(page.getByRole("button", { name: /^All/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Image/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Video/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Audio/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^PDF & Documents/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Other files/ }).first()).toBeVisible();
+    // Other files. Tabs carry role="tab" (#6247) and render label + a count span,
+    // so the accessible name is e.g. "Image5" (no word boundary before the
+    // digit), match on the label prefix.
+    await expect(page.getByRole("tab", { name: /^All/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Image/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Video/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Audio/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^PDF & Documents/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Other files/ })).toBeVisible();
   });
 
   test("tool categories are visible on home page", async ({ loggedInPage: page }) => {
@@ -124,10 +124,7 @@ test.describe("Home Page", () => {
     loggedInPage: page,
   }) => {
     const searchInput = page.locator("[data-search-input]");
-    await page
-      .getByRole("button", { name: /^Image/ })
-      .first()
-      .focus();
+    await page.getByRole("tab", { name: /^Image/ }).focus();
 
     await page.keyboard.type("compress");
 
@@ -174,10 +171,7 @@ test.describe("Home Page", () => {
 
   test("modality tab filters tools by modality", async ({ loggedInPage: page }) => {
     // Click the Video tab
-    await page
-      .getByRole("button", { name: /^Video/ })
-      .first()
-      .click();
+    await page.getByRole("tab", { name: /^Video/ }).click();
 
     // Should show video-specific category headings (Subtitles is unique to video)
     await expect(page.getByText("Subtitles").first()).toBeVisible();

@@ -111,7 +111,7 @@ describe("home browse grid leaves converter presets out", () => {
         !isCompressPresetId(tool.id),
     ).length;
     expect(
-      screen.getByRole("button", { name: new RegExp(`^All\\s*${browsable}$`) }),
+      screen.getByRole("tab", { name: new RegExp(`^All\\s*${browsable}$`) }),
     ).toBeInTheDocument();
   });
 
@@ -164,6 +164,9 @@ describe("home browse grid leaves compress presets out", () => {
 
     for (const section of ["image", "pdf"] as const) {
       expect(
+        screen.getByRole("tab", { name: labelled(section, sectionCount(section, true)) }),
+      ).toBeInTheDocument();
+      expect(
         screen.getAllByRole("button", { name: labelled(section, sectionCount(section, true)) })
           .length,
       ).toBeGreaterThan(0);
@@ -171,6 +174,9 @@ describe("home browse grid leaves compress presets out", () => {
       // would mean a tab or section header is counting cards the grid omits.
       expect(
         screen.queryByRole("button", { name: labelled(section, sectionCount(section, false)) }),
+      ).toBeNull();
+      expect(
+        screen.queryByRole("tab", { name: labelled(section, sectionCount(section, false)) }),
       ).toBeNull();
     }
   });

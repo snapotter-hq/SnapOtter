@@ -290,10 +290,12 @@ test.describe("Visual Desktop (1280x720)", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await expect(page.locator("[data-search-input]")).toBeVisible();
-    await page
-      .getByRole("button", { name: /^Image\s/ })
-      .first()
-      .click();
+    // Scope to the tab strip: the All tab's Image section header carries the
+    // same label and count, so an unscoped locate reaches it first (#6247).
+    const imageTab = page.getByRole("tablist").getByRole("tab", { name: /^Image/ });
+    await imageTab.click();
+    await expect(imageTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /^All/ })).toHaveAttribute("aria-selected", "false");
     await page.waitForTimeout(300);
     await expectNoPinnedSection(page);
 

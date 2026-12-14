@@ -342,11 +342,13 @@ function ModalityTabs({
 }) {
   return (
     <div className="mb-8 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div className="flex gap-1.5 min-w-max">
+      <div role="tablist" className="flex gap-1.5 min-w-max">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => onTabChange(tab.key)}
             className={cn(
               "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap",
