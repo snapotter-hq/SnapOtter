@@ -12,12 +12,46 @@ const PAGE_LOAD_TIMEOUT = 30_000;
 const NETWORK_IDLE_GRACE = 5_000;
 const MAX_FULL_PAGE_HEIGHT = 16384;
 
+export const DEFAULT_BROWSER_IDLE_TIMEOUT_S = 300;
+
+/** Idle window in milliseconds before headless Chromium closes to reclaim RAM (#2707). 0 disables. */
+export function resolveBrowserIdleTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.AI_SIDECAR_IDLE_TIMEOUT?.trim();
+  if (raw === undefined || raw === "") return DEFAULT_BROWSER_IDLE_TIMEOUT_S * 1000;
+  const seconds = Number(raw);
+  if (!Number.isFinite(seconds) || seconds < 0) return DEFAULT_BROWSER_IDLE_TIMEOUT_S * 1000;
+  return Math.floor(seconds * 1000);
+}
+
 let browser: Browser | null = null;
 let browserFailed = false;
 let consecutiveCrashes = 0;
 let lastCrashTime = 0;
 let backoffUntil = 0;
+let activeCaptures = 0;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let playwrightPromise: Promise<typeof import("playwright")> | null = null;
+
+function clearIdleTimer(): void {
+  if (idleTimer !== null) {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+  }
+}
+
+function scheduleIdleEviction(): void {
+  clearIdleTimer();
+  if (activeCaptures > 0 || !browser?.isConnected()) return;
+  const timeoutMs = resolveBrowserIdleTimeoutMs();
+  if (timeoutMs <= 0) return;
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    if (activeCaptures === 0 && browser?.isConnected()) {
+      void shutdownBrowser();
+    }
+  }, timeoutMs);
+  idleTimer.unref?.();
+}
 
 function loadPlaywright(): Promise<typeof import("playwright")> {
   if (!playwrightPromise) {
@@ -163,6 +197,7 @@ async function getBrowser(): Promise<Browser> {
     ],
   });
   browser.on("disconnected", () => {
+    clearIdleTimer();
     browser = null;
   });
   return browser;
@@ -189,10 +224,14 @@ function closeOnAbort(page: Page, signal: AbortSignal | undefined): () => void {
 export async function capturePage(url: string, options: CaptureOptions): Promise<Buffer> {
   return queue.add(
     async () => {
+      activeCaptures++;
+      clearIdleTimer();
       let b: Browser;
       try {
         b = await getBrowser();
       } catch (err) {
+        activeCaptures--;
+        scheduleIdleEviction();
         recordCrash();
         throw err;
       }
@@ -242,6 +281,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       } finally {
         stopWatching();
         await page.close().catch(() => {});
+        activeCaptures--;
+        scheduleIdleEviction();
       }
     },
     { signal: options.signal },
@@ -251,10 +292,14 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
 export async function captureHtml(html: string, options: CaptureOptions): Promise<Buffer> {
   return queue.add(
     async () => {
+      activeCaptures++;
+      clearIdleTimer();
       let b: Browser;
       try {
         b = await getBrowser();
       } catch (err) {
+        activeCaptures--;
+        scheduleIdleEviction();
         recordCrash();
         throw err;
       }
@@ -304,6 +349,8 @@ export async function captureHtml(html: string, options: CaptureOptions): Promis
       } finally {
         stopWatching();
         await page.close().catch(() => {});
+        activeCaptures--;
+        scheduleIdleEviction();
       }
     },
     { signal: options.signal },
@@ -311,8 +358,10 @@ export async function captureHtml(html: string, options: CaptureOptions): Promis
 }
 
 export async function shutdownBrowser(): Promise<void> {
+  clearIdleTimer();
   if (browser?.isConnected()) {
-    await browser.close().catch(() => {});
+    const b = browser;
     browser = null;
+    await b.close().catch(() => {});
   }
 }
