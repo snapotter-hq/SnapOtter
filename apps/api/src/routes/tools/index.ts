@@ -1,8 +1,9 @@
-import { TOOLS } from "@snapotter/shared";
+import { PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { db, schema } from "../../db/index.js";
 import { logger } from "../../lib/logger.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../../lib/remote-ai.js";
 import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
 import { registerAltText } from "./alt-text.js";
@@ -437,10 +438,26 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
  * Exported with no database read so a tooling script (the OpenAPI example
  * generator) can register the whole catalog and inspect each settings schema.
  */
+const REMOTE_AI_TOOL_IDS = new Set<string>([
+  ...(PYTHON_SIDECAR_TOOLS as readonly string[]),
+  "image-enhancement",
+]);
+
 export function registerToolSet(
   app: FastifyInstance,
   skipTools: ReadonlySet<string>,
 ): { registered: number; skipped: number; total: number } {
+  if (typeof app.addHook === "function") {
+    app.addHook("onRequest", async (request) => {
+      if (request.method !== "POST" || !safeIsRemoteAiConfigured()) return;
+      const rawPath = (request.url ?? "").split("?", 1)[0] ?? "";
+      const match = rawPath.match(/\/api\/v1\/tools\/[^/]+\/([^/]+)$/);
+      if (match && REMOTE_AI_TOOL_IDS.has(match[1])) {
+        await safeRefreshRemoteAiCapabilities();
+      }
+    });
+  }
+
   let skipped = 0;
   for (const { id, register } of TOOL_REGISTRATIONS) {
     if (skipTools.has(id)) {

@@ -53,7 +53,7 @@ export function projectPreloadDownloadBytes(ids: readonly string[]): number | nu
     let known = 0;
     for (const id of ids) {
       // A bundle that is already installed downloads nothing on this boot.
-      if (isFeatureInstalled(id)) continue;
+      if (isFeatureInstalled(id, { includeRemote: false })) continue;
       const bytes = states.get(id)?.downloadBytes;
       if (typeof bytes === "number" && bytes > 0) {
         total += bytes;
@@ -120,7 +120,9 @@ export async function preloadBundles(
     if (dryRun) {
       results.push({
         bundleId,
-        outcome: isFeatureInstalled(bundleId) ? "already-installed" : "would-install",
+        outcome: isFeatureInstalled(bundleId, { includeRemote: false })
+          ? "already-installed"
+          : "would-install",
       });
       continue;
     }

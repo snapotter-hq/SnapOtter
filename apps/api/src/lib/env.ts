@@ -117,6 +117,16 @@ function isHttpOrHttpsUrl(value: string): boolean {
   }
 }
 
+function isLoopbackHostname(hostname: string): boolean {
+  let cleaned = hostname.trim().toLowerCase();
+  if (cleaned.startsWith("[") && cleaned.endsWith("]")) {
+    cleaned = cleaned.slice(1, -1);
+  }
+  if (cleaned === "localhost" || cleaned === "::1") return true;
+  if (isIP(cleaned) === 4 && cleaned.startsWith("127.")) return true;
+  return false;
+}
+
 /**
  * Canonicalise EXTERNAL_URL to `${url.protocol}//${url.host}${url.pathname}`
  * with trailing slashes stripped when it is an http(s) URL with no credentials,
@@ -310,6 +320,12 @@ const validatedEnvSchema = z
     // Only the AI sidecar bridge honors this (packages/ai/src/bridge.ts reads it
     // from process.env). Worker job deadlines are JOB_TIMEOUT_FAST_S/_LONG_S.
     PROCESSING_TIMEOUT_S: z.coerce.number().default(0),
+    // Optional remote AI worker running packages/ai/python/remote_server.py (#189).
+    // Empty keeps all AI inference local. Non-loopback URLs require AI_REMOTE_TOKEN.
+    AI_REMOTE_URL: z.string().default("").transform(normalizeExternalUrl),
+    AI_REMOTE_TOKEN: z.string().trim().default(""),
+    AI_REMOTE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(50).max(300_000).default(15_000),
+    AI_REMOTE_FALLBACK: z.enum(["local", "none"]).default("local"),
     MAX_PIPELINE_STEPS: z.coerce.number().default(20),
     MAX_PIPELINE_STEP_PIXELS: z.coerce.number().default(67_108_864),
     // Largest width x height the resize-style tools and other raster-output
@@ -704,6 +720,42 @@ const validatedEnvSchema = z
         });
       }
     }
+    if (data.AI_REMOTE_URL) {
+      let remoteHost: string | null = null;
+      try {
+        const url = new URL(data.AI_REMOTE_URL);
+        if (
+          (url.protocol === "http:" || url.protocol === "https:") &&
+          url.host.length > 0 &&
+          !url.username &&
+          !url.password &&
+          !/[?#]/.test(data.AI_REMOTE_URL)
+        ) {
+          remoteHost = url.hostname;
+        } else {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["AI_REMOTE_URL"],
+            message:
+              "AI_REMOTE_URL must be an http(s) URL with no credentials, query string, or fragment, such as http://gpu-host.lan:13590",
+          });
+        }
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["AI_REMOTE_URL"],
+          message:
+            "AI_REMOTE_URL must be an absolute http(s) URL such as http://gpu-host.lan:13590",
+        });
+      }
+      if (remoteHost !== null && !isLoopbackHostname(remoteHost) && !data.AI_REMOTE_TOKEN) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["AI_REMOTE_TOKEN"],
+          message: "AI_REMOTE_TOKEN is required when AI_REMOTE_URL points to a non-loopback host",
+        });
+      }
+    }
     // Reject a hop-count TRUST_PROXY here, before anything connects, rather
     // than letting it throw out of Fastify() after migrations and Redis are
     // already up. parseTrustProxy stays the single source of truth.
@@ -824,6 +876,12 @@ export function loadEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {
 export function publishSidecarEnv(parsed: Env, target: NodeJS.ProcessEnv = process.env): void {
   if (!target.PROCESSING_TIMEOUT_S?.trim()) {
     target.PROCESSING_TIMEOUT_S = String(parsed.PROCESSING_TIMEOUT_S);
+  }
+  if (!target.AI_REMOTE_CONNECT_TIMEOUT_MS?.trim()) {
+    target.AI_REMOTE_CONNECT_TIMEOUT_MS = String(parsed.AI_REMOTE_CONNECT_TIMEOUT_MS);
+  }
+  if (!target.AI_REMOTE_FALLBACK?.trim()) {
+    target.AI_REMOTE_FALLBACK = parsed.AI_REMOTE_FALLBACK;
   }
 }
 

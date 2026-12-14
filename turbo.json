@@ -9,6 +9,10 @@
   ],
   "globalPassThroughEnv": [
     "AI_PROVISION",
+    "AI_REMOTE_CONNECT_TIMEOUT_MS",
+    "AI_REMOTE_FALLBACK",
+    "AI_REMOTE_TOKEN",
+    "AI_REMOTE_URL",
     "API_URL",
     "CAIRE_PATH",
     "DOCS_PYTHON_VENV_PATH",
