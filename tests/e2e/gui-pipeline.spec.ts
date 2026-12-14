@@ -270,6 +270,70 @@ test.describe("Pipeline Builder - Step management", () => {
     // Each step has a GripVertical drag handle (rendered as a <span> with cursor-grab)
     const dragHandles = page.locator(".cursor-grab");
     await expect(dragHandles).toHaveCount(2);
+    await expect(dragHandles.nth(0)).toHaveAttribute("aria-label", "Drag to reorder");
+  });
+
+  test("reorders steps by dragging a collapsed step onto an expanded step on desktop (#177)", async ({
+    loggedInPage: page,
+  }) => {
+    await gotoAutomate(page);
+
+    await addToolStep(page, "Resize", 1);
+    // Adding Compress auto-expands step 2 while step 1 collapses.
+    await addToolStep(page, "Compress", 2);
+
+    const handles = page.locator('span[aria-roledescription="sortable"]');
+    await expect(handles).toHaveCount(2);
+
+    const box1 = await handles.nth(0).boundingBox();
+    const box2 = await handles.nth(1).boundingBox();
+    expect(box1).not.toBeNull();
+    expect(box2).not.toBeNull();
+    if (!box1 || !box2) return;
+
+    const startX = Math.round(box1.x + box1.width / 2);
+    const startY = Math.round(box1.y + box1.height / 2);
+    const endX = Math.round(box2.x + box2.width / 2);
+    const endY = Math.round(box2.y + box2.height / 2);
+
+    const liveRegion = page.locator('[id^="DndLiveRegion"]');
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    // Move past MouseSensor's 5px threshold to activate the drag and capture active id.
+    await page.mouse.move(startX, startY + 8, { steps: 3 });
+    await expect(page.getByTestId("pipeline-step-drag-overlay")).toBeVisible();
+    await expect(liveRegion).toContainText(/(?:picked up draggable item|draggable item) [^.\s]+/i);
+    const pickupText = (await liveRegion.textContent()) ?? "";
+    const activeId = pickupText.match(
+      /(?:picked up draggable item|draggable item) ([^.\s]+)/i,
+    )?.[1];
+    expect(activeId).toBeTruthy();
+    if (!activeId) return;
+    const escapedId = activeId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    await page.mouse.move(endX, endY, { steps: 10 });
+    await expect(liveRegion).toContainText(
+      new RegExp(`was moved over droppable area (?!${escapedId}[.\\s])`),
+    );
+    await page.mouse.up();
+
+    await expect(page.getByTestId("pipeline-step-drag-overlay")).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        handles.evaluateAll((els) =>
+          els.map((el) => el.parentElement?.querySelector("span.text-sm")?.textContent?.trim()),
+        ),
+      )
+      .toEqual([expect.stringMatching(/compress/i), expect.stringMatching(/resize/i)]);
+
+    const compressHeader = page
+      .locator("div[role='button']")
+      .filter({ hasText: /compress/i })
+      .first();
+    await expect(compressHeader).toHaveAttribute("aria-expanded", "true");
+    await compressHeader.focus();
+    await page.keyboard.press("Enter");
+    await expect(compressHeader).toHaveAttribute("aria-expanded", "false");
   });
 
   test("remove step then re-add maintains correct count", async ({ loggedInPage: page }) => {
