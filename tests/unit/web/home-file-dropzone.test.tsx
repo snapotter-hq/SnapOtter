@@ -128,7 +128,7 @@ describe("Home page start-from-a-file dropzone (#5432)", () => {
     expect(screen.getByText(en.homePage.startFromFilePrompt)).toBeInTheDocument();
     expect(screen.getByText(en.homePage.startFromFilePrivacy)).toBeInTheDocument();
 
-    const gridTabs = screen.getByRole("button", { name: /^All/ });
+    const gridTabs = screen.getByRole("tab", { name: /^All/ });
     expect(
       dropzone.compareDocumentPosition(gridTabs) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
