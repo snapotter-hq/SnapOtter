@@ -151,63 +151,16 @@ def emit_progress(percent, stage):
     print(json.dumps({"progress": percent, "stage": stage}), file=sys.stderr, flush=True)
 
 
-# ── Pre-import heavy libraries ──────────────────────────────────────
-# These imports are the main source of cold-start latency.
-# By importing once at startup, subsequent requests skip the import cost.
-# The docs profile skips all of these so it starts lean and fast.
+# ── AI profile environment setup ────────────────────────────────────
+# Heavy ML frameworks (torch, torchvision, mediapipe, rembg, PIL, numpy) are
+# imported lazily by each script on first use so a dispatcher running one tool
+# does not hold every installed framework in memory (#2707).
 
 available_modules = {}
 
-
-def _try_import(name, import_fn):
-    try:
-        available_modules[name] = import_fn()
-    except ImportError as e:
-        print(f"[dispatcher] Module '{name}' not available: {e}", file=sys.stderr, flush=True)
-
-
-if DISPATCHER_PROFILE == "ai":
-    # ── basicsr / torchvision compatibility shim ──────────────────
-    # basicsr 1.4.2 (pulled in by realesrgan) does:
-    #   from torchvision.transforms.functional_tensor import rgb_to_grayscale
-    # but torchvision >= 0.17 removed the functional_tensor submodule,
-    # merging everything into torchvision.transforms.functional.
-    # We install a shim module ONCE here so every script in this process
-    # benefits, rather than relying on each script to patch individually.
-    try:
-        import torchvision.transforms.functional_tensor  # noqa: F401
-    except (ImportError, ModuleNotFoundError):
-        try:
-            import types
-            import torchvision.transforms.functional as _F
-            import torchvision.transforms
-
-            _shim = types.ModuleType("torchvision.transforms.functional_tensor")
-            _shim.__getattr__ = lambda name: getattr(_F, name)
-            _shim.rgb_to_grayscale = _F.rgb_to_grayscale
-            sys.modules["torchvision.transforms.functional_tensor"] = _shim
-            torchvision.transforms.functional_tensor = _shim
-            print("[dispatcher] Installed torchvision.transforms.functional_tensor shim",
-                  file=sys.stderr, flush=True)
-        except (ImportError, AttributeError):
-            # torchvision not installed yet -- shim not needed until
-            # the upscale-enhance bundle is installed.
-            pass
-    except Exception:
-        # Catch-all so dispatcher startup is never blocked.
-        pass
-
-    _try_import("PIL", lambda: __import__("PIL"))
-    _try_import("mediapipe", lambda: __import__("mediapipe"))
-    _try_import("numpy", lambda: __import__("numpy"))
-    _try_import("gpu", lambda: __import__("gpu"))
-
-    # Heavy ML libraries - import but don't fail if unavailable
-    _try_import("rembg", lambda: __import__("rembg"))
-
-    # Point rembg at the bundled model directory if it exists
-    if os.path.isdir(MODELS_DIR):
-        os.environ.setdefault("U2NET_HOME", os.path.join(MODELS_DIR, "rembg"))
+if DISPATCHER_PROFILE == "ai" and os.path.isdir(MODELS_DIR):
+    # Point rembg at the bundled model directory if it exists.
+    os.environ.setdefault("U2NET_HOME", os.path.join(MODELS_DIR, "rembg"))
 
 
 # ── Script handlers ─────────────────────────────────────────────────
@@ -481,12 +434,13 @@ def _should_recycle_after_request(
 def _cleanup_after_request():
     """Free unreferenced objects and GPU memory after each request."""
     gc.collect()
+    # Only empty CUDA cache if torch was already loaded by a script (#2707).
+    torch = sys.modules.get("torch")
+    if torch is None:
+        return
     try:
-        import torch
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-    except ImportError:
-        pass
     except Exception as e:
         print(json.dumps({"warning": f"[dispatcher] GPU cache cleanup failed: {e}"}), file=sys.stderr, flush=True)
 
