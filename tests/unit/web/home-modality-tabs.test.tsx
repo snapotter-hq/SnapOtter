@@ -113,6 +113,83 @@ describe("home modality tabs", () => {
     expect(allTab).toHaveAttribute("aria-selected", "false");
   });
 
+  it("keeps only the selected tab in the Tab order", () => {
+    renderHome();
+
+    const tablist = screen.getByRole("tablist");
+    const allTab = within(tablist).getByRole("tab", { name: tabName(en.homePage.all) });
+    const imageTab = within(tablist).getByRole("tab", {
+      name: tabName(en.sections.image ?? "Image"),
+    });
+
+    expect(allTab).toHaveAttribute("tabindex", "0");
+    expect(imageTab).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.click(imageTab);
+
+    expect(imageTab).toHaveAttribute("tabindex", "0");
+    expect(allTab).toHaveAttribute("tabindex", "-1");
+  });
+
+  // #6312: the ARIA tabs pattern expects arrow-key movement between tabs, with
+  // selection and focus moving together (automatic activation).
+  it("moves selection and focus with the arrow keys and wraps at both ends", () => {
+    renderHome();
+
+    const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
+
+    // All -> Image.
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("aria-selected", "false");
+
+    // Image -> back to All.
+    fireEvent.keyDown(tabs[1], { key: "ArrowLeft" });
+    expect(tabs[0]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+
+    // Wraps left from the first tab to the last, and right from the last.
+    fireEvent.keyDown(tabs[0], { key: "ArrowLeft" });
+    expect(tabs.at(-1)).toHaveFocus();
+    expect(tabs.at(-1)).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(tabs.at(-1) as HTMLElement, { key: "ArrowRight" });
+    expect(tabs[0]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("jumps to the first and last tab with Home and End", () => {
+    renderHome();
+
+    const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
+
+    fireEvent.keyDown(tabs[0], { key: "End" });
+    expect(tabs.at(-1)).toHaveFocus();
+    expect(tabs.at(-1)).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(tabs.at(-1) as HTMLElement, { key: "Home" });
+    expect(tabs[0]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("leaves selection and focus alone for other keys", () => {
+    renderHome();
+
+    const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
+    const imageTab = tabs[1];
+    fireEvent.click(imageTab);
+    imageTab.focus();
+
+    for (const key of ["ArrowUp", "ArrowDown", "a", "Enter"]) {
+      fireEvent.keyDown(imageTab, { key });
+      expect(imageTab).toHaveFocus();
+      expect(imageTab).toHaveAttribute("aria-selected", "true");
+    }
+    expect(tabs[0]).toHaveAttribute("aria-selected", "false");
+  });
+
   it("renders the category grid instead of the All grouping once Image is selected", () => {
     const { container } = renderHome();
 

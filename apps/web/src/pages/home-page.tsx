@@ -340,15 +340,52 @@ function ModalityTabs({
   onTabChange: (key: string) => void;
   counts: Record<string, number>;
 }) {
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
+  const activeIndex = tabs.findIndex((tab) => tab.key === activeTab);
+
+  // ARIA tabs pattern: arrows, Home and End select a tab and move focus with it.
+  // Automatic activation, so a keyboard user lands on the grid they chose.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (activeIndex === -1) return;
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowRight":
+        nextIndex = (activeIndex + 1) % tabs.length;
+        break;
+      case "ArrowLeft":
+        nextIndex = (activeIndex - 1 + tabs.length) % tabs.length;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const next = tabs[nextIndex];
+    onTabChange(next.key);
+    tabRefs.current.get(next.key)?.focus();
+  };
+
   return (
     <div className="mb-8 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div role="tablist" className="flex gap-1.5 min-w-max">
-        {tabs.map((tab) => (
+      <div role="tablist" className="flex gap-1.5 min-w-max" onKeyDown={handleKeyDown}>
+        {tabs.map((tab, index) => (
           <button
             key={tab.key}
+            ref={(node) => {
+              if (node) tabRefs.current.set(tab.key, node);
+              else tabRefs.current.delete(tab.key);
+            }}
             type="button"
             role="tab"
             aria-selected={activeTab === tab.key}
+            // Roving tabindex: one stop for the whole strip. Falls back to the
+            // first tab if the active key ever drops out of `tabs`.
+            tabIndex={tab.key === activeTab || (activeIndex === -1 && index === 0) ? 0 : -1}
             onClick={() => onTabChange(tab.key)}
             className={cn(
               "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap",
