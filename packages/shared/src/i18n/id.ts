@@ -5407,6 +5407,7 @@ export const id: TranslationKeys = {
       text: {
         systemFonts: "Font Sistem",
         appFonts: "Font Aplikasi",
+        textContent: "Konten teks",
         fontSize: "Ukuran font",
         bold: "Tebal",
         italic: "Miring",

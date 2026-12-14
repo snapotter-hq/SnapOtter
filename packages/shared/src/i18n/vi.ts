@@ -5386,6 +5386,7 @@ export const vi: TranslationKeys = {
       text: {
         systemFonts: "Phông hệ thống",
         appFonts: "Phông ứng dụng",
+        textContent: "Nội dung văn bản",
         fontSize: "Cỡ chữ",
         bold: "Đậm",
         italic: "Nghiêng",

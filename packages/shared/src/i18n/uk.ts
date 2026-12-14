@@ -5444,6 +5444,7 @@ export const uk: TranslationKeys = {
       text: {
         systemFonts: "Системні шрифти",
         appFonts: "Шрифти застосунку",
+        textContent: "Вміст тексту",
         fontSize: "Розмір шрифту",
         bold: "Жирний",
         italic: "Курсив",

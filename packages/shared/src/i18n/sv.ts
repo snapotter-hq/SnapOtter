@@ -5401,6 +5401,7 @@ export const sv: TranslationKeys = {
       text: {
         systemFonts: "Systemtypsnitt",
         appFonts: "Apptypsnitt",
+        textContent: "Textinnehåll",
         fontSize: "Teckenstorlek",
         bold: "Fet",
         italic: "Kursiv",
