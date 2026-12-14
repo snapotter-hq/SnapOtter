@@ -469,9 +469,11 @@ jobs:
   docker-e2e:
     name: Docker Container E2E
     runs-on: ubuntu-latest
-    # A from-scratch image build (~14 min) plus the full in-container suite runs
-    # ~65 min, so the old 60-minute budget cancelled the job before it finished.
-    timeout-minutes: 90
+    # A from-scratch image build (~14 min) plus the full in-container suite ran
+    # ~65 min when this was set to 90; the suite kept growing and by 2026-12 the
+    # job took 75-90+ min and was cancelled at the 90-minute limit, so 150 leaves
+    # room without letting a genuine hang burn the 6-hour default.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
@@ -491,7 +493,7 @@ jobs:
         # test-e2e never worked: --abort-on-container-exit (which it implies) kills
         # test-e2e the moment test-unit exits, so test-e2e's SIGKILL (137) became
         # the result. Browser e2e is covered by the E2E Full/Serial/Cross-Browser
-        # jobs, and test-e2e would not fit this job's 60-minute budget alongside
+        # jobs, and test-e2e would not fit this job's time budget alongside
         # test-unit, so this job runs test-unit alone. Naming test-unit keeps
         # compose from creating test-e2e, which sat in Created and hung `up` once
         # test-unit failed (#5001). pnpm test:docker (scripts/test-docker.sh)
