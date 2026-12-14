@@ -22,6 +22,22 @@ export function gifFrameCount(durationS: number, fps: number): number {
   return Math.max(1, Math.ceil(durationS * fps - 1e-9));
 }
 
+/**
+ * Seconds of clip the GIF covers: the requested duration, cut short where the
+ * source ends. The filter graph pads the end with the last frame so a start
+ * after the last frame still has a picture, and this keeps that padding from
+ * showing up as a frozen tail on an ordinary clip. An unknown source duration
+ * leaves the request as is.
+ */
+export function gifWindowS(
+  startS: number,
+  durationS: number,
+  sourceDurationS: number | null,
+): number {
+  if (sourceDurationS === null) return durationS;
+  return Math.min(durationS, sourceDurationS - startS);
+}
+
 export function registerVideoToGif(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "video-to-gif",
@@ -42,25 +58,26 @@ export function registerVideoToGif(app: FastifyInstance) {
       const { outPath } = await runMediaTool(ctx, outName, (inPath, out, info) => {
         // Batch and pipeline runs skip preValidate, so keep the guard here too.
         assertStartWithinDuration(settings.startS, info.durationS);
-        // Place -ss AFTER -i (output-side seeking) so ffmpeg decodes from
-        // the start.  Input-side seeking relies on a keyframe index which FLV
-        // (and some other legacy containers) often lack, causing zero decoded
-        // frames and exit 234.
-        // Bound the clip by frame count rather than -t: the fps filter emits
-        // frames at a fixed rate, so the count is the duration, and a window
-        // shorter than the gap before the first frame still yields one frame
-        // instead of an empty GIF (#6010).
+        // Trim inside the filter graph rather than with -ss. An output-side
+        // -ss runs after the fps filter, whose frame grid starts at 0, so a
+        // start between two output frames got none of them (#6275). Trimming
+        // first, then resetting timestamps, starts the grid at the requested
+        // start. Seeking on the input side instead relies on a keyframe index
+        // that FLV and other legacy containers often lack (exit 234).
+        // tpad clones the last frame so a start that lands after the last
+        // decoded frame, but before the container's end, still has a picture.
+        // Bound the clip by frame count rather than -t: a window shorter than
+        // the gap before the first frame still yields one frame (#6010).
+        const windowS = gifWindowS(settings.startS, settings.durationS, info.durationS);
         return [
           "-fflags",
           "+genpts",
           "-i",
           inPath,
-          "-ss",
-          formatFfmpegSeconds(settings.startS),
           "-frames:v",
-          String(gifFrameCount(settings.durationS, settings.fps)),
+          String(gifFrameCount(windowS, settings.fps)),
           "-vf",
-          `fps=${settings.fps},scale=${settings.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
+          `tpad=stop_mode=clone:stop_duration=1,trim=start=${formatFfmpegSeconds(settings.startS)},setpts=PTS-STARTPTS,fps=${settings.fps},scale=${settings.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
           out,
         ];
       });

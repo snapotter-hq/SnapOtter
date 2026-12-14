@@ -105,6 +105,33 @@ describe.skipIf(!ffmpegAvailable())("video-to-gif (requires ffmpeg)", () => {
     expect(pages).toBe(4);
   });
 
+  // tiny.mp4 is 1s at 8 fps, last frame at 0.875s. At fps=1 the output grid
+  // used to start at 0, so nothing landed at or after 0.5s, and 0.95s sits
+  // past the last decoded frame: both wrote an empty GIF (exit 234, #6275).
+  it("gives a one-frame GIF for a start between output frames", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 1, width: 64, startS: 0.5, durationS: 5 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("gives a one-frame GIF for a start after the last frame", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 1, width: 64, startS: 0.95, durationS: 5 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("stops at the end of the clip when the duration runs past it", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 8, width: 64, startS: 0, durationS: 5 },
+    );
+    expect(pages).toBe(8);
+  });
+
   it("rejects a start time beyond the video instead of running an empty encode", async () => {
     const config = getToolConfig("video-to-gif");
     if (!config?.processV2) throw new Error("video-to-gif processV2 must be registered");
