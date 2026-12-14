@@ -10,6 +10,7 @@ import type { Pool, ToolJobResult } from "../../apps/api/src/jobs/types.js";
 import { EMPTY_RESULT_WARNINGS } from "../../apps/api/src/lib/empty-result-warnings.js";
 import { resolveToolPool } from "../../apps/api/src/lib/pool.js";
 import type { SettledJobOutcome } from "../helpers/generated-case-accounting.js";
+import { generatedJobTimeoutMs } from "../helpers/generated-job-timeout.js";
 
 const LIVE_DATABASE_STATUSES = new Set(["queued", "processing"]);
 const TERMINAL_QUEUE_STATES = new Set(["completed", "failed"]);
@@ -289,7 +290,7 @@ export async function waitForGeneratedJobArtifact(
   token: string,
   toolId: string,
   jobId: string,
-  timeoutMs = 120_000,
+  timeoutMs = generatedJobTimeoutMs(toolId),
 ): Promise<ToolJobResult> {
   const result = await waitForAcceptedJobOrCancel(jobId, resolveToolPool(toolId), timeoutMs);
   if (result.outputRefs.length > 0) {
