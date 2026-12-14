@@ -8011,6 +8011,406 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags:
+        - Files
+      summary: Erstellen Sie einen Link zur Ergebnisfreigabe
+      description: Erstellen Sie einen öffentlichen Link für eine fertige Ausgabe, die dem Aufrufer gehört. Der Link läuft nach dem gewählten Zeitraum ab, begrenzt durch die Aufbewahrungsfrist des Ergebnisses. Die Freigabe ist deaktiviert, wenn die Instanz eine eingeschränkte gemeinsame anonyme Rolle ausführt.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+                - filename
+                - expiresIn
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: Job, der die Ausgabe erzeugt hat
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Ausgabedateiname aus dem Jobergebnis, ohne Pfad
+                expiresIn:
+                  type: string
+                  enum:
+                    - 1h
+                    - 24h
+                    - 7d
+                  description: Angeforderte Link-Lebensdauer
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: Optionales Passwort erforderlich, bevor die Datei angezeigt wird
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        '201':
+          description: Teilen-Link erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - token
+                  - path
+                  - expiresAt
+                  - passwordProtected
+                  - clamped
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: Undurchsichtiges Link-Token. Das Rohtoken wird einmal zurückgegeben und als SHA-256-Digest gespeichert.
+                  path:
+                    type: string
+                    description: Öffentlicher Vorschaupfad für den Link
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: True, wenn die Aufbewahrungsfrist für Ergebnisse die angeforderte Lebensdauer verkürzt hat.
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                passwordProtected: true
+                clamped: false
+        '400':
+          description: Ungültige Freigabeanfrage
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Die Ergebnisfreigabe ist für diese Instanz deaktiviert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ergebnis nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags:
+        - Files
+      summary: Link zur Ergebnisfreigabe widerrufen
+      description: Widerrufen Sie einen der Links des Anrufers. Ein widerrufener Link wird sofort nicht mehr aufgelöst. Ein fehlender oder fremder Link antwortet mit demselben 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Bei der Erstellung zurückgegebene Freigabe-ID
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Freigabe widerrufen
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - id
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Freigabe nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags:
+        - Files
+      summary: Link zur Ergebnisfreigabe auflösen
+      description: Keine Authentifizierung erforderlich. Geben Sie Metadaten für einen Live-Link oder nur das Passwort-Gate zurück, bis der Link entsperrt ist. Unbekannte, widerrufene, abgelaufene und gelöschte Links antworten alle mit 404. Die Antworten enthalten die Header noindex und no-referrer.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Undurchsichtiges Token aus dem Freigabelink
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Teilen Sie Metadaten oder Passwort-Gate
+          headers:
+            Cache-Control:
+              description: Immer privat, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Immer no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Immer noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requiresPassword
+                  - expiresAt
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: Nur vorhanden, nachdem das Passwort-Gate passiert wurde, sofern der Link über eines verfügt.
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        '404':
+          description: Freigabe nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags:
+        - Files
+      summary: Link zur Ergebnisfreigabe freischalten
+      description: Keine Authentifizierung erforderlich. Überprüfen Sie das Link-Passwort und legen Sie eine stündliche Browser-Gewährung fest, die durch den Link-Ablauf begrenzt ist. Fünf falsche Passwörter sperren den Link für fünfzehn Minuten. Ein Link ohne Passwort reagiert ohne Gewährung in Ordnung.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Undurchsichtiges Token aus dem Freigabelink
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        '200':
+          description: Link freigeschaltet
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: Ungültiger Passworttext
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falsches Passwort
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Freigabe nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags:
+        - Files
+      summary: Rendern Sie Ergebnisfreigabeinhalte
+      description: Keine Authentifizierung erforderlich. Streamen Sie die freigegebene Datei für die Vorschauseite. Rasterbilder werden inline gerendert; jeder andere Typ wird zu einem Anhang gezwungen. Für passwortgeschützte Links ist zunächst die Freischaltberechtigung erforderlich.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Undurchsichtiges Token aus dem Freigabelink
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Freigegebene Dateibytes
+          headers:
+            Cache-Control:
+              description: Immer privat, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Immer no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Immer noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: Passwort erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Freigabe nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags:
+        - Files
+      summary: Geteiltes Ergebnis herunterladen
+      description: Keine Authentifizierung erforderlich. Streamen Sie die freigegebene Datei als Anhang. Für passwortgeschützte Links ist zunächst die Freischaltberechtigung erforderlich.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Undurchsichtiges Token aus dem Freigabelink
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Freigegebene Dateibytes
+          headers:
+            Cache-Control:
+              description: Immer privat, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Immer no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Immer noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: Passwort erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Freigabe nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -34562,6 +34962,54 @@ x-i18n:
       sourceHash: d5e04d49c594
       provenance: machine
       outputHash: d2858b9f90b1
+    paths./api/v1/result-shares.post.summary:
+      sourceHash: 6dc55f0fb2e3
+      provenance: machine
+      outputHash: 5fa28b8be358
+    paths./api/v1/result-shares.post.description:
+      sourceHash: 6028edab735e
+      provenance: machine
+      outputHash: ed4b9e93b3ae
+    paths./api/v1/result-shares/{id}.delete.summary:
+      sourceHash: 5b6e8cedf4a0
+      provenance: machine
+      outputHash: 95bb9498848d
+    paths./api/v1/result-shares/{id}.delete.description:
+      sourceHash: 3d2580ec9977
+      provenance: machine
+      outputHash: 50fc94df72b6
+    paths./api/v1/shares/{token}.get.summary:
+      sourceHash: b6e556044f69
+      provenance: machine
+      outputHash: b54842a4be49
+    paths./api/v1/shares/{token}.get.description:
+      sourceHash: fd1ffb734066
+      provenance: machine
+      outputHash: 1b694fcf0755
+    paths./api/v1/shares/{token}/unlock.post.summary:
+      sourceHash: 480d704e1a74
+      provenance: machine
+      outputHash: 97f1ee89d44b
+    paths./api/v1/shares/{token}/unlock.post.description:
+      sourceHash: bdb0294c18be
+      provenance: machine
+      outputHash: e04cf58603d7
+    paths./api/v1/shares/{token}/content.get.summary:
+      sourceHash: d5cbaf554b6f
+      provenance: machine
+      outputHash: 643be59d5973
+    paths./api/v1/shares/{token}/content.get.description:
+      sourceHash: 46f738f478ea
+      provenance: machine
+      outputHash: 98db6218dedd
+    paths./api/v1/shares/{token}/download.get.summary:
+      sourceHash: 5a5a63bb817f
+      provenance: machine
+      outputHash: 4c2391018813
+    paths./api/v1/shares/{token}/download.get.description:
+      sourceHash: 6ecb5b2cd703
+      provenance: machine
+      outputHash: 339165b083ce
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -40202,6 +40650,174 @@ x-i18n:
       sourceHash: c9bbbe834722
       provenance: machine
       outputHash: 5933f12cbf78
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 7055eaa712da
+      provenance: machine
+      outputHash: 932707a3f6d2
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/filename/description:
+      sourceHash: 9ddb10700238
+      provenance: machine
+      outputHash: cca30c039df1
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/expiresIn/description:
+      sourceHash: 73db35a0f40d
+      provenance: machine
+      outputHash: fad007664035
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/password/description:
+      sourceHash: efd8ff71f188
+      provenance: machine
+      outputHash: 7c5d5d195ffb
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/description:
+      sourceHash: 8d0174715812
+      provenance: machine
+      outputHash: a4ec693b52ad
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/token/description:
+      sourceHash: 4a39516eb31f
+      provenance: machine
+      outputHash: a7486e9f2c18
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/path/description:
+      sourceHash: da74a351ad7b
+      provenance: machine
+      outputHash: 219ed44d0522
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/clamped/description:
+      sourceHash: eacb607dd08c
+      provenance: machine
+      outputHash: 7743c58a587e
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/400/description:
+      sourceHash: d75cecdaf36a
+      provenance: machine
+      outputHash: fb7efb8a5a90
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/403/description:
+      sourceHash: a9d040cc6496
+      provenance: machine
+      outputHash: f76322030f66
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/404/description:
+      sourceHash: e9ab214adeec
+      provenance: machine
+      outputHash: a5bd68612b30
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/parameters/0/description:
+      sourceHash: 3264fc3f4799
+      provenance: machine
+      outputHash: 12ca8022a982
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/200/description:
+      sourceHash: f7f196016d8b
+      provenance: machine
+      outputHash: 3bf8847a07a0
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 94314b7d243a
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: f0c5636f950f
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/description:
+      sourceHash: eca926e50824
+      provenance: machine
+      outputHash: d1a5aa277bd2
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 4d05642f7e29
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 84ba3529f055
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: c5df39b678dc
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/content/application~1json/schema/properties/filename/description:
+      sourceHash: 40fbe132b86c
+      provenance: machine
+      outputHash: 6b3e39c2c13a
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 94314b7d243a
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: f0c5636f950f
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/200/description:
+      sourceHash: 6b7e83eba262
+      provenance: machine
+      outputHash: 2191c746fde8
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/400/description:
+      sourceHash: c2c4f3c14e25
+      provenance: machine
+      outputHash: 893634fa712a
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/401/description:
+      sourceHash: 2dde10bde49e
+      provenance: machine
+      outputHash: b068a0d89ee7
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 94314b7d243a
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: f0c5636f950f
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: e65efe842139
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 4d05642f7e29
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 84ba3529f055
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: c5df39b678dc
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 7f71b1e960e6
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 94314b7d243a
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: f0c5636f950f
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: e65efe842139
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 4d05642f7e29
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 84ba3529f055
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: c5df39b678dc
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 7f71b1e960e6
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 94314b7d243a
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine

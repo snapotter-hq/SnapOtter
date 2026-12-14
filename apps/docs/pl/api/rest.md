@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 14be3b705149
+i18n_output_hash: 1d6f6261640d
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Trwałe przechowywanie plików z historią wersji.
 | `GET` | `/api/v1/download/:jobId/:filename` | Pobierz przetworzony plik z obszaru roboczego |
 
 Aby automatycznie zapisać wynik narzędzia w bibliotece, dołącz `fileId` jako pole formularza multipart odwołujące się do istniejącego pliku w bibliotece. Przetworzony wynik zostanie zapisany jako nowa wersja.
+
+## Udostępnianie wyników {#result-sharing}
+
+Gotowy wynik narzędzia można udostępnić za pomocą publicznego łącza. Link otwiera stronę `/s/<token>`, która nie ma powłoki aplikacji i nie wymaga konta: token w adresie URL to jedyne dane uwierzytelniające. Tokeny to 43-znakowe wartości base64url, zwracane raz podczas tworzenia i przechowywane jako skróty SHA-256, więc odczyt z bazy danych nie może odtworzyć łącza.
+
+| Metoda | Ścieżka | Dostęp | Opis |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Uwierzytelniony | Utwórz łącze do jednego gotowego wyniku, którego właścicielem jest osoba dzwoniąca. Ciało `{jobId,filename,expiresIn,password?}`; `201` zwraca `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Uwierzytelniony | Unieważnij łącze. Unieważnione łącze przestaje być natychmiast rozpoznawane |
+| `GET` | `/api/v1/shares/:token` | Publiczny | Rozwiąż metadane lub `{requiresPassword,expiresAt}` do momentu odblokowania łącza |
+| `POST` | `/api/v1/shares/:token/unlock` | Publiczny | Sprawdź hasło i ustaw godzinny limit przeglądarki |
+| `GET` | `/api/v1/shares/:token/content` | Publiczny | Przesyłaj strumieniowo bajty do podglądu. Obrazy rastrowe wbudowane, inne typy wymuszone jako załącznik |
+| `GET` | `/api/v1/shares/:token/download` | Publiczny | Przesyłaj strumieniowo bajty jako załącznik |
+
+`expiresIn` to `1h`, `24h` lub `7d`. Wygaśnięcie nigdy nie przekracza terminu przechowywania wyniku, a `clamped: true` twierdzi, że termin go skrócił. Opcjonalne hasło ma długość od 4 do 128 znaków. Pięć błędnych prób zablokuje łącze na piętnaście minut i odpowie `429` za pomocą `Retry-After`; poprawne hasło ustala grant godzinowy ograniczony wygaśnięciem łącza.
+
+Create odpowiada za pomocą `404`, gdy zadanie, dane wyjściowe lub pozostały czas przechowywania znikną, oraz `403`, gdy udostępnianie jest wyłączone. Dzieje się tak w przypadku instancji, której każdy odwiedzający jest tym samym anonimowym użytkownikiem z ograniczeniami (#778), oraz w instancjach z opcjonalnym uwierzytelnianiem, dopóki ktoś się nie zaloguje (#132). Nieznane, odwołane, wygasłe i przeszukane linki odpowiadają `404`, nigdy inny status, który potwierdzałby istnienie tokena. Link chroniony hasłem odpowiada `401` z treści i tras pobierania, dopóki `unlock` nie powiedzie się. `unlock` odpowiada `401` w przypadku błędnego hasła, `400` w przypadku zniekształconej treści i `404` w przypadku martwego łącza. Revoke odpowiada `404` w przypadku brakującego lub obcego łącza.
+
+Metadane, zawartość i trasy pobierania wysyłają `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` i `X-Robots-Tag: noindex, nofollow`. Strona `/s/<token>` ustawia także metatagi `robots` i `referrer`. Nie ustawiono żadnego limitu stawek za trasę, dlatego obowiązuje limit globalny.
+
 
 ## Zarządzanie kluczami API {#api-key-management}
 

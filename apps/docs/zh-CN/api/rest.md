@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: a6b8709d279a
+i18n_output_hash: 691aaa64479a
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 | `GET` | `/api/v1/download/:jobId/:filename` | 从工作区下载已处理的文件 |
 
 要将工具结果自动保存到文件库，请将 `fileId` 作为一个 multipart 表单字段包含进去，引用一个现有的库文件。处理结果将保存为一个新版本。
+
+## 成果分享 {#result-sharing}
+
+完成的工具结果可以通过公共链接共享。该链接将打开 `/s/<token>` 页面，该页面没有应用程序 shell，也不需要帐户：URL 中的令牌是唯一的凭据。令牌是 43 个字符的 base64url 值，在创建时返回一次并存储为 SHA-256 摘要，因此数据库读取无法重播链接。
+
+| 方法 | 路径 | 访问权限 | 说明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | 需身份验证 | 为调用者拥有的一个完成的输出创建一个链接。主体`{jobId,filename,expiresIn,password?}`； `201` 返回 `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | 需身份验证 | 撤销链接。已撤销的链接将立即停止解析 |
+| `GET` | `/api/v1/shares/:token` | 公开 | 解析元数据，或 `{requiresPassword,expiresAt}` 直到链接解锁 |
+| `POST` | `/api/v1/shares/:token/unlock` | 公开 | 检查密码并设置每小时浏览器授权 |
+| `GET` | `/api/v1/shares/:token/content` | 公开 | 用于预览的流字节。内联光栅图像，其他类型强制添加到附件 |
+| `GET` | `/api/v1/shares/:token/download` | 公开 | 将字节流作为附件 |
+
+`expiresIn` 是 `1h`、`24h` 或 `7d`。过期时间永远不会超过结果的保留期限，`clamped: true` 表示期限缩短了期限。可选密码为 4 至 128 个字符。五次错误尝试将链接锁定十五分钟，并用 `Retry-After` 回答 `429`；正确的密码会设置每小时的授权，上限为链接到期时间。
+
+当作业、输出或剩余保留消失时，Create 以 `404` 响应；当禁用共享时，Create 以 `403` 响应。这种情况发生在每个访问者都是同一受限匿名用户的实例上 (#778)，以及可选身份验证实例上，直到有人登录 (#132)。未知、撤销、过期和已清除的链接都以 `404` 响应，从来没有不同的状态来确认令牌的存在。受密码保护的链接会从内容和下载路由中响应 `401`，直到 `unlock` 成功。对于错误的密码，`unlock` 响应为 `401`，对于格式错误的正文，响应为 `400`，对于死链接，响应为 `404`。对于丢失或外部链接，撤销会以 `404` 进行响应。
+
+元数据、内容和下载路由发送 `Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff` 和 `X-Robots-Tag: noindex, nofollow`。 `/s/<token>` 页面还设置 `robots` 和 `referrer` 元标记。没有设置每条路由的速率限制，因此应用全局限制器。
+
 
 ## API 密钥管理 {#api-key-management}
 

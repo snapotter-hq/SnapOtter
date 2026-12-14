@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 10657b730608
+i18n_output_hash: 754901f9f3b6
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Dauerhafte Dateispeicherung mit Versionsverlauf.
 | `GET` | `/api/v1/download/:jobId/:filename` | Eine verarbeitete Datei aus einem Arbeitsbereich herunterladen |
 
 Um ein Tool-Ergebnis automatisch in der Bibliothek zu speichern, fügen Sie `fileId` als multipart-Formularfeld hinzu, das auf eine vorhandene Bibliotheksdatei verweist. Das verarbeitete Ergebnis wird als neue Version gespeichert.
+
+## Ergebnisfreigabe {#result-sharing}
+
+Ein fertiges Tool-Ergebnis kann über einen öffentlichen Link geteilt werden. Der Link öffnet die Seite `/s/<token>`, die keine App-Shell hat und kein Konto benötigt: Das Token in der URL ist die einzige Anmeldeinformation. Token sind 43-stellige Base64-URL-Werte, die einmal bei der Erstellung zurückgegeben und als SHA-256-Digests gespeichert werden, sodass ein Datenbank-Lesevorgang einen Link nicht wiedergeben kann.
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Erstellen Sie einen Link für eine fertige Ausgabe, die dem Aufrufer gehört. Körper `{jobId,filename,expiresIn,password?}`; `201` gibt `{id,token,path,expiresAt,passwordProtected,clamped}` zurück |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Einen Link widerrufen. Ein widerrufener Link wird sofort nicht mehr aufgelöst |
+| `GET` | `/api/v1/shares/:token` | Öffentlich | Metadaten auflösen oder `{requiresPassword,expiresAt}`, bis der Link entsperrt ist |
+| `POST` | `/api/v1/shares/:token/unlock` | Öffentlich | Überprüfen Sie das Passwort und legen Sie eine stündliche Browsergewährung fest |
+| `GET` | `/api/v1/shares/:token/content` | Öffentlich | Stream-Bytes für die Vorschau. Rasterbilder inline, andere Typen erzwungen als Anhang |
+| `GET` | `/api/v1/shares/:token/download` | Öffentlich | Streamen Sie Bytes als Anhang |
+
+`expiresIn` ist `1h`, `24h` oder `7d`. Der Ablauf dauert nie länger als die Aufbewahrungsfrist des Ergebnisses, und `clamped: true` gibt an, dass die Frist sie verkürzt hat. Das optionale Passwort ist 4 bis 128 Zeichen lang. Fünf falsche Versuche sperren den Link für fünfzehn Minuten und antworten auf `429` mit `Retry-After`; Ein korrektes Passwort legt einen stündlichen Zuschuss fest, der durch den Ablauf des Links begrenzt ist.
+
+Create antwortet mit `404`, wenn der Auftrag, die Ausgabe oder die verbleibende Aufbewahrung nicht mehr vorhanden ist, und mit `403`, wenn die Freigabe deaktiviert ist. Dies geschieht bei einer Instanz, bei der jeder Besucher derselbe eingeschränkte anonyme Benutzer ist (#778), und bei optionalen Auth-Instanzen, bis sich jemand anmeldet (#132). Unbekannte, widerrufene, abgelaufene und gelöschte Links antworten alle mit `404`, niemals einem anderen Status, der bestätigen würde, dass ein Token vorhanden ist. Ein passwortgeschützter Link antwortet mit `401` aus dem Inhalt und lädt Routen herunter, bis `unlock` erfolgreich ist. `unlock` antwortet mit `401` für ein falsches Passwort, `400` für einen fehlerhaften Text und `404` für einen toten Link. Revoke antwortet mit `404` für einen fehlenden oder fremden Link.
+
+Die Metadaten-, Inhalts- und Download-Routen senden `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` und `X-Robots-Tag: noindex, nofollow`. Die Seite `/s/<token>` legt auch die Meta-Tags `robots` und `referrer` fest. Es ist kein Ratenlimit pro Route festgelegt, daher gilt der globale Limiter.
+
 
 ## API-Schlüssel-Verwaltung {#api-key-management}
 

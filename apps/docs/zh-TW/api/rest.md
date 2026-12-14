@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 4c9e3a21c554
+i18n_output_hash: f10d34128667
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 | `GET` | `/api/v1/download/:jobId/:filename` | 從工作區下載已處理的檔案 |
 
 若要將工具結果自動儲存至檔案庫，請將 `fileId` 作為 multipart 表單欄位傳入，參照現有的檔案庫檔案。處理結果會另存為新版本。
+
+## 成果分享 {#result-sharing}
+
+完成的工具成果可以透過公開連結分享。連結會開啟 `/s/<token>` 頁面，該頁面沒有應用程式外殼，也不需要帳號：URL 中的權杖就是唯一憑證。權杖是 43 個字元的 base64url 值，建立時只回傳一次，並以 SHA-256 摘要儲存，因此讀取資料庫也無法重播連結。
+
+| Method | Path | 存取權限 | 說明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 為使用者擁有的一個已完成輸出建立連結。內容為 `{jobId,filename,expiresIn,password?}`；`201` 回傳 `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | 撤銷連結。撤銷後立即停止解析 |
+| `GET` | `/api/v1/shares/:token` | Public | 解析中繼資料，或在解鎖前只回傳 `{requiresPassword,expiresAt}` |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | 檢查密碼並設定一小時的瀏覽器授權 |
+| `GET` | `/api/v1/shares/:token/content` | Public | 串流預覽用的位元組。點陣影像內嵌顯示，其他類型一律作為附件 |
+| `GET` | `/api/v1/shares/:token/download` | Public | 以附件串流位元組 |
+
+`expiresIn` 可以是 `1h`、`24h` 或 `7d`。到期時間不會超過成果的保留期限，`clamped: true` 表示期限已被縮短。選填密碼長度為 4 到 128 個字元。連續五次輸入錯誤會將連結鎖定十五分鐘，並以 `Retry-After` 回傳 `429`；密碼正確時會設定一小時授權，並以連結到期時間為上限。
+
+當作業、輸出或剩餘保留期限不存在時，建立連結會回傳 `404`；分享功能停用時則回傳 `403`。後者發生在每位訪客都是同一個受限匿名使用者的執行個體（#778），以及選用驗證的執行個體在有人登入之前（#132）。未知、已撤銷、已過期與位元組已清除的連結一律回傳 `404`，不會用其他狀態碼洩漏權杖是否存在。受密碼保護的連結在 `unlock` 成功前，內容與下載路由會回傳 `401`。`unlock` 對錯誤密碼回傳 `401`，對格式錯誤的內容回傳 `400`，對失效連結回傳 `404`。撤銷時，缺少或不屬於自己的連結回傳 `404`。
+
+中繼資料、內容與下載路由會送出 `Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff` 與 `X-Robots-Tag: noindex, nofollow`。`/s/<token>` 頁面也會設定 `robots` 與 `referrer` meta 標籤。這些路由沒有設定個別速率限制，因此適用全域限制器。
+
 
 ## API Key 管理 {#api-key-management}
 

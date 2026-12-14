@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: f5d38cc84f9c
+i18n_output_hash: 743260bd6c84
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Armazenamento persistente de arquivos com histórico de versões.
 | `GET` | `/api/v1/download/:jobId/:filename` | Baixa um arquivo processado de um workspace |
 
 Para salvar automaticamente o resultado de uma ferramenta na biblioteca, inclua `fileId` como um campo de formulário multipart referenciando um arquivo existente da biblioteca. O resultado processado será salvo como uma nova versão.
+
+## Compartilhamento de resultados {#result-sharing}
+
+O resultado final da ferramenta pode ser compartilhado com um link público. O link abre a página `/s/<token>`, que não possui shell de aplicativo e não precisa de conta: o token na URL é a única credencial. Os tokens são valores base64url de 43 caracteres, retornados uma vez na criação e armazenados como resumos SHA-256, portanto, uma leitura de banco de dados não pode reproduzir um link.
+
+| Método | Caminho | Acesso | Descrição |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Autenticado | Crie um link para uma saída finalizada de propriedade do chamador. Corpo `{jobId,filename,expiresIn,password?}`; `201` retorna `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Autenticado | Revogar um link. Um link revogado para de ser resolvido imediatamente |
+| `GET` | `/api/v1/shares/:token` | Público | Resolva os metadados ou `{requiresPassword,expiresAt}` até que o link seja desbloqueado |
+| `POST` | `/api/v1/shares/:token/unlock` | Público | Verifique a senha e defina uma concessão horária do navegador |
+| `GET` | `/api/v1/shares/:token/content` | Público | Stream bytes para a visualização. Imagens raster embutidas, outros tipos forçados a um anexo |
+| `GET` | `/api/v1/shares/:token/download` | Público | Transmitir bytes como um anexo |
+
+`expiresIn` é `1h`, `24h` ou `7d`. O prazo de validade nunca ultrapassa o prazo de retenção do resultado e `clamped: true` diz que o prazo o encurtou. A senha opcional tem de 4 a 128 caracteres. Cinco tentativas erradas travam o link por quinze minutos e respondem `429` com `Retry-After`; uma senha correta define uma concessão por hora limitada pela expiração do link.
+
+Create responde com `404` quando o trabalho, a saída ou a retenção restante desaparece e `403` quando o compartilhamento está desabilitado. Isso acontece em uma instância cujo visitante é o mesmo usuário anônimo restrito (#778) e em instâncias de autenticação opcional até que alguém faça login (#132). Todos os links desconhecidos, revogados, expirados e varridos respondem com `404`, nunca com um status diferente que confirmaria a existência de um token. Um link protegido por senha responde com `401` do conteúdo e das rotas de download até que `unlock` seja bem-sucedido. `unlock` responde com `401` para uma senha errada, `400` para um corpo malformado e `404` para um link inativo. Revoke responde com `404` para um link ausente ou estrangeiro.
+
+Os metadados, conteúdo e rotas de download enviam `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `X-Robots-Tag: noindex, nofollow`. A página `/s/<token>` também define metatags `robots` e `referrer`. Nenhum limite de taxa por rota é definido, portanto o limitador global se aplica.
+
 
 ## Gerenciamento de Chaves de API {#api-key-management}
 

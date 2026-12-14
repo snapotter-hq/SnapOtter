@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: a0c1ece40592
+i18n_output_hash: 614f678c1cfe
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Almacenamiento persistente de archivos con historial de versiones.
 | `GET` | `/api/v1/download/:jobId/:filename` | Descargar un archivo procesado de un espacio de trabajo |
 
 Para guardar automáticamente el resultado de una herramienta en la biblioteca, incluye `fileId` como campo de formulario multipart que referencie un archivo existente de la biblioteca. El resultado procesado se guardará como una nueva versión.
+
+## Compartir resultados {#result-sharing}
+
+El resultado final de una herramienta se puede compartir mediante un enlace público. El enlace abre la página `/s/<token>`, que no tiene shell de aplicación y no necesita cuenta: el token en la URL es la única credencial. Los tokens son valores base64url de 43 caracteres, que se devuelven una vez en el momento de la creación y se almacenan como resúmenes SHA-256, por lo que una lectura de base de datos no puede reproducir un enlace.
+
+| Método | Ruta | Acceso | Descripción |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Cree un enlace para una salida terminada que sea propiedad de la persona que llama. Cuerpo `{jobId,filename,expiresIn,password?}`; `201` devuelve `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revocar un enlace. Un enlace revocado deja de resolverse inmediatamente |
+| `GET` | `/api/v1/shares/:token` | Público | Resolver metadatos o `{requiresPassword,expiresAt}` hasta que se desbloquee el enlace. |
+| `POST` | `/api/v1/shares/:token/unlock` | Público | Verifique la contraseña y establezca una concesión de navegador por hora |
+| `GET` | `/api/v1/shares/:token/content` | Público | Transmita bytes para la vista previa. Imágenes rasterizadas en línea, otros tipos forzados a un archivo adjunto |
+| `GET` | `/api/v1/shares/:token/download` | Público | Transmitir bytes como un archivo adjunto |
+
+`expiresIn` es `1h`, `24h` o `7d`. El vencimiento nunca supera el plazo de retención del resultado y `clamped: true` dice que el plazo lo acortó. La contraseña opcional tiene entre 4 y 128 caracteres. Cinco intentos fallidos bloquean el enlace durante quince minutos y responden `429` con `Retry-After`; una contraseña correcta establece una concesión por hora limitada por la caducidad del enlace.
+
+Crear responde con `404` cuando el trabajo, la salida o la retención restante desaparecen, y `403` cuando el uso compartido está deshabilitado. Esto sucede en una instancia en la que cada visitante es el mismo usuario anónimo restringido (#778) y en instancias de autenticación opcional hasta que alguien inicia sesión (#132). Los enlaces desconocidos, revocados, caducados y barridos responden con `404`, nunca un estado diferente que confirme la existencia de un token. Un enlace protegido con contraseña responde con `401` desde el contenido y las rutas de descarga hasta que `unlock` tenga éxito. `unlock` responde con `401` por una contraseña incorrecta, `400` por un cuerpo con formato incorrecto y `404` por un enlace inactivo. Revocar responde con `404` si falta un enlace o es externo.
+
+Las rutas de metadatos, contenido y descarga envían `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` y `X-Robots-Tag: noindex, nofollow`. La página `/s/<token>` también establece metaetiquetas `robots` y `referrer`. No se establece ningún límite de tarifa por ruta, por lo que se aplica el limitador global.
+
 
 ## Gestión de claves de API {#api-key-management}
 

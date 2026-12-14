@@ -7889,6 +7889,388 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags: [Files]
+      summary: Create result share link
+      description: Create a public link for one finished output the caller owns. The link expires after the chosen window, capped by the result's retention deadline. Sharing is disabled when the instance runs a restricted shared anonymous role.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobId, filename, expiresIn]
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: Job that produced the output
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Output filename from the job's result, without a path
+                expiresIn:
+                  type: string
+                  enum: [1h, 24h, 7d]
+                  description: Requested link lifetime
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: Optional password required before the file is shown
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        "201":
+          description: Share link created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, token, path, expiresAt, passwordProtected, clamped]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: Opaque link token. The raw token is returned once and stored as a SHA-256 digest.
+                  path:
+                    type: string
+                    description: Public preview path for the link
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: True when the result retention deadline shortened the requested lifetime.
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: "2026-12-15T10:00:00.000Z"
+                passwordProtected: true
+                clamped: false
+        "400":
+          description: Invalid share request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Result sharing is disabled on this instance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Result not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags: [Files]
+      summary: Revoke result share link
+      description: Revoke one of the caller's links. A revoked link stops resolving immediately. A missing or foreign link responds with the same 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Share ID returned at creation
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Share revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, id]
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags: [Files]
+      summary: Resolve result share link
+      description: No authentication required. Return metadata for a live link, or only the password gate until the link is unlocked. Unknown, revoked, expired, and swept links all respond with 404. Responses carry noindex and no-referrer headers.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Share metadata or password gate
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requiresPassword, expiresAt]
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: Present only after the password gate is passed, when the link has one.
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: "2026-12-15T10:00:00.000Z"
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags: [Files]
+      summary: Unlock result share link
+      description: No authentication required. Check the link password and set an hourly browser grant, capped by the link expiry. Five wrong passwords lock the link for fifteen minutes. A link without a password responds ok without a grant.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        "200":
+          description: Link unlocked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "400":
+          description: Invalid password body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags: [Files]
+      summary: Render result share content
+      description: No authentication required. Stream the shared file for the preview page. Raster images render inline; every other type is forced to an attachment. Password-protected links need the unlock grant first.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Shared file bytes
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "(binary data)"
+        "401":
+          description: Password required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags: [Files]
+      summary: Download shared result
+      description: No authentication required. Stream the shared file as an attachment. Password-protected links need the unlock grant first.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Opaque token from the share link
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Shared file bytes
+          headers:
+            Cache-Control:
+              description: Always private, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Always no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Always noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "(binary data)"
+        "401":
+          description: Password required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Share not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /api/v1/files:
     get:
       operationId: listFiles
