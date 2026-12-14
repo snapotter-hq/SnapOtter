@@ -13,6 +13,7 @@ import {
   llmsSidebar,
   stripHeadingIdsFromLlmsOutputs,
 } from "./llms-sidebar.mjs";
+import { copySponsorLogos, sponsorAssetsPlugin } from "./sponsors-assets.mjs";
 
 const NON_EN = SUPPORTED_LOCALES.filter((l) => l.code !== "en");
 const HOSTNAME = "https://docs.snapotter.com";
@@ -138,6 +139,7 @@ function localizeSidebar(items: any[], locale: string): any[] {
 export default defineConfig({
   async buildEnd(siteConfig) {
     await stripHeadingIdsFromLlmsOutputs(siteConfig.outDir);
+    await copySponsorLogos(siteConfig.outDir);
   },
   title: "SnapOtter",
   description:
@@ -281,6 +283,7 @@ export default defineConfig({
       },
     },
     plugins: [
+      sponsorAssetsPlugin(),
       pagefindPlugin({
         btnPlaceholder: "Search",
         placeholder: "Search tools, guides, and the API…",

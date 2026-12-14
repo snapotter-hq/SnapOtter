@@ -220,6 +220,23 @@ test.describe("Landing Homepage", () => {
     await expect(ghLink).toHaveAttribute("href", "https://github.com/snapotter-hq/snapotter");
   });
 
+  test("sponsors slot renders inside open-source section with localized heading and safe link", async ({
+    page,
+  }) => {
+    const sponsors = page.locator("#sponsors");
+    await expect(sponsors).toBeVisible();
+    await expect(sponsors.getByRole("heading", { level: 3, name: "Sponsors" })).toBeVisible();
+    const sponsorLink = sponsors.locator('a[href="https://github.com/sponsors/snapotter-hq"]');
+    await expect(sponsorLink).toBeVisible();
+    await expect(sponsorLink).toHaveAttribute("target", "_blank");
+    await expect(sponsorLink).toHaveAttribute("rel", /noopener/);
+
+    await page.goto("/de/");
+    await expect(
+      page.locator("#sponsors").getByRole("heading", { level: 3, name: "Sponsoren" }),
+    ).toBeVisible();
+  });
+
   test("footer renders all column titles", async ({ page }) => {
     const footer = page.locator("footer");
     for (const col of ["Product", "Solutions", "Resources", "Community", "Legal"]) {

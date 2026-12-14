@@ -135,7 +135,7 @@ jobs:
               docs=false
               for f in $changed; do
                 case "$f" in
-                  apps/docs/*|tests/e2e-docs/*|playwright.docs.config.ts) docs=true; break ;;
+                  apps/docs/*|tests/e2e-docs/*|playwright.docs.config.ts|packages/shared/src/sponsors.ts|apps/landing/public/sponsors/*) docs=true; break ;;
                 esac
               done
               aipython=false
