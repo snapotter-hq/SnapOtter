@@ -71,7 +71,7 @@ const settingsSchema = z
     // from the probed duration and the requested file size.
     mode: z.enum(["bitrate", "targetSize"]).default("bitrate"),
     bitrateKbps: z.number().int().min(32).max(320).default(192),
-    targetSizeKb: z.number().positive().optional(),
+    targetSizeKb: z.number().positive().finite().optional(),
     // Omitted = preserve the source sample rate (no -ar flag).
     sampleRate: z
       .union(

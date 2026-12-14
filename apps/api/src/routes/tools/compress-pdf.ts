@@ -17,7 +17,7 @@ const settingsSchema = z
   .object({
     mode: z.enum(["quality", "targetSize"]).default("quality"),
     quality: z.number().int().min(1).max(100).optional(),
-    targetSizeKb: z.number().positive().optional(),
+    targetSizeKb: z.number().positive().finite().optional(),
   })
   .refine((s) => s.mode !== "targetSize" || s.targetSizeKb !== undefined, {
     message: "targetSizeKb is required when mode is targetSize",
