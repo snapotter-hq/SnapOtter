@@ -99,9 +99,12 @@ describe("JobsTray", () => {
     renderTray();
     await screen.findByTestId("jobs-tray-badge");
 
-    expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
-      "/api/v1/jobs/job-running/progress",
-    ]);
+    // The stream opens in an effect after the commit that shows the badge.
+    await waitFor(() =>
+      expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
+        "/api/v1/jobs/job-running/progress",
+      ]),
+    );
 
     const refreshed = listResponse(
       [{ ...RUNNING, status: "completed", result: { downloadUrl: "/api/v1/download/x/y.png" } }],
