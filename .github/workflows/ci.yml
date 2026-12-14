@@ -160,11 +160,14 @@ jobs:
               # committed screenshots may be stale (#6011). apps/web and the
               # reference locale are what the home page and tool pages draw;
               # tests/e2e and the config decide what the visual lane renders.
-              # packages/shared is left out because most of it is server-only.
+              # The tool catalog is the exception in packages/shared: the home
+              # page counts and the tool grid read it, so a catalog-only PR can
+              # move a baseline (#6165). The rest stays out because most of
+              # packages/shared is server-only.
               visual=false
               for f in $changed; do
                 case "$f" in
-                  apps/web/*|packages/shared/src/i18n/en.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
+                  apps/web/*|packages/shared/src/i18n/en.ts|packages/shared/src/tools/*|packages/shared/src/constants.ts|packages/shared/src/conversion-presets.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
                 esac
               done
             else
