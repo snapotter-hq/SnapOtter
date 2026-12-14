@@ -12,4 +12,4 @@ export HOME=/data/.home
 # leaving one zombie per boot (#4575). $$ is still this shell's pid, so the
 # probe's kill -0 loop keeps watching the process the exec turns into the API.
 ( mark_snapotter_ready "$$" </dev/null >/dev/null & )
-exec s6-setuidgid snapotter ./node_modules/.bin/tsx --import ./src/tracing.ts --import ./src/instrument.ts src/index.ts
+exec s6-setuidgid snapotter node --conditions=snapotter-prod --enable-source-maps --import ./dist/tracing.js --import ./dist/instrument.js dist/index.js
