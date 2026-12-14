@@ -47,17 +47,21 @@ function liveSectionCount(sectionId: string): number {
   return TOOLS.filter((t) => toolSection(t) === sectionId).length;
 }
 
-function docsSectionCounts(file: string): number[] {
+function docsSectionRows(file: string): Array<{ count: number; examples: string[] }> {
   const text = read(file);
   const anchor = text.indexOf("{#file-processing-200-tools}");
   if (anchor === -1) throw new Error(`no file-processing-200-tools anchor in ${file}`);
-  const counts: number[] = [];
+  const rows: Array<{ count: number; examples: string[] }> = [];
   for (const line of text.slice(anchor).split("\n")) {
-    const match = line.match(/^\| \*\*[^*]+\*\* \| (\d+) \|/);
-    if (match) counts.push(Number(match[1]));
-    else if (counts.length > 0 && line.trim() === "") break;
+    const match = line.match(/^\| \*\*[^*]+\*\* \| (\d+) \| (.+) \|$/);
+    if (match) rows.push({ count: Number(match[1]), examples: match[2].split(", ") });
+    else if (rows.length > 0 && line.trim() === "") break;
   }
-  return counts;
+  return rows;
+}
+
+function docsSectionCounts(file: string): number[] {
+  return docsSectionRows(file).map((row) => row.count);
 }
 
 /** The convert tool's output enum is the real answer to "how many output formats". */
@@ -110,6 +114,22 @@ describe("public per-section tool counts", () => {
     for (const [sectionId, pattern] of Object.entries(SECTION_LABELS)) {
       expect(text, `README must not restate the ${sectionId} count`).not.toMatch(pattern);
     }
+  });
+
+  it("places each named tool example in its toolSection() row", () => {
+    const byName = new Map(TOOLS.map((tool) => [tool.name.toLowerCase(), tool]));
+    const rows = docsSectionRows("apps/docs/guide/getting-started.md");
+    const offenders: string[] = [];
+    rows.forEach((row, i) => {
+      const section = SECTIONS[i]?.id;
+      for (const example of row.examples) {
+        const tool = byName.get(example.toLowerCase());
+        if (tool && toolSection(tool) !== section) {
+          offenders.push(`${example} is ${toolSection(tool)} but sits in the ${section} row`);
+        }
+      }
+    });
+    expect(offenders).toEqual([]);
   });
 });
 

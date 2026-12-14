@@ -1,8 +1,8 @@
 ---
 description: "Instal SnapOtter dengan Docker hanya dengan satu perintah, masuk, lalu buka alat pertama Anda. Mencakup akselerasi GPU, mesin kecil, Docker Compose, dan build dari source."
-i18n_source_hash: 06efe0ea0cd0
-i18n_provenance: human
-i18n_output_hash: 4c7ee57a1a33
+i18n_source_hash: 660995924883
+i18n_provenance: machine
+i18n_output_hash: 44b15d730adb
 i18n_hash_version: 2
 ---
 
@@ -146,8 +146,8 @@ pnpm dev
 | **Gambar** | 119 | Ekstrak foto, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, preset format |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, preset format |
 | **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, preset format |
-| **PDF / Dokumen** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **File** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel ke SQL, preset format |
+| **PDF & Dokumen** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
+| **File lain** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel ke SQL, Word to PDF, Excel to PDF, preset format |
 
 ### Pipeline {#pipelines}
 

@@ -169,8 +169,8 @@ describe("API docs", () => {
       ["Image", "image"],
       ["Video", "video"],
       ["Audio", "audio"],
-      ["PDF / Document", "pdf"],
-      ["Files", "files"],
+      ["PDF & Documents", "pdf"],
+      ["Other files", "files"],
     ];
     for (const [label, section] of rows) {
       expect(gettingStarted).toContain(`| **${label}** | ${perSection.get(section)} |`);
