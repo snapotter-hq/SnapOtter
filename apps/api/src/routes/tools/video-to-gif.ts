@@ -24,10 +24,10 @@ export function gifFrameCount(durationS: number, fps: number): number {
 
 /**
  * Seconds of clip the GIF covers: the requested duration, cut short where the
- * source ends. The filter graph pads the end with the last frame so a start
- * after the last frame still has a picture, and this keeps that padding from
- * showing up as a frozen tail on an ordinary clip. An unknown source duration
- * leaves the request as is.
+ * source's video ends. The filter graph pads the end with the last frame so a
+ * start after the last frame still has a picture, and this keeps that padding
+ * from showing up as a frozen tail on an ordinary clip. An unknown source
+ * duration leaves the request as is.
  */
 export function gifWindowS(
   startS: number,
@@ -68,7 +68,12 @@ export function registerVideoToGif(app: FastifyInstance) {
         // decoded frame, but before the container's end, still has a picture.
         // Bound the clip by frame count rather than -t: a window shorter than
         // the gap before the first frame still yields one frame (#6010).
-        const windowS = gifWindowS(settings.startS, settings.durationS, info.durationS);
+        // The video can stop before the container does when the audio runs
+        // longer. A start in that audio-only tail is pulled back to the end of
+        // the video, where the tpad clone gives it the last picture (#6282).
+        const videoEndS = info.video?.durationS ?? info.durationS;
+        const startS = videoEndS === null ? settings.startS : Math.min(settings.startS, videoEndS);
+        const windowS = gifWindowS(startS, settings.durationS, videoEndS);
         return [
           "-fflags",
           "+genpts",
@@ -77,7 +82,7 @@ export function registerVideoToGif(app: FastifyInstance) {
           "-frames:v",
           String(gifFrameCount(windowS, settings.fps)),
           "-vf",
-          `tpad=stop_mode=clone:stop_duration=1,trim=start=${formatFfmpegSeconds(settings.startS)},setpts=PTS-STARTPTS,fps=${settings.fps},scale=${settings.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
+          `tpad=stop_mode=clone:stop_duration=1,trim=start=${formatFfmpegSeconds(startS)},setpts=PTS-STARTPTS,fps=${settings.fps},scale=${settings.width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
           out,
         ];
       });

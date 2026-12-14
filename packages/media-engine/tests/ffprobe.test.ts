@@ -255,6 +255,28 @@ describe("probeMedia: stream parsing", () => {
     expect(plain.streams[0].attachedPic).toBeUndefined();
   });
 
+  it("reads a stream's own duration, which can be shorter than the container's (#6282)", async () => {
+    const info = await probeWith({
+      format: { duration: "4.000000" },
+      streams: [
+        { codec_type: "video", codec_name: "h264", duration: "1.000000" },
+        { codec_type: "audio", codec_name: "aac", duration: "4.000000" },
+      ],
+    });
+    expect(info.streams.map((s) => s.durationS)).toEqual([1, 4]);
+  });
+
+  it("leaves a stream's duration unset when ffprobe gives none or a non-number", async () => {
+    const info = await probeWith({
+      streams: [
+        { codec_type: "video", codec_name: "vp9" },
+        { codec_type: "audio", codec_name: "opus", duration: "N/A" },
+      ],
+    });
+    expect(info.streams[0]).not.toHaveProperty("durationS");
+    expect(info.streams[1]).not.toHaveProperty("durationS");
+  });
+
   it("classifies a subtitle stream (neither video nor audio) as 'other'", async () => {
     const info = await probeWith({ streams: [{ codec_type: "subtitle", codec_name: "mov_text" }] });
     expect(info.streams[0].type).toBe("other");

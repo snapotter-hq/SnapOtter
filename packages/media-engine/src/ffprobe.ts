@@ -10,6 +10,12 @@ export interface MediaStreamInfo {
   height?: number;
   /** Average frame rate for a video stream, from avg_frame_rate. */
   fps?: number;
+  /**
+   * The stream's own length, which can be shorter than the container's (video
+   * that stops before its audio). Unset when the container doesn't record one
+   * per stream, as Matroska and WebM don't.
+   */
+  durationS?: number;
   sampleRate?: number;
   channels?: number;
   /** ffmpeg sample format, e.g. "s16", "s32", "flt", "fltp". */
@@ -185,6 +191,7 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       height?: number;
       avg_frame_rate?: string;
       r_frame_rate?: string;
+      duration?: string;
       sample_rate?: string;
       channels?: number;
       sample_fmt?: string;
@@ -210,6 +217,7 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       // bits_per_sample; PCM codecs fill bits_per_sample and may leave the raw one "N/A".
       const raw = Number(s.bits_per_raw_sample);
       const bits = raw > 0 ? raw : (s.bits_per_sample ?? 0);
+      const streamDuration = Number(s.duration);
       return {
         type: s.codec_type === "video" ? "video" : s.codec_type === "audio" ? "audio" : "other",
         codec: s.codec_name ?? "unknown",
@@ -220,6 +228,9 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
         channels: typeof s.channels === "number" && s.channels > 0 ? s.channels : undefined,
         sampleFmt: s.sample_fmt,
         bitsPerSample: bits > 0 ? bits : undefined,
+        ...(Number.isFinite(streamDuration) && streamDuration > 0
+          ? { durationS: streamDuration }
+          : {}),
         ...(s.disposition?.attached_pic ? { attachedPic: true } : {}),
       } as MediaStreamInfo;
     }),
