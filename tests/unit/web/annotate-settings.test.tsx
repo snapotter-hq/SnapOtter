@@ -229,6 +229,7 @@ describe("AnnotateCanvas and AnnotateSettings", () => {
           height: 50,
           stroke: "#EF4444",
           strokeWidth: 4,
+          cornerRadius: 0,
           rotation: 0,
           opacity: 1,
         },
