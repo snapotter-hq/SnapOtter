@@ -81,6 +81,11 @@ export const fr: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tâche",
     viewAll: "Voir toutes les tâches",
+    openInTool: "Ouvrir dans {tool}",
+    openToolAction: "Ouvrir dans l'outil",
+    restoreFailed: "Impossible de rouvrir cette tâche. Ses fichiers ont peut-être expiré.",
+    restoredWithoutInput:
+      "Le fichier d'origine n'est plus disponible. Déposez un autre fichier pour relancer.",
   },
 
   jobsHistory: {

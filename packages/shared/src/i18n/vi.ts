@@ -78,6 +78,10 @@ export const vi: TranslationKeys = {
     pipeline: "Quy trình",
     unknownTool: "Tác vụ",
     viewAll: "Xem tất cả tác vụ",
+    openInTool: "Mở trong {tool}",
+    openToolAction: "Mở trong công cụ",
+    restoreFailed: "Không thể mở lại tác vụ này. Các tệp có thể đã hết hạn.",
+    restoredWithoutInput: "Tệp gốc không còn khả dụng. Thả tệp mới để chạy lại.",
   },
 
   jobsHistory: {

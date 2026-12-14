@@ -18,6 +18,8 @@
  * by guessing its id. The list filters by owner; the single-job routes 404 on
  * both missing and non-owned so a caller cannot learn which ids exist.
  */
+import { extname } from "node:path";
+import type { Readable } from "node:stream";
 import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -26,9 +28,18 @@ import { batchAliasTarget } from "../jobs/batch-alias.js";
 import { requestCancel } from "../jobs/cancel.js";
 import { getMaxAgeMs } from "../lib/cleanup.js";
 import { formatZodErrors, stripInternalPaths } from "../lib/errors.js";
+import {
+  getObjectSize,
+  getObjectStream,
+  isS3MissingShape,
+  isStorageServiceFault,
+  isValidObjectKey,
+  normalizeS3ReadFault,
+} from "../lib/object-storage.js";
 import { jobRetentionDeadline } from "../lib/retention.js";
 import { hasEffectivePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
+import { getContentType, guardedDownloadStream, isPathTraversal } from "./files.js";
 import { canReadJob } from "./progress.js";
 
 // Cancel takes no body; the web callers send none.
@@ -85,6 +96,114 @@ function storedResult(progress: unknown): {
     ...(typeof record.originalSize === "number" && { originalSize: record.originalSize }),
     ...(typeof record.processedSize === "number" && { processedSize: record.processedSize }),
   };
+}
+
+const INTERNAL_JOB_SETTINGS_KEYS = new Set([
+  "artifactJobId",
+  "pipelineFlowId",
+  "batchJobId",
+  "batchToolId",
+  "featureInstall",
+  "clientJobId",
+  "stepCount",
+  "flowChildCount",
+  "fileIndexMap",
+]);
+
+const REDACTED_SETTING_VALUES = new Set(["<redacted>", "[redacted]"]);
+
+const RESTORE_RESULT_NOTE_KEYS = [
+  "resizedTo",
+  "frames",
+  "targetKb",
+  "targetMet",
+  "minSizeKb",
+  "minSizeAlreadyAbove",
+  "minSizeUpscaledTo",
+  "minSizePadded",
+  "deepEnhanceSkipped",
+  "chartRows",
+  "unreadablePages",
+  "partlyUnreadablePages",
+  "scannedPages",
+  "warnings",
+] as const;
+
+function sanitizeSettingValue(value: unknown): unknown {
+  if (typeof value === "string" && REDACTED_SETTING_VALUES.has(value)) return undefined;
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeSettingValue(item)).filter((item) => item !== undefined);
+  }
+  if (value && typeof value === "object") {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      const next = sanitizeSettingValue(entry);
+      if (next !== undefined) cleaned[key] = next;
+    }
+    return cleaned;
+  }
+  return value;
+}
+
+function sanitizeRestoredSettings(raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (INTERNAL_JOB_SETTINGS_KEYS.has(key)) continue;
+    const next = sanitizeSettingValue(value);
+    if (next !== undefined) cleaned[key] = next;
+  }
+  return cleaned;
+}
+
+function restoredResult(progress: unknown): Record<string, unknown> | null {
+  const base = storedResult(progress);
+  if (!base) return null;
+  const record = (progress as { result: Record<string, unknown> }).result;
+  const full: Record<string, unknown> = { ...base };
+  if (typeof record.savedFileId === "string" && record.savedFileId.length > 0) {
+    full.savedFileId = record.savedFileId;
+  }
+  if (typeof record.zipFilename === "string" && record.zipFilename.length > 0) {
+    full.zipFilename = record.zipFilename;
+  }
+  if (typeof record.maskUrl === "string" && record.maskUrl.length > 0) {
+    full.maskUrl = record.maskUrl;
+  }
+  if (Array.isArray(record.steps)) {
+    full.steps = record.steps;
+  }
+  for (const key of RESTORE_RESULT_NOTE_KEYS) {
+    if (record[key] !== undefined) full[key] = record[key];
+  }
+  return full;
+}
+
+function rethrowIfStorageFault(err: unknown): void {
+  if (isStorageServiceFault(err)) throw normalizeS3ReadFault(err);
+  if (isS3MissingShape(err)) return;
+  const { code } = (err ?? {}) as NodeJS.ErrnoException;
+  if (code === "ENOENT" || code === "ENAMETOOLONG") return;
+  throw err;
+}
+
+function restoreAliasTarget(job: {
+  type: string;
+  settings: Record<string, unknown> | null;
+}): string | null {
+  const batchTarget = batchAliasTarget(job);
+  if (batchTarget) return batchTarget;
+  if (job.type === "single" && job.settings) {
+    const artifactId = job.settings.artifactJobId;
+    if (typeof artifactId === "string" && artifactId.length > 0) return artifactId;
+    const flowId = job.settings.pipelineFlowId;
+    if (typeof flowId === "string" && flowId.length > 0) return flowId;
+  }
+  return null;
+}
+
+function isValidUploadInputRef(ref: unknown): ref is string {
+  return typeof ref === "string" && ref.startsWith("uploads/") && isValidObjectKey(ref);
 }
 
 export function registerJobRoutes(app: FastifyInstance): void {
@@ -356,6 +475,209 @@ export function registerJobRoutes(app: FastifyInstance): void {
 
       const canceled = await requestCancel(jobId);
       return reply.send({ canceled });
+    },
+  );
+
+  // Restore payload for reopening a recent operation back inside its tool or
+  // pipeline builder (#138). Scoped and authorized identically to GET /jobs/:jobId.
+  const readRestoreRow = async (id: string) => {
+    const [row] = await db
+      .select({
+        id: schema.jobs.id,
+        userId: schema.jobs.userId,
+        toolId: schema.jobs.toolId,
+        type: schema.jobs.type,
+        status: schema.jobs.status,
+        settings: schema.jobs.settings,
+        inputRefs: schema.jobs.inputRefs,
+        progress: schema.jobs.progress,
+        error: schema.jobs.error,
+        createdAt: schema.jobs.createdAt,
+        completedAt: schema.jobs.completedAt,
+        deleteAfter: schema.jobs.deleteAfter,
+        purgedAt: schema.jobs.purgedAt,
+      })
+      .from(schema.jobs)
+      .where(eq(schema.jobs.id, id));
+    return row;
+  };
+
+  app.get(
+    "/api/v1/jobs/:jobId/restore",
+    async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
+      const user = requireAuth(request, reply);
+      if (!user) return reply;
+
+      const { jobId } = request.params;
+      if (isPathTraversal(jobId)) {
+        return reply.status(404).send({ error: "Job not found" });
+      }
+
+      let job = await readRestoreRow(jobId);
+      const aliasTarget = job ? restoreAliasTarget(job) : null;
+      if (aliasTarget && aliasTarget !== jobId) job = await readRestoreRow(aliasTarget);
+
+      if (!job || !(await canReadJob(job, user))) {
+        return reply.status(404).send({ error: "Job not found" });
+      }
+
+      const maxAgeMs = await getMaxAgeMs();
+      const swept = job.purgedAt !== null;
+      const resolvedId = job.id ?? jobId;
+
+      const isPipeline =
+        job.type === "pipeline" || (job.type === "batch" && job.toolId === "pipeline-batch");
+      let settings = sanitizeRestoredSettings(job.settings);
+      let pipelineSteps: Array<{ toolId: string; settings: Record<string, unknown> }> | undefined;
+
+      if (isPipeline) {
+        const rawStepCount = (job.settings as { stepCount?: unknown } | null)?.stepCount;
+        const stepCount =
+          typeof rawStepCount === "number" && Number.isInteger(rawStepCount) && rawStepCount > 0
+            ? Math.min(rawStepCount, 50)
+            : 0;
+        if (stepCount > 0) {
+          const prefix = job.type === "pipeline" ? resolvedId : `${resolvedId}-f0`;
+          const stepIds = Array.from({ length: stepCount }, (_, i) => `${prefix}-s${i}`);
+          const stepRows = await db
+            .select({
+              id: schema.jobs.id,
+              toolId: schema.jobs.toolId,
+              settings: schema.jobs.settings,
+            })
+            .from(schema.jobs)
+            .where(inArray(schema.jobs.id, stepIds));
+          const byId = new Map(stepRows.map((row) => [row.id, row]));
+          pipelineSteps = [];
+          for (const stepId of stepIds) {
+            const step = byId.get(stepId);
+            if (step?.toolId) {
+              pipelineSteps.push({
+                toolId: step.toolId,
+                settings: sanitizeRestoredSettings(step.settings),
+              });
+            }
+          }
+        }
+      } else if (job.type === "batch") {
+        const [firstChild] = await db
+          .select({ settings: schema.jobs.settings })
+          .from(schema.jobs)
+          .where(eq(schema.jobs.id, `${resolvedId}-f0`));
+        if (firstChild) {
+          settings = sanitizeRestoredSettings(firstChild.settings);
+        }
+      }
+
+      const inputs: Array<{ index: number; filename: string; url: string; size: number }> = [];
+      if (!swept && Array.isArray(job.inputRefs)) {
+        for (const [index, ref] of job.inputRefs.entries()) {
+          if (!isValidUploadInputRef(ref)) continue;
+          let size: number | null = null;
+          try {
+            size = await getObjectSize(ref);
+          } catch (err) {
+            rethrowIfStorageFault(err);
+          }
+          if (size === null) continue;
+          const filename = ref.split("/").pop() || "input";
+          inputs.push({
+            index,
+            filename,
+            url: `/api/v1/jobs/${encodeURIComponent(resolvedId)}/inputs/${index}`,
+            size,
+          });
+        }
+      }
+
+      const result = swept ? null : restoredResult(job.progress);
+      const message =
+        job.error && typeof job.error.message === "string"
+          ? stripInternalPaths(job.error.message)
+          : null;
+
+      return reply.send({
+        jobId: resolvedId,
+        toolId: job.toolId,
+        type: job.type,
+        status: job.status,
+        createdAt: job.createdAt,
+        completedAt: job.completedAt,
+        expiresAt: jobRetentionDeadline(job, maxAgeMs),
+        swept,
+        settings,
+        ...(pipelineSteps && { pipelineSteps }),
+        inputs,
+        ...(result && { result }),
+        ...(message !== null && { error: { message } }),
+      });
+    },
+  );
+
+  // Authenticated download of a job's original uploaded input (#138). Unlike
+  // /api/v1/download (unauthenticated, outputs/ only), this serves uploads/
+  // behind requireAuth + canReadJob so private source files never become public.
+  app.get(
+    "/api/v1/jobs/:jobId/inputs/:index",
+    async (
+      request: FastifyRequest<{ Params: { jobId: string; index: string } }>,
+      reply: FastifyReply,
+    ) => {
+      const user = requireAuth(request, reply);
+      if (!user) return reply;
+
+      const { jobId, index: rawIndex } = request.params;
+      if (isPathTraversal(jobId) || !/^\d+$/.test(rawIndex)) {
+        return reply.status(404).send({ error: "File not found" });
+      }
+      const index = Number.parseInt(rawIndex, 10);
+      if (!Number.isSafeInteger(index) || index < 0) {
+        return reply.status(404).send({ error: "File not found" });
+      }
+
+      let job = await readRestoreRow(jobId);
+      const aliasTarget = job ? restoreAliasTarget(job) : null;
+      if (aliasTarget && aliasTarget !== jobId) job = await readRestoreRow(aliasTarget);
+
+      if (!job || !(await canReadJob(job, user)) || job.purgedAt !== null) {
+        return reply.status(404).send({ error: "File not found" });
+      }
+
+      const key = Array.isArray(job.inputRefs) ? job.inputRefs[index] : undefined;
+      if (!isValidUploadInputRef(key)) {
+        return reply.status(404).send({ error: "File not found" });
+      }
+      const filename = key.split("/").pop() || "input";
+      if (isPathTraversal(filename)) {
+        return reply.status(404).send({ error: "File not found" });
+      }
+
+      let size: number;
+      try {
+        size = await getObjectSize(key);
+      } catch (err) {
+        rethrowIfStorageFault(err);
+        return reply.status(404).send({ error: "File not found" });
+      }
+
+      let stream: Readable;
+      try {
+        stream = await getObjectStream(key);
+      } catch (err) {
+        rethrowIfStorageFault(err);
+        return reply.status(404).send({ error: "File not found" });
+      }
+
+      const ext = extname(filename).toLowerCase().replace(/^\./, "");
+      const contentType = getContentType(ext);
+      const contentDisposition = `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+      reply
+        .header("X-Accel-Buffering", "no")
+        .header("Cache-Control", "private, no-store")
+        .header("Content-Type", contentType)
+        .header("Content-Disposition", contentDisposition)
+        .header("Content-Length", String(size));
+      return reply.send(guardedDownloadStream(request, reply, stream, key, size));
     },
   );
 }

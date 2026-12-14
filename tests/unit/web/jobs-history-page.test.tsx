@@ -8,6 +8,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiGetMock = vi.hoisted(() => vi.fn());
@@ -37,6 +38,14 @@ vi.mock("@/components/layout/app-layout", () => ({
 }));
 
 import { JobsPage } from "@/pages/jobs-page";
+
+function renderJobsPage() {
+  return render(
+    <MemoryRouter>
+      <JobsPage />
+    </MemoryRouter>,
+  );
+}
 
 const FINISHED = {
   jobId: "job-finished",
@@ -87,20 +96,23 @@ afterEach(() => {
 
 describe("JobsPage", () => {
   it("lists rows with the stored download URL and says which results were swept", async () => {
-    render(<JobsPage />);
+    renderJobsPage();
 
     expect(await screen.findAllByText("Resize Image")).not.toHaveLength(0);
     expect(screen.getAllByText("Crop Image")[0]).toBeInTheDocument();
 
     const download = screen.getByTestId("job-history-download");
     expect(download).toHaveAttribute("href", "/api/v1/download/job-finished/out%20one.png");
+    const openLinks = screen.getAllByTestId("job-history-open");
+    expect(openLinks[0]).toHaveAttribute("href", "/image/resize?jobId=job-finished");
+    expect(openLinks[1]).toHaveAttribute("href", "/image/crop");
     // A swept row keeps its place in the list but offers no dead link.
     expect(screen.getAllByText("Result deleted").length).toBeGreaterThan(0);
     expect(screen.getAllByTestId("job-history-download")).toHaveLength(1);
   });
 
   it("asks for the history view and the retention window from the route", async () => {
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     const url = apiGetMock.mock.calls[0][0] as string;
@@ -110,7 +122,7 @@ describe("JobsPage", () => {
 
   it("sends the status filter and returns to the first page", async () => {
     apiGetMock.mockResolvedValue(listResponse([FINISHED], 45));
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -131,7 +143,7 @@ describe("JobsPage", () => {
   });
 
   it("sends the tool filter", async () => {
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     fireEvent.change(screen.getByTestId("jobs-history-tool-filter"), {
@@ -160,7 +172,7 @@ describe("JobsPage", () => {
         },
       ]),
     );
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -171,7 +183,7 @@ describe("JobsPage", () => {
 
   it("shows the empty and filtered-empty states", async () => {
     apiGetMock.mockResolvedValue(listResponse([], 0));
-    render(<JobsPage />);
+    renderJobsPage();
 
     expect(await screen.findByTestId("jobs-history-empty")).toHaveTextContent("No runs yet");
 
@@ -187,7 +199,7 @@ describe("JobsPage", () => {
 
   it("offers a retry when the list fails", async () => {
     apiGetMock.mockRejectedValueOnce(new Error("boom"));
-    render(<JobsPage />);
+    renderJobsPage();
 
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
     await waitFor(() => expect(screen.getAllByText("Resize Image")[0]).toBeInTheDocument());
@@ -196,7 +208,7 @@ describe("JobsPage", () => {
   it("says the list is shared when sign-in is off", async () => {
     authMock.authEnabled = false;
     authMock.isAuthenticated = false;
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     expect(screen.getByText(/Sign-in is off on this instance/)).toBeInTheDocument();
@@ -204,16 +216,41 @@ describe("JobsPage", () => {
 
   it("says the list is shared in optional mode while nobody is signed in", async () => {
     authMock.isAuthenticated = false;
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     expect(screen.getByText(/Sign-in is off on this instance/)).toBeInTheDocument();
   });
 
   it("hides the shared note once someone is signed in", async () => {
-    render(<JobsPage />);
+    renderJobsPage();
     await screen.findAllByText("Resize Image");
 
     expect(screen.queryByText(/Sign-in is off on this instance/)).not.toBeInTheDocument();
+  });
+
+  it("formats pipeline and pipeline-batch rows in the list and filter", async () => {
+    apiGetMock.mockResolvedValue({
+      jobs: [
+        {
+          ...FINISHED,
+          jobId: "job-pipe-1",
+          toolId: "pipeline-batch",
+          type: "batch",
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 20,
+      retentionHours: 72,
+      toolIds: ["pipeline", "pipeline-batch"],
+    });
+    renderJobsPage();
+
+    expect(await screen.findAllByText("Pipeline")).not.toHaveLength(0);
+    expect(screen.getByTestId("job-history-open")).toHaveAttribute(
+      "href",
+      "/automate?jobId=job-pipe-1",
+    );
   });
 });

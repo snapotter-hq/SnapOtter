@@ -6,6 +6,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { type HistoryStatusFilter, JOBS_PAGE_SIZE, useJobsHistory } from "@/hooks/use-jobs-tray";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { jobToolDisplayName } from "@/lib/job-navigation";
 import { cn } from "@/lib/utils";
 
 const STATUS_OPTIONS: HistoryStatusFilter[] = ["", "running", "completed", "failed", "canceled"];
@@ -40,10 +41,7 @@ export function JobsPage() {
     failed: t.jobsHistory.statusFailed,
     canceled: t.jobsHistory.statusCanceled,
   };
-  const toolName = (id: string) => {
-    const tool = t.tools as Record<string, { name?: string } | undefined>;
-    return tool[id]?.name ?? id;
-  };
+  const toolName = (id: string) => jobToolDisplayName(t, id);
 
   return (
     <AppLayout>

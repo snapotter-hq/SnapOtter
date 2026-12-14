@@ -77,6 +77,10 @@ export const zhCN: TranslationKeys = {
     pipeline: "流水线",
     unknownTool: "任务",
     viewAll: "查看全部任务",
+    openInTool: "在 {tool} 中打开",
+    openToolAction: "在工具中打开",
+    restoreFailed: "无法重新打开此任务。其文件可能已过期。",
+    restoredWithoutInput: "原始输入文件已不再可用。拖入新文件即可再次运行。",
   },
 
   jobsHistory: {

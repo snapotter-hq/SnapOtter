@@ -80,6 +80,12 @@ export const uk: TranslationKeys = {
     pipeline: "Конвеєр",
     unknownTool: "Завдання",
     viewAll: "Усі завдання",
+    openInTool: "Відкрити в: {tool}",
+    openToolAction: "Відкрити в інструменті",
+    restoreFailed:
+      "Не вдалося повторно відкрити це завдання. Термін зберігання файлів міг спливти.",
+    restoredWithoutInput:
+      "Вихідний файл більше недоступний. Додайте новий файл, щоб запустити знову.",
   },
 
   jobsHistory: {

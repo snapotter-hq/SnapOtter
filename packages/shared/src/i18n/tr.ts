@@ -80,6 +80,11 @@ export const tr: TranslationKeys = {
     pipeline: "İş akışı",
     unknownTool: "İş",
     viewAll: "Tüm işleri gör",
+    openInTool: "{tool} aracında aç",
+    openToolAction: "Araçta aç",
+    restoreFailed: "Bu iş yeniden açılamadı. Dosyalarının süresi dolmuş olabilir.",
+    restoredWithoutInput:
+      "Orijinal girdi artık kullanılamıyor. Yeniden çalıştırmak için yeni bir dosya bırakın.",
   },
 
   jobsHistory: {

@@ -78,6 +78,11 @@ export const sv: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Jobb",
     viewAll: "Visa alla jobb",
+    openInTool: "Öppna i {tool}",
+    openToolAction: "Öppna i verktyget",
+    restoreFailed: "Det gick inte att öppna jobbet igen. Filerna kan ha löpt ut.",
+    restoredWithoutInput:
+      "Originalfilen är inte längre tillgänglig. Släpp en ny fil för att köra igen.",
   },
 
   jobsHistory: {

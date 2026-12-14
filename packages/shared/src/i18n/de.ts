@@ -80,6 +80,12 @@ export const de: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Job",
     viewAll: "Alle Jobs ansehen",
+    openInTool: "In {tool} öffnen",
+    openToolAction: "Im Werkzeug öffnen",
+    restoreFailed:
+      "Dieser Job konnte nicht wieder geöffnet werden. Die Dateien sind eventuell abgelaufen.",
+    restoredWithoutInput:
+      "Die Eingabedatei ist nicht mehr verfügbar. Neue Datei ablegen, um erneut zu starten.",
   },
 
   jobsHistory: {

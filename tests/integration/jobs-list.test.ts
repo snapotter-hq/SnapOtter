@@ -2,6 +2,7 @@ import { like, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "../../apps/api/src/db/index.js";
 import { getMaxAgeMs } from "../../apps/api/src/lib/cleanup.js";
+import { deletePrefix, putObject } from "../../apps/api/src/lib/object-storage.js";
 import { buildTestApp, createUserAndLogin, loginAsAdmin, type TestApp } from "./test-server.js";
 
 const PREFIX = "tray-";
@@ -534,5 +535,169 @@ describe("GET /api/v1/jobs history view", () => {
     const body = JSON.parse((await list(alice.token, "?includeExpired=true")).body);
     expect(body.retentionHours).toBe(Math.round(maxAgeMs / 3_600_000));
     expect(body.toolIds).toEqual(["resize"]);
+  });
+});
+
+describe("GET /api/v1/jobs/:jobId/restore and inputs", () => {
+  const createdPrefixes: string[] = [];
+
+  afterEach(async () => {
+    while (createdPrefixes.length > 0) {
+      const prefix = createdPrefixes.pop();
+      if (prefix) await deletePrefix(prefix).catch(() => {});
+    }
+  });
+
+  it("returns settings, input references, and result for an owned job and streams the upload", async () => {
+    const jobId = "tray-restore-resize";
+    const uploadKey = `uploads/${jobId}/sample.png`;
+    const sampleBytes = Buffer.from("fake-png-bytes");
+    await putObject(uploadKey, sampleBytes);
+    createdPrefixes.push(`uploads/${jobId}/`);
+
+    await insertJob({
+      id: jobId,
+      userId: alice.userId,
+      toolId: "resize",
+      type: "tool",
+      status: "completed",
+      settings: { width: 120, fit: "contain", clientJobId: "client-1" },
+      inputRefs: [uploadKey],
+      progress: {
+        percent: 100,
+        result: {
+          downloadUrl: `/api/v1/download/${jobId}/sample_resized.png`,
+          originalSize: sampleBytes.length,
+          processedSize: 8,
+          savedFileId: "lib-123",
+          warnings: ["Aspect ratio preserved"],
+        },
+      },
+      completedAt: minutesAgo(1),
+    });
+
+    const restoreRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/restore`,
+      headers: { authorization: `Bearer ${alice.token}` },
+    });
+    expect(restoreRes.statusCode).toBe(200);
+    const body = JSON.parse(restoreRes.body);
+    expect(body).toMatchObject({
+      jobId,
+      toolId: "resize",
+      swept: false,
+      settings: { width: 120, fit: "contain" },
+      inputs: [
+        {
+          index: 0,
+          filename: "sample.png",
+          url: `/api/v1/jobs/${jobId}/inputs/0`,
+          size: sampleBytes.length,
+        },
+      ],
+      result: {
+        downloadUrl: `/api/v1/download/${jobId}/sample_resized.png`,
+        originalSize: sampleBytes.length,
+        processedSize: 8,
+        savedFileId: "lib-123",
+        warnings: ["Aspect ratio preserved"],
+      },
+    });
+    expect(body.settings).not.toHaveProperty("clientJobId");
+
+    const inputRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/inputs/0`,
+      headers: { authorization: `Bearer ${alice.token}` },
+    });
+    expect(inputRes.statusCode).toBe(200);
+    expect(inputRes.rawPayload).toEqual(sampleBytes);
+
+    const foreignRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/restore`,
+      headers: { authorization: `Bearer ${bob.token}` },
+    });
+    expect(foreignRes.statusCode).toBe(404);
+
+    const foreignInputRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/inputs/0`,
+      headers: { authorization: `Bearer ${bob.token}` },
+    });
+    expect(foreignInputRes.statusCode).toBe(404);
+
+    const adminRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/inputs/0`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(adminRes.statusCode).toBe(200);
+  });
+
+  it("loads ordered pipeline steps and strips redacted password placeholders", async () => {
+    const pipeId = "tray-restore-pipe";
+    await insertJob({
+      id: pipeId,
+      userId: alice.userId,
+      toolId: "pipeline",
+      type: "pipeline",
+      status: "completed",
+      settings: { stepCount: 2, clientJobId: "c-pipe" },
+      progress: {
+        percent: 100,
+        result: { downloadUrl: `/api/v1/download/${pipeId}/out.png`, steps: [] },
+      },
+      completedAt: minutesAgo(1),
+    });
+    await insertJob({
+      id: `${pipeId}-s0`,
+      userId: alice.userId,
+      toolId: "resize",
+      type: "pipeline-step",
+      status: "completed",
+      settings: { width: 80 },
+      completedAt: minutesAgo(1),
+    });
+    await insertJob({
+      id: `${pipeId}-s1`,
+      userId: alice.userId,
+      toolId: "compress",
+      type: "pipeline-step",
+      status: "completed",
+      settings: { mode: "quality", quality: 70 },
+      completedAt: minutesAgo(1),
+    });
+
+    const pipeRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${pipeId}/restore`,
+      headers: { authorization: `Bearer ${alice.token}` },
+    });
+    expect(pipeRes.statusCode).toBe(200);
+    expect(JSON.parse(pipeRes.body).pipelineSteps).toEqual([
+      { toolId: "resize", settings: { width: 80 } },
+      { toolId: "compress", settings: { mode: "quality", quality: 70 } },
+    ]);
+
+    const secretId = "tray-restore-protect";
+    await insertJob({
+      id: secretId,
+      userId: alice.userId,
+      toolId: "protect-pdf",
+      type: "tool",
+      status: "completed",
+      settings: { userPassword: "<redacted>", allowPrint: true },
+      progress: { percent: 100, result: { downloadUrl: `/api/v1/download/${secretId}/out.pdf` } },
+      completedAt: minutesAgo(1),
+    });
+    const secretRes = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${secretId}/restore`,
+      headers: { authorization: `Bearer ${alice.token}` },
+    });
+    expect(secretRes.statusCode).toBe(200);
+    expect(JSON.parse(secretRes.body).settings).toEqual({ allowPrint: true });
   });
 });

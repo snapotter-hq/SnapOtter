@@ -80,6 +80,11 @@ export const ru: TranslationKeys = {
     pipeline: "Конвейер",
     unknownTool: "Задача",
     viewAll: "Все задачи",
+    openInTool: "Открыть в: {tool}",
+    openToolAction: "Открыть в инструменте",
+    restoreFailed: "Не удалось повторно открыть эту задачу. Срок хранения файлов мог истечь.",
+    restoredWithoutInput:
+      "Исходный файл больше недоступен. Добавьте новый файл, чтобы запустить снова.",
   },
 
   jobsHistory: {

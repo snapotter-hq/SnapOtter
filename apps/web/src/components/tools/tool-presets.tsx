@@ -33,6 +33,12 @@ import {
   updateToolPreset,
 } from "@/lib/tool-presets";
 
+export interface RestoredToolSettings {
+  key: string;
+  toolId: string;
+  settings: Record<string, unknown>;
+}
+
 interface ToolPresetBridge {
   toolId: string;
   settings: Record<string, unknown>;
@@ -47,12 +53,30 @@ interface ToolPresetContextValue {
 
 const ToolPresetContext = createContext<ToolPresetContextValue | null>(null);
 
-export function ToolPresetProvider({ children }: { children: React.ReactNode }) {
+export function ToolPresetProvider({
+  children,
+  restoredSettings,
+}: {
+  children: React.ReactNode;
+  restoredSettings?: RestoredToolSettings | null;
+}) {
   const [bridge, setBridge] = useState<ToolPresetBridge | null>(null);
+  const appliedKeyRef = useRef<string | null>(null);
   const publish = useCallback((next: ToolPresetBridge) => setBridge(next), []);
   const clear = useCallback((toolId: string) => {
     setBridge((current) => (current?.toolId === toolId ? null : current));
   }, []);
+
+  useEffect(() => {
+    if (!bridge || !restoredSettings) return;
+    if (bridge.toolId !== restoredSettings.toolId) return;
+    if (appliedKeyRef.current === restoredSettings.key) return;
+    appliedKeyRef.current = restoredSettings.key;
+    if (Object.keys(restoredSettings.settings).length > 0) {
+      bridge.apply(restoredSettings.settings);
+    }
+  }, [bridge, restoredSettings]);
+
   const value = useMemo(() => ({ bridge, publish, clear }), [bridge, publish, clear]);
   return <ToolPresetContext.Provider value={value}>{children}</ToolPresetContext.Provider>;
 }

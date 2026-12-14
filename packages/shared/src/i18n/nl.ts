@@ -80,6 +80,11 @@ export const nl: TranslationKeys = {
     pipeline: "Pijplijn",
     unknownTool: "Taak",
     viewAll: "Alle taken bekijken",
+    openInTool: "Openen in {tool}",
+    openToolAction: "Openen in tool",
+    restoreFailed: "Kan deze taak niet opnieuw openen. De bestanden zijn mogelijk verlopen.",
+    restoredWithoutInput:
+      "Origineel bestand is niet meer beschikbaar. Sleep een nieuw bestand om opnieuw uit te voeren.",
   },
 
   jobsHistory: {

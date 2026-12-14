@@ -78,6 +78,10 @@ export const ar: TranslationKeys = {
     pipeline: "مسار المعالجة",
     unknownTool: "مهمة",
     viewAll: "عرض كل المهام",
+    openInTool: "فتح في {tool}",
+    openToolAction: "فتح في الأداة",
+    restoreFailed: "تعذرت إعادة فتح هذه المهمة. ربما انتهت صلاحية ملفاتها.",
+    restoredWithoutInput: "الملف الأصلي لم يعد متاحًا. أفلت ملفًا جديدًا للتشغيل مجددًا.",
   },
 
   jobsHistory: {

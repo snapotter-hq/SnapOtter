@@ -80,6 +80,11 @@ export const it: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Attività",
     viewAll: "Vedi tutte le attività",
+    openInTool: "Apri in {tool}",
+    openToolAction: "Apri nello strumento",
+    restoreFailed: "Impossibile riaprire questa attività. I file potrebbero essere scaduti.",
+    restoredWithoutInput:
+      "Il file originale non è più disponibile. Trascina un nuovo file per eseguire di nuovo.",
   },
 
   jobsHistory: {

@@ -79,6 +79,11 @@ export const pl: TranslationKeys = {
     pipeline: "Potok",
     unknownTool: "Zadanie",
     viewAll: "Zobacz wszystkie zadania",
+    openInTool: "Otwórz w: {tool}",
+    openToolAction: "Otwórz w narzędziu",
+    restoreFailed: "Nie udało się ponownie otworzyć tego zadania. Pliki mogły wygasnąć.",
+    restoredWithoutInput:
+      "Oryginalny plik nie jest już dostępny. Upuść nowy plik, aby uruchomić ponownie.",
   },
 
   jobsHistory: {

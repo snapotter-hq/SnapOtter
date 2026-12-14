@@ -79,6 +79,11 @@ export const ptBR: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tarefa",
     viewAll: "Ver todas as tarefas",
+    openInTool: "Abrir em {tool}",
+    openToolAction: "Abrir na ferramenta",
+    restoreFailed: "Não foi possível reabrir esta tarefa. Os arquivos podem ter expirado.",
+    restoredWithoutInput:
+      "O arquivo original não está mais disponível. Solte um novo arquivo para executar novamente.",
   },
 
   jobsHistory: {

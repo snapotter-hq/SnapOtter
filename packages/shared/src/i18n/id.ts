@@ -79,6 +79,11 @@ export const id: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tugas",
     viewAll: "Lihat semua tugas",
+    openInTool: "Buka di {tool}",
+    openToolAction: "Buka di alat",
+    restoreFailed: "Tidak dapat membuka kembali tugas ini. File-nya mungkin sudah kedaluwarsa.",
+    restoredWithoutInput:
+      "Input asli tidak lagi tersedia. Letakkan file baru untuk menjalankan lagi.",
   },
 
   jobsHistory: {

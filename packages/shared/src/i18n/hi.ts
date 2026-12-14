@@ -78,6 +78,10 @@ export const hi: TranslationKeys = {
     pipeline: "पाइपलाइन",
     unknownTool: "काम",
     viewAll: "सभी काम देखें",
+    openInTool: "{tool} में खोलें",
+    openToolAction: "टूल में खोलें",
+    restoreFailed: "यह काम फिर से नहीं खोला जा सका। इसकी फ़ाइलें शायद समाप्त हो चुकी हैं।",
+    restoredWithoutInput: "मूल इनपुट अब उपलब्ध नहीं है। फिर से चलाने के लिए नई फ़ाइल डालें।",
   },
 
   jobsHistory: {

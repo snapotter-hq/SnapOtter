@@ -150,6 +150,8 @@ interface ReviewPanelProps {
   savedLibraryFileId?: string | null;
   /** Non-fatal notices the tool attached to this result, one per line (#5699). */
   warnings?: string[] | null;
+  /** True when loaded from job history (#138), so ReviewPanel owns the download. */
+  restoredFromJob?: boolean;
 }
 
 export function ReviewPanel({
@@ -166,6 +168,7 @@ export function ReviewPanel({
   failedCount,
   savedLibraryFileId,
   warnings,
+  restoredFromJob,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
   const { libraryEnabled, sharingEnabled } = useAuth();
@@ -278,7 +281,8 @@ export function ReviewPanel({
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
-  const settingsOwnsDownload = SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch;
+  const settingsOwnsDownload =
+    SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch && !restoredFromJob;
   const copyMode = clipboardImageMode(fileType);
   // Copy is only meaningful for one image: batch results and multi-file ZIPs
   // have no single image, and non-image or non-decodable formats would need a

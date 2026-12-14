@@ -131,8 +131,25 @@ export interface FileEntry {
    */
   errorCode?: string | null;
   serverFileId?: string;
+  /** True when loaded by reopening an operation from Jobs history (#138). */
+  restoredFromJob?: boolean;
+  /** True when the original input was already reclaimed (e.g. batch ZIP). */
+  restoredWithoutInput?: boolean;
   modality: Modality;
   previewKind: PreviewKind;
+}
+
+export interface RestoredJobEntryInput {
+  file: File;
+  processedUrl?: string | null;
+  processedPreviewUrl?: string | null;
+  processedFilename?: string | null;
+  originalSize?: number | null;
+  processedSize?: number | null;
+  resultNotes?: ResultNotes | null;
+  status?: FileEntry["status"];
+  error?: string | null;
+  restoredWithoutInput?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -167,7 +184,7 @@ function createEntry(file: File): FileEntry {
 
 function revokeEntries(entries: FileEntry[]): void {
   for (const entry of entries) {
-    URL.revokeObjectURL(entry.blobUrl);
+    if (entry.blobUrl) URL.revokeObjectURL(entry.blobUrl);
     if (entry.processedUrl) URL.revokeObjectURL(entry.processedUrl);
     if (entry.processedPreviewUrl) URL.revokeObjectURL(entry.processedPreviewUrl);
   }
@@ -315,6 +332,7 @@ interface FileState {
 
   // Actions
   setFiles: (files: File[]) => void;
+  restoreJobEntries: (items: RestoredJobEntryInput[], savedLibraryFileId?: string | null) => void;
   addFiles: (files: File[]) => void;
   removeFile: (index: number) => void;
   reorderFiles: (from: number, to: number) => void;
@@ -409,6 +427,76 @@ export const useFileStore = create<FileState>((set, get) => ({
     // Async: decode HEIC/HEIF files for browser preview
     for (const entry of entries) {
       if (needsServerPreview(entry.file)) loadServerPreview(entry.id, entry.file, get, set);
+    }
+  },
+
+  restoreJobEntries: (items, savedLibraryFileId = null) => {
+    revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
+    const entries: FileEntry[] = items.map((item) => {
+      const withoutInput = Boolean(item.restoredWithoutInput);
+      const base = withoutInput
+        ? (() => {
+            const modality = detectModalityFromMime(item.file.type);
+            return {
+              id: `entry-${++nextEntryId}`,
+              file: item.file,
+              blobUrl: "",
+              previewLoading: false,
+              processedUrl: null,
+              processedPreviewUrl: null,
+              processedFilename: null,
+              processedSize: null,
+              resultNotes: null,
+              originalSize: item.file.size,
+              originalWidth: null,
+              originalHeight: null,
+              status: "pending" as const,
+              claimed: false,
+              error: null,
+              serverFileId: undefined,
+              modality,
+              previewKind: previewKindFor(modality),
+            };
+          })()
+        : createEntry(item.file);
+      return {
+        ...base,
+        processedUrl: item.processedUrl ?? null,
+        processedPreviewUrl: item.processedPreviewUrl ?? null,
+        processedFilename: item.processedFilename ?? null,
+        processedSize: item.processedSize ?? null,
+        originalSize: item.originalSize ?? item.file.size,
+        resultNotes: item.resultNotes ?? null,
+        status: item.status ?? (item.processedUrl ? "completed" : "pending"),
+        claimed: true,
+        error: item.error ?? null,
+        restoredFromJob: true,
+        restoredWithoutInput: withoutInput,
+      };
+    });
+    set({
+      entries,
+      selectedIndex: 0,
+      processing: false,
+      error: null,
+      errorCode: null,
+      activeJobId: null,
+      cancelCurrentJob: null,
+      promotionStack: [],
+      workingImageCarried: false,
+      batchZipBlob: null,
+      batchZipFilename: null,
+      batchZipClaimed: false,
+      librarySaveMode: "new",
+      lastSavedLibraryFileId: savedLibraryFileId ?? null,
+      files: deriveFiles(entries),
+      ...deriveSelected(entries, 0),
+    });
+    for (const entry of entries) {
+      if (!entry.restoredWithoutInput && needsServerPreview(entry.file)) {
+        loadServerPreview(entry.id, entry.file, get, set);
+      }
     }
   },
 
@@ -540,7 +628,10 @@ export const useFileStore = create<FileState>((set, get) => ({
     const entries = [...get().entries];
     if (!entries[index]) return;
     // Enforces the claim invariant; see the `claimed` field on FileEntry.
-    const claimReset = "processedUrl" in patch ? { claimed: false } : null;
+    const claimReset =
+      "processedUrl" in patch
+        ? { claimed: false, restoredFromJob: false, restoredWithoutInput: false }
+        : null;
     // Same shape for the error's category and code; see `errorCategory` and
     // `errorCode` on FileEntry. A re-run must not inherit the last failure's.
     const categoryReset =
@@ -625,6 +716,8 @@ export const useFileStore = create<FileState>((set, get) => ({
         processedFilename: null,
         status: "completed",
         claimed: false,
+        restoredFromJob: false,
+        restoredWithoutInput: false,
       };
     } else {
       updated[selectedIndex] = {
@@ -636,6 +729,8 @@ export const useFileStore = create<FileState>((set, get) => ({
         resultNotes: null,
         status: "pending",
         claimed: false,
+        restoredFromJob: false,
+        restoredWithoutInput: false,
       };
     }
     set({ entries: updated, ...deriveSelected(updated, selectedIndex) });
@@ -679,6 +774,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       originalHeight: null,
       status: "pending",
       claimed: false,
+      restoredFromJob: false,
+      restoredWithoutInput: false,
       error: null,
       errorCategory: null,
       errorCode: null,
@@ -723,7 +820,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       return;
     }
     const current = entries[index];
-    URL.revokeObjectURL(current.blobUrl);
+    if (current.blobUrl) URL.revokeObjectURL(current.blobUrl);
     if (current.processedUrl) URL.revokeObjectURL(current.processedUrl);
     if (current.processedPreviewUrl) URL.revokeObjectURL(current.processedPreviewUrl);
     const updated = [...entries];
@@ -759,6 +856,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       resultNotes: null,
       status: "pending" as const,
       claimed: false,
+      restoredFromJob: false,
+      restoredWithoutInput: false,
       error: null,
       errorCategory: null,
       errorCode: null,
