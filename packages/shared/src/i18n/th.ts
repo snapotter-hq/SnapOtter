@@ -78,6 +78,10 @@ export const th: TranslationKeys = {
     pipeline: "ไปป์ไลน์",
     unknownTool: "งาน",
     viewAll: "ดูงานทั้งหมด",
+    openInTool: "เปิดใน {tool}",
+    openToolAction: "เปิดในเครื่องมือ",
+    restoreFailed: "ไม่สามารถเปิดงานนี้ซ้ำได้ ไฟล์อาจหมดอายุแล้ว",
+    restoredWithoutInput: "ไม่มีไฟล์ต้นฉบับอยู่แล้ว วางไฟล์ใหม่เพื่อรันอีกครั้ง",
   },
 
   jobsHistory: {

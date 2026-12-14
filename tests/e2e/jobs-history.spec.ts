@@ -10,13 +10,16 @@ test.describe("job history page", () => {
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.locator("[data-download-button]").first()).toBeVisible({ timeout: 15_000 });
+    const downloadHref = await page.getByTestId("resize-download").getAttribute("href");
+    const jobId = downloadHref?.match(/\/api\/v1\/download\/([^/]+)\//)?.[1];
+    expect(jobId).toBeTruthy();
 
     await page.goto("/jobs");
     await expect(page.getByRole("heading", { name: "Job history" })).toBeVisible();
 
-    const row = page.getByTestId("job-history-row").first();
-    await expect(row).toContainText("Resize Image");
-    const download = row.getByTestId("job-history-download");
+    const download = page
+      .locator(`[data-testid="job-history-download"][href*="/${jobId}/"]`)
+      .first();
     const downloadPromise = page.waitForEvent("download");
     await download.click();
     expect((await downloadPromise).suggestedFilename()).toBeTruthy();
@@ -32,5 +35,28 @@ test.describe("job history page", () => {
     await page.getByRole("link", { name: "Jobs", exact: true }).click();
     await expect(page).toHaveURL(/\/jobs$/);
     await expect(page.getByTestId("jobs-history-status-filter")).toBeVisible();
+  });
+
+  test("clicking a history row reopens the tool with the restored operation", async ({ page }) => {
+    await page.goto("/image/resize");
+    await uploadTestImage(page);
+    await page.locator("#resize-width").fill("48");
+    await page.getByRole("button", { name: "Resize" }).click();
+    await waitForProcessing(page);
+    await expect(page.locator("[data-download-button]").first()).toBeVisible({ timeout: 15_000 });
+    const downloadHref = await page.getByTestId("resize-download").getAttribute("href");
+    const jobId = downloadHref?.match(/\/api\/v1\/download\/([^/]+)\//)?.[1];
+    expect(jobId).toBeTruthy();
+
+    await page.goto("/jobs");
+    const openLink = page
+      .locator(`[data-testid="job-history-open"][href*="jobId=${jobId}"]`)
+      .first();
+    await expect(openLink).toContainText("Resize Image");
+    await openLink.click();
+
+    await expect(page).toHaveURL(/\/image\/resize$/);
+    await expect(page.locator("#resize-width")).toHaveValue("48", { timeout: 15_000 });
+    await expect(page.locator("[data-download-button]").first()).toBeVisible({ timeout: 15_000 });
   });
 });

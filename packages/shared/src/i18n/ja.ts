@@ -79,6 +79,12 @@ export const ja: TranslationKeys = {
     pipeline: "パイプライン",
     unknownTool: "ジョブ",
     viewAll: "すべてのジョブを表示",
+    openInTool: "{tool}で開く",
+    openToolAction: "ツールで開く",
+    restoreFailed:
+      "このジョブを再度開けませんでした。ファイルの有効期限が切れている可能性があります。",
+    restoredWithoutInput:
+      "元の入力ファイルは利用できなくなりました。再実行するには新しいファイルをドロップしてください。",
   },
 
   jobsHistory: {

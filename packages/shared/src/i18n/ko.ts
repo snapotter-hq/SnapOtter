@@ -78,6 +78,10 @@ export const ko: TranslationKeys = {
     pipeline: "파이프라인",
     unknownTool: "작업",
     viewAll: "모든 작업 보기",
+    openInTool: "{tool}에서 열기",
+    openToolAction: "도구에서 열기",
+    restoreFailed: "이 작업을 다시 열 수 없습니다. 파일이 만료되었을 수 있습니다.",
+    restoredWithoutInput: "원본 입력 파일이 더 이상 없습니다. 다시 실행하려면 새 파일을 놓으세요.",
   },
 
   jobsHistory: {

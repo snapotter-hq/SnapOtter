@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 import { BeforeAfterSlider } from "@/components/common/before-after-slider";
 import { BottomSheet } from "@/components/common/bottom-sheet";
 import { Dropzone } from "@/components/common/dropzone";
@@ -47,7 +48,11 @@ import { EraserCanvas } from "@/components/tools/eraser-canvas";
 import type { PreviewTransform } from "@/components/tools/rotate-settings";
 import { SignCanvas, type SignCanvasRef } from "@/components/tools/sign-canvas";
 import { TextOverlayCanvas } from "@/components/tools/text-overlay-canvas";
-import { ToolPresetProvider, ToolPresetsBar } from "@/components/tools/tool-presets";
+import {
+  type RestoredToolSettings,
+  ToolPresetProvider,
+  ToolPresetsBar,
+} from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useIntakeGuard } from "@/hooks/use-intake-guard";
@@ -64,6 +69,7 @@ import { ICON_MAP } from "@/lib/icon-map";
 import { showUnsupportedFileType } from "@/lib/intake-notice";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
+import { restoreJob } from "@/lib/restore-job";
 import { playerDownloadClaim, shouldShowConversionCard, videoAreaView } from "@/lib/result-display";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
@@ -301,11 +307,15 @@ const TOOL_STORE_RESETS: ReadonlyArray<() => void> = [
 function ToolPageStoreReset({
   toolId,
   fromLibrary,
+  restoringJob,
   resetToolIdRef,
+  restoreAbortRef,
 }: {
   toolId: string | undefined;
   fromLibrary: boolean;
+  restoringJob: boolean;
   resetToolIdRef: React.RefObject<string | undefined>;
+  restoreAbortRef: React.RefObject<AbortController | null>;
 }) {
   const probeRef = useRef<HTMLSpanElement | null>(null);
   const latestToolIdRef = useRef<string | undefined>(toolId);
@@ -319,10 +329,12 @@ function ToolPageStoreReset({
     if (setupToolIdRef.current !== toolId) {
       setupToolIdRef.current = toolId;
       // A committed result follows the person to a compatible tool; anything
-      // else is a fresh tool page (#784).
+      // else is a fresh tool page (#784). When reopening a historical job
+      // (?jobId=), start clean rather than carrying another tool's image.
       const store = useFileStore.getState();
       const carry =
         !fromLibrary &&
+        !restoringJob &&
         canCarryWorkingImage({
           entries: store.entries,
           promotedEntryIds: store.promotionStack.map((step) => step.entryId),
@@ -350,6 +362,8 @@ function ToolPageStoreReset({
     return () => {
       if (probeRef.current?.isConnected && latestToolIdRef.current === toolId) return;
       setupToolIdRef.current = undefined;
+      restoreAbortRef.current?.abort();
+      restoreAbortRef.current = null;
       const teardownError = runEndWrites([() => useFileStore.getState().stopRuns()]);
       if (teardownError) {
         reportRunEndFailure(
@@ -443,16 +457,23 @@ export function ToolPage() {
   const { toolId } = useParams<{ toolId: string }>();
   const location = useLocation();
   const fromLibrary = Boolean((location.state as { fromLibrary?: boolean } | null)?.fromLibrary);
+  const restoringJobFromSearch = useMemo(
+    () => new URLSearchParams(location.search).has("jobId"),
+    [location.search],
+  );
   const resetToolIdRef = useRef<string | undefined>(undefined);
+  const restoreAbortRef = useRef<AbortController | null>(null);
 
   return (
     <>
       <ToolPageStoreReset
         toolId={toolId}
         fromLibrary={fromLibrary}
+        restoringJob={restoringJobFromSearch}
         resetToolIdRef={resetToolIdRef}
+        restoreAbortRef={restoreAbortRef}
       />
-      <ToolPageContent resetToolIdRef={resetToolIdRef} />
+      <ToolPageContent resetToolIdRef={resetToolIdRef} restoreAbortRef={restoreAbortRef} />
       <ToolPageUnmountReset resetToolIdRef={resetToolIdRef} />
     </>
   );
@@ -460,12 +481,15 @@ export function ToolPage() {
 
 function ToolPageContent({
   resetToolIdRef,
+  restoreAbortRef,
 }: {
   resetToolIdRef: React.RefObject<string | undefined>;
+  restoreAbortRef: React.RefObject<AbortController | null>;
 }) {
   const { t } = useTranslation();
   const { section, toolId } = useParams<{ section: string; toolId: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const tool = useMemo(
     () => TOOLS.find((t) => t.id === toolId && t.route === `/${section}/${toolId}`),
     [section, toolId],
@@ -756,6 +780,10 @@ function ToolPageContent({
   const hasBatchUi = hasMultiple && !docCanvas;
 
   const fromLibrary = Boolean((location.state as { fromLibrary?: boolean } | null)?.fromLibrary);
+  const [restoringJob, setRestoringJob] = useState(false);
+  const [restoredSettings, setRestoredSettings] = useState<RestoredToolSettings | null>(null);
+  const handledJobIdRef = useRef<string | null>(null);
+  const restoreSeqRef = useRef(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolId triggers intentional reset on tool navigation
   useEffect(() => {
@@ -774,7 +802,61 @@ function ToolPageContent({
     setSignStaleEntryId(null);
     setMobileSettingsOpen(false);
     setBulkModalToolId(null);
+    setRestoringJob(false);
+    setRestoredSettings(null);
+    handledJobIdRef.current = null;
   }, [toolId]);
+
+  useEffect(() => {
+    const requestedJobId = new URLSearchParams(location.search).get("jobId");
+    if (!requestedJobId) {
+      handledJobIdRef.current = null;
+      return;
+    }
+    if (!tool || handledJobIdRef.current === requestedJobId) return;
+    handledJobIdRef.current = requestedJobId;
+    const seq = ++restoreSeqRef.current;
+
+    restoreAbortRef.current?.abort();
+    const controller = new AbortController();
+    restoreAbortRef.current = controller;
+
+    setRestoringJob(true);
+    setRestoredSettings(null);
+    navigate(location.pathname, { replace: true, state: { fromLibrary: true } });
+
+    const expectedToolIds =
+      tool.id === "resize" ? new Set(["resize", "content-aware-resize"]) : new Set([tool.id]);
+
+    void (async () => {
+      try {
+        const outcome = await restoreJob(requestedJobId, expectedToolIds, controller.signal);
+        if (controller.signal.aborted || seq !== restoreSeqRef.current) return;
+        if (outcome.status === "aborted") return;
+        if (outcome.status === "mismatch") {
+          toast.error(t.jobsTray.restoreFailed);
+          return;
+        }
+        if (Object.keys(outcome.settings).length > 0) {
+          setRestoredSettings({
+            key: requestedJobId,
+            toolId: tool.id,
+            settings: outcome.settings,
+          });
+        }
+        if (outcome.swept && !outcome.hasFiles) {
+          toast.error(t.jobsHistory.resultDeleted);
+        }
+      } catch {
+        if (controller.signal.aborted || seq !== restoreSeqRef.current) return;
+        toast.error(t.jobsTray.restoreFailed);
+      } finally {
+        if (!controller.signal.aborted && seq === restoreSeqRef.current) {
+          setRestoringJob(false);
+        }
+      }
+    })();
+  }, [location.pathname, location.search, navigate, restoreAbortRef, t, tool]);
 
   const toolAccept = registryEntry?.accept ?? (tool?.acceptedInputs?.join(",") || undefined);
   const acceptsAnyFile = !registryEntry?.accept && tool?.acceptedInputs?.length === 0;
@@ -813,29 +895,43 @@ function ToolPageContent({
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
 
+  const cancelPendingRestore = useCallback(() => {
+    restoreSeqRef.current += 1;
+    restoreAbortRef.current?.abort();
+    restoreAbortRef.current = null;
+    setRestoringJob(false);
+  }, [restoreAbortRef]);
+
   const handleFiles = useCallback(
     (newFiles: File[]) => {
       if (!allowIntakeRef.current()) return;
+      cancelPendingRestore();
       setEraserSliderInitPos(null);
       reset();
       setFiles(newFiles);
     },
-    [setFiles, reset],
+    [cancelPendingRestore, setFiles, reset],
   );
 
   const handleUrlImport = useCallback(
     (file: File) => {
       if (!allowIntakeRef.current()) return false;
+      cancelPendingRestore();
       addFiles([file]);
     },
-    [addFiles],
+    [cancelPendingRestore, addFiles],
   );
 
   const handleUndo = useCallback(() => {
     if (!allowIntake()) return;
+    if (useFileStore.getState().currentEntry?.restoredWithoutInput) {
+      reset();
+      setEraserSliderInitPos(null);
+      return;
+    }
     undoProcessing();
     setEraserSliderInitPos(null);
-  }, [allowIntake, undoProcessing]);
+  }, [allowIntake, reset, undoProcessing]);
 
   // One promoted result per entry can be undone; the stack holds every pass.
   const canUndoPromotion = currentEntry
@@ -851,16 +947,20 @@ function ToolPageContent({
 
   const startOver = useCallback(() => {
     if (!allowIntake()) return;
+    cancelPendingRestore();
+    setRestoredSettings(null);
     reset();
-  }, [allowIntake, reset]);
+  }, [allowIntake, cancelPendingRestore, reset]);
 
   const handleClearAll = useCallback(() => {
     if (!allowIntake()) return;
+    cancelPendingRestore();
+    setRestoredSettings(null);
     reset();
     usePassportPhotoStore.getState().reset();
     useDuplicateStore.getState().reset();
     useSplitStore.getState().reset();
-  }, [allowIntake, reset]);
+  }, [allowIntake, cancelPendingRestore, reset]);
 
   // Same guard as Clear all: a run in flight keeps its file set (#4836).
   const handleRemoveFile = useCallback(
@@ -1226,21 +1326,27 @@ function ToolPageContent({
       </div>
     );
 
+    const restoredWithoutInput = Boolean(currentEntry?.restoredWithoutInput);
+    const restoredCustomResult = Boolean(currentEntry?.restoredFromJob && toolId !== "ocr-pdf");
+    const restoredArchive =
+      restoredWithoutInput && processedFileName.toLowerCase().endsWith(".zip");
+
     // A processed result with no renderable preview must not fall back to the
     // original: the branches below (including media-player and document when a
     // large batch skipped ZIP extraction) would otherwise show the untouched
     // original under the processed filename and size (#746, #1240, #2449).
     if (
       !liveComparisonOverride &&
-      shouldShowConversionCard({
-        hasProcessed: resultOwnsImageArea,
-        isProcessedPreviewable,
-        processedUrl,
-        processedPreviewUrl,
-        originalBlobUrl,
-        displayMode,
-        hasImageWrapperStyle: imageWrapperStyle != null,
-      })
+      (restoredArchive ||
+        shouldShowConversionCard({
+          hasProcessed: resultOwnsImageArea,
+          isProcessedPreviewable,
+          processedUrl,
+          processedPreviewUrl,
+          originalBlobUrl,
+          displayMode: restoredCustomResult ? "no-comparison" : displayMode,
+          hasImageWrapperStyle: imageWrapperStyle != null,
+        }))
     ) {
       return conversionCompleteCard;
     }
@@ -1402,7 +1508,7 @@ function ToolPageContent({
     }
 
     // Custom results panel (find-duplicates, etc.)
-    if (displayMode === "custom-results" && registryEntry?.ResultsPanel) {
+    if (displayMode === "custom-results" && registryEntry?.ResultsPanel && !restoredCustomResult) {
       if (!hasFile)
         return (
           <Dropzone
@@ -1504,7 +1610,12 @@ function ToolPageContent({
       );
     }
 
-    if (displayMode === "interactive-split" && hasFile && originalBlobUrl) {
+    if (
+      displayMode === "interactive-split" &&
+      hasFile &&
+      originalBlobUrl &&
+      !restoredCustomResult
+    ) {
       if (registryEntry?.ResultsPanel) {
         const Panel = registryEntry.ResultsPanel;
         return (
@@ -1515,6 +1626,17 @@ function ToolPageContent({
           </Suspense>
         );
       }
+    }
+
+    if (resultOwnsImageArea && restoredWithoutInput) {
+      return (
+        <ImageViewer
+          src={displayUrl}
+          filename={processedFileName}
+          fileSize={processedSize}
+          resultContext={{ toolId }}
+        />
+      );
     }
 
     if (
@@ -1763,15 +1885,21 @@ function ToolPageContent({
       <>
         {!isNoDropzone && !docCanvas && (
           <div className="space-y-2">
-            <FileSelectionInfo
-              files={files}
-              fileEntries={entries}
-              selectedIndex={selectedIndex}
-              onSelect={setSelectedIndex}
-              onRemove={handleRemoveFile}
-              onClear={handleClearAll}
-              onAddMore={handleAddMore}
-            />
+            {currentEntry?.restoredWithoutInput && entries.length === 1 ? (
+              <p className="text-xs text-muted-foreground italic">
+                {t.jobsTray.restoredWithoutInput}
+              </p>
+            ) : (
+              <FileSelectionInfo
+                files={files}
+                fileEntries={entries}
+                selectedIndex={selectedIndex}
+                onSelect={setSelectedIndex}
+                onRemove={handleRemoveFile}
+                onClear={handleClearAll}
+                onAddMore={handleAddMore}
+              />
+            )}
           </div>
         )}
 
@@ -1816,7 +1944,7 @@ function ToolPageContent({
           {canReorder && hasMultiple && (
             <p className="text-xs text-muted-foreground">{t.dropzone.reorderHint}</p>
           )}
-          <ToolPresetProvider>
+          <ToolPresetProvider restoredSettings={restoredSettings}>
             <ToolPresetsBar />
             <Suspense
               fallback={<div className="text-xs text-muted-foreground">{t.common.loading}</div>}
@@ -1849,25 +1977,29 @@ function ToolPageContent({
           </button>
         )}
 
-        {resultOwnsImageArea && (processedSize != null || batchTotal > 1) && (
-          <div className="animate-fade-in">
-            <ReviewPanel
-              filename={processedFileName}
-              fileSize={processedSize}
-              fileType={processedFileType}
-              originalSize={originalSize ?? 0}
-              downloadUrl={processedUrl}
-              onUndo={handleUndo}
-              onStartOver={startOver}
-              currentToolId={tool?.id ?? ""}
-              totalCount={batchTotal}
-              successCount={batchSuccess}
-              failedCount={batchFailed}
-              savedLibraryFileId={lastSavedLibraryFileId}
-              warnings={currentEntry?.resultNotes?.warnings ?? null}
-            />
-          </div>
-        )}
+        {resultOwnsImageArea &&
+          (processedSize != null ||
+            batchTotal > 1 ||
+            Boolean(currentEntry?.restoredFromJob && processedUrl)) && (
+            <div className="animate-fade-in">
+              <ReviewPanel
+                filename={processedFileName}
+                fileSize={processedSize}
+                fileType={processedFileType}
+                originalSize={originalSize ?? 0}
+                downloadUrl={processedUrl}
+                onUndo={handleUndo}
+                onStartOver={startOver}
+                currentToolId={tool?.id ?? ""}
+                totalCount={batchTotal}
+                successCount={batchSuccess}
+                failedCount={batchFailed}
+                savedLibraryFileId={lastSavedLibraryFileId}
+                warnings={currentEntry?.resultNotes?.warnings ?? null}
+                restoredFromJob={Boolean(currentEntry?.restoredFromJob)}
+              />
+            </div>
+          )}
       </>
     );
   }
@@ -1887,6 +2019,19 @@ function ToolPageContent({
       }}
     />
   ) : null;
+
+  // Restoring a reopened operation: hold the dropzone while its metadata and
+  // input file finish loading so the workspace doesn't flash empty first.
+  if (restoringJob && (!hasFile || isNoDropzone)) {
+    return (
+      <AppLayout breadcrumb={breadcrumb}>
+        <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground">
+          <Loader2 className="h-6 w-6 animate-spin" />
+          <span className="text-sm">{t.common.loading}</span>
+        </div>
+      </AppLayout>
+    );
+  }
 
   // Mobile layout: full-height image area with BottomSheet for settings
   if (isMobile) {

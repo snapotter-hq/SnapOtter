@@ -77,6 +77,10 @@ export const en = {
     pipeline: "Pipeline",
     unknownTool: "Job",
     viewAll: "View all jobs",
+    openInTool: "Open in {tool}",
+    openToolAction: "Open in tool",
+    restoreFailed: "Could not reopen this job. Its files may have expired.",
+    restoredWithoutInput: "Original input is no longer available. Drop a new file to run again.",
   },
 
   jobsHistory: {

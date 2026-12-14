@@ -1,13 +1,11 @@
-import { TOOLS } from "@snapotter/shared";
 import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { type JobsListRow, useJobsTray } from "@/hooks/use-jobs-tray";
-import { getToolName } from "@/lib/tool-i18n";
+import { format } from "@/lib/format";
+import { jobOpenTarget, jobToolDisplayName } from "@/lib/job-navigation";
 import { cn } from "@/lib/utils";
-
-const TOOL_NAMES = new Map(TOOLS.map((tool) => [tool.id, tool.name]));
 
 /** Hours until the result's retention deadline, rounded up to the next hour. */
 function hoursLeft(expiresAt: string | null): number | null {
@@ -120,6 +118,7 @@ export function JobsTray({ isDark }: { isDark: boolean }) {
                   key={job.jobId}
                   job={job}
                   isDark={isDark}
+                  onOpen={() => setOpen(false)}
                   onCancel={() => void cancelJob(job.jobId)}
                 />
               ))}
@@ -165,20 +164,18 @@ export function JobsTray({ isDark }: { isDark: boolean }) {
 function JobRow({
   job,
   isDark,
+  onOpen,
   onCancel,
 }: {
   job: JobsListRow;
   isDark: boolean;
+  onOpen: () => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const running = job.status === "queued" || job.status === "processing";
-  const toolName =
-    job.toolId === "pipeline"
-      ? t.jobsTray.pipeline
-      : job.toolId
-        ? getToolName(t, job.toolId, TOOL_NAMES.get(job.toolId) ?? t.jobsTray.unknownTool)
-        : t.jobsTray.unknownTool;
+  const toolName = jobToolDisplayName(t, job.toolId);
+  const openTarget = jobOpenTarget(job);
   const status = running
     ? job.status === "queued"
       ? t.jobsTray.statusQueued
@@ -187,6 +184,29 @@ function JobRow({
       ? t.jobsTray.statusCanceled
       : t.jobsTray.statusCompleted;
   const hours = running ? null : hoursLeft(job.expiresAt);
+  const openLabel = format(t.jobsTray.openInTool, { tool: toolName });
+
+  const infoContent = (
+    <>
+      <div
+        className={cn(
+          "truncate text-sm",
+          openTarget && "group-hover:underline",
+          isDark ? "text-[#e0e0e0]" : "text-foreground",
+        )}
+      >
+        {toolName}
+      </div>
+      <div className={cn("text-xs", isDark ? "text-[#aaa]" : "text-muted-foreground")}>
+        {status}
+        {running && ` ${job.progress.percent}%`}
+        {!running &&
+          hours !== null &&
+          ` · ${t.jobsTray.expiresIn.replace("{hours}", String(hours))}`}
+      </div>
+      {openTarget && <span className="sr-only"> ({t.jobsTray.openToolAction})</span>}
+    </>
+  );
 
   return (
     <li
@@ -196,18 +216,22 @@ function JobRow({
       )}
       data-testid="jobs-tray-row"
     >
-      <div className="min-w-0 flex-1">
-        <div className={cn("truncate text-sm", isDark ? "text-[#e0e0e0]" : "text-foreground")}>
-          {toolName}
-        </div>
-        <div className={cn("text-xs", isDark ? "text-[#aaa]" : "text-muted-foreground")}>
-          {status}
-          {running && ` ${job.progress.percent}%`}
-          {!running &&
-            hours !== null &&
-            ` · ${t.jobsTray.expiresIn.replace("{hours}", String(hours))}`}
-        </div>
-      </div>
+      {openTarget ? (
+        <Link
+          to={openTarget}
+          onClick={onOpen}
+          title={openLabel}
+          className={cn(
+            "group block min-w-0 flex-1 rounded-md px-1.5 py-1 -mx-1.5 -my-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isDark ? "hover:bg-[#333]" : "hover:bg-muted",
+          )}
+          data-testid="jobs-tray-open"
+        >
+          {infoContent}
+        </Link>
+      ) : (
+        <div className="min-w-0 flex-1">{infoContent}</div>
+      )}
       {running ? (
         <button
           type="button"

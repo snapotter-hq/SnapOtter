@@ -80,6 +80,11 @@ export const es: TranslationKeys = {
     pipeline: "Flujo",
     unknownTool: "Tarea",
     viewAll: "Ver todas las tareas",
+    openInTool: "Abrir en {tool}",
+    openToolAction: "Abrir en la herramienta",
+    restoreFailed: "No se pudo reabrir esta tarea. Es posible que sus archivos hayan caducado.",
+    restoredWithoutInput:
+      "El archivo de entrada ya no está disponible. Suelta otro archivo para volver a ejecutar.",
   },
 
   jobsHistory: {
