@@ -149,6 +149,7 @@ describe("esbuild production API bundle (#4805)", () => {
       "scripts/preload-features.js",
       "scripts/mfa-recover.js",
       "db/sqlite-import.js",
+      "mcp/cli.js",
       "openapi.yaml",
       "lib/svgo-worker.mjs",
       "assets/frames",

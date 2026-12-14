@@ -176,6 +176,14 @@ const cases: EntryCase[] = [
     contains: "offline account and MFA recovery",
   },
   {
+    script: "apps/api/src/mcp/cli.ts",
+    args: ["--help"],
+    command: tsx,
+    status: 0,
+    stream: "stderr",
+    contains: "SnapOtter MCP stdio server",
+  },
+  {
     script: "tests/playwright-docs-preview.mjs",
     args: ["--host"],
     status: 1,
