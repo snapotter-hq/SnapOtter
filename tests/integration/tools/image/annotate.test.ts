@@ -48,29 +48,32 @@ describe("Annotate Tool Integration", () => {
       .png()
       .toBuffer();
 
-    const payload = createMultipartPayload(
-      [
-        { field: "file", filename: "screenshot.png", content: base, contentType: "image/png" },
-        { field: "file", filename: "annotations.png", content: overlay, contentType: "image/png" },
-      ],
-      { format: "png" },
-    );
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "screenshot.png", content: base, contentType: "image/png" },
+      { name: "file", filename: "annotations.png", content: overlay, contentType: "image/png" },
+      { name: "settings", content: JSON.stringify({ format: "png" }) },
+    ]);
 
     const res = await testApp.app.inject({
       method: "POST",
       url: "/api/v1/tools/image/annotate",
-      headers: { ...payload.headers, Authorization: `Bearer ${adminToken}` },
-      payload: payload.body,
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
     });
 
     expect([200, 202]).toContain(res.statusCode);
-    const body = await settleAcceptedResponse(testApp.app, adminToken, res);
-    expect(body.downloadUrl).toBeDefined();
+    const settled = await settleAcceptedResponse(res);
+    expect(settled.statusCode).toBe(200);
+    const json = JSON.parse(settled.body) as { downloadUrl?: string };
+    expect(json.downloadUrl).toBeDefined();
 
     const dlRes = await testApp.app.inject({
       method: "GET",
-      url: body.downloadUrl,
-      headers: { Authorization: `Bearer ${adminToken}` },
+      url: json.downloadUrl ?? "",
+      headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(dlRes.statusCode).toBe(200);
     const out = Buffer.from(dlRes.rawPayload);
@@ -90,42 +93,53 @@ describe("Annotate Tool Integration", () => {
 
   it("applies declarative arrow and text annotations from a single upload", async () => {
     const base = await solidPng(160, 100, { r: 255, g: 255, b: 255 });
-    const payload = createMultipartPayload(
-      [{ field: "file", filename: "shot.png", content: base, contentType: "image/png" }],
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "shot.png", content: base, contentType: "image/png" },
       {
-        format: "webp",
-        quality: 90,
-        annotations: [
-          { type: "arrow", x: 10, y: 20, x2: 120, y2: 20, color: "#008000", strokeWidth: 6 },
-          { type: "text", x: 15, y: 50, text: "Step 1", color: "#111111", fontSize: 20 },
-        ],
+        name: "settings",
+        content: JSON.stringify({
+          format: "webp",
+          quality: 90,
+          annotations: [
+            { type: "arrow", x: 10, y: 20, x2: 120, y2: 20, color: "#008000", strokeWidth: 6 },
+            { type: "text", x: 15, y: 50, text: "Step 1", color: "#111111", fontSize: 20 },
+          ],
+        }),
       },
-    );
+    ]);
 
     const res = await testApp.app.inject({
       method: "POST",
       url: "/api/v1/tools/image/annotate",
-      headers: { ...payload.headers, Authorization: `Bearer ${adminToken}` },
-      payload: payload.body,
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
     });
 
     expect([200, 202]).toContain(res.statusCode);
-    const body = await settleAcceptedResponse(testApp.app, adminToken, res);
-    expect(body.downloadUrl).toMatch(/\.webp$/);
+    const settled = await settleAcceptedResponse(res);
+    expect(settled.statusCode).toBe(200);
+    const json = JSON.parse(settled.body) as { downloadUrl?: string };
+    expect(json.downloadUrl).toMatch(/\.webp$/);
   });
 
   it("rejects invalid settings with HTTP 400", async () => {
     const base = await solidPng(40, 40, { r: 255, g: 255, b: 255 });
-    const payload = createMultipartPayload(
-      [{ field: "file", filename: "shot.png", content: base, contentType: "image/png" }],
-      { format: "bmp" },
-    );
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "shot.png", content: base, contentType: "image/png" },
+      { name: "settings", content: JSON.stringify({ format: "bmp" }) },
+    ]);
 
     const res = await testApp.app.inject({
       method: "POST",
       url: "/api/v1/tools/image/annotate",
-      headers: { ...payload.headers, Authorization: `Bearer ${adminToken}` },
-      payload: payload.body,
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
     });
 
     expect(res.statusCode).toBe(400);

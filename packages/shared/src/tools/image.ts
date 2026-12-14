@@ -625,7 +625,7 @@ export const IMAGE_TOOLS: Tool[] = [
       "callout",
       "highlight",
       "blur",
-      "redact",
+      "highlighter",
       "screenshot",
       "draw",
     ],
