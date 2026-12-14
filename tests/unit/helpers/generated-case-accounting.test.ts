@@ -38,7 +38,7 @@ describe("isEngineUnavailableFailure", () => {
   // The worker replaces a spawn failure with this fixed sentence and keeps the
   // program name in the cause, so an async job's terminal payload has neither
   // the binary name nor ENOENT in it. Without this, the lean docker lane fails
-  // the epub-convert cases instead of skipping them (#4099).
+  // the pdfcpu and soffice cases instead of skipping them (#4099).
   it("treats the worker's sanitized engine-unavailable payload as engine-unavailable", () => {
     expect(
       isEngineUnavailableFailure(
