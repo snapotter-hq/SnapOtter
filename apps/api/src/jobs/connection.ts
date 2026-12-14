@@ -225,6 +225,75 @@ export async function closeRedis(): Promise<void> {
   }
 }
 
+type ChannelHandler = (message: string) => void;
+let _sharedSubscriber: Redis | null = null;
+const _channelHandlers = new Map<string, Set<ChannelHandler>>();
+
+function getSharedSubscriber(): Redis {
+  if (!_sharedSubscriber) {
+    const sub = createRedisSubscriberConnection("pubsub");
+    sub.on("message", (channel: string, message: string) => {
+      const handlers = _channelHandlers.get(channel);
+      if (!handlers) return;
+      for (const handler of handlers) {
+        handler(message);
+      }
+    });
+    _sharedSubscriber = sub;
+  }
+  return _sharedSubscriber;
+}
+
+/**
+ * Subscribe a handler to a Redis pub/sub channel over a single shared
+ * subscriber connection (#2707), dispatching messages by channel name.
+ */
+export async function subscribeChannel(channel: string, handler: ChannelHandler): Promise<void> {
+  let handlers = _channelHandlers.get(channel);
+  const isFirstForChannel = !handlers;
+  if (!handlers) {
+    handlers = new Set();
+    _channelHandlers.set(channel, handlers);
+  }
+  handlers.add(handler);
+  if (isFirstForChannel) {
+    try {
+      await getSharedSubscriber().subscribe(channel);
+    } catch (err) {
+      handlers.delete(handler);
+      if (handlers.size === 0) _channelHandlers.delete(channel);
+      throw err;
+    }
+  }
+}
+
+/** Unsubscribe a handler from the shared pub/sub subscriber connection. */
+export async function unsubscribeChannel(channel: string, handler: ChannelHandler): Promise<void> {
+  const handlers = _channelHandlers.get(channel);
+  if (!handlers) return;
+  handlers.delete(handler);
+  if (handlers.size > 0) return;
+  _channelHandlers.delete(channel);
+  if (_sharedSubscriber) {
+    await _sharedSubscriber.unsubscribe(channel);
+    if (_channelHandlers.size === 0) {
+      const sub = _sharedSubscriber;
+      _sharedSubscriber = null;
+      await sub.quit();
+    }
+  }
+}
+
+/** Gracefully close the shared pub/sub subscriber connection. */
+export async function closeSharedSubscriber(): Promise<void> {
+  _channelHandlers.clear();
+  if (_sharedSubscriber) {
+    const sub = _sharedSubscriber;
+    _sharedSubscriber = null;
+    await sub.quit();
+  }
+}
+
 /** Pure check: returns a SafeError for known-incompatible versions, else null. */
 export function checkRedisInfoCompatible(info: string): SafeError | null {
   const m = info.match(/redis_version:(\d+)\.(\d+)/);

@@ -93,8 +93,10 @@ export async function closeQueueEvents(): Promise<void> {
  * missed and the first sync request is as fast as every later one. Idempotent:
  * getQueueEvents caches one consumer per pool.
  */
+const SYNC_WAIT_POOLS: readonly Pool[] = POOLS.filter((pool) => pool !== "ai");
+
 export async function warmQueueEvents(): Promise<void> {
-  await Promise.all(POOLS.map((pool) => getQueueEvents(pool).waitUntilReady()));
+  await Promise.all(SYNC_WAIT_POOLS.map((pool) => getQueueEvents(pool).waitUntilReady()));
 }
 
 // ── FlowProducer (lazy singleton, used by Task 9) ───────────────

@@ -10,7 +10,7 @@ import {
   getDispatcherStatus,
   isGpuAvailable,
 } from "@snapotter/ai";
-import { configureSharpConcurrency } from "@snapotter/image-engine";
+import { configureSharpCache, configureSharpConcurrency } from "@snapotter/image-engine";
 import { APP_VERSION, gpuDisabledByEnv, type Permission, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
 import Fastify from "fastify";
@@ -24,7 +24,12 @@ import {
   runMigrations,
 } from "./db/migrate.js";
 import { startCancelListener, stopCancelListener } from "./jobs/cancel.js";
-import { assertRedisCompatible, closeRedis, pingRedis } from "./jobs/connection.js";
+import {
+  assertRedisCompatible,
+  closeRedis,
+  closeSharedSubscriber,
+  pingRedis,
+} from "./jobs/connection.js";
 import { closeFlowProducer, closeQueueEvents, warmQueueEvents } from "./jobs/enqueue.js";
 import {
   reconcileOrphanedJobsAtStartup,
@@ -44,6 +49,7 @@ import {
   isAuthOptional,
   isSsoBreakGlassActive,
   isSsoOnly,
+  resolveSharpCacheOptions,
   resolveWorkerThreads,
   warnIfDefaultLocaleUnsupported,
   warnIfDisabledToolsUnknown,
@@ -132,6 +138,9 @@ routeAiLogsToPino();
 const bootWorkerThreads = resolveWorkerThreads(env);
 sharp.concurrency(bootWorkerThreads);
 configureSharpConcurrency(bootWorkerThreads);
+const bootSharpCache = resolveSharpCacheOptions(env);
+sharp.cache(bootSharpCache);
+configureSharpCache(bootSharpCache);
 
 // Run before anything else, and before the retry loop below: a rejected
 // DATABASE_URL / DATABASE_MIGRATION_URL pair fails the same way on every attempt,
@@ -950,6 +959,7 @@ async function shutdown(signal: string) {
     await stopCancelListener();
     const { stopAnalyticsGateListener } = await import("./lib/analytics-gate.js");
     await stopAnalyticsGateListener();
+    await closeSharedSubscriber();
     await closeRedis();
     logger.info("Redis connections closed");
   } catch (err) {

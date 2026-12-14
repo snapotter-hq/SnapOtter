@@ -298,13 +298,17 @@ describe("BullMQ connection teardown (#3284)", () => {
           for (const pool of POOLS) {
             expect(await getQueue(pool).getWorkersCount()).toBe(1);
           }
-          expect(await countForkNamedRedisClients()).toBe(POOLS.length * 2);
+          // 5 Workers + 4 warmed QueueEvents (ai never uses waitForJob, #2707) = 9
+          expect(await countForkNamedRedisClients()).toBe(POOLS.length * 2 - 1);
         },
         { timeout: 2_000, interval: 25 },
       );
 
-      // 5 Queues + 1 FlowProducer + 5 QueueEvents + 10 Worker connections (5 main + 5 blocking) = 21
-      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4 + 1);
+      // All 5 Queues share a single non-blocking ioredis connection (#2707).
+      expect(new Set(qClients).size).toBe(1);
+
+      // 5 Queues (shared client) + 1 FlowProducer + 4 QueueEvents + 10 Worker connections (5 main + 5 blocking) = 20
+      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4);
       const allClients = (await Promise.all(
         initSpy.mock.results.map((r: { value: unknown }) => r.value),
       )) as Array<{
