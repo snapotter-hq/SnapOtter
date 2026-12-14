@@ -107,9 +107,10 @@ base.describe("RBAC - Admin sees all tabs", () => {
     await page.goto("/");
     await openSettings(page);
 
-    // Admin has every permission, so all 12 nav items are visible.
+    // Admin has every permission, so all 13 nav items are visible.
     await expect(page.getByRole("button", { name: /general/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /system settings/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /system health/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /security/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /people/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /teams/i })).toBeVisible();
@@ -121,8 +122,8 @@ base.describe("RBAC - Admin sees all tabs", () => {
     await expect(settingsTab(page, "Tools")).toBeVisible();
     await expect(page.getByRole("button", { name: /about/i })).toBeVisible();
 
-    // Exactly 12 nav buttons in the settings sidebar.
-    expect(await page.locator(".w-48 button").count()).toBe(12);
+    // Exactly 13 nav buttons in the settings sidebar.
+    expect(await page.locator(".w-48 button").count()).toBe(13);
   });
 });
 
