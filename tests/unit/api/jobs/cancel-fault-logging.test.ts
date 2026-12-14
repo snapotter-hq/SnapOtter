@@ -50,8 +50,8 @@ vi.mock("../../../../apps/api/src/jobs/batch-progress.js", () => ({
 }));
 
 vi.mock("../../../../apps/api/src/jobs/connection.js", () => ({
-  subscribeChannel: vi.fn(async (channel: string, handler: (msg: string) => void) => {
-    await stubs.subscriber.subscribe(channel);
+  subscribeChannel: vi.fn(async (_channel: string, handler: (msg: string) => void) => {
+    await stubs.subscriber.subscribe();
     stubs.subscriber.on("message", (_ch: string, msg: string) => handler(msg));
   }),
   unsubscribeChannel: vi.fn(async () => {}),
