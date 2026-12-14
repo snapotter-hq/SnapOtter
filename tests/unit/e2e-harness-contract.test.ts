@@ -503,6 +503,21 @@ test("openSettings skips the rAF-gated click on the slow host (#5655)", () => {
   expect(source.match(/await clickWithoutStability\(/g)).toHaveLength(3);
 });
 
+test("openSettings waits for each control before the forced click (#5605)", () => {
+  const source = fs.readFileSync(helpersPath, "utf8");
+  const body = source.slice(
+    source.indexOf("async function clickWithoutStability"),
+    source.indexOf("export async function openSettings"),
+  );
+
+  // Checking count() or isEnabled() once is instant, so a user menu that had
+  // not rendered yet used up every attempt before it appeared and the nightly
+  // serial bucket failed about 100 tests. Each attempt has to wait.
+  expect(body).toContain("await expect(locator).toBeVisible({ timeout: 10_000 });");
+  expect(body).toContain("await expect(locator).toBeEnabled({ timeout: 5_000 });");
+  expect(body).not.toContain("locator.count()");
+});
+
 test("canonical external-server and production commands collect their complete suites", () => {
   const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8")) as {
     scripts: Record<string, string>;
