@@ -1,11 +1,11 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { isSafeMessageError, SafeError } from "@snapotter/shared";
 import { type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { env } from "../config.js";
+import { API_PACKAGE_ROOT } from "../lib/api-paths.js";
 import { logger } from "../lib/logger.js";
 import { redactUrl } from "../lib/redact-url.js";
 import {
@@ -51,7 +51,7 @@ function errorCode(err: unknown): string | undefined {
   return undefined;
 }
 
-export const MIGRATIONS_FOLDER = join(dirname(fileURLToPath(import.meta.url)), "../../drizzle");
+export const MIGRATIONS_FOLDER = join(API_PACKAGE_ROOT, "drizzle");
 
 /** drizzle-orm's defaults; migrate() is called without overriding either. */
 const LAST_APPLIED_MIGRATION_SQL =

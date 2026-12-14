@@ -27,7 +27,6 @@ import {
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import type { Readable } from "node:stream";
-import { fileURLToPath } from "node:url";
 import {
   acquireVenvLock,
   buildInstallerEnv,
@@ -51,6 +50,7 @@ import {
   SafeError,
 } from "@snapotter/shared";
 import * as tar from "tar";
+import { REPO_ROOT } from "./api-paths.js";
 import { hostLacksAvx } from "./cpu-features.js";
 import { getQueuedBundleIds } from "./feature-install-queue.js";
 import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-memory-gate.js";
@@ -58,8 +58,7 @@ import { logger } from "./logger.js";
 
 // ── Paths ───────────────────────────────────────────────────────────────
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = resolve(__dirname, "../../../..");
+const PROJECT_ROOT = REPO_ROOT;
 
 const DATA_DIR = process.env.DATA_DIR || "./data";
 const AI_DIR = join(DATA_DIR, "ai");

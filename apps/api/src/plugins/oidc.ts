@@ -3,7 +3,7 @@ import type {} from "@fastify/cookie";
 import { ANALYTICS_EVENTS, SafeError } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import * as oidc from "openid-client";
+import type * as OidcClient from "openid-client";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { sharedRedis } from "../jobs/connection.js";
@@ -78,7 +78,17 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 // again without a restart.
 const FAILED_DISCOVERY_TTL_MS = 30_000;
 
-let cachedConfig: { config: oidc.Configuration; cachedAt: number } | null = null;
+let oidcPromise: Promise<typeof OidcClient> | null = null;
+
+function loadOidc(): Promise<typeof OidcClient> {
+  oidcPromise ??= import("openid-client").catch((err) => {
+    oidcPromise = null;
+    throw err;
+  });
+  return oidcPromise;
+}
+
+let cachedConfig: { config: OidcClient.Configuration; cachedAt: number } | null = null;
 
 // Keyed on the issuer so a changed OIDC_ISSUER_URL never inherits the old
 // one's failure. `logoutTimeout` marks a logout that stopped waiting while
@@ -92,7 +102,7 @@ let failedDiscovery: {
 
 // The discovery in progress, so concurrent callers share one request to the
 // IdP instead of each starting their own.
-let inflightDiscovery: { issuer: string; promise: Promise<oidc.Configuration> } | null = null;
+let inflightDiscovery: { issuer: string; promise: Promise<OidcClient.Configuration> } | null = null;
 
 /**
  * Test hook: clear the module-level discovery cache, failures included, so a
@@ -123,15 +133,16 @@ function recentDiscoveryFailure(issuer: string): typeof failedDiscovery {
   return failedDiscovery;
 }
 
-function freshCachedConfig(): oidc.Configuration | null {
+function freshCachedConfig(): OidcClient.Configuration | null {
   if (cachedConfig && Date.now() - cachedConfig.cachedAt < CACHE_TTL_MS) {
     return cachedConfig.config;
   }
   return null;
 }
 
-async function discover(issuer: string): Promise<oidc.Configuration> {
-  let config: oidc.Configuration;
+async function discover(issuer: string): Promise<OidcClient.Configuration> {
+  const oidc = await loadOidc();
+  let config: OidcClient.Configuration;
   try {
     config = await oidc.discovery(
       new URL(issuer),
@@ -165,7 +176,7 @@ async function discover(issuer: string): Promise<oidc.Configuration> {
  * waiting is not replayed here: login joins the discovery still running,
  * so a slow but working IdP isn't locked out for the whole window.
  */
-async function getOrDiscoverConfig(): Promise<oidc.Configuration> {
+async function getOrDiscoverConfig(): Promise<OidcClient.Configuration> {
   const cached = freshCachedConfig();
   if (cached) return cached;
 
@@ -196,7 +207,7 @@ const LOGOUT_DISCOVERY_TIMEOUT_MS = 5_000;
  * running: its success fills the cache and clears the failure, its failure
  * replaces it, and Promise.race handles a late rejection.
  */
-async function discoverForLogout(): Promise<oidc.Configuration> {
+async function discoverForLogout(): Promise<OidcClient.Configuration> {
   const issuer = env.OIDC_ISSUER_URL;
   const failure = freshCachedConfig() ? null : recentDiscoveryFailure(issuer);
   if (failure) throw failure.fault;
@@ -294,7 +305,7 @@ function recordOidcFailure(): void {
  */
 async function discoverForSignIn(
   request: FastifyRequest,
-): Promise<{ config: oidc.Configuration } | { fault: SafeError }> {
+): Promise<{ config: OidcClient.Configuration } | { fault: SafeError }> {
   try {
     return { config: await getOrDiscoverConfig() };
   } catch (err) {
@@ -362,6 +373,7 @@ export async function oidcRoutes(app: FastifyInstance): Promise<void> {
       const discovered = await discoverForSignIn(request);
       if ("fault" in discovered) return redirectToLogin(reply, "oidc_provider_unreachable");
       const { config } = discovered;
+      const oidc = await loadOidc();
 
       const state = oidc.randomState();
       const nonce = oidc.randomNonce();
@@ -474,8 +486,9 @@ export async function oidcRoutes(app: FastifyInstance): Promise<void> {
         return redirectToLogin(reply, "oidc_provider_unreachable");
       }
       const { config } = discovered;
+      const oidc = await loadOidc();
 
-      let tokenResponse: Awaited<ReturnType<typeof oidc.authorizationCodeGrant>>;
+      let tokenResponse: Awaited<ReturnType<typeof OidcClient.authorizationCodeGrant>>;
       try {
         const callbackUrl = new URL(`${env.EXTERNAL_URL}/api/auth/oidc/callback`);
         // Copy the query parameters from the actual request

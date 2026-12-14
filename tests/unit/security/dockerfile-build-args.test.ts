@@ -544,13 +544,27 @@ describe("Dockerfile build args", () => {
     const apiPkg = JSON.parse(readFileSync(resolve(root, "apps/api/package.json"), "utf8")) as {
       scripts?: Record<string, string>;
     };
-    expect(apiPkg.scripts?.build).toContain("tsc");
-    expect(apiPkg.scripts?.build).toContain(".yaml");
-    expect(apiPkg.scripts?.build).toContain("svgo-worker.mjs");
-    expect(apiPkg.scripts?.build).toContain("assets");
+    expect(apiPkg.scripts?.build).toContain("bundle-api.mjs");
 
     const builder = stageBody("builder");
     expect(builder).toContain("pnpm --filter @snapotter/api... build");
+    const builderInstallIdx = builder.indexOf("pnpm install --frozen-lockfile");
+    const builderApiBuildIdx = builder.indexOf("pnpm --filter @snapotter/api... build");
+    expect(builderInstallIdx).toBeGreaterThan(0);
+    expect(builderApiBuildIdx).toBeGreaterThan(builderInstallIdx);
+    for (const dir of ["apps/api", ...workspacePackages]) {
+      expect(
+        builder.slice(0, builderInstallIdx),
+        `builder must copy ${dir}/package.json before pnpm install`,
+      ).toContain(`${dir}/package.json`);
+      expect(
+        builder.slice(0, builderApiBuildIdx),
+        `builder must copy ${dir}/src before compiling @snapotter/api...`,
+      ).toContain(`COPY ${dir}/src ./${dir}/src`);
+    }
+    expect(builder.slice(0, builderApiBuildIdx)).toContain(
+      "COPY scripts/bundle-api.mjs ./scripts/",
+    );
 
     const production = stageBody("production");
     for (const dir of ["apps/api", ...workspacePackages]) {
