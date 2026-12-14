@@ -64,10 +64,11 @@ test.describe("Smoke tests", () => {
   test("home page loads after login", async ({ loggedInPage: page }) => {
     await expect(page).toHaveURL("/");
 
-    // The home page shows a tool grid with modality tabs (home-page.tsx). Tab
-    // buttons render label + count span, so match on the label prefix.
-    await expect(page.getByRole("button", { name: /^All/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Image/ }).first()).toBeVisible();
+    // The home page shows a tool grid with modality tabs (home-page.tsx), which
+    // carry role="tab" so they are not confused with the All tab's section
+    // headers that repeat the same label and count.
+    await expect(page.getByRole("tab", { name: /^All/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Image/ })).toBeVisible();
   });
 
   test("top nav is visible on desktop", async ({ loggedInPage: page }) => {

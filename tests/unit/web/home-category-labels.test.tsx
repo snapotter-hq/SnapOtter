@@ -87,9 +87,10 @@ describe("home browse grid category headings", () => {
 
     for (const section of SECTIONS) {
       const tab = new RegExp(`^${escapeRegExp(en.sections[section.id])}\\s*\\d+$`);
-      // The All tab also renders a section header button with the same label
-      // and count. Modality tabs come first in the DOM, so [0] is the tab.
-      fireEvent.click(screen.getAllByRole("button", { name: tab })[0]);
+      // The modality tab carries role="tab" (#6247); the All tab also renders a
+      // section header button with the same label and count, so the role is what
+      // tells them apart.
+      fireEvent.click(screen.getByRole("tab", { name: tab }));
 
       const headings = [...container.querySelectorAll("h2")].map(
         (heading) => heading.textContent?.trim() ?? "",
