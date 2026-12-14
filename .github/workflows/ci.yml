@@ -465,64 +465,9 @@ jobs:
             .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
 
       # content-aware resize shells out to caire, which no Ubuntu package ships.
-      # Build it from the same checksummed module graph docker/Dockerfile uses so
-      # the suite runs the binary users get, and cache the result: it is a CGO
-      # build of gioui.org/app and takes minutes cold. The fleet image carries
-      # caire, so only hosted runners take this path (#4444). The graphics
-      # libraries install on every hosted run, not only on a cache miss: the
-      # binary links against libEGL and friends, so a shard that restored it
-      # without them dies with "error while loading shared libraries".
-      - name: Restore the caire build
-        id: caire
-        if: runner.environment == 'github-hosted'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/snapotter/caire
-          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
-
-      - name: Install the caire runtime and build libraries
-        if: runner.environment == 'github-hosted'
-        uses: ./.github/actions/apt-install
-        with:
-          packages: >-
-            libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev
-            libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev
-            libxrandr-dev libxinerama-dev libxi-dev libxxf86vm-dev
-            libvulkan-dev libxfixes-dev pkg-config
-
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        with:
-          go-version: "1.27.3"
-          cache: false
-
-      - name: Build caire from the pinned module graph
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/.cache/snapotter/caire" "$RUNNER_TEMP/caire-build"
-          cp docker/go-tools/caire/go.mod docker/go-tools/caire/go.sum "$RUNNER_TEMP/caire-build/"
-          cd "$RUNNER_TEMP/caire-build"
-          go mod download all
-          go mod verify
-          go build -trimpath -mod=readonly -o "$HOME/.cache/snapotter/caire/caire" github.com/esimov/caire/cmd/caire
-
-      - name: Save the caire build
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/snapotter/caire
-          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
-
-      - name: Put caire on PATH
-        run: |
-          if command -v caire >/dev/null 2>&1; then
-            echo "caire: $(command -v caire)"
-          elif [ -x "$HOME/.cache/snapotter/caire/caire" ]; then
-            echo "$HOME/.cache/snapotter/caire" >> "$GITHUB_PATH"
-          else
-            echo "::error::caire is missing: this runner carries none and the build produced none"
-            exit 1
-          fi
+      # The action builds it on hosted runners from the checksummed module graph
+      # docker/Dockerfile uses, and finds the fleet's own copy elsewhere (#4444).
+      - uses: ./.github/actions/caire
 
       # A skip is not a pass. Prove every optional engine is here before the
       # shard starts, so a host that lost one fails instead of quoting green

@@ -658,6 +658,9 @@ jobs:
             markdown==3.10.2 \
             msoffcrypto-tool==6.1.0 && \
             .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
+      # content-aware-resize is fuzzed too, and without caire it answers 503
+      # ENGINE_UNAVAILABLE, which the server-error check reports (#6274).
+      - uses: ./.github/actions/caire
       - name: Install Schemathesis
         run: pip install schemathesis
       - name: Start API server
