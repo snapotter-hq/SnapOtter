@@ -3,6 +3,7 @@ import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { isToolInputError, type Modality } from "@snapotter/shared";
+import { findNonFiniteNumber } from "../../apps/api/src/lib/non-finite.js";
 import { InputValidationError } from "../../apps/api/src/modality/contract.js";
 import { inputHandlerForInput } from "../../apps/api/src/modality/input-handler.js";
 import type {
@@ -168,6 +169,21 @@ export async function runGeneratedTool(
 ): Promise<Buffer> {
   if (!config.processV2) throw new Error(`No processV2 for ${config.toolId}`);
   if (inputs.length === 0) throw new Error(`No generated inputs for ${config.toolId}`);
+
+  // The route rejects a non-finite settings number before the schema sees it
+  // (#6265): JSON.parse turns 1e999 into Infinity and an unbounded z.number()
+  // accepts that, so this is the one value a request cannot deliver that a
+  // schema-derived arbitrary still generates. Generated lanes call processV2
+  // directly and skip that parse, so apply the boundary's own helper here
+  // instead of letting a tool fail on a case HTTP would have refused (#6291).
+  const nonFinitePath = findNonFiniteNumber(settings);
+  if (nonFinitePath !== null) {
+    throw new InputValidationError(
+      "Invalid settings",
+      400,
+      `${nonFinitePath}: Number must be finite`,
+    );
+  }
 
   const scratchDir = await mkdtemp(join(tmpdir(), "snapotter-generated-"));
   try {
