@@ -180,6 +180,36 @@ describe("seamCarve", () => {
     });
   });
 
+  describe("caire refuses a size that would deform a face (#6294)", () => {
+    const faceError = Object.assign(new Error("Command failed: caire"), {
+      code: 1,
+      killed: false,
+      stderr:
+        "Error resizing the image: \n\tReason: cannot resize the image to the specified dimension without face deformation.\n",
+    });
+
+    it("turns the refusal into a 400 ToolInputError naming the size", async () => {
+      const { seamCarve } = await importFresh();
+      mockExecFileAsync.mockReset();
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" }); // caire -help
+      mockExecFileAsync.mockRejectedValueOnce(faceError);
+
+      const rejected = seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, protectFaces: true });
+      await expect(rejected).rejects.toSatisfy(isToolInputError);
+      await expect(rejected).rejects.toThrow("Protect faces can't resize this image to 1 x 600");
+    });
+
+    it("leaves the same stderr alone when Protect faces is off", async () => {
+      const { seamCarve } = await importFresh();
+      mockExecFileAsync.mockReset();
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+      mockExecFileAsync.mockRejectedValueOnce(faceError);
+
+      const rejected = seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, protectFaces: false });
+      await expect(rejected).rejects.not.toSatisfy(isToolInputError);
+    });
+  });
+
   it("passes protectFaces option as -face flag", async () => {
     const { seamCarve } = await importFresh();
     await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { protectFaces: true });
