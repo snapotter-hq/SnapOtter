@@ -5151,6 +5151,7 @@ export const ar: TranslationKeys = {
         save: "حفظ",
         exportAs: "تصدير كـ...",
         quickExportPng: "تصدير سريع كـ PNG",
+        runTool: "تشغيل أداة على هذه الصورة",
         close: "إغلاق",
       },
       edit: {
@@ -5701,6 +5702,11 @@ export const ar: TranslationKeys = {
         saveProject: "حفظ المشروع",
         loadProject: "تحميل المشروع",
         invalidProject: "هذا الملف ليس مشروع SnapOtter صالحًا.",
+      },
+      replaceUnsaved: {
+        title: "استبدال التعديلات غير المحفوظة؟",
+        body: "يحتوي المحرر حاليًا على تغييرات غير محفوظة. سيؤدي فتح هذه الصورة إلى استبدالها.",
+        confirm: "استبدال وفتح",
       },
       autosaveRecovery: {
         message: "تم استرجاع عمل غير محفوظ من {time}.",
@@ -6646,6 +6652,7 @@ export const ar: TranslationKeys = {
     undoButton: "تراجع",
     downloadButton: "تحميل",
     openInEditor: "فتح في المحرر",
+    openInEditorFailed: "تعذّر فتح النتيجة في المحرر. حاول تنزيلها وفتحها يدويًا.",
     reviewHeading: "مراجعة",
     continueEditing: "متابعة التعديل",
     downloadAllZipSize: "تحميل الكل (ZIP، {size})",

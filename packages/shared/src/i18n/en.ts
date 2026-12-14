@@ -5061,6 +5061,7 @@ export const en = {
         save: "Save",
         exportAs: "Export As...",
         quickExportPng: "Quick Export as PNG",
+        runTool: "Run a tool on this",
         close: "Close",
       },
       edit: {
@@ -5612,6 +5613,11 @@ export const en = {
         saveProject: "Save Project",
         loadProject: "Load Project",
         invalidProject: "This file isn't a valid SnapOtter project.",
+      },
+      replaceUnsaved: {
+        title: "Replace unsaved edits?",
+        body: "The editor currently has unsaved changes. Opening this image replaces them.",
+        confirm: "Replace and open",
       },
       autosaveRecovery: {
         message: "Recovered unsaved work from {time}.",
@@ -6507,6 +6513,8 @@ export const en = {
     undoButton: "Undo",
     downloadButton: "Download",
     openInEditor: "Open in Editor",
+    openInEditorFailed:
+      "Couldn't open the result in the editor. Try downloading it and opening it manually.",
     reviewHeading: "Review",
     continueEditing: "Continue editing",
     downloadAllZipSize: "Download All (ZIP, {size})",

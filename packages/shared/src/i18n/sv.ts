@@ -5133,6 +5133,7 @@ export const sv: TranslationKeys = {
         save: "Spara",
         exportAs: "Exportera som...",
         quickExportPng: "Snabbexport som PNG",
+        runTool: "Kör ett verktyg på detta",
         close: "Stäng",
       },
       edit: {
@@ -5686,6 +5687,11 @@ export const sv: TranslationKeys = {
         saveProject: "Spara projekt",
         loadProject: "Öppna projekt",
         invalidProject: "Den här filen är inte ett giltigt SnapOtter-projekt.",
+      },
+      replaceUnsaved: {
+        title: "Ersätt osparade ändringar?",
+        body: "Redigeraren har osparade ändringar. Om du öppnar den här bilden ersätts de.",
+        confirm: "Ersätt och öppna",
       },
       autosaveRecovery: {
         message: "Återställde osparat arbete från {time}.",
@@ -6620,6 +6626,8 @@ export const sv: TranslationKeys = {
     undoButton: "Ångra",
     downloadButton: "Ladda ner",
     openInEditor: "Öppna i redigerare",
+    openInEditorFailed:
+      "Det gick inte att öppna resultatet i redigeraren. Försök att ladda ner det och öppna det manuellt.",
     reviewHeading: "Granska",
     continueEditing: "Fortsätt redigera",
     downloadAllZipSize: "Ladda ner alla (ZIP, {size})",

@@ -4863,6 +4863,7 @@ export const hi: TranslationKeys = {
         save: "सहेजें",
         exportAs: "इस रूप में एक्सपोर्ट करें...",
         quickExportPng: "PNG के रूप में त्वरित एक्सपोर्ट",
+        runTool: "इस पर टूल चलाएं",
         close: "बंद करें",
       },
       edit: {
@@ -5414,6 +5415,11 @@ export const hi: TranslationKeys = {
         saveProject: "प्रोजेक्ट सहेजें",
         loadProject: "प्रोजेक्ट लोड करें",
         invalidProject: "यह फ़ाइल एक वैध SnapOtter प्रोजेक्ट नहीं है।",
+      },
+      replaceUnsaved: {
+        title: "क्या बिना सहेजे बदलाव बदलें?",
+        body: "एडिटर में अभी बिना सहेजे बदलाव खुले हैं। यह छवि खोलने पर वे बदल जाएंगे।",
+        confirm: "बदलें और खोलें",
       },
       autosaveRecovery: {
         message: "{time} का सहेजा न गया काम पुनर्प्राप्त किया गया।",
@@ -6330,6 +6336,7 @@ export const hi: TranslationKeys = {
     undoButton: "पूर्ववत",
     downloadButton: "डाउनलोड",
     openInEditor: "एडिटर में खोलें",
+    openInEditorFailed: "परिणाम एडिटर में नहीं खुल सका। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
     reviewHeading: "समीक्षा",
     continueEditing: "संपादन जारी रखें",
     downloadAllZipSize: "सभी डाउनलोड करें (ZIP, {size})",

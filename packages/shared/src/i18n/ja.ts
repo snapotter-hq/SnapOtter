@@ -5085,6 +5085,7 @@ export const ja: TranslationKeys = {
         save: "保存",
         exportAs: "書き出し...",
         quickExportPng: "PNGで書き出し",
+        runTool: "この画像でツールを実行",
         close: "閉じる",
       },
       edit: {
@@ -5638,6 +5639,11 @@ export const ja: TranslationKeys = {
         saveProject: "プロジェクトを保存",
         loadProject: "プロジェクトを読み込み",
         invalidProject: "このファイルは有効なSnapOtterプロジェクトではありません。",
+      },
+      replaceUnsaved: {
+        title: "保存していない編集を置き換えますか？",
+        body: "エディターに未保存の変更があります。この画像を開くと現在の編集は置き換えられます。",
+        confirm: "置き換えて開く",
       },
       autosaveRecovery: {
         message: "{time} の未保存の作業を復元しました。",
@@ -6568,6 +6574,8 @@ export const ja: TranslationKeys = {
     undoButton: "元に戻す",
     downloadButton: "ダウンロード",
     openInEditor: "エディターで開く",
+    openInEditorFailed:
+      "エディターで結果を開けませんでした。ダウンロードしてから手動で開いてみてください。",
     reviewHeading: "レビュー",
     continueEditing: "編集を続行",
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",

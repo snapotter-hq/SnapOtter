@@ -4777,6 +4777,7 @@ export const zhTW: TranslationKeys = {
         save: "儲存",
         exportAs: "匯出為...",
         quickExportPng: "快速匯出為PNG",
+        runTool: "對此影像執行工具",
         close: "關閉",
       },
       edit: {
@@ -5323,6 +5324,11 @@ export const zhTW: TranslationKeys = {
         saveProject: "儲存專案",
         loadProject: "載入專案",
         invalidProject: "此檔案不是有效的 SnapOtter 專案。",
+      },
+      replaceUnsaved: {
+        title: "要取代未儲存的編輯嗎？",
+        body: "編輯器中目前有未儲存的變更。開啟這張影像將會取代它們。",
+        confirm: "取代並開啟",
       },
       autosaveRecovery: {
         message: "已復原 {time} 尚未儲存的工作內容。",
@@ -6218,6 +6224,7 @@ export const zhTW: TranslationKeys = {
     undoButton: "復原",
     downloadButton: "下載",
     openInEditor: "在編輯器中開啟",
+    openInEditorFailed: "無法在編輯器中開啟結果。請嘗試下載後手動開啟。",
     reviewHeading: "檢閱",
     continueEditing: "繼續編輯",
     downloadAllZipSize: "全部下載（ZIP，{size}）",

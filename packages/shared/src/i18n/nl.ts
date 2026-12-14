@@ -5163,6 +5163,7 @@ export const nl: TranslationKeys = {
         save: "Opslaan",
         exportAs: "Exporteren als...",
         quickExportPng: "Snel exporteren als PNG",
+        runTool: "Een tool uitvoeren",
         close: "Sluiten",
       },
       edit: {
@@ -5717,6 +5718,11 @@ export const nl: TranslationKeys = {
         saveProject: "Project opslaan",
         loadProject: "Project laden",
         invalidProject: "Dit bestand is geen geldig SnapOtter-project.",
+      },
+      replaceUnsaved: {
+        title: "Niet-opgeslagen bewerkingen vervangen?",
+        body: "De editor bevat niet-opgeslagen wijzigingen. Als je deze afbeelding opent, worden ze vervangen.",
+        confirm: "Vervangen en openen",
       },
       autosaveRecovery: {
         message: "Niet-opgeslagen werk van {time} hersteld.",
@@ -6657,6 +6663,8 @@ export const nl: TranslationKeys = {
     undoButton: "Ongedaan maken",
     downloadButton: "Downloaden",
     openInEditor: "Openen in editor",
+    openInEditorFailed:
+      "Het resultaat kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
     reviewHeading: "Beoordelen",
     continueEditing: "Verder bewerken",
     downloadAllZipSize: "Alles downloaden (ZIP, {size})",
