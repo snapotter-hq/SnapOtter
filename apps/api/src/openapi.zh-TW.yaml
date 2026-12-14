@@ -7983,6 +7983,406 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags:
+        - Files
+      summary: 建立結果共享連結
+      description: 為呼叫者擁有的一個完成的輸出建立一個公共連結。該連結將在所選視窗之後過期，並以結果的保留期限為上限。當實例運行受限共享匿名角色時，共享將被停用。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+                - filename
+                - expiresIn
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: 產生輸出的作業
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: 作業結果的輸出檔名，不含路徑
+                expiresIn:
+                  type: string
+                  enum:
+                    - 1h
+                    - 24h
+                    - 7d
+                  description: 請求的連結生命週期
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: 顯示文件之前需要可選密碼
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        '201':
+          description: 已建立共享連結
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - token
+                  - path
+                  - expiresAt
+                  - passwordProtected
+                  - clamped
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: 不透明的連結令牌。原始令牌返回一次並儲存為 SHA-256 摘要。
+                  path:
+                    type: string
+                    description: 連結的公共預覽路徑
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: 當結果保留期限縮短了請求的生命週期時為真。
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                passwordProtected: true
+                clamped: false
+        '400':
+          description: 共享請求無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 此實例上會停用結果共享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 未找到結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags:
+        - Files
+      summary: 撤銷結果分享鏈接
+      description: 撤銷呼叫者的連結之一。已撤銷的連結將立即停止解析。遺失或外部連結會回應相同的 404。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 建立時傳回的共享 ID
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 分享已撤銷
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - id
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 找不到分享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags:
+        - Files
+      summary: 解決結果共享連結
+      description: 無需身份驗證。返回即時連結的元數據，或僅返回密碼門，直到連結解鎖。未知、撤銷、過期和清除連結均以 404 回應。響應攜帶 noindex 和 no-referrer 標頭。
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 來自共享連結的不透明令牌
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 共享元資料或密碼門
+          headers:
+            Cache-Control:
+              description: 永遠保密，no-store。
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 永遠no-referrer。
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 永遠noindex, nofollow。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requiresPassword
+                  - expiresAt
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: 僅在通過密碼門後且連結有密碼門時才出現。
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        '404':
+          description: 找不到分享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags:
+        - Files
+      summary: 解鎖結果分享鏈接
+      description: 無需身份驗證。檢查連結密碼並設定每小時瀏覽器授權，上限為連結到期時間。五次錯誤的密碼將鎖定連結十五分鐘。沒有密碼的連結無需授權即可正常回應。
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 來自共享連結的不透明令牌
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        '200':
+          description: 連結已解鎖
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: 密碼正文無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 密碼錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 找不到分享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags:
+        - Files
+      summary: 渲染結果分享內容
+      description: 無需身份驗證。串流預覽頁面的共用檔案。光柵影像內聯渲染；所有其他類型都被迫附加。受密碼保護的連結首先需要解鎖授權。
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 來自共享連結的不透明令牌
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 共享檔案位元組數
+          headers:
+            Cache-Control:
+              description: 永遠保密，no-store。
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 永遠no-referrer。
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 永遠noindex, nofollow。
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: 需要密碼
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 找不到分享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags:
+        - Files
+      summary: 下載共享結果
+      description: 無需身份驗證。將共用檔案作為附件進行串流。受密碼保護的連結首先需要解鎖授權。
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 來自共享連結的不透明令牌
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 共享檔案位元組數
+          headers:
+            Cache-Control:
+              description: 永遠保密，no-store。
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 永遠no-referrer。
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 永遠noindex, nofollow。
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: 需要密碼
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 找不到分享
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -34478,6 +34878,54 @@ x-i18n:
       sourceHash: d5e04d49c594
       provenance: machine
       outputHash: 7e58356cb30a
+    paths./api/v1/result-shares.post.summary:
+      sourceHash: 6dc55f0fb2e3
+      provenance: machine
+      outputHash: c7f30aea4e79
+    paths./api/v1/result-shares.post.description:
+      sourceHash: 6028edab735e
+      provenance: machine
+      outputHash: 18f5dac851ed
+    paths./api/v1/result-shares/{id}.delete.summary:
+      sourceHash: 5b6e8cedf4a0
+      provenance: machine
+      outputHash: e07f284c3c48
+    paths./api/v1/result-shares/{id}.delete.description:
+      sourceHash: 3d2580ec9977
+      provenance: machine
+      outputHash: 2129d8fd9029
+    paths./api/v1/shares/{token}.get.summary:
+      sourceHash: b6e556044f69
+      provenance: machine
+      outputHash: 43653a967879
+    paths./api/v1/shares/{token}.get.description:
+      sourceHash: fd1ffb734066
+      provenance: machine
+      outputHash: 2c76ab55620f
+    paths./api/v1/shares/{token}/unlock.post.summary:
+      sourceHash: 480d704e1a74
+      provenance: machine
+      outputHash: 9e123cba11c5
+    paths./api/v1/shares/{token}/unlock.post.description:
+      sourceHash: bdb0294c18be
+      provenance: machine
+      outputHash: d56dc8e38423
+    paths./api/v1/shares/{token}/content.get.summary:
+      sourceHash: d5cbaf554b6f
+      provenance: machine
+      outputHash: 83f9996351f3
+    paths./api/v1/shares/{token}/content.get.description:
+      sourceHash: 46f738f478ea
+      provenance: machine
+      outputHash: 4a7ed8ab2b48
+    paths./api/v1/shares/{token}/download.get.summary:
+      sourceHash: 5a5a63bb817f
+      provenance: machine
+      outputHash: 3be593ba1aed
+    paths./api/v1/shares/{token}/download.get.description:
+      sourceHash: 6ecb5b2cd703
+      provenance: machine
+      outputHash: b4120abb5aaa
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -40118,6 +40566,174 @@ x-i18n:
       sourceHash: c9bbbe834722
       provenance: machine
       outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 7055eaa712da
+      provenance: machine
+      outputHash: b40f270de889
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/filename/description:
+      sourceHash: 9ddb10700238
+      provenance: machine
+      outputHash: 4f1dbe0c7fca
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/expiresIn/description:
+      sourceHash: 73db35a0f40d
+      provenance: machine
+      outputHash: c5781c03bc81
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/password/description:
+      sourceHash: efd8ff71f188
+      provenance: machine
+      outputHash: a1bf4a87bf09
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/description:
+      sourceHash: 8d0174715812
+      provenance: machine
+      outputHash: 7a532bb51ec3
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/token/description:
+      sourceHash: 4a39516eb31f
+      provenance: machine
+      outputHash: c1c31ce81d64
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/path/description:
+      sourceHash: da74a351ad7b
+      provenance: machine
+      outputHash: f36175cdcdd8
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/clamped/description:
+      sourceHash: eacb607dd08c
+      provenance: machine
+      outputHash: b971cf947d25
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/400/description:
+      sourceHash: d75cecdaf36a
+      provenance: machine
+      outputHash: f14dc9af67ca
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/403/description:
+      sourceHash: a9d040cc6496
+      provenance: machine
+      outputHash: 2548de9003c9
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/404/description:
+      sourceHash: e9ab214adeec
+      provenance: machine
+      outputHash: da9d8b090328
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/parameters/0/description:
+      sourceHash: 3264fc3f4799
+      provenance: machine
+      outputHash: 97320e39d53a
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/200/description:
+      sourceHash: f7f196016d8b
+      provenance: machine
+      outputHash: 3ff480e07410
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: d534459b34c0
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 9e880519b761
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/description:
+      sourceHash: eca926e50824
+      provenance: machine
+      outputHash: a9b8bc0ed9f8
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 6b3ac9434bad
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: dfc1977af8c3
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: f282b7976915
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/content/application~1json/schema/properties/filename/description:
+      sourceHash: 40fbe132b86c
+      provenance: machine
+      outputHash: 22295dd784d8
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: d534459b34c0
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 9e880519b761
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/200/description:
+      sourceHash: 6b7e83eba262
+      provenance: machine
+      outputHash: 182c7f5a745b
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/400/description:
+      sourceHash: c2c4f3c14e25
+      provenance: machine
+      outputHash: 3192e10bad56
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/401/description:
+      sourceHash: 2dde10bde49e
+      provenance: machine
+      outputHash: 39b78b7cbdaa
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: d534459b34c0
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 9e880519b761
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: 9ebfd0b7561e
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 6b3ac9434bad
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: dfc1977af8c3
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: f282b7976915
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 52ef39f2b8f8
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: d534459b34c0
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 9e880519b761
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: 9ebfd0b7561e
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: 6b3ac9434bad
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: dfc1977af8c3
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: f282b7976915
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 52ef39f2b8f8
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: d534459b34c0
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine

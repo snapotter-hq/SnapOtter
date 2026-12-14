@@ -621,6 +621,25 @@ Persistent file storage with version history.
 
 To auto-save a tool result to the library, include `fileId` as a multipart form field referencing an existing library file. The processed result will be saved as a new version.
 
+## Result Sharing {#result-sharing}
+
+A finished tool result can be shared with a public link. The link opens the `/s/<token>` page, which has no app shell and needs no account: the token in the URL is the only credential. Tokens are 43-character base64url values, returned once at creation and stored as SHA-256 digests, so a database read cannot replay a link.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Create a link for one finished output the caller owns. Body `{jobId,filename,expiresIn,password?}`; `201` returns `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoke a link. A revoked link stops resolving immediately |
+| `GET` | `/api/v1/shares/:token` | Public | Resolve metadata, or `{requiresPassword,expiresAt}` until the link is unlocked |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Check the password and set an hourly browser grant |
+| `GET` | `/api/v1/shares/:token/content` | Public | Stream bytes for the preview. Raster images inline, other types forced to an attachment |
+| `GET` | `/api/v1/shares/:token/download` | Public | Stream bytes as an attachment |
+
+`expiresIn` is `1h`, `24h`, or `7d`. The expiry never outlives the result's retention deadline, and `clamped: true` says the deadline shortened it. The optional password is 4 to 128 characters. Five wrong attempts lock the link for fifteen minutes and answer `429` with `Retry-After`; a correct password sets an hourly grant capped by the link expiry.
+
+Create responds with `404` when the job, output, or remaining retention is gone, and `403` when sharing is disabled. That happens on an instance whose every visitor is the same restricted anonymous user (#778), and on optional-auth instances until someone signs in (#132). Unknown, revoked, expired, and swept links all respond with `404`, never a different status that would confirm a token existed. A password-protected link responds with `401` from the content and download routes until `unlock` succeeds. `unlock` responds with `401` for a wrong password, `400` for a malformed body, and `404` for a dead link. Revoke responds with `404` for a missing or foreign link.
+
+The metadata, content, and download routes send `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and `X-Robots-Tag: noindex, nofollow`. The `/s/<token>` page also sets `robots` and `referrer` meta tags. No per-route rate limit is set, so the global limiter applies.
+
 ## API Key Management {#api-key-management}
 
 | Method | Path | Access | Description |

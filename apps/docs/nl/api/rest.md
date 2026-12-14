@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 625c001e11da
+i18n_output_hash: 64e6901deb1d
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Persistente bestandsopslag met versiegeschiedenis.
 | `GET` | `/api/v1/download/:jobId/:filename` | Een verwerkt bestand downloaden uit een werkruimte |
 
 Om een tool-resultaat automatisch op te slaan in de bibliotheek, voeg je `fileId` toe als multipart-formulierveld dat verwijst naar een bestaand bibliotheekbestand. Het verwerkte resultaat wordt opgeslagen als een nieuwe versie.
+
+## Resultaat delen {#result-sharing}
+
+Een voltooid toolresultaat kan worden gedeeld met een openbare link. De link opent de `/s/<token>`-pagina, die geen app-shell heeft en geen account nodig heeft: het token in de URL is de enige referentie. Tokens zijn base64url-waarden van 43 tekens, die bij het maken één keer worden geretourneerd en worden opgeslagen als SHA-256-samenvattingen, zodat een databaselezing een link niet opnieuw kan afspelen.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Maak een link voor één voltooide uitvoer waarvan de beller eigenaar is. Lichaam `{jobId,filename,expiresIn,password?}`; `201` retourneert `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Een koppeling intrekken. Een ingetrokken link wordt onmiddellijk niet meer opgelost |
+| `GET` | `/api/v1/shares/:token` | Publiek | Los metadata op, of `{requiresPassword,expiresAt}` totdat de link is ontgrendeld |
+| `POST` | `/api/v1/shares/:token/unlock` | Publiek | Controleer het wachtwoord en stel een browsertoekenning per uur in |
+| `GET` | `/api/v1/shares/:token/content` | Publiek | Streambytes voor de preview. Rasterafbeeldingen inline, andere typen gedwongen tot een bijlage |
+| `GET` | `/api/v1/shares/:token/download` | Publiek | Stream bytes als bijlage |
+
+`expiresIn` is `1h`, `24h` of `7d`. De vervaldatum overschrijdt nooit de retentiedeadline van het resultaat, en `clamped: true` zegt dat de deadline deze heeft ingekort. Het optionele wachtwoord is 4 tot 128 tekens. Vijf foute pogingen vergrendelen de link gedurende vijftien minuten en beantwoorden `429` met `Retry-After`; een correct wachtwoord stelt een uurlijkse toekenning in, begrensd door het verlopen van de link.
+
+Create reageert met `404` wanneer de taak, uitvoer of resterende retentie verdwenen is, en met `403` wanneer delen is uitgeschakeld. Dat gebeurt op een instantie waarvan elke bezoeker dezelfde beperkte anonieme gebruiker is (#778), en op optionele auth-instanties totdat iemand zich aanmeldt (#132). Onbekende, ingetrokken, verlopen en geveegde links reageren allemaal met `404`, nooit een andere status die zou bevestigen dat een token bestond. Een met een wachtwoord beveiligde link reageert met `401` vanaf de inhoud en downloadroutes totdat `unlock` slaagt. `unlock` antwoordt met `401` voor een verkeerd wachtwoord, `400` voor een verkeerd gevormd lichaam en `404` voor een dode link. Revoke reageert met `404` voor een ontbrekende of vreemde link.
+
+De metadata-, inhoud- en downloadroutes verzenden `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` en `X-Robots-Tag: noindex, nofollow`. De `/s/<token>`-pagina stelt ook de metatags `robots` en `referrer` in. Er is geen snelheidslimiet per route ingesteld, dus de globale limiter is van toepassing.
+
 
 ## API-sleutelbeheer {#api-key-management}
 

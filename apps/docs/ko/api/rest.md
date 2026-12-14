@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: ba46ddc9d7eb
+i18n_output_hash: 13c39552b399
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 | `GET` | `/api/v1/download/:jobId/:filename` | 워크스페이스에서 처리된 파일 다운로드 |
 
 도구 결과를 라이브러리에 자동 저장하려면 기존 라이브러리 파일을 참조하는 `fileId`을 멀티파트 폼 필드로 포함하세요. 처리된 결과가 새 버전으로 저장됩니다.
+
+## 결과 공유 {#result-sharing}
+
+완성된 도구 결과는 공개 링크를 통해 공유할 수 있습니다. 링크를 클릭하면 앱 셸이 없고 계정도 필요하지 않은 `/s/<token>` 페이지가 열립니다. URL의 토큰이 유일한 자격 증명입니다. 토큰은 43자 base64url 값으로, 생성 시 한 번 반환되고 SHA-256 다이제스트로 저장되므로 데이터베이스 읽기 시 링크를 재생할 수 없습니다.
+
+| 메서드 | 경로 | 접근 권한 | 설명 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | 인증 | 호출자가 소유한 완성된 출력 하나에 대한 링크를 만듭니다. 본문 `{jobId,filename,expiresIn,password?}`; `201`은 `{id,token,path,expiresAt,passwordProtected,clamped}`을 반환합니다. |
+| `DELETE` | `/api/v1/result-shares/:id` | 인증 | 링크를 취소합니다. 취소된 링크는 즉시 확인을 중지합니다. |
+| `GET` | `/api/v1/shares/:token` | 공개 | 링크가 잠금 해제될 때까지 메타데이터 또는 `{requiresPassword,expiresAt}`을 해결합니다. |
+| `POST` | `/api/v1/shares/:token/unlock` | 공개 | 비밀번호를 확인하고 시간별 브라우저 부여를 설정하세요. |
+| `GET` | `/api/v1/shares/:token/content` | 공개 | 미리보기를 위한 스트림 바이트입니다. 래스터 이미지 인라인, 기타 유형은 강제로 첨부됨 |
+| `GET` | `/api/v1/shares/:token/download` | 공개 | 바이트를 첨부 파일로 스트리밍 |
+
+`expiresIn`은(는) `1h`, `24h` 또는 `7d`입니다. 만료는 결과 보존 기한보다 오래 지속되지 않으며 `clamped: true`에서는 기한이 단축되었다고 말합니다. 선택적 비밀번호는 4~128자입니다. 5번의 잘못된 시도로 인해 링크가 15분 동안 잠기고 `429`에 `Retry-After`로 응답합니다. 올바른 비밀번호는 링크 만료로 제한되는 시간당 부여를 설정합니다.
+
+Create는 작업, 출력 또는 남은 보존이 사라지면 `404`로 응답하고, 공유가 비활성화되면 `403`로 응답합니다. 이는 모든 방문자가 동일한 제한된 익명 사용자(#778)인 인스턴스와 누군가 로그인할 때까지(#132) 선택적 인증 인스턴스에서 발생합니다. 알 수 없음, 취소됨, 만료 및 제거 링크는 모두 `404`로 응답하며 토큰이 존재했음을 확인하는 다른 상태는 아닙니다. 비밀번호로 보호된 링크는 `unlock`가 성공할 때까지 콘텐츠 및 다운로드 경로에서 `401`로 응답합니다. `unlock`는 잘못된 비밀번호의 경우 `401`, 잘못된 본문의 경우 `400`, 데드 링크의 경우 `404`로 응답합니다. 취소는 누락된 링크 또는 외부 링크에 대해 `404`로 응답합니다.
+
+메타데이터, 콘텐츠 및 다운로드 경로는 `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` 및 `X-Robots-Tag: noindex, nofollow`을 보냅니다. `/s/<token>` 페이지는 `robots` 및 `referrer` 메타 태그도 설정합니다. 경로당 속도 제한이 설정되지 않으므로 전역 제한기가 적용됩니다.
+
 
 ## API 키 관리 {#api-key-management}
 

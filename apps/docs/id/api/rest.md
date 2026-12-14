@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 2b8a63f3c305
+i18n_output_hash: a78111fd0b6a
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Penyimpanan file persisten dengan riwayat versi.
 | `GET` | `/api/v1/download/:jobId/:filename` | Unduh file yang diproses dari ruang kerja |
 
 Untuk menyimpan otomatis hasil tool ke pustaka, sertakan `fileId` sebagai field formulir multipart yang mereferensikan file pustaka yang sudah ada. Hasil yang diproses akan disimpan sebagai versi baru.
+
+## Pembagian Hasil {#result-sharing}
+
+Hasil alat yang sudah jadi dapat dibagikan melalui tautan publik. Tautan tersebut membuka halaman `/s/<token>`, yang tidak memiliki shell aplikasi dan tidak memerlukan akun: token di URL adalah satu-satunya kredensial. Token adalah nilai base64url 43 karakter, dikembalikan satu kali saat pembuatan dan disimpan sebagai intisari SHA-256, sehingga pembacaan database tidak dapat memutar ulang tautan.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Buat tautan untuk satu keluaran selesai yang dimiliki penelepon. Tubuh `{jobId,filename,expiresIn,password?}`; `201` mengembalikan `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Cabut tautan. Tautan yang dicabut akan segera berhenti diselesaikan |
+| `GET` | `/api/v1/shares/:token` | Publik | Selesaikan metadata, atau `{requiresPassword,expiresAt}` hingga tautan tidak terkunci |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Periksa kata sandi dan atur izin browser setiap jam |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Streaming byte untuk pratinjau. Gambar raster sebaris, jenis lainnya dipaksa untuk dilampirkan |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streaming byte sebagai lampiran |
+
+`expiresIn` adalah `1h`, `24h`, atau `7d`. Masa berlakunya tidak pernah melebihi batas waktu penyimpanan hasil, dan `clamped: true` mengatakan batas waktu tersebut memperpendeknya. Kata sandi opsional adalah 4 hingga 128 karakter. Lima upaya salah mengunci tautan selama lima belas menit dan menjawab `429` dengan `Retry-After`; kata sandi yang benar menetapkan pemberian per jam yang dibatasi oleh masa berlaku tautan.
+
+Buat respons dengan `404` ketika pekerjaan, output, atau sisa retensi hilang, dan `403` ketika berbagi dinonaktifkan. Itu terjadi pada sebuah instance yang setiap pengunjungnya adalah pengguna anonim terbatas yang sama (#778), dan pada instance autentikasi opsional hingga seseorang masuk (#132). Tautan yang tidak dikenal, dicabut, kedaluwarsa, dan disapu semuanya merespons dengan `404`, tidak pernah ada status berbeda yang akan mengonfirmasi keberadaan token. Tautan yang dilindungi kata sandi merespons dengan `401` dari konten dan rute unduhan hingga `unlock` berhasil. `unlock` merespons dengan `401` untuk kata sandi yang salah, `400` untuk format badan salah, dan `404` untuk tautan mati. Cabut respons dengan `404` untuk tautan yang hilang atau asing.
+
+Metadata, konten, dan rute pengunduhan mengirimkan `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, dan `X-Robots-Tag: noindex, nofollow`. Halaman `/s/<token>` juga menyetel tag meta `robots` dan `referrer`. Tidak ada batasan tarif per rute yang ditetapkan, sehingga batasan global berlaku.
+
 
 ## Manajemen Kunci API {#api-key-management}
 

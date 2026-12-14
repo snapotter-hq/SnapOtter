@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: b0ba9be98658
+i18n_output_hash: 05f5d4c73847
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Archiviazione persistente dei file con cronologia delle versioni.
 | `GET` | `/api/v1/download/:jobId/:filename` | Scarica un file elaborato da uno spazio di lavoro |
 
 Per salvare automaticamente il risultato di uno strumento nella libreria, includi `fileId` come campo del modulo multipart che fa riferimento a un file esistente della libreria. Il risultato elaborato verrà salvato come nuova versione.
+
+## Condivisione dei risultati {#result-sharing}
+
+Il risultato di uno strumento finito può essere condiviso con un collegamento pubblico. Il collegamento apre la pagina `/s/<token>`, che non ha la shell dell'app e non necessita di account: il token nell'URL è l'unica credenziale. I token sono valori base64url di 43 caratteri, restituiti una volta alla creazione e archiviati come digest SHA-256, quindi una lettura del database non può riprodurre un collegamento.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Crea un collegamento per un output finito di proprietà del chiamante. Corpo `{jobId,filename,expiresIn,password?}`; `201` restituisce `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoca un collegamento. Un collegamento revocato smette di risolversi immediatamente |
+| `GET` | `/api/v1/shares/:token` | Pubblico | Risolvi i metadati o `{requiresPassword,expiresAt}` finché il collegamento non viene sbloccato |
+| `POST` | `/api/v1/shares/:token/unlock` | Pubblico | Controlla la password e imposta una concessione oraria del browser |
+| `GET` | `/api/v1/shares/:token/content` | Pubblico | Streaming di byte per l'anteprima. Immagini raster in linea, altri tipi forzati in allegato |
+| `GET` | `/api/v1/shares/:token/download` | Pubblico | Trasmetti i byte come allegato |
+
+`expiresIn` è `1h`, `24h` o `7d`. La scadenza non supera mai la scadenza di conservazione del risultato e `clamped: true` afferma che la scadenza l'ha abbreviata. La password opzionale è composta da 4 a 128 caratteri. Cinque tentativi sbagliati bloccano la connessione per quindici minuti e rispondono `429` con `Retry-After`; una password corretta imposta una concessione oraria limitata dalla scadenza del collegamento.
+
+Crea risponde con `404` quando il processo, l'output o la conservazione rimanente sono scomparsi e `403` quando la condivisione è disabilitata. Ciò accade su un'istanza in cui ogni visitatore è lo stesso utente anonimo limitato (#778) e su istanze con autenticazione facoltativa finché qualcuno non accede (#132). I collegamenti sconosciuti, revocati, scaduti e spazzati rispondono tutti con `404`, mai uno stato diverso che confermerebbe l'esistenza di un token. Un collegamento protetto da password risponde con `401` dal contenuto e dai percorsi di download finché `unlock` non riesce. `unlock` risponde con `401` per una password errata, `400` per un corpo non valido e `404` per un collegamento non funzionante. Revoke risponde con `404` per un collegamento mancante o estraneo.
+
+I metadati, i contenuti e i percorsi di download inviano `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `X-Robots-Tag: noindex, nofollow`. La pagina `/s/<token>` imposta anche i meta tag `robots` e `referrer`. Non è impostato alcun limite di tariffa per tratta, quindi si applica il limitatore globale.
+
 
 ## Gestione delle chiavi API {#api-key-management}
 

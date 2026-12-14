@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 6e3c16db8417
+i18n_output_hash: 08d2b3a41294
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Sürüm geçmişiyle kalıcı dosya depolama.
 | `GET` | `/api/v1/download/:jobId/:filename` | Bir çalışma alanından işlenmiş bir dosya indir |
 
 Bir araç sonucunu kitaplığa otomatik kaydetmek için, mevcut bir kitaplık dosyasına başvuran bir multipart form alanı olarak `fileId` ekleyin. İşlenen sonuç yeni bir sürüm olarak kaydedilir.
+
+## Sonuç Paylaşımı {#result-sharing}
+
+Tamamlanan bir araç sonucu genel bir bağlantıyla paylaşılabilir. Bağlantı, uygulama kabuğu olmayan ve hesap gerektirmeyen `/s/<token>` sayfasını açar: URL'deki belirteç tek kimlik bilgisidir. Belirteçler, oluşturma sırasında bir kez döndürülen ve SHA-256 özetleri olarak depolanan 43 karakterlik base64url değerleridir, dolayısıyla bir veritabanı okuması bir bağlantıyı yeniden oynatamaz.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Kimlik doğrulamalı | Arayanın sahip olduğu bitmiş bir çıktı için bir bağlantı oluşturun. Gövde `{jobId,filename,expiresIn,password?}`; `201`, `{id,token,path,expiresAt,passwordProtected,clamped}` değerini döndürür |
+| `DELETE` | `/api/v1/result-shares/:id` | Kimlik doğrulamalı | Bir bağlantıyı iptal edin. İptal edilen bir bağlantının çözümlenmesi anında durdurulur |
+| `GET` | `/api/v1/shares/:token` | Herkese açık | Bağlantının kilidi açılana kadar meta verileri çözümleyin veya `{requiresPassword,expiresAt}` |
+| `POST` | `/api/v1/shares/:token/unlock` | Herkese açık | Şifreyi kontrol edin ve saatlik bir tarayıcı izni ayarlayın |
+| `GET` | `/api/v1/shares/:token/content` | Herkese açık | Önizleme için akış baytları. Raster görüntüler satır içi, diğer türler bir eke zorlanır |
+| `GET` | `/api/v1/shares/:token/download` | Herkese açık | Baytları ek olarak aktarın |
+
+`expiresIn`, `1h`, `24h` veya `7d`'dir. Son kullanma tarihi hiçbir zaman sonucun saklama son tarihini aşmaz ve `clamped: true` son tarihin onu kısalttığını söylüyor. İsteğe bağlı şifre 4 ila 128 karakter arasındadır. Beş yanlış deneme, bağlantıyı on beş dakika süreyle kilitler ve `429`'ye `Retry-After` ile yanıt verir; doğru bir şifre, bağlantının geçerlilik süresinin sona ermesiyle sınırlanan saatlik bir hibe belirler.
+
+İş, çıktı veya kalan saklama sona erdiğinde `404` ile, paylaşım devre dışı bırakıldığında ise `403` ile yanıt oluşturun. Bu, her ziyaretçisi aynı kısıtlı anonim kullanıcı (#778) olan bir örnekte ve birisi oturum açana kadar (#132) isteğe bağlı kimlik doğrulama örneklerinde gerçekleşir. Bilinmeyen, iptal edilmiş, süresi dolmuş ve süpürülmüş bağlantıların tümü `404` ile yanıt verir; hiçbir zaman bir belirtecin var olduğunu doğrulayacak farklı bir durum olmaz. Parola korumalı bir bağlantı, `unlock` başarılı olana kadar içerikten ve indirme yollarından `401` ile yanıt verir. `unlock` yanlış şifre için `401`, hatalı biçimlendirilmiş gövde için `400` ve ölü bağlantı için `404` ile yanıt verir. İptal, eksik veya yabancı bir bağlantı için `404` ile yanıt verir.
+
+Meta veriler, içerik ve indirme yolları `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` ve `X-Robots-Tag: noindex, nofollow` gönderir. `/s/<token>` sayfası aynı zamanda `robots` ve `referrer` meta etiketlerini de ayarlar. Rota başına hız sınırı ayarlanmadığından genel sınırlayıcı uygulanır.
+
 
 ## API Anahtarı Yönetimi {#api-key-management}
 

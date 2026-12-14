@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 40e4da22f9b8
+i18n_output_hash: 4f8b675360fd
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Lưu trữ tệp bền vững kèm lịch sử phiên bản.
 | `GET` | `/api/v1/download/:jobId/:filename` | Tải một tệp đã xử lý từ không gian làm việc |
 
 Để tự động lưu kết quả công cụ vào thư viện, hãy đưa vào `fileId` làm một trường form multipart tham chiếu đến một tệp có sẵn trong thư viện. Kết quả đã xử lý sẽ được lưu thành phiên bản mới.
+
+## Chia sẻ kết quả {#result-sharing}
+
+Kết quả công cụ đã hoàn thiện có thể được chia sẻ bằng một liên kết công khai. Liên kết mở ra trang `/s/<token>`, không có vỏ ứng dụng và không cần tài khoản: mã thông báo trong URL là thông tin xác thực duy nhất. Mã thông báo là các giá trị base64url gồm 43 ký tự, được trả về một lần khi tạo và được lưu trữ dưới dạng thông báo SHA-256, do đó, việc đọc cơ sở dữ liệu không thể phát lại một liên kết.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Xác thực | Tạo liên kết cho một đầu ra đã hoàn thành mà người gọi sở hữu. Cơ thể `{jobId,filename,expiresIn,password?}`; `201` trả về `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Xác thực | Thu hồi một liên kết. Liên kết bị thu hồi sẽ dừng giải quyết ngay lập tức |
+| `GET` | `/api/v1/shares/:token` | Công khai | Giải quyết siêu dữ liệu hoặc `{requiresPassword,expiresAt}` cho đến khi liên kết được mở khóa |
+| `POST` | `/api/v1/shares/:token/unlock` | Công khai | Kiểm tra mật khẩu và đặt cấp trình duyệt hàng giờ |
+| `GET` | `/api/v1/shares/:token/content` | Công khai | Truyền phát byte để xem trước. Hình ảnh raster nội tuyến, các loại khác buộc phải đính kèm |
+| `GET` | `/api/v1/shares/:token/download` | Công khai | Truyền byte dưới dạng tệp đính kèm |
+
+`expiresIn` là `1h`, `24h` hoặc `7d`. Thời hạn hết hạn không bao giờ vượt quá thời hạn lưu giữ kết quả và `clamped: true` cho biết thời hạn đã rút ngắn thời hạn đó. Mật khẩu tùy chọn là 4 đến 128 ký tự. Năm lần thử sai sẽ khóa liên kết trong mười lăm phút và trả lời `429` bằng `Retry-After`; mật khẩu chính xác sẽ đặt ra giới hạn trợ cấp hàng giờ khi hết hạn liên kết.
+
+Tạo phản hồi bằng `404` khi công việc, đầu ra hoặc mức lưu giữ còn lại không còn nữa và `403` khi tính năng chia sẻ bị tắt. Điều đó xảy ra trên một phiên bản mà mọi khách truy cập đều là người dùng ẩn danh bị hạn chế (#778) và trên các phiên bản xác thực tùy chọn cho đến khi có ai đó đăng nhập (#132). Tất cả các liên kết không xác định, bị thu hồi, hết hạn và bị quét đều phản hồi với `404`, không bao giờ có trạng thái khác xác nhận mã thông báo tồn tại. Liên kết được bảo vệ bằng mật khẩu phản hồi với `401` từ nội dung và các tuyến tải xuống cho đến khi `unlock` thành công. `unlock` phản hồi bằng `401` đối với mật khẩu sai, `400` đối với nội dung không đúng định dạng và `404` đối với liên kết chết. Thu hồi phản hồi bằng `404` đối với liên kết bị thiếu hoặc liên kết nước ngoài.
+
+Siêu dữ liệu, nội dung và tuyến tải xuống gửi `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` và `X-Robots-Tag: noindex, nofollow`. Trang `/s/<token>` cũng đặt các thẻ meta `robots` và `referrer`. Không có giới hạn tốc độ trên mỗi tuyến đường được đặt nên giới hạn toàn cầu sẽ được áp dụng.
+
 
 ## Quản lý khóa API {#api-key-management}
 

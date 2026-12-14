@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: b02b4b87ae05
+i18n_output_hash: 38bc2ff2eeee
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
 | `GET` | `/api/v1/download/:jobId/:filename` | ワークスペースから処理済みファイルをダウンロード |
 
 ツールの結果をライブラリに自動保存するには、既存のライブラリファイルを参照する `fileId` をマルチパートフォームフィールドとして含めます。処理結果は新しいバージョンとして保存されます。
+
+## 結果の共有 {#result-sharing}
+
+完成したツールの結果は、パブリック リンクで共有できます。リンクにより `/s/<token>` ページが開きます。このページにはアプリ シェルがなく、アカウントも必要ありません。URL 内のトークンが唯一の資格情報です。トークンは 43 文字の Base64url 値であり、作成時に 1 回返され、SHA-256 ダイジェストとして保存されるため、データベースの読み取りではリンクを再生できません。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 呼び出し元が所有する 1 つの完成した出力へのリンクを作成します。本文 `{jobId,filename,expiresIn,password?}`; `201` は `{id,token,path,expiresAt,passwordProtected,clamped}` を返します |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | リンクを取り消します。取り消されたリンクはすぐに解決を停止します |
+| `GET` | `/api/v1/shares/:token` | Public | リンクのロックが解除されるまでメタデータ、または `{requiresPassword,expiresAt}` を解決します。 |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | パスワードを確認し、時間ごとのブラウザ許可を設定します |
+| `GET` | `/api/v1/shares/:token/content` | Public | プレビュー用のストリームバイト。ラスター画像はインライン、その他のタイプは強制的に添付される |
+| `GET` | `/api/v1/shares/:token/download` | Public | バイトを添付ファイルとしてストリームする |
+
+`expiresIn` は `1h`、`24h`、または `7d` です。有効期限が結果の保存期限を超えることはなく、`clamped: true` は期限によって短縮されたと述べています。オプションのパスワードは 4 ～ 128 文字です。 5 回間違えるとリンクが 15 分間ロックされ、`429` に `Retry-After` で応答します。正しいパスワードを使用すると、リンクの有効期限を上限とする時間単位の許可が設定されます。
+
+Create は、ジョブ、出力、または残りの保持がなくなった場合は `404` で応答し、共有が無効になっている場合は `403` で応答します。これは、すべての訪問者が同じ制限された匿名ユーザーであるインスタンス (#778) と、誰かがサインインするまでオプション認証インスタンス (#132) で発生します。不明、取り消し、期限切れ、スイープされたリンクはすべて `404` で応答しますが、トークンの存在を確認するような別のステータスが返されることはありません。パスワードで保護されたリンクは、`unlock` が成功するまで、コンテンツおよびダウンロード ルートから `401` で応答します。 `unlock` は、パスワードが間違っている場合は `401`、本文が不正な場合は `400`、リンクが無効である場合は `404` で応答します。 Revoke は、欠落リンクまたは外部リンクに対して `404` で応答します。
+
+メタデータ、コンテンツ、およびダウンロード ルートは、`Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff`、および `X-Robots-Tag: noindex, nofollow` を送信します。 `/s/<token>` ページでは、`robots` および `referrer` メタ タグも設定します。ルートごとのレート制限は設定されていないため、グローバル リミッターが適用されます。
+
 
 ## API キー管理 {#api-key-management}
 

@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 1d5cf04dbc31
+i18n_output_hash: 31dacbf9254b
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Persistent fillagring med versionshistorik.
 | `GET` | `/api/v1/download/:jobId/:filename` | Ladda ner en bearbetad fil från en arbetsyta |
 
 För att automatiskt spara ett verktygsresultat till biblioteket, inkludera `fileId` som ett multipart-formulärfält som refererar till en befintlig biblioteksfil. Det bearbetade resultatet sparas som en ny version.
+
+## Resultatdelning {#result-sharing}
+
+Ett färdigt verktygsresultat kan delas med en offentlig länk. Länken öppnar sidan `/s/<token>`, som inte har något app-skal och inte behöver något konto: token i URL:en är den enda referensen. Tokens är 43-tecken base64url-värden, returneras en gång vid skapandet och lagras som SHA-256-sammandrag, så en databasläsning kan inte spela upp en länk igen.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Skapa en länk för en färdig utgång som den som ringer äger. Kropp `{jobId,filename,expiresIn,password?}`; `201` returnerar `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Återkalla en länk. En återkallad länk slutar lösas omedelbart |
+| `GET` | `/api/v1/shares/:token` | Publik | Lös metadata, eller `{requiresPassword,expiresAt}` tills länken är upplåst |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Kontrollera lösenordet och ställ in ett webbläsarbidrag varje timme |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Strömma byte för förhandsgranskningen. Rasterbilder inline, andra typer tvingade till en bilaga |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streama bytes som en bilaga |
+
+`expiresIn` är `1h`, `24h` eller `7d`. Förfallotiden överlever aldrig resultatets bevarandedeadline, och `clamped: true` säger att tidsfristen förkortade den. Det valfria lösenordet är 4 till 128 tecken. Fem felaktiga försök låser länken i femton minuter och svarar `429` med `Retry-After`; ett korrekt lösenord sätter ett timbidrag som begränsas av länkens utgång.
+
+Skapa svarar med `404` när jobbet, utdata eller kvarvarande retention är borta och `403` när delning är inaktiverat. Det händer på en instans vars varje besökare är samma begränsade anonyma användare (#778), och på valfria instanser tills någon loggar in (#132). Okända, återkallade, utgångna och svepande länkar svarar alla med `404`, aldrig en annan status som skulle bekräfta att en token existerade. En lösenordsskyddad länk svarar med `401` från innehållet och nedladdningsvägarna tills `unlock` lyckas. `unlock` svarar med `401` för ett fel lösenord, `400` för en felaktig kropp och `404` för en död länk. Revoke svarar med `404` för en saknad eller främmande länk.
+
+Metadata, innehåll och nedladdningsvägar skickar `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` och `X-Robots-Tag: noindex, nofollow`. Sidan `/s/<token>` ställer också in metataggar för `robots` och `referrer`. Ingen hastighetsgräns per rutt är inställd, så den globala begränsningen gäller.
+
 
 ## Hantering av API-nycklar {#api-key-management}
 

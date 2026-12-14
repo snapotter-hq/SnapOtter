@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: c12635ceb073
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 102eacb6b23a
+i18n_output_hash: 294161f4ebfd
 i18n_hash_version: 2
 ---
 
@@ -625,6 +625,26 @@ Stockage de fichiers persistant avec historique des versions.
 | `GET` | `/api/v1/download/:jobId/:filename` | Télécharge un fichier traité depuis un espace de travail |
 
 Pour enregistrer automatiquement le résultat d'un outil dans la bibliothèque, incluez `fileId` comme champ de formulaire multipart référençant un fichier existant de la bibliothèque. Le résultat traité sera enregistré comme nouvelle version.
+
+## Partage des résultats {#result-sharing}
+
+Le résultat d'un outil fini peut être partagé avec un lien public. Le lien ouvre la page `/s/<token>`, qui n'a pas de shell d'application et ne nécessite aucun compte : le jeton dans l'URL est le seul identifiant. Les jetons sont des valeurs base64url de 43 caractères, renvoyées une fois lors de la création et stockées sous forme de résumés SHA-256, de sorte qu'une lecture de base de données ne peut pas relire un lien.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Créez un lien pour une sortie terminée que possède l'appelant. Corps `{jobId,filename,expiresIn,password?}` ; `201` renvoie `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Révoquer un lien. Un lien révoqué cesse de se résoudre immédiatement |
+| `GET` | `/api/v1/shares/:token` | Public | Résolvez les métadonnées, ou `{requiresPassword,expiresAt}` jusqu'à ce que le lien soit déverrouillé |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Vérifiez le mot de passe et définissez une allocation horaire du navigateur |
+| `GET` | `/api/v1/shares/:token/content` | Public | Flux d'octets pour l'aperçu. Images raster en ligne, autres types forcés à une pièce jointe |
+| `GET` | `/api/v1/shares/:token/download` | Public | Diffusez des octets en pièce jointe |
+
+`expiresIn` est `1h`, `24h` ou `7d`. L'expiration ne dépasse jamais le délai de conservation du résultat, et `clamped: true` indique que le délai l'a raccourci. Le mot de passe facultatif comprend 4 à 128 caractères. Cinq tentatives erronées verrouillent le lien pendant quinze minutes et répondent `429` par `Retry-After` ; un mot de passe correct définit une allocation horaire plafonnée par l'expiration du lien.
+
+Create répond par `404` lorsque la tâche, la sortie ou la rétention restante a disparu, et `403` lorsque le partage est désactivé. Cela se produit sur une instance dont chaque visiteur est le même utilisateur anonyme restreint (#778) et sur des instances à authentification facultative jusqu'à ce que quelqu'un se connecte (#132). Les liens inconnus, révoqués, expirés et balayés répondent tous par `404`, jamais un statut différent qui confirmerait l'existence d'un jeton. Un lien protégé par mot de passe répond par `401` à partir du contenu et des itinéraires de téléchargement jusqu'à ce que `unlock` réussisse. `unlock` répond par `401` pour un mot de passe erroné, `400` pour un corps mal formé et `404` pour un lien mort. Revoke répond avec `404` pour un lien manquant ou étranger.
+
+Les métadonnées, le contenu et les itinéraires de téléchargement envoient `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` et `X-Robots-Tag: noindex, nofollow`. La page `/s/<token>` définit également les balises méta `robots` et `referrer`. Aucune limite de tarif par itinéraire n'est définie, le limiteur global s'applique donc.
+
 
 ## Gestion des clés d'API {#api-key-management}
 
