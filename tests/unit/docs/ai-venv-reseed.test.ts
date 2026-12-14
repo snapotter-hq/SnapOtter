@@ -36,11 +36,12 @@ describe("AI bundle reseed after a base venv change (#5728)", () => {
     expect(text).toContain("/data/ai/models");
     expect(text).toMatch(/Settings → AI Features/);
     expect(text).toMatch(/reinstall/i);
+    expect(deploymentFor("en")).toContain("/data/ai` as a whole");
   });
 
   it("quotes the container log line the entrypoint actually prints", () => {
     const warning =
-      /WARNING: Installed AI feature bundles were reset after base venv upgrade\. Reinstall them from the Settings page\./;
+      /WARNING: Installed AI feature bundles were reset after base venv upgrade\. They will be reinstalled automatically on startup\./;
     expect(read("docker/embedded-lib.sh")).toMatch(warning);
     expect(section(deploymentFor("en"))).toMatch(warning);
   });

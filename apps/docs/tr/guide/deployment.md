@@ -1,7 +1,7 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 813fc4780b12
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ AI paketlerini yalnızca tek bir replika çalışırken değiştirin. Bir paketi
 
 ### İmaj yükseltmesinden sonra AI paketleri {#ai-bundles-after-an-image-upgrade}
 
-AI paketleri, konteynerin ilk başlatmada imajdan doldurduğu `/data/ai/venv` altındaki Python ortamında bulunur. Bir güncelleme imajın temel Python paketlerini değiştirdiğinde, `/opt/venv/.venv-version` damgası (yorumlayıcı sürümü ve `pip freeze` değerinin karması) birimdeki kopyayla artık eşleşmez. Sonraki başlatmada SnapOtter `/data/ai/venv` dizinini imajdan yeniden oluşturur ve `/data/ai/installed.json` dosyasını sıfırlar, bu yüzden kurulu paketler siz onları **Settings → AI Features** bölümünden yeniden kurana kadar çalışmaz. Paketler kuruluysa konteyner günlüğü `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` satırını yazar; bu, o sürümlerde beklenen bir durumdur ve hata değildir. `/data/ai/models` altındaki modeller korunur ve buna yalnızca damgayı kaydıran bir güncelleme yol açar, bu nedenle çoğu yükseltme paketlerinizi yerinde bırakır.
+AI paketleri, konteynerin ilk başlatmada imajdan doldurduğu `/data/ai/venv` altındaki Python ortamında bulunur. Bir güncelleme imajın temel Python paketlerini değiştirdiğinde, `/opt/venv/.venv-version` damgası (yorumlayıcı sürümü ve `pip freeze` değerinin karması) birimdeki kopyayla artık eşleşmez. Sonraki başlatmada SnapOtter `/data/ai/venv` dizinini imajdan yeniden oluşturur ve `/data/ai/installed.json` dosyasını sıfırlar, bu yüzden kurulu paketler siz onları **Settings → AI Features** bölümünden yeniden kurana kadar çalışmaz. Paketler kuruluysa konteyner günlüğü `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.` satırını yazar; bu, o sürümlerde beklenen bir durumdur ve hata değildir. `/data/ai/models` altındaki modeller korunur ve buna yalnızca damgayı kaydıran bir güncelleme yol açar, bu nedenle çoğu yükseltme paketlerinizi yerinde bırakır.
 
 ## Birimler {#volumes}
 
@@ -446,6 +446,8 @@ AI paketleri, konteynerin ilk başlatmada imajdan doldurduğu `/data/ai/venv` al
 | `/tmp/workspace` (uygulama) | Geçici işleme dosyaları ve iş çıktıları (otomatik temizlenir). `/data` altında saklanmaz, bu yüzden bu dizin bağlanmadıkça kapsayıcı değiştirildiğinde sonuçlar kaybolur | Önerilir |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL veri dizini (kullanıcılar, ayarlar, işlem hatları, işler) | **Evet** - onsuz veri kaybı olur |
 | `SnapOtter-redisdata` (redis) | Dayanıklı iş kuyrukları için Redis yalnızca-ekleme dosyası | Önerilir |
+
+Tüm `/data` dizinini bağlamak yerine yapay zeka durumunu ayrı olarak kalıcı hale getiriyorsanız `/data/ai/venv` ve kardeş dizinlerini tek tek bağlamak yerine `/data/ai` dizinini bir bütün olarak bağlayın.
 
 ### `docker run` ile iş çıktısını korumak {#keeping-job-output}
 

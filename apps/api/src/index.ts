@@ -56,7 +56,7 @@ import {
   warnIfExternalUrlCanonicalized,
 } from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
-import { preloadBundles } from "./lib/feature-preload.js";
+import { preloadBundles, reinstallPendingBundles } from "./lib/feature-preload.js";
 import {
   acquireInstallLock,
   ensureAiDirs,
@@ -874,17 +874,27 @@ try {
     logger.info(line);
   }
 
-  // Queue AI bundle installs the operator asked for at boot. Fire and forget:
+  // Queue AI bundles that were installed before a base-venv image upgrade
+  // (#5798) and any bundles requested via AI_PRELOAD_BUNDLES. Fire and forget:
   // the downloads are tens of GB and must not hold the health endpoint down.
   // install_feature.py keeps its own disk pre-check and checksum/signature
   // verification, so this path is the same one the admin route uses.
-  if (env.AI_PRELOAD_BUNDLES.length > 0) {
-    void preloadBundles(env.AI_PRELOAD_BUNDLES)
-      .then((results) => app.log.info({ results }, "AI bundle preload finished queueing"))
-      .catch((err) =>
-        app.log.warn({ err }, "AI bundle preload failed; install the bundles from Settings"),
+  const startupBundleTasks = (async () => {
+    const pendingResults = await reinstallPendingBundles();
+    if (pendingResults.length > 0) {
+      app.log.info(
+        { results: pendingResults },
+        "Queued previously installed AI bundles for reinstall after base venv upgrade",
       );
-  }
+    }
+    if (env.AI_PRELOAD_BUNDLES.length > 0) {
+      const results = await preloadBundles(env.AI_PRELOAD_BUNDLES);
+      app.log.info({ results }, "AI bundle preload finished queueing");
+    }
+  })();
+  void startupBundleTasks.catch((err) =>
+    app.log.warn({ err }, "AI bundle startup queueing failed; install the bundles from Settings"),
+  );
 } catch (err) {
   app.log.error(err);
   process.exit(1);
