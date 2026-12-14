@@ -1,6 +1,7 @@
 import { clearToken, formatHeaders } from "./api";
 import { appUrl } from "./app-url";
 import { logoutDestination } from "./logout-destination";
+import { resetPreferencesCache } from "./preferences";
 
 /**
  * Ends the session on the server, and only then forgets it locally. The
@@ -32,5 +33,6 @@ export async function logout(): Promise<string | null> {
     clearToken();
     localStorage.removeItem("snapotter-username");
   } catch {}
+  resetPreferencesCache();
   return logoutDestination(data.logoutUrl, data.idpLogout);
 }
