@@ -17,6 +17,7 @@ vi.stubGlobal("localStorage", {
   key: () => null,
 });
 
+import { resetPreferencesCache } from "@/lib/preferences";
 import { flushPinnedWrites, usePinnedToolsStore } from "@/stores/pinned-tools-store";
 
 function okJson(data: unknown) {
@@ -40,6 +41,9 @@ describe("pinned-tools store", () => {
     // Drain any write queued by a prior test before swapping the fetch mock,
     // so a leaked PUT cannot run against the next test's fresh mock.
     await flushPinnedWrites();
+    // Every fetch() reads the page's shared preferences copy (#6263); start
+    // each case without the previous case's response.
+    resetPreferencesCache();
     fetchMock.mockReset();
     usePinnedToolsStore.setState({
       pinnedTools: [],

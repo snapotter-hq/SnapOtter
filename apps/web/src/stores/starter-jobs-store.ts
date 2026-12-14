@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { apiGet, apiPut } from "@/lib/api";
+import { loadPreferences, resetPreferencesCache, savePreferences } from "@/lib/preferences";
 import {
   STARTER_DISMISSED_STORAGE_KEY,
   STARTER_JOBS_DISMISSED_PREFERENCE_KEY,
@@ -62,8 +62,7 @@ export const useStarterJobsStore = create<StarterJobsState>((set, get) => ({
         return;
       }
       try {
-        const data = await apiGet<{ preferences: Record<string, unknown> }>("/v1/preferences");
-        const raw = data.preferences?.[STARTER_JOBS_DISMISSED_PREFERENCE_KEY];
+        const raw = (await loadPreferences())[STARTER_JOBS_DISMISSED_PREFERENCE_KEY];
         set({
           dismissed: typeof raw === "string" && raw.length > 0,
           loaded: true,
@@ -92,13 +91,12 @@ export const useStarterJobsStore = create<StarterJobsState>((set, get) => ({
     if (!get().authEnabled) return;
     // No retry here: a failing endpoint must not turn into a write loop. The
     // local marker migrates on the next load (#5447).
-    void apiPut("/v1/preferences", { [STARTER_JOBS_DISMISSED_PREFERENCE_KEY]: stamp }).catch(
-      () => {},
-    );
+    void savePreferences({ [STARTER_JOBS_DISMISSED_PREFERENCE_KEY]: stamp }).catch(() => {});
   },
 }));
 
-/** Test seam: reset the shared in-flight promise between cases. */
+/** Test seam: reset the shared in-flight promise and preferences between cases. */
 export function resetStarterJobsFetch(): void {
   inFlight = null;
+  resetPreferencesCache();
 }

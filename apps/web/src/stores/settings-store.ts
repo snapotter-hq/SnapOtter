@@ -1,6 +1,7 @@
 import { ONBOARDING_FIRST_PROCESSED_KEY } from "@snapotter/shared";
 import { create } from "zustand";
-import { apiGet, apiPut } from "@/lib/api";
+import { apiGet } from "@/lib/api";
+import { loadPreferences, resetPreferencesCache, savePreferences } from "@/lib/preferences";
 import { parseStringArray } from "@/lib/settings-payload";
 import { useThemeStore } from "./theme-store";
 
@@ -33,6 +34,7 @@ let hideSponsorLoadStarted = false;
 /** Test seam: let a later case load the preference again. */
 export function resetHideSponsorLoad(): void {
   hideSponsorLoadStarted = false;
+  resetPreferencesCache();
 }
 
 interface SettingsState {
@@ -90,15 +92,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     writeLocalHideSponsor(value);
     // Cosmetic and offline-tolerant: a failed write keeps the local value
     // rather than turning into a retry loop.
-    void apiPut("/v1/preferences", { [HIDE_SPONSOR_PREFERENCE_KEY]: value }).catch(() => {});
+    void savePreferences({ [HIDE_SPONSOR_PREFERENCE_KEY]: value }).catch(() => {});
   },
 
   loadHideSponsor: async () => {
     if (hideSponsorLoadStarted) return;
     hideSponsorLoadStarted = true;
     try {
-      const data = await apiGet<{ preferences: Record<string, unknown> }>("/v1/preferences");
-      const raw = data.preferences?.[HIDE_SPONSOR_PREFERENCE_KEY];
+      const raw = (await loadPreferences())[HIDE_SPONSOR_PREFERENCE_KEY];
       if (typeof raw === "boolean") {
         set({ hideSponsor: raw });
         writeLocalHideSponsor(raw);

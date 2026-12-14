@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { apiGet, apiPut } from "@/lib/api";
+import { loadPreferences, savePreferences } from "@/lib/preferences";
 import { parseStringArray } from "@/lib/settings-payload";
 
 const STORAGE_KEY = "snapotter-recent-tools";
@@ -75,7 +75,7 @@ function enqueueWrite(force = false) {
     // the server) must not PUT again: that is how a load becomes a write loop.
     if (!force && sameArray(snapshot, lastConfirmed)) return;
     try {
-      await apiPut("/v1/preferences", { [PREFERENCE_KEY]: snapshot });
+      await savePreferences({ [PREFERENCE_KEY]: snapshot });
       lastConfirmed = snapshot;
     } catch {
       // Offline or rate limited: keep the local list so Recent never blanks,
@@ -114,8 +114,7 @@ export async function fetchRecentTools(authEnabled: boolean): Promise<void> {
 
   inFlight = (async () => {
     try {
-      const data = await apiGet<{ preferences: Record<string, unknown> }>("/v1/preferences");
-      const raw = data.preferences?.[PREFERENCE_KEY];
+      const raw = (await loadPreferences())[PREFERENCE_KEY];
       const local = getSnapshot();
       if (!Array.isArray(raw)) {
         // No usable server value: upload this browser's list once, if any.
