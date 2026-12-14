@@ -13,3 +13,11 @@ export function findNonFiniteNumber(value: unknown, path: string[] = []): string
   }
   return null;
 }
+
+/** The pipeline routes' per-issue `details` shape for a non-finite settings number, or null. */
+export function nonFiniteSettingsDetails(
+  settings: unknown,
+): Array<{ path: string; message: string }> | null {
+  const path = findNonFiniteNumber(settings);
+  return path === null ? null : [{ path, message: "Number must be finite" }];
+}

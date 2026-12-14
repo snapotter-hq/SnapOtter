@@ -76,6 +76,7 @@ import {
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
+import { nonFiniteSettingsDetails } from "../lib/non-finite.js";
 import {
   deleteObject,
   getObjectStream,
@@ -326,6 +327,13 @@ async function validateSavedPipelineSteps(
     }
     // Same schema the tool route and /execute use, so a saved step can't fail
     // at run time on settings.
+    const nonFinite = nonFiniteSettingsDetails(step.settings);
+    if (nonFinite) {
+      return {
+        status: 400,
+        body: { error: `Step ${i + 1} (${step.toolId}): Invalid settings`, details: nonFinite },
+      };
+    }
     const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
     if (!settingsResult.success) {
       return {
@@ -842,6 +850,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             const modalityError = pipelineStepModalityError(resolvedSteps, i);
             if (modalityError) {
               return reply.status(400).send({ error: modalityError });
+            }
+
+            const nonFinite = nonFiniteSettingsDetails(step.settings);
+            if (nonFinite) {
+              return reply.status(400).send({
+                error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+                details: nonFinite,
+              });
             }
 
             const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
@@ -1675,6 +1691,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             const modalityError = pipelineStepModalityError(resolvedSteps, i);
             if (modalityError) {
               return reply.status(400).send({ error: modalityError });
+            }
+
+            const nonFinite = nonFiniteSettingsDetails(step.settings);
+            if (nonFinite) {
+              return reply.status(400).send({
+                error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+                details: nonFinite,
+              });
             }
 
             const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
