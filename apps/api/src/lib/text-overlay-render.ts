@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import sharp, { type OverlayOptions } from "sharp";
 import { InputValidationError } from "../modality/contract.js";
 
@@ -33,6 +35,36 @@ const SHADOW_PAD = SHADOW_BLUR_SIGMA * 3;
 const BACKGROUND_OPACITY = 0.7;
 // Pango refuses text with nothing to draw, so a caption made only of these renders no layers.
 const INVISIBLE_TEXT = /^[\s\u200b-\u200d\u2060\ufeff]*$/;
+// Pin a bundled sans-serif font so Pango's wrapped height never depends on the host's
+// fontconfig resolution for `sans-serif` (#6227).
+const OVERLAY_FONT_FAMILY = "Liberation Sans";
+const OVERLAY_FONT_FILE = join(
+  import.meta.dirname,
+  "../../static/fonts/LiberationSans-Regular.ttf",
+);
+
+function ensureFontconfig(): void {
+  // Pango on macOS defaults to CoreText, which ignores Sharp's `fontfile`
+  // (registered via Fontconfig). Force the fontconfig backend so layout uses
+  // the bundled font on every platform.
+  if (!process.env.PANGOCAIRO_BACKEND) {
+    process.env.PANGOCAIRO_BACKEND = "fontconfig";
+  }
+  // Sharp's prebuilt macOS libvips has no default fonts.conf; point it to
+  // Homebrew's config when present so it uses the warm font cache instead of
+  // scanning /System/Library/Fonts on every process start.
+  if (!process.env.FONTCONFIG_FILE && !existsSync("/etc/fonts/fonts.conf")) {
+    for (const candidate of [
+      "/opt/homebrew/etc/fonts/fonts.conf",
+      "/usr/local/etc/fonts/fonts.conf",
+    ]) {
+      if (existsSync(candidate)) {
+        process.env.FONTCONFIG_FILE = candidate;
+        break;
+      }
+    }
+  }
+}
 
 function escapeMarkup(text: string): string {
   return text
@@ -55,10 +87,12 @@ async function renderText(
   spanAttrs: string,
   wrapWidth: number | undefined,
 ): Promise<RenderedLayer> {
+  ensureFontconfig();
   const rendered = await sharp({
     text: {
       text: `<span ${spanAttrs}>${escapeMarkup(layout.text)}</span>`,
-      font: `sans-serif ${layout.fontSize}`,
+      font: `${OVERLAY_FONT_FAMILY} ${layout.fontSize}`,
+      fontfile: OVERLAY_FONT_FILE,
       dpi: 72,
       rgba: true,
       width: wrapWidth,
