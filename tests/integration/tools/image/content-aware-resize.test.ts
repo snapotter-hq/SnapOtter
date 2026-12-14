@@ -200,7 +200,7 @@ describe("Content-Aware Resize", () => {
         name: "file",
         filename: "multi-face.webp",
         contentType: "image/webp",
-        content: readFixture(fixtures.image.valid.multiFace),
+        content: readFixture(fixtures.image.multiFace),
       },
       {
         name: "settings",
