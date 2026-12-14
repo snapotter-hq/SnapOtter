@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: 4f8b675360fd
+i18n_output_hash: b3dde87be33c
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `text-overlay` | Lớp phủ văn bản | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Ghép ảnh | `x`, `y`, `opacity`, `blend` - tệp thứ hai được xếp lớp lên trên |
 | `meme-generator` | Trình tạo Meme | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Hỗ trợ chế độ mẫu (thân JSON với `templateId`) hoặc chế độ ảnh tùy chỉnh (multipart kèm tệp). |
+| `annotate` | Chú thích ảnh | `file` thứ hai dạng lớp phủ PNG trong suốt (tùy chọn) hoặc `annotations` khai báo (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Tiện ích {#utilities}
 

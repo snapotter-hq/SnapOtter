@@ -1,8 +1,8 @@
 ---
 description: "Installa SnapOtter con Docker in un solo comando, accedi e apri il tuo primo strumento. Copre accelerazione GPU, macchine piccole, Docker Compose e compilazione dai sorgenti."
-i18n_source_hash: 660995924883
+i18n_source_hash: f03b914a1a0d
 i18n_provenance: machine
-i18n_output_hash: c9a6bbcc075c
+i18n_output_hash: 5ed779041539
 i18n_hash_version: 2
 ---
 
@@ -143,7 +143,7 @@ pnpm dev
 
 | Modalità | Numero | Strumenti di esempio |
 |----------|-------|---------------|
-| **Immagine** | 119 | Estrai foto, Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato |
+| **Immagine** | 120 | Estrai foto, Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato, Annota immagine |
 | **Video** | 64 | Taglia, Ritaglia, Comprimi, Converti, Unisci, Estrai audio, Sottotitoli automatici, Video in GIF, Ridimensiona, Stabilizza, preset di formato |
 | **Audio** | 58 | Taglia, Unisci, Converti, Normalizza, Riduzione del rumore, Trascrivi, Cambio di tonalità, Dissolvenza, Creatore di suonerie, preset di formato |
 | **PDF e documenti** | 40 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Ruota, Proteggi, Ripara |

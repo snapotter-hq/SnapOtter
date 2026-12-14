@@ -100,13 +100,17 @@ afterEach(() => {
 });
 
 describe("saved presets on the remaining tool pages", () => {
-  it.each(["beautify", "adjust-colors", "signature-for-forms", "strip-metadata", "text-overlay"])(
-    "registers a preset bar on %s",
-    async (toolId) => {
-      renderToolPage(toolId);
-      expect(await screen.findByTestId("tool-presets-bar")).toBeTruthy();
-    },
-  );
+  it.each([
+    "beautify",
+    "adjust-colors",
+    "signature-for-forms",
+    "strip-metadata",
+    "text-overlay",
+    "annotate",
+  ])("registers a preset bar on %s", async (toolId) => {
+    renderToolPage(toolId);
+    expect(await screen.findByTestId("tool-presets-bar")).toBeTruthy();
+  });
 
   it("restores a rotate preset into the form", async () => {
     listMock.mockResolvedValue([preset("rotate", { angle: 90, horizontal: true })]);

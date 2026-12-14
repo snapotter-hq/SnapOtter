@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: ad97820b2239
+i18n_output_hash: e0092172e132
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `text-overlay` | طبقة نص فوقية | `text`، `font`، `fontSize`، `color`، `x`، `y`، `background`، `padding`، `borderRadius` |
 | `compose` | تركيب الصور | `x`، `y`، `opacity`، `blend` - يُطبَّق الملف الثاني كطبقة في الأعلى |
 | `meme-generator` | مُولِّد الميمات | `templateId`، `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side)، `textBoxes` ([{id, text}])، `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto)، `fontSize`، `textColor`، `strokeColor`، `textAlign`، `allCaps`. يدعم وضع القالب (نص JSON مع `templateId`) أو وضع الصورة المخصصة (multipart مع ملف). |
+| `annotate` | إضافة تعليقات توضيحية | `file` ثانٍ اختياري كطبقة PNG شفافة أو مصفوفة `annotations` (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`)، و`format` (auto/png/jpeg/webp/avif/tiff)، و`quality` (1-100) |
 
 ### الأدوات المساعدة {#utilities}
 

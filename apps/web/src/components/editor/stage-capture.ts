@@ -25,11 +25,12 @@ import { useEditorStore } from "@/stores/editor-store";
  * never paints the intermediate (resized) state; there is no visible flicker.
  * The stage is always restored, even if the capture throws.
  */
-export function captureDocumentCanvas(
+function captureStageWithHidden(
   stage: Konva.Stage,
   width: number,
   height: number,
-  pixelRatio = 1,
+  pixelRatio: number,
+  hiddenSelectors: readonly string[],
 ): HTMLCanvasElement {
   const prev = {
     width: stage.width(),
@@ -39,26 +40,53 @@ export function captureDocumentCanvas(
     x: stage.x(),
     y: stage.y(),
   };
-  const overlays = stage.find(".editor-transformer");
-  const overlayVisibility = overlays.map((node) => node.visible());
+  const hiddenEntries = hiddenSelectors.flatMap((selector) =>
+    stage.find(selector).map((node) => ({ node, visible: node.visible() })),
+  );
   try {
-    overlays.forEach((node) => {
-      node.visible(false);
-    });
+    for (const entry of hiddenEntries) {
+      entry.node.visible(false);
+    }
     stage.size({ width, height });
     stage.scale({ x: 1, y: 1 });
     stage.position({ x: 0, y: 0 });
     stage.draw();
     return stage.toCanvas({ pixelRatio, x: 0, y: 0, width, height });
   } finally {
-    overlays.forEach((node, index) => {
-      node.visible(overlayVisibility[index]);
-    });
+    for (const entry of hiddenEntries) {
+      entry.node.visible(entry.visible);
+    }
     stage.size({ width: prev.width, height: prev.height });
     stage.scale({ x: prev.scaleX, y: prev.scaleY });
     stage.position({ x: prev.x, y: prev.y });
     stage.draw();
   }
+}
+
+export function captureDocumentCanvas(
+  stage: Konva.Stage,
+  width: number,
+  height: number,
+  pixelRatio = 1,
+): HTMLCanvasElement {
+  return captureStageWithHidden(stage, width, height, pixelRatio, [".editor-transformer"]);
+}
+
+/**
+ * Capture only user-drawn annotations on a transparent canvas at document
+ * resolution by hiding the source image, selection transformer, and grid.
+ */
+export function captureAnnotationsOverlayCanvas(
+  stage: Konva.Stage,
+  width: number,
+  height: number,
+  pixelRatio = 1,
+): HTMLCanvasElement {
+  return captureStageWithHidden(stage, width, height, pixelRatio, [
+    ".editor-transformer",
+    ".editor-source-image",
+    ".editor-grid-layer",
+  ]);
 }
 
 /** Why a pixel tool couldn't read the document. */

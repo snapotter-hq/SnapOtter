@@ -12,7 +12,7 @@ import type { CanvasObject, TextAttrs } from "@/types/editor";
  * typing (blur / Escape / Enter without Shift), the text is committed as a
  * Konva Text object in the store.
  */
-export function useTextTool() {
+export function useTextTool(defaultFontSize = 24) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const pendingRef = useRef<{
@@ -85,7 +85,7 @@ export function useTextTool() {
       const y = (pointer.y - panOffset.y) / zoom;
 
       const id = generateId();
-      const fontSize = 24;
+      const fontSize = defaultFontSize;
 
       const attrs: TextAttrs = {
         x,
@@ -185,7 +185,7 @@ export function useTextTool() {
       // Focus after a microtask so the click doesn't immediately blur
       requestAnimationFrame(() => textarea.focus());
     },
-    [commitText],
+    [commitText, defaultFontSize],
   );
 
   const handleMouseMove = useCallback(() => {

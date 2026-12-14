@@ -326,6 +326,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "annotate",
+    name: "Annotate Image",
+    section: "image",
+    modality: "image",
+    executionHint: "fast",
+  },
+  {
     id: "info",
     name: "Image Info",
     section: "image",

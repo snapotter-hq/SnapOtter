@@ -135,6 +135,9 @@ vi.mock("@/components/tools/meme-generator-settings", () => ({
 vi.mock("@/components/tools/meme-generator-preview", () => ({
   MemeGeneratorPreview: () => null,
 }));
+vi.mock("@/components/tools/annotate-settings", () => ({
+  AnnotateSettings: () => null,
+}));
 vi.mock("@/components/tools/color-blindness-settings", () => ({
   ColorBlindnessSettings: () => null,
 }));

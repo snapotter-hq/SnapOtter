@@ -339,6 +339,7 @@ function SourceImage({
   // dimensions already match the canvas, keeping this a 1:1 draw for them.
   return (
     <KonvaImage
+      name="editor-source-image"
       ref={imageRef}
       image={image}
       x={0}
@@ -768,7 +769,10 @@ const SELECTION_DRAG_TOOLS = new Set<ToolType>(["marquee-rect", "marquee-ellipse
 // Tool handler dispatcher
 // ---------------------------------------------------------------------------
 
-function useActiveToolHandlers(stageRef: React.RefObject<Konva.Stage | null>) {
+function useActiveToolHandlers(
+  stageRef: React.RefObject<Konva.Stage | null>,
+  defaultTextFontSize?: number,
+) {
   const activeTool = useEditorStore((s) => s.activeTool);
   const zoom = useEditorStore((s) => s.zoom);
   const panOffset = useEditorStore((s) => s.panOffset);
@@ -781,7 +785,7 @@ function useActiveToolHandlers(stageRef: React.RefObject<Konva.Stage | null>) {
   const dodgeBurnTool = useDodgeBurnTool(stageRef);
   const pixelBrushTool = usePixelBrushTool(stageRef);
   const shapeTool = useShapeTool();
-  const textTool = useTextTool();
+  const textTool = useTextTool(defaultTextFontSize);
   const fillTool = useFillTool(stageRef);
   const gradientTool = useGradientTool();
   const moveTool = useMoveTool();
@@ -930,9 +934,15 @@ function useActiveToolHandlers(stageRef: React.RefObject<Konva.Stage | null>) {
 export function EditorCanvas({
   onCanvasResize,
   onImageResize,
+  disableContextMenu = false,
+  defaultTextFontSize,
+  fitTrigger,
 }: {
   onCanvasResize?: () => void;
   onImageResize?: () => void;
+  disableContextMenu?: boolean;
+  defaultTextFontSize?: number;
+  fitTrigger?: number;
 } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const selectionLayerRef = useRef<Konva.Layer>(null);
@@ -961,7 +971,10 @@ export function EditorCanvas({
   const selectedObjectIds = useEditorStore((s) => s.selectedObjectIds);
   const contextMenu = useContextMenu();
 
-  const { handlers, moveTool, selectionTool, transformTool } = useActiveToolHandlers(stageRef);
+  const { handlers, moveTool, selectionTool, transformTool } = useActiveToolHandlers(
+    stageRef,
+    defaultTextFontSize,
+  );
 
   // The handlers of the latest committed render. A tool whose release reads React
   // state (the marquee and lasso read their points) must end with these, not with
@@ -1003,6 +1016,20 @@ export function EditorCanvas({
       fitToScreen(stageWidth, stageHeight, canvasSize.width, canvasSize.height);
     }
   }, [sourceImageUrl, stageWidth, stageHeight, canvasSize.width, canvasSize.height, fitToScreen]);
+
+  useEffect(() => {
+    if (fitTrigger && sourceImageUrl && stageWidth > 0 && stageHeight > 0) {
+      fitToScreen(stageWidth, stageHeight, canvasSize.width, canvasSize.height);
+    }
+  }, [
+    fitTrigger,
+    sourceImageUrl,
+    stageWidth,
+    stageHeight,
+    canvasSize.width,
+    canvasSize.height,
+    fitToScreen,
+  ]);
 
   // Group objects by layer
   const objectsByLayer = useMemo(() => {
@@ -1125,7 +1152,11 @@ export function EditorCanvas({
       }}
       data-testid="editor-canvas"
       onMouseMove={handleContainerMouseMove}
-      onContextMenu={(e) => contextMenu.handleContextMenu(e, selectedObjectIds.length > 0)}
+      onContextMenu={
+        disableContextMenu
+          ? undefined
+          : (e) => contextMenu.handleContextMenu(e, selectedObjectIds.length > 0)
+      }
     >
       <Stage
         ref={stageRef}
@@ -1235,7 +1266,7 @@ export function EditorCanvas({
 
         {/* Grid overlay layer (Feature 49) - non-interactive */}
         {(gridVisible || zoom >= 8) && (
-          <Layer listening={false}>
+          <Layer name="editor-grid-layer" listening={false}>
             <GridOverlay
               canvasWidth={canvasSize.width}
               canvasHeight={canvasSize.height}
@@ -1251,7 +1282,7 @@ export function EditorCanvas({
       </Stage>
       <BrushCursorOverlay containerRef={containerRef} screenCursor={screenCursor} />
       <LoadingOverlay />
-      {contextMenu.position && (
+      {!disableContextMenu && contextMenu.position && (
         <ContextMenu
           position={contextMenu.position}
           menuType={contextMenu.menuType}
