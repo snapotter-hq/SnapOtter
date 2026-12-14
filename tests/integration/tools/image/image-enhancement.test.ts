@@ -656,13 +656,12 @@ describe("Large file handling", () => {
       "image/jpeg",
     );
     // A large image can exceed the synchronous window and fall back to 202
-    // (async) on slower CI runners; accept either and assert the payload only
-    // when it completed synchronously.
-    expectOutcome(res, [200, 202]);
-    if (res.statusCode === 200) {
-      const result = JSON.parse(res.body);
-      expect(result.processedSize).toBeGreaterThan(0);
-    }
+    // (async) on slower CI runners; settle it here so it cannot leak into the
+    // next test in the fork.
+    if (await settleAsyncFallback(res, 60_000)) return;
+    expect(res.statusCode).toBe(200);
+    const result = JSON.parse(res.body);
+    expect(result.processedSize).toBeGreaterThan(0);
   });
 });
 
