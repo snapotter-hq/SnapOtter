@@ -260,7 +260,7 @@ export const ru: TranslationKeys = {
     "pdf-organize": "Организация",
     "pdf-edit": "Редактирование и аннотации",
     "pdf-security": "Безопасность",
-    "pdf-optimize": "Оптимизация",
+    "pdf-optimize": "Оптимизация PDF",
     "doc-convert": "Конвертация документов",
     data: "Файлы",
     archives: "Архивы",

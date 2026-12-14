@@ -260,7 +260,7 @@ export const id: TranslationKeys = {
     "pdf-organize": "Atur",
     "pdf-edit": "Edit & Anotasi",
     "pdf-security": "Keamanan",
-    "pdf-optimize": "Optimasi",
+    "pdf-optimize": "Optimasi PDF",
     "doc-convert": "Konversi Dokumen",
     data: "File",
     archives: "Arsip",

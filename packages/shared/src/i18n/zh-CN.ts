@@ -252,7 +252,7 @@ export const zhCN: TranslationKeys = {
     "pdf-organize": "整理",
     "pdf-edit": "编辑与注释",
     "pdf-security": "安全",
-    "pdf-optimize": "优化",
+    "pdf-optimize": "PDF 优化",
     "doc-convert": "文档转换",
     data: "文件",
     archives: "压缩包",

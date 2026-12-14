@@ -253,7 +253,7 @@ export const zhTW: TranslationKeys = {
     "pdf-organize": "整理",
     "pdf-edit": "編輯與標註",
     "pdf-security": "安全性",
-    "pdf-optimize": "最佳化",
+    "pdf-optimize": "PDF 最佳化",
     "doc-convert": "文件轉換",
     data: "檔案",
     archives: "壓縮檔",
