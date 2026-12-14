@@ -163,7 +163,8 @@ RUN SNAPOTTER_POSTHOG_PROJECT_ID="${SNAPOTTER_POSTHOG_PROJECT_ID}" \
     SNAPOTTER_SENTRY_DSN_WEB="${SNAPOTTER_SENTRY_DSN_WEB}" \
     node scripts/bake-analytics.mjs ${SNAPOTTER_ANALYTICS}
 
-# Build only the web frontend (API runs from TS source via tsx). When a
+# Build the web frontend and compile the API + workspace packages so production
+# runs pre-compiled JS under node instead of tsx (#2707). When a
 # SENTRY_AUTH_TOKEN build secret is supplied (the published image build does),
 # the Sentry Vite plugin uploads source maps for SENTRY_RELEASE; without it the
 # plugin is a no-op and no maps are emitted.
@@ -173,7 +174,8 @@ RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     SENTRY_RELEASE="${SENTRY_RELEASE}" \
     VITE_SENTRY_RELEASE="${SENTRY_RELEASE}" \
-    pnpm --filter @snapotter/web build
+    pnpm --filter @snapotter/web build && \
+    pnpm --filter @snapotter/api... build
 
 # ============================================
 # Stage 2: Build caire (content-aware resize)
@@ -741,7 +743,17 @@ RUN apt-get purge -y --auto-remove \
     # (libgomp1, liblcms2-2) with it. Re-assert the decoder still runs.
     && dcraw_emu 2>&1 | grep -q 'dcraw emulator'
 
-# Copy source code for API (tsx runs TS directly - no build step needed)
+# Copy compiled API and workspace packages from builder (production runs node
+# --conditions=snapotter-prod against dist/, avoiding tsx/esbuild at runtime, #2707).
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+COPY --from=builder /app/packages/image-engine/dist ./packages/image-engine/dist
+COPY --from=builder /app/packages/media-engine/dist ./packages/media-engine/dist
+COPY --from=builder /app/packages/doc-engine/dist ./packages/doc-engine/dist
+COPY --from=builder /app/packages/ai/dist ./packages/ai/dist
+COPY --from=builder /app/packages/enterprise/dist ./packages/enterprise/dist
+
+# Copy source code for API and workspace packages (used by verify-ocr-runtime.sh).
 COPY apps/api/src ./apps/api/src
 # Offline recovery CLI (see apps/api/src/scripts/admin-recovery.ts). pnpm is not in
 # the runtime image, so this wraps the direct tsx invocation.
@@ -893,4 +905,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
 # state as before), or s6-overlay's /init as PID 1 for embedded mode (which
 # s6-overlay-suexec requires).
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["./node_modules/.bin/tsx", "--import", "./src/tracing.ts", "--import", "./src/instrument.ts", "src/index.ts"]
+CMD ["node", "--conditions=snapotter-prod", "--enable-source-maps", "--import", "./dist/tracing.js", "--import", "./dist/instrument.js", "dist/index.js"]
