@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -17,14 +18,26 @@ export function AudioMetadataSettings() {
   const [artist, setArtist] = useState("");
   const [album, setAlbum] = useState("");
 
-  const hasFile = files.length > 0;
-  const hasMultiple = files.length > 1;
-
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = { strip };
     if (title) settings.title = title;
     if (artist) settings.artist = artist;
     if (album) settings.album = album;
+    return settings;
+  }, [strip, title, artist, album]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.strip != null) setStrip(Boolean(next.strip));
+    if (typeof next.title === "string") setTitle(next.title);
+    if (typeof next.artist === "string") setArtist(next.artist);
+    if (typeof next.album === "string") setAlbum(next.album);
+  }, []);
+  useToolPresetBridge("audio-metadata", presetSettings, applyPreset);
+
+  const hasFile = files.length > 0;
+  const hasMultiple = files.length > 1;
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

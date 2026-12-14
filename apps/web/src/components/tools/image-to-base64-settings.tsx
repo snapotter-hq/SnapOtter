@@ -1,6 +1,7 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
@@ -95,6 +96,18 @@ export function ImageToBase64Settings() {
   const [maxWidth, setMaxWidth] = useState(0);
   const [maxHeight, setMaxHeight] = useState(0);
   const [error, setError] = useState<string | null>(null);
+
+  const presetSettings = useMemo(
+    () => ({ outputFormat, quality, maxWidth, maxHeight }),
+    [outputFormat, quality, maxWidth, maxHeight],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat);
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (next.maxWidth != null) setMaxWidth(Number(next.maxWidth));
+    if (next.maxHeight != null) setMaxHeight(Number(next.maxHeight));
+  }, []);
+  useToolPresetBridge("image-to-base64", presetSettings, applyPreset);
 
   const handleProcess = async () => {
     if (entries.length === 0) return;

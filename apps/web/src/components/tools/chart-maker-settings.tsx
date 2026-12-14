@@ -1,7 +1,8 @@
 import type { TranslationKeys } from "@snapotter/shared";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -31,10 +32,21 @@ export function ChartMakerSettings() {
   const [width, setWidth] = useState(960);
   const [height, setHeight] = useState(540);
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = { kind, width, height };
     if (title.trim()) settings.title = title.trim();
-    processFiles(files, settings);
+    return settings;
+  }, [kind, width, height, title]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.kind === "string") setKind(next.kind);
+    if (typeof next.title === "string") setTitle(next.title);
+    if (next.width != null) setWidth(Number(next.width));
+    if (next.height != null) setHeight(Number(next.height));
+  }, []);
+  useToolPresetBridge("chart-maker", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    processFiles(files, presetSettings);
   };
 
   const hasFile = files.length > 0;

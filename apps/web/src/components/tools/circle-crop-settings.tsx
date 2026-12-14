@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -71,7 +72,7 @@ export function CircleCropSettings() {
     drag.current = null;
   };
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = {
       zoom,
       offsetX,
@@ -82,6 +83,28 @@ export function CircleCropSettings() {
     };
     const sz = Number.parseInt(outputSize, 10);
     if (!Number.isNaN(sz) && sz >= 16) settings.outputSize = sz;
+    return settings;
+  }, [zoom, offsetX, offsetY, borderWidth, borderColor, bgMode, bgColor, outputSize]);
+
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.zoom != null) setZoom(Number(next.zoom));
+    if (next.offsetX != null) setOffsetX(Number(next.offsetX));
+    if (next.offsetY != null) setOffsetY(Number(next.offsetY));
+    if (next.borderWidth != null) setBorderWidth(Number(next.borderWidth));
+    if (typeof next.borderColor === "string") setBorderColor(next.borderColor);
+    if (next.background === "transparent") {
+      setBgMode("transparent");
+    } else if (typeof next.background === "string") {
+      setBgMode("color");
+      setBgColor(next.background);
+    }
+    if (next.outputSize != null) setOutputSize(String(next.outputSize));
+  }, []);
+
+  useToolPresetBridge("circle-crop", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (files.length > 1) processAllFiles(files, settings);
     else processFiles(files, settings);
   };

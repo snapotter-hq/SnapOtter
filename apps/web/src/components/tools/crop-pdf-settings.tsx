@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -57,16 +58,44 @@ export function CropPdfSettings() {
   // Defaults to a 4x6 in shipping label in the top-left corner (#4988).
   const [region, setRegion] = useState({ x: 0, y: 0, width: 288, height: 432 });
 
-  const hasFile = files.length > 0;
-  const hasMultiple = files.length > 1;
-
-  const handleProcess = () => {
-    const settings =
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () =>
       mode === "uniform"
         ? { mode, margin }
         : mode === "sides"
           ? { mode, ...sides }
-          : { mode, ...region };
+          : { mode, ...region },
+    [mode, margin, sides, region],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.mode === "uniform" || next.mode === "sides" || next.mode === "region") {
+      setMode(next.mode);
+    }
+    if (next.margin != null) setMargin(Number(next.margin));
+    if (next.top != null || next.right != null || next.bottom != null || next.left != null) {
+      setSides((prev) => ({
+        top: next.top != null ? Number(next.top) : prev.top,
+        right: next.right != null ? Number(next.right) : prev.right,
+        bottom: next.bottom != null ? Number(next.bottom) : prev.bottom,
+        left: next.left != null ? Number(next.left) : prev.left,
+      }));
+    }
+    if (next.x != null || next.y != null || next.width != null || next.height != null) {
+      setRegion((prev) => ({
+        x: next.x != null ? Number(next.x) : prev.x,
+        y: next.y != null ? Number(next.y) : prev.y,
+        width: next.width != null ? Number(next.width) : prev.width,
+        height: next.height != null ? Number(next.height) : prev.height,
+      }));
+    }
+  }, []);
+  useToolPresetBridge("crop-pdf", presetSettings, applyPreset);
+
+  const hasFile = files.length > 0;
+  const hasMultiple = files.length > 1;
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

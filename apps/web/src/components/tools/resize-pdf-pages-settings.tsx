@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -150,6 +151,19 @@ export function ResizePdfPagesSettings() {
 
   const [settings, setSettings] = useState<ResizeSettings>(DEFAULTS);
 
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(typeof next.pageSize === "string" ? { pageSize: next.pageSize as PageSize } : {}),
+      ...(next.width != null ? { width: Number(next.width) } : {}),
+      ...(next.height != null ? { height: Number(next.height) } : {}),
+      ...(next.unit === "in" || next.unit === "mm" ? { unit: next.unit } : {}),
+      ...(next.keepOrientation != null ? { keepOrientation: Boolean(next.keepOrientation) } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("resize-pdf-pages", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
@@ -201,6 +215,19 @@ export function ResizePdfPagesControls({
   onChange,
 }: ResizePdfPagesControlsProps) {
   const [settings, setSettings] = useState<ResizeSettings>(DEFAULTS);
+
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(typeof next.pageSize === "string" ? { pageSize: next.pageSize as PageSize } : {}),
+      ...(next.width != null ? { width: Number(next.width) } : {}),
+      ...(next.height != null ? { height: Number(next.height) } : {}),
+      ...(next.unit === "in" || next.unit === "mm" ? { unit: next.unit } : {}),
+      ...(next.keepOrientation != null ? { keepOrientation: Boolean(next.keepOrientation) } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("resize-pdf-pages", presetSettings, applyPreset);
 
   const initializedRef = useRef(false);
   useEffect(() => {

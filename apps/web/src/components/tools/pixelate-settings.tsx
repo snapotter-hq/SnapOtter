@@ -1,7 +1,8 @@
 import { clampRegionBlockSize } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import {
@@ -224,11 +225,20 @@ export function PixelateSettings({
     };
   }, [mode, boxX, boxY, boxW, boxH, handlePointerDown, handlePointerMove, handlePointerUp]);
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = { blockSize: effectiveBlockSize };
     if (region) {
       settings.region = region;
     }
+    return settings;
+  }, [effectiveBlockSize, region]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.blockSize != null) setBlockSize(Number(next.blockSize));
+  }, []);
+  useToolPresetBridge("pixelate", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

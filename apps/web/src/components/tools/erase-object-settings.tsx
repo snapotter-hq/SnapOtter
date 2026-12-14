@@ -1,8 +1,9 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Lasso, Loader2, Paintbrush, Redo, Sparkles, Trash2, Zap } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -257,6 +258,19 @@ export function EraseObjectSettings({
   const [outputFormat, setOutputFormat] = useState("png");
   const [quality, setQuality] = useState(95);
   const [qualityMode, setQualityMode] = useState<QualityMode>("fast");
+
+  const presetSettings = useMemo(
+    () => ({ outputFormat, quality, qualityMode }),
+    [outputFormat, quality, qualityMode],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat);
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (next.qualityMode === "fast" || next.qualityMode === "hq") {
+      setQualityMode(next.qualityMode);
+    }
+  }, []);
+  useToolPresetBridge("erase-object", presetSettings, applyPreset);
 
   // High-Quality (diffusion) mode is backed by the optional inpaint-hq bundle.
   // Mirrors the OCR quality control: pick the mode, and if the pack is missing

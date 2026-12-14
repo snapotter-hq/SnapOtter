@@ -1,8 +1,9 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -147,6 +148,38 @@ export function ImageToPdfSettings() {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [targetSizeValue, setTargetSizeValue] = useState<string>("");
   const [targetSizeUnit, setTargetSizeUnit] = useState<"KB" | "MB">("MB");
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
+      pageSize,
+      orientation,
+      margin,
+      collate,
+      targetSizeValue,
+      targetSizeUnit,
+    }),
+    [pageSize, orientation, margin, collate, targetSizeValue, targetSizeUnit],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (
+      next.pageSize === "A4" ||
+      next.pageSize === "Letter" ||
+      next.pageSize === "A3" ||
+      next.pageSize === "A5"
+    ) {
+      setPageSize(next.pageSize);
+    }
+    if (next.orientation === "portrait" || next.orientation === "landscape") {
+      setOrientation(next.orientation);
+    }
+    if (next.margin != null) setMargin(Number(next.margin));
+    if (next.collate != null) setCollate(Boolean(next.collate));
+    if (typeof next.targetSizeValue === "string") setTargetSizeValue(next.targetSizeValue);
+    if (next.targetSizeUnit === "KB" || next.targetSizeUnit === "MB") {
+      setTargetSizeUnit(next.targetSizeUnit);
+    }
+  }, []);
+  useToolPresetBridge("image-to-pdf", presetSettings, applyPreset);
   const [compressionResult, setCompressionResult] = useState<{
     targetMet: boolean;
     jpegQuality: number;

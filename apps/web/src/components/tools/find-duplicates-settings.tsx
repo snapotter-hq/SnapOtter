@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, FolderArchive, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
@@ -105,6 +106,20 @@ export function FindDuplicatesSettings() {
 
   const [preset, setPreset] = useState<Preset | null>("similar");
   const [threshold, setThreshold] = useState(8);
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({ preset, threshold }),
+    [preset, threshold],
+  );
+  const applySavedPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.preset === "exact" || next.preset === "similar" || next.preset === "loose") {
+      setPreset(next.preset);
+    } else if (next.preset === null) {
+      setPreset(null);
+    }
+    if (next.threshold != null) setThreshold(Number(next.threshold));
+  }, []);
+  useToolPresetBridge("find-duplicates", presetSettings, applySavedPreset);
   const [uploadProgress, setUploadProgress] = useState(0);
   const mountedRef = useRef(false);
 

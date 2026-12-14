@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS, BASE64_TEXT_MAX_CHARS } from "@snapotter/shared";
 import { Check, Copy, Loader2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -29,6 +30,13 @@ export function Base64Settings() {
   const [mode, setMode] = useState<Mode>("encode");
   const [input, setInput] = useState("");
   const [urlSafe, setUrlSafe] = useState(false);
+
+  const presetSettings = useMemo(() => ({ mode, urlSafe }), [mode, urlSafe]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.mode === "encode" || next.mode === "decode") setMode(next.mode);
+    if (next.urlSafe != null) setUrlSafe(Boolean(next.urlSafe));
+  }, []);
+  useToolPresetBridge("base64", presetSettings, applyPreset);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);

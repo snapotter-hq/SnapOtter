@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -27,8 +28,14 @@ export function OrganizePdfSettings() {
   const effectiveOrder = isVisual ? serializePageOrder(pageOrder, pageCount) : order;
   const tooLong = effectiveOrder.length > MAX_ORDER_LENGTH;
 
+  const presetSettings = useMemo(() => ({ order: effectiveOrder }), [effectiveOrder]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.order === "string") setOrder(next.order);
+  }, []);
+  useToolPresetBridge("organize-pdf", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { order: effectiveOrder };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

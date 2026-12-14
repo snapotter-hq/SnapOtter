@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useHtmlToImageStore } from "@/stores/html-to-image-store";
 
@@ -7,6 +8,53 @@ export function HtmlToImageSettings() {
   const store = useHtmlToImageStore();
   const { t } = useTranslation();
   const ts = t.toolSettings["html-to-image"];
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
+      mode: store.mode,
+      url: store.url,
+      htmlContent: store.htmlContent,
+      format: store.format,
+      quality: store.quality,
+      fullPage: store.fullPage,
+      devicePreset: store.devicePreset,
+      viewportWidth: store.viewportWidth,
+      viewportHeight: store.viewportHeight,
+    }),
+    [
+      store.mode,
+      store.url,
+      store.htmlContent,
+      store.format,
+      store.quality,
+      store.fullPage,
+      store.devicePreset,
+      store.viewportWidth,
+      store.viewportHeight,
+    ],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    const s = useHtmlToImageStore.getState();
+    if (next.mode === "url" || next.mode === "html") s.setMode(next.mode);
+    if (typeof next.url === "string") s.setUrl(next.url);
+    if (typeof next.htmlContent === "string") s.setHtmlContent(next.htmlContent);
+    if (next.format === "jpg" || next.format === "png" || next.format === "webp") {
+      s.setFormat(next.format);
+    }
+    if (next.quality != null) s.setQuality(Number(next.quality));
+    if (next.fullPage != null) s.setFullPage(Boolean(next.fullPage));
+    if (
+      next.devicePreset === "desktop" ||
+      next.devicePreset === "tablet" ||
+      next.devicePreset === "mobile" ||
+      next.devicePreset === "custom"
+    ) {
+      s.setDevicePreset(next.devicePreset);
+    }
+    if (next.viewportWidth != null) s.setViewportWidth(Number(next.viewportWidth));
+    if (next.viewportHeight != null) s.setViewportHeight(Number(next.viewportHeight));
+  }, []);
+  useToolPresetBridge("html-to-image", presetSettings, applyPreset);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {

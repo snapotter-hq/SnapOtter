@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -45,6 +46,61 @@ export function StitchSettings() {
   const [backgroundColor, setBackgroundColor] = useState("#FFFFFF");
   const [format, setFormat] = useState<OutputFormat>("png");
   const [quality, setQuality] = useState(90);
+
+  const presetSettings = useMemo(
+    () => ({
+      direction,
+      gridColumns,
+      resizeMode,
+      alignment,
+      gap,
+      border,
+      cornerRadius,
+      backgroundColor,
+      format,
+      quality,
+    }),
+    [
+      direction,
+      gridColumns,
+      resizeMode,
+      alignment,
+      gap,
+      border,
+      cornerRadius,
+      backgroundColor,
+      format,
+      quality,
+    ],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (
+      next.direction === "horizontal" ||
+      next.direction === "vertical" ||
+      next.direction === "grid"
+    ) {
+      setDirection(next.direction);
+    }
+    if (next.gridColumns != null) setGridColumns(Number(next.gridColumns));
+    if (
+      next.resizeMode === "fit" ||
+      next.resizeMode === "original" ||
+      next.resizeMode === "stretch" ||
+      next.resizeMode === "crop"
+    ) {
+      setResizeMode(next.resizeMode);
+    }
+    if (next.alignment === "start" || next.alignment === "center" || next.alignment === "end") {
+      setAlignment(next.alignment);
+    }
+    if (next.gap != null) setGap(Number(next.gap));
+    if (next.border != null) setBorder(Number(next.border));
+    if (next.cornerRadius != null) setCornerRadius(Number(next.cornerRadius));
+    if (typeof next.backgroundColor === "string") setBackgroundColor(next.backgroundColor);
+    if (typeof next.format === "string") setFormat(next.format as OutputFormat);
+    if (next.quality != null) setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("stitch", presetSettings, applyPreset);
   const [downloadByEntry, setDownloadByEntry] = useState<Record<string, string>>({});
   const [uploadProgress, setUploadProgress] = useState(0);
   const watchdogRef = useRef<XhrWatchdog | null>(null);
