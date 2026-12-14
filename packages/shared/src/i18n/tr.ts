@@ -5144,6 +5144,7 @@ export const tr: TranslationKeys = {
         save: "Kaydet",
         exportAs: "Farklı Dışa Aktar...",
         quickExportPng: "Hızlı PNG Olarak Dışa Aktar",
+        runTool: "Bunun üzerinde bir araç çalıştır",
         close: "Kapat",
       },
       edit: {
@@ -5697,6 +5698,11 @@ export const tr: TranslationKeys = {
         saveProject: "Projeyi Kaydet",
         loadProject: "Projeyi Yükle",
         invalidProject: "Bu dosya geçerli bir SnapOtter projesi değil.",
+      },
+      replaceUnsaved: {
+        title: "Kaydedilmemiş düzenlemeler değiştirilsin mi?",
+        body: "Düzenleyicide kaydedilmemiş değişiklikler var. Bu görseli açtığınızda değişiklikler değiştirilir.",
+        confirm: "Değiştir ve aç",
       },
       autosaveRecovery: {
         message: "{time} tarihinden kaydedilmemiş çalışma kurtarıldı.",
@@ -6634,6 +6640,7 @@ export const tr: TranslationKeys = {
     undoButton: "Geri Al",
     downloadButton: "İndir",
     openInEditor: "Düzenleyicide Aç",
+    openInEditorFailed: "Sonuç düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
     reviewHeading: "İncele",
     continueEditing: "Düzenlemeye devam et",
     downloadAllZipSize: "Tümünü İndir (ZIP, {size})",

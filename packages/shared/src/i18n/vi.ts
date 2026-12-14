@@ -5119,6 +5119,7 @@ export const vi: TranslationKeys = {
         save: "Lưu",
         exportAs: "Xuất dưới dạng...",
         quickExportPng: "Xuất nhanh PNG",
+        runTool: "Chạy công cụ trên ảnh này",
         close: "Đóng",
       },
       edit: {
@@ -5669,6 +5670,11 @@ export const vi: TranslationKeys = {
         saveProject: "Lưu dự án",
         loadProject: "Mở dự án",
         invalidProject: "Tệp này không phải là dự án SnapOtter hợp lệ.",
+      },
+      replaceUnsaved: {
+        title: "Thay thế các chỉnh sửa chưa lưu?",
+        body: "Trình chỉnh sửa hiện có thay đổi chưa được lưu. Mở ảnh này sẽ thay thế chúng.",
+        confirm: "Thay thế và mở",
       },
       autosaveRecovery: {
         message: "Đã khôi phục phần việc chưa lưu từ {time}.",
@@ -6596,6 +6602,8 @@ export const vi: TranslationKeys = {
     undoButton: "Hoàn tác",
     downloadButton: "Tải xuống",
     openInEditor: "Mở trong trình chỉnh sửa",
+    openInEditorFailed:
+      "Không thể mở kết quả trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
     reviewHeading: "Xem lại",
     continueEditing: "Tiếp tục chỉnh sửa",
     downloadAllZipSize: "Tải tất cả (ZIP, {size})",

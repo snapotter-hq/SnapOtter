@@ -5045,6 +5045,7 @@ export const th: TranslationKeys = {
         save: "บันทึก",
         exportAs: "ส่งออกเป็น...",
         quickExportPng: "ส่งออกเร็ว PNG",
+        runTool: "ใช้เครื่องมือกับภาพนี้",
         close: "ปิด",
       },
       edit: {
@@ -5591,6 +5592,11 @@ export const th: TranslationKeys = {
         saveProject: "บันทึกโปรเจกต์",
         loadProject: "โหลดโปรเจกต์",
         invalidProject: "ไฟล์นี้ไม่ใช่โปรเจกต์ SnapOtter ที่ถูกต้อง",
+      },
+      replaceUnsaved: {
+        title: "แทนที่การแก้ไขที่ยังไม่ได้บันทึกหรือไม่?",
+        body: "ตัวแก้ไขมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก การเปิดภาพนี้จะแทนที่การแก้ไขดังกล่าว",
+        confirm: "แทนที่และเปิด",
       },
       autosaveRecovery: {
         message: "กู้คืนงานที่ยังไม่ได้บันทึกจาก {time} แล้ว",
@@ -6488,6 +6494,7 @@ export const th: TranslationKeys = {
     undoButton: "เลิกทำ",
     downloadButton: "ดาวน์โหลด",
     openInEditor: "เปิดในโปรแกรมแก้ไข",
+    openInEditorFailed: "ไม่สามารถเปิดผลลัพธ์ในโปรแกรมแก้ไขได้ ลองดาวน์โหลดแล้วเปิดด้วยตนเอง",
     reviewHeading: "ตรวจทาน",
     continueEditing: "แก้ไขต่อ",
     downloadAllZipSize: "ดาวน์โหลดทั้งหมด (ZIP, {size})",

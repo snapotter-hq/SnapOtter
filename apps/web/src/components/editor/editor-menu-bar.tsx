@@ -1,15 +1,28 @@
 // apps/web/src/components/editor/editor-menu-bar.tsx
 
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { copyMergedToClipboard } from "@/components/editor/copy-merged";
+import { handoffEditorCanvasToTool } from "@/components/editor/run-tool-handoff";
 import { useTranslation } from "@/contexts/i18n-context";
 import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { runEditorAction } from "@/lib/editor-action";
+import { availableEditorHandoffTools, type EditorHandoffToolId } from "@/lib/editor-handoff";
 import { hotkeysModIsMeta } from "@/lib/platform";
+import { getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
 import { redoEditor, undoEditor, useEditorStore } from "@/stores/editor-store";
+import { useFeaturesStore } from "@/stores/features-store";
+import { useSettingsStore } from "@/stores/settings-store";
+
+// Explicit id literals keep tests/unit/web/editor-menu-labels.test.tsx aligned with e2e selectors.
+const RUN_TOOL_MENU_ENTRIES: ReadonlyArray<{ id: string; toolId: EditorHandoffToolId }> = [
+  { id: "run-tool-compress", toolId: "compress" },
+  { id: "run-tool-convert", toolId: "convert" },
+  { id: "run-tool-remove-background", toolId: "remove-background" },
+  { id: "run-tool-upscale", toolId: "upscale" },
+];
 
 export interface MenuBarCallbacks {
   onNewDocument: () => void;
@@ -44,6 +57,12 @@ interface MenuDef {
 
 function useMenuDefinitions(callbacks: MenuBarCallbacks): MenuDef[] {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
+  const experimentalEnabled = useSettingsStore((s) => s.experimentalEnabled);
+  const featureBundles = useFeaturesStore((s) => s.bundles) ?? [];
+  const featuresLoaded = useFeaturesStore((s) => s.loaded);
+  const handoffInFlightRef = useRef(false);
   const m = t.editor.menu;
   // The editor's shortcuts are react-hotkeys-hook bindings, so `mod` follows
   // that library's rule (Ctrl on an iPad's mobile user agent, for one).
@@ -105,6 +124,49 @@ function useMenuDefinitions(callbacks: MenuBarCallbacks): MenuDef[] {
   const sendBackward = useEditorStore((s) => s.sendBackward);
   const sendToBack = useEditorStore((s) => s.sendToBack);
   const hasImage = !!sourceImageUrl;
+  const runToolSubmenu = useMemo<MenuItem[]>(() => {
+    const toolsById = new Map(
+      availableEditorHandoffTools({
+        disabledTools,
+        experimentalEnabled,
+        bundles: featureBundles,
+        featuresLoaded,
+      }).map((tool) => [tool.id, tool]),
+    );
+    return RUN_TOOL_MENU_ENTRIES.flatMap(({ id, toolId }) => {
+      const tool = toolsById.get(toolId);
+      if (!tool) return [];
+      return [
+        {
+          id,
+          label: getToolName(t, tool.id, tool.name),
+          disabled: rebaking || !hasImage,
+          action: () => {
+            if (handoffInFlightRef.current) return;
+            handoffInFlightRef.current = true;
+            void handoffEditorCanvasToTool(tool, navigate, {
+              capture: {
+                noCanvasMemory: t.editor.ui.exportDialog.tooLarge,
+                crossOriginBlocked: t.editor.ui.captureFailure.crossOriginBlocked,
+              },
+              encodeFailed: t.editor.ui.exportDialog.exportFailed,
+            }).finally(() => {
+              handoffInFlightRef.current = false;
+            });
+          },
+        },
+      ];
+    });
+  }, [
+    disabledTools,
+    experimentalEnabled,
+    featureBundles,
+    featuresLoaded,
+    hasImage,
+    navigate,
+    rebaking,
+    t,
+  ]);
   const activeIndex = layers.findIndex((l) => l.id === activeLayerId);
   const singleLayer = layers.length <= 1;
   const undo = useCallback(() => {
@@ -145,6 +207,13 @@ function useMenuDefinitions(callbacks: MenuBarCallbacks): MenuDef[] {
           label: m.file.quickExportPng,
           action: callbacks.onExport,
           disabled: rebaking,
+        },
+        {
+          id: "run-tool",
+          label: m.file.runTool,
+          disabled: !hasImage || rebaking || runToolSubmenu.length === 0,
+          submenu: runToolSubmenu,
+          dividerAfter: true,
         },
         {
           id: "close",
@@ -569,7 +638,7 @@ function MenuItemRow({ item, onClose }: { item: MenuItem; onClose: () => void })
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const handleEnter = () => {
-    if (item.submenu) {
+    if (item.submenu && item.submenu.length > 0) {
       clearTimeout(timerRef.current);
       setSubmenuOpen(true);
     }
@@ -583,28 +652,32 @@ function MenuItemRow({ item, onClose }: { item: MenuItem; onClose: () => void })
 
   if (item.submenu) {
     return (
-      <div
-        className="relative"
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
-        role="menuitem"
-        tabIndex={0}
-      >
-        <div
+      <div className="relative" role="none" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+        <button
+          type="button"
+          role="menuitem"
+          aria-haspopup="menu"
+          aria-expanded={submenuOpen && item.submenu.length > 0}
+          aria-disabled={item.disabled || undefined}
           className={cn(
-            "flex items-center justify-between px-3 py-1 text-xs cursor-default select-none rounded-sm",
+            "flex items-center justify-between w-full px-3 py-1 text-xs cursor-default select-none rounded-sm text-start",
             item.disabled
               ? "text-muted-foreground"
               : "text-foreground hover:bg-accent hover:text-accent-foreground",
           )}
+          onClick={() => {
+            if (!item.disabled && item.submenu && item.submenu.length > 0) {
+              setSubmenuOpen((prev) => !prev);
+            }
+          }}
           data-testid={`menu-item-${item.id}`}
         >
           <span>{item.label}</span>
           <ChevronRight size={12} className="ms-4 text-muted-foreground" />
-        </div>
-        {submenuOpen && (
+        </button>
+        {submenuOpen && item.submenu.length > 0 && (
           <div
-            className="absolute left-full top-0 ms-0.5 min-w-[180px] bg-card border border-border rounded-md shadow-lg py-1 z-[60]"
+            className="absolute start-full top-0 ms-0.5 min-w-[180px] bg-card border border-border rounded-md shadow-lg py-1 z-[60]"
             role="menu"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}

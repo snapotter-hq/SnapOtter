@@ -4777,6 +4777,7 @@ export const zhCN: TranslationKeys = {
         save: "保存",
         exportAs: "导出为...",
         quickExportPng: "快速导出为 PNG",
+        runTool: "对此图像运行工具",
         close: "关闭",
       },
       edit: {
@@ -5323,6 +5324,11 @@ export const zhCN: TranslationKeys = {
         saveProject: "保存项目",
         loadProject: "载入项目",
         invalidProject: "此文件不是有效的 SnapOtter 项目。",
+      },
+      replaceUnsaved: {
+        title: "替换未保存的编辑？",
+        body: "编辑器中当前有未保存的更改。打开此图像将替换它们。",
+        confirm: "替换并打开",
       },
       autosaveRecovery: {
         message: "已恢复 {time} 未保存的内容。",
@@ -6217,6 +6223,7 @@ export const zhCN: TranslationKeys = {
     undoButton: "撤销",
     downloadButton: "下载",
     openInEditor: "在编辑器中打开",
+    openInEditorFailed: "无法在编辑器中打开结果。请尝试下载后手动打开。",
     reviewHeading: "审查",
     continueEditing: "继续编辑",
     downloadAllZipSize: "全部下载（ZIP，{size}）",

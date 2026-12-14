@@ -5140,6 +5140,7 @@ export const es: TranslationKeys = {
         save: "Guardar",
         exportAs: "Exportar como...",
         quickExportPng: "Exportación rápida como PNG",
+        runTool: "Ejecutar una herramienta",
         close: "Cerrar",
       },
       edit: {
@@ -5694,6 +5695,11 @@ export const es: TranslationKeys = {
         saveProject: "Guardar proyecto",
         loadProject: "Cargar proyecto",
         invalidProject: "Este archivo no es un proyecto de SnapOtter válido.",
+      },
+      replaceUnsaved: {
+        title: "¿Reemplazar cambios sin guardar?",
+        body: "El editor tiene cambios sin guardar. Si abres esta imagen, se reemplazarán.",
+        confirm: "Reemplazar y abrir",
       },
       autosaveRecovery: {
         message: "Se recuperó trabajo sin guardar de {time}.",
@@ -6640,6 +6646,8 @@ export const es: TranslationKeys = {
     undoButton: "Deshacer",
     downloadButton: "Descargar",
     openInEditor: "Abrir en el editor",
+    openInEditorFailed:
+      "No se pudo abrir el resultado en el editor. Descárgalo y ábrelo manualmente.",
     reviewHeading: "Revisar",
     continueEditing: "Continuar editando",
     downloadAllZipSize: "Descargar todo (ZIP, {size})",

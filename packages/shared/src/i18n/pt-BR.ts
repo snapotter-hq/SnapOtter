@@ -5148,6 +5148,7 @@ export const ptBR: TranslationKeys = {
         save: "Salvar",
         exportAs: "Exportar como...",
         quickExportPng: "Exportação rápida como PNG",
+        runTool: "Executar uma ferramenta",
         close: "Fechar",
       },
       edit: {
@@ -5702,6 +5703,11 @@ export const ptBR: TranslationKeys = {
         saveProject: "Salvar projeto",
         loadProject: "Abrir projeto",
         invalidProject: "Este arquivo não é um projeto do SnapOtter válido.",
+      },
+      replaceUnsaved: {
+        title: "Substituir edições não salvas?",
+        body: "O editor tem alterações não salvas. Abrir esta imagem irá substituí-las.",
+        confirm: "Substituir e abrir",
       },
       autosaveRecovery: {
         message: "Trabalho não salvo recuperado de {time}.",
@@ -6645,6 +6651,8 @@ export const ptBR: TranslationKeys = {
     undoButton: "Desfazer",
     downloadButton: "Baixar",
     openInEditor: "Abrir no editor",
+    openInEditorFailed:
+      "Não foi possível abrir o resultado no editor. Tente baixá-lo e abri-lo manualmente.",
     reviewHeading: "Revisão",
     continueEditing: "Continuar editando",
     downloadAllZipSize: "Baixar tudo (ZIP, {size})",

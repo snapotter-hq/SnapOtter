@@ -5153,6 +5153,7 @@ export const it: TranslationKeys = {
         save: "Salva",
         exportAs: "Esporta come...",
         quickExportPng: "Esportazione rapida come PNG",
+        runTool: "Esegui uno strumento",
         close: "Chiudi",
       },
       edit: {
@@ -5707,6 +5708,11 @@ export const it: TranslationKeys = {
         saveProject: "Salva progetto",
         loadProject: "Carica progetto",
         invalidProject: "Questo file non è un progetto SnapOtter valido.",
+      },
+      replaceUnsaved: {
+        title: "Sostituire le modifiche non salvate?",
+        body: "L'editor contiene modifiche non salvate. Aprendo questa immagine verranno sostituite.",
+        confirm: "Sostituisci e apri",
       },
       autosaveRecovery: {
         message: "Recuperato il lavoro non salvato del {time}.",
@@ -6651,6 +6657,8 @@ export const it: TranslationKeys = {
     undoButton: "Annulla",
     downloadButton: "Scarica",
     openInEditor: "Apri nell'editor",
+    openInEditorFailed:
+      "Impossibile aprire il risultato nell'editor. Prova a scaricarlo e ad aprirlo manualmente.",
     reviewHeading: "Revisione",
     continueEditing: "Continua a modificare",
     downloadAllZipSize: "Scarica tutto (ZIP, {size})",

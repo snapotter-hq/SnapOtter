@@ -5168,6 +5168,7 @@ export const fr: TranslationKeys = {
         save: "Enregistrer",
         exportAs: "Exporter sous...",
         quickExportPng: "Export rapide en PNG",
+        runTool: "Appliquer un outil",
         close: "Fermer",
       },
       edit: {
@@ -5722,6 +5723,11 @@ export const fr: TranslationKeys = {
         saveProject: "Enregistrer le projet",
         loadProject: "Charger le projet",
         invalidProject: "Ce fichier n'est pas un projet SnapOtter valide.",
+      },
+      replaceUnsaved: {
+        title: "Remplacer les modifications non enregistrées ?",
+        body: "L'éditeur contient des modifications non enregistrées. L'ouverture de cette image les remplacera.",
+        confirm: "Remplacer et ouvrir",
       },
       autosaveRecovery: {
         message: "Travail non enregistré récupéré ({time}).",
@@ -6674,6 +6680,8 @@ export const fr: TranslationKeys = {
     undoButton: "Annuler",
     downloadButton: "Télécharger",
     openInEditor: "Ouvrir dans l'éditeur",
+    openInEditorFailed:
+      "Impossible d'ouvrir le résultat dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
     reviewHeading: "Vérification",
     continueEditing: "Continuer l'édition",
     downloadAllZipSize: "Tout télécharger (ZIP, {size})",

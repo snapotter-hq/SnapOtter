@@ -5054,6 +5054,7 @@ export const ko: TranslationKeys = {
         save: "저장",
         exportAs: "내보내기...",
         quickExportPng: "PNG로 빠른 내보내기",
+        runTool: "이 이미지에 도구 실행",
         close: "닫기",
       },
       edit: {
@@ -5605,6 +5606,11 @@ export const ko: TranslationKeys = {
         saveProject: "프로젝트 저장",
         loadProject: "프로젝트 불러오기",
         invalidProject: "이 파일은 유효한 SnapOtter 프로젝트가 아닙니다.",
+      },
+      replaceUnsaved: {
+        title: "저장하지 않은 편집 내용을 바꿀까요?",
+        body: "에디터에 저장하지 않은 변경 사항이 있습니다. 이 이미지를 열면 기존 편집 내용이 대체됩니다.",
+        confirm: "바꾸고 열기",
       },
       autosaveRecovery: {
         message: "{time}의 저장되지 않은 작업을 복구했습니다.",
@@ -6522,6 +6528,7 @@ export const ko: TranslationKeys = {
     undoButton: "실행 취소",
     downloadButton: "다운로드",
     openInEditor: "에디터에서 열기",
+    openInEditorFailed: "에디터에서 결과를 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
     reviewHeading: "리뷰",
     continueEditing: "편집 계속하기",
     downloadAllZipSize: "전체 다운로드 (ZIP, {size})",

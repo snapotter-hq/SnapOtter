@@ -5139,6 +5139,7 @@ export const id: TranslationKeys = {
         save: "Simpan",
         exportAs: "Ekspor Sebagai...",
         quickExportPng: "Ekspor Cepat PNG",
+        runTool: "Jalankan alat pada gambar ini",
         close: "Tutup",
       },
       edit: {
@@ -5691,6 +5692,11 @@ export const id: TranslationKeys = {
         saveProject: "Simpan Proyek",
         loadProject: "Muat Proyek",
         invalidProject: "File ini bukan proyek SnapOtter yang valid.",
+      },
+      replaceUnsaved: {
+        title: "Ganti editan yang belum disimpan?",
+        body: "Editor saat ini memiliki perubahan yang belum disimpan. Membuka gambar ini akan menggantinya.",
+        confirm: "Ganti dan buka",
       },
       autosaveRecovery: {
         message: "Memulihkan pekerjaan yang belum tersimpan dari {time}.",
@@ -6628,6 +6634,7 @@ export const id: TranslationKeys = {
     undoButton: "Urungkan",
     downloadButton: "Unduh",
     openInEditor: "Buka di Editor",
+    openInEditorFailed: "Tidak dapat membuka hasil di editor. Coba unduh lalu buka secara manual.",
     reviewHeading: "Tinjau",
     continueEditing: "Lanjutkan mengedit",
     downloadAllZipSize: "Unduh Semua (ZIP, {size})",

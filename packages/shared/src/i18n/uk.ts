@@ -5176,6 +5176,7 @@ export const uk: TranslationKeys = {
         save: "Зберегти",
         exportAs: "Експортувати як...",
         quickExportPng: "Швидкий експорт у PNG",
+        runTool: "Застосувати інструмент",
         close: "Закрити",
       },
       edit: {
@@ -5729,6 +5730,11 @@ export const uk: TranslationKeys = {
         saveProject: "Зберегти проєкт",
         loadProject: "Відкрити проєкт",
         invalidProject: "Цей файл не є дійсним проєктом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Замінити незбережені зміни?",
+        body: "У редакторі є незбережені зміни. Відкриття цього зображення замінить їх.",
+        confirm: "Замінити й відкрити",
       },
       autosaveRecovery: {
         message: "Відновлено незбережену роботу від {time}.",
@@ -6681,6 +6687,8 @@ export const uk: TranslationKeys = {
     undoButton: "Скасувати",
     downloadButton: "Завантажити",
     openInEditor: "Відкрити у редакторі",
+    openInEditorFailed:
+      "Не вдалося відкрити результат у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
     reviewHeading: "Огляд",
     continueEditing: "Продовжити редагування",
     downloadAllZipSize: "Завантажити все (ZIP, {size})",

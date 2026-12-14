@@ -5177,6 +5177,7 @@ export const ru: TranslationKeys = {
         save: "Сохранить",
         exportAs: "Экспортировать как...",
         quickExportPng: "Быстрый экспорт в PNG",
+        runTool: "Применить инструмент",
         close: "Закрыть",
       },
       edit: {
@@ -5730,6 +5731,11 @@ export const ru: TranslationKeys = {
         saveProject: "Сохранить проект",
         loadProject: "Загрузить проект",
         invalidProject: "Этот файл не является допустимым проектом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Заменить несохранённые изменения?",
+        body: "В редакторе есть несохранённые изменения. Открытие этого изображения заменит их.",
+        confirm: "Заменить и открыть",
       },
       autosaveRecovery: {
         message: "Восстановлена несохранённая работа от {time}.",
@@ -6684,6 +6690,8 @@ export const ru: TranslationKeys = {
     undoButton: "Отменить",
     downloadButton: "Скачать",
     openInEditor: "Открыть в редакторе",
+    openInEditorFailed:
+      "Не удалось открыть результат в редакторе. Попробуйте скачать файл и открыть его вручную.",
     reviewHeading: "Обзор",
     continueEditing: "Продолжить редактирование",
     downloadAllZipSize: "Скачать всё (ZIP, {size})",
