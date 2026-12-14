@@ -47,12 +47,14 @@ function ensureFontconfig(): void {
   // Pango on macOS defaults to CoreText, which ignores Sharp's `fontfile`
   // (registered via Fontconfig). Force the fontconfig backend so layout uses
   // the bundled font on every platform.
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: runtime Pango backend selection
   if (!process.env.PANGOCAIRO_BACKEND) {
     process.env.PANGOCAIRO_BACKEND = "fontconfig";
   }
   // Sharp's prebuilt macOS libvips has no default fonts.conf; point it to
   // Homebrew's config when present so it uses the warm font cache instead of
   // scanning /System/Library/Fonts on every process start.
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: runtime Fontconfig path on macOS
   if (!process.env.FONTCONFIG_FILE && !existsSync("/etc/fonts/fonts.conf")) {
     for (const candidate of [
       "/opt/homebrew/etc/fonts/fonts.conf",
