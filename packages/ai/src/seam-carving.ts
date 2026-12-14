@@ -34,6 +34,9 @@ export interface SeamCarveResult {
   height: number;
 }
 
+/** Smallest side caire can produce without panicking while the other side grows. */
+const CAIRE_MIN_SIDE_WHEN_ENLARGING = 2;
+
 const CAIRE_UNAVAILABLE_MESSAGE =
   "caire binary not found. Install via: go install github.com/esimov/caire/cmd/caire@v1.5.0";
 
@@ -124,18 +127,29 @@ export async function seamCarve(
     await writeScratchInput("seam-carve", inputPath, processBuffer);
 
     const args = ["-in", inputPath, "-out", outputPath, "-preview=false"];
+    let needsFlatten = false;
 
     if (options.square) {
       const shortest = Math.min(currentW, currentH);
       const caireTarget = Math.min(shortest, targetW);
       args.push("-square", "-width", String(caireTarget), "-height", String(caireTarget));
     } else {
-      if (options.width) {
-        args.push("-width", String(options.width));
-      }
-      if (options.height) {
-        args.push("-height", String(options.height));
-      }
+      // caire panics (exit 2, no output) when one side is asked for at 1 px
+      // while the other side grows. 2 px is its floor in that case, so ask for
+      // 2 and flatten the strip to 1 afterwards (#6293).
+      const enlarges = targetW > width || targetH > height;
+      const caireSide = (side: number | undefined) => {
+        if (side === undefined) return undefined;
+        if (enlarges && side < CAIRE_MIN_SIDE_WHEN_ENLARGING) {
+          needsFlatten = true;
+          return CAIRE_MIN_SIDE_WHEN_ENLARGING;
+        }
+        return side;
+      };
+      const caireW = caireSide(options.width);
+      const caireH = caireSide(options.height);
+      if (caireW) args.push("-width", String(caireW));
+      if (caireH) args.push("-height", String(caireH));
     }
 
     if (options.protectFaces) args.push("-face");
@@ -182,7 +196,10 @@ export async function seamCarve(
       throw err;
     }
 
-    const buffer = await readScratchOutput("seam-carve", outputPath);
+    let buffer = await readScratchOutput("seam-carve", outputPath);
+    if (needsFlatten) {
+      buffer = await sharp(buffer).resize(targetW, targetH, { fit: "fill" }).png().toBuffer();
+    }
     const outMeta = await sharp(buffer).metadata();
 
     return {

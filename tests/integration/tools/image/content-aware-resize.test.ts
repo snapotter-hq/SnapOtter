@@ -165,6 +165,34 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
+  it("enlarges one side while the other is 1 px without crashing caire (#6293)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
+      {
+        name: "settings",
+        content: JSON.stringify({ width: 400, height: 1, protectFaces: false }),
+      },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [200, 503], context);
+    if (res.statusCode === 200) {
+      const resBody = JSON.parse(res.body);
+      expect(resBody.width).toBe(400);
+      expect(resBody.height).toBe(1);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
   it("processes with only height specified", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
