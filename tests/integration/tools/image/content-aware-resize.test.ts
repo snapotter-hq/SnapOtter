@@ -194,6 +194,39 @@ describe("Content-Aware Resize", () => {
     }
   }, 60_000);
 
+  it("resizes to 1 x 1 with Protect faces on instead of crashing caire (#6300)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "multi-face.webp",
+        contentType: "image/webp",
+        content: readFixture(fixtures.image.multiFace),
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ width: 1, height: 1, protectFaces: true }),
+      },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [200, 503], context);
+    if (res.statusCode === 200) {
+      const resBody = JSON.parse(res.body);
+      expect(resBody.width).toBe(1);
+      expect(resBody.height).toBe(1);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
   it("answers 400, not 500, when Protect faces cannot honour the size (#6294)", async (context) => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "portrait.jpg", contentType: "image/jpeg", content: PORTRAIT },

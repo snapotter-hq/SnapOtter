@@ -37,6 +37,8 @@ export interface SeamCarveResult {
 
 /** Smallest side caire can produce without panicking while the other side grows. */
 const CAIRE_MIN_SIDE_WHEN_ENLARGING = 2;
+// With -face, caire also panics on a 1 x 1 target even when only shrinking (#6300).
+const CAIRE_MIN_SIDE_FOR_FACE_1X1 = 2;
 /** The line caire prints when -face cannot honour the requested size. */
 const CAIRE_FACE_DEFORMATION_REASON = "without face deformation";
 
@@ -134,16 +136,21 @@ export async function seamCarve(
 
     if (options.square) {
       const shortest = Math.min(currentW, currentH);
-      const caireTarget = Math.min(shortest, targetW);
+      let caireTarget = Math.min(shortest, targetW);
+      if (options.protectFaces && caireTarget < CAIRE_MIN_SIDE_FOR_FACE_1X1) {
+        needsFlatten = true;
+        caireTarget = CAIRE_MIN_SIDE_FOR_FACE_1X1;
+      }
       args.push("-square", "-width", String(caireTarget), "-height", String(caireTarget));
     } else {
       // caire panics (exit 2, no output) when one side is asked for at 1 px
       // while the other side grows. 2 px is its floor in that case, so ask for
       // 2 and flatten the strip to 1 afterwards (#6293).
       const enlarges = targetW > width || targetH > height;
+      const faceOneByOne = Boolean(options.protectFaces) && targetW < 2 && targetH < 2;
       const caireSide = (side: number | undefined) => {
         if (side === undefined) return undefined;
-        if (enlarges && side < CAIRE_MIN_SIDE_WHEN_ENLARGING) {
+        if ((enlarges || faceOneByOne) && side < CAIRE_MIN_SIDE_WHEN_ENLARGING) {
           needsFlatten = true;
           return CAIRE_MIN_SIDE_WHEN_ENLARGING;
         }
