@@ -75,7 +75,7 @@ describe("TransparencyFixerSettings CPU gate and warning (#4808)", () => {
       onnxCpuOnly: true,
       toolUnavailableReasons: {
         "transparency-fixer": {
-          code: "insufficient-memory",
+          reason: "insufficient-memory",
           requiredMemoryBytes: 22 * GIB,
           limitBytes: 12 * GIB,
         },
@@ -96,7 +96,7 @@ describe("ToolCard unavailable state (#4808)", () => {
     useFeaturesStore.setState({
       toolUnavailableReasons: {
         "transparency-fixer": {
-          code: "insufficient-memory",
+          reason: "insufficient-memory",
           requiredMemoryBytes: 22 * GIB,
           limitBytes: 12 * GIB,
         },
@@ -118,7 +118,7 @@ describe("ToolCard unavailable state (#4808)", () => {
     useFeaturesStore.setState({
       toolUnavailableReasons: {
         "transparency-fixer": {
-          code: "insufficient-memory",
+          reason: "insufficient-memory",
           requiredMemoryBytes: 22 * GIB,
           limitBytes: 12 * GIB,
         },

@@ -15,7 +15,7 @@ export type FeatureCompatibility = "compatible" | "incompatible" | "invalid";
 export type OcrQualityTier = "fast" | "balanced" | "best";
 
 export interface ToolUnavailableInfo {
-  code: "insufficient-memory";
+  reason: "insufficient-memory";
   requiredMemoryBytes: number;
   limitBytes: number;
 }

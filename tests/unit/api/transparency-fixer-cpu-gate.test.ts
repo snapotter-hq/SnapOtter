@@ -6,10 +6,11 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => {
-  const dataDir = `${process.env.TMPDIR ?? "/tmp"}/snapotter-tf-gate-${process.pid}-${Date.now()}`;
-  process.env.DATA_DIR = dataDir;
+  const os = process.getBuiltinModule("node:os");
   const fs = process.getBuiltinModule("node:fs");
   const path = process.getBuiltinModule("node:path");
+  const dataDir = path.join(os.tmpdir(), `snapotter-tf-gate-${process.pid}-${Date.now()}`);
+  process.env.DATA_DIR = dataDir;
   const realManifest = path.join(import.meta.dirname, "../../../docker/feature-manifest.json");
   fs.mkdirSync(dataDir, { recursive: true });
   const manifestPath = path.join(dataDir, "feature-manifest.json");
@@ -88,7 +89,7 @@ describe("getToolUnavailableReasons", () => {
 
     expect(getToolUnavailableReasons()).toEqual({
       "transparency-fixer": {
-        code: "insufficient-memory",
+        reason: "insufficient-memory",
         requiredMemoryBytes: HR_MATTING_CPU_ESTIMATE_BYTES,
         limitBytes: 12 * GIB,
       },
@@ -123,7 +124,7 @@ describe("GET /api/v1/features toolUnavailableReasons & onnxCpuOnly", () => {
     expect(body.onnxCpuOnly).toBe(true);
     expect(body.toolUnavailableReasons).toEqual({
       "transparency-fixer": {
-        code: "insufficient-memory",
+        reason: "insufficient-memory",
         requiredMemoryBytes: HR_MATTING_CPU_ESTIMATE_BYTES,
         limitBytes: 12 * GIB,
       },

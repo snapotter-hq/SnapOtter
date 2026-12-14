@@ -1531,7 +1531,7 @@ export function getToolUnavailableReasons(): Record<string, ToolUnavailableInfo>
     const limitBytes = containerMemoryLimitBytes();
     if (limitBytes !== null && limitBytes < HR_MATTING_CPU_ESTIMATE_BYTES) {
       reasons["transparency-fixer"] = {
-        code: "insufficient-memory",
+        reason: "insufficient-memory",
         requiredMemoryBytes: HR_MATTING_CPU_ESTIMATE_BYTES,
         limitBytes,
       };
