@@ -466,26 +466,81 @@ jobs:
             echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). The tool's PR should refresh them; the steps are in the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`). A release shouldn't: the app version is masked in every shot that shows it."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  docker-e2e:
-    name: Docker Container E2E
+  # The in-container suite ran as one serial `docker compose up` and kept
+  # outgrowing its budget: ~65 min at a 90-minute cap, then 75-90+ minutes by
+  # 2026-12 with runs cancelled at the limit (#6302). It now runs in three
+  # shards, so new integration files spread across the shards instead of
+  # extending one linear run. The image builds once here and the shards load it,
+  # because a from-scratch build is ~14 min and there are three of them.
+  docker-e2e-build:
+    name: Docker Container E2E Image
     runs-on: ubuntu-latest
-    # A from-scratch image build (~14 min) plus the full in-container suite ran
-    # ~65 min when this was set to 90; the suite kept growing and by 2026-12 the
-    # job took 75-90+ min and was cancelled at the 90-minute limit, so 150 leaves
-    # room without letting a genuine hang burn the 6-hour default.
-    timeout-minutes: 150
+    # The from-scratch build took ~14 min. This ceiling is for the build and its
+    # cache export, not the suite, which the shard jobs below own.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
-        # The from-scratch image is ~15 GB and the build layers add more on top
-        # of three running containers, which crowds a standard runner and has
-        # correlated with the VM being terminated mid-run (exit 137). Reclaim the
-        # preinstalled toolchains this job never uses before building.
+        # The from-scratch image is ~15 GB and the build layers add more on top,
+        # which crowds a standard runner and has correlated with the VM being
+        # terminated mid-run (exit 137). Reclaim the preinstalled toolchains this
+        # job never uses before building.
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           sudo docker image prune -af || true
           df -h /
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the test image into the Actions build cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile.test
+          # The tag docker/docker-compose.test.yml names for test-unit. The shard
+          # jobs rebuild with the same tag from this cache and load it, so
+          # `up --no-build` finds it.
+          tags: snapotter-test-unit:test
+          push: false
+          load: false
+          # mode=max also caches the intermediate stages (pnpm install, the
+          # Python venv, apt packages), which is where the build time goes.
+          cache-from: type=gha,scope=docker-test
+          cache-to: type=gha,mode=max,scope=docker-test
+
+  docker-e2e:
+    name: Docker Container E2E (${{ matrix.shard }}/3)
+    needs: docker-e2e-build
+    runs-on: ubuntu-latest
+    # Each shard runs a third of the suite after a cache-fed image load. The
+    # ceiling leaves room for a slow shard without letting a genuine hang burn
+    # the 6-hour default.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space
+        # The image is ~15 GB and the running containers add more on top, which
+        # crowds a standard runner and has correlated with the VM being
+        # terminated mid-run (exit 137). Reclaim the preinstalled toolchains this
+        # job never uses before loading.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune -af || true
+          df -h /
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Load the test image from the Actions build cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile.test
+          tags: snapotter-test-unit:test
+          push: false
+          load: true
+          cache-from: type=gha,scope=docker-test
       - name: Run container test suite
         # Attribute the job to test-unit: it runs the full integration suite
         # against the container's real binaries (ffmpeg/qpdf/tesseract/...), which
@@ -498,7 +553,11 @@ jobs:
         # compose from creating test-e2e, which sat in Created and hung `up` once
         # test-unit failed (#5001). pnpm test:docker (scripts/test-docker.sh)
         # runs both suites, each as its own compose step (#5087).
-        run: docker compose -f docker/docker-compose.test.yml up --build --exit-code-from test-unit test-unit
+        #
+        # VITEST_SHARD is read by test-unit's command in docker-compose.test.yml,
+        # which passes it to vitest as --shard. --no-build runs the image the step
+        # above loaded.
+        run: VITEST_SHARD=${{ matrix.shard }}/3 docker compose -f docker/docker-compose.test.yml up --no-build --exit-code-from test-unit test-unit
       - name: Report disk after the run
         # Free disk space prints headroom before the build, when it always looks
         # fine. Running out of space mid-suite shows up as one test file failing
