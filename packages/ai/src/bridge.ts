@@ -21,6 +21,24 @@ import {
   sidecarMemoryRefusal,
 } from "./feature-gate.js";
 import { aiLog, describeUnexpectedExit } from "./log.js";
+import {
+  BINARY_FRAME_CONTENT_TYPE,
+  DEFAULT_REMOTE_CONNECT_TIMEOUT_MS,
+  executeRemoteAiScript,
+  getRemoteAiCapabilities,
+  getRemoteInstalledBundles,
+  isLoopbackHost,
+  isRemoteAiConfigured,
+  normalizeRemoteAiUrl,
+  RemoteAiBundleMissingError,
+  type RemoteAiCapabilities,
+  type RemoteAiConfig,
+  type RemoteAiFallbackMode,
+  RemoteAiUnreachableError,
+  refreshRemoteAiCapabilities,
+  resetRemoteAiStateForTests,
+  resolveRemoteAiConfig,
+} from "./remote-client.js";
 import { resolveSidecarIdleTimeoutMs } from "./sidecar-idle.js";
 import { acquireVenvRead, tryAcquireVenvRead } from "./venv-lock.js";
 import { resolveAiVenvPath } from "./venv-path.js";
@@ -1425,6 +1443,13 @@ export class PythonDispatcher {
 
   // ── Public API ──────────────────────────────────────────────────
 
+  private isLocalGpuAvailable(framework?: GpuFramework): boolean {
+    if (framework !== undefined) {
+      return this.gpuFrameworks?.[framework] ?? this.gpuAvail;
+    }
+    return this.gpuAvail;
+  }
+
   /**
    * Whether the Python dispatcher detected a CUDA GPU at startup, optionally
    * scoped to a specific inference framework (`torch`, `onnx`, `ctranslate2`).
@@ -1432,10 +1457,15 @@ export class PythonDispatcher {
    * `this.gpuFrameworks` was not populated.
    */
   isGpuAvailable(framework?: GpuFramework): boolean {
-    if (framework !== undefined) {
-      return this.gpuFrameworks?.[framework] ?? this.gpuAvail;
+    if (this.profile === "ai" && isRemoteAiConfigured()) {
+      const remoteCaps = getRemoteAiCapabilities();
+      if (remoteCaps?.reachable) {
+        return framework !== undefined
+          ? (remoteCaps.gpuFrameworks?.[framework] ?? remoteCaps.gpu)
+          : remoteCaps.gpu;
+      }
     }
-    return this.gpuAvail;
+    return this.isLocalGpuAvailable(framework);
   }
 
   /**
@@ -1450,7 +1480,16 @@ export class PythonDispatcher {
     framework: GpuFramework,
     deviceExists: (path: string) => boolean = existsSync,
   ): boolean {
-    return this.gpuProbed ? this.isGpuAvailable(framework) : isNvidiaDevicePresent(deviceExists);
+    if (this.profile === "ai" && isRemoteAiConfigured()) {
+      const remoteCaps = getRemoteAiCapabilities();
+      if (remoteCaps === null) return true;
+      if (remoteCaps.reachable) {
+        return remoteCaps.gpuFrameworks?.[framework] ?? remoteCaps.gpu;
+      }
+    }
+    return this.gpuProbed
+      ? this.isLocalGpuAvailable(framework)
+      : isNvidiaDevicePresent(deviceExists);
   }
 
   getStatus(): DispatcherStatus {
@@ -1664,10 +1703,114 @@ export class PythonDispatcher {
     // segfaults the sidecar. In the common case the lock is free, so acquire it
     // synchronously and run inline (no microtask deferral, preserving the prior
     // call timing); only when an install holds it do we await.
-    if (!this.takesVenvLock) return endSpan(doRun());
-    const release = tryAcquireVenvRead();
-    if (release) return endSpan(doRun().finally(release));
-    return endSpan(this.waitForVenvThenRun(options, doRun));
+    const runLocal = (): Promise<{ stdout: string; stderr: string }> => {
+      if (!this.takesVenvLock) return doRun();
+      const release = tryAcquireVenvRead();
+      if (release) return doRun().finally(release);
+      return this.waitForVenvThenRun(options, doRun);
+    };
+
+    if (this.profile === "ai" && isRemoteAiConfigured()) {
+      return endSpan(this.runWithRemoteOffload(scriptName, args, options, runLocal));
+    }
+
+    return endSpan(runLocal());
+  }
+
+  private forwardRemoteStderr(stderr: string, onProgress?: ProgressCallback): void {
+    if (!stderr) return;
+    for (const line of stderr.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (trimmed.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(trimmed) as {
+            progress?: unknown;
+            stage?: unknown;
+            info?: unknown;
+            warning?: unknown;
+          };
+          if (typeof parsed?.progress === "number" && typeof parsed?.stage === "string") {
+            onProgress?.(parsed.progress, parsed.stage);
+            continue;
+          }
+          if (typeof parsed?.info === "string") {
+            aiLog.info(`[python] ${parsed.info}`);
+            continue;
+          }
+          if (typeof parsed?.warning === "string") {
+            aiLog.warn(`[python] ${parsed.warning}`);
+          }
+        } catch {
+          // Non-JSON diagnostic stderr line.
+        }
+      } else if (trimmed.startsWith("[")) {
+        aiLog.info(`[python] ${trimmed}`);
+      }
+    }
+  }
+
+  private async runWithRemoteOffload(
+    scriptName: string,
+    args: string[],
+    options: PythonRunOptions,
+    runLocal: () => Promise<{ stdout: string; stderr: string }>,
+  ): Promise<{ stdout: string; stderr: string }> {
+    const config = resolveRemoteAiConfig();
+    if (!config) return runLocal();
+    if (options.signal?.aborted) throw pythonAbortError();
+
+    const timeoutMs = resolvePythonTimeout(options.timeout);
+    try {
+      const response = await executeRemoteAiScript(config, scriptName, args, {
+        timeoutMs,
+        signal: options.signal,
+      });
+      this.forwardRemoteStderr(response.stderr, options.onProgress);
+      if (response.exitCode !== 0) {
+        const raw = { stdout: response.stdout, stderr: response.stderr };
+        throw pythonExitError(
+          response.exitCode,
+          null,
+          extractPythonError(raw),
+          extractPythonErrorInfo(raw),
+        );
+      }
+      return { stdout: response.stdout, stderr: response.stderr };
+    } catch (err) {
+      if (err instanceof RemoteAiUnreachableError) {
+        if (config.fallback === "none") {
+          throw new SafeError(
+            `Remote AI worker at ${config.origin} is unreachable and local fallback is disabled (AI_REMOTE_FALLBACK=none).`,
+            { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+          );
+        }
+        const missingLocalBundle = missingBundleForScript(scriptName);
+        if (missingLocalBundle) {
+          throw new SafeError(
+            `Remote AI worker at ${config.origin} is unreachable, and feature bundle "${missingLocalBundle}" is not installed locally.`,
+            { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+          );
+        }
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} unreachable for ${scriptName} (${err.message}); falling back to local execution`,
+        );
+        return runLocal();
+      }
+      if (err instanceof RemoteAiBundleMissingError) {
+        if (config.fallback === "local" && !missingBundleForScript(scriptName)) {
+          aiLog.warn(
+            `[bridge] Remote AI worker at ${config.origin} lacks bundle "${err.bundleId}" for ${scriptName}; falling back to local execution`,
+          );
+          return runLocal();
+        }
+        throw new SafeError("feature_not_installed", {
+          kind: "operational",
+          code: "feature_not_installed",
+        });
+      }
+      throw err;
+    }
   }
 
   /**
@@ -1886,6 +2029,22 @@ export async function runDocsScriptWithWarnings(
   const result = await runDocsScriptRaw(script, args, opts);
   return { stdout: result.stdout, warnings: extractSidecarWarnings(result.stderr) };
 }
+
+export {
+  BINARY_FRAME_CONTENT_TYPE,
+  DEFAULT_REMOTE_CONNECT_TIMEOUT_MS,
+  getRemoteAiCapabilities,
+  getRemoteInstalledBundles,
+  isLoopbackHost,
+  isRemoteAiConfigured,
+  normalizeRemoteAiUrl,
+  type RemoteAiCapabilities,
+  type RemoteAiConfig,
+  type RemoteAiFallbackMode,
+  refreshRemoteAiCapabilities,
+  resetRemoteAiStateForTests,
+  resolveRemoteAiConfig,
+};
 
 export async function shutdownDocsDispatcher(): Promise<void> {
   docsDispatcher?.shutdown();

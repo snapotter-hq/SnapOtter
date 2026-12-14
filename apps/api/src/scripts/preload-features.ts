@@ -102,7 +102,7 @@ function describeResult(result: PreloadResult): string {
  * same source the Settings panel does.
  */
 function installFailure(bundleId: string): string | null {
-  if (isFeatureInstalled(bundleId)) return null;
+  if (isFeatureInstalled(bundleId, { includeRemote: false })) return null;
   const state = getFeatureStates().find((candidate) => candidate.id === bundleId);
   if (state?.status === "error") return state.error ?? "install failed";
   return state ? `install ended with status ${state.status}` : "install did not report a state";

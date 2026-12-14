@@ -278,6 +278,22 @@ const OFF_THE_REFERENCE_PAGES = new Map([
     "library orphan sweep grace period; documented in .env.example",
   ],
   ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
+  [
+    "AI_REMOTE_URL",
+    "remote AI sidecar URL; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_TOKEN",
+    "remote AI sidecar shared secret; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_CONNECT_TIMEOUT_MS",
+    "remote AI sidecar connect/wake timeout; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_FALLBACK",
+    "remote AI sidecar fallback mode; documented in .env.example until the worker image ships",
+  ],
 ]);
 
 describe("schema coverage", () => {

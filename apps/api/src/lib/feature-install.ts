@@ -902,7 +902,7 @@ export function pump(): Error | null {
     return null;
   }
   invalidateCache();
-  if (isFeatureInstalled(head.bundleId)) {
+  if (isFeatureInstalled(head.bundleId, { includeRemote: false })) {
     dequeue();
     releaseInstallLock();
     setInstallProgress(head.bundleId, null, null);
@@ -1016,7 +1016,7 @@ export async function queueBundleInstallIfNeeded(
   bundleId: string,
   userId: string | null,
 ): Promise<EnqueuedBundleInstall | null> {
-  if (isFeatureInstalled(bundleId)) {
+  if (isFeatureInstalled(bundleId, { includeRemote: false })) {
     if (bundleId === "ocr") return null;
     const modelError = verifyBundleModels(bundleId);
     if (!modelError) return null;

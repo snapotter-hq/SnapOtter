@@ -55,6 +55,7 @@ import { hostLacksAvx } from "./cpu-features.js";
 import { getQueuedBundleIds } from "./feature-install-queue.js";
 import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-memory-gate.js";
 import { logger } from "./logger.js";
+import { safeGetRemoteAiCapabilities, safeGetRemoteInstalledBundles } from "./remote-ai.js";
 
 // ── Paths ───────────────────────────────────────────────────────────────
 
@@ -283,12 +284,26 @@ export function invalidateCache(): void {
 
 // ── Install status queries ──────────────────────────────────────────────
 
-export function isFeatureInstalled(bundleId: string): boolean {
+export function isLocalFeatureInstalled(bundleId: string): boolean {
   if (bundleId === "ocr") {
     return getOcrRuntimeCapability({ aiDataDir: AI_DIR }).available;
   }
   const data = readInstalled();
   return bundleId in data.bundles;
+}
+
+export function isRemoteFeatureInstalled(bundleId: string): boolean {
+  if (bundleId === "ocr") return false;
+  return safeGetRemoteInstalledBundles().has(bundleId);
+}
+
+export function isFeatureInstalled(
+  bundleId: string,
+  options?: { includeRemote?: boolean },
+): boolean {
+  if (isLocalFeatureInstalled(bundleId)) return true;
+  if (options?.includeRemote === false) return false;
+  return isRemoteFeatureInstalled(bundleId);
 }
 
 export function isToolInstalled(toolId: string): boolean {
@@ -1603,11 +1618,16 @@ export function getFeatureStates(): FeatureBundleState[] {
       ? `Accurate OCR requires ${requiredOcrMemoryBytes / 1024 ** 3} GiB configured memory, but this container has ${effectiveOcrMemoryBytes / 1024 ** 3} GiB; Fast OCR remains available`
       : null;
 
+  const remoteCaps = safeGetRemoteAiCapabilities();
+  const remoteBundles = remoteCaps?.reachable ? remoteCaps.bundles : null;
+
   return Object.values(FEATURE_BUNDLES).map((bundle) => {
     // The legacy ledger is authoritative for legacy bundles only. OCR v3 is
     // installed precisely when its canonical active descriptor resolves to a
     // compatible, healthy generation; an old Paddle entry must not unlock it.
     const installedBundle = bundle.id === "ocr" ? undefined : installed.bundles[bundle.id];
+    const remoteBundle =
+      bundle.id === "ocr" || !remoteBundles ? undefined : remoteBundles[bundle.id];
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
     let progress: FeatureInstallProgress | null = null;
@@ -1663,6 +1683,8 @@ export function getFeatureStates(): FeatureBundleState[] {
     } else if (installError) {
       status = "error";
       error = installError;
+    } else if (remoteBundle) {
+      status = "installed";
     }
 
     const manifestBundle = manifest?.bundles[bundle.id];
@@ -1698,7 +1720,8 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? ocrCapability.available
             ? ocrCapability.descriptor.artifact.version
             : null
-          : (installedBundle?.version ?? null),
+          : (installedBundle?.version ??
+            (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
       estimatedSize: bundle.estimatedSize,
       downloadBytes,
       installedBytes,
@@ -1707,7 +1730,9 @@ export function getFeatureStates(): FeatureBundleState[] {
       error,
     };
 
-    const hostUnsupportedReason = getBundleHostUnsupportedReason(bundle.id, manifest);
+    const hostUnsupportedReason = remoteBundle
+      ? null
+      : getBundleHostUnsupportedReason(bundle.id, manifest);
     const hostUnsupported = hostUnsupportedReason
       ? { compatibility: "incompatible" as const, compatibilityReason: hostUnsupportedReason }
       : {};

@@ -78,6 +78,8 @@ ALLOWED_SCRIPTS = {
     "upscale",
 }
 
+AI_ALLOWED_SCRIPTS = frozenset(ALLOWED_SCRIPTS)
+
 # Strict pattern: lowercase alphanumeric and underscores only.
 # No path separators, no dots, no spaces, no special characters.
 _SCRIPT_NAME_RE = re.compile(r"^[a-z0-9_]+$")
