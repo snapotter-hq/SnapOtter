@@ -42,6 +42,14 @@ function step(name: string): Step {
   return found ?? {};
 }
 
+// The `visual` case arm of the Changes filter, from its `visual=false` default
+// to the closing `esac`.
+function visualArm(): string {
+  const filter = String(ci.jobs.changes.steps?.find((entry) => entry.id === "filter")?.run ?? "");
+  const start = filter.indexOf("visual=false");
+  return filter.slice(start, filter.indexOf("esac", start));
+}
+
 describe("visual comparison on pull requests (#6011)", () => {
   it("exists and is not required on main", () => {
     expect(job).toBeDefined();
@@ -64,9 +72,7 @@ describe("visual comparison on pull requests (#6011)", () => {
   });
 
   it("path-filters on the surfaces that change a screenshot", () => {
-    const filter = String(ci.jobs.changes.steps?.[1]?.run ?? "");
-    const start = filter.indexOf("visual=false");
-    const visualBlock = filter.slice(start, filter.indexOf("esac", start));
+    const visualBlock = visualArm();
     for (const surface of [
       "apps/web/*",
       "tests/e2e/*",
@@ -78,6 +84,22 @@ describe("visual comparison on pull requests (#6011)", () => {
     // packages/shared carries server-only code too, and a change there costs a
     // full visual run without touching a screenshot. The reference locale is
     // the one shared input the home page and tool pages actually render.
+    expect(visualBlock).not.toContain("packages/shared/*");
+  });
+
+  it("path-filters on the tool catalog the home page counts (#6165)", () => {
+    const visualBlock = visualArm();
+    // Adding a tool moves the home page counts without touching apps/web, so a
+    // catalog-only PR used to skip this lane and leave the next web PR red.
+    for (const surface of [
+      "packages/shared/src/tools/*",
+      "packages/shared/src/constants.ts",
+      "packages/shared/src/conversion-presets.ts",
+    ]) {
+      expect(visualBlock, `changes filter is missing ${surface}`).toContain(surface);
+    }
+    // Keep the rest of packages/shared out; a broad wildcard would run the lane
+    // for server-only changes without ever moving a screenshot.
     expect(visualBlock).not.toContain("packages/shared/*");
   });
 
