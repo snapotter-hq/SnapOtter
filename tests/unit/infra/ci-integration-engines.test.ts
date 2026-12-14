@@ -200,3 +200,31 @@ describe("nightly api-fuzz lane caire", () => {
     expect(action).toBeLessThan(start);
   });
 });
+
+describe("nightly integration lanes caire", () => {
+  // Extended Matrix + Fuzz and Coverage Report both run tests/integration, and
+  // they are the only lanes with FULL_MATRIX and FUZZ on. Without caire the
+  // content-aware suites skip there and the run still reports green (#6277).
+  for (const job of ["extended-matrix", "coverage-report"]) {
+    const jobSteps = () => nightly.jobs[job]?.steps ?? [];
+    const integration = () =>
+      jobSteps().findIndex((step) => /vitest run\b[^\n]*tests\/integration\//.test(script(step)));
+
+    it(`${job} installs caire and checks it before the integration run`, () => {
+      const action = jobSteps().findIndex((step) => step.uses === CAIRE_ACTION);
+      const verify = jobSteps().findIndex((step) => /caire -help/.test(script(step)));
+      expect(action, `${job} should use the caire action`).toBeGreaterThanOrEqual(0);
+      expect(verify, `${job} should check caire before the run`).toBeGreaterThanOrEqual(0);
+      expect(jobSteps()[verify]?.if).toBeUndefined();
+      expect(integration()).toBeGreaterThanOrEqual(0);
+      expect(action).toBeLessThan(verify);
+      expect(verify).toBeLessThan(integration());
+    });
+
+    it(`${job} gives the content-aware stress fixture the PR shards' caire budget`, () => {
+      // Same reason as the PR shards (#6137): caire's default budget for the
+      // 12 MP fixture overruns the test's 270s window.
+      expect(jobSteps()[integration()]?.env?.CONTENT_AWARE_TIMEOUT_S_PER_MP).toBe("20");
+    });
+  }
+});

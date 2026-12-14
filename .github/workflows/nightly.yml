@@ -586,9 +586,18 @@ jobs:
           REQUIRE_PYTHON_WEASYPRINT: "1"
           REQUIRE_PYTHON_MARKDOWN: "1"
           REQUIRE_PYTHON_MSOFFCRYPTO: "1"
+      # content-aware resize shells out to caire, which no Ubuntu package ships.
+      # Without it the content-aware suites skip here and the run still reports
+      # green, so install it and prove it runs before the suite starts (#6277).
+      - uses: ./.github/actions/caire
+      - name: Verify the content-aware engine
+        run: caire -help >/dev/null
       - name: Run integration suite with full matrix and fuzz enabled
         run: pnpm vitest run tests/integration/ --reporter=verbose --shard=${{ matrix.shard }}/4
         env:
+          # Same caire budget as ci.yml's integration shards: the default for
+          # the 12 MP stress fixture overruns the test's 270s window (#6137).
+          CONTENT_AWARE_TIMEOUT_S_PER_MP: "20"
           FULL_MATRIX: "1"
           FUZZ: "1"
           FUZZ_RUNS: "50"
@@ -764,6 +773,12 @@ jobs:
           REQUIRE_PYTHON_WEASYPRINT: "1"
           REQUIRE_PYTHON_MARKDOWN: "1"
           REQUIRE_PYTHON_MSOFFCRYPTO: "1"
+      # content-aware resize shells out to caire, which no Ubuntu package ships.
+      # Without it the content-aware suites skip here and the run still reports
+      # green, so install it and prove it runs before the suite starts (#6277).
+      - uses: ./.github/actions/caire
+      - name: Verify the content-aware engine
+        run: caire -help >/dev/null
       - name: Run tests with coverage
         run: pnpm vitest run --coverage tests/unit/ tests/integration/ packages/image-engine/tests packages/media-engine/tests packages/doc-engine/tests
         # Same package suites as ci.yml's unit lane (#4936). Only image-engine's
@@ -774,6 +789,9 @@ jobs:
           VITEST_MAX_FORKS: "2"
           VITEST_TEST_TIMEOUT: "300000"
           VITEST_HOOK_TIMEOUT: "120000"
+          # Same caire budget as ci.yml's integration shards: the default for
+          # the 12 MP stress fixture overruns the test's 270s window (#6137).
+          CONTENT_AWARE_TIMEOUT_S_PER_MP: "20"
       - name: Upload coverage artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
