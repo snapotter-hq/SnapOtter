@@ -720,12 +720,13 @@ export function syncOpenApiToolRoutes(yamlText: string, customCtx?: ToolGenerato
   let carryComments: string[] = [];
 
   for (const entry of entries) {
-    if (generatedByPath.has(entry.path)) {
+    const generatedOp = generatedByPath.get(entry.path);
+    if (generatedOp !== undefined) {
       placedPaths.add(entry.path);
       keptEntries.push({
         leadingLines: [...carryComments, ...entry.leadingLines],
         path: entry.path,
-        bodyLines: renderToolPathBlock(entry.path, generatedByPath.get(entry.path)!),
+        bodyLines: renderToolPathBlock(entry.path, generatedOp),
       });
       carryComments = [];
     } else if (isCatalogToolRoutePath(entry.path)) {
@@ -750,6 +751,8 @@ export function syncOpenApiToolRoutes(yamlText: string, customCtx?: ToolGenerato
   for (let i = 0; i < orderedCatalogPaths.length; i++) {
     const path = orderedCatalogPaths[i];
     if (placedPaths.has(path)) continue;
+    const generatedOp = generatedByPath.get(path);
+    if (generatedOp === undefined) continue;
 
     let insertAfterIdx = -1;
     for (let prev = i - 1; prev >= 0; prev--) {
@@ -772,7 +775,7 @@ export function syncOpenApiToolRoutes(yamlText: string, customCtx?: ToolGenerato
     const newEntry: ParsedPathEntry = {
       leadingLines: keptEntries.length === 0 && insertAfterIdx === -1 ? [] : [""],
       path,
-      bodyLines: renderToolPathBlock(path, generatedByPath.get(path)!),
+      bodyLines: renderToolPathBlock(path, generatedOp),
     };
 
     if (insertAfterIdx === -1) {
