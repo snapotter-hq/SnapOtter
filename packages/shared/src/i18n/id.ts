@@ -2943,6 +2943,9 @@ export const id: TranslationKeys = {
       removeWatermark: "Hapus Watermark",
       removeWatermarkHelp: "Deteksi dan hapus watermark semi-transparan",
       requiresEraser: "Memerlukan bundel Penghapus Objek",
+      cpuTimeWarning: "Berjalan di CPU dapat memakan waktu 10+ menit per gambar.",
+      insufficientMemory:
+        "Memerlukan sekitar {requiredGb} GB memori di host CPU; host ini memiliki {limitGb} GB.",
       advanced: "Lanjutan",
       defringe: "Defringe",
       outputFormat: "Format Output",
@@ -7011,6 +7014,7 @@ export const id: TranslationKeys = {
     aiStatusQueued: "Fitur AI dalam antrean instalasi",
     aiStatusInstalling: "Fitur AI sedang diinstal",
     needsAdmin: "Butuh admin",
+    insufficientMemory: "Perlu ~{requiredGb} GB RAM (host memiliki {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Alat",

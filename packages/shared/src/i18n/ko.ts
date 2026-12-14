@@ -2866,6 +2866,9 @@ export const ko: TranslationKeys = {
       removeWatermark: "워터마크 제거",
       removeWatermarkHelp: "반투명 워터마크 감지 및 제거",
       requiresEraser: "객체 지우기 번들 필요",
+      cpuTimeWarning: "CPU에서 실행하면 이미지당 10분 이상 걸릴 수 있습니다.",
+      insufficientMemory:
+        "CPU 호스트에서는 약 {requiredGb} GB의 메모리가 필요합니다. 이 호스트는 {limitGb} GB입니다.",
       advanced: "고급",
       defringe: "디프린지",
       outputFormat: "출력 포맷",
@@ -6903,6 +6906,7 @@ export const ko: TranslationKeys = {
     aiStatusQueued: "AI 기능이 설치 대기 중입니다",
     aiStatusInstalling: "AI 기능을 설치하는 중입니다",
     needsAdmin: "관리자 필요",
+    insufficientMemory: "~{requiredGb} GB RAM 필요 (호스트 {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "도구",

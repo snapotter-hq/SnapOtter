@@ -9,6 +9,7 @@ import { Clock, Download, FileImage, Loader2, Pin } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { format, formatGib } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
 import { getSectionName, getToolDescription, getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,14 @@ export function ToolCard({
   const bundles = useFeaturesStore((s) => s.bundles);
   const installing = useFeaturesStore((s) => s.installing);
   const queued = useFeaturesStore((s) => s.queued);
+  const unavailableInfo = useFeaturesStore((s) => s.toolUnavailableReasons?.[tool.id]);
+  const unavailableReason = unavailableInfo
+    ? format(t.toolCard.insufficientMemory, {
+        requiredGb: formatGib(unavailableInfo.requiredMemoryBytes),
+        limitGb: formatGib(unavailableInfo.limitBytes),
+      })
+    : null;
+  const isDisabled = Boolean(tool.disabled || unavailableReason);
   const aiStatus = useMemo(() => {
     if (!isAiTool) return "installed";
     const requiredBundleIds = getRequiredBundlesForTool(tool.id);
@@ -119,44 +128,52 @@ export function ToolCard({
     </span>
   ) : null;
 
-  const aiStatusIcon =
-    aiStatus === "not_installed" ? (
-      canInstall ? (
-        <Download
-          className="h-3.5 w-3.5 text-muted-foreground shrink-0"
-          role="img"
-          aria-label={t.toolCard.aiStatusNotInstalled}
-        />
-      ) : (
-        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-muted text-muted-foreground shrink-0">
-          {t.toolCard.needsAdmin}
-        </span>
-      )
-    ) : aiStatus === "queued" ? (
-      <Clock
+  const aiStatusIcon = unavailableReason ? null : aiStatus === "not_installed" ? (
+    canInstall ? (
+      <Download
         className="h-3.5 w-3.5 text-muted-foreground shrink-0"
         role="img"
-        aria-label={t.toolCard.aiStatusQueued}
+        aria-label={t.toolCard.aiStatusNotInstalled}
       />
-    ) : aiStatus === "installing" ? (
-      <Loader2
-        className="h-3.5 w-3.5 text-muted-foreground animate-spin shrink-0"
-        role="img"
-        aria-label={t.toolCard.aiStatusInstalling}
-      />
-    ) : null;
+    ) : (
+      <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-muted text-muted-foreground shrink-0">
+        {t.toolCard.needsAdmin}
+      </span>
+    )
+  ) : aiStatus === "queued" ? (
+    <Clock
+      className="h-3.5 w-3.5 text-muted-foreground shrink-0"
+      role="img"
+      aria-label={t.toolCard.aiStatusQueued}
+    />
+  ) : aiStatus === "installing" ? (
+    <Loader2
+      className="h-3.5 w-3.5 text-muted-foreground animate-spin shrink-0"
+      role="img"
+      aria-label={t.toolCard.aiStatusInstalling}
+    />
+  ) : null;
 
   if (variant === "descriptive") {
     const card = (
       <Link
         to={tool.route}
-        onClick={onNavigate}
+        onClick={(e) => {
+          if (isDisabled) {
+            e.preventDefault();
+            return;
+          }
+          onNavigate?.();
+        }}
+        aria-disabled={isDisabled ? "true" : undefined}
+        tabIndex={isDisabled ? -1 : undefined}
         data-tool-id={tool.id}
         className={cn(
           "flex items-start gap-3 p-3 rounded-lg border border-border/60 bg-card transition-all",
-          "hover:border-border hover:shadow-sm",
+          !isDisabled && "hover:border-border hover:shadow-sm",
           showPin && "pe-10",
           tool.disabled && "opacity-50 pointer-events-none",
+          !tool.disabled && unavailableReason && "opacity-60 cursor-not-allowed",
         )}
       >
         <div
@@ -181,6 +198,14 @@ export function ToolCard({
           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
             {getToolDescription(t, tool.id, tool.description)}
           </p>
+          {unavailableReason && (
+            <p
+              className="text-[11px] text-muted-foreground mt-1"
+              data-testid={`tool-unavailable-${tool.id}`}
+            >
+              {unavailableReason}
+            </p>
+          )}
         </div>
       </Link>
     );
@@ -198,12 +223,22 @@ export function ToolCard({
   return (
     <Link
       to={tool.route}
-      onClick={onNavigate}
+      onClick={(e) => {
+        if (isDisabled) {
+          e.preventDefault();
+          return;
+        }
+        onNavigate?.();
+      }}
+      aria-disabled={isDisabled ? "true" : undefined}
+      tabIndex={isDisabled ? -1 : undefined}
+      title={unavailableReason ?? undefined}
       data-tool-id={tool.id}
       className={cn(
         "flex items-center gap-3 p-2.5 px-3 rounded-lg transition-colors",
-        "hover:bg-muted",
+        !isDisabled && "hover:bg-muted",
         tool.disabled && "opacity-50 pointer-events-none",
+        !tool.disabled && unavailableReason && "opacity-60 cursor-not-allowed",
       )}
     >
       <IconComponent className="h-5 w-5 text-muted-foreground shrink-0" />

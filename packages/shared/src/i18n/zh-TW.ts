@@ -2606,6 +2606,8 @@ export const zhTW: TranslationKeys = {
       removeWatermark: "移除浮水印",
       removeWatermarkHelp: "偵測並移除半透明浮水印",
       requiresEraser: "需要物件擦除套件",
+      cpuTimeWarning: "在 CPU 上執行每張圖片可能需要 10 分鐘以上。",
+      insufficientMemory: "在 CPU 主機上需要約 {requiredGb} GB 記憶體；目前主機有 {limitGb} GB。",
       advanced: "進階",
       defringe: "去邊",
       outputFormat: "輸出格式",
@@ -6551,6 +6553,7 @@ export const zhTW: TranslationKeys = {
     aiStatusQueued: "AI 功能已加入安裝佇列",
     aiStatusInstalling: "正在安裝 AI 功能",
     needsAdmin: "需要管理員",
+    insufficientMemory: "需要約 {requiredGb} GB 記憶體（主機有 {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "工具",

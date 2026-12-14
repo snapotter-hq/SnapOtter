@@ -2874,6 +2874,8 @@ export const th: TranslationKeys = {
       removeWatermark: "ลบลายน้ำ",
       removeWatermarkHelp: "ตรวจจับและลบลายน้ำกึ่งโปร่งใส",
       requiresEraser: "ต้องการชุดลบวัตถุ",
+      cpuTimeWarning: "การประมวลผลบน CPU อาจใช้เวลา 10+ นาทีต่อภาพ",
+      insufficientMemory: "ต้องการหน่วยความจำประมาณ {requiredGb} GB บนโฮสต์ CPU แต่โฮสต์นี้มี {limitGb} GB",
       advanced: "ขั้นสูง",
       defringe: "ลบขอบสี",
       outputFormat: "รูปแบบเอาต์พุต",
@@ -6823,6 +6825,7 @@ export const th: TranslationKeys = {
     aiStatusQueued: "ฟีเจอร์ AI อยู่ในคิวรอติดตั้ง",
     aiStatusInstalling: "กำลังติดตั้งฟีเจอร์ AI",
     needsAdmin: "ต้องใช้ผู้ดูแลระบบ",
+    insufficientMemory: "ต้องการ ~{requiredGb} GB RAM (โฮสต์มี {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "เครื่องมือ",

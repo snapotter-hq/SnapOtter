@@ -2606,6 +2606,8 @@ export const zhCN: TranslationKeys = {
       removeWatermark: "移除水印",
       removeWatermarkHelp: "检测并移除半透明水印",
       requiresEraser: "需要「物体擦除」功能包",
+      cpuTimeWarning: "在 CPU 上运行每张图片可能需要 10 分钟以上。",
+      insufficientMemory: "在 CPU 主机上需要约 {requiredGb} GB 内存；当前主机有 {limitGb} GB。",
       advanced: "高级",
       defringe: "去边",
       outputFormat: "输出格式",
@@ -6547,6 +6549,7 @@ export const zhCN: TranslationKeys = {
     aiStatusQueued: "AI 功能已加入安装队列",
     aiStatusInstalling: "正在安装 AI 功能",
     needsAdmin: "需要管理员",
+    insufficientMemory: "需要约 {requiredGb} GB 内存（主机有 {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "工具",

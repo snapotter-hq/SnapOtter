@@ -2681,6 +2681,9 @@ export const hi: TranslationKeys = {
       removeWatermark: "वॉटरमार्क हटाएं",
       removeWatermarkHelp: "अर्ध-पारदर्शी वॉटरमार्क डिटेक्ट करें और हटाएं",
       requiresEraser: "ऑब्जेक्ट इरेज़र बंडल आवश्यक",
+      cpuTimeWarning: "CPU पर चलने में प्रति छवि 10+ मिनट लग सकते हैं।",
+      insufficientMemory:
+        "CPU होस्ट पर लगभग {requiredGb} GB मेमोरी की आवश्यकता है; इस होस्ट में {limitGb} GB है।",
       advanced: "उन्नत",
       defringe: "डीफ्रिंज",
       outputFormat: "आउटपुट फॉर्मेट",
@@ -6696,6 +6699,7 @@ export const hi: TranslationKeys = {
     aiStatusQueued: "AI फीचर इंस्टॉलेशन के लिए कतार में है",
     aiStatusInstalling: "AI फीचर इंस्टॉल हो रहा है",
     needsAdmin: "एडमिन आवश्यक",
+    insufficientMemory: "~{requiredGb} GB RAM आवश्यक (होस्ट में {limitGb} GB है)",
   },
   appLayout: {
     mobileNavTools: "टूल्स",

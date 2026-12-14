@@ -2974,6 +2974,9 @@ export const ru: TranslationKeys = {
       removeWatermark: "Удалить водяной знак",
       removeWatermarkHelp: "Обнаружение и удаление полупрозрачных водяных знаков",
       requiresEraser: "Требуется пакет удаления объектов",
+      cpuTimeWarning: "Обработка на CPU может занять более 10 минут на изображение.",
+      insufficientMemory:
+        "Требуется около {requiredGb} ГБ памяти на CPU-хосте; на этом хосте доступно {limitGb} ГБ.",
       advanced: "Расширенные",
       defringe: "Удаление ореола",
       outputFormat: "Формат вывода",
@@ -7075,6 +7078,7 @@ export const ru: TranslationKeys = {
     aiStatusQueued: "AI-функция в очереди на установку",
     aiStatusInstalling: "AI-функция устанавливается",
     needsAdmin: "Нужен администратор",
+    insufficientMemory: "Нужно ~{requiredGb} ГБ ОЗУ (на хосте {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Инструменты",

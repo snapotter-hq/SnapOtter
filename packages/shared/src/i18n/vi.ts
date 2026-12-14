@@ -2931,6 +2931,9 @@ export const vi: TranslationKeys = {
       removeWatermark: "Xóa hình mờ",
       removeWatermarkHelp: "Phát hiện và xóa hình mờ bán trong suốt",
       requiresEraser: "Yêu cầu gói Xóa đối tượng",
+      cpuTimeWarning: "Chạy trên CPU có thể mất hơn 10 phút cho mỗi ảnh.",
+      insufficientMemory:
+        "Cần khoảng {requiredGb} GB bộ nhớ trên máy chủ CPU; máy chủ này có {limitGb} GB.",
       advanced: "Nâng cao",
       defringe: "Khử viền",
       outputFormat: "Định dạng đầu ra",
@@ -6976,6 +6979,7 @@ export const vi: TranslationKeys = {
     aiStatusQueued: "Tính năng AI đang chờ cài đặt",
     aiStatusInstalling: "Đang cài đặt tính năng AI",
     needsAdmin: "Cần quản trị viên",
+    insufficientMemory: "Cần ~{requiredGb} GB RAM (máy chủ có {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Công cụ",

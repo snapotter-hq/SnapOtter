@@ -2938,6 +2938,9 @@ export const sv: TranslationKeys = {
       removeWatermark: "Ta bort vattenstämpel",
       removeWatermarkHelp: "Detektera och ta bort halvtransparenta vattenstämplar",
       requiresEraser: "Kräver Objektraderarens paket",
+      cpuTimeWarning: "Körning på CPU kan ta 10+ minuter per bild.",
+      insufficientMemory:
+        "Kräver cirka {requiredGb} GB minne på en CPU-värd; denna värd har {limitGb} GB.",
       advanced: "Avancerat",
       defringe: "Kantkorrigering",
       outputFormat: "Utdataformat",
@@ -7007,6 +7010,7 @@ export const sv: TranslationKeys = {
     aiStatusQueued: "AI-funktionen väntar på installation",
     aiStatusInstalling: "AI-funktionen installeras",
     needsAdmin: "Admin krävs",
+    insufficientMemory: "Kräver ~{requiredGb} GB RAM (värden har {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Verktyg",

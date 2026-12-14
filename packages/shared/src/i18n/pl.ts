@@ -2969,6 +2969,9 @@ export const pl: TranslationKeys = {
       removeWatermark: "Usuń znak wodny",
       removeWatermarkHelp: "Wykryj i usuń półprzezroczyste znaki wodne",
       requiresEraser: "Wymaga pakietu usuwania obiektów",
+      cpuTimeWarning: "Przetwarzanie na CPU może zająć ponad 10 minut na obraz.",
+      insufficientMemory:
+        "Wymaga około {requiredGb} GB pamięci na hoście CPU; ten host ma {limitGb} GB.",
       advanced: "Zaawansowane",
       defringe: "Usuwanie obwódki",
       outputFormat: "Format wyjściowy",
@@ -7081,6 +7084,7 @@ export const pl: TranslationKeys = {
     aiStatusQueued: "Funkcja AI czeka w kolejce do instalacji",
     aiStatusInstalling: "Instalowanie funkcji AI",
     needsAdmin: "Wymaga administratora",
+    insufficientMemory: "Wymaga ~{requiredGb} GB RAM (host ma {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Narzędzia",
