@@ -47,17 +47,49 @@ const FONT_MAP: Record<string, string> = {
   roboto: "Roboto-Black.ttf",
 };
 
-const fontCache = new Map<string, opentype.Font>();
+export const MAX_FONT_CACHE_SIZE = 3;
+export const FONT_CACHE_TTL_MS = 10 * 60 * 1000;
+
+interface CachedFont {
+  font: opentype.Font;
+  expiresAt: number;
+}
+
+const fontCache = new Map<string, CachedFont>();
+
+function evictExpiredFonts(now: number): void {
+  for (const [key, entry] of fontCache) {
+    if (entry.expiresAt <= now) {
+      fontCache.delete(key);
+    }
+  }
+}
+
+export function getFontCacheSize(): number {
+  return fontCache.size;
+}
+
+export function clearFontCache(): void {
+  fontCache.clear();
+}
 
 /**
  * Load a font by family key. Unknown fonts fall back to Anton.
- * Results are cached so repeated calls return the same instance.
+ * Results are LRU-cached with a size cap and TTL so parsed fonts do not stay
+ * resident indefinitely after meme-generator goes idle (#2707).
  */
 export function loadFont(family: string): opentype.Font {
   const filename = FONT_MAP[family] ?? FONT_MAP.anton;
+  const now = Date.now();
+  evictExpiredFonts(now);
 
   const cached = fontCache.get(filename);
-  if (cached) return cached;
+  if (cached) {
+    // Refresh recency and TTL on hit.
+    fontCache.delete(filename);
+    fontCache.set(filename, { font: cached.font, expiresAt: now + FONT_CACHE_TTL_MS });
+    return cached.font;
+  }
 
   const buf = readFileSync(join(FONT_DIR, filename));
   let font: opentype.Font;
@@ -69,7 +101,12 @@ export function loadFont(family: string): opentype.Font {
     }
     throw new Error(`Failed to parse font: ${filename}`);
   }
-  fontCache.set(filename, font);
+  while (fontCache.size >= MAX_FONT_CACHE_SIZE) {
+    const oldestKey = fontCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    fontCache.delete(oldestKey);
+  }
+  fontCache.set(filename, { font, expiresAt: now + FONT_CACHE_TTL_MS });
   return font;
 }
 

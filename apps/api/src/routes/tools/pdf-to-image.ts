@@ -4,7 +4,7 @@ import { apiToolPath, hasServerErrorStatus, isSafeMessageError } from "@snapotte
 import archiver from "archiver";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import * as mupdf from "mupdf";
+import type * as MupdfModule from "mupdf";
 import sharp from "sharp";
 import { z } from "zod";
 import { env } from "../../config.js";
@@ -33,6 +33,18 @@ import { emitInlineBatchAudit } from "../../lib/tool-audit.js";
 import { engineUnavailable } from "../../modality/image-input.js";
 import { requireToolAccess } from "../../permissions.js";
 import { failBatchJob, updateJobProgress } from "../progress.js";
+
+let mupdfPromise: Promise<typeof MupdfModule> | null = null;
+
+function loadMupdf(): Promise<typeof MupdfModule> {
+  if (!mupdfPromise) {
+    mupdfPromise = import("mupdf").catch((err) => {
+      mupdfPromise = null;
+      throw err;
+    });
+  }
+  return mupdfPromise;
+}
 
 // ── Settings schema ──────────────────────────────────────────────
 const settingsSchema = z.object({
@@ -196,7 +208,12 @@ function formatMegapixels(pixels: number): string {
   return (pixels / 1_000_000).toFixed(0);
 }
 
-function renderPage(doc: mupdf.Document, pageIndex: number, dpi: number): Uint8Array {
+function renderPage(
+  mupdf: typeof MupdfModule,
+  doc: MupdfModule.Document,
+  pageIndex: number,
+  dpi: number,
+): Uint8Array {
   const page = doc.loadPage(pageIndex);
   try {
     const { width, height } = renderPixelSize(page.getBounds(), dpi);
@@ -285,7 +302,8 @@ async function renderPdfPages(
   settings: z.infer<typeof settingsSchema>,
   jobId: string,
 ): Promise<RenderedPages> {
-  let doc: mupdf.Document | null = null;
+  const mupdf = await loadMupdf();
+  let doc: MupdfModule.Document | null = null;
   try {
     doc = mupdf.Document.openDocument(fileBuffer, "application/pdf");
     if (doc.needsPassword()) {
@@ -312,7 +330,7 @@ async function renderPdfPages(
     const filenames: string[] = [];
 
     for (const pageNum of selectedPages) {
-      const pngBytes = renderPage(doc, pageNum - 1, settings.dpi);
+      const pngBytes = renderPage(mupdf, doc, pageNum - 1, settings.dpi);
       const imageBuffer = await convertWithSharp(
         pngBytes,
         settings.format,
@@ -402,8 +420,9 @@ export function registerPdfToImageRoute(
       return reply.status(400).send({ error: "Invalid or corrupt PDF file" });
     }
 
-    let doc: mupdf.Document | null = null;
+    let doc: MupdfModule.Document | null = null;
     try {
+      const mupdf = await loadMupdf();
       doc = mupdf.Document.openDocument(fileBuffer, "application/pdf");
       if (doc.needsPassword()) {
         return reply.status(400).send({ error: "Password-protected PDFs are not supported" });
@@ -444,8 +463,9 @@ export function registerPdfToImageRoute(
       return reply.status(400).send({ error: "Invalid or corrupt PDF file" });
     }
 
-    let doc: mupdf.Document | null = null;
+    let doc: MupdfModule.Document | null = null;
     try {
+      const mupdf = await loadMupdf();
       doc = mupdf.Document.openDocument(fileBuffer, "application/pdf");
       if (doc.needsPassword()) {
         return reply.status(400).send({ error: "Password-protected PDFs are not supported" });
@@ -460,7 +480,7 @@ export function registerPdfToImageRoute(
       }> = [];
 
       for (let i = 0; i < maxPages; i++) {
-        const pngBytes = renderPage(doc, i, 72);
+        const pngBytes = renderPage(mupdf, doc, i, 72);
         const thumb = await sharp(Buffer.from(pngBytes))
           .resize({ width: 300, withoutEnlargement: true })
           .jpeg({ quality: 60 })

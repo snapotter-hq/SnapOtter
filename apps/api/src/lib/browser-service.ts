@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import PQueue from "p-queue";
-import { type Browser, chromium, type Page } from "playwright";
+import type { Browser, Page } from "playwright";
 import { logger } from "./logger.js";
 import { MAX_URL_FETCH_SIZE, safeFetch } from "./ssrf.js";
 
@@ -17,6 +17,17 @@ let browserFailed = false;
 let consecutiveCrashes = 0;
 let lastCrashTime = 0;
 let backoffUntil = 0;
+let playwrightPromise: Promise<typeof import("playwright")> | null = null;
+
+function loadPlaywright(): Promise<typeof import("playwright")> {
+  if (!playwrightPromise) {
+    playwrightPromise = import("playwright").catch((err) => {
+      playwrightPromise = null;
+      throw err;
+    });
+  }
+  return playwrightPromise;
+}
 
 const queue = new PQueue({ concurrency: MAX_PAGES });
 
@@ -31,9 +42,10 @@ export interface CaptureOptions {
   signal?: AbortSignal;
 }
 
-export function isBrowserAvailable(): boolean {
+export async function isBrowserAvailable(): Promise<boolean> {
   if (browserFailed) return false;
   try {
+    const { chromium } = await loadPlaywright();
     const execPath = chromium.executablePath();
     return existsSync(execPath);
   } catch {
@@ -141,6 +153,7 @@ async function getBrowser(): Promise<Browser> {
   if (browser?.isConnected()) {
     return browser;
   }
+  const { chromium } = await loadPlaywright();
   browser = await chromium.launch({
     args: [
       "--no-sandbox",

@@ -29,7 +29,6 @@ import {
   imageSizeLimitError,
   withImageEncodeContext,
 } from "../../lib/image-error.js";
-import { renderMemeTextSvg } from "../../lib/meme-text-renderer.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import {
@@ -271,6 +270,7 @@ async function processMeme(
 
   try {
     if (textBoxes.length > 0) {
+      const { renderMemeTextSvg } = await import("../../lib/meme-text-renderer.js");
       const svgBuffer = renderMemeTextSvg({
         imageWidth,
         imageHeight,
