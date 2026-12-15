@@ -1,11 +1,31 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEPLOY_MODES, parseLatestRelease, TOOLS, toolSection } from "@snapotter/shared";
+import {
+  apiToolPath,
+  COMPRESS_PRESET_BY_ID,
+  CONVERSION_PRESET_BY_ID,
+  DEPLOY_MODES,
+  parseLatestRelease,
+  TOOLS,
+  toolSection,
+} from "@snapotter/shared";
+import type { FastifyInstance } from "fastify";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
+import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
+import { registerToolSet } from "../../../apps/api/src/routes/tools/index.js";
+import {
+  extractZodObjectShape,
+  syncOpenApiToolRoutes,
+  TOOL_OPENAPI_OVERRIDES,
+} from "../../../scripts/openapi/generate-tool-routes.js";
 
 const root = join(__dirname, "../../..");
-const spec = load(readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8")) as {
+const rawSpec = readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8").replace(
+  /\r\n/g,
+  "\n",
+);
+const spec = load(rawSpec) as {
   info: { version: string };
   paths: Record<
     string,
@@ -234,5 +254,96 @@ describe("openapi.yaml contract", () => {
     const deployMode = op.responses["200"].content["application/json"].schema.properties
       .deployMode as { enum: string[] };
     expect(deployMode.enum).toEqual([...DEPLOY_MODES]);
+  });
+
+  it("keeps all catalog tool operations in sync with the catalog generator (#4387)", () => {
+    const expected = syncOpenApiToolRoutes(rawSpec);
+    expect(
+      rawSpec === expected,
+      "apps/api/src/openapi.yaml drifted from the catalog generator; run `pnpm openapi:generate`",
+    ).toBe(true);
+  });
+
+  it("keeps TOOL_OPENAPI_OVERRIDES free of unknown catalog tool IDs (#4387)", () => {
+    const catalogIds = new Set(TOOLS.map((tool) => tool.id));
+    const stale = Object.keys(TOOL_OPENAPI_OVERRIDES).filter((id) => !catalogIds.has(id));
+    expect(stale).toEqual([]);
+  });
+
+  it("keeps factory tool settings descriptions aligned with Zod schema keys (#4387)", () => {
+    const fakeApp = {
+      post: () => undefined,
+      get: () => undefined,
+      log: { info: () => undefined },
+    } as unknown as FastifyInstance;
+    registerToolSet(fakeApp, new Set());
+
+    // Pre-existing route schemas whose HTTP surface splits across sub-routes or
+    // predates #4387; every new or edited schema key must appear in OpenAPI.
+    const allowedUndocumentedKeys: Record<string, readonly string[]> = {
+      "csv-json": ["typed"],
+      "passport-photo": [
+        "countryCode",
+        "documentType",
+        "bgColor",
+        "printLayout",
+        "adjustX",
+        "adjustY",
+      ],
+      "pdf-metadata": ["removeAttachments"],
+      "remove-background": [
+        "backgroundType",
+        "backgroundColor",
+        "gradientColor1",
+        "gradientColor2",
+        "gradientAngle",
+        "blurEnabled",
+        "blurIntensity",
+        "shadowEnabled",
+        "shadowOpacity",
+        "outputFormat",
+      ],
+      "trim-audio": ["mode", "cutStartS", "cutEndS"],
+      "trim-video": ["mode", "cutStartS", "cutEndS"],
+    };
+
+    const drift: string[] = [];
+    for (const tool of TOOLS) {
+      if (CONVERSION_PRESET_BY_ID[tool.id] || COMPRESS_PRESET_BY_ID[tool.id]) continue;
+      const config = getToolConfig(tool.id);
+      if (!config) continue;
+      const shape = extractZodObjectShape(config.settingsSchema);
+      if (!shape) continue;
+
+      const op = spec.paths[apiToolPath(tool)]?.post as
+        | {
+            requestBody?: {
+              content?: {
+                "multipart/form-data"?: {
+                  schema?: { properties?: { settings?: { description?: string } } };
+                };
+              };
+            };
+          }
+        | undefined;
+      const desc =
+        op?.requestBody?.content?.["multipart/form-data"]?.schema?.properties?.settings
+          ?.description ?? "";
+      const namedInDoc = new Set([...desc.matchAll(/`([A-Za-z0-9_]+)`/g)].map((m) => m[1]));
+      const bullets = [...desc.matchAll(/^- `([A-Za-z0-9_]+)`/gm)].map((m) => m[1]);
+      const allowed = new Set(allowedUndocumentedKeys[tool.id] ?? []);
+
+      for (const key of Object.keys(shape)) {
+        if (!namedInDoc.has(key) && !allowed.has(key)) {
+          drift.push(`${tool.id}: missing setting \`${key}\` in OpenAPI settings description`);
+        }
+      }
+      for (const bullet of bullets) {
+        if (!Object.hasOwn(shape, bullet)) {
+          drift.push(`${tool.id}: OpenAPI documents unknown setting \`${bullet}\``);
+        }
+      }
+    }
+    expect(drift).toEqual([]);
   });
 });
