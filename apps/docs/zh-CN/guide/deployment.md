@@ -1,7 +1,7 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 9b3c6d52235b
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ SnapOtter 支持 **55 种以上输入格式**和 **14 种输出格式**，包括
 
 ### 镜像升级后的 AI 功能包 {#ai-bundles-after-an-image-upgrade}
 
-AI 功能包位于 `/data/ai/venv` 的 Python 环境内，容器会在首次启动时从镜像填充该环境。当更新改变镜像的基础 Python 包时，`/opt/venv/.venv-version` 标记（解释器版本与 `pip freeze` 的哈希）将不再与卷上的副本匹配。下次启动时 SnapOtter 会从镜像重建 `/data/ai/venv` 并重置 `/data/ai/installed.json`，因此在 **设置 → AI 功能** 中重新安装之前，已安装的功能包会停止工作。如果安装过功能包，容器日志会输出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`，这在那些版本中是预期行为，并非故障。`/data/ai/models` 下的模型会保留，只有改变该标记的更新才会触发此行为，因此大多数升级不会影响你的功能包。
+AI 功能包位于 `/data/ai/venv` 的 Python 环境内，容器会在首次启动时从镜像填充该环境。当更新改变镜像的基础 Python 包时，`/opt/venv/.venv-version` 标记（解释器版本与 `pip freeze` 的哈希）将不再与卷上的副本匹配。下次启动时 SnapOtter 会从镜像重建 `/data/ai/venv` 并重置 `/data/ai/installed.json`，因此在 **设置 → AI 功能** 中重新安装之前，已安装的功能包会停止工作。如果安装过功能包，容器日志会输出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`，这在那些版本中是预期行为，并非故障。`/data/ai/models` 下的模型会保留，只有改变该标记的更新才会触发此行为，因此大多数升级不会影响你的功能包。
 
 ## 卷 {#volumes}
 
@@ -446,6 +446,8 @@ AI 功能包位于 `/data/ai/venv` 的 Python 环境内，容器会在首次启�
 | `/tmp/workspace`（应用） | 临时处理文件和任务输出（自动清理）。不存储在 `/data` 下，因此除非挂载此目录，否则容器被替换时结果会丢失 | 推荐 |
 | `SnapOtter-pgdata`（postgres） | PostgreSQL 数据目录（用户、设置、流水线、任务） | **是**，缺少它会丢失数据 |
 | `SnapOtter-redisdata`（redis） | 用于持久化任务队列的 Redis 仅追加文件 | 推荐 |
+
+如果你选择单独持久化 AI 状态而不是挂载整个 `/data`，请整体挂载 `/data/ai`，不要单独挂载 `/data/ai/venv` 及其同级目录。
 
 ### 使用 `docker run` 保留任务输出 {#keeping-job-output}
 

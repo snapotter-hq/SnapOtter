@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { parse as parseQs } from "node:querystring";
 import type {} from "@fastify/cookie";
-import { SAML, ValidateInResponseTo } from "@node-saml/node-saml";
+import type { SAML } from "@node-saml/node-saml";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
@@ -30,8 +30,19 @@ import type { ExternalMfaOutcome, MfaPolicy } from "./mfa.js";
 // instance). This is what makes InResponseTo replay protection work.
 const samlCacheProvider = makeRedisSamlCacheProvider();
 
-function getSamlInstance(): SAML {
-  return new SAML({
+let nodeSamlPromise: Promise<typeof import("@node-saml/node-saml")> | null = null;
+
+function loadNodeSaml(): Promise<typeof import("@node-saml/node-saml")> {
+  nodeSamlPromise ??= import("@node-saml/node-saml").catch((err) => {
+    nodeSamlPromise = null;
+    throw err;
+  });
+  return nodeSamlPromise;
+}
+
+async function getSamlInstance(): Promise<SAML> {
+  const { SAML: SamlClient, ValidateInResponseTo } = await loadNodeSaml();
+  return new SamlClient({
     callbackUrl: env.SAML_CALLBACK_URL || `${env.EXTERNAL_URL}/api/auth/saml/callback`,
     entryPoint: env.SAML_IDP_SSO_URL,
     issuer: env.SAML_ENTITY_ID || `${env.EXTERNAL_URL}/api/auth/saml/metadata`,
@@ -111,7 +122,7 @@ export async function registerSaml(app: FastifyInstance): Promise<void> {
 
   // GET /api/auth/saml/metadata -- SP metadata XML
   app.get("/api/auth/saml/metadata", async (_request: FastifyRequest, reply: FastifyReply) => {
-    const saml = getSamlInstance();
+    const saml = await getSamlInstance();
     const metadata = saml.generateServiceProviderMetadata(null, null);
     return reply.type("application/xml").send(metadata);
   });
@@ -124,7 +135,7 @@ export async function registerSaml(app: FastifyInstance): Promise<void> {
     },
     async (_request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const saml = getSamlInstance();
+        const saml = await getSamlInstance();
         const loginUrl = await saml.getAuthorizeUrlAsync("", undefined, {});
         return reply.redirect(loginUrl);
       } catch (err) {
@@ -141,7 +152,7 @@ export async function registerSaml(app: FastifyInstance): Promise<void> {
       config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const saml = getSamlInstance();
+      const saml = await getSamlInstance();
       const audit = auditFromRequest(request);
 
       let profile: Awaited<ReturnType<typeof saml.validatePostResponseAsync>>["profile"];

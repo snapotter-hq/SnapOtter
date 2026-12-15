@@ -1,7 +1,7 @@
 ---
 description: "SnapOtter को Docker के साथ प्रोडक्शन में डिप्लॉय करें। हार्डवेयर आवश्यकताएँ, GPU सेटअप, और Nginx, Traefik तथा Cloudflare के लिए रिवर्स प्रॉक्सी कॉन्फ़िग।"
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 97f4c6d3f9f0
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ AI बंडल तभी बदलें जब केवल एक रेप�
 
 ### इमेज अपग्रेड के बाद AI बंडल {#ai-bundles-after-an-image-upgrade}
 
-AI बंडल `/data/ai/venv` के Python एनवायरनमेंट के अंदर रहते हैं, जिसे कंटेनर पहले स्टार्ट पर इमेज से भरता है। जब कोई अपडेट इमेज के बेस Python पैकेज बदलता है, तो `/opt/venv/.venv-version` स्टैम्प (इंटरप्रेटर संस्करण और `pip freeze` का हैश) वॉल्यूम पर मौजूद प्रति से मेल नहीं खाता। अगले स्टार्ट पर SnapOtter इमेज से `/data/ai/venv` फिर से बनाता है और `/data/ai/installed.json` रीसेट करता है, इसलिए इंस्टॉल किए गए बंडल तब तक काम नहीं करते जब तक आप उन्हें **Settings → AI Features** से दोबारा इंस्टॉल नहीं करते। यदि बंडल इंस्टॉल थे, तो कंटेनर लॉग `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` प्रिंट करता है, जो उन रिलीज़ पर अपेक्षित है और विफलता नहीं है। `/data/ai/models` के अंतर्गत मॉडल बने रहते हैं, और केवल वही अपडेट इसे ट्रिगर करता है जो स्टैम्प को बदलता है, इसलिए अधिकांश अपग्रेड आपके बंडलों को यथावत छोड़ देते हैं।
+AI बंडल `/data/ai/venv` के Python एनवायरनमेंट के अंदर रहते हैं, जिसे कंटेनर पहले स्टार्ट पर इमेज से भरता है। जब कोई अपडेट इमेज के बेस Python पैकेज बदलता है, तो `/opt/venv/.venv-version` स्टैम्प (इंटरप्रेटर संस्करण और `pip freeze` का हैश) वॉल्यूम पर मौजूद प्रति से मेल नहीं खाता। अगले स्टार्ट पर SnapOtter इमेज से `/data/ai/venv` फिर से बनाता है और `/data/ai/installed.json` रीसेट करता है, इसलिए इंस्टॉल किए गए बंडल तब तक काम नहीं करते जब तक आप उन्हें **Settings → AI Features** से दोबारा इंस्टॉल नहीं करते। यदि बंडल इंस्टॉल थे, तो कंटेनर लॉग `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.` प्रिंट करता है, जो उन रिलीज़ पर अपेक्षित है और विफलता नहीं है। `/data/ai/models` के अंतर्गत मॉडल बने रहते हैं, और केवल वही अपडेट इसे ट्रिगर करता है जो स्टैम्प को बदलता है, इसलिए अधिकांश अपग्रेड आपके बंडलों को यथावत छोड़ देते हैं।
 
 ## वॉल्यूम {#volumes}
 
@@ -446,6 +446,8 @@ AI बंडल `/data/ai/venv` के Python एनवायरनमेंट 
 | `/tmp/workspace` (app) | अस्थायी प्रोसेसिंग फ़ाइलें और जॉब आउटपुट (अपने आप साफ़ होते हैं)। यह `/data` में संग्रहीत नहीं होता, इसलिए इसे माउंट न करने पर कंटेनर बदलते ही नतीजे खो जाते हैं | अनुशंसित |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL डेटा डायरेक्टरी (उपयोगकर्ता, सेटिंग, पाइपलाइन, जॉब) | **हाँ** - इसके बिना डेटा खो जाता है |
 | `SnapOtter-redisdata` (redis) | टिकाऊ जॉब क्यू के लिए Redis append-only फ़ाइल | अनुशंसित |
+
+यदि आप पूरे `/data` को माउंट करने के बजाय AI स्थिति को अलग से सहेजते हैं, तो `/data/ai/venv` और उसके समकक्ष फ़ोल्डरों को अलग-अलग माउंट करने के बजाय `/data/ai` को एक साथ माउंट करें।
 
 ### `docker run` के साथ जॉब आउटपुट सुरक्षित रखना {#keeping-job-output}
 

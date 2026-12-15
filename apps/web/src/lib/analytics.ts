@@ -10,6 +10,8 @@ import {
   type FeedbackPromptDismissedProperties,
   type FeedbackPromptShownProperties,
   type FileAddedProperties,
+  type HomeFileDroppedProperties,
+  type HomeToolSuggestionClickedProperties,
   httpStatusTag,
   isSafeMessageError,
   type PipelineSavedProperties,
@@ -117,6 +119,16 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
   tool_suggestion_clicked: allowedKeys<ToolSuggestionClickedProperties>({
     source_tool_id: 1,
     target_tool_id: 1,
+  }),
+  home_file_dropped: allowedKeys<HomeFileDroppedProperties>({
+    file_count: 1,
+    input_format: 1,
+    suggestion_count: 1,
+  }),
+  home_tool_suggestion_clicked: allowedKeys<HomeToolSuggestionClickedProperties>({
+    tool_id: 1,
+    intent: 1,
+    file_count: 1,
   }),
   automation_prompt_shown: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),
   automation_prompt_accepted: allowedKeys<AutomationPromptProperties>({ step_count: 1 }),

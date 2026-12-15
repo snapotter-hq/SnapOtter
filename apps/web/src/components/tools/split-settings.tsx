@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Loader2, PackageOpen } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
@@ -79,6 +80,33 @@ export function SplitSettings() {
   const downloadingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(downloadingTimer.current), []);
+
+  const presetSettings = useMemo(
+    () => ({ mode, columns, rows, tileWidth, tileHeight, outputFormat, quality }),
+    [mode, columns, rows, tileWidth, tileHeight, outputFormat, quality],
+  );
+  const applySavedPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (next.mode === "grid" || next.mode === "tile-size") setMode(next.mode);
+      if (next.columns != null) setColumns(Number(next.columns));
+      if (next.rows != null) setRows(Number(next.rows));
+      if (next.tileWidth != null) setTileWidth(Number(next.tileWidth));
+      if (next.tileHeight != null) setTileHeight(Number(next.tileHeight));
+      if (
+        next.outputFormat === "original" ||
+        next.outputFormat === "png" ||
+        next.outputFormat === "jpg" ||
+        next.outputFormat === "webp" ||
+        next.outputFormat === "avif" ||
+        next.outputFormat === "jxl"
+      ) {
+        setOutputFormat(next.outputFormat);
+      }
+      if (next.quality != null) setQuality(Number(next.quality));
+    },
+    [setMode, setColumns, setRows, setTileWidth, setTileHeight, setOutputFormat, setQuality],
+  );
+  useToolPresetBridge("split", presetSettings, applySavedPreset);
 
   const hasFile = files.length > 0;
   const grid = getEffectiveGrid();

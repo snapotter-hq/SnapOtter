@@ -10,9 +10,10 @@ import {
   Upload,
   User,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -959,6 +960,16 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
   const [settings, setSettingsState] = useState<Record<string, unknown>>(
     () => removeBgSession.settings,
   );
+  const presetSettings = useMemo(() => {
+    const { _bgImageFile: _, ...rest } = settings;
+    return rest;
+  }, [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    const { _bgImageFile: _, ...clean } = next;
+    removeBgSession.settings = clean;
+    setSettingsState(clean);
+  }, []);
+  const { applyKey } = useToolPresetBridge("remove-background", presetSettings, applyPreset);
   const sameSettings = (a: Record<string, unknown>, b: Record<string, unknown>): boolean => {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
     for (const key of keys) {
@@ -1589,10 +1600,11 @@ export function RemoveBgSettings({ onBgPreview }: RemoveBgSettingsProps = {}) {
   return (
     <div className="space-y-4">
       <RemoveBgControls
+        key={applyKey}
         settings={settings}
         onChange={setSettings}
         allowImageBackground={files.length <= 1}
-        initialControls={initialControls}
+        initialControls={applyKey === 0 ? initialControls : undefined}
         onControlsChange={setControls}
       />
 

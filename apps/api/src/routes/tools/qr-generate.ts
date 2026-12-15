@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { hasServerErrorStatus, TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import QRCode from "qrcode";
 import sharp from "sharp";
 import { z } from "zod";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -64,12 +63,24 @@ function hexToRgb(hex: string): [number, number, number] {
  * size with nearest-neighbor interpolation on the libvips thread pool instead
  * of allocating up to 400 MB in pngjs on the Node.js main thread (#3604).
  */
-function renderQrGridRgb(
+let qrCodePromise: Promise<typeof import("qrcode")> | null = null;
+
+function loadQrCode(): Promise<typeof import("qrcode")> {
+  qrCodePromise ??= import("qrcode").catch((err) => {
+    qrCodePromise = null;
+    throw err;
+  });
+  return qrCodePromise;
+}
+
+async function renderQrGridRgb(
   text: string,
   errorCorrectionLevel: ErrorCorrectionLevel,
   foreground: string,
   background: string,
-): { raw: Buffer; gridSize: number } {
+): Promise<{ raw: Buffer; gridSize: number }> {
+  const mod = await loadQrCode();
+  const QRCode = "default" in mod ? (mod as { default: typeof mod }).default : mod;
   const qr = QRCode.create(text, { errorCorrectionLevel });
   const moduleCount = qr.modules.size;
   const moduleData = qr.modules.data;
@@ -127,7 +138,7 @@ export function registerQrGenerate(app: FastifyInstance) {
       const ecLevel = settings.logoDataUri ? "H" : settings.errorCorrection;
 
       try {
-        const { raw, gridSize } = renderQrGridRgb(
+        const { raw, gridSize } = await renderQrGridRgb(
           settings.text,
           ecLevel,
           settings.foreground,

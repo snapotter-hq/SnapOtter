@@ -2960,6 +2960,9 @@ export const nl: TranslationKeys = {
       removeWatermark: "Watermerk verwijderen",
       removeWatermarkHelp: "Semi-transparante watermerken detecteren en verwijderen",
       requiresEraser: "Vereist de Object Verwijderen-bundel",
+      cpuTimeWarning: "Uitvoeren op CPU kan 10+ minuten per afbeelding duren.",
+      insufficientMemory:
+        "Heeft ongeveer {requiredGb} GB geheugen nodig op een CPU-host; deze host heeft {limitGb} GB.",
       advanced: "Geavanceerd",
       defringe: "Randcorrectie",
       outputFormat: "Uitvoerformaat",
@@ -5144,6 +5147,19 @@ export const nl: TranslationKeys = {
     files: "Bestanden",
     toolCount: "{count} tools",
     heading: "SnapOtter-tools",
+    startFromFileTitle: "Start vanaf een bestand",
+    startFromFilePrompt: "Sleep bestanden hierheen om passende tools te zien",
+    startFromFilePrivacy: "Bestanden blijven in je browser totdat je een tool uitvoert.",
+    startFromFileBrowse: "Bestanden kiezen",
+    startFromFileDropActive: "Laat bestanden los om tools te vinden",
+    suggestedToolsHeading: "Aanbevolen tools ({count})",
+    intentShrink: "Verkleinen",
+    intentConvert: "Converteren",
+    intentEdit: "Bewerken",
+    intentExtract: "Uitpakken",
+    noToolsForFile: "Er zijn nog geen tools die dit bestandstype ondersteunen.",
+    noSingleToolForMixedFiles:
+      "Geen enkele tool accepteert alle neergezette bestanden samen. Sleep bestanden van één type of verwijder bestanden om de selectie te beperken.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Gereedschap zoeken...",
@@ -5416,6 +5432,7 @@ export const nl: TranslationKeys = {
       text: {
         systemFonts: "Systeemlettertypen",
         appFonts: "App-lettertypen",
+        textContent: "Tekstinhoud",
         fontSize: "Lettergrootte",
         bold: "Vet",
         italic: "Cursief",
@@ -7039,6 +7056,7 @@ export const nl: TranslationKeys = {
     aiStatusQueued: "AI-functie in wachtrij voor installatie",
     aiStatusInstalling: "AI-functie wordt geïnstalleerd",
     needsAdmin: "Beheerder nodig",
+    insufficientMemory: "Vereist ~{requiredGb} GB RAM (host heeft {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",

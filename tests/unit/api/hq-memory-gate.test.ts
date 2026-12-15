@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mockReadFileSync = vi.hoisted(() => vi.fn());
-const mockFreemem = vi.hoisted(() => vi.fn<() => number>());
+const mockTotalmem = vi.hoisted(() => vi.fn<() => number>(() => 64 * 1024 ** 3));
 
 vi.mock("node:fs", () => ({
   readFileSync: mockReadFileSync,
 }));
 
 vi.mock("node:os", () => ({
-  freemem: mockFreemem,
+  totalmem: mockTotalmem,
 }));
 
 import {
@@ -31,7 +31,8 @@ function cgroupFiles(files: Record<string, string>) {
 
 afterEach(() => {
   mockReadFileSync.mockReset();
-  mockFreemem.mockReset();
+  mockTotalmem.mockReset();
+  mockTotalmem.mockReturnValue(64 * GIB);
 });
 
 describe("containerMemoryLimitBytes", () => {
@@ -102,27 +103,34 @@ describe("hrMattingMemoryRefusal", () => {
     expect(hrMattingMemoryRefusal(true, 1 * GIB)).toBeNull();
   });
 
-  it("estimate is 25 GiB, the top of the 16 to 25 GB range measured in #4510", () => {
-    expect(HR_MATTING_CPU_ESTIMATE_BYTES).toBe(25 * GIB);
+  it("allows the job when available memory cannot be determined", () => {
+    expect(hrMattingMemoryRefusal(false, null)).toBeNull();
+  });
+
+  it("estimate is 22 GiB, just above the 21.5 GB CPU peak measured in #4744", () => {
+    expect(HR_MATTING_CPU_ESTIMATE_BYTES).toBe(22 * GIB);
   });
 });
 
 describe("availableMemoryBytes", () => {
-  it("uses free memory when there is no container limit", () => {
-    cgroupFiles({});
-    mockFreemem.mockReturnValue(12 * GIB);
+  it("uses MemAvailable from /proc/meminfo when there is no container limit", () => {
+    cgroupFiles({ "/proc/meminfo": `MemAvailable: ${24 * 1024 * 1024} kB\n` });
+    expect(availableMemoryBytes()).toBe(24 * GIB);
+  });
+
+  it("uses remaining cgroup budget (discounting inactive_file) when tighter than MemAvailable", () => {
+    cgroupFiles({
+      "/proc/meminfo": `MemAvailable: ${30 * 1024 * 1024} kB\n`,
+      "/sys/fs/cgroup/memory.max": `${16 * GIB}\n`,
+      "/sys/fs/cgroup/memory.current": `${6 * GIB}\n`,
+      "/sys/fs/cgroup/memory.stat": `inactive_file ${2 * GIB}\n`,
+    });
     expect(availableMemoryBytes()).toBe(12 * GIB);
   });
 
-  it("caps free memory at the container limit", () => {
-    cgroupFiles({ "/sys/fs/cgroup/memory.max": `${8 * GIB}\n` });
-    mockFreemem.mockReturnValue(30 * GIB);
-    expect(availableMemoryBytes()).toBe(8 * GIB);
-  });
-
-  it("uses free memory when it is below the container limit", () => {
-    cgroupFiles({ "/sys/fs/cgroup/memory.max": `${32 * GIB}\n` });
-    mockFreemem.mockReturnValue(10 * GIB);
-    expect(availableMemoryBytes()).toBe(10 * GIB);
+  it("falls back to totalmem when /proc/meminfo and cgroup files are absent", () => {
+    cgroupFiles({});
+    mockTotalmem.mockReturnValue(32 * GIB);
+    expect(availableMemoryBytes()).toBe(32 * GIB);
   });
 });

@@ -2957,6 +2957,9 @@ export const ar: TranslationKeys = {
       removeWatermark: "إزالة العلامة المائية",
       removeWatermarkHelp: "اكتشاف وإزالة العلامات المائية شبه الشفافة",
       requiresEraser: "يتطلب حزمة ممحاة الكائنات",
+      cpuTimeWarning: "قد يستغرق التشغيل على المعالج أكثر من 10 دقائق لكل صورة.",
+      insufficientMemory:
+        "يحتاج إلى نحو {requiredGb} جيجابايت من الذاكرة على مضيف المعالج فقط؛ هذا المضيف لديه {limitGb} جيجابايت.",
       advanced: "متقدم",
       defringe: "إزالة الهالة",
       outputFormat: "صيغة الإخراج",
@@ -5132,6 +5135,19 @@ export const ar: TranslationKeys = {
     files: "الملفات",
     toolCount: "{count} أداة",
     heading: "أدوات SnapOtter",
+    startFromFileTitle: "ابدأ من ملف",
+    startFromFilePrompt: "أسقط الملفات هنا لعرض الأدوات المتوافقة",
+    startFromFilePrivacy: "تبقى الملفات في متصفحك حتى تشغّل أداة.",
+    startFromFileBrowse: "اختيار الملفات",
+    startFromFileDropActive: "أسقط الملفات لمطابقة الأدوات",
+    suggestedToolsHeading: "الأدوات المقترحة ({count})",
+    intentShrink: "تقليص",
+    intentConvert: "تحويل",
+    intentEdit: "تحرير",
+    intentExtract: "استخراج",
+    noToolsForFile: "لا توجد أدوات تدعم نوع الملف هذا بعد.",
+    noSingleToolForMixedFiles:
+      "لا توجد أداة واحدة تقبل جميع الملفات المسقطة معاً. أسقط ملفات من نوع واحد، أو أزل بعض الملفات.",
   },
   fullscreenGrid: {
     searchPlaceholder: "البحث في الأدوات...",
@@ -5403,6 +5419,7 @@ export const ar: TranslationKeys = {
       text: {
         systemFonts: "خطوط النظام",
         appFonts: "خطوط التطبيق",
+        textContent: "محتوى النص",
         fontSize: "حجم الخط",
         bold: "عريض",
         italic: "مائل",
@@ -7009,6 +7026,7 @@ export const ar: TranslationKeys = {
     aiStatusQueued: "ميزة AI في قائمة انتظار التثبيت",
     aiStatusInstalling: "جارٍ تثبيت ميزة AI",
     needsAdmin: "تحتاج إلى مسؤول",
+    insufficientMemory: "يحتاج ~{requiredGb} جيجابايت RAM (المضيف لديه {limitGb} جيجابايت)",
   },
   appLayout: {
     mobileNavTools: "الأدوات",

@@ -1,6 +1,7 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Loader2 } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -40,6 +41,18 @@ export function BarcodeGenerateSettings() {
   const [type, setType] = useState("code128");
   const [scale, setScale] = useState(3);
   const [includeText, setIncludeText] = useState(true);
+
+  const presetSettings = useMemo(
+    () => ({ text, type, scale, includeText }),
+    [text, type, scale, includeText],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.text === "string") setText(next.text);
+    if (typeof next.type === "string") setType(next.type);
+    if (next.scale != null) setScale(Number(next.scale));
+    if (next.includeText != null) setIncludeText(Boolean(next.includeText));
+  }, []);
+  useToolPresetBridge("barcode-generate", presetSettings, applyPreset);
 
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);

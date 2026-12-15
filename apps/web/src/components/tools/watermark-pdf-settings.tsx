@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,11 +21,24 @@ export function WatermarkPdfSettings() {
   const [opacity, setOpacity] = useState(0.3);
   const [rotation, setRotation] = useState(45);
 
+  const presetSettings = useMemo(
+    () => ({ text, position, fontSize, opacity, rotation }),
+    [text, position, fontSize, opacity, rotation],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.text === "string") setText(next.text);
+    if (typeof next.position === "string") setPosition(next.position as Position);
+    if (next.fontSize != null) setFontSize(Number(next.fontSize));
+    if (next.opacity != null) setOpacity(Number(next.opacity));
+    if (next.rotation != null) setRotation(Number(next.rotation));
+  }, []);
+  useToolPresetBridge("watermark-pdf", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { text, position, fontSize, opacity, rotation };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

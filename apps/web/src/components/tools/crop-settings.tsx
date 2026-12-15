@@ -1,9 +1,10 @@
 import { ArrowLeftRight, Grid3x3 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -52,6 +53,23 @@ export function CropSettings({
   const [customMode, setCustomMode] = useState(false);
   const [customW, setCustomW] = useState("3");
   const [customH, setCustomH] = useState("2");
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({ aspect: aspect ?? null, customMode, customW, customH }),
+    [aspect, customMode, customW, customH],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (next.customMode != null) setCustomMode(Boolean(next.customMode));
+      if (typeof next.customW === "string") setCustomW(next.customW);
+      if (typeof next.customH === "string") setCustomH(next.customH);
+      if ("aspect" in next) {
+        onAspectChange(typeof next.aspect === "number" ? next.aspect : undefined);
+      }
+    },
+    [onAspectChange],
+  );
+  useToolPresetBridge("crop", presetSettings, applyPreset);
 
   // Convert percentage crop to pixel values
   const toPixels = useCallback(

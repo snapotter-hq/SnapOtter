@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -73,8 +74,19 @@ export function DuotoneSettings({ onImageStyle, onImageOverlay }: DuotoneSetting
     };
   }, [shadow, highlight, intensity, blobUrl]);
 
+  const presetSettings = useMemo(
+    () => ({ shadow, highlight, intensity }),
+    [shadow, highlight, intensity],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.shadow === "string") setShadow(next.shadow);
+    if (typeof next.highlight === "string") setHighlight(next.highlight);
+    if (next.intensity != null) setIntensity(Number(next.intensity));
+  }, []);
+  useToolPresetBridge("duotone", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { shadow, highlight, intensity };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

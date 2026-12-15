@@ -1,7 +1,7 @@
 ---
 description: "Despliegue de SnapOtter en producción con Docker. Requisitos de hardware, configuración de GPU y configuraciones de proxy inverso para Nginx, Traefik y Cloudflare."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: fa361923ad6d
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ Cambie los paquetes de IA solo con una réplica en ejecución. Instalar un paque
 
 ### Paquetes de IA después de actualizar la imagen {#ai-bundles-after-an-image-upgrade}
 
-Los paquetes de IA viven dentro del entorno de Python en `/data/ai/venv`, que el contenedor siembra desde la imagen en el primer arranque. Cuando una actualización cambia los paquetes base de Python de la imagen, el sello `/opt/venv/.venv-version` (un hash de la versión del intérprete y `pip freeze`) deja de coincidir con la copia del volumen. El siguiente arranque reconstruye `/data/ai/venv` desde la imagen y restablece `/data/ai/installed.json`, así que los paquetes instalados dejan de funcionar hasta que los reinstales desde **Configuración → Funciones de IA**. Si había paquetes instalados, el registro del contenedor muestra `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, que es lo esperado en esas versiones y no un fallo. Los modelos en `/data/ai/models` se conservan, y solo una actualización que mueva el sello lo provoca, así que la mayoría de las actualizaciones dejan tus paquetes intactos.
+Los paquetes de IA viven dentro del entorno de Python en `/data/ai/venv`, que el contenedor siembra desde la imagen en el primer arranque. Cuando una actualización cambia los paquetes base de Python de la imagen, el sello `/opt/venv/.venv-version` (un hash de la versión del intérprete y `pip freeze`) deja de coincidir con la copia del volumen. El siguiente arranque reconstruye `/data/ai/venv` desde la imagen y restablece `/data/ai/installed.json`, así que los paquetes instalados dejan de funcionar hasta que los reinstales desde **Configuración → Funciones de IA**. Si había paquetes instalados, el registro del contenedor muestra `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, que es lo esperado en esas versiones y no un fallo. Los modelos en `/data/ai/models` se conservan, y solo una actualización que mueva el sello lo provoca, así que la mayoría de las actualizaciones dejan tus paquetes intactos.
 
 ## Volúmenes {#volumes}
 
@@ -446,6 +446,8 @@ Los paquetes de IA viven dentro del entorno de Python en `/data/ai/venv`, que el
 | `/tmp/workspace` (app) | Archivos temporales de procesamiento y resultados de los trabajos (se limpian automáticamente). No se guardan en `/data`, así que los resultados se pierden al reemplazar el contenedor si no se monta este directorio | Recomendado |
 | `SnapOtter-pgdata` (postgres) | Directorio de datos de PostgreSQL (usuarios, ajustes, pipelines, trabajos) | **Sí**: sin él se pierden datos |
 | `SnapOtter-redisdata` (redis) | Archivo append-only de Redis para colas de trabajos duraderas | Recomendado |
+
+Si persistes el estado de IA por separado en lugar de montar todo `/data`, monta `/data/ai` en su conjunto en vez de montar `/data/ai/venv` y sus directorios hermanos por separado.
 
 ### Conservar los resultados de los trabajos con `docker run` {#keeping-job-output}
 

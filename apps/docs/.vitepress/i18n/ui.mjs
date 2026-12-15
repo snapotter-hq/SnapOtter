@@ -53,6 +53,13 @@ const EN = {
   "home.card.changelogSub": "What's new in 2.0",
   "home.card.llmsTxt": "llms.txt",
   "home.card.llmsTxtSub": "AI-friendly docs",
+  // DocsHome.vue - sponsors
+  "home.sponsors.title": "Sponsors",
+  "home.sponsors.subtitle": "Backed by organizations supporting self-hosted open source.",
+  "home.sponsors.emptyTitle": "Your logo here",
+  "home.sponsors.emptySubtitle":
+    "Sponsor SnapOtter on GitHub to feature your logo on our README, landing page, and docs.",
+  "home.sponsors.cta": "Become a sponsor",
   // Top nav (config.mts)
   "nav.home": "Home",
   "nav.guide": "Guide",

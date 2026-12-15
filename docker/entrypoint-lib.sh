@@ -225,6 +225,44 @@ PY
     done
 }
 
+# reseed_venv_tree <base_venv> <venv_dir> <tmp_dir>
+# Copies <base_venv> into <venv_dir> and rewrites paths. Uses an atomic temp-dir
+# swap when <venv_dir> can be removed, and falls back to clearing and copying
+# in place when <venv_dir> is a mount point (where rmdir/mv fail with EBUSY).
+reseed_venv_tree() {
+  _rvt_base="$1"
+  _rvt_venv="$2"
+  _rvt_tmp="$3"
+
+  if [ -d "$_rvt_tmp" ]; then
+    rm -rf "$_rvt_tmp" || return 1
+  fi
+
+  _rvt_in_place=false
+  if command -v mountpoint >/dev/null 2>&1 && mountpoint -q "$_rvt_venv" 2>/dev/null; then
+    _rvt_in_place=true
+  elif [ -e "$_rvt_venv" ] && ! rm -rf "$_rvt_venv" 2>/dev/null && [ -d "$_rvt_venv" ]; then
+    _rvt_in_place=true
+  fi
+
+  if [ "$_rvt_in_place" = true ]; then
+    find "$_rvt_venv" -mindepth 1 -maxdepth 1 -exec rm -rf {} + || return 1
+    if [ -f "$_rvt_base/.venv-version" ]; then
+      find "$_rvt_base" -mindepth 1 -maxdepth 1 ! -name '.venv-version' \
+        -exec sh -c 'cp -r "$@" "$0"/' "$_rvt_venv" {} + || return 1
+      cp "$_rvt_base/.venv-version" "$_rvt_venv/.venv-version" || return 1
+    else
+      cp -r "$_rvt_base"/. "$_rvt_venv"/ || return 1
+    fi
+  else
+    cp -r "$_rvt_base" "$_rvt_tmp" || return 1
+    mv "$_rvt_tmp" "$_rvt_venv" || return 1
+  fi
+
+  rewrite_venv_paths "$_rvt_venv" "$_rvt_base" "$_rvt_venv" || return 1
+  unset _rvt_base _rvt_venv _rvt_tmp _rvt_in_place
+}
+
 # print_security_warnings
 # Prints the boot banner's default-credential warnings to stderr. The admin
 # warning reports only what the entrypoint can see: the DEFAULT_PASSWORD env

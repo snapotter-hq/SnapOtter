@@ -24,13 +24,6 @@ if [ ! -d "/opt/venv" ]; then
   exit 1
 fi
 
-if [ -d "$AI_VENV_TMP" ]; then
-  rm -rf "$AI_VENV_TMP"
-fi
-
 mkdir -p /data/ai/models /data/ai/pip-cache
-rm -rf "$AI_VENV"
-cp -r /opt/venv "$AI_VENV_TMP"
-mv "$AI_VENV_TMP" "$AI_VENV"
-rewrite_venv_paths "$AI_VENV" "/opt/venv" "$AI_VENV"
+reseed_venv_tree "/opt/venv" "$AI_VENV" "$AI_VENV_TMP"
 echo "AI venv seeded at $AI_VENV"

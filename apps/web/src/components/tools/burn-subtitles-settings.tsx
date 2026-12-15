@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -12,10 +13,16 @@ export function BurnSubtitlesSettings() {
 
   const [fontSize, setFontSize] = useState(24);
 
+  const presetSettings = useMemo(() => ({ fontSize }), [fontSize]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.fontSize != null) setFontSize(Number(next.fontSize));
+  }, []);
+  useToolPresetBridge("burn-subtitles", presetSettings, applyPreset);
+
   const hasEnough = files.length >= 2;
 
   const handleProcess = () => {
-    processFiles(files, { fontSize });
+    processFiles(files, presetSettings);
   };
 
   return (

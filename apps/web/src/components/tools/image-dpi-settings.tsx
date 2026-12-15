@@ -1,8 +1,9 @@
 import { IMAGE_DPI_FORMATS, IMAGE_DPI_PRESETS, MAX_IMAGE_DPI } from "@snapotter/shared";
 import { Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { formatHeaders } from "@/lib/api";
@@ -167,6 +168,13 @@ export function ImageDpiSettings() {
 
   const [dpi, setDpi] = useState(300);
   const [mode, setMode] = useState<DpiMode>("metadataOnly");
+
+  const presetSettings = useMemo(() => ({ dpi, mode }), [dpi, mode]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.dpi != null) setDpi(clampDpi(Number(next.dpi)));
+    if (next.mode === "metadataOnly" || next.mode === "resample") setMode(next.mode);
+  }, []);
+  useToolPresetBridge("image-dpi", presetSettings, applyPreset);
   const [fileInfo, setFileInfo] = useState<ReadDpi | null>(null);
   const [reading, setReading] = useState(false);
   const [readError, setReadError] = useState(false);

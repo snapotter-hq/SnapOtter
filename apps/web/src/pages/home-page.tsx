@@ -15,6 +15,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { SearchShortcutHint } from "@/components/common/search-shortcut-hint.js";
 import { ToolCard } from "@/components/common/tool-card.js";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog.js";
+import { HomeFileDropzone } from "@/components/home/home-file-dropzone.js";
 import { AppLayout } from "@/components/layout/app-layout.js";
 import { StarterJobs } from "@/components/onboarding/starter-jobs.js";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -211,6 +212,8 @@ export function HomePage() {
             })}
           />
 
+          {!search && <HomeFileDropzone />}
+
           {!search && <StarterJobs visibleTools={visibleTools} />}
 
           <ModalityTabs
@@ -288,7 +291,7 @@ function HomeSearchBar({
   }, [location.search, navigate]);
 
   return (
-    <div className="relative mb-8">
+    <div className="relative mb-6">
       <Search className="absolute start-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
       <input
         ref={inputRef}

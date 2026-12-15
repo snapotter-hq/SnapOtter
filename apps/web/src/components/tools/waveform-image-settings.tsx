@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -16,11 +17,19 @@ export function WaveformImageSettings() {
   const [height, setHeight] = useState(256);
   const [color, setColor] = useState("#4f46e5");
 
+  const presetSettings = useMemo(() => ({ width, height, color }), [width, height, color]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.width != null) setWidth(Number(next.width));
+    if (next.height != null) setHeight(Number(next.height));
+    if (typeof next.color === "string") setColor(next.color);
+  }, []);
+  useToolPresetBridge("waveform-image", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { width, height, color };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

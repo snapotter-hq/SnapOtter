@@ -1,4 +1,4 @@
-import { expect, hideServerFirstRunState, test } from "./helpers";
+import { expect, getTestImagePath, hideServerFirstRunState, test } from "./helpers";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -8,8 +8,9 @@ test.describe("Home Page", () => {
     // the stable brand assertion.
     await expect(page).toHaveTitle(/SnapOtter/i);
 
-    // 2.0 home page is a tool grid with a search bar (no dropzone)
+    // 2.0 home page shows the search bar, start-from-a-file dropzone, and tool grid
     await expect(page.locator("[data-search-input]")).toBeVisible();
+    await expect(page.getByTestId("home-dropzone")).toBeVisible();
   });
 
   test("modality tabs are visible", async ({ loggedInPage: page }) => {
@@ -249,5 +250,50 @@ test.describe("Home Page", () => {
   test("top nav has theme toggle", async ({ loggedInPage: page }) => {
     // Theme toggle moved to the top-nav header in 2.0
     await expect(page.getByTitle("Toggle theme")).toBeVisible();
+  });
+
+  test("start-from-a-file dropzone suggests tools, hands the file off, and processes it (#5432)", async ({
+    loggedInPage: page,
+  }) => {
+    const dropzone = page.getByTestId("home-dropzone");
+    await expect(dropzone).toBeVisible();
+
+    await page.getByTestId("home-dropzone-input").setInputFiles(getTestImagePath());
+
+    const suggestions = page.getByTestId("home-file-suggestions");
+    await expect(suggestions).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-shrink")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-convert")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-edit")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-extract")).toBeVisible();
+
+    const compressChoice = page.getByTestId("home-suggestion-compress");
+    await expect(compressChoice).toBeVisible();
+    await compressChoice.click();
+
+    await expect(page).toHaveURL("/image/compress");
+    const submitBtn = page.getByTestId("compress-submit");
+    await expect(submitBtn).toBeVisible({ timeout: 15_000 });
+    await expect(submitBtn).toBeEnabled();
+    await submitBtn.click();
+
+    await expect(page.getByTestId("compress-download")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("start-from-a-file dropzone handles mixed-type drops cleanly (#5432)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.getByTestId("home-dropzone-input").setInputFiles([
+      { name: "photo.png", mimeType: "image/png", buffer: Buffer.from("png") },
+      { name: "doc.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") },
+    ]);
+
+    const empty = page.getByTestId("home-suggestions-empty");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText(/no single tool accepts all dropped files/i);
+
+    await page.getByRole("button", { name: "Remove doc.pdf" }).click();
+    await expect(page.getByTestId("home-file-suggestions")).toBeVisible();
+    await expect(page.getByTestId("home-suggestion-compress")).toBeVisible();
   });
 });

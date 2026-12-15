@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { freemem } from "node:os";
+import { availableSidecarMemoryBytes } from "@snapotter/ai";
 
 // Measured on an amd64 CPU host (#670): SD1.5 inpainting is OOM-killed at the
 // stock 6g compose limit and completes at 8g (503s). GPU hosts run it in VRAM,
@@ -41,34 +41,36 @@ export function hqCpuMemoryRefusal(
 }
 
 /**
- * Peak memory of the birefnet-hr-matting path on CPU (#4510). The sidecar feeds
- * that model a fixed 2048x2048 input whatever the source size, so the peak does
- * not scale with the image. Measured peaks were 16.1 GB (50x50) and 20.9 GB
- * (572x1024). 25 GiB is the top of the 16 to 25 GB range reported there, so the
- * estimate sits above every run seen.
+ * Peak memory of the birefnet-hr-matting path on CPU (#4510, #4744, #4808). The
+ * sidecar feeds that model a fixed 2048x2048 input whatever the source size, so
+ * the peak does not scale with the image. Measured CPU peaks in the codebase
+ * are 16.1 GB (50x50, #4510), 20.9 GB (572x1024, #4510), and 21.5 GB (#4744).
+ * 22 GiB sits just above the highest measured CPU peak, replacing the earlier
+ * 25 GiB ceiling.
  */
-export const HR_MATTING_CPU_ESTIMATE_BYTES = 25 * 1024 ** 3;
+const HR_MATTING_CPU_ESTIMATE_GIB = 22;
+export const HR_MATTING_CPU_ESTIMATE_BYTES = HR_MATTING_CPU_ESTIMATE_GIB * 1024 ** 3;
 
 export const HR_MATTING_MEMORY_MESSAGE =
   "This image is too large for the memory available on this host. " +
-  "High-resolution matting needs about 25 GB of free memory on a CPU host, so use a larger host.";
+  `High-resolution matting needs about ${HR_MATTING_CPU_ESTIMATE_GIB} GB of free memory on a CPU host, so use a larger host.`;
 
 /**
- * Memory this process can still use: free memory, capped by the container limit
- * when there is one. The cap is a ceiling, not current usage, so it can overstate
- * what is free when other processes share the cgroup.
+ * Memory currently available to a new Python sidecar workload: the tighter of
+ * host MemAvailable and the container's remaining cgroup budget (with
+ * reclaimable file cache discounted), or null when unknown.
  */
-export function availableMemoryBytes(): number {
-  const free = freemem();
-  const limit = containerMemoryLimitBytes();
-  return limit === null ? free : Math.min(free, limit);
+export function availableMemoryBytes(): number | null {
+  return availableSidecarMemoryBytes();
 }
 
 /** Refusal for high-resolution matting that would not fit in available memory, else null. */
 export function hrMattingMemoryRefusal(
   gpuAvailable: boolean,
-  availableBytes: number,
+  availableBytes: number | null,
 ): string | null {
-  if (gpuAvailable || availableBytes >= HR_MATTING_CPU_ESTIMATE_BYTES) return null;
+  if (gpuAvailable || availableBytes === null || availableBytes >= HR_MATTING_CPU_ESTIMATE_BYTES) {
+    return null;
+  }
   return HR_MATTING_MEMORY_MESSAGE;
 }

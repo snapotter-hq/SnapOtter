@@ -27,17 +27,22 @@ import {
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import type { Readable } from "node:stream";
-import { fileURLToPath } from "node:url";
 import {
   acquireVenvLock,
   buildInstallerEnv,
   buildOfflineInstallerEnv,
   getOcrRuntimeCapability,
   getOcrRuntimeEffectiveMemoryBytes,
+  gpuMayBeAvailable,
   resolveAiVenvPath,
   selectOcrRuntimeTarget,
 } from "@snapotter/ai";
-import type { FeatureBundleState, FeatureInstallProgress, FeatureStatus } from "@snapotter/shared";
+import type {
+  FeatureBundleState,
+  FeatureInstallProgress,
+  FeatureStatus,
+  ToolUnavailableInfo,
+} from "@snapotter/shared";
 import {
   FEATURE_BUNDLES,
   getRequiredBundlesForTool,
@@ -45,14 +50,15 @@ import {
   SafeError,
 } from "@snapotter/shared";
 import * as tar from "tar";
+import { REPO_ROOT } from "./api-paths.js";
 import { hostLacksAvx } from "./cpu-features.js";
 import { getQueuedBundleIds } from "./feature-install-queue.js";
+import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-memory-gate.js";
 import { logger } from "./logger.js";
 
 // ── Paths ───────────────────────────────────────────────────────────────
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = resolve(__dirname, "../../../..");
+const PROJECT_ROOT = REPO_ROOT;
 
 const DATA_DIR = process.env.DATA_DIR || "./data";
 const AI_DIR = join(DATA_DIR, "ai");
@@ -1511,6 +1517,26 @@ export function getBundleHostUnsupportedReason(
 ): BundleHostUnsupportedReason | null {
   if (manifest?.bundles[bundleId]?.requiresAvx && hostLacksAvx()) return "cpu-no-avx";
   return null;
+}
+
+/**
+ * Per-tool unavailability reasons for tools whose host can never satisfy their
+ * runtime gate (e.g. a CPU-only container capped below HR matting's memory
+ * floor), keyed by toolId (#4808).
+ */
+export function getToolUnavailableReasons(): Record<string, ToolUnavailableInfo> {
+  const reasons: Record<string, ToolUnavailableInfo> = {};
+  if (!gpuMayBeAvailable("onnx")) {
+    const limitBytes = containerMemoryLimitBytes();
+    if (limitBytes !== null && limitBytes < HR_MATTING_CPU_ESTIMATE_BYTES) {
+      reasons["transparency-fixer"] = {
+        reason: "insufficient-memory",
+        requiredMemoryBytes: HR_MATTING_CPU_ESTIMATE_BYTES,
+        limitBytes,
+      };
+    }
+  }
+  return reasons;
 }
 
 export function getFeatureStates(): FeatureBundleState[] {

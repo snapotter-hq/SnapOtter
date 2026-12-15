@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format as formatMessage } from "@/lib/format";
@@ -98,7 +99,7 @@ export function SvgToRasterSettings() {
   const computedWidth = svgDims ? Math.round(svgDims.width * scale) : null;
   const computedHeight = svgDims ? Math.round(svgDims.height * scale) : null;
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = {
       dpi,
       quality,
@@ -113,6 +114,42 @@ export function SvgToRasterSettings() {
       settings.width = customWidth;
       if (customHeight) settings.height = Number(customHeight);
     }
+    return settings;
+  }, [
+    dpi,
+    quality,
+    format,
+    bgMode,
+    bgColor,
+    sizingMode,
+    computedWidth,
+    computedHeight,
+    customWidth,
+    customHeight,
+  ]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.dpi != null) setDpi(Number(next.dpi));
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (typeof next.outputFormat === "string") setFormat(next.outputFormat as OutputFormat);
+    if (next.backgroundColor === "#00000000") {
+      setBgMode("transparent");
+    } else if (typeof next.backgroundColor === "string") {
+      setBgMode("color");
+      setBgColor(next.backgroundColor);
+    }
+    if (next.width != null) {
+      setSizingMode("custom");
+      setCustomWidth(Number(next.width));
+    }
+    if (next.height != null) {
+      setSizingMode("custom");
+      setCustomHeight(String(next.height));
+    }
+  }, []);
+  useToolPresetBridge("svg-to-raster", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
 
     if (files.length > 1) {
       processAllFiles(files, settings);

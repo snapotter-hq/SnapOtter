@@ -1,7 +1,7 @@
 ---
 description: "Distribuisci SnapOtter in produzione con Docker. Requisiti hardware, configurazione GPU e configurazioni reverse proxy per Nginx, Traefik e Cloudflare."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 74001b76247b
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ Modifica i bundle AI con una sola replica in esecuzione. Installare un bundle, i
 
 ### Bundle AI dopo l'aggiornamento dell'immagine {#ai-bundles-after-an-image-upgrade}
 
-I bundle AI risiedono nell'ambiente Python in `/data/ai/venv`, che il container popola dall'immagine al primo avvio. Quando un aggiornamento cambia i pacchetti Python di base dell'immagine, il timbro `/opt/venv/.venv-version` (un hash della versione dell'interprete e di `pip freeze`) non corrisponde più alla copia sul volume. Al successivo avvio SnapOtter ricostruisce `/data/ai/venv` dall'immagine e azzera `/data/ai/installed.json`, quindi i bundle installati smettono di funzionare finché non li reinstalli da **Impostazioni → Funzioni AI**. Se erano installati dei bundle, il log del container stampa `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, cosa attesa su quelle versioni e non un errore. I modelli in `/data/ai/models` vengono conservati, e solo un aggiornamento che sposta il timbro lo provoca, quindi la maggior parte degli aggiornamenti lascia i bundle al loro posto.
+I bundle AI risiedono nell'ambiente Python in `/data/ai/venv`, che il container popola dall'immagine al primo avvio. Quando un aggiornamento cambia i pacchetti Python di base dell'immagine, il timbro `/opt/venv/.venv-version` (un hash della versione dell'interprete e di `pip freeze`) non corrisponde più alla copia sul volume. Al successivo avvio SnapOtter ricostruisce `/data/ai/venv` dall'immagine e azzera `/data/ai/installed.json`, quindi i bundle installati smettono di funzionare finché non li reinstalli da **Impostazioni → Funzioni AI**. Se erano installati dei bundle, il log del container stampa `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, cosa attesa su quelle versioni e non un errore. I modelli in `/data/ai/models` vengono conservati, e solo un aggiornamento che sposta il timbro lo provoca, quindi la maggior parte degli aggiornamenti lascia i bundle al loro posto.
 
 ## Volumi {#volumes}
 
@@ -446,6 +446,8 @@ I bundle AI risiedono nell'ambiente Python in `/data/ai/venv`, che il container 
 | `/tmp/workspace` (app) | File temporanei di elaborazione e output dei job (puliti automaticamente). Non è archiviato sotto `/data`, quindi i risultati si perdono quando il container viene sostituito, a meno che non sia montato | Consigliato |
 | `SnapOtter-pgdata` (postgres) | Directory dati di PostgreSQL (utenti, impostazioni, pipeline, job) | **Sì** - senza di esso si perdono i dati |
 | `SnapOtter-redisdata` (redis) | File append-only di Redis per code di job durevoli | Consigliato |
+
+Se rendi persistente lo stato IA separatamente invece di montare tutto `/data`, monta `/data/ai` nel suo complesso anziché montare `/data/ai/venv` e le directory sorelle singolarmente.
 
 ### Conservare l'output dei job con `docker run` {#keeping-job-output}
 

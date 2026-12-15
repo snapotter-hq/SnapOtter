@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -17,11 +18,23 @@ export function VideoColorSettings() {
   const [saturation, setSaturation] = useState(1);
   const [gamma, setGamma] = useState(1);
 
+  const presetSettings = useMemo(
+    () => ({ brightness, contrast, saturation, gamma }),
+    [brightness, contrast, saturation, gamma],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.brightness != null) setBrightness(Number(next.brightness));
+    if (next.contrast != null) setContrast(Number(next.contrast));
+    if (next.saturation != null) setSaturation(Number(next.saturation));
+    if (next.gamma != null) setGamma(Number(next.gamma));
+  }, []);
+  useToolPresetBridge("video-color", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { brightness, contrast, saturation, gamma };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
