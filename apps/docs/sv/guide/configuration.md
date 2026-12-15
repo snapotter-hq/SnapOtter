@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: 0ac67c5b7715
+i18n_output_hash: 743ab09998d5
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ Dessa läses av Python-sidecaren. Ställ in dem i containermiljön (eller i `.en
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text som beskriver vad som ska hållas utanför det raderade området. Standardvärdet styr bort från att måla ett nytt objekt i luckan. |
 | `SD15_INPAINT_SEED` | `0` | Slumpfrö. Ett fast frö raderar samma bild och mask på samma sätt varje gång. Ändra det för att få ett annat resultat. |
 | `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
+
+### Fjärr-AI-worker {#remote-ai-worker}
+
+En liten server, till exempel en NAS eller en mini-PC, kan lämna över AI-inferens till en separat maskin med GPU. Den maskinen kör SnapOtter-avbildningen som AI-worker: den tillhandahåller AI-verktygen över HTTP och håller inlästa modeller i minnet mellan förfrågningar. Den kör inget webbgränssnitt, ingen Postgres och ingen Redis. Filer lämnar din SnapOtter-server bara medan ett jobb pågår och raderas på workern innan resultatet skickas tillbaka. Dokumentverktyg och den noggranna OCR-körmiljön körs alltid på själva SnapOtter-servern.
+
+Ställ in dessa på SnapOtter-servern som skickar jobb till workern:
+
+| Variabel | Standard | Beskrivning |
+|---|---|---|
+| `AI_REMOTE_URL` | (tom) | Adress till AI-workern, till exempel `http://gpu-box.lan:13590`. Tomt kör alla AI-verktyg på den här servern. Endast http- och https-URL:er utan inloggningsuppgifter, frågesträng eller fragment accepteras. AI-verktyg vars paket är installerade på workern visas som installerade här, så paketen behöver inte även finnas på den här servern. |
+| `AI_REMOTE_TOKEN` | (tom) | Delad hemlighet som skickas till workern med varje förfrågan. Krävs när `AI_REMOTE_URL` pekar på något annat än loopback-adressen. Använd samma värde som på workern, till exempel från `openssl rand -hex 32`. Accepteras även som `AI_REMOTE_TOKEN_FILE` för Docker- och Kubernetes-hemligheter. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Hur länge, i millisekunder, det väntas på att workern tar emot en anslutning innan den ges upp för det jobbet. Standardvärdet ger tid åt en worker som väcks från viloläge via Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Vad som händer när workern inte svarar i tid. `local` kör jobbet på den här servern om dess paket är installerat här. `none` låter jobbet misslyckas med ett 503-fel. Med båda inställningarna misslyckas ett jobb vars paket bara är installerat på workern så länge workern inte går att nå. |
+
+Ställ in dessa på workern:
+
+| Variabel | Standard | Beskrivning |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (tom) | Sätt till `ai-worker` för att starta containern som AI-worker i stället för SnapOtter-appen. Workern hoppar över databasinställningen, tillämpar fortfarande `PUID` och `PGID`, förbereder AI-miljön och startar sedan workerservern. Alla andra värden stoppar containern med ett fel. |
+| `AI_REMOTE_TOKEN` | (tom) | Samma delade hemlighet som på SnapOtter-servern. Workern vägrar starta utan den, eftersom den lyssnar på alla nätverksgränssnitt. |
+| `AI_REMOTE_PORT` | `13590` | Port som workern lyssnar på. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Adress som workern lyssnar på inne i containern. Sätt `127.0.0.1` för att bara ta emot anslutningar från samma maskin, vilket också tar bort kravet på token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Största förfrågan i byte som workern tar emot, indatafiler inräknade. Större förfrågningar får ett 413-fel. |
+| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket på workern innan den tar emot förfrågningar, utan databas eller administratörsinloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Paket som redan är installerade hoppas över. Workern hoppar över `ocr`, eftersom den inte tillhandahåller den noggranna OCR-körmiljön. |
+
+För att starta en worker på en maskin med NVIDIA-GPU laddar du ned `docker/docker-compose-ai-worker.yml` från den version du kör, lägger `AI_REMOTE_TOKEN` och `AI_PRELOAD_BUNDLES` i en `.env`-fil bredvid och startar den med `docker compose -f docker-compose-ai-worker.yml up -d`. Ställ sedan in `AI_REMOTE_URL` och samma `AI_REMOTE_TOKEN` på din SnapOtter-server och starta om den. Workern svarar på `GET /livez` utan token, och det är vad dess hälsokontroll använder.
+
+Workern talar okrypterad HTTP. Håll den på ett betrott nätverk eller VPN, eller sätt en omvänd proxy med TLS framför den, och publicera aldrig dess port på internet.
+
+**Wake-on-LAN.** En worker som sover mellan jobben kan väckas av den första förfrågan. Aktivera Wake-on-LAN i workerns firmware och operativsystem, och låt din router eller ett litet hjälpverktyg skicka magic packet när trafik till workerns adress kommer in. SnapOtter väntar upp till `AI_REMOTE_CONNECT_TIMEOUT_MS` på att workern svarar. Höj värdet om din maskin tar längre tid att vakna, och låt `AI_REMOTE_FALLBACK` stå kvar på `local` om jobb ska fortsätta köras medan workern sover eller är avstängd.
 
 ### Motorer {#engines}
 

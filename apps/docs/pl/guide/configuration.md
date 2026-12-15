@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: dbb1f98a89b7
+i18n_output_hash: 0ed8b0d614aa
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ Te zmienne odczytuje sidecar Pythona. Ustaw je w środowisku kontenera (albo w `
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst opisujący, czego unikać w usuniętym obszarze. Wartość domyślna odwodzi model od malowania nowego obiektu w luce. |
 | `SD15_INPAINT_SEED` | `0` | Ziarno losowe. Stałe ziarno sprawia, że ten sam obraz i ta sama maska są usuwane za każdym razem tak samo. Zmień je, aby uzyskać inny wynik. |
 | `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI przy starcie, bez logowania administratora. Ustaw `all` lub listę identyfikatorów oddzielonych przecinkami z [tabeli pakietów](/pl/api/ai#feature-bundles). Nieznany identyfikator zatrzymuje start, a pakiet już zainstalowany jest pomijany przy następnym starcie. Aby zainstalować jednorazowo na działającym serwerze, uruchom `snapotter-features preload --bundles all` w kontenerze. |
+
+### Zdalny worker AI {#remote-ai-worker}
+
+Mały serwer, taki jak NAS czy mini PC, może przekazać wnioskowanie AI na osobną maszynę z GPU. Ta maszyna uruchamia obraz SnapOtter jako worker AI: udostępnia narzędzia AI przez HTTP i trzyma załadowane modele w pamięci między żądaniami. Nie uruchamia interfejsu webowego, Postgresa ani Redisa. Pliki opuszczają serwer SnapOtter tylko na czas trwania zadania i są usuwane na workerze, zanim wynik zostanie odesłany. Narzędzia do dokumentów i dokładne środowisko OCR zawsze działają na samym serwerze SnapOtter.
+
+Ustaw je na serwerze SnapOtter, który wysyła zadania do workera:
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `AI_REMOTE_URL` | (puste) | Adres workera AI, na przykład `http://gpu-box.lan:13590`. Puste uruchamia każde narzędzie AI na tym serwerze. Akceptowane są tylko adresy URL http i https bez danych logowania, ciągu zapytania i fragmentu. Narzędzia AI, których pakiety są zainstalowane na workerze, są tu widoczne jako zainstalowane, więc pakiety nie muszą być także na tym serwerze. |
+| `AI_REMOTE_TOKEN` | (puste) | Wspólny sekret wysyłany do workera z każdym żądaniem. Wymagany, gdy `AI_REMOTE_URL` wskazuje na coś innego niż adres loopback. Użyj tej samej wartości co na workerze, na przykład z `openssl rand -hex 32`. Akceptowany także jako `AI_REMOTE_TOKEN_FILE` dla sekretów Dockera i Kubernetesa. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Jak długo, w milisekundach, czekać, aż worker przyjmie połączenie, zanim zostanie pominięty dla tego zadania. Wartość domyślna daje czas workerowi wybudzanemu z uśpienia przez Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Co się dzieje, gdy worker nie odpowie na czas. `local` uruchamia zadanie na tym serwerze, jeśli jego pakiet jest tu zainstalowany. `none` kończy zadanie błędem 503. Przy obu ustawieniach zadanie, którego pakiet jest zainstalowany tylko na workerze, kończy się błędem, dopóki worker jest nieosiągalny. |
+
+Ustaw je na workerze:
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (puste) | Ustaw na `ai-worker`, aby uruchomić kontener jako worker AI zamiast aplikacji SnapOtter. Worker pomija konfigurację bazy danych, nadal stosuje `PUID` i `PGID`, przygotowuje środowisko AI, a następnie uruchamia serwer workera. Każda inna wartość zatrzymuje kontener z błędem. |
+| `AI_REMOTE_TOKEN` | (puste) | Ten sam wspólny sekret co na serwerze SnapOtter. Bez niego worker nie uruchomi się, bo nasłuchuje na wszystkich interfejsach sieciowych. |
+| `AI_REMOTE_PORT` | `13590` | Port, na którym nasłuchuje worker. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Adres, na którym worker nasłuchuje wewnątrz kontenera. Ustaw `127.0.0.1`, aby przyjmować tylko połączenia z tej samej maszyny, co znosi też wymóg tokena. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Największe żądanie w bajtach, jakie przyjmuje worker, łącznie z plikami wejściowymi. Większe żądania otrzymują błąd 413. |
+| `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI na workerze, zanim zacznie przyjmować żądania, bez bazy danych i bez logowania administratora. Ustaw `all` lub listę identyfikatorów rozdzielonych przecinkami z [tabeli pakietów](/pl/api/ai#feature-bundles). Już zainstalowane pakiety są pomijane. Worker pomija `ocr`, ponieważ nie udostępnia dokładnego środowiska OCR. |
+
+Aby uruchomić workera na maszynie z GPU NVIDIA, pobierz `docker/docker-compose-ai-worker.yml` z wydania, którego używasz, umieść `AI_REMOTE_TOKEN` i `AI_PRELOAD_BUNDLES` w pliku `.env` obok niego i uruchom go poleceniem `docker compose -f docker-compose-ai-worker.yml up -d`. Następnie ustaw `AI_REMOTE_URL` i ten sam `AI_REMOTE_TOKEN` na serwerze SnapOtter i uruchom go ponownie. Worker odpowiada na `GET /livez` bez tokena i z tego korzysta jego kontrola stanu.
+
+Worker komunikuje się nieszyfrowanym HTTP. Trzymaj go w zaufanej sieci lub VPN albo postaw przed nim reverse proxy z TLS i nigdy nie publikuj jego portu w internecie.
+
+**Wake-on-LAN.** Worker, który usypia między zadaniami, może zostać wybudzony przez pierwsze żądanie. Włącz Wake-on-LAN w firmware i systemie operacyjnym workera i niech router lub małe narzędzie wyśle magic packet, gdy nadejdzie ruch na adres workera. SnapOtter czeka na odpowiedź workera do `AI_REMOTE_CONNECT_TIMEOUT_MS`. Zwiększ tę wartość, jeśli maszyna dłużej się wybudza, i zostaw `AI_REMOTE_FALLBACK` na `local`, jeśli zadania mają działać także wtedy, gdy worker śpi lub jest wyłączony.
 
 ### Silniki {#engines}
 

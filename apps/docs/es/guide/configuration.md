@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: 85061674ea8e
+i18n_output_hash: 0a87aa7c2db1
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ Las lee el sidecar de Python. Defínelas en el entorno del contenedor (o en `.en
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texto que describe qué mantener fuera del área borrada. El valor predeterminado evita que se pinte un objeto nuevo en el hueco. |
 | `SD15_INPAINT_SEED` | `0` | Semilla aleatoria. Una semilla fija hace que la misma imagen y la misma máscara se borren siempre de la misma manera. Cámbiala para obtener un resultado distinto. |
 | `AI_PRELOAD_BUNDLES` | (vacío) | Instala estos paquetes de funciones de IA al arrancar, sin iniciar sesión como administrador. Usa `all` o una lista de ids separados por comas de la [tabla de paquetes](/es/api/ai#feature-bundles). Un id desconocido detiene el arranque, y un paquete ya instalado no hace nada en el siguiente arranque. Para una instalación puntual en un servidor en marcha, ejecuta `snapotter-features preload --bundles all` dentro del contenedor. |
+
+### Worker de IA remoto {#remote-ai-worker}
+
+Un servidor pequeño, como un NAS o un mini PC, puede delegar la inferencia de IA en otra máquina con GPU. Esa máquina ejecuta la imagen de SnapOtter como worker de IA: sirve las herramientas de IA por HTTP y mantiene en memoria los modelos cargados entre solicitudes. No ejecuta interfaz web, Postgres ni Redis. Los archivos solo salen de tu servidor SnapOtter mientras dura un trabajo y se eliminan en el worker antes de devolver el resultado. Las herramientas de documentos y el runtime de OCR preciso siempre se ejecutan en el propio servidor SnapOtter.
+
+Define estas variables en el servidor SnapOtter que envía trabajos al worker:
+
+| Variable | Predeterminado | Descripción |
+|---|---|---|
+| `AI_REMOTE_URL` | (vacío) | Dirección del worker de IA, por ejemplo `http://gpu-box.lan:13590`. Vacío ejecuta todas las herramientas de IA en este servidor. Solo se aceptan URL http y https sin credenciales, cadena de consulta ni fragmento. Las herramientas de IA cuyos bundles están instalados en el worker aparecen como instaladas aquí, así que no hace falta instalar también los bundles en este servidor. |
+| `AI_REMOTE_TOKEN` | (vacío) | Secreto compartido que se envía al worker con cada solicitud. Obligatorio cuando `AI_REMOTE_URL` apunta a algo distinto de la dirección de loopback. Usa el mismo valor que en el worker, por ejemplo uno generado con `openssl rand -hex 32`. También se acepta como `AI_REMOTE_TOKEN_FILE` para secretos de Docker y Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Cuánto esperar, en milisegundos, a que el worker acepte una conexión antes de desistir para ese trabajo. El valor predeterminado da tiempo a un worker que despierta de la suspensión mediante Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Qué ocurre cuando el worker no responde a tiempo. `local` ejecuta el trabajo en este servidor si su bundle está instalado aquí. `none` hace fallar el trabajo con un error 503. Con cualquiera de los dos, un trabajo cuyo bundle solo está instalado en el worker falla mientras el worker no esté accesible. |
+
+Define estas variables en el worker:
+
+| Variable | Predeterminado | Descripción |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (vacío) | Establécela en `ai-worker` para iniciar el contenedor como worker de IA en lugar de la aplicación SnapOtter. El worker omite la configuración de la base de datos, sigue aplicando `PUID` y `PGID`, prepara el entorno de IA y luego inicia el servidor del worker. Cualquier otro valor detiene el contenedor con un error. |
+| `AI_REMOTE_TOKEN` | (vacío) | El mismo secreto compartido que en el servidor SnapOtter. El worker se niega a iniciar sin él, porque escucha en todas las interfaces de red. |
+| `AI_REMOTE_PORT` | `13590` | Puerto en el que escucha el worker. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Dirección en la que escucha el worker dentro del contenedor. Establece `127.0.0.1` para aceptar solo conexiones de la misma máquina, lo que también elimina el requisito del token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Tamaño máximo de solicitud, en bytes, que acepta el worker, incluidos los archivos de entrada. Las solicitudes más grandes reciben un error 413. |
+| `AI_PRELOAD_BUNDLES` | (vacío) | Instala estos bundles de funciones de IA en el worker antes de que acepte solicitudes, sin base de datos ni inicio de sesión de administrador. Indica `all` o una lista de ID separados por comas de la [tabla de bundles](/es/api/ai#feature-bundles). Los bundles ya instalados se omiten. El worker omite `ocr`, porque no sirve el runtime de OCR preciso. |
+
+Para iniciar un worker en una máquina con GPU NVIDIA, descarga `docker/docker-compose-ai-worker.yml` de la versión que ejecutas, pon `AI_REMOTE_TOKEN` y `AI_PRELOAD_BUNDLES` en un archivo `.env` junto a él e inícialo con `docker compose -f docker-compose-ai-worker.yml up -d`. Después define `AI_REMOTE_URL` y el mismo `AI_REMOTE_TOKEN` en tu servidor SnapOtter y reinícialo. El worker responde a `GET /livez` sin token, que es lo que usa su comprobación de estado.
+
+El worker habla HTTP sin cifrar. Mantenlo en una red de confianza o una VPN, o pon delante un proxy inverso con TLS, y nunca publiques su puerto en Internet.
+
+**Wake-on-LAN.** Un worker que se suspende entre trabajos puede despertarse con la primera solicitud. Activa Wake-on-LAN en el firmware y el sistema operativo del worker, y haz que tu router o una pequeña utilidad envíe el paquete mágico cuando llegue tráfico para la dirección del worker. SnapOtter espera hasta `AI_REMOTE_CONNECT_TIMEOUT_MS` a que el worker responda. Auméntalo si tu máquina tarda más en despertar, y deja `AI_REMOTE_FALLBACK` en `local` si los trabajos deben seguir ejecutándose mientras el worker está suspendido o apagado.
 
 ### Motores {#engines}
 

@@ -60,9 +60,10 @@ const PYTHON_SRC = globSync("packages/ai/python/**/*.py", {
  * reader could set it and nothing happened.
  */
 function isRead(name: string): boolean {
-  // doc-engine reads its binary overrides through resolveBin("QPDF_PATH", ...).
+  // doc-engine reads its binary overrides through resolveBin("QPDF_PATH", ...),
+  // and the remote AI client parses an injectable rawEnv (packages/ai/src/remote-client.ts).
   const inApp = new RegExp(
-    `\\b(?:env|config)\\.${name}\\b|process\\.env\\.${name}\\b|resolveBin\\(\\s*"${name}"`,
+    `\\b(?:env|config|rawEnv)\\.${name}\\b|process\\.env\\.${name}\\b|resolveBin\\(\\s*"${name}"`,
   );
   return (
     inApp.test(APP_SRC) ||
@@ -278,22 +279,6 @@ const OFF_THE_REFERENCE_PAGES = new Map([
     "library orphan sweep grace period; documented in .env.example",
   ],
   ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
-  [
-    "AI_REMOTE_URL",
-    "remote AI sidecar URL; documented in .env.example until the worker image ships",
-  ],
-  [
-    "AI_REMOTE_TOKEN",
-    "remote AI sidecar shared secret; documented in .env.example until the worker image ships",
-  ],
-  [
-    "AI_REMOTE_CONNECT_TIMEOUT_MS",
-    "remote AI sidecar connect/wake timeout; documented in .env.example until the worker image ships",
-  ],
-  [
-    "AI_REMOTE_FALLBACK",
-    "remote AI sidecar fallback mode; documented in .env.example until the worker image ships",
-  ],
 ]);
 
 describe("schema coverage", () => {

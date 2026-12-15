@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: 9dbcc5c1d4f6
+i18n_output_hash: 349f1a4d53c7
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ i18n_hash_version: 2
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 지워진 영역에 넣지 않을 것을 설명하는 텍스트입니다. 기본값은 빈 곳에 새로운 개체를 그리지 않도록 유도합니다. |
 | `SD15_INPAINT_SEED` | `0` | 난수 시드입니다. 시드를 고정하면 같은 이미지와 마스크가 매번 같은 방식으로 지워집니다. 다른 결과를 얻으려면 값을 바꾸세요. |
 | `AI_PRELOAD_BUNDLES` | (비어 있음) | 관리자 로그인 없이 부팅 시 이 AI 기능 번들을 설치합니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 id를 쉼표로 구분한 목록을 설정합니다. 알 수 없는 id는 부팅을 중단하며, 이미 설치된 번들은 다음 부팅에서 건너뜁니다. 실행 중인 서버에서 한 번만 설치하려면 컨테이너 안에서 `snapotter-features preload --bundles all`을 실행합니다. |
+
+### 원격 AI 워커 {#remote-ai-worker}
+
+NAS나 미니 PC 같은 작은 서버는 AI 추론을 GPU가 있는 별도 머신에 넘길 수 있습니다. 그 머신은 SnapOtter 이미지를 AI 워커로 실행합니다. AI 도구를 HTTP로 제공하고, 로드한 모델을 요청 사이에 메모리에 유지합니다. 웹 인터페이스, Postgres, Redis는 실행하지 않습니다. 파일은 작업이 진행되는 동안에만 SnapOtter 서버를 벗어나며, 결과를 돌려보내기 전에 워커에서 삭제됩니다. 문서 도구와 정밀 OCR 런타임은 항상 SnapOtter 서버 자체에서 실행됩니다.
+
+워커로 작업을 보내는 SnapOtter 서버에 설정합니다:
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `AI_REMOTE_URL` | (비어 있음) | AI 워커의 주소입니다. 예: `http://gpu-box.lan:13590`. 비워 두면 모든 AI 도구를 이 서버에서 실행합니다. 자격 증명, 쿼리 문자열, 프래그먼트가 없는 http 및 https URL만 허용합니다. 워커에 번들이 설치된 AI 도구는 여기서도 설치된 것으로 표시되므로, 이 서버에 번들을 따로 설치할 필요가 없습니다. |
+| `AI_REMOTE_TOKEN` | (비어 있음) | 요청마다 워커로 보내는 공유 비밀입니다. `AI_REMOTE_URL`이 루프백 주소가 아닌 곳을 가리키면 필수입니다. 워커와 같은 값을 사용하세요. 예를 들어 `openssl rand -hex 32`로 만든 값입니다. Docker 및 Kubernetes 시크릿용으로 `AI_REMOTE_TOKEN_FILE`로도 지정할 수 있습니다. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | 해당 작업에서 워커를 포기하기 전에 워커가 연결을 수락하기를 기다리는 시간(밀리초)입니다. 기본값은 Wake-on-LAN으로 절전 상태에서 깨어나는 워커에 충분한 시간을 줍니다. |
+| `AI_REMOTE_FALLBACK` | `local` | 워커가 제시간에 응답하지 않을 때의 동작입니다. `local`은 번들이 이 서버에 설치되어 있으면 작업을 여기서 실행합니다. `none`은 작업을 503 오류로 실패시킵니다. 어느 설정이든 번들이 워커에만 설치된 작업은 워커에 연결할 수 없는 동안 실패합니다. |
+
+워커에 설정합니다:
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (비어 있음) | `ai-worker`로 설정하면 컨테이너를 SnapOtter 앱 대신 AI 워커로 시작합니다. 워커는 데이터베이스 설정을 건너뛰지만 `PUID`와 `PGID`는 계속 적용하고, AI 환경을 준비한 뒤 워커 서버를 시작합니다. 다른 값을 넣으면 컨테이너가 오류와 함께 중지됩니다. |
+| `AI_REMOTE_TOKEN` | (비어 있음) | SnapOtter 서버와 같은 공유 비밀입니다. 워커는 모든 네트워크 인터페이스에서 수신하므로 이 값이 없으면 시작을 거부합니다. |
+| `AI_REMOTE_PORT` | `13590` | 워커가 수신하는 포트입니다. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | 컨테이너 안에서 워커가 수신하는 주소입니다. `127.0.0.1`로 설정하면 같은 머신의 연결만 받으며, 토큰도 필요하지 않습니다. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 워커가 받는 가장 큰 요청 크기(바이트)이며 입력 파일을 포함합니다. 더 큰 요청에는 413 오류를 반환합니다. |
+| `AI_PRELOAD_BUNDLES` | (비어 있음) | 워커가 요청을 받기 전에 이 AI 기능 번들을 설치합니다. 데이터베이스나 관리자 로그인은 필요 없습니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 ID를 쉼표로 구분한 목록을 지정하세요. 이미 설치된 번들은 건너뜁니다. 워커는 정밀 OCR 런타임을 제공하지 않으므로 `ocr`은 건너뜁니다. |
+
+NVIDIA GPU가 있는 머신에서 워커를 시작하려면, 사용 중인 릴리스에서 `docker/docker-compose-ai-worker.yml`을 내려받고, 옆에 있는 `.env` 파일에 `AI_REMOTE_TOKEN`과 `AI_PRELOAD_BUNDLES`를 넣은 뒤 `docker compose -f docker-compose-ai-worker.yml up -d`로 시작합니다. 그런 다음 SnapOtter 서버에 `AI_REMOTE_URL`과 같은 `AI_REMOTE_TOKEN`을 설정하고 다시 시작하세요. 워커는 토큰 없이 `GET /livez`에 응답하며, 상태 확인이 이를 사용합니다.
+
+워커는 암호화되지 않은 HTTP로 통신합니다. 신뢰할 수 있는 네트워크나 VPN 안에 두거나 TLS를 지원하는 리버스 프록시를 앞에 두고, 포트를 인터넷에 절대 공개하지 마세요.
+
+**Wake-on-LAN.** 작업 사이에 절전 상태로 들어가는 워커는 첫 요청으로 깨울 수 있습니다. 워커의 펌웨어와 운영 체제에서 Wake-on-LAN을 켜고, 워커 주소로 트래픽이 들어오면 라우터나 작은 도우미 프로그램이 매직 패킷을 보내도록 하세요. SnapOtter는 워커의 응답을 최대 `AI_REMOTE_CONNECT_TIMEOUT_MS`까지 기다립니다. 머신이 깨어나는 데 더 오래 걸리면 값을 늘리고, 워커가 절전 중이거나 꺼져 있을 때도 작업이 실행되어야 한다면 `AI_REMOTE_FALLBACK`을 `local`로 두세요.
 
 ### 엔진 {#engines}
 

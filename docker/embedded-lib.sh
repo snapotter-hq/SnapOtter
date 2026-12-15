@@ -67,13 +67,34 @@ embedded_apply_service_flags() {
   export EMBEDDED_POSTGRES EMBEDDED_REDIS
 }
 
-# decide_run_mode
-# Echoes "embedded" when at least one database runs inside this container, or
-# "external" when neither does, and returns 0. Each service follows its own URL:
+# decide_run_mode [command...]
+# Echoes "ai-worker" for a remote AI worker (SNAPOTTER_ROLE=ai-worker, or a
+# command that runs remote_server.py), "embedded" when at least one database
+# runs inside this container, or "external" when neither does, and returns 0.
+# A worker has no database or queue, so it never boots the embedded ones (#6352).
+# Each service follows its own URL:
 # DATABASE_URL alone means external Postgres with the in-container Redis, and
 # the reverse. EMBEDDED=0 forces both external, even with a URL unset, which is
 # how the verification-only images run a command with no database at all.
+# An unknown SNAPOTTER_ROLE returns 1, so a typo cannot boot the full app with
+# embedded databases on a GPU box meant to be a worker.
 decide_run_mode() {
+  case "${SNAPOTTER_ROLE:-}" in
+    "") ;;
+    ai-worker)
+      echo "ai-worker"
+      return 0
+      ;;
+    *)
+      printf 'FATAL: SNAPOTTER_ROLE=%s is not a known role. Leave it unset for the app, or set it to ai-worker.\n' \
+        "$SNAPOTTER_ROLE" >&2
+      return 1
+      ;;
+  esac
+  if ai_worker_command_requested "$@"; then
+    echo "ai-worker"
+    return 0
+  fi
   if [ "${EMBEDDED:-auto}" = "0" ]; then
     echo "external"
     return 0
@@ -84,6 +105,124 @@ decide_run_mode() {
   fi
   echo "external"
   return 0
+}
+
+# --- Remote AI worker (#6352) ---------------------------------------------
+# A GPU box running only packages/ai/python/remote_server.py for a SnapOtter
+# instance elsewhere (AI_REMOTE_URL on that instance). It keeps the volume
+# setup, PUID/PGID and the AI venv bootstrap, and skips Postgres, Redis and the
+# Node app.
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_SCRIPT=/app/packages/ai/python/remote_server.py
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_PRELOAD_SCRIPT=/app/packages/ai/python/worker_preload.py
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_DEFAULT_PORT=13590
+
+# ai_worker_command_requested [command...]
+# Returns 0 when the command runs remote_server.py, so an operator who overrides
+# the command instead of setting SNAPOTTER_ROLE still gets a worker boot.
+ai_worker_command_requested() {
+  for _awcr_arg in "$@"; do
+    case "$_awcr_arg" in
+      remote_server.py | */remote_server.py) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+# ai_worker_is_default_command [command...]
+# Returns 0 for no command or the image's own CMD (the Node API), which a worker
+# replaces with remote_server.py. Anything else, a shell for debugging say, is
+# the operator's choice and runs as given.
+ai_worker_is_default_command() {
+  [ "$#" -eq 0 ] && return 0
+  [ "$1" = "node" ] || return 1
+  for _awidc_arg in "$@"; do
+    [ "$_awidc_arg" = "dist/index.js" ] && return 0
+  done
+  return 1
+}
+
+# ai_worker_bind_host [command...]
+# Echoes the address remote_server.py will bind: the --host argument when the
+# command has one, otherwise AI_REMOTE_HOST, otherwise the script's own default.
+ai_worker_bind_host() {
+  _awbh_host="${AI_REMOTE_HOST:-127.0.0.1}"
+  _awbh_next=0
+  for _awbh_arg in "$@"; do
+    if [ "$_awbh_next" = 1 ]; then
+      _awbh_host="$_awbh_arg"
+      _awbh_next=0
+      continue
+    fi
+    case "$_awbh_arg" in
+      --host) _awbh_next=1 ;;
+      --host=*) _awbh_host="${_awbh_arg#--host=}" ;;
+    esac
+  done
+  printf '%s\n' "$_awbh_host"
+}
+
+# ai_worker_host_is_loopback <host>
+# Mirrors is_loopback_host in remote_server.py for the shapes operators write.
+ai_worker_host_is_loopback() {
+  _awhil_host="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  _awhil_host="${_awhil_host#[}"
+  _awhil_host="${_awhil_host%]}"
+  case "$_awhil_host" in
+    localhost | ::1 | 127.*) return 0 ;;
+  esac
+  return 1
+}
+
+# ai_worker_check_token [command...]
+# remote_server.py refuses a non-loopback bind without AI_REMOTE_TOKEN and
+# exits with a traceback, which a restart policy turns into a crash loop. Fail
+# once, before the bundle preload downloads anything, with the fix spelled out.
+ai_worker_check_token() {
+  _awct_host="$(ai_worker_bind_host "$@")"
+  if ai_worker_host_is_loopback "$_awct_host"; then
+    return 0
+  fi
+  if [ -n "$(printf '%s' "${AI_REMOTE_TOKEN:-}" | tr -d '[:space:]')" ]; then
+    return 0
+  fi
+  printf 'FATAL: the AI worker binds %s, which other machines can reach, but AI_REMOTE_TOKEN is empty.\n' \
+    "$_awct_host" >&2
+  printf '  Set AI_REMOTE_TOKEN (or AI_REMOTE_TOKEN_FILE) to a long random secret, and the same\n' >&2
+  printf '  value on the SnapOtter instance that points AI_REMOTE_URL at this worker.\n' >&2
+  printf '  Generate one with: openssl rand -hex 32\n' >&2
+  return 1
+}
+
+# ai_worker_preload <command...>
+# Runs <command> (the DB-free bundle preload) when AI_PRELOAD_BUNDLES is set,
+# and returns its status. The entrypoint is PID 1 while it runs, and PID 1 has
+# no default signal handlers, so `docker stop` is forwarded to the preload
+# rather than ignored until the SIGKILL. A stopped preload returns non-zero so
+# the caller never starts the server afterwards.
+ai_worker_preload() {
+  if [ -z "$(printf '%s' "${AI_PRELOAD_BUNDLES:-}" | tr -d '[:space:]')" ]; then
+    return 0
+  fi
+  "$@" &
+  _awp_pid=$!
+  _awp_signaled=0
+  trap '_awp_signaled=1; kill -TERM "$_awp_pid" 2>/dev/null' TERM
+  trap '_awp_signaled=1; kill -INT "$_awp_pid" 2>/dev/null' INT
+  while :; do
+    _awp_status=0
+    wait "$_awp_pid" || _awp_status=$?
+    # wait returns early when a trapped signal arrives; keep waiting for the
+    # child to finish its cleanup.
+    kill -0 "$_awp_pid" 2>/dev/null || break
+  done
+  trap - TERM INT
+  if [ "$_awp_signaled" = 1 ] && [ "$_awp_status" = 0 ]; then
+    _awp_status=143
+  fi
+  return "$_awp_status"
 }
 
 # Which services this boot runs in the container, for tools that run outside the

@@ -23,7 +23,8 @@ umask 0007
 # passing credentials as plain-text environment variables.
 #
 # Supported: DEFAULT_PASSWORD, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY,
-#            OIDC_CLIENT_SECRET, COOKIE_SECRET, SNAPOTTER_LICENSE_KEY
+#            OIDC_CLIENT_SECRET, COOKIE_SECRET, SNAPOTTER_LICENSE_KEY,
+#            AI_REMOTE_TOKEN
 resolve_file_env() {
   var="$1"
   file_var="${var}_FILE"
@@ -54,6 +55,7 @@ resolve_file_env S3_SECRET_ACCESS_KEY
 resolve_file_env OIDC_CLIENT_SECRET
 resolve_file_env COOKIE_SECRET
 resolve_file_env SNAPOTTER_LICENSE_KEY
+resolve_file_env AI_REMOTE_TOKEN
 
 # Apply auth defaults at runtime so they are never baked into image layers.
 # Users can override any of these via -e flags at docker run time.
@@ -67,7 +69,19 @@ export DEFAULT_PASSWORD="${DEFAULT_PASSWORD:-admin}"
 # DATABASE_URL alone gives external Postgres with the in-container Redis and the
 # reverse. EMBEDDED_MODE and the per-service flags are exported so later steps
 # (the wait loop, security warnings, chown, final exec) can key off them.
-RUN_MODE="$(decide_run_mode)" || exit $?
+RUN_MODE="$(decide_run_mode "$@")" || exit $?
+if [ "$RUN_MODE" = "ai-worker" ]; then
+  # Remote AI worker (#6352): no database, no queue, no Node app. The image's
+  # own CMD starts the API, so swap it for remote_server.py; an explicit command
+  # (remote_server.py with other flags, or a debugging shell) runs as given.
+  if ai_worker_is_default_command "$@"; then
+    set -- "${PYTHON_VENV_PATH:-/data/ai/venv}/bin/python3" "$AI_WORKER_SCRIPT" \
+      --host "${AI_REMOTE_HOST:-0.0.0.0}" --port "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  fi
+  if ai_worker_command_requested "$@"; then
+    ai_worker_check_token "$@" || exit 1
+  fi
+fi
 if [ "$RUN_MODE" = "embedded" ]; then
   embedded_requires_root "$(id -u)" || exit 1
   # The operator's URLs are the only record of which service is external:
@@ -103,9 +117,26 @@ fi
 # Seed or refresh the AI venv from the image's base venv (first run or upgrade).
 bootstrap_ai_venv /opt/venv /data/ai /usr/local/bin/reseed-ai-venv.sh || exit 1
 
+# The worker installs AI_PRELOAD_BUNDLES itself, before the server binds its
+# port: the API's preload path reserves progress rows in Postgres, which a
+# worker does not have. Runs as the app user, so the bundle files it writes
+# match the ones the API would have written.
+run_ai_worker_preload() {
+  if [ "$RUN_MODE" != "ai-worker" ] || ! ai_worker_command_requested "$@"; then
+    return 0
+  fi
+  _preload_python="${PYTHON_VENV_PATH:-/data/ai/venv}/bin/python3"
+  if [ "$(id -u)" = "0" ]; then
+    HOME="$DD/.home" ai_worker_preload gosu snapotter "$_preload_python" "$AI_WORKER_PRELOAD_SCRIPT"
+  else
+    HOME="$DD/.home" ai_worker_preload "$_preload_python" "$AI_WORKER_PRELOAD_SCRIPT"
+  fi
+}
+
 # Wait for Postgres to be reachable before starting the app (external Postgres
-# only; an in-container Postgres is gated by the s6 readiness oneshot).
-if [ "${EMBEDDED_POSTGRES:-0}" != "1" ] && [ -n "${DATABASE_URL:-}" ]; then
+# only; an in-container Postgres is gated by the s6 readiness oneshot). An AI
+# worker never talks to Postgres, even when a shared .env sets DATABASE_URL.
+if [ "$RUN_MODE" != "ai-worker" ] && [ "${EMBEDDED_POSTGRES:-0}" != "1" ] && [ -n "${DATABASE_URL:-}" ]; then
   echo "Waiting for Postgres..."
   i=0
   until node /app/docker/wait-for-postgres.mjs; do
@@ -118,6 +149,17 @@ fi
 
 print_banner() {
   RST='\033[0m'
+  if [ "$RUN_MODE" = "ai-worker" ]; then
+    printf '\n'
+    printf '  \033[1;36m🦦 SnapOtter AI worker%b\n' "$RST"
+    printf '  \033[2m────────────────────────────────────────%b\n' "$RST"
+    printf '\n'
+    printf '  \033[32m➜%b  Listen  \033[1m%s:%s%b\n' "$RST" \
+      "$(ai_worker_bind_host "$@")" "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}" "$RST"
+    printf '  \033[33m➜%b  Point AI_REMOTE_URL on your SnapOtter instance at this host.%b\n' "$RST" "$RST"
+    printf '\n'
+    return 0
+  fi
   printf '\n'
   printf '  \033[1;36m🦦 SnapOtter%b\n' "$RST"
   printf '  \033[2m────────────────────────────────────────%b\n' "$RST"
@@ -180,7 +222,8 @@ if [ "$(id -u)" = "0" ]; then
     exit 1
   fi
 
-  print_banner
+  run_ai_worker_preload "$@" || exit $?
+  print_banner "$@"
   if [ -n "${EMBEDDED_MODE:-}" ]; then
     # Hand off to s6-overlay as PID 1 (s6-overlay-suexec requires PID 1); it
     # supervises postgres + redis + the app and drops privileges per service.
@@ -199,6 +242,7 @@ fi
 # embedded mode requires root and exited earlier. tini becomes PID 1.
 # HOME points at the data volume (created and writability-checked in the
 # non-root preflight above) so ~-based caches land somewhere writable.
-print_banner
+run_ai_worker_preload "$@" || exit $?
+print_banner "$@"
 export HOME="$DD/.home"
 exec tini -- "$@"

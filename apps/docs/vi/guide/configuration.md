@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: 6f3b1ff0e2e9
+i18n_output_hash: 0555270167c1
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ Các biến này do Python sidecar đọc. Đặt chúng trong môi trường co
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Văn bản mô tả thứ cần tránh đưa vào vùng đã xóa. Mặc định giúp tránh vẽ một vật thể mới vào khoảng trống. |
 | `SD15_INPAINT_SEED` | `0` | Hạt giống ngẫu nhiên. Seed cố định giúp cùng một ảnh và mặt nạ luôn được xóa theo cùng một cách. Đổi seed để có kết quả khác. |
 | `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/vi/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
+
+### Worker AI từ xa {#remote-ai-worker}
+
+Một máy chủ nhỏ, như NAS hoặc mini PC, có thể giao việc suy luận AI cho một máy riêng có GPU. Máy đó chạy image SnapOtter dưới vai trò worker AI: nó cung cấp các công cụ AI qua HTTP và giữ các mô hình đã tải trong bộ nhớ giữa các yêu cầu. Nó không chạy giao diện web, Postgres hay Redis. Tệp chỉ rời máy chủ SnapOtter của bạn trong thời gian một tác vụ và được xóa trên worker trước khi kết quả được gửi lại. Các công cụ tài liệu và runtime OCR chính xác luôn chạy trên chính máy chủ SnapOtter.
+
+Đặt các biến này trên máy chủ SnapOtter gửi tác vụ đến worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `AI_REMOTE_URL` | (trống) | Địa chỉ của worker AI, ví dụ `http://gpu-box.lan:13590`. Để trống sẽ chạy mọi công cụ AI trên máy chủ này. Chỉ chấp nhận URL http và https không có thông tin đăng nhập, chuỗi truy vấn hay fragment. Các công cụ AI có bundle được cài trên worker sẽ hiển thị là đã cài ở đây, nên không cần cài bundle trên máy chủ này nữa. |
+| `AI_REMOTE_TOKEN` | (trống) | Khóa bí mật dùng chung được gửi tới worker kèm mỗi yêu cầu. Bắt buộc khi `AI_REMOTE_URL` trỏ tới bất kỳ địa chỉ nào khác địa chỉ loopback. Dùng cùng giá trị với worker, ví dụ tạo bằng `openssl rand -hex 32`. Cũng được chấp nhận dưới dạng `AI_REMOTE_TOKEN_FILE` cho secret của Docker và Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Thời gian chờ, tính bằng mili giây, để worker chấp nhận kết nối trước khi bỏ qua nó cho tác vụ đó. Giá trị mặc định đủ thời gian cho một worker được đánh thức từ chế độ ngủ bằng Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Điều gì xảy ra khi worker không trả lời kịp. `local` chạy tác vụ trên máy chủ này nếu bundle của nó được cài ở đây. `none` khiến tác vụ thất bại với lỗi 503. Với cả hai cài đặt, tác vụ có bundle chỉ được cài trên worker sẽ thất bại khi không kết nối được tới worker. |
+
+Đặt các biến này trên worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (trống) | Đặt thành `ai-worker` để khởi động container dưới dạng worker AI thay vì ứng dụng SnapOtter. Worker bỏ qua bước thiết lập cơ sở dữ liệu, vẫn áp dụng `PUID` và `PGID`, chuẩn bị môi trường AI rồi khởi động máy chủ worker. Bất kỳ giá trị nào khác sẽ dừng container kèm lỗi. |
+| `AI_REMOTE_TOKEN` | (trống) | Cùng khóa bí mật dùng chung như trên máy chủ SnapOtter. Worker từ chối khởi động nếu thiếu nó, vì worker lắng nghe trên mọi giao diện mạng. |
+| `AI_REMOTE_PORT` | `13590` | Cổng mà worker lắng nghe. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Địa chỉ mà worker lắng nghe bên trong container. Đặt `127.0.0.1` để chỉ chấp nhận kết nối từ cùng máy, khi đó cũng không cần token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Kích thước yêu cầu lớn nhất, tính bằng byte, mà worker chấp nhận, bao gồm cả tệp đầu vào. Yêu cầu lớn hơn sẽ nhận lỗi 413. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các bundle tính năng AI này trên worker trước khi nó nhận yêu cầu, không cần cơ sở dữ liệu hay đăng nhập quản trị. Đặt `all`, hoặc danh sách ID phân tách bằng dấu phẩy từ [bảng bundle](/vi/api/ai#feature-bundles). Các bundle đã cài sẽ được bỏ qua. Worker bỏ qua `ocr`, vì nó không cung cấp runtime OCR chính xác. |
+
+Để khởi động worker trên máy có GPU NVIDIA, hãy tải `docker/docker-compose-ai-worker.yml` từ bản phát hành bạn đang chạy, đặt `AI_REMOTE_TOKEN` và `AI_PRELOAD_BUNDLES` vào tệp `.env` bên cạnh nó, rồi khởi động bằng `docker compose -f docker-compose-ai-worker.yml up -d`. Sau đó đặt `AI_REMOTE_URL` và cùng `AI_REMOTE_TOKEN` trên máy chủ SnapOtter và khởi động lại máy chủ. Worker trả lời `GET /livez` mà không cần token, và kiểm tra tình trạng của nó dùng chính điểm này.
+
+Worker giao tiếp bằng HTTP không mã hóa. Hãy giữ nó trong mạng tin cậy hoặc VPN, hoặc đặt một reverse proxy có TLS phía trước, và đừng bao giờ công khai cổng của nó ra Internet.
+
+**Wake-on-LAN.** Worker ngủ giữa các tác vụ có thể được đánh thức bởi yêu cầu đầu tiên. Bật Wake-on-LAN trong firmware và hệ điều hành của worker, rồi để router hoặc một tiện ích nhỏ gửi magic packet khi có lưu lượng tới địa chỉ của worker. SnapOtter chờ worker trả lời tối đa `AI_REMOTE_CONNECT_TIMEOUT_MS`. Hãy tăng giá trị này nếu máy của bạn cần lâu hơn để thức dậy, và giữ `AI_REMOTE_FALLBACK` ở `local` nếu các tác vụ vẫn cần chạy khi worker đang ngủ hoặc tắt.
 
 ### Engine {#engines}
 

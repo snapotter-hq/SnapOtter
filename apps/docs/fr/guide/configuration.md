@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: da5bc14fe679
 i18n_provenance: human
-i18n_output_hash: 9098c36ba4de
+i18n_output_hash: a5f408a2c22f
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ Ces variables sont lues par le sidecar Python. Définissez-les dans l'environnem
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texte décrivant ce qu'il faut tenir hors de la zone effacée. La valeur par défaut évite qu'un nouvel objet soit peint dans le trou. |
 | `SD15_INPAINT_SEED` | `0` | Graine aléatoire. Une graine fixe fait effacer de la même façon la même image avec le même masque à chaque fois. Changez-la pour obtenir un autre résultat. |
 | `AI_PRELOAD_BUNDLES` | (vide) | Installe ces groupes de fonctionnalités IA au démarrage, sans connexion administrateur. Définissez `all` ou une liste d'identifiants séparés par des virgules issue du [tableau des groupes](/fr/api/ai#feature-bundles). Un identifiant inconnu bloque le démarrage, et un groupe déjà installé est ignoré au démarrage suivant. Pour une installation ponctuelle sur un serveur en marche, exécutez `snapotter-features preload --bundles all` dans le conteneur. |
+
+### Worker IA distant {#remote-ai-worker}
+
+Un petit serveur, comme un NAS ou un mini-PC, peut confier l'inférence IA à une machine séparée équipée d'un GPU. Cette machine exécute l'image SnapOtter en tant que worker IA : elle sert les outils d'IA via HTTP et garde les modèles chargés en mémoire entre les requêtes. Elle n'exécute ni interface web, ni Postgres, ni Redis. Les fichiers ne quittent votre serveur SnapOtter que pendant la durée d'une tâche et sont supprimés sur le worker avant que le résultat soit renvoyé. Les outils de documents et le runtime OCR précis s'exécutent toujours sur le serveur SnapOtter lui-même.
+
+Définissez ces variables sur le serveur SnapOtter qui envoie les tâches au worker :
+
+| Variable | Par défaut | Description |
+|---|---|---|
+| `AI_REMOTE_URL` | (vide) | Adresse du worker IA, par exemple `http://gpu-box.lan:13590`. Vide exécute chaque outil d'IA sur ce serveur. Seules les URL http et https sans identifiants, chaîne de requête ni fragment sont acceptées. Les outils d'IA dont les bundles sont installés sur le worker apparaissent comme installés ici, il n'est donc pas nécessaire d'installer aussi les bundles sur ce serveur. |
+| `AI_REMOTE_TOKEN` | (vide) | Secret partagé envoyé au worker avec chaque requête. Obligatoire lorsque `AI_REMOTE_URL` pointe vers autre chose que l'adresse de loopback. Utilisez la même valeur que sur le worker, par exemple issue de `openssl rand -hex 32`. Également accepté sous la forme `AI_REMOTE_TOKEN_FILE` pour les secrets Docker et Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Durée d'attente, en millisecondes, pour que le worker accepte une connexion avant d'y renoncer pour cette tâche. La valeur par défaut laisse le temps à un worker de sortir de veille via Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Ce qui se passe quand le worker ne répond pas à temps. `local` exécute la tâche sur ce serveur si son bundle y est installé. `none` fait échouer la tâche avec une erreur 503. Avec l'un ou l'autre réglage, une tâche dont le bundle n'est installé que sur le worker échoue tant que le worker est injoignable. |
+
+Définissez ces variables sur le worker :
+
+| Variable | Par défaut | Description |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (vide) | Définissez `ai-worker` pour démarrer le conteneur en tant que worker IA au lieu de l'application SnapOtter. Le worker ignore la configuration de la base de données, applique toujours `PUID` et `PGID`, prépare l'environnement IA, puis démarre le serveur du worker. Toute autre valeur arrête le conteneur avec une erreur. |
+| `AI_REMOTE_TOKEN` | (vide) | Le même secret partagé que sur le serveur SnapOtter. Le worker refuse de démarrer sans lui, car il écoute sur toutes les interfaces réseau. |
+| `AI_REMOTE_PORT` | `13590` | Port sur lequel le worker écoute. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Adresse sur laquelle le worker écoute dans le conteneur. Définissez `127.0.0.1` pour n'accepter que les connexions de la même machine, ce qui lève aussi l'obligation du jeton. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Taille maximale, en octets, d'une requête acceptée par le worker, fichiers d'entrée compris. Les requêtes plus grandes reçoivent une erreur 413. |
+| `AI_PRELOAD_BUNDLES` | (vide) | Installe ces bundles de fonctionnalités IA sur le worker avant qu'il n'accepte des requêtes, sans base de données ni connexion administrateur. Indiquez `all` ou une liste d'identifiants séparés par des virgules, tirés du [tableau des bundles](/fr/api/ai#feature-bundles). Les bundles déjà installés sont ignorés. Le worker ignore `ocr`, car il ne sert pas le runtime OCR précis. |
+
+Pour démarrer un worker sur une machine équipée d'un GPU NVIDIA, téléchargez `docker/docker-compose-ai-worker.yml` depuis la version que vous utilisez, placez `AI_REMOTE_TOKEN` et `AI_PRELOAD_BUNDLES` dans un fichier `.env` à côté, puis démarrez-le avec `docker compose -f docker-compose-ai-worker.yml up -d`. Définissez ensuite `AI_REMOTE_URL` et le même `AI_REMOTE_TOKEN` sur votre serveur SnapOtter et redémarrez-le. Le worker répond à `GET /livez` sans jeton, ce qu'utilise son contrôle de santé.
+
+Le worker parle en HTTP non chiffré. Gardez-le sur un réseau de confiance ou un VPN, ou placez devant lui un reverse proxy avec TLS, et ne publiez jamais son port sur Internet.
+
+**Wake-on-LAN.** Un worker qui se met en veille entre les tâches peut être réveillé par la première requête. Activez Wake-on-LAN dans le firmware et le système d'exploitation du worker, et faites envoyer le paquet magique par votre routeur ou un petit utilitaire lorsque du trafic arrive pour l'adresse du worker. SnapOtter attend jusqu'à `AI_REMOTE_CONNECT_TIMEOUT_MS` que le worker réponde. Augmentez cette valeur si votre machine met plus de temps à se réveiller, et laissez `AI_REMOTE_FALLBACK` sur `local` si les tâches doivent continuer à s'exécuter lorsque le worker est en veille ou éteint.
 
 ### Moteurs {#engines}
 

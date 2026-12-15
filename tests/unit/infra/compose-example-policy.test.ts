@@ -53,6 +53,14 @@ const IMAGE_DEPENDENT_MARKERS: Record<string, string> = {
   REVERSE_VIDEO_MAX_DURATION_S: "2.5.0",
   SSO_BREAK_GLASS_UNTIL: "2.5.0",
   "snapotter-features": "2.5.0",
+  // Remote AI worker (#189, #6352): older images ignore the client settings and
+  // boot the full app with embedded databases for SNAPOTTER_ROLE=ai-worker.
+  AI_REMOTE_URL: "2.5.0",
+  AI_REMOTE_TOKEN: "2.5.0",
+  AI_REMOTE_CONNECT_TIMEOUT_MS: "2.5.0",
+  AI_REMOTE_FALLBACK: "2.5.0",
+  SNAPOTTER_ROLE: "2.5.0",
+  "docker-compose-ai-worker": "2.5.0",
 };
 
 interface PatternMarker {
