@@ -2894,6 +2894,9 @@ export const ja: TranslationKeys = {
       removeWatermark: "ウォーターマーク除去",
       removeWatermarkHelp: "半透明ウォーターマークを検出して除去",
       requiresEraser: "オブジェクト消去バンドルが必要",
+      cpuTimeWarning: "CPUでの実行は画像1枚あたり10分以上かかる場合があります。",
+      insufficientMemory:
+        "CPUホストでは約 {requiredGb} GB のメモリが必要です（このホストは {limitGb} GB）。",
       advanced: "詳細",
       defringe: "フリンジ除去",
       outputFormat: "出力フォーマット",
@@ -6963,6 +6966,7 @@ export const ja: TranslationKeys = {
     aiStatusQueued: "AI機能はインストール待ちです",
     aiStatusInstalling: "AI機能をインストールしています",
     needsAdmin: "管理者が必要",
+    insufficientMemory: "約 {requiredGb} GB RAM が必要（ホスト: {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "ツール",

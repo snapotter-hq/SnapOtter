@@ -2957,6 +2957,9 @@ export const ar: TranslationKeys = {
       removeWatermark: "إزالة العلامة المائية",
       removeWatermarkHelp: "اكتشاف وإزالة العلامات المائية شبه الشفافة",
       requiresEraser: "يتطلب حزمة ممحاة الكائنات",
+      cpuTimeWarning: "قد يستغرق التشغيل على المعالج أكثر من 10 دقائق لكل صورة.",
+      insufficientMemory:
+        "يحتاج إلى نحو {requiredGb} جيجابايت من الذاكرة على مضيف المعالج فقط؛ هذا المضيف لديه {limitGb} جيجابايت.",
       advanced: "متقدم",
       defringe: "إزالة الهالة",
       outputFormat: "صيغة الإخراج",
@@ -7016,6 +7019,7 @@ export const ar: TranslationKeys = {
     aiStatusQueued: "ميزة AI في قائمة انتظار التثبيت",
     aiStatusInstalling: "جارٍ تثبيت ميزة AI",
     needsAdmin: "تحتاج إلى مسؤول",
+    insufficientMemory: "يحتاج ~{requiredGb} جيجابايت RAM (المضيف لديه {limitGb} جيجابايت)",
   },
   appLayout: {
     mobileNavTools: "الأدوات",

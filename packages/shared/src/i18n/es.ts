@@ -2938,6 +2938,9 @@ export const es: TranslationKeys = {
       removeWatermark: "Eliminar marca de agua",
       removeWatermarkHelp: "Detecta y elimina marcas de agua semitransparentes",
       requiresEraser: "Requiere el paquete de Borrador de objetos",
+      cpuTimeWarning: "Ejecutar en CPU puede tardar más de 10 minutos por imagen.",
+      insufficientMemory:
+        "Necesita unos {requiredGb} GB de memoria en un host con CPU; este host tiene {limitGb} GB.",
       advanced: "Avanzado",
       defringe: "Eliminar bordes",
       outputFormat: "Formato de salida",
@@ -7041,6 +7044,7 @@ export const es: TranslationKeys = {
     aiStatusQueued: "Función de AI en cola para instalación",
     aiStatusInstalling: "Instalando función de AI",
     needsAdmin: "Requiere admin",
+    insufficientMemory: "Requiere ~{requiredGb} GB RAM (el host tiene {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Herramientas",

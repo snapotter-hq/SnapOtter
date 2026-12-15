@@ -2948,6 +2948,9 @@ export const ptBR: TranslationKeys = {
       removeWatermark: "Remover marca d'água",
       removeWatermarkHelp: "Detecta e remove marcas d'água semitransparentes",
       requiresEraser: "Requer o pacote do Apagador de objetos",
+      cpuTimeWarning: "A execução na CPU pode levar mais de 10 minutos por imagem.",
+      insufficientMemory:
+        "Precisa de cerca de {requiredGb} GB de memória em um host CPU; este host tem {limitGb} GB.",
       advanced: "Avançado",
       defringe: "Remover franjas",
       outputFormat: "Formato de saída",
@@ -7038,6 +7041,7 @@ export const ptBR: TranslationKeys = {
     aiStatusQueued: "Recurso de AI na fila para instalação",
     aiStatusInstalling: "Instalando recurso de AI",
     needsAdmin: "Precisa de admin",
+    insufficientMemory: "Requer ~{requiredGb} GB RAM (host tem {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Ferramentas",

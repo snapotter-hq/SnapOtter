@@ -2967,6 +2967,9 @@ export const de: TranslationKeys = {
       removeWatermark: "Wasserzeichen entfernen",
       removeWatermarkHelp: "Halbtransparente Wasserzeichen erkennen und entfernen",
       requiresEraser: "Erfordert das Objektentferner-Bundle",
+      cpuTimeWarning: "Die Ausführung auf der CPU kann über 10 Minuten pro Bild dauern.",
+      insufficientMemory:
+        "Benötigt etwa {requiredGb} GB Arbeitsspeicher auf einem CPU-Host; dieser Host hat {limitGb} GB.",
       advanced: "Erweitert",
       defringe: "Randbereinigung",
       outputFormat: "Ausgabeformat",
@@ -7096,6 +7099,7 @@ export const de: TranslationKeys = {
     aiStatusQueued: "AI-Funktion zur Installation vorgemerkt",
     aiStatusInstalling: "AI-Funktion wird installiert",
     needsAdmin: "Admin nötig",
+    insufficientMemory: "Benötigt ~{requiredGb} GB RAM (Host hat {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Werkzeuge",

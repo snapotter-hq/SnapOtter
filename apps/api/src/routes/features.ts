@@ -62,6 +62,7 @@ import {
   getInstallingBundle,
   getInstallLockFdForChild,
   getModelsDir,
+  getToolUnavailableReasons,
   ImportHostUnsupportedError,
   ImportLockError,
   ImportValidationError,
@@ -300,6 +301,8 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
     return reply.send({
       bundles: getFeatureStates(),
       upscaleCpuMaxMp,
+      onnxCpuOnly: !gpuMayBeAvailable("onnx"),
+      toolUnavailableReasons: getToolUnavailableReasons(),
       canReseedVenv: canReseedFromBakedBase(),
     });
   });

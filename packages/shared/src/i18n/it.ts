@@ -2952,6 +2952,9 @@ export const it: TranslationKeys = {
       removeWatermark: "Rimuovi filigrana",
       removeWatermarkHelp: "Rileva e rimuove filigrane semitrasparenti",
       requiresEraser: "Richiede il pacchetto Cancella oggetti",
+      cpuTimeWarning: "L’esecuzione su CPU può richiedere oltre 10 minuti per immagine.",
+      insufficientMemory:
+        "Richiede circa {requiredGb} GB di memoria su un host CPU; questo host ha {limitGb} GB.",
       advanced: "Avanzato",
       defringe: "Rimuovi alone",
       outputFormat: "Formato di output",
@@ -7042,6 +7045,7 @@ export const it: TranslationKeys = {
     aiStatusQueued: "Funzionalità AI in coda per l'installazione",
     aiStatusInstalling: "Installazione della funzionalità AI in corso",
     needsAdmin: "Serve un admin",
+    insufficientMemory: "Richiede ~{requiredGb} GB RAM (host: {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Strumenti",

@@ -2950,6 +2950,9 @@ export const tr: TranslationKeys = {
       removeWatermark: "Filigranı Kaldır",
       removeWatermarkHelp: "Yarı saydam filigranları algılayıp kaldırın",
       requiresEraser: "Nesne Silici paketi gerektirir",
+      cpuTimeWarning: "CPU üzerinde çalıştırmak görsel başına 10+ dakika sürebilir.",
+      insufficientMemory:
+        "CPU ana bilgisayarında yaklaşık {requiredGb} GB bellek gerekir; bu ana bilgisayarda {limitGb} GB var.",
       advanced: "Gelişmiş",
       defringe: "Kenar Temizleme",
       outputFormat: "Çıktı Biçimi",
@@ -7015,6 +7018,7 @@ export const tr: TranslationKeys = {
     aiStatusQueued: "AI özelliği kurulum için sırada",
     aiStatusInstalling: "AI özelliği yükleniyor",
     needsAdmin: "Yönetici gerekli",
+    insufficientMemory: "~{requiredGb} GB RAM gerekir (ana bilgisayarda {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Araçlar",

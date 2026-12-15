@@ -2975,6 +2975,9 @@ export const uk: TranslationKeys = {
       removeWatermark: "Видалити водяний знак",
       removeWatermarkHelp: "Виявлення та видалення напівпрозорих водяних знаків",
       requiresEraser: "Потрібен пакет видалення об'єктів",
+      cpuTimeWarning: "Виконання на CPU може тривати 10+ хвилин на зображення.",
+      insufficientMemory:
+        "Потрібно близько {requiredGb} ГБ пам’яті на CPU-хості; цей хост має {limitGb} ГБ.",
       advanced: "Розширені",
       defringe: "Видалення ореолу",
       outputFormat: "Формат виводу",
@@ -7071,6 +7074,7 @@ export const uk: TranslationKeys = {
     aiStatusQueued: "AI-функція в черзі на встановлення",
     aiStatusInstalling: "AI-функція встановлюється",
     needsAdmin: "Потрібен адміністратор",
+    insufficientMemory: "Потрібно ~{requiredGb} ГБ RAM (хост має {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Інструменти",

@@ -2856,6 +2856,9 @@ export const en = {
       removeWatermark: "Remove Watermark",
       removeWatermarkHelp: "Detect and remove semi-transparent watermarks",
       requiresEraser: "Requires Object Eraser bundle",
+      cpuTimeWarning: "Running on CPU can take 10+ minutes per image.",
+      insufficientMemory:
+        "Needs about {requiredGb} GB of memory on a CPU host; this host has {limitGb} GB.",
       advanced: "Advanced",
       defringe: "Defringe",
       outputFormat: "Output Format",
@@ -6912,6 +6915,7 @@ export const en = {
     aiStatusQueued: "AI feature queued for installation",
     aiStatusInstalling: "AI feature installing",
     needsAdmin: "Needs admin",
+    insufficientMemory: "Needs ~{requiredGb} GB RAM (host has {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",

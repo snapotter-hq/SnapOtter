@@ -2960,6 +2960,9 @@ export const nl: TranslationKeys = {
       removeWatermark: "Watermerk verwijderen",
       removeWatermarkHelp: "Semi-transparante watermerken detecteren en verwijderen",
       requiresEraser: "Vereist de Object Verwijderen-bundel",
+      cpuTimeWarning: "Uitvoeren op CPU kan 10+ minuten per afbeelding duren.",
+      insufficientMemory:
+        "Heeft ongeveer {requiredGb} GB geheugen nodig op een CPU-host; deze host heeft {limitGb} GB.",
       advanced: "Geavanceerd",
       defringe: "Randcorrectie",
       outputFormat: "Uitvoerformaat",
@@ -7050,6 +7053,7 @@ export const nl: TranslationKeys = {
     aiStatusQueued: "AI-functie in wachtrij voor installatie",
     aiStatusInstalling: "AI-functie wordt geïnstalleerd",
     needsAdmin: "Beheerder nodig",
+    insufficientMemory: "Vereist ~{requiredGb} GB RAM (host heeft {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",
