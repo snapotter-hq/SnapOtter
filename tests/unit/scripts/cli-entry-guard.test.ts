@@ -61,6 +61,13 @@ const cases: EntryCase[] = [
     contains: "Usage: sync-published-docs-version.mjs",
   },
   {
+    script: "scripts/sync-dockerhub-version.mjs",
+    args: [],
+    status: 1,
+    stream: "stderr",
+    contains: "Usage: sync-dockerhub-version.mjs",
+  },
+  {
     script: "scripts/run-main-e2e.mjs",
     args: ["--plan", "linux", "--core"],
     status: 0,

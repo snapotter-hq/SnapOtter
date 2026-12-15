@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -12,6 +14,13 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  DOCKERHUB_BANNER_FILE,
+  DOCKERHUB_BANNER_LINE,
+  DOCKERHUB_MAX_BYTES,
+  syncDockerhubVersion,
+  updateDockerhubOverview,
+} from "../../../scripts/sync-dockerhub-version.mjs";
 import {
   COMPOSE_LINK_VERSION,
   updateReleaseReferences,
@@ -239,8 +248,15 @@ describe("release version domains", () => {
     expect(overview).toContain(`| \`${exact}\` | Exact version |`);
     expect(overview).toContain(`| \`${minorLine}\` | Latest patch in the ${minorLine}.x line |`);
     expect(overview).toContain(`releases/tag/v${exact})`);
+    expect(
+      Buffer.byteLength(overview, "utf8"),
+      `DOCKERHUB.md exceeds Docker Hub's ${DOCKERHUB_MAX_BYTES}-byte limit`,
+    ).toBeLessThanOrEqual(DOCKERHUB_MAX_BYTES);
 
     const [bannerMajor, bannerMinor, bannerPatch] = exact.split(".").map(Number);
+    expect(overview).toContain(
+      `| \`${bannerMajor}\` | Latest minor in the ${bannerMajor}.x line |`,
+    );
     const [rootMajor, rootMinor, rootPatch] = rootPackage.version.split(".").map(Number);
     const ahead =
       bannerMajor > rootMajor ||
@@ -249,6 +265,333 @@ describe("release version domains", () => {
     expect(ahead, `DOCKERHUB.md claims ${exact} but the repo is at ${rootPackage.version}`).toBe(
       false,
     );
+  });
+
+  it("syncs and commits DOCKERHUB.md during release preparation", () => {
+    const releaseConfig = JSON.parse(readFileSync(path.resolve(root, ".releaserc.json"), "utf8"));
+    const gitPlugin = releaseConfig.plugins.find(
+      (plugin: unknown) => Array.isArray(plugin) && plugin[0] === "@semantic-release/git",
+    );
+    const assets = new Set<string>(gitPlugin[1].assets);
+    expect(assets).toContain("DOCKERHUB.md");
+    expect(assets).toContain(DOCKERHUB_BANNER_FILE);
+
+    const syncScript = readFileSync(path.resolve(root, "scripts/sync-version.sh"), "utf8");
+    expect(syncScript).toContain('node "$ROOT/scripts/sync-dockerhub-version.mjs" "$VERSION"');
+
+    // Run the real sync-version.sh entrypoint against a temp repo slice to prove
+    // DOCKERHUB.md is rewritten in the tagged release commit before tagging.
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-sync-version-"));
+    try {
+      mkdirSync(path.join(fixtureRoot, "scripts/i18n/lib"), { recursive: true });
+      for (const rel of [
+        "scripts/sync-version.sh",
+        "scripts/sync-published-docs-version.mjs",
+        "scripts/sync-dockerhub-version.mjs",
+        "scripts/manage-release-notes.mjs",
+        "DOCKERHUB.md",
+      ]) {
+        copyFileSync(path.resolve(root, rel), path.join(fixtureRoot, rel));
+      }
+      chmodSync(path.join(fixtureRoot, "scripts/sync-version.sh"), 0o755);
+      for (const file of readdirSync(path.resolve(root, "scripts/i18n/lib"))) {
+        copyFileSync(
+          path.resolve(root, "scripts/i18n/lib", file),
+          path.join(fixtureRoot, "scripts/i18n/lib", file),
+        );
+      }
+
+      const stdout = execFileSync(
+        "bash",
+        [path.join(fixtureRoot, "scripts/sync-version.sh"), "2.5.0"],
+        {
+          encoding: "utf8",
+        },
+      );
+      expect(stdout).toContain("Updated DOCKERHUB.md -> 2.5.0");
+
+      const updated = readFileSync(path.join(fixtureRoot, "DOCKERHUB.md"), "utf8");
+      const bannerLine = updated.split("\n").find((line) => line.startsWith("> **SnapOtter"));
+      expect(bannerLine).toBe(
+        "> **SnapOtter 2.5 is out.** The `latest` tag points at `2.5.0`. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).",
+      );
+      expect(updated).toContain("| `2.5.0` | Exact version |");
+      expect(updated).toContain("| `2.5` | Latest patch in the 2.5.x line |");
+      expect(updated).toContain("| `2` | Latest minor in the 2.x line |");
+      expect(updated).not.toContain("GHSA-jh4x-x7c5-v6vh");
+      expect(updated).toContain("Since 2.4.0 the `linux/arm64` image runs Ubuntu 24.04");
+    } finally {
+      rmSync(fixtureRoot, { force: true, recursive: true });
+    }
+  });
+
+  it("rewrites DOCKERHUB.md across minor, major, and patch releases without carrying old prose", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-dockerhub-version-"));
+    const dockerhubPath = path.join(fixtureRoot, "DOCKERHUB.md");
+    const scriptPath = path.resolve(root, "scripts/sync-dockerhub-version.mjs");
+    try {
+      copyFileSync(path.resolve(root, "DOCKERHUB.md"), dockerhubPath);
+
+      const minorOut = execFileSync(
+        process.execPath,
+        [scriptPath, "2.5.0", "--root", fixtureRoot],
+        { encoding: "utf8" },
+      );
+      expect(minorOut).toContain("Updated DOCKERHUB.md -> 2.5.0");
+      const afterMinor = readFileSync(dockerhubPath, "utf8");
+      expect(afterMinor).toContain(
+        "> **SnapOtter 2.5 is out.** The `latest` tag points at `2.5.0`. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).",
+      );
+      expect(afterMinor).not.toContain("GHSA-jh4x-x7c5-v6vh");
+      expect(afterMinor).not.toContain("releases/tag/v2.4.0");
+      expect(afterMinor).toContain("| `2.5.0` | Exact version |");
+      expect(afterMinor).toContain("| `2.5` | Latest patch in the 2.5.x line |");
+      expect(afterMinor).toContain("| `2` | Latest minor in the 2.x line |");
+      expect(afterMinor).toContain("Since 2.4.0 the `linux/arm64` image");
+      expect(afterMinor).toContain("## Upgrading from SnapOtter 1.x");
+
+      // Stage custom prose for a major bump, then verify a subsequent patch bump drops it.
+      writeFileSync(path.join(fixtureRoot, DOCKERHUB_BANNER_FILE), "It ships a brand-new engine.");
+      execFileSync(process.execPath, [scriptPath, "3.0.0", "--root", fixtureRoot], {
+        encoding: "utf8",
+      });
+      const afterMajor = readFileSync(dockerhubPath, "utf8");
+      expect(afterMajor).toContain(
+        "> **SnapOtter 3.0 is out.** The `latest` tag points at `3.0.0`. It ships a brand-new engine. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v3.0.0).",
+      );
+      expect(afterMajor).toContain("| `3.0.0` | Exact version |");
+      expect(afterMajor).toContain("| `3.0` | Latest patch in the 3.0.x line |");
+      expect(afterMajor).toContain("| `3` | Latest minor in the 3.x line |");
+
+      execFileSync(process.execPath, [scriptPath, "3.0.1", "--root", fixtureRoot], {
+        encoding: "utf8",
+      });
+      const afterPatch = readFileSync(dockerhubPath, "utf8");
+      expect(afterPatch).toContain(
+        "> **SnapOtter 3.0 is out.** The `latest` tag points at `3.0.1`. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v3.0.1).",
+      );
+      expect(afterPatch).not.toContain("brand-new engine");
+      expect(afterPatch).toContain("| `3.0.1` | Exact version |");
+      expect(afterPatch).toContain("| `3.0` | Latest patch in the 3.0.x line |");
+      expect(afterPatch).toContain("| `3` | Latest minor in the 3.x line |");
+    } finally {
+      rmSync(fixtureRoot, { force: true, recursive: true });
+    }
+  });
+
+  it("folds staged .dockerhub-banner.md prose safely, consumes it, and stays idempotent on retries", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-dockerhub-banner-"));
+    const dockerhubPath = path.join(fixtureRoot, "DOCKERHUB.md");
+    const bannerPath = path.join(fixtureRoot, DOCKERHUB_BANNER_FILE);
+    const scriptPath = path.resolve(root, "scripts/sync-dockerhub-version.mjs");
+    try {
+      const original = readFileSync(path.resolve(root, "DOCKERHUB.md"), "utf8");
+      writeFileSync(dockerhubPath, original);
+
+      // Re-running on the already-current release version preserves existing prose verbatim.
+      const sameVersion = syncDockerhubVersion(fixtureRoot, rootPackage.version);
+      expect(sameVersion.updated).toBe(false);
+      expect(sameVersion.skipped).toBe(false);
+      expect(readFileSync(dockerhubPath, "utf8")).toBe(original);
+
+      // Multi-line CRLF prose with blockquote markers and regex-replacement metacharacters ($&, $1, $$).
+      writeFileSync(
+        bannerPath,
+        [
+          "> It adds SSO-only auth with `$&`, `$1`, and `$$` tokens,\r",
+          "  \"double\" and 'single' quotes,   and Settings → AI improvements\r",
+          "\r",
+          "",
+        ].join("\n"),
+      );
+
+      const firstOut = execFileSync(
+        process.execPath,
+        [scriptPath, "2.5.0", "--root", fixtureRoot],
+        { encoding: "utf8" },
+      );
+      expect(firstOut).toContain(`Updated DOCKERHUB.md -> 2.5.0`);
+      expect(firstOut).toContain(`(consumed ${DOCKERHUB_BANNER_FILE})`);
+      expect(existsSync(bannerPath)).toBe(false);
+
+      const afterFirst = readFileSync(dockerhubPath, "utf8");
+      const bannerLine = afterFirst.split("\n").find((line) => line.startsWith("> **SnapOtter"));
+      expect(bannerLine).toBe(
+        "> **SnapOtter 2.5 is out.** The `latest` tag points at `2.5.0`. It adds SSO-only auth with `$&`, `$1`, and `$$` tokens, \"double\" and 'single' quotes, and Settings → AI improvements. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).",
+      );
+
+      // A second run for the same version keeps the custom 2.5.0 banner intact.
+      const secondOut = execFileSync(
+        process.execPath,
+        [scriptPath, "2.5.0", "--root", fixtureRoot],
+        { encoding: "utf8" },
+      );
+      expect(secondOut).toContain("Verified DOCKERHUB.md -> 2.5.0");
+      expect(readFileSync(dockerhubPath, "utf8")).toBe(afterFirst);
+    } finally {
+      rmSync(fixtureRoot, { force: true, recursive: true });
+    }
+  });
+
+  it("skips DOCKERHUB.md and leaves staged banner prose intact for non-stable versions", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-dockerhub-prerelease-"));
+    const dockerhubPath = path.join(fixtureRoot, "DOCKERHUB.md");
+    const bannerPath = path.join(fixtureRoot, DOCKERHUB_BANNER_FILE);
+    const scriptPath = path.resolve(root, "scripts/sync-dockerhub-version.mjs");
+    try {
+      const original = readFileSync(path.resolve(root, "DOCKERHUB.md"), "utf8");
+      const staged = "Highlights reserved for stable 2.5.0.";
+      writeFileSync(dockerhubPath, original);
+      writeFileSync(bannerPath, staged);
+
+      const rcOut = execFileSync(
+        process.execPath,
+        [scriptPath, "2.5.0-rc.1", "--root", fixtureRoot],
+        { encoding: "utf8" },
+      );
+      expect(rcOut).toContain("Skipped DOCKERHUB.md sync for non-stable version 2.5.0-rc.1");
+      expect(readFileSync(dockerhubPath, "utf8")).toBe(original);
+      expect(readFileSync(bannerPath, "utf8")).toBe(staged);
+
+      const buildMeta = syncDockerhubVersion(fixtureRoot, "2.5.0+build.42");
+      expect(buildMeta).toEqual({
+        updated: false,
+        skipped: true,
+        consumedBanner: false,
+        byteLength: null,
+      });
+      expect(readFileSync(dockerhubPath, "utf8")).toBe(original);
+      expect(readFileSync(bannerPath, "utf8")).toBe(staged);
+    } finally {
+      rmSync(fixtureRoot, { force: true, recursive: true });
+    }
+  });
+
+  it("enforces Docker Hub's 25,000-byte UTF-8 ceiling before writing or consuming the staged banner", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "snapotter-dockerhub-limit-"));
+    const dockerhubPath = path.join(fixtureRoot, "DOCKERHUB.md");
+    const bannerPath = path.join(fixtureRoot, DOCKERHUB_BANNER_FILE);
+    try {
+      const base = [
+        "# SnapOtter",
+        "",
+        "> **SnapOtter 2.4 is out.** The `latest` tag points at `2.4.0`. Old prose. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0).",
+        "",
+        "| `2.4.0` | Exact version |",
+        "| `2.4` | Latest patch in the 2.4.x line |",
+        "| `2` | Latest minor in the 2.x line |",
+        "",
+      ].join("\n");
+
+      const baselineOutput = updateDockerhubOverview(base, "2.5.0");
+      const remainingAtExactLimit = DOCKERHUB_MAX_BYTES - Buffer.byteLength(baselineOutput, "utf8");
+      // Pad with ASCII to reach exactly 25,000 UTF-8 bytes.
+      const exactDoc = `${base}${"a".repeat(remainingAtExactLimit)}`;
+      const exactRewritten = updateDockerhubOverview(exactDoc, "2.5.0");
+      expect(Buffer.byteLength(exactRewritten, "utf8")).toBe(DOCKERHUB_MAX_BYTES);
+
+      // Build an overview whose JS string `.length` is <= 25,000 but whose UTF-8
+      // byte length is 25,001 by using 3-byte arrows (`→`), proving byteLength is enforced.
+      const multiByteProse = `${"→".repeat(Math.ceil((remainingAtExactLimit + 1) / 3))}.`;
+      writeFileSync(dockerhubPath, base);
+      writeFileSync(bannerPath, multiByteProse);
+
+      const candidateWithProse = base.replace(
+        /^> \*\*SnapOtter[^\n]*/m,
+        `> **SnapOtter 2.5 is out.** The \`latest\` tag points at \`2.5.0\`. ${multiByteProse} See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).`,
+      );
+      expect(candidateWithProse.length).toBeLessThan(DOCKERHUB_MAX_BYTES);
+      expect(Buffer.byteLength(candidateWithProse, "utf8")).toBeGreaterThan(DOCKERHUB_MAX_BYTES);
+
+      expect(() => syncDockerhubVersion(fixtureRoot, "2.5.0")).toThrow(
+        /exceeds Docker Hub's 25000-byte/,
+      );
+      // Neither DOCKERHUB.md nor .dockerhub-banner.md may be mutated on failure.
+      expect(readFileSync(dockerhubPath, "utf8")).toBe(base);
+      expect(readFileSync(bannerPath, "utf8")).toBe(multiByteProse);
+    } finally {
+      rmSync(fixtureRoot, { force: true, recursive: true });
+    }
+  });
+
+  it("fails fast on missing files, malformed markers, duplicate rows, and invalid staged banners", () => {
+    const valid = [
+      "> **SnapOtter 2.4 is out.** The `latest` tag points at `2.4.0`. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0).",
+      "| `2.4.0` | Exact version |",
+      "| `2.4` | Latest patch in the 2.4.x line |",
+      "| `2` | Latest minor in the 2.x line |",
+    ].join("\n");
+
+    for (const badVersion of ["", "v2.5.0", "2.5", "02.5.0", "not-semver"]) {
+      expect(() => updateDockerhubOverview(valid, badVersion)).toThrow(/Invalid semantic version/);
+    }
+
+    const emptyDir = mkdtempSync(path.join(tmpdir(), "snapotter-dockerhub-missing-"));
+    try {
+      expect(() => syncDockerhubVersion(emptyDir, "2.5.0")).toThrow(/DOCKERHUB\.md not found/);
+    } finally {
+      rmSync(emptyDir, { force: true, recursive: true });
+    }
+
+    expect(() =>
+      updateDockerhubOverview(
+        valid.replace("> **SnapOtter 2.4 is out.**", "> **SnapOtter**"),
+        "2.5.0",
+      ),
+    ).toThrow(/missing the release banner/);
+    expect(() => updateDockerhubOverview(`${valid}\n${valid.split("\n")[0]}`, "2.5.0")).toThrow(
+      /duplicate the release banner/,
+    );
+    expect(() =>
+      updateDockerhubOverview(valid.replace("| `2.4.0` | Exact version |", ""), "2.5.0"),
+    ).toThrow(/missing the exact version tag row/);
+    expect(() =>
+      updateDockerhubOverview(`${valid}\n| \`2.3.0\` | Exact version |`, "2.5.0"),
+    ).toThrow(/duplicate the exact version tag row/);
+    expect(() =>
+      updateDockerhubOverview(
+        valid.replace("| `2.4` | Latest patch in the 2.4.x line |", ""),
+        "2.5.0",
+      ),
+    ).toThrow(/missing the minor line tag row/);
+    expect(() =>
+      updateDockerhubOverview(valid.replace("| `2` | Latest minor in the 2.x line |", ""), "2.5.0"),
+    ).toThrow(/missing the major line tag row/);
+    expect(() =>
+      updateDockerhubOverview(`${valid}\n| \`2.3\` | Latest patch in the 2.3.x line |`, "2.5.0"),
+    ).toThrow(/duplicate the minor line tag row/);
+    expect(() =>
+      updateDockerhubOverview(`${valid}\n| \`1\` | Latest minor in the 1.x line |`, "2.5.0"),
+    ).toThrow(/duplicate the major line tag row/);
+
+    // CRLF preservation and immunity to external RegExp.lastIndex mutation.
+    DOCKERHUB_BANNER_LINE.lastIndex = 999;
+    const crlfDoc = valid.replaceAll("\n", "\r\n");
+    const crlfUpdated = updateDockerhubOverview(crlfDoc, "2.5.0", {
+      bannerProse: ">> Adds CRLF-safe updates!",
+    });
+    expect(crlfUpdated).toContain(
+      "> **SnapOtter 2.5 is out.** The `latest` tag points at `2.5.0`. Adds CRLF-safe updates! See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).\r\n",
+    );
+    expect(crlfUpdated).toContain("| `2.5.0` | Exact version |\r\n");
+    expect(crlfUpdated).toContain("| `2.5` | Latest patch in the 2.5.x line |\r\n");
+    expect(crlfUpdated).toContain("| `2` | Latest minor in the 2.x line |");
+    DOCKERHUB_BANNER_LINE.lastIndex = 0;
+
+    for (const badProse of ["", "   \n\t\n", "> \n>> \n"]) {
+      expect(() => updateDockerhubOverview(valid, "2.5.0", { bannerProse: badProse })).toThrow(
+        /is empty/,
+      );
+    }
+    for (const headerLeak of [
+      "> **SnapOtter 2.5 is out.** It adds X.",
+      "The `latest` tag points at `2.5.0`. It adds X.",
+      "It adds X. See the [release notes](https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.5.0).",
+    ]) {
+      expect(() => updateDockerhubOverview(valid, "2.5.0", { bannerProse: headerLeak })).toThrow(
+        /only the release summary prose/,
+      );
+    }
   });
 
   it("checks an optional expected version before semantic-release tags anything", () => {
