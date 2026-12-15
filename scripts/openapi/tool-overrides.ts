@@ -883,6 +883,24 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       'JSON string with options:\n- `text` (string, required) - Overlay text. There is no fixed length limit; the settings payload size is the bound\n- `fontSize` (number 8-200, default 48) - Font size in pixels\n- `color` (hex string, default "#FFFFFF") - Text color\n- `position` (string, default "bottom") - One of: top, center, bottom, custom\n- `x` (number 0-100, default 50) - Horizontal centre of the text as a percentage of image width; used when position is custom\n- `y` (number 0-100, default 50) - Vertical centre of the text as a percentage of image height; used when position is custom\n- `wrap` (boolean, default true) - Wrap long text onto several lines\n- `maxWidth` (number 10-100, default 90) - Widest a wrapped line may get, as a percentage of image width\n- `backgroundBox` (boolean, default false) - Show background box behind text\n- `backgroundColor` (hex string, default "#000000") - Background box color\n- `shadow` (boolean, default true) - Add text shadow\n',
     include422: false,
   },
+  annotate: {
+    operationId: "annotateImage",
+    summary: "Annotate Image",
+    description:
+      "Annotate an image using an optional transparent overlay PNG layer or declarative arrow, shape, text, and blur items.",
+    multiFile: true,
+    fileDescription: "Source image file, optionally followed by a transparent PNG overlay layer",
+    settingsDescription:
+      'JSON string with options:\n- `annotations` (array, default []) - Declarative annotation items (arrow, rect, ellipse, line, text, blur) with coordinates, color, strokeWidth, fontSize, opacity, and blurSigma\n- `format` (string, default "auto") - One of: auto, png, jpeg, jpg, webp, avif, tiff\n- `quality` (integer 1-100, default 95) - Output compression quality for lossy formats\n',
+    includeClientJobId: true,
+    requestExample: {
+      file: ["photo.png"],
+      settings: "{}",
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
+    response200Description: "Annotated image",
+    include422: false,
+  },
   compose: {
     operationId: "composeImages",
     summary: "Image composition",
