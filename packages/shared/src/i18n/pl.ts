@@ -6623,8 +6623,12 @@ export const pl: TranslationKeys = {
     delete: "Usuń",
     pipeline: "Pipeline",
     download: "Pobierz",
-    deletedCount: "Usunięto {count} plików",
-    deletedCountSingular: "Usunięto {count} plik",
+    deletedCount: {
+      one: "Usunięto {count} plik",
+      few: "Usunięto {count} pliki",
+      many: "Usunięto {count} plików",
+      other: "Usunięto {count} plików",
+    },
     restoreFailed: "Nie udało się przywrócić plików. Mogły już zostać usunięte.",
     downloadFailed: "Nie udało się pobrać wybranych plików.",
     details: {

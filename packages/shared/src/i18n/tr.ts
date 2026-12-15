@@ -6571,8 +6571,10 @@ export const tr: TranslationKeys = {
     delete: "Sil",
     pipeline: "Pipeline",
     download: "İndir",
-    deletedCount: "{count} dosya silindi",
-    deletedCountSingular: "{count} dosya silindi",
+    deletedCount: {
+      one: "{count} dosya silindi",
+      other: "{count} dosya silindi",
+    },
     restoreFailed: "Dosyalar geri yüklenemedi. Zaten kaldırılmış olabilirler.",
     downloadFailed: "Seçilen dosyalar indirilemedi.",
     details: {

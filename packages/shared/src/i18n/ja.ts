@@ -6506,8 +6506,10 @@ export const ja: TranslationKeys = {
     delete: "削除",
     pipeline: "パイプライン",
     download: "ダウンロード",
-    deletedCount: "{count} ファイルを削除しました",
-    deletedCountSingular: "{count} ファイルを削除しました",
+    deletedCount: {
+      one: "{count} ファイルを削除しました",
+      other: "{count} ファイルを削除しました",
+    },
     restoreFailed: "ファイルを復元できませんでした。すでに削除されている可能性があります。",
     downloadFailed: "選択したファイルをダウンロードできませんでした。",
     details: {

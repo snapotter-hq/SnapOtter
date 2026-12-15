@@ -6460,8 +6460,10 @@ export const ko: TranslationKeys = {
     delete: "삭제",
     pipeline: "파이프라인",
     download: "다운로드",
-    deletedCount: "파일 {count}개를 삭제했습니다",
-    deletedCountSingular: "파일 {count}개를 삭제했습니다",
+    deletedCount: {
+      one: "파일 {count}개를 삭제했습니다",
+      other: "파일 {count}개를 삭제했습니다",
+    },
     restoreFailed: "파일을 복원하지 못했습니다. 이미 삭제되었을 수 있습니다.",
     downloadFailed: "선택한 파일을 다운로드하지 못했습니다.",
     details: {

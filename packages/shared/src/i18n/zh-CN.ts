@@ -6156,8 +6156,10 @@ export const zhCN: TranslationKeys = {
     delete: "删除",
     pipeline: "流水线",
     download: "下载",
-    deletedCount: "已删除 {count} 个文件",
-    deletedCountSingular: "已删除 {count} 个文件",
+    deletedCount: {
+      one: "已删除 {count} 个文件",
+      other: "已删除 {count} 个文件",
+    },
     restoreFailed: "无法恢复这些文件。它们可能已被彻底删除。",
     downloadFailed: "无法下载所选文件。",
     details: {

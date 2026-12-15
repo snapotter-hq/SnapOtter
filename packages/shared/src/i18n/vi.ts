@@ -6534,8 +6534,10 @@ export const vi: TranslationKeys = {
     delete: "Xóa",
     pipeline: "Pipeline",
     download: "Tải xuống",
-    deletedCount: "Đã xóa {count} tệp",
-    deletedCountSingular: "Đã xóa {count} tệp",
+    deletedCount: {
+      one: "Đã xóa {count} tệp",
+      other: "Đã xóa {count} tệp",
+    },
     restoreFailed: "Không thể khôi phục các tệp. Có thể chúng đã bị xóa.",
     downloadFailed: "Không thể tải xuống các tệp đã chọn.",
     details: {

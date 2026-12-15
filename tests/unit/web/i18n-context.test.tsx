@@ -2,9 +2,15 @@
 
 import { en, SafeError } from "@snapotter/shared";
 import { ar } from "@snapotter/shared/i18n/ar.js";
+import { de } from "@snapotter/shared/i18n/de.js";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, loadLocale, localeLoaders, useTranslation } from "@/contexts/i18n-context";
+import {
+  currentLocale,
+  currentTranslations,
+  setCurrentTranslations,
+} from "@/lib/current-translations";
 
 const setSentryTag = vi.hoisted(() => vi.fn());
 const captureHandledError = vi.hoisted(() => vi.fn().mockResolvedValue("test-event-id"));
@@ -91,6 +97,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localeLoaders.ar = originalArLoader;
+  setCurrentTranslations(en, "en");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -420,6 +427,62 @@ describe("I18nProvider document direction when a locale chunk fails (#4031)", ()
     expect(screen.getByTestId("dir").textContent).toBe("rtl");
     expect(document.documentElement.dir).toBe("rtl");
     expect(document.documentElement.lang).toBe("ar");
+  });
+});
+
+describe("I18nProvider syncs currentLocale with currentTranslations (#6152)", () => {
+  it("tracks the loaded catalog locale through async load, switch, and fallback", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const loadArabicChunk = deferArabicChunk();
+    try {
+      storageMap.set("snapotter-locale", "de");
+
+      render(
+        <I18nProvider>
+          <LocaleProbe />
+        </I18nProvider>,
+      );
+
+      await waitFor(() => expect(currentLocale()).toBe("de"), CHUNK_TIMEOUT);
+      expect(currentTranslations()).toBe(de);
+
+      // While switching to Arabic, currentLocale stays "de" until the Arabic
+      // chunk actually replaces the German catalog.
+      await act(async () => {
+        screen.getByTestId("set-ar").click();
+      });
+      expect(currentLocale()).toBe("de");
+      expect(currentTranslations()).toBe(de);
+
+      await loadArabicChunk();
+      expect(currentLocale()).toBe("ar");
+      expect(currentTranslations()).toBe(ar);
+
+      // When a later locale chunk fails to load, both fall back to English.
+      localeLoaders.ar = () => Promise.reject(new Error("Chunk load failed"));
+      await act(async () => {
+        screen.getByTestId("set-en").click();
+      });
+      await waitFor(() => expect(currentLocale()).toBe("en"), CHUNK_TIMEOUT);
+      expect(currentTranslations()).toBe(en);
+
+      await act(async () => {
+        screen.getByTestId("set-ar").click();
+      });
+      await waitFor(() => expect(setSentryTag).toHaveBeenCalledWith("locale", "en"), CHUNK_TIMEOUT);
+      expect(currentLocale()).toBe("en");
+      expect(currentTranslations()).toBe(en);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("resets currentLocale to 'en' when setCurrentTranslations is called without a locale", () => {
+    setCurrentTranslations(ar, "ar");
+    expect(currentLocale()).toBe("ar");
+    setCurrentTranslations(en);
+    expect(currentLocale()).toBe("en");
+    expect(currentTranslations()).toBe(en);
   });
 });
 
