@@ -272,8 +272,11 @@ def _run_script_main(script_name, args):
     try:
         sys.argv = ["script.py"] + args
 
-        # Load and run the script
-        script_path = os.path.join(script_dir, script_name + ".py")
+        # Load and run the script (resolve and verify containment in script_dir)
+        real_script_dir = os.path.realpath(script_dir)
+        script_path = os.path.realpath(os.path.join(real_script_dir, script_name + ".py"))
+        if not script_path.startswith(real_script_dir + os.sep):
+            raise ValueError(f"Script path escaped dispatcher directory: {script_name!r}")
 
         module_globals = {"__name__": "__main__", "__file__": script_path}
 

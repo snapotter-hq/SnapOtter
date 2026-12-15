@@ -104,6 +104,10 @@ def _http_request(url, method="GET", body=None, headers=None):
         return err.code, dict(err.headers.items()), err.read()
 
 
+def test_canonical_ai_scripts_matches_dispatcher_allowlist():
+    assert frozenset(remote_server._CANONICAL_AI_SCRIPTS) == dispatcher.AI_ALLOWED_SCRIPTS
+
+
 def test_refuses_non_loopback_bind_without_token():
     with pytest.raises(ValueError, match="AI_REMOTE_TOKEN"):
         remote_server.create_remote_server(host="0.0.0.0", port=0, token="")

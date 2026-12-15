@@ -39,6 +39,65 @@ MAX_HEADER_BYTES = 1024 * 1024
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
 
+# Literal allowlists ensure neither script names nor staged file extensions carry
+# request-derived taint into filesystem paths.
+_CANONICAL_AI_SCRIPTS: tuple[str, ...] = (
+    "alt_text",
+    "colorize",
+    "detect_faces",
+    "enhance_faces",
+    "face_landmarks",
+    "gif_remove_bg",
+    "inpaint",
+    "inpaint_hq",
+    "noise_removal",
+    "outpaint",
+    "red_eye_removal",
+    "remove_bg",
+    "restore",
+    "transcribe",
+    "upscale",
+)
+
+_ALLOWED_STAGE_EXTENSIONS: tuple[str, ...] = (
+    ".aac",
+    ".avi",
+    ".bin",
+    ".bmp",
+    ".flac",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".jpeg",
+    ".jpg",
+    ".json",
+    ".m4a",
+    ".mkv",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".ogg",
+    ".opus",
+    ".pdf",
+    ".png",
+    ".svg",
+    ".tif",
+    ".tiff",
+    ".txt",
+    ".wav",
+    ".webm",
+    ".webp",
+)
+
+
+def _canonical_extension(filename: str) -> str:
+    _, raw_ext = os.path.splitext(filename)
+    lowered = raw_ext.lower()
+    for allowed_ext in _ALLOWED_STAGE_EXTENSIONS:
+        if lowered == allowed_ext:
+            return allowed_ext
+    return ""
+
 
 class RemoteProtocolError(Exception):
     """Client error mapped to an HTTP 4xx JSON response."""
@@ -87,7 +146,7 @@ def _ensure_within_directory(base_dir: str, candidate_path: str) -> str:
         raise RemoteProtocolError(
             400, "invalid_filename", "Resolved file path escaped the staging directory"
         )
-    return candidate_path
+    return real_candidate
 
 
 def _read_installed_ai_bundles(installed_path: str) -> dict[str, dict[str, Any]]:
@@ -323,14 +382,15 @@ def _validate_script_name(script_name: Any) -> str:
             f"Script name contains invalid characters: {script_name!r}",
             success=False,
         )
-    if script_name not in dispatcher.AI_ALLOWED_SCRIPTS:
-        raise RemoteProtocolError(
-            400,
-            "script_not_allowed",
-            f"Script '{script_name}' is not in the allowed AI scripts list",
-            success=False,
-        )
-    return script_name
+    for canonical in _CANONICAL_AI_SCRIPTS:
+        if script_name == canonical and canonical in dispatcher.AI_ALLOWED_SCRIPTS:
+            return canonical
+    raise RemoteProtocolError(
+        400,
+        "script_not_allowed",
+        f"Script '{script_name}' is not in the allowed AI scripts list",
+        success=False,
+    )
 
 
 class RemoteAiRequestHandler(BaseHTTPRequestHandler):
@@ -575,10 +635,11 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 os.makedirs(out_root, mode=0o700, exist_ok=True)
 
                 staged_inputs: dict[str, str] = {}
-                for slot, fname, size in file_specs:
-                    slot_dir = _ensure_within_directory(in_root, os.path.join(in_root, slot))
-                    os.makedirs(slot_dir, mode=0o700, exist_ok=True)
-                    dest_path = _ensure_within_directory(slot_dir, os.path.join(slot_dir, fname))
+                for idx, (slot, fname, size) in enumerate(file_specs):
+                    safe_ext = _canonical_extension(fname)
+                    dest_path = _ensure_within_directory(
+                        in_root, os.path.join(in_root, f"input_{idx}{safe_ext}")
+                    )
                     remaining = size
                     with open(dest_path, "wb") as out_f:
                         while remaining > 0:
@@ -589,6 +650,8 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     staged_inputs[slot] = dest_path
 
                 script_args: list[str] = []
+                out_stem_map: dict[str, str] = {}
+                out_idx = 0
                 primary_out_slot = output_slots[0][0] if output_slots else "out_0"
                 for arg_item in validated_args:
                     kind = arg_item["kind"]
@@ -597,8 +660,12 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     elif kind == "input":
                         script_args.append(staged_inputs[arg_item["slot"]])
                     elif kind == "output":
+                        safe_out_ext = _canonical_extension(arg_item["filename"])
+                        stage_stem = f"output_{out_idx}"
+                        out_idx += 1
+                        out_stem_map[stage_stem] = os.path.splitext(arg_item["filename"])[0]
                         out_path = _ensure_within_directory(
-                            out_root, os.path.join(out_root, arg_item["filename"])
+                            out_root, os.path.join(out_root, f"{stage_stem}{safe_out_ext}")
                         )
                         script_args.append(out_path)
                     elif kind == "json_with_inputs":
@@ -623,19 +690,21 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 outputs_meta: list[dict[str, Any]] = []
                 output_blobs: list[bytes] = []
                 real_out_root = os.path.realpath(out_root)
-                for name in sorted(os.listdir(out_root)):
-                    safe_name = sanitize_filename(name)
-                    candidate = os.path.join(out_root, safe_name)
-                    if os.path.islink(candidate) or not os.path.isfile(candidate):
+                for generated_name in sorted(os.listdir(real_out_root)):
+                    candidate = os.path.realpath(os.path.join(real_out_root, generated_name))
+                    if not candidate.startswith(real_out_root + os.sep):
                         continue
-                    if not os.path.realpath(candidate).startswith(real_out_root + os.sep):
+                    if os.path.islink(candidate) or not os.path.isfile(candidate):
                         continue
                     with open(candidate, "rb") as f:
                         blob = f.read()
+                    gen_stem, gen_ext = os.path.splitext(generated_name)
+                    logical_stem = out_stem_map.get(gen_stem, gen_stem)
+                    wire_filename = sanitize_filename(f"{logical_stem}{gen_ext}")
                     outputs_meta.append(
                         {
                             "slot": primary_out_slot,
-                            "filename": safe_name,
+                            "filename": wire_filename,
                             "size": len(blob),
                         }
                     )
