@@ -19,6 +19,14 @@ vi.mock("@/hooks/use-tool-processor", () => ({
   useToolProcessor: () => processor,
 }));
 
+vi.mock("@/lib/tool-presets", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/tool-presets")>();
+  return {
+    ...actual,
+    listToolPresets: vi.fn(),
+  };
+});
+
 vi.mock("@/components/editor/editor-canvas", () => ({
   EditorCanvas: ({
     disableContextMenu,
@@ -49,8 +57,9 @@ import {
 } from "@/components/editor/stage-capture";
 import { AnnotateCanvas } from "@/components/tools/annotate-canvas";
 import { AnnotateSettings } from "@/components/tools/annotate-settings";
-import { ToolPresetProvider } from "@/components/tools/tool-presets";
+import { ToolPresetProvider, ToolPresetsBar } from "@/components/tools/tool-presets";
 import { I18nProvider } from "@/contexts/i18n-context";
+import { listToolPresets } from "@/lib/tool-presets";
 import { useAnnotateStore } from "@/stores/annotate-store";
 import { useEditorStore } from "@/stores/editor-store";
 import { useFileStore } from "@/stores/file-store";
@@ -73,6 +82,7 @@ beforeEach(() => {
   vi.mocked(captureHasPixels).mockReturnValue(true);
   useFileStore.getState().reset();
   useAnnotateStore.getState().resetAll();
+  vi.mocked(listToolPresets).mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -245,5 +255,47 @@ describe("AnnotateCanvas and AnnotateSettings", () => {
       fill: "rgba(34, 197, 94, 0.25)",
       opacity: 1,
     });
+  });
+
+  it("restores style and format settings when a saved annotate preset is loaded", async () => {
+    vi.mocked(listToolPresets).mockResolvedValue([
+      {
+        id: "preset-1",
+        toolId: "annotate",
+        name: "Blue Callout",
+        settings: {
+          color: "#3B82F6",
+          fillMode: "solid",
+          strokeWidth: 8,
+          fontSize: 40,
+          blurSize: 48,
+          blurStrength: 80,
+          format: "webp",
+          quality: 82,
+        },
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]);
+
+    renderWithProviders(
+      <div>
+        <ToolPresetsBar />
+        <AnnotateSettings />
+      </div>,
+    );
+
+    fireEvent.click(await screen.findByText("Presets"));
+    fireEvent.click(await screen.findByText("Blue Callout"));
+
+    const state = useAnnotateStore.getState();
+    expect(state.color).toBe("#3B82F6");
+    expect(state.fillMode).toBe("solid");
+    expect(state.strokeWidth).toBe(8);
+    expect(state.fontSize).toBe(40);
+    expect(state.blurSize).toBe(48);
+    expect(state.blurStrength).toBe(80);
+    expect(state.outputFormat).toBe("webp");
+    expect(state.quality).toBe(82);
   });
 });
