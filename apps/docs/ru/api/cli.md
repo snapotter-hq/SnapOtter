@@ -2,7 +2,7 @@
 description: "Клиент командной строки для самостоятельно размещённого сервера SnapOtter. Установка, настройка, команды, режим JSON и коды выхода."
 i18n_source_hash: 1fd73e07cab0
 i18n_provenance: machine
-i18n_output_hash: 7dbef69f2202
+i18n_output_hash: 4b9d73b93dc5
 i18n_hash_version: 2
 ---
 
