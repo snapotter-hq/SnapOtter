@@ -262,7 +262,7 @@ export const ja: TranslationKeys = {
     "pdf-organize": "整理",
     "pdf-edit": "編集 & 注釈",
     "pdf-security": "セキュリティ",
-    "pdf-optimize": "最適化",
+    "pdf-optimize": "PDF 最適化",
     "doc-convert": "ドキュメント変換",
     data: "ファイル",
     archives: "アーカイブ",

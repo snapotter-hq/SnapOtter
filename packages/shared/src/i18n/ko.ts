@@ -257,7 +257,7 @@ export const ko: TranslationKeys = {
     "pdf-organize": "정리",
     "pdf-edit": "편집 & 주석",
     "pdf-security": "보안",
-    "pdf-optimize": "최적화",
+    "pdf-optimize": "PDF 최적화",
     "doc-convert": "문서 변환",
     data: "파일",
     archives: "압축 파일",

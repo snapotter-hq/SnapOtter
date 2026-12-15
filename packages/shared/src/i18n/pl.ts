@@ -258,7 +258,7 @@ export const pl: TranslationKeys = {
     "pdf-organize": "Organizacja",
     "pdf-edit": "Edycja i adnotacje",
     "pdf-security": "Zabezpieczenia",
-    "pdf-optimize": "Optymalizacja",
+    "pdf-optimize": "Optymalizacja PDF",
     "doc-convert": "Konwersja dokumentów",
     data: "Pliki",
     archives: "Archiwa",

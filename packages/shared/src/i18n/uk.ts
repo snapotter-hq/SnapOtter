@@ -261,7 +261,7 @@ export const uk: TranslationKeys = {
     "pdf-organize": "Впорядкування",
     "pdf-edit": "Редагування та анотації",
     "pdf-security": "Безпека",
-    "pdf-optimize": "Оптимізація",
+    "pdf-optimize": "Оптимізація PDF",
     "doc-convert": "Конвертація документів",
     data: "Файли",
     archives: "Архіви",

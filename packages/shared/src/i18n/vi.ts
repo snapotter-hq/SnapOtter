@@ -260,7 +260,7 @@ export const vi: TranslationKeys = {
     "pdf-organize": "Sắp xếp",
     "pdf-edit": "Chỉnh sửa & Chú thích",
     "pdf-security": "Bảo mật",
-    "pdf-optimize": "Tối ưu hóa",
+    "pdf-optimize": "Tối ưu hóa PDF",
     "doc-convert": "Chuyển đổi tài liệu",
     data: "Tệp",
     archives: "Lưu trữ",
