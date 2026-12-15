@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - "apps/landing/**"
-      # What the site captures lives in shared; a change there must go live too.
+      # What the site captures and displays from shared; a change there must go live too.
       - "packages/shared/src/analytics/public-site.ts"
+      - "packages/shared/src/sponsors.ts"
   # Daily rebuild so the build-time GitHub stars / Docker Hub / GHCR fetches
   # refresh even when no landing files changed.
   #

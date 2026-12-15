@@ -2,6 +2,7 @@
 import { useData } from "vitepress";
 import { computed, ref } from "vue";
 import { normalizeLocale, t } from "../i18n/ui.mjs";
+import SponsorLogos from "./SponsorLogos.vue";
 import { data as sectionCounts } from "./section-counts.data.ts";
 
 const { lang } = useData();
@@ -114,6 +115,8 @@ function copyCommand() {
         <span>{{ tt(s.subKey) }}</span>
       </a>
     </section>
+
+    <SponsorLogos />
   </main>
 </template>
 
