@@ -1,8 +1,9 @@
 import { ANALYTICS_EVENTS, type TranslationKeys } from "@snapotter/shared";
 import { Check, Copy, Download, Search, X } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -315,6 +316,12 @@ export function BarcodeReadSettings() {
   const { files, processing, error, setProcessing, setError } = useFileStore();
 
   const [tryHarder, setTryHarder] = useState(false);
+
+  const presetSettings = useMemo(() => ({ tryHarder }), [tryHarder]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.tryHarder != null) setTryHarder(Boolean(next.tryHarder));
+  }, []);
+  useToolPresetBridge("barcode-read", presetSettings, applyPreset);
   // Shared across a bare panel unmount so closing the mobile settings sheet or
   // crossing the 768px breakpoint keeps the decoded barcode table visible (#2889).
   const results = useSyncExternalStore(

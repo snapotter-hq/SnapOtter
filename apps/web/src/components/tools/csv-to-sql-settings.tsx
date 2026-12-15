@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,12 +21,25 @@ export function CsvToSqlSettings() {
   const [rowsPerInsert, setRowsPerInsert] = useState(100);
   const [sheet, setSheet] = useState(1);
 
+  const presetSettings = useMemo(
+    () => ({ tableName, dialect, createTable, rowsPerInsert, sheet }),
+    [tableName, dialect, createTable, rowsPerInsert, sheet],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.tableName === "string") setTableName(next.tableName);
+    if (typeof next.dialect === "string") setDialect(next.dialect as SqlDialect);
+    if (next.createTable != null) setCreateTable(Boolean(next.createTable));
+    if (next.rowsPerInsert != null) setRowsPerInsert(Number(next.rowsPerInsert));
+    if (next.sheet != null) setSheet(Number(next.sheet));
+  }, []);
+  useToolPresetBridge("csv-to-sql", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
   const hasXlsx = files.some((file) => file.name.toLowerCase().endsWith(".xlsx"));
 
   const handleProcess = () => {
-    const settings = { tableName, dialect, createTable, rowsPerInsert, sheet };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

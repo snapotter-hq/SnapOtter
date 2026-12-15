@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -22,10 +23,22 @@ export function OptimizeSvgSettings() {
   const hasMultiple = files.length > 1;
   const canProcess = hasFile && !processing;
 
+  const presetSettings = useMemo(
+    () => ({ precision, multipass, removeMetadata, pretty }),
+    [precision, multipass, removeMetadata, pretty],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.precision != null) setPrecision(Number(next.precision));
+    if (next.multipass != null) setMultipass(Boolean(next.multipass));
+    if (next.removeMetadata != null) setRemoveMetadata(Boolean(next.removeMetadata));
+    if (next.pretty != null) setPretty(Boolean(next.pretty));
+  }, []);
+  useToolPresetBridge("optimize-svg", presetSettings, applyPreset);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canProcess) return;
-    const settings = { precision, multipass, removeMetadata, pretty };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

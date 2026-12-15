@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -27,11 +28,19 @@ export function NupPdfSettings() {
   const [border, setBorder] = useState(true);
   const [margin, setMargin] = useState(0);
 
+  const presetSettings = useMemo(() => ({ perSheet, border, margin }), [perSheet, border, margin]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.perSheet != null) setPerSheet(Number(next.perSheet) as PerSheet);
+    if (next.border != null) setBorder(Boolean(next.border));
+    if (next.margin != null) setMargin(Number(next.margin));
+  }, []);
+  useToolPresetBridge("nup-pdf", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { perSheet, border, margin };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

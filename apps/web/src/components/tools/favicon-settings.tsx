@@ -1,8 +1,9 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -39,6 +40,30 @@ export function FaviconSettings() {
   const [radius, setRadius] = useState(0);
   const [themeColor, setThemeColor] = useState("#ffffff");
   const [selectedSizes, setSelectedSizes] = useState<Set<number>>(() => new Set(ALL_SIZES));
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
+      bgMode,
+      bgColor,
+      padding,
+      radius,
+      themeColor,
+      selectedSizes: Array.from(selectedSizes),
+    }),
+    [bgMode, bgColor, padding, radius, themeColor, selectedSizes],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.bgMode === "transparent" || next.bgMode === "color") setBgMode(next.bgMode);
+    if (typeof next.bgColor === "string") setBgColor(next.bgColor);
+    if (next.padding != null) setPadding(Number(next.padding));
+    if (next.radius != null) setRadius(Number(next.radius));
+    if (typeof next.themeColor === "string") setThemeColor(next.themeColor);
+    if (Array.isArray(next.selectedSizes)) {
+      const valid = next.selectedSizes.filter((v): v is number => typeof v === "number");
+      if (valid.length > 0) setSelectedSizes(new Set(valid));
+    }
+  }, []);
+  useToolPresetBridge("favicon", presetSettings, applyPreset);
 
   // Download / progress state
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);

@@ -1,6 +1,7 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -78,6 +79,13 @@ export function BulkRenameSettings() {
   const { files, processing, error, setProcessing, setError } = useFileStore();
   const [pattern, setPattern] = useState("file-{{index}}");
   const [startIndex, setStartIndex] = useState(1);
+
+  const presetSettings = useMemo(() => ({ pattern, startIndex }), [pattern, startIndex]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.pattern === "string") setPattern(next.pattern);
+    if (next.startIndex != null) setStartIndex(Number(next.startIndex));
+  }, []);
+  useToolPresetBridge("bulk-rename", presetSettings, applyPreset);
   const [downloadReady, setDownloadReady] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 

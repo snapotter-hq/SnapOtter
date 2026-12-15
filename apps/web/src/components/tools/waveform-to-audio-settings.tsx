@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -21,11 +22,24 @@ export function WaveformToAudioSettings() {
   const [gainDb, setGainDb] = useState(0);
   const [channelMode, setChannelMode] = useState<ChannelMode>("mono");
 
+  const presetSettings = useMemo(
+    () => ({ duration, carrier, frequency, gainDb, channelMode }),
+    [duration, carrier, frequency, gainDb, channelMode],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.duration != null) setDuration(Number(next.duration));
+    if (typeof next.carrier === "string") setCarrier(next.carrier as Carrier);
+    if (next.frequency != null) setFrequency(Number(next.frequency));
+    if (next.gainDb != null) setGainDb(Number(next.gainDb));
+    if (typeof next.channelMode === "string") setChannelMode(next.channelMode as ChannelMode);
+  }, []);
+  useToolPresetBridge("waveform-to-audio", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { duration, carrier, frequency, gainDb, channelMode };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

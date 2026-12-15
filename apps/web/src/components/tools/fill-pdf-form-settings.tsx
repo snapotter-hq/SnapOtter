@@ -1,6 +1,7 @@
 import * as pdfjs from "pdfjs-dist";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import {
@@ -33,6 +34,12 @@ export function FillPdfFormSettings() {
   const [values, setValues] = useState<Record<string, FieldValue>>({});
   const [readState, setReadState] = useState<ReadState>("idle");
   const [flatten, setFlatten] = useState(true);
+
+  const presetSettings = useMemo(() => ({ flatten }), [flatten]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.flatten != null) setFlatten(Boolean(next.flatten));
+  }, []);
+  useToolPresetBridge("fill-pdf-form", presetSettings, applyPreset);
 
   const file = entry?.file;
 

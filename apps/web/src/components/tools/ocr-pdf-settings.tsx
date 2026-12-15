@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -28,13 +29,34 @@ export function OcrPdfSettings() {
     if (!enhanceManuallySet) setEnhance(quality === "best");
   }, [enhanceManuallySet, quality]);
 
+  const presetSettings = useMemo(
+    () => ({ quality, language, pages, enhance, outputFormat }),
+    [quality, language, pages, enhance, outputFormat],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.quality === "string") setQuality(next.quality as typeof quality);
+      if (typeof next.language === "string") setLanguage(next.language);
+      if (typeof next.pages === "string") setPages(next.pages);
+      if (next.enhance != null) {
+        setEnhanceManuallySet(true);
+        setEnhance(Boolean(next.enhance));
+      }
+      if (next.outputFormat === "text" || next.outputFormat === "pdf") {
+        setOutputFormat(next.outputFormat);
+      }
+    },
+    [setQuality],
+  );
+  useToolPresetBridge("ocr-pdf", presetSettings, applyPreset);
+
   const ts = t.toolSettings["ocr-pdf"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
   const wantsPdf = outputFormat === "pdf";
 
   const handleProcess = () => {
-    const settings = { quality, language, pages, enhance, outputFormat };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

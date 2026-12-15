@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import {
   TrimFields,
@@ -7,6 +7,7 @@ import {
   trimProblem,
   trimValueFrom,
 } from "@/components/common/trim-fields";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -26,12 +27,20 @@ export function TrimVideoSettings() {
   const [textValid, setTextValid] = useState(true);
   const [precise, setPrecise] = useState(false);
 
+  const presetSettings = useMemo(() => ({ ...trimPayload(trim), precise }), [trim, precise]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setTrim(trimValueFrom(next, DEFAULT_TRIM));
+    setTextValid(true);
+    if (next.precise != null) setPrecise(Boolean(next.precise));
+  }, []);
+  useToolPresetBridge("trim-video", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
   const trimValid = textValid && trimProblem(trim) === null;
 
   const handleProcess = () => {
-    const settings = { ...trimPayload(trim), precise };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
