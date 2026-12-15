@@ -72,8 +72,16 @@ export function isLoopbackHost(hostname: string): boolean {
   return false;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) {
+    end -= 1;
+  }
+  return end === value.length ? value : value.slice(0, end);
+}
+
 export function normalizeRemoteAiUrl(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  const trimmed = stripTrailingSlashes(raw.trim());
   if (!trimmed) return "";
   let parsed: URL;
   try {
@@ -96,7 +104,7 @@ export function normalizeRemoteAiUrl(raw: string): string {
       { kind: "operational", code: "ai-remote-invalid-url", statusCode: 500 },
     );
   }
-  return `${parsed.protocol}//${parsed.host}${parsed.pathname}`.replace(/\/+$/, "");
+  return stripTrailingSlashes(`${parsed.protocol}//${parsed.host}${parsed.pathname}`);
 }
 
 export function resolveRemoteAiConfig(
@@ -731,13 +739,16 @@ async function marshalRemoteScriptRequest(
 }
 
 function rewriteStdoutOutputPath(stdout: string, localOutputPath: string): string {
-  const matched = stdout.match(/([\s\S]*?)(\{[\s\S]*\})\s*$/);
-  if (!matched) return stdout;
+  const trimmedEnd = stdout.trimEnd();
+  if (!trimmedEnd.endsWith("}")) return stdout;
+  const lastNewline = trimmedEnd.lastIndexOf("\n");
+  const candidateStart = trimmedEnd.indexOf("{", lastNewline + 1);
+  if (candidateStart === -1) return stdout;
   try {
-    const parsed = JSON.parse(matched[2]) as Record<string, unknown>;
+    const parsed = JSON.parse(trimmedEnd.slice(candidateStart)) as Record<string, unknown>;
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && "output_path" in parsed) {
       parsed.output_path = localOutputPath;
-      return `${matched[1]}${JSON.stringify(parsed)}`;
+      return `${trimmedEnd.slice(0, candidateStart)}${JSON.stringify(parsed)}`;
     }
   } catch {
     // Leave stdout untouched if not JSON.
