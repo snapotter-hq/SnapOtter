@@ -1,7 +1,7 @@
 import { extname, posix } from "node:path";
 import type { FastifyInstance } from "fastify";
-import type { Address, Mailbox } from "postal-mime";
-import PostalMime from "postal-mime";
+import type PostalMimeClass from "postal-mime";
+import type { Address, Email, Mailbox } from "postal-mime";
 import { z } from "zod";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -129,8 +129,23 @@ function formatAddress(address: Address | undefined): string {
  * turns it into readable text. Headers appear only when the message carries
  * them, so a bare message is just its body.
  */
+let postalMimePromise: Promise<typeof PostalMimeClass> | null = null;
+
+function loadPostalMime(): Promise<typeof PostalMimeClass> {
+  if (!postalMimePromise) {
+    postalMimePromise = import("postal-mime")
+      .then((mod) => ("default" in mod ? mod.default : mod))
+      .catch((err) => {
+        postalMimePromise = null;
+        throw err;
+      });
+  }
+  return postalMimePromise;
+}
+
 async function decodeEmail(input: TextInput): Promise<string> {
-  let email: Awaited<ReturnType<typeof PostalMime.parse>>;
+  const PostalMime = await loadPostalMime();
+  let email: Email;
   try {
     email = await PostalMime.parse(input.buffer);
   } catch {

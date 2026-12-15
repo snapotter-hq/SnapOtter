@@ -98,9 +98,7 @@ import {
 import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
-import { registerPostHogProxy } from "./plugins/posthog-proxy.js";
 import { registerSaml } from "./plugins/saml.js";
-import { registerStatic } from "./plugins/static.js";
 import { toolAccessMiddleware } from "./plugins/tool-access.js";
 import { skipUnmatchedRequestBodies } from "./plugins/unmatched-body.js";
 import { registerUpload } from "./plugins/upload.js";
@@ -612,6 +610,7 @@ await analyticsRoutes(app);
 // through this origin so ad blockers don't drop it. On by default; the
 // break-glass env (SNAPOTTER_POSTHOG_PROXY=off) keeps the client on the direct host.
 if (posthogProxyEnabled()) {
+  const { registerPostHogProxy } = await import("./plugins/posthog-proxy.js");
   await registerPostHogProxy(app);
 }
 
@@ -780,6 +779,7 @@ registerShareRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {
+  const { registerStatic } = await import("./plugins/static.js");
   await registerStatic(app);
 }
 
