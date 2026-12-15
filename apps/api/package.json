@@ -5,15 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "PORT=13490 tsx watch --import ./src/tracing.ts --import ./src/instrument.ts src/index.ts",
-    "build": "tsc && node -e \"const fs=require('node:fs'); for (const f of fs.readdirSync('src').filter((n)=>n.endsWith('.yaml'))) fs.copyFileSync('src/'+f,'dist/'+f); fs.copyFileSync('src/lib/svgo-worker.mjs','dist/lib/svgo-worker.mjs'); fs.cpSync('src/assets','dist/assets',{recursive:true});\"",
+    "build": "node ../../scripts/bundle-api.mjs",
     "start": "tsx --import ./src/tracing.ts --import ./src/instrument.ts src/index.ts",
+    "start:prod": "node --conditions=snapotter-prod --enable-source-maps --import ./dist/tracing.js --import ./dist/instrument.js dist/index.js",
     "lint": "biome check src/",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "migrate:sqlite": "tsx src/db/sqlite-import.ts",
     "recover": "tsx src/scripts/admin-recovery.ts",
     "recover:mfa": "tsx src/scripts/admin-recovery.ts",
-    "features:preload": "tsx src/scripts/preload-features.ts preload"
+    "features:preload": "tsx src/scripts/preload-features.ts preload",
+    "openapi:generate": "tsx ../../scripts/openapi/generate-tool-routes.ts",
+    "openapi:check": "tsx ../../scripts/openapi/generate-tool-routes.ts --check"
   },
   "dependencies": {
     "@fastify/busboy": "^3.2.4",

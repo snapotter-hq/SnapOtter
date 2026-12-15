@@ -28,6 +28,8 @@ const MIRROR: Record<string, string[]> = {
   pipeline_template_selected: ["template_id"],
   starter_job_clicked: ["tool_id"],
   tool_suggestion_clicked: ["source_tool_id", "target_tool_id"],
+  home_file_dropped: ["file_count", "input_format", "suggestion_count"],
+  home_tool_suggestion_clicked: ["tool_id", "intent", "file_count"],
   automation_prompt_shown: ["step_count"],
   automation_prompt_accepted: ["step_count"],
   feedback_prompt_shown: ["source", "survey_id", "prompt_variant"],

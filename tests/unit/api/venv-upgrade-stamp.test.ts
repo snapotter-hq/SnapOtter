@@ -250,6 +250,43 @@ describe("venv upgrade stamp", () => {
     );
     const data = JSON.parse(readFileSync(installedJson, "utf-8"));
     expect(data).toEqual({ bundles: {} });
+    const pending = JSON.parse(readFileSync(join(dataAi, "pending-reinstall.json"), "utf-8"));
+    expect(pending).toEqual({ bundles: ["background-removal"] });
+  });
+
+  it("merges newly reset bundles into an existing pending-reinstall.json without duplicates", () => {
+    mkdirSync(aiVenv, { recursive: true });
+    writeFileSync(join(aiVenv, ".venv-version"), "old-hash\n");
+    writeFileSync(
+      join(dataAi, "pending-reinstall.json"),
+      JSON.stringify({ bundles: ["upscale", "background-removal"] }),
+    );
+    writeFileSync(
+      installedJson,
+      JSON.stringify({
+        bundles: {
+          "background-removal": { version: "1.0.0", installedAt: "2025-01-01T00:00:00Z" },
+          "face-detection": { version: "1.0.0", installedAt: "2025-01-01T00:00:00Z" },
+        },
+      }),
+    );
+
+    const { status } = runBootstrap();
+    expect(status).toBe(0);
+    const pending = JSON.parse(readFileSync(join(dataAi, "pending-reinstall.json"), "utf-8"));
+    expect(pending).toEqual({
+      bundles: ["upscale", "background-removal", "face-detection"],
+    });
+  });
+
+  it("does not create pending-reinstall.json when installed.json has no bundles", () => {
+    mkdirSync(aiVenv, { recursive: true });
+    writeFileSync(join(aiVenv, ".venv-version"), "old-hash\n");
+    writeFileSync(installedJson, JSON.stringify({ bundles: {} }));
+
+    const { status } = runBootstrap();
+    expect(status).toBe(0);
+    expect(existsSync(join(dataAi, "pending-reinstall.json"))).toBe(false);
   });
 
   it("does not reset installed.json when no bundles were installed", () => {
@@ -374,4 +411,94 @@ describe("Dockerfile venv stamp", () => {
   it("still changes when the frozen packages change on the same Python", () => {
     expect(stampFor("3.12", "numpy==1.26.4")).not.toBe(stampFor("3.12", "numpy==2.0.0"));
   });
+});
+
+describe("reseed_venv_tree mount-point handling (#5798)", () => {
+  function runReseedTree(extraEnv: Record<string, string> = {}): {
+    status: number;
+    out: string;
+  } {
+    const res = spawnSync(
+      "/bin/sh",
+      [
+        "-c",
+        '. "$TEST_ENTRYPOINT_LIB"; reseed_venv_tree "$TEST_OPT_VENV" "$TEST_AI_VENV" "$TEST_AI_VENV_TMP"',
+      ],
+      {
+        env: {
+          TEST_OPT_VENV: optVenv,
+          TEST_AI_VENV: aiVenv,
+          TEST_AI_VENV_TMP: aiVenvTmp,
+          TEST_ENTRYPOINT_LIB: ENTRYPOINT_LIB,
+          PATH: `${pythonBinDir}:${process.env.PATH ?? ""}`,
+          HOME: root,
+          ...extraEnv,
+        },
+        encoding: "utf-8",
+        timeout: 15_000,
+      },
+    );
+    return { status: res.status ?? 1, out: `${res.stdout ?? ""}${res.stderr ?? ""}`.trim() };
+  }
+
+  it("replaces a normal venv directory and rewrites paths", () => {
+    mkdirSync(aiVenv, { recursive: true });
+    writeFileSync(join(aiVenv, "stale.txt"), "old");
+
+    const { status, out } = runReseedTree();
+    expect(status, out).toBe(0);
+    expect(existsSync(join(aiVenv, "stale.txt"))).toBe(false);
+    expect(readFileSync(join(aiVenv, ".venv-version"), "utf-8")).toBe("abc123\n");
+    expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).toContain(aiVenv);
+    expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).not.toContain(optVenv);
+  });
+
+  it("replaces contents in place when venv is a mount point", () => {
+    mkdirSync(aiVenv, { recursive: true });
+    writeFileSync(join(aiVenv, "stale.txt"), "old");
+    writeFileSync(join(aiVenv, ".stale-dotfile"), "old-hidden");
+
+    // Simulate `mountpoint -q <aiVenv>` returning 0.
+    writeFileSync(
+      join(pythonBinDir, "mountpoint"),
+      `#!/bin/sh\n[ "$1" = "-q" ] && [ "$2" = ${shQuote(aiVenv)} ]\n`,
+    );
+    chmodSync(join(pythonBinDir, "mountpoint"), 0o755);
+
+    const { status, out } = runReseedTree();
+    expect(status, out).toBe(0);
+    expect(existsSync(join(aiVenv, "stale.txt"))).toBe(false);
+    expect(existsSync(join(aiVenv, ".stale-dotfile"))).toBe(false);
+    expect(readFileSync(join(aiVenv, ".venv-version"), "utf-8")).toBe("abc123\n");
+    expect(readFileSync(join(aiVenv, "marker.txt"), "utf-8")).toBe("base-package-content");
+    expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).toContain(aiVenv);
+    expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).not.toContain(optVenv);
+  });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "falls back to in-place replacement when the venv directory itself cannot be removed",
+    () => {
+      mkdirSync(aiVenv, { recursive: true });
+      writeFileSync(join(aiVenv, "stale.txt"), "old");
+      writeFileSync(join(aiVenv, ".stale-dotfile"), "old-hidden");
+
+      // Make mountpoint always report false so we exercise the rm-failure fallback.
+      writeFileSync(join(pythonBinDir, "mountpoint"), "#!/bin/sh\nexit 1\n");
+      chmodSync(join(pythonBinDir, "mountpoint"), 0o755);
+
+      // Lock the parent directory so rmdir(aiVenv) fails while aiVenv's contents
+      // remain removable and writable (same behaviour as a bind mount).
+      chmodSync(dataAi, 0o555);
+      try {
+        const { status, out } = runReseedTree();
+        expect(status, out).toBe(0);
+        expect(existsSync(join(aiVenv, "stale.txt"))).toBe(false);
+        expect(existsSync(join(aiVenv, ".stale-dotfile"))).toBe(false);
+        expect(readFileSync(join(aiVenv, ".venv-version"), "utf-8")).toBe("abc123\n");
+        expect(readFileSync(join(aiVenv, "bin", "pip"), "utf-8")).toContain(aiVenv);
+      } finally {
+        chmodSync(dataAi, 0o755);
+      }
+    },
+  );
 });

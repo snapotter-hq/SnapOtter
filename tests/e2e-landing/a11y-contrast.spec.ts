@@ -67,3 +67,25 @@ for (const path of WCAG_PAGES) {
     expect(offenders, `axe violations on ${path}`).toEqual([]);
   });
 }
+
+test("landing #sponsors slot passes WCAG contrast after reveal scroll", async ({ page }) => {
+  test.slow();
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const sponsors = page.locator("#sponsors");
+  await sponsors.scrollIntoViewIfNeeded();
+  await expect(sponsors).toHaveClass(/visible/);
+  await waitForEntranceSettled(page);
+  const wcagResults = await new AxeBuilder({ page })
+    .include("#sponsors")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const headingResults = await new AxeBuilder({ page })
+    .include("#open-source")
+    .withRules(["heading-order"])
+    .analyze();
+  const offenders = [...wcagResults.violations, ...headingResults.violations].map(
+    (v) => `${v.id} [${v.impact}] ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+  expect(offenders, "axe violations on #sponsors").toEqual([]);
+});

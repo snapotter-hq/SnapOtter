@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -27,8 +28,8 @@ export function BackgroundReplaceSettings() {
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
-  const handleProcess = () => {
-    const settings = {
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
       backgroundType,
       color,
       ...(backgroundType === "gradient" && {
@@ -38,7 +39,24 @@ export function BackgroundReplaceSettings() {
       }),
       feather,
       format: outputFormat,
-    };
+    }),
+    [backgroundType, color, gradientColor1, gradientColor2, gradientAngle, feather, outputFormat],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.backgroundType === "color" || next.backgroundType === "gradient") {
+      setBackgroundType(next.backgroundType);
+    }
+    if (typeof next.color === "string") setColor(next.color);
+    if (typeof next.gradientColor1 === "string") setGradientColor1(next.gradientColor1);
+    if (typeof next.gradientColor2 === "string") setGradientColor2(next.gradientColor2);
+    if (next.gradientAngle != null) setGradientAngle(Number(next.gradientAngle));
+    if (next.feather != null) setFeather(Number(next.feather));
+    if (next.format === "png" || next.format === "webp") setOutputFormat(next.format);
+  }, []);
+  useToolPresetBridge("background-replace", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

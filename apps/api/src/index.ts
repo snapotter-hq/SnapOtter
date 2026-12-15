@@ -56,7 +56,7 @@ import {
   warnIfExternalUrlCanonicalized,
 } from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
-import { preloadBundles } from "./lib/feature-preload.js";
+import { preloadBundles, reinstallPendingBundles } from "./lib/feature-preload.js";
 import {
   acquireInstallLock,
   ensureAiDirs,
@@ -98,9 +98,7 @@ import {
 import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
-import { registerPostHogProxy } from "./plugins/posthog-proxy.js";
 import { registerSaml } from "./plugins/saml.js";
-import { registerStatic } from "./plugins/static.js";
 import { toolAccessMiddleware } from "./plugins/tool-access.js";
 import { skipUnmatchedRequestBodies } from "./plugins/unmatched-body.js";
 import { registerUpload } from "./plugins/upload.js";
@@ -612,6 +610,7 @@ await analyticsRoutes(app);
 // through this origin so ad blockers don't drop it. On by default; the
 // break-glass env (SNAPOTTER_POSTHOG_PROXY=off) keeps the client on the direct host.
 if (posthogProxyEnabled()) {
+  const { registerPostHogProxy } = await import("./plugins/posthog-proxy.js");
   await registerPostHogProxy(app);
 }
 
@@ -780,6 +779,7 @@ registerShareRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {
+  const { registerStatic } = await import("./plugins/static.js");
   await registerStatic(app);
 }
 
@@ -874,17 +874,27 @@ try {
     logger.info(line);
   }
 
-  // Queue AI bundle installs the operator asked for at boot. Fire and forget:
+  // Queue AI bundles that were installed before a base-venv image upgrade
+  // (#5798) and any bundles requested via AI_PRELOAD_BUNDLES. Fire and forget:
   // the downloads are tens of GB and must not hold the health endpoint down.
   // install_feature.py keeps its own disk pre-check and checksum/signature
   // verification, so this path is the same one the admin route uses.
-  if (env.AI_PRELOAD_BUNDLES.length > 0) {
-    void preloadBundles(env.AI_PRELOAD_BUNDLES)
-      .then((results) => app.log.info({ results }, "AI bundle preload finished queueing"))
-      .catch((err) =>
-        app.log.warn({ err }, "AI bundle preload failed; install the bundles from Settings"),
+  const startupBundleTasks = (async () => {
+    const pendingResults = await reinstallPendingBundles();
+    if (pendingResults.length > 0) {
+      app.log.info(
+        { results: pendingResults },
+        "Queued previously installed AI bundles for reinstall after base venv upgrade",
       );
-  }
+    }
+    if (env.AI_PRELOAD_BUNDLES.length > 0) {
+      const results = await preloadBundles(env.AI_PRELOAD_BUNDLES);
+      app.log.info({ results }, "AI bundle preload finished queueing");
+    }
+  })();
+  void startupBundleTasks.catch((err) =>
+    app.log.warn({ err }, "AI bundle startup queueing failed; install the bundles from Settings"),
+  );
 } catch (err) {
   app.log.error(err);
   process.exit(1);

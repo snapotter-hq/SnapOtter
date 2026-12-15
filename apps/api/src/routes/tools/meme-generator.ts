@@ -11,6 +11,7 @@ import {
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
+import { API_STATIC_DIR } from "../../lib/api-paths.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -117,7 +118,7 @@ interface Manifest {
   templates: Template[];
 }
 
-const STATIC_DIR = join(import.meta.dirname, "../../../static");
+const STATIC_DIR = API_STATIC_DIR;
 const TEMPLATES_DIR = join(STATIC_DIR, "meme-templates");
 
 let manifestCache: Manifest | null = null;

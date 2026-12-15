@@ -2967,6 +2967,9 @@ export const de: TranslationKeys = {
       removeWatermark: "Wasserzeichen entfernen",
       removeWatermarkHelp: "Halbtransparente Wasserzeichen erkennen und entfernen",
       requiresEraser: "Erfordert das Objektentferner-Bundle",
+      cpuTimeWarning: "Die Ausführung auf der CPU kann über 10 Minuten pro Bild dauern.",
+      insufficientMemory:
+        "Benötigt etwa {requiredGb} GB Arbeitsspeicher auf einem CPU-Host; dieser Host hat {limitGb} GB.",
       advanced: "Erweitert",
       defringe: "Randbereinigung",
       outputFormat: "Ausgabeformat",
@@ -5156,6 +5159,19 @@ export const de: TranslationKeys = {
     files: "Dateien",
     toolCount: "{count} Werkzeuge",
     heading: "SnapOtter Werkzeuge",
+    startFromFileTitle: "Mit einer Datei starten",
+    startFromFilePrompt: "Dateien hier ablegen, um passende Werkzeuge anzuzeigen",
+    startFromFilePrivacy: "Dateien bleiben im Browser, bis Sie ein Werkzeug ausführen.",
+    startFromFileBrowse: "Dateien auswählen",
+    startFromFileDropActive: "Dateien ablegen, um passende Werkzeuge zu finden",
+    suggestedToolsHeading: "Vorgeschlagene Werkzeuge ({count})",
+    intentShrink: "Verkleinern",
+    intentConvert: "Konvertieren",
+    intentEdit: "Bearbeiten",
+    intentExtract: "Extrahieren",
+    noToolsForFile: "Für diesen Dateityp gibt es noch keine unterstützten Werkzeuge.",
+    noSingleToolForMixedFiles:
+      "Kein einzelnes Werkzeug akzeptiert alle abgelegten Dateien zusammen. Legen Sie Dateien eines Typs ab oder entfernen Sie einzelne Dateien.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Werkzeuge suchen...",
@@ -5428,6 +5444,7 @@ export const de: TranslationKeys = {
       text: {
         systemFonts: "Systemschriften",
         appFonts: "App-Schriften",
+        textContent: "Textinhalt",
         fontSize: "Schriftgröße",
         bold: "Fett",
         italic: "Kursiv",
@@ -7083,6 +7100,7 @@ export const de: TranslationKeys = {
     aiStatusQueued: "AI-Funktion zur Installation vorgemerkt",
     aiStatusInstalling: "AI-Funktion wird installiert",
     needsAdmin: "Admin nötig",
+    insufficientMemory: "Benötigt ~{requiredGb} GB RAM (Host hat {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Werkzeuge",

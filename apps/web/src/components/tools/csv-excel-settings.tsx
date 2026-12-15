@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,8 +21,17 @@ export function CsvExcelSettings() {
   const firstFileName = files[0]?.name ?? "";
   const isXlsx = firstFileName.toLowerCase().endsWith(".xlsx");
 
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => (isXlsx ? { sheet } : {}),
+    [isXlsx, sheet],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.sheet != null) setSheet(Number(next.sheet));
+  }, []);
+  useToolPresetBridge("csv-excel", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = isXlsx ? { sheet } : {};
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

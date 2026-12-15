@@ -2856,6 +2856,9 @@ export const en = {
       removeWatermark: "Remove Watermark",
       removeWatermarkHelp: "Detect and remove semi-transparent watermarks",
       requiresEraser: "Requires Object Eraser bundle",
+      cpuTimeWarning: "Running on CPU can take 10+ minutes per image.",
+      insufficientMemory:
+        "Needs about {requiredGb} GB of memory on a CPU host; this host has {limitGb} GB.",
       advanced: "Advanced",
       defringe: "Defringe",
       outputFormat: "Output Format",
@@ -5042,6 +5045,19 @@ export const en = {
     files: "Files",
     toolCount: "{count} tools",
     heading: "SnapOtter Tools",
+    startFromFileTitle: "Start from a file",
+    startFromFilePrompt: "Drop files here to see matching tools",
+    startFromFilePrivacy: "Files stay in your browser until you run a tool.",
+    startFromFileBrowse: "Choose files",
+    startFromFileDropActive: "Drop files to match tools",
+    suggestedToolsHeading: "Suggested tools ({count})",
+    intentShrink: "Shrink",
+    intentConvert: "Convert",
+    intentEdit: "Edit",
+    intentExtract: "Extract",
+    noToolsForFile: "No tools support this file type yet.",
+    noSingleToolForMixedFiles:
+      "No single tool accepts all dropped files together. Drop files of one type, or remove files to narrow the selection.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Search tools...",
@@ -5313,6 +5329,7 @@ export const en = {
       text: {
         systemFonts: "System Fonts",
         appFonts: "App Fonts",
+        textContent: "Text content",
         fontSize: "Font size",
         bold: "Bold",
         italic: "Italic",
@@ -6899,6 +6916,7 @@ export const en = {
     aiStatusQueued: "AI feature queued for installation",
     aiStatusInstalling: "AI feature installing",
     needsAdmin: "Needs admin",
+    insufficientMemory: "Needs ~{requiredGb} GB RAM (host has {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -149,8 +150,28 @@ export function ImagePadSettings({ onImageStyle, onImageOverlay }: ImagePadSetti
     };
   }, [blobUrl, dims, target, ratioW, ratioH, background, color, padding]);
 
+  const presetSettings = useMemo(
+    () => ({ target, ratioW, ratioH, background, color, padding }),
+    [target, ratioW, ratioH, background, color, padding],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.target === "string") setTarget(next.target);
+    if (next.ratioW != null) setRatioW(Number(next.ratioW));
+    if (next.ratioH != null) setRatioH(Number(next.ratioH));
+    if (
+      next.background === "color" ||
+      next.background === "transparent" ||
+      next.background === "blur"
+    ) {
+      setBackground(next.background);
+    }
+    if (typeof next.color === "string") setColor(next.color);
+    if (next.padding != null) setPadding(Number(next.padding));
+  }, []);
+  useToolPresetBridge("image-pad", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { target, ratioW, ratioH, background, color, padding };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

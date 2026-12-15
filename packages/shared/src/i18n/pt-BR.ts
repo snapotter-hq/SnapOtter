@@ -2948,6 +2948,9 @@ export const ptBR: TranslationKeys = {
       removeWatermark: "Remover marca d'água",
       removeWatermarkHelp: "Detecta e remove marcas d'água semitransparentes",
       requiresEraser: "Requer o pacote do Apagador de objetos",
+      cpuTimeWarning: "A execução na CPU pode levar mais de 10 minutos por imagem.",
+      insufficientMemory:
+        "Precisa de cerca de {requiredGb} GB de memória em um host CPU; este host tem {limitGb} GB.",
       advanced: "Avançado",
       defringe: "Remover franjas",
       outputFormat: "Formato de saída",
@@ -5129,6 +5132,19 @@ export const ptBR: TranslationKeys = {
     files: "Arquivos",
     toolCount: "{count} ferramentas",
     heading: "Ferramentas SnapOtter",
+    startFromFileTitle: "Começar por um arquivo",
+    startFromFilePrompt: "Solte arquivos aqui para ver ferramentas compatíveis",
+    startFromFilePrivacy: "Os arquivos ficam no seu navegador até você executar uma ferramenta.",
+    startFromFileBrowse: "Escolher arquivos",
+    startFromFileDropActive: "Solte os arquivos para combinar ferramentas",
+    suggestedToolsHeading: "Ferramentas sugeridas ({count})",
+    intentShrink: "Reduzir",
+    intentConvert: "Converter",
+    intentEdit: "Editar",
+    intentExtract: "Extrair",
+    noToolsForFile: "Nenhuma ferramenta oferece suporte a este tipo de arquivo ainda.",
+    noSingleToolForMixedFiles:
+      "Nenhuma ferramenta única aceita todos os arquivos soltos juntos. Solte arquivos de um só tipo ou remova arquivos para refinar a seleção.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Buscar ferramentas...",
@@ -5401,6 +5417,7 @@ export const ptBR: TranslationKeys = {
       text: {
         systemFonts: "Fontes do sistema",
         appFonts: "Fontes do app",
+        textContent: "Conteúdo do texto",
         fontSize: "Tamanho da fonte",
         bold: "Negrito",
         italic: "Itálico",
@@ -7025,6 +7042,7 @@ export const ptBR: TranslationKeys = {
     aiStatusQueued: "Recurso de AI na fila para instalação",
     aiStatusInstalling: "Instalando recurso de AI",
     needsAdmin: "Precisa de admin",
+    insufficientMemory: "Requer ~{requiredGb} GB RAM (host tem {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Ferramentas",

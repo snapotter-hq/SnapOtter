@@ -2952,6 +2952,9 @@ export const it: TranslationKeys = {
       removeWatermark: "Rimuovi filigrana",
       removeWatermarkHelp: "Rileva e rimuove filigrane semitrasparenti",
       requiresEraser: "Richiede il pacchetto Cancella oggetti",
+      cpuTimeWarning: "L’esecuzione su CPU può richiedere oltre 10 minuti per immagine.",
+      insufficientMemory:
+        "Richiede circa {requiredGb} GB di memoria su un host CPU; questo host ha {limitGb} GB.",
       advanced: "Avanzato",
       defringe: "Rimuovi alone",
       outputFormat: "Formato di output",
@@ -5134,6 +5137,19 @@ export const it: TranslationKeys = {
     files: "File",
     toolCount: "{count} strumenti",
     heading: "Strumenti SnapOtter",
+    startFromFileTitle: "Inizia da un file",
+    startFromFilePrompt: "Trascina i file qui per vedere gli strumenti compatibili",
+    startFromFilePrivacy: "I file restano nel browser finché non esegui uno strumento.",
+    startFromFileBrowse: "Scegli file",
+    startFromFileDropActive: "Rilascia i file per abbinare gli strumenti",
+    suggestedToolsHeading: "Strumenti consigliati ({count})",
+    intentShrink: "Riduci",
+    intentConvert: "Converti",
+    intentEdit: "Modifica",
+    intentExtract: "Estrai",
+    noToolsForFile: "Nessuno strumento supporta ancora questo tipo di file.",
+    noSingleToolForMixedFiles:
+      "Nessuno strumento singolo accetta tutti i file rilasciati insieme. Rilascia file dello stesso tipo o rimuovi alcuni file.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Cerca strumenti...",
@@ -5406,6 +5422,7 @@ export const it: TranslationKeys = {
       text: {
         systemFonts: "Caratteri di sistema",
         appFonts: "Caratteri dell'app",
+        textContent: "Contenuto del testo",
         fontSize: "Dimensione carattere",
         bold: "Grassetto",
         italic: "Corsivo",
@@ -7029,6 +7046,7 @@ export const it: TranslationKeys = {
     aiStatusQueued: "Funzionalità AI in coda per l'installazione",
     aiStatusInstalling: "Installazione della funzionalità AI in corso",
     needsAdmin: "Serve un admin",
+    insufficientMemory: "Richiede ~{requiredGb} GB RAM (host: {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Strumenti",

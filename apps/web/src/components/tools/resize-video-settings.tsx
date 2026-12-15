@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -23,12 +24,23 @@ export function ResizeVideoSettings() {
   const isCustom = preset === "custom";
   const customValid = !isCustom || width !== "" || height !== "";
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = { preset };
     if (isCustom) {
       if (width !== "") settings.width = width;
       if (height !== "") settings.height = height;
     }
+    return settings;
+  }, [preset, isCustom, width, height]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.preset === "string") setPreset(next.preset as Preset);
+    if (next.width != null) setWidth(next.width === "" ? "" : Number(next.width));
+    if (next.height != null) setHeight(next.height === "" ? "" : Number(next.height));
+  }, []);
+  useToolPresetBridge("resize-video", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

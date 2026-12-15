@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import {
   FailedScannedPdfOcrHandoff,
   ScannedPdfOcrHandoff,
 } from "@/components/common/scanned-pdf-ocr-handoff";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -106,6 +107,17 @@ export function PdfToExcelSettings() {
 
   const [settings, setSettings] = useState<TableSettings>(DEFAULTS);
 
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(next.mode === "tables" || next.mode === "text" ? { mode: next.mode } : {}),
+      ...(next.output === "xlsx" || next.output === "csv" ? { output: next.output } : {}),
+      ...(typeof next.pages === "string" ? { pages: next.pages } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("pdf-to-excel", presetSettings, applyPreset);
+
   // Pages that came back with no text at all are reported per file, so a mixed
   // batch says which pages it could not read rather than dropping them quietly.
   const scanned =
@@ -171,6 +183,17 @@ export interface PdfToExcelControlsProps {
 
 export function PdfToExcelControls({ settings: initial, onChange }: PdfToExcelControlsProps) {
   const [settings, setSettings] = useState<TableSettings>(DEFAULTS);
+
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(next.mode === "tables" || next.mode === "text" ? { mode: next.mode } : {}),
+      ...(next.output === "xlsx" || next.output === "csv" ? { output: next.output } : {}),
+      ...(typeof next.pages === "string" ? { pages: next.pages } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("pdf-to-excel", presetSettings, applyPreset);
 
   const initializedRef = useRef(false);
   useEffect(() => {

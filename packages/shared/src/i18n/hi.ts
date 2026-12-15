@@ -2681,6 +2681,9 @@ export const hi: TranslationKeys = {
       removeWatermark: "वॉटरमार्क हटाएं",
       removeWatermarkHelp: "अर्ध-पारदर्शी वॉटरमार्क डिटेक्ट करें और हटाएं",
       requiresEraser: "ऑब्जेक्ट इरेज़र बंडल आवश्यक",
+      cpuTimeWarning: "CPU पर चलने में प्रति छवि 10+ मिनट लग सकते हैं।",
+      insufficientMemory:
+        "CPU होस्ट पर लगभग {requiredGb} GB मेमोरी की आवश्यकता है; इस होस्ट में {limitGb} GB है।",
       advanced: "उन्नत",
       defringe: "डीफ्रिंज",
       outputFormat: "आउटपुट फॉर्मेट",
@@ -4844,6 +4847,19 @@ export const hi: TranslationKeys = {
     files: "फ़ाइल्स",
     toolCount: "{count} टूल",
     heading: "SnapOtter टूल्स",
+    startFromFileTitle: "फ़ाइल से शुरू करें",
+    startFromFilePrompt: "उपयुक्त टूल देखने के लिए फ़ाइलें यहाँ छोड़ें",
+    startFromFilePrivacy: "जब तक आप कोई टूल नहीं चलाते, फ़ाइलें आपके ब्राउज़र में ही रहती हैं।",
+    startFromFileBrowse: "फ़ाइलें चुनें",
+    startFromFileDropActive: "टूल खोजने के लिए फ़ाइलें छोड़ें",
+    suggestedToolsHeading: "सुझाए गए टूल ({count})",
+    intentShrink: "आकार घटाएँ",
+    intentConvert: "बदलें",
+    intentEdit: "संपादित करें",
+    intentExtract: "निकालें",
+    noToolsForFile: "अभी कोई टूल इस फ़ाइल प्रकार का समर्थन नहीं करता।",
+    noSingleToolForMixedFiles:
+      "कोई एक टूल एक साथ छोड़ी गई सभी फ़ाइलों को स्वीकार नहीं करता। एक ही प्रकार की फ़ाइलें छोड़ें या चयन सीमित करने के लिए कुछ फ़ाइलें हटाएँ।",
   },
   fullscreenGrid: {
     searchPlaceholder: "टूल्स खोजें...",
@@ -5115,6 +5131,7 @@ export const hi: TranslationKeys = {
       text: {
         systemFonts: "सिस्टम फ़ॉन्ट",
         appFonts: "ऐप फ़ॉन्ट",
+        textContent: "टेक्स्ट सामग्री",
         fontSize: "फ़ॉन्ट साइज़",
         bold: "बोल्ड",
         italic: "इटैलिक",
@@ -6683,6 +6700,7 @@ export const hi: TranslationKeys = {
     aiStatusQueued: "AI फीचर इंस्टॉलेशन के लिए कतार में है",
     aiStatusInstalling: "AI फीचर इंस्टॉल हो रहा है",
     needsAdmin: "एडमिन आवश्यक",
+    insufficientMemory: "~{requiredGb} GB RAM आवश्यक (होस्ट में {limitGb} GB है)",
   },
   appLayout: {
     mobileNavTools: "टूल्स",

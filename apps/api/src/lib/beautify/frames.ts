@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import sharp from "sharp";
+import { API_CODE_ROOT } from "../api-paths.js";
 import { DEVICE_FRAMES, SVG_FRAMES } from "./constants.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const FRAMES_DIR = join(__dirname, "../../assets/frames");
+const FRAMES_DIR = join(API_CODE_ROOT, "assets/frames");
 
 interface DeviceFrameData {
   png: Buffer;

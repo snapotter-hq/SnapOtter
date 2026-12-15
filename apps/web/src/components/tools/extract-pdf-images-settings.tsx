@@ -1,6 +1,7 @@
 import { MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format, plural } from "@/lib/format";
@@ -24,11 +25,22 @@ export function ExtractPdfImagesSettings() {
   const [minSize, setMinSize] = useState(0);
   const [imageFormat, setImageFormat] = useState<ImageFormat>("original");
 
+  const presetSettings = useMemo(
+    () => ({ pages: pages.trim() || "all", minSize, format: imageFormat }),
+    [pages, minSize, imageFormat],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.pages === "string") setPages(next.pages);
+    if (next.minSize != null) setMinSize(Number(next.minSize));
+    if (typeof next.format === "string") setImageFormat(next.format as ImageFormat);
+  }, []);
+  useToolPresetBridge("extract-pdf-images", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { pages: pages.trim() || "all", minSize, format: imageFormat };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

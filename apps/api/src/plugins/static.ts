@@ -1,14 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
+import { API_PACKAGE_ROOT } from "../lib/api-paths.js";
 
 export async function registerStatic(app: FastifyInstance, root?: string) {
-  // Resolve relative to this file's location
-  const __dirname = dirname(fileURLToPath(import.meta.url));
-  const webDistPath = root ?? resolve(__dirname, "../../../web/dist");
+  const webDistPath = root ?? resolve(API_PACKAGE_ROOT, "../web/dist");
 
   if (!existsSync(webDistPath)) {
     app.log.warn(`SPA dist not found at ${webDistPath}; skipping static file serving`);

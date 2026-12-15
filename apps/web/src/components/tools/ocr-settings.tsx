@@ -5,10 +5,11 @@ import {
   type TranslationKeys,
 } from "@snapotter/shared";
 import { Check, CheckCircle2, ChevronDown, ChevronRight, Copy, Download, Info } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -378,6 +379,23 @@ export function OcrSettings() {
   const [enhance, setEnhance] = useState(false);
   const [enhanceManuallySet, setEnhanceManuallySet] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+
+  const presetSettings = useMemo(
+    () => ({ quality, language, enhance }),
+    [quality, language, enhance],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.quality === "string") setQuality(next.quality as OcrQuality);
+      if (typeof next.language === "string") setLanguage(next.language);
+      if (next.enhance != null) {
+        setEnhanceManuallySet(true);
+        setEnhance(Boolean(next.enhance));
+      }
+    },
+    [setQuality],
+  );
+  useToolPresetBridge("ocr", presetSettings, applyPreset);
 
   // Shared across a bare panel unmount so closing the mobile settings sheet or
   // crossing the 768px breakpoint keeps the extracted text and library save

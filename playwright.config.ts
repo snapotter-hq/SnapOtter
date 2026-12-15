@@ -105,9 +105,9 @@ const SERIAL_SPECS =
 
 // Screenshot-comparison specs. Separate project because baselines are
 // platform-specific: the update-visual-baselines workflow renders both the
-// linux (ubuntu-24.04) and darwin (macos-latest) sets, darwin baselines also
-// serve local runs on macOS, and nightly.yml's e2e-visual job compares the
-// linux set nightly.
+// linux (ubuntu-24.04) and darwin (macos-latest) sets, the darwin set also
+// serves local runs on a matching macOS build, and nightly.yml's e2e-visual
+// job compares the linux set nightly.
 const VISUAL_SPECS = /gui-visual-/;
 const LEGACY_VISUAL_SPECS = /visual-regression\.spec\.ts/;
 
@@ -143,8 +143,12 @@ export default defineConfig({
     },
   },
   // Platform-suffixed baselines: update-visual-baselines.yml generates both
-  // linux (ubuntu-24.04) and darwin (macos-latest) baselines; darwin baselines
-  // also serve local runs on macOS, and linux baselines serve CI comparisons.
+  // linux (ubuntu-24.04) and darwin (macos-latest) baselines; linux baselines
+  // serve CI comparisons. The darwin set is authored on the macos-latest
+  // runner, and a local macOS build on a different point release can differ by
+  // a few pixels in a handful of shots from font and antialiasing drift
+  // (#6232). That is not a stale baseline: compare on CI, and do not refresh
+  // the committed darwin PNGs from a local machine to silence it.
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{platform}{ext}",
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,

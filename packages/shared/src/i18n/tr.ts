@@ -2950,6 +2950,9 @@ export const tr: TranslationKeys = {
       removeWatermark: "Filigranı Kaldır",
       removeWatermarkHelp: "Yarı saydam filigranları algılayıp kaldırın",
       requiresEraser: "Nesne Silici paketi gerektirir",
+      cpuTimeWarning: "CPU üzerinde çalıştırmak görsel başına 10+ dakika sürebilir.",
+      insufficientMemory:
+        "CPU ana bilgisayarında yaklaşık {requiredGb} GB bellek gerekir; bu ana bilgisayarda {limitGb} GB var.",
       advanced: "Gelişmiş",
       defringe: "Kenar Temizleme",
       outputFormat: "Çıktı Biçimi",
@@ -5125,6 +5128,19 @@ export const tr: TranslationKeys = {
     files: "Dosyalar",
     toolCount: "{count} araç",
     heading: "SnapOtter Araçları",
+    startFromFileTitle: "Bir dosyayla başla",
+    startFromFilePrompt: "Uyumlu araçları görmek için dosyaları buraya bırakın",
+    startFromFilePrivacy: "Bir araç çalıştırana kadar dosyalar tarayıcınızda kalır.",
+    startFromFileBrowse: "Dosya seç",
+    startFromFileDropActive: "Araçlarla eşleştirmek için dosyaları bırakın",
+    suggestedToolsHeading: "Önerilen araçlar ({count})",
+    intentShrink: "Küçült",
+    intentConvert: "Dönüştür",
+    intentEdit: "Düzenle",
+    intentExtract: "Çıkar",
+    noToolsForFile: "Bu dosya türünü destekleyen bir araç henüz yok.",
+    noSingleToolForMixedFiles:
+      "Bırakılan tüm dosyaları birlikte kabul eden tek bir araç yok. Aynı türde dosyalar bırakın veya seçimi daraltmak için bazı dosyaları kaldırın.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Araç ara...",
@@ -5396,6 +5412,7 @@ export const tr: TranslationKeys = {
       text: {
         systemFonts: "Sistem Yazı Tipleri",
         appFonts: "Uygulama Yazı Tipleri",
+        textContent: "Metin içeriği",
         fontSize: "Yazı tipi boyutu",
         bold: "Kalın",
         italic: "İtalik",
@@ -7002,6 +7019,7 @@ export const tr: TranslationKeys = {
     aiStatusQueued: "AI özelliği kurulum için sırada",
     aiStatusInstalling: "AI özelliği yükleniyor",
     needsAdmin: "Yönetici gerekli",
+    insufficientMemory: "~{requiredGb} GB RAM gerekir (ana bilgisayarda {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Araçlar",

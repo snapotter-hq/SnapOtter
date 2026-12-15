@@ -1,7 +1,8 @@
 import { ImageIcon, Upload } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -79,7 +80,7 @@ export function RemoveGifBackgroundSettings() {
   const hasFile = files.length > 0;
   const needsBgImage = backgroundType === "image" && !bgFile;
 
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = {
       model: QUALITY_MODEL[quality],
       outputFormat,
@@ -94,11 +95,54 @@ export function RemoveGifBackgroundSettings() {
       settings.gradientAngle = gradientAngle;
     }
     if (backgroundType === "blur") settings.blurIntensity = blurIntensity;
-    if (backgroundType === "image" && bgFile) settings._bgImageFile = bgFile;
     if (shadowEnabled) {
       settings.shadowEnabled = true;
       settings.shadowOpacity = shadowOpacity;
     }
+    return settings;
+  }, [
+    quality,
+    outputFormat,
+    backgroundType,
+    edgeRefine,
+    decontaminate,
+    backgroundColor,
+    gradientColor1,
+    gradientColor2,
+    gradientAngle,
+    blurIntensity,
+    shadowEnabled,
+    shadowOpacity,
+  ]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.model === "u2net") setQuality("fast");
+    else if (next.model === "birefnet-general-lite") setQuality("balanced");
+    else if (next.model === "birefnet-general") setQuality("best");
+    if (
+      next.outputFormat === "webp" ||
+      next.outputFormat === "apng" ||
+      next.outputFormat === "gif"
+    ) {
+      setOutputFormat(next.outputFormat);
+    }
+    if (typeof next.backgroundType === "string") {
+      setBackgroundType(next.backgroundType as BackgroundType);
+    }
+    if (typeof next.backgroundColor === "string") setBackgroundColor(next.backgroundColor);
+    if (typeof next.gradientColor1 === "string") setGradientColor1(next.gradientColor1);
+    if (typeof next.gradientColor2 === "string") setGradientColor2(next.gradientColor2);
+    if (next.gradientAngle != null) setGradientAngle(Number(next.gradientAngle));
+    if (next.blurIntensity != null) setBlurIntensity(Number(next.blurIntensity));
+    if (next.shadowEnabled != null) setShadowEnabled(Boolean(next.shadowEnabled));
+    if (next.shadowOpacity != null) setShadowOpacity(Number(next.shadowOpacity));
+    if (next.edgeRefine != null) setEdgeRefine(Number(next.edgeRefine));
+    if (next.decontaminate != null) setDecontaminate(Boolean(next.decontaminate));
+  }, []);
+  useToolPresetBridge("remove-gif-background", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    const settings: Record<string, unknown> = { ...presetSettings };
+    if (backgroundType === "image" && bgFile) settings._bgImageFile = bgFile;
     if (files.length > 1) processAllFiles(files, settings);
     else processFiles(files, settings);
   };

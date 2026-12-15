@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,10 +21,7 @@ export function SplitAudioSettings() {
   const [thresholdDb, setThresholdDb] = useState(-40);
   const [minSilenceS, setMinSilenceS] = useState(0.3);
 
-  const hasFile = files.length > 0;
-  const hasMultiple = files.length > 1;
-
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = { mode };
     if (mode === "time") settings.segmentS = segmentS;
     if (mode === "parts") settings.parts = parts;
@@ -31,6 +29,22 @@ export function SplitAudioSettings() {
       settings.thresholdDb = thresholdDb;
       settings.minSilenceS = minSilenceS;
     }
+    return settings;
+  }, [mode, segmentS, parts, thresholdDb, minSilenceS]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.mode === "string") setMode(next.mode as SplitMode);
+    if (next.segmentS != null) setSegmentS(Number(next.segmentS));
+    if (next.parts != null) setParts(Number(next.parts));
+    if (next.thresholdDb != null) setThresholdDb(Number(next.thresholdDb));
+    if (next.minSilenceS != null) setMinSilenceS(Number(next.minSilenceS));
+  }, []);
+  useToolPresetBridge("split-audio", presetSettings, applyPreset);
+
+  const hasFile = files.length > 0;
+  const hasMultiple = files.length > 1;
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

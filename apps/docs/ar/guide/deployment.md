@@ -1,7 +1,7 @@
 ---
 description: "انشر SnapOtter في بيئة الإنتاج باستخدام Docker. متطلبات العتاد، وإعداد GPU، وإعدادات الوكيل العكسي لكل من Nginx وTraefik وCloudflare."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: f026c7efe8bb
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ deploy:
 
 ### حزم الذكاء الاصطناعي بعد ترقية الصورة {#ai-bundles-after-an-image-upgrade}
 
-تعيش حزم الذكاء الاصطناعي داخل بيئة Python في `/data/ai/venv`، التي يملؤها الحاوية من الصورة عند أول تشغيل. عندما يغيّر تحديث حزم Python الأساسية في الصورة، لم يعد طابع `/opt/venv/.venv-version` (تجزئة لإصدار المفسّر و`pip freeze`) يطابق النسخة الموجودة على وحدة التخزين. عند التشغيل التالي يعيد SnapOtter بناء `/data/ai/venv` من الصورة ويصفّر `/data/ai/installed.json`، لذا تتوقف الحزم المثبّتة عن العمل حتى تعيد تثبيتها من **الإعدادات → ميزات الذكاء الاصطناعي**. إذا كانت هناك حزم مثبّتة، يطبع سجل الحاوية `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`، وهذا متوقع في تلك الإصدارات وليس فشلاً. تبقى النماذج تحت `/data/ai/models` محفوظة، ولا يحدث ذلك إلا مع تحديث يغيّر الطابع، لذا تترك معظم الترقيات حزمك في مكانها.
+تعيش حزم الذكاء الاصطناعي داخل بيئة Python في `/data/ai/venv`، التي يملؤها الحاوية من الصورة عند أول تشغيل. عندما يغيّر تحديث حزم Python الأساسية في الصورة، لم يعد طابع `/opt/venv/.venv-version` (تجزئة لإصدار المفسّر و`pip freeze`) يطابق النسخة الموجودة على وحدة التخزين. عند التشغيل التالي يعيد SnapOtter بناء `/data/ai/venv` من الصورة ويصفّر `/data/ai/installed.json`، لذا تتوقف الحزم المثبّتة عن العمل حتى تعيد تثبيتها من **الإعدادات → ميزات الذكاء الاصطناعي**. إذا كانت هناك حزم مثبّتة، يطبع سجل الحاوية `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`، وهذا متوقع في تلك الإصدارات وليس فشلاً. تبقى النماذج تحت `/data/ai/models` محفوظة، ولا يحدث ذلك إلا مع تحديث يغيّر الطابع، لذا تترك معظم الترقيات حزمك في مكانها.
 
 ## وحدات التخزين {#volumes}
 
@@ -446,6 +446,8 @@ deploy:
 | `/tmp/workspace` (التطبيق) | ملفات المعالجة المؤقتة ومخرجات المهام (تُنظَّف تلقائيًا). لا تُحفظ تحت `/data`، لذا تضيع النتائج عند استبدال الحاوية ما لم يُربط هذا المسار | موصى بها |
 | `SnapOtter-pgdata` (postgres) | دليل بيانات PostgreSQL (المستخدمون، والإعدادات، وخطوط المعالجة، والمهام) | **نعم** - فقدان البيانات من دونها |
 | `SnapOtter-redisdata` (redis) | ملف Redis للإلحاق فقط لقوائم انتظار مهام دائمة | موصى بها |
+
+إذا كنت تحتفظ بحالة الذكاء الاصطناعي بشكل منفصل بدلًا من ربط `/data` بالكامل، فاربط `/data/ai` كوحدة كاملة بدلًا من ربط `/data/ai/venv` والمجلدات المجاورة له كلًا على حدة.
 
 ### الاحتفاظ بمخرجات المهام مع `docker run` {#keeping-job-output}
 
