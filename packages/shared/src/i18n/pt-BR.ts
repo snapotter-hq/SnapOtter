@@ -5417,6 +5417,7 @@ export const ptBR: TranslationKeys = {
       text: {
         systemFonts: "Fontes do sistema",
         appFonts: "Fontes do app",
+        textContent: "Conteúdo do texto",
         fontSize: "Tamanho da fonte",
         bold: "Negrito",
         italic: "Itálico",

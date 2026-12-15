@@ -5311,6 +5311,7 @@ export const th: TranslationKeys = {
       text: {
         systemFonts: "ฟอนต์ระบบ",
         appFonts: "ฟอนต์ของแอป",
+        textContent: "เนื้อหาข้อความ",
         fontSize: "ขนาดตัวอักษร",
         bold: "ตัวหนา",
         italic: "ตัวเอียง",

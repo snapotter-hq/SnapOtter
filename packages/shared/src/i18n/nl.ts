@@ -5432,6 +5432,7 @@ export const nl: TranslationKeys = {
       text: {
         systemFonts: "Systeemlettertypen",
         appFonts: "App-lettertypen",
+        textContent: "Tekstinhoud",
         fontSize: "Lettergrootte",
         bold: "Vet",
         italic: "Cursief",

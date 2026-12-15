@@ -5444,6 +5444,7 @@ export const de: TranslationKeys = {
       text: {
         systemFonts: "Systemschriften",
         appFonts: "App-Schriften",
+        textContent: "Textinhalt",
         fontSize: "Schriftgröße",
         bold: "Fett",
         italic: "Kursiv",

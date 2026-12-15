@@ -5042,6 +5042,7 @@ export const zhTW: TranslationKeys = {
       text: {
         systemFonts: "系統字型",
         appFonts: "應用程式字型",
+        textContent: "文字內容",
         fontSize: "字型大小",
         bold: "粗體",
         italic: "斜體",

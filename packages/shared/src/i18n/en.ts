@@ -5329,6 +5329,7 @@ export const en = {
       text: {
         systemFonts: "System Fonts",
         appFonts: "App Fonts",
+        textContent: "Text content",
         fontSize: "Font size",
         bold: "Bold",
         italic: "Italic",

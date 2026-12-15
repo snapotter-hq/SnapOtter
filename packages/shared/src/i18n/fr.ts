@@ -5438,6 +5438,7 @@ export const fr: TranslationKeys = {
       text: {
         systemFonts: "Polices système",
         appFonts: "Polices de l'application",
+        textContent: "Contenu du texte",
         fontSize: "Taille de police",
         bold: "Gras",
         italic: "Italique",

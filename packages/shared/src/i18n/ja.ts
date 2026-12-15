@@ -5353,6 +5353,7 @@ export const ja: TranslationKeys = {
       text: {
         systemFonts: "システムフォント",
         appFonts: "アプリのフォント",
+        textContent: "テキスト内容",
         fontSize: "フォントサイズ",
         bold: "太字",
         italic: "斜体",

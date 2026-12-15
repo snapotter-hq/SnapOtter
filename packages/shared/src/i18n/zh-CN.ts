@@ -5042,6 +5042,7 @@ export const zhCN: TranslationKeys = {
       text: {
         systemFonts: "系统字体",
         appFonts: "应用字体",
+        textContent: "文本内容",
         fontSize: "字号",
         bold: "粗体",
         italic: "斜体",

@@ -5419,6 +5419,7 @@ export const ar: TranslationKeys = {
       text: {
         systemFonts: "خطوط النظام",
         appFonts: "خطوط التطبيق",
+        textContent: "محتوى النص",
         fontSize: "حجم الخط",
         bold: "عريض",
         italic: "مائل",

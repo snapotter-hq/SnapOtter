@@ -5322,6 +5322,7 @@ export const ko: TranslationKeys = {
       text: {
         systemFonts: "시스템 글꼴",
         appFonts: "앱 글꼴",
+        textContent: "텍스트 내용",
         fontSize: "글꼴 크기",
         bold: "굵게",
         italic: "기울임꼴",

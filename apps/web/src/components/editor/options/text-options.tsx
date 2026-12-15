@@ -248,6 +248,15 @@ export function TextOptions() {
     return obj ? (obj.attrs as TextAttrs) : null;
   }, [selectedObjectIds, objects]);
 
+  const selectedId = selectedObjectIds.length === 1 && selectedAttrs ? selectedObjectIds[0] : null;
+  const committedTextBatchRef = useRef<string | null>(null);
+  const prevSelectedIdRef = useRef<string | null>(selectedId);
+
+  if (prevSelectedIdRef.current !== selectedId) {
+    prevSelectedIdRef.current = selectedId;
+    committedTextBatchRef.current = null;
+  }
+
   const attrs = selectedAttrs ?? DEFAULT_TEXT_ATTRS;
 
   const isBold = attrs.fontStyle.includes("bold");
@@ -313,6 +322,21 @@ export function TextOptions() {
     }
   };
 
+  const handleTextChange = (nextText: string) => {
+    const current = getSelectedTextAttrs();
+    if (!current || !selectedId) return;
+    if (committedTextBatchRef.current !== selectedId) {
+      if (nextText === current.text) return;
+      useEditorStore.getState().commitHistory({ id: "editText" });
+      committedTextBatchRef.current = selectedId;
+    }
+    updateSelected({ text: nextText });
+  };
+
+  const finishTextBatch = () => {
+    committedTextBatchRef.current = null;
+  };
+
   // Curve changes are discrete edits, so each one is an undo step. The numeric
   // inputs only update (like the other text properties) to keep a drag from
   // filling the history.
@@ -346,6 +370,31 @@ export function TextOptions() {
 
   return (
     <div className="flex items-center gap-2 flex-wrap" data-testid="text-options">
+      {selectedAttrs && (
+        <>
+          <input
+            type="text"
+            data-testid="text-content-input"
+            aria-label={t.editor.options.text.textContent}
+            title={t.editor.options.text.textContent}
+            value={selectedAttrs.text}
+            onChange={(e) => handleTextChange(e.target.value)}
+            onBlur={finishTextBatch}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === "Escape") {
+                finishTextBatch();
+                e.currentTarget.blur();
+              }
+            }}
+            className={cn(
+              "h-7 w-36 rounded border border-border bg-background px-2 text-xs",
+              "focus:outline-none focus:ring-1 focus:ring-ring",
+            )}
+          />
+          <div className="h-4 w-px bg-border" />
+        </>
+      )}
+
       {/* Font family */}
       <FontDropdown
         value={attrs.fontFamily}

@@ -5412,6 +5412,7 @@ export const tr: TranslationKeys = {
       text: {
         systemFonts: "Sistem Yazı Tipleri",
         appFonts: "Uygulama Yazı Tipleri",
+        textContent: "Metin içeriği",
         fontSize: "Yazı tipi boyutu",
         bold: "Kalın",
         italic: "İtalik",

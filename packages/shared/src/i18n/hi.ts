@@ -5131,6 +5131,7 @@ export const hi: TranslationKeys = {
       text: {
         systemFonts: "सिस्टम फ़ॉन्ट",
         appFonts: "ऐप फ़ॉन्ट",
+        textContent: "टेक्स्ट सामग्री",
         fontSize: "फ़ॉन्ट साइज़",
         bold: "बोल्ड",
         italic: "इटैलिक",

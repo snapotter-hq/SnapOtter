@@ -5446,6 +5446,7 @@ export const ru: TranslationKeys = {
       text: {
         systemFonts: "Системные шрифты",
         appFonts: "Шрифты приложения",
+        textContent: "Содержимое текста",
         fontSize: "Размер шрифта",
         bold: "Полужирный",
         italic: "Курсив",
