@@ -5121,6 +5121,20 @@ export const es: TranslationKeys = {
     files: "Archivos",
     toolCount: "{count} herramientas",
     heading: "Herramientas de SnapOtter",
+    startFromFileTitle: "Empezar desde un archivo",
+    startFromFilePrompt: "Suelta archivos aquí para ver herramientas compatibles",
+    startFromFilePrivacy:
+      "Los archivos permanecen en tu navegador hasta que ejecutas una herramienta.",
+    startFromFileBrowse: "Elegir archivos",
+    startFromFileDropActive: "Suelta archivos para ver opciones",
+    suggestedToolsHeading: "Herramientas sugeridas ({count})",
+    intentShrink: "Reducir",
+    intentConvert: "Convertir",
+    intentEdit: "Editar",
+    intentExtract: "Extraer",
+    noToolsForFile: "Ninguna herramienta admite este tipo de archivo todavía.",
+    noSingleToolForMixedFiles:
+      "Ninguna herramienta única acepta todos los archivos soltados juntos. Suelta archivos de un solo tipo o quita archivos para acotar la selección.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Buscar herramientas...",

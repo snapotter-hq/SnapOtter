@@ -77,6 +77,8 @@ Emitted from `apps/web` through `track()`; properties are filtered by the `ALLOW
 | `pipeline_template_selected` | A pipeline template is picked | `template_id` |
 | `starter_job_clicked` | A tool in the first-run "Getting Started" block on the home page is opened | `tool_id` |
 | `tool_suggestion_clicked` | A next-tool chip on a finished result is clicked | `source_tool_id`, `target_tool_id` |
+| `home_file_dropped` | Files are dropped or selected on the home page start-from-a-file dropzone | `file_count`, `input_format`, `suggestion_count` |
+| `home_tool_suggestion_clicked` | A suggested tool from the home page dropzone is clicked | `tool_id`, `intent`, `file_count` |
 | `automation_prompt_shown` | The review panel offers to keep a chained tool sequence as an automation (two or more handoffs in the session) | `step_count` |
 | `automation_prompt_accepted` | The offer is accepted and the chained steps open in Automate | `step_count` |
 | `sponsor_clicked` | The sponsor link is clicked | none |
