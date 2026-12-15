@@ -1,7 +1,7 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 81e305cbe2a9
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ SnapOtter 支援 **55 種以上的輸入格式**與 **14 種輸出格式**，包
 
 ### 映像檔升級後的 AI 套件 {#ai-bundles-after-an-image-upgrade}
 
-AI 套件位於 `/data/ai/venv` 的 Python 環境內，容器會在首次啟動時從映像檔填入該環境。當更新改變映像檔的基礎 Python 套件時，`/opt/venv/.venv-version` 標記（解譯器版本與 `pip freeze` 的雜湊）將不再與磁碟區上的副本相符。下次啟動時 SnapOtter 會從映像檔重建 `/data/ai/venv` 並重設 `/data/ai/installed.json`，因此在 **設定 → AI 功能** 中重新安裝之前，已安裝的套件會停止運作。如果安裝過套件，容器日誌會輸出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`，這在那些版本中是預期行為，並非故障。`/data/ai/models` 下的模型會保留，只有改變該標記的更新才會觸發此行為，因此大多數升級不會影響你的套件。
+AI 套件位於 `/data/ai/venv` 的 Python 環境內，容器會在首次啟動時從映像檔填入該環境。當更新改變映像檔的基礎 Python 套件時，`/opt/venv/.venv-version` 標記（解譯器版本與 `pip freeze` 的雜湊）將不再與磁碟區上的副本相符。下次啟動時 SnapOtter 會從映像檔重建 `/data/ai/venv` 並重設 `/data/ai/installed.json`，因此在 **設定 → AI 功能** 中重新安裝之前，已安裝的套件會停止運作。如果安裝過套件，容器日誌會輸出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`，這在那些版本中是預期行為，並非故障。`/data/ai/models` 下的模型會保留，只有改變該標記的更新才會觸發此行為，因此大多數升級不會影響你的套件。
 
 ## 磁碟區 {#volumes}
 
@@ -446,6 +446,8 @@ AI 套件位於 `/data/ai/venv` 的 Python 環境內，容器會在首次啟動�
 | `/tmp/workspace`（app） | 暫存處理檔案與工作輸出（自動清理）。不儲存在 `/data` 底下，因此除非掛載此目錄，否則容器被替換時結果會遺失 | 建議 |
 | `SnapOtter-pgdata`（postgres） | PostgreSQL 資料目錄（使用者、設定、管線、工作） | **是** - 沒有它會遺失資料 |
 | `SnapOtter-redisdata`（redis） | 供持久工作佇列使用的 Redis append-only 檔案 | 建議 |
+
+如果您選擇單獨持久化 AI 狀態而不是掛載整個 `/data`，請整體掛載 `/data/ai`，不要單獨掛載 `/data/ai/venv` 及其同層目錄。
 
 ### 使用 `docker run` 保留工作輸出 {#keeping-job-output}
 

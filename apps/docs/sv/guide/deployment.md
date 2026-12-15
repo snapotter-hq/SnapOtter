@@ -1,7 +1,7 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 75c5768feb50
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ Se den [fullständiga formatlistan](/sv/guide/supported-formats) för detaljer o
 
 ### AI-paket efter en avbildsuppgradering {#ai-bundles-after-an-image-upgrade}
 
-AI-paket ligger i Python-miljön under `/data/ai/venv`, som containern fyller från avbilden vid första starten. När en uppdatering ändrar avbildens bas-Pythonpaket matchar inte stämpeln `/opt/venv/.venv-version` (en hash av tolkversionen och `pip freeze`) längre kopian på volymen. Vid nästa start bygger SnapOtter om `/data/ai/venv` från avbilden och nollställer `/data/ai/installed.json`, så installerade paket slutar fungera tills du installerar om dem under **Settings → AI Features**. Om paket var installerade skriver containerloggen `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, vilket är väntat i sådana utgåvor och inte ett fel. Modeller under `/data/ai/models` behålls, och bara en uppdatering som flyttar stämpeln utlöser detta, så de flesta uppgraderingar lämnar dina paket kvar.
+AI-paket ligger i Python-miljön under `/data/ai/venv`, som containern fyller från avbilden vid första starten. När en uppdatering ändrar avbildens bas-Pythonpaket matchar inte stämpeln `/opt/venv/.venv-version` (en hash av tolkversionen och `pip freeze`) längre kopian på volymen. Vid nästa start bygger SnapOtter om `/data/ai/venv` från avbilden och nollställer `/data/ai/installed.json`, så installerade paket slutar fungera tills du installerar om dem under **Settings → AI Features**. Om paket var installerade skriver containerloggen `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, vilket är väntat i sådana utgåvor och inte ett fel. Modeller under `/data/ai/models` behålls, och bara en uppdatering som flyttar stämpeln utlöser detta, så de flesta uppgraderingar lämnar dina paket kvar.
 
 ## Volymer {#volumes}
 
@@ -446,6 +446,8 @@ AI-paket ligger i Python-miljön under `/data/ai/venv`, som containern fyller fr
 | `/tmp/workspace` (app) | Temporära bearbetningsfiler och jobbutdata (rensas automatiskt). Lagras inte under `/data`, så resultaten går förlorade när containern byts ut om den här katalogen inte är monterad | Rekommenderas |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL-datakatalog (användare, inställningar, pipelines, jobb) | **Ja** - dataförlust utan den |
 | `SnapOtter-redisdata` (redis) | Redis append-only-fil för beständiga jobbköer | Rekommenderas |
+
+Om du lagrar AI-tillstånd separat i stället för att montera hela `/data` bör du montera `/data/ai` som helhet i stället för att montera `/data/ai/venv` och dess syskonkataloger var för sig.
 
 ### Behålla jobbutdata med `docker run` {#keeping-job-output}
 

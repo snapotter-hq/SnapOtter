@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
   queueMock: vi.fn(
@@ -13,6 +16,7 @@ const hoisted = vi.hoisted(() => ({
   hostUnsupportedMock: vi.fn(() => null as string | null),
   installedMock: vi.fn((_id: string) => false),
   statesMock: vi.fn(() => [] as Array<{ id: string; downloadBytes?: number | null }>),
+  aiDir: "",
   infoMock: vi.fn(),
   warnMock: vi.fn(),
 }));
@@ -23,6 +27,7 @@ vi.mock("../../../apps/api/src/lib/feature-install.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  getAiDir: () => hoisted.aiDir,
   getBundleHostUnsupportedReason: hoisted.hostUnsupportedMock,
   getFeatureStates: hoisted.statesMock,
   isFeatureInstalled: hoisted.installedMock,
@@ -32,11 +37,12 @@ vi.mock("../../../apps/api/src/lib/logger.js", () => ({
   logger: { info: hoisted.infoMock, warn: hoisted.warnMock },
 }));
 
-const { preloadBundles, projectPreloadDownloadBytes } = await import(
+const { preloadBundles, projectPreloadDownloadBytes, reinstallPendingBundles } = await import(
   "../../../apps/api/src/lib/feature-preload.js"
 );
 
 beforeEach(() => {
+  hoisted.aiDir = mkdtempSync(join(tmpdir(), "feature-preload-"));
   hoisted.queueMock.mockReset();
   hoisted.queueMock.mockResolvedValue({ bundleId: "", jobId: "job-1", queued: false });
   hoisted.ocrPreflightMock.mockReset();
@@ -49,6 +55,13 @@ beforeEach(() => {
   hoisted.installedMock.mockReturnValue(false);
   hoisted.infoMock.mockReset();
   hoisted.warnMock.mockReset();
+});
+
+afterEach(() => {
+  if (hoisted.aiDir) {
+    rmSync(hoisted.aiDir, { recursive: true, force: true });
+    hoisted.aiDir = "";
+  }
 });
 
 describe("preloadBundles", () => {
@@ -181,5 +194,57 @@ describe("projectPreloadDownloadBytes", () => {
       throw new Error("manifest unavailable");
     });
     expect(projectPreloadDownloadBytes(["ocr"])).toBeNull();
+  });
+});
+
+describe("reinstallPendingBundles (#5798)", () => {
+  it("returns [] when pending-reinstall.json does not exist", async () => {
+    await expect(reinstallPendingBundles()).resolves.toEqual([]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+  });
+
+  it("queues bundles from pending-reinstall.json and removes the marker file", async () => {
+    mkdirSync(hoisted.aiDir, { recursive: true });
+    const pendingPath = join(hoisted.aiDir, "pending-reinstall.json");
+    writeFileSync(
+      pendingPath,
+      JSON.stringify({ bundles: ["background-removal", "face-detection"] }),
+    );
+    hoisted.queueMock
+      .mockResolvedValueOnce({ bundleId: "background-removal", jobId: "job-1", queued: false })
+      .mockResolvedValueOnce({ bundleId: "face-detection", jobId: "job-2", queued: true });
+
+    const results = await reinstallPendingBundles();
+    expect(results).toEqual([
+      { bundleId: "background-removal", outcome: "started", detail: "job-1" },
+      { bundleId: "face-detection", outcome: "queued", detail: "job-2" },
+    ]);
+    expect(hoisted.queueMock).toHaveBeenNthCalledWith(1, "background-removal", null);
+    expect(hoisted.queueMock).toHaveBeenNthCalledWith(2, "face-detection", null);
+    expect(existsSync(pendingPath)).toBe(false);
+  });
+
+  it("clears corrupt pending-reinstall.json and warns instead of throwing", async () => {
+    mkdirSync(hoisted.aiDir, { recursive: true });
+    const pendingPath = join(hoisted.aiDir, "pending-reinstall.json");
+    writeFileSync(pendingPath, "{not-json");
+
+    await expect(reinstallPendingBundles()).resolves.toEqual([]);
+    expect(existsSync(pendingPath)).toBe(false);
+    expect(hoisted.warnMock).toHaveBeenCalled();
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+  });
+
+  it("retains pending-reinstall.json if queueing fails so the next boot retries", async () => {
+    mkdirSync(hoisted.aiDir, { recursive: true });
+    const pendingPath = join(hoisted.aiDir, "pending-reinstall.json");
+    writeFileSync(pendingPath, JSON.stringify({ bundles: ["background-removal"] }));
+    hoisted.queueMock.mockRejectedValueOnce(new Error("db unavailable"));
+
+    await expect(reinstallPendingBundles()).rejects.toThrow("db unavailable");
+    expect(existsSync(pendingPath)).toBe(true);
+    expect(JSON.parse(readFileSync(pendingPath, "utf-8"))).toEqual({
+      bundles: ["background-removal"],
+    });
   });
 });
