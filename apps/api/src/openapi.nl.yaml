@@ -1766,6 +1766,92 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Mockupgenerator
+      description: |
+        Plaats een ontwerp met een perspectiefvervorming op een producttemplate. Ingebouwde
+        templates (telefoons, tablets, laptops, een monitor, posters, een mok, een t-shirt) nemen één ontwerpafbeelding. Stuur met `template: "custom"` twee afbeeldingen, eerst het ontwerp en daarna je eigen templateafbeelding, en geef de vier hoeken van het printgebied op. Geeft de samengestelde afbeelding terug, plus de uitvoergrootte en de plek waar de hoeken van het ontwerp terechtkwamen.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: De ontwerpafbeelding, plus een templateafbeelding als tweede bestand in custom-modus
+                settings:
+                  type: string
+                  description: |
+                    JSON-string met opties:
+                    - `template` (string, standaard "iphone") - Een ingebouwde template-id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) of "custom"
+                    - `customCorners` (array van 4 `{x, y}`-objecten, elk 0-1) - Hoeken van het printgebied als fracties van de templateafbeelding, met de klok mee vanaf linksboven. Alleen custom-modus
+                    - `fit` (string, standaard "cover") - Hoe het ontwerp het printgebied vult: cover, contain of stretch
+                    - `backgroundType` (string, standaard "transparent") - Een van: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, standaard "#f3f4f6") - Hexkleur voor de effen achtergrond
+                    - `gradientStops` (array) - Twee of meer `{color, position}`-stops voor verloopachtergronden
+                    - `gradientAngle` (getal 0-360, standaard 135) - Hoek van het lineaire verloop
+                    - `padding` (integer 0-256, standaard 0) - Ruimte rond de mockup in pixels
+                    - `shadowPreset` (string, standaard "none") - Een van: none, subtle, medium, dramatic
+                    - `outputFormat` (string, standaard "png") - Een van: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Mockupafbeelding met uitvoergrootte en posities van de ontwerphoeken
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Pixelpositie in de uitvoer van de hoeken van het ontwerp: linksboven, rechtsboven, rechtsonder, linksonder'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Ongeldige invoer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authenticatie vereist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34655,6 +34741,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 602467d2ad01
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 13bb0254c783
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 11ac8f81f6a6
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38896,6 +38990,30 @@ x-i18n:
       provenance: machine
       outputHash: 9786d63053b6
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f8ca1b3be80
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 50ee1be5c2de
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 4b422cf0a73f
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: b5dfcbab49f8
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 8b988e747a7a
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 9786d63053b6
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 1f8ca1b3be80

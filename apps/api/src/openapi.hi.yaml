@@ -1770,6 +1770,96 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: मॉकअप जनरेटर
+      description: |
+        पर्सपेक्टिव वार्प के साथ किसी डिज़ाइन को प्रोडक्ट टेम्पलेट पर रखता है। बिल्ट-इन
+        टेम्पलेट (फ़ोन, टैबलेट, लैपटॉप, एक मॉनिटर, पोस्टर, एक मग, एक टी-शर्ट)
+        एक डिज़ाइन इमेज लेते हैं। `template: "custom"` के साथ दो इमेज भेजें: पहले डिज़ाइन
+        और फिर आपकी अपनी टेम्पलेट इमेज, और प्रिंट एरिया के
+        चारों कोने दें। संयोजित इमेज के साथ आउटपुट आकार और डिज़ाइन के कोनों की
+        स्थिति लौटाता है।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: डिज़ाइन इमेज, साथ में कस्टम मोड में दूसरी फ़ाइल के रूप में एक टेम्पलेट इमेज
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `template` (string, डिफ़ॉल्ट "iphone") - बिल्ट-इन टेम्पलेट आईडी (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) या "custom"
+                    - `customCorners` (4 `{x, y}` ऑब्जेक्ट का array, प्रत्येक 0-1) - प्रिंट एरिया के कोने, टेम्पलेट इमेज के अंशों के रूप में, ऊपर-बाएँ से घड़ी की दिशा में। केवल कस्टम मोड में
+                    - `fit` (string, डिफ़ॉल्ट "cover") - डिज़ाइन प्रिंट एरिया को कैसे भरता है: cover, contain या stretch
+                    - `backgroundType` (string, डिफ़ॉल्ट "transparent") - इनमें से एक: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, डिफ़ॉल्ट "#f3f4f6") - ठोस पृष्ठभूमि के लिए Hex रंग
+                    - `gradientStops` (array) - ग्रेडिएंट पृष्ठभूमि के लिए दो या अधिक `{color, position}` स्टॉप
+                    - `gradientAngle` (number 0-360, डिफ़ॉल्ट 135) - रैखिक ग्रेडिएंट का कोण
+                    - `padding` (integer 0-256, डिफ़ॉल्ट 0) - मॉकअप के चारों ओर पिक्सेल में जगह
+                    - `shadowPreset` (string, डिफ़ॉल्ट "none") - इनमें से एक: none, subtle, medium, dramatic
+                    - `outputFormat` (string, डिफ़ॉल्ट "png") - इनमें से एक: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: आउटपुट आकार और डिज़ाइन के कोनों की स्थिति के साथ मॉकअप इमेज
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'आउटपुट में डिज़ाइन के कोनों की पिक्सेल स्थिति: ऊपर-बाएँ, ऊपर-दाएँ, नीचे-दाएँ, नीचे-बाएँ'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34721,6 +34811,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 658f8ad4a967
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 94a2ad0daa92
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 8a55f935dadd
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38962,6 +39060,30 @@ x-i18n:
       provenance: machine
       outputHash: 793a6b875fe9
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 7b703b5e86ec
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: cfd218d4eaad
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 7dd61752cdaf
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 775068d3844e
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: c2cc14123e88

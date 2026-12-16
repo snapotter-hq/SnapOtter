@@ -1770,6 +1770,96 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Mockup-generator
+      description: |
+        Placerar en design på en produktmall med perspektivförvrängning. De inbyggda
+        mallarna (telefoner, surfplattor, bärbara datorer, en monitor, affischer, en
+        mugg, en t-shirt) tar en designbild. Med `template: "custom"` skickar du två bilder,
+        först designen och sedan din egen mallbild, och anger de fyra hörnen för
+        tryckytan. Returnerar den sammansatta bilden samt utdatastorleken och var
+        designens hörn hamnade.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Designbilden, plus en mallbild som andra fil i custom-läge
+                settings:
+                  type: string
+                  description: |
+                    JSON-sträng med alternativ:
+                    - `template` (string, standard "iphone") - Ett inbyggt mall-id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) eller "custom"
+                    - `customCorners` (array med 4 `{x, y}`-objekt, vart och ett 0-1) - Tryckytans hörn som andelar av mallbilden, medurs från övre vänstra hörnet. Endast custom-läge
+                    - `fit` (string, standard "cover") - Hur designen fyller tryckytan: cover, contain eller stretch
+                    - `backgroundType` (string, standard "transparent") - Ett av: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, standard "#f3f4f6") - Hexfärg för den enfärgade bakgrunden
+                    - `gradientStops` (array) - Två eller fler `{color, position}`-stopp för gradientbakgrunder
+                    - `gradientAngle` (number 0-360, standard 135) - Vinkel för den linjära gradienten
+                    - `padding` (integer 0-256, standard 0) - Utrymme runt mockupen i pixlar
+                    - `shadowPreset` (string, standard "none") - Ett av: none, subtle, medium, dramatic
+                    - `outputFormat` (string, standard "png") - Ett av: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Mockup-bild med utdatastorlek och positioner för designens hörn
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Designens hörnpositioner i utdatapixlar: övre vänster, övre höger, nedre höger, nedre vänster'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Ogiltig indata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentisering krävs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34720,6 +34810,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 7f9b07bce5d8
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 141bf8570bd1
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: b776331d7ce7
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38961,6 +39059,30 @@ x-i18n:
       provenance: machine
       outputHash: e570ee6409c0
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3fba9baf5f68
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: a399151c9be5
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 793f1fdcc287
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 0a51490d71dd
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 88eeda9803d5
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: e570ee6409c0
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3fba9baf5f68

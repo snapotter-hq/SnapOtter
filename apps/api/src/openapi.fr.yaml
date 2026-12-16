@@ -1770,6 +1770,96 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Générateur de maquettes
+      description: |
+        Place un design sur un modèle de produit avec une déformation en perspective. Les
+        modèles intégrés (téléphones, tablettes, ordinateurs portables, un écran, des affiches, une tasse, un t-shirt)
+        prennent une seule image de design. Avec `template: "custom"`, envoyez deux images : le design
+        d'abord, puis votre propre image de modèle, et indiquez les quatre coins de la
+        zone d'impression. Renvoie l'image composée ainsi que la taille de sortie et la position des
+        coins du design.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: L'image du design, plus une image de modèle comme second fichier en mode personnalisé
+                settings:
+                  type: string
+                  description: |
+                    Chaîne JSON avec les options :
+                    - `template` (chaîne, par défaut "iphone") - Un identifiant de modèle intégré (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) ou "custom"
+                    - `customCorners` (tableau de 4 objets `{x, y}`, chacun entre 0 et 1) - Coins de la zone d'impression sous forme de fractions de l'image du modèle, dans le sens horaire à partir du coin supérieur gauche. Mode personnalisé uniquement
+                    - `fit` (chaîne, par défaut "cover") - Façon dont le design remplit la zone d'impression : cover, contain ou stretch
+                    - `backgroundType` (chaîne, par défaut "transparent") - L'une des valeurs : transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (chaîne, par défaut "#f3f4f6") - Couleur hexadécimale du fond uni
+                    - `gradientStops` (tableau) - Deux points d'arrêt `{color, position}` ou plus pour les fonds en dégradé
+                    - `gradientAngle` (nombre 0-360, par défaut 135) - Angle du dégradé linéaire
+                    - `padding` (entier 0-256, par défaut 0) - Espace autour de la maquette en pixels
+                    - `shadowPreset` (chaîne, par défaut "none") - L'une des valeurs : none, subtle, medium, dramatic
+                    - `outputFormat` (chaîne, par défaut "png") - L'une des valeurs : png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Image de la maquette avec la taille de sortie et la position des coins du design
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Position en pixels des coins du design dans la sortie : haut gauche, haut droit, bas droit, bas gauche'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Entrée non valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34699,6 +34789,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: eb4aeb53a4c0
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 3215483ff43a
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 883592e1da1e
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38940,6 +39038,30 @@ x-i18n:
       provenance: machine
       outputHash: e1c674727e01
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 9b1387ef1f73
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 8caa674118a7
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: db3fb0ce2018
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 90dd89cb706b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 4dc1b62b6054
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0db609b24b93

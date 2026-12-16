@@ -1,9 +1,10 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 90d15d9b514d
+i18n_source_hash: 0b8bf693152d
+i18n_provenance: human
+i18n_output_hash: 25c364fac4f9
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Başlangıç {#getting-started}
@@ -143,7 +144,7 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 120 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları, Açıklama Ekle |
+| **Görsel** | 121 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları, Açıklama Ekle |
 | **Video** | 64 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
 | **Ses** | 58 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
 | **PDF ve belgeler** | 40 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Döndür, Koru, Onar |

@@ -1770,6 +1770,96 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Генератор макетов
+      description: |
+        Размещает дизайн на шаблоне продукта с перспективным искажением. Встроенные
+        шаблоны (телефоны, планшеты, ноутбуки, монитор, постеры, кружка, футболка)
+        принимают одно изображение дизайна. В режиме `template: "custom"` отправьте два
+        изображения: сначала дизайн, затем собственное изображение шаблона, и укажите
+        четыре угла области печати. Возвращает готовое изображение, размер результата
+        и положение углов дизайна.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Изображение дизайна и изображение шаблона вторым файлом в режиме custom
+                settings:
+                  type: string
+                  description: |
+                    JSON-строка с параметрами:
+                    - `template` (string, по умолчанию "iphone") - Идентификатор встроенного шаблона (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) или "custom"
+                    - `customCorners` (массив из 4 объектов `{x, y}`, каждое значение от 0 до 1) - Углы области печати в долях изображения шаблона по часовой стрелке от левого верхнего. Только режим custom
+                    - `fit` (string, по умолчанию "cover") - Как дизайн заполняет область печати: cover, contain или stretch
+                    - `backgroundType` (string, по умолчанию "transparent") - Одно из: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, по умолчанию "#f3f4f6") - Шестнадцатеричный цвет сплошного фона
+                    - `gradientStops` (array) - Две или более точек `{color, position}` для градиентных фонов
+                    - `gradientAngle` (number 0-360, по умолчанию 135) - Угол линейного градиента
+                    - `padding` (integer 0-256, по умолчанию 0) - Отступ вокруг макета в пикселях
+                    - `shadowPreset` (string, по умолчанию "none") - Одно из: none, subtle, medium, dramatic
+                    - `outputFormat` (string, по умолчанию "png") - Одно из: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Изображение макета с размером результата и положением углов дизайна
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Положение углов дизайна в пикселях результата: левый верхний, правый верхний, правый нижний, левый нижний'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Недопустимые входные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34727,6 +34817,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: fc6c6eb794c9
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 2cae8abdad57
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 933227db0dec
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38968,6 +39066,30 @@ x-i18n:
       provenance: machine
       outputHash: eb22ded67683
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: ee445b5f94f0
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: aba96e7066c1
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 7d54d9223d97
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 4954b2c4f2b0
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 13ae6c95f164
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 5541b9519f82

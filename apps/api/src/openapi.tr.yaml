@@ -1770,6 +1770,91 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Mockup oluşturucu
+      description: |
+        Bir tasarımı perspektif bükmesiyle ürün şablonuna yerleştirir. Yerleşik şablonlar (telefonlar, tabletler, dizüstü bilgisayarlar, bir monitör, posterler, bir kupa, bir tişört) tek bir tasarım görseli alır. `template: "custom"` ile iki görsel gönderin: önce tasarım, ardından kendi şablon görseliniz; ayrıca baskı alanının dört köşesini belirtin. Birleştirilmiş görseli, çıktı boyutunu ve tasarımın köşelerinin nereye düştüğünü döndürür.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Tasarım görseli; özel modda ikinci dosya olarak bir şablon görseli de gönderilir
+                settings:
+                  type: string
+                  description: |
+                    Seçenekleri içeren JSON dizesi:
+                    - `template` (string, varsayılan "iphone") - Yerleşik şablon kimliği (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) veya "custom"
+                    - `customCorners` (4 adet `{x, y}` nesnesinden oluşan array, her biri 0-1) - Baskı alanı köşeleri, şablon görselinin kesirleri olarak, sol üstten başlayarak saat yönünde. Yalnızca özel mod
+                    - `fit` (string, varsayılan "cover") - Tasarımın baskı alanını nasıl doldurduğu: cover, contain veya stretch
+                    - `backgroundType` (string, varsayılan "transparent") - Şunlardan biri: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, varsayılan "#f3f4f6") - Düz arka plan için onaltılık renk
+                    - `gradientStops` (array) - Gradyan arka planlar için iki veya daha fazla `{color, position}` durağı
+                    - `gradientAngle` (number 0-360, varsayılan 135) - Doğrusal gradyanın açısı
+                    - `padding` (integer 0-256, varsayılan 0) - Mockup çevresindeki boşluk (piksel)
+                    - `shadowPreset` (string, varsayılan "none") - Şunlardan biri: none, subtle, medium, dramatic
+                    - `outputFormat` (string, varsayılan "png") - Şunlardan biri: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Çıktı boyutu ve tasarım köşe konumlarıyla mockup görseli
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Tasarımın köşelerinin çıktıdaki piksel konumu: sol üst, sağ üst, sağ alt, sol alt'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Geçersiz girdi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulaması gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34724,6 +34809,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 06dc9d553bdb
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 32a96a6688a3
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: fe1db4f046e9
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38968,6 +39061,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 4badbc327495
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 05828d1a9f5f
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: f093473912f1
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 30097bdbe3de
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: fef65229b806
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 568e8ef43195
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine

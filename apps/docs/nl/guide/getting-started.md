@@ -1,9 +1,10 @@
 ---
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 94bb10ba4efa
+i18n_source_hash: 0b8bf693152d
+i18n_provenance: human
+i18n_output_hash: 5677978df71c
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Aan de slag {#getting-started}
@@ -143,7 +144,7 @@ pnpm dev
 
 | Modaliteit | Aantal | Voorbeeldtools |
 |----------|-------|---------------|
-| **Afbeelding** | 120 | Foto's extraheren, Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets, Afbeelding annoteren |
+| **Afbeelding** | 121 | Foto's extraheren, Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets, Afbeelding annoteren |
 | **Video** | 64 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
 | **Audio** | 58 | Knippen, Samenvoegen, Converteren, Normaliseren, Ruisonderdrukking, Transcriberen, Toonhoogte wijzigen, Fade, Ringtone-maker, formaatpresets |
 | **PDF en documenten** | 40 | Samenvoegen, Splitsen, Comprimeren, OCR, Watermerk, Redigeren, Roteren, Beveiligen, Repareren |

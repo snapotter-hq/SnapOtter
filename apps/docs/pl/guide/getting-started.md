@@ -1,9 +1,10 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 3cddad7186ea
+i18n_source_hash: 0b8bf693152d
+i18n_provenance: human
+i18n_output_hash: e7d5e0be051d
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Pierwsze kroki {#getting-started}
@@ -143,7 +144,7 @@ pnpm dev
 
 | Modalność | Liczba | Przykładowe narzędzia |
 |----------|-------|---------------|
-| **Obraz** | 120 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów, Adnotacje |
+| **Obraz** | 121 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów, Adnotacje |
 | **Wideo** | 64 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
 | **Audio** | 58 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
 | **PDF i dokumenty** | 40 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Obracanie, Zabezpieczanie, Naprawa |

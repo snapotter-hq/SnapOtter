@@ -1770,6 +1770,92 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: 목업 생성기
+      description: |
+        원근 변환으로 디자인을 제품 템플릿에 배치합니다. 기본 제공
+        템플릿(휴대폰, 태블릿, 노트북, 모니터, 포스터, 머그잔, 티셔츠)은 디자인 이미지 하나를 받습니다. `template: "custom"`에서는 이미지를 두 장 보내세요. 디자인을 먼저, 직접 만든 템플릿 이미지를 두 번째로 보내고, 인쇄 영역의 네 모서리를 지정합니다. 합성된 이미지와 함께 출력 크기와 디자인 모서리가 놓인 위치를 반환합니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 디자인 이미지, 그리고 custom 모드에서는 두 번째 파일로 템플릿 이미지
+                settings:
+                  type: string
+                  description: |
+                    옵션이 담긴 JSON 문자열:
+                    - `template` (string, 기본값 "iphone") - 기본 제공 템플릿 id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) 또는 "custom"
+                    - `customCorners` (`{x, y}` 객체 4개의 array, 각각 0-1) - 템플릿 이미지에 대한 비율로 나타낸 인쇄 영역 모서리, 왼쪽 위에서 시계 방향. custom 모드 전용
+                    - `fit` (string, 기본값 "cover") - 디자인이 인쇄 영역을 채우는 방식: cover, contain, stretch
+                    - `backgroundType` (string, 기본값 "transparent") - 다음 중 하나: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, 기본값 "#f3f4f6") - 단색 배경의 16진수 색상
+                    - `gradientStops` (array) - 그라디언트 배경용 `{color, position}` 스톱 두 개 이상
+                    - `gradientAngle` (숫자 0-360, 기본값 135) - 선형 그라디언트의 각도
+                    - `padding` (integer 0-256, 기본값 0) - 목업 주위의 여백(픽셀)
+                    - `shadowPreset` (string, 기본값 "none") - 다음 중 하나: none, subtle, medium, dramatic
+                    - `outputFormat` (string, 기본값 "png") - 다음 중 하나: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: 출력 크기와 디자인 모서리 위치를 포함한 목업 이미지
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: '출력 이미지에서 디자인 모서리의 픽셀 위치: 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34719,6 +34805,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: a779f21a8e0a
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: c59b84ea1fbe
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: a55a30876fe2
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38963,6 +39057,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: ec48f62f08f5
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 2343e962e5bc
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 8b98277f7cbb
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: e66940e3c24b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine

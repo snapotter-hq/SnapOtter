@@ -1766,6 +1766,91 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: 样机生成器
+      description: |
+        通过透视变换将设计图放置到产品模板上。内置模板（手机、平板、笔记本电脑、显示器、海报、马克杯、T 恤）接受一张设计图。使用 `template: "custom"` 时，请发送两张图片，先是设计图，再是您自己的模板图片，并给出打印区域的四个角。返回合成后的图片、输出尺寸以及设计图各角的落点。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 设计图；在自定义模式下，第二个文件为模板图片
+                settings:
+                  type: string
+                  description: |
+                    包含选项的 JSON 字符串：
+                    - `template` （string，默认 "iphone"）- 内置模板 id（iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt）或 "custom"
+                    - `customCorners` （由 4 个 `{x, y}` 对象组成的 array，每个值为 0-1）- 打印区域的角点，以模板图片的比例表示，从左上角起按顺时针排列。仅限自定义模式
+                    - `fit` （string，默认 "cover"）- 设计图如何填充打印区域：cover、contain 或 stretch
+                    - `backgroundType` （string，默认 "transparent"）- 可选值：transparent、solid、linear-gradient、radial-gradient
+                    - `backgroundColor` （string，默认 "#f3f4f6"）- 纯色背景的十六进制颜色
+                    - `gradientStops` （array）- 渐变背景的两个或更多 `{color, position}` 色标
+                    - `gradientAngle` （number 0-360，默认 135）- 线性渐变的角度
+                    - `padding` （integer 0-256，默认 0）- 样机四周的间距，单位为像素
+                    - `shadowPreset` （string，默认 "none"）- 可选值：none、subtle、medium、dramatic
+                    - `outputFormat` （string，默认 "png"）- 可选值：png、jpeg、webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: 样机图片，含输出尺寸和设计图各角的位置
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 设计图各角在输出中的像素位置：左上、右上、右下、左下
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34650,6 +34735,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 27942c618c01
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 45e99eb088e5
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 31b369e97765
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38891,6 +38984,30 @@ x-i18n:
       provenance: machine
       outputHash: 619fce373c81
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7febe43544a1
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 7b2258aa82f9
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 510d78de05e8
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: cbbedaf6604c
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 3b07a6168075
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 7febe43544a1
