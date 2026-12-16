@@ -8415,6 +8415,285 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources:
+    get:
+      operationId: listRemoteSources
+      tags:
+        - Files
+      summary: Listar fontes remotas de entrada configuradas
+      description: Retorna as fontes de armazenamento remoto configuradas pelo operador disponíveis para navegação como entradas de ferramentas. Fontes WebDAV são incluídas sempre que configuradas; fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Fontes remotas de entrada configuradas
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sources
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - type
+                        - name
+                      properties:
+                        id:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        type:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        name:
+                          type: string
+              example:
+                sources:
+                  - id: webdav
+                    type: webdav
+                    name: Nextcloud / WebDAV
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/remote-sources/{sourceId}/browse:
+    get:
+      operationId: browseRemoteSource
+      tags:
+        - Files
+      summary: Navegar por uma pasta de fonte remota de entrada
+      description: Lista subpastas e arquivos diretos em um subcaminho relativo normalizado sob a raiz da fonte remota configurada. Fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Identificador da fonte remota configurada
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          description: Caminho relativo da pasta sob a raiz da fonte configurada
+          schema:
+            type: string
+            default: ''
+          example: Photos/2026
+        - name: limit
+          in: query
+          description: Máximo de itens retornados por página (1 a 500, padrão 200)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+          example: 200
+        - name: cursor
+          in: query
+          description: Cursor de paginação retornado por uma chamada anterior
+          schema:
+            type: string
+          example: '200'
+      responses:
+        '200':
+          description: Conteúdo da pasta
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sourceId
+                  - path
+                  - entries
+                  - nextCursor
+                properties:
+                  sourceId:
+                    type: string
+                    enum:
+                      - webdav
+                      - s3
+                  path:
+                    type: string
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - path
+                        - type
+                        - size
+                        - lastModified
+                        - contentType
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - directory
+                            - file
+                        size:
+                          type: integer
+                        lastModified:
+                          type:
+                            - string
+                            - 'null'
+                        contentType:
+                          type:
+                            - string
+                            - 'null'
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+              example:
+                sourceId: webdav
+                path: Photos/2026
+                entries:
+                  - name: Raw
+                    path: Photos/2026/Raw
+                    type: directory
+                    size: 0
+                    lastModified: '2026-10-15T09:00:00.000Z'
+                    contentType: null
+                  - name: holiday.jpg
+                    path: Photos/2026/holiday.jpg
+                    type: file
+                    size: 184320
+                    lastModified: '2026-10-15T10:30:00.000Z'
+                    contentType: image/jpeg
+                nextCursor: null
+        '400':
+          description: Caminho ou parâmetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ou recurso corporativo s3_storage ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Fonte remota ou pasta não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Falha na solicitação ao armazenamento remoto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources/{sourceId}/download:
+    get:
+      operationId: downloadRemoteSourceFile
+      tags:
+        - Files
+      summary: Transmitir um arquivo de uma fonte remota de entrada
+      description: Transmite um arquivo da fonte remota configurada como anexo, limitado a MAX_UPLOAD_SIZE_MB quando definido. Fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Identificador da fonte remota configurada
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          required: true
+          description: Caminho relativo do arquivo sob a raiz da fonte configurada
+          schema:
+            type: string
+          example: Photos/2026/holiday.jpg
+      responses:
+        '200':
+          description: Bytes do arquivo remoto
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '400':
+          description: Caminho de arquivo remoto inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ou recurso corporativo s3_storage ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Fonte remota ou arquivo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: O arquivo remoto excede MAX_UPLOAD_SIZE_MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Falha na solicitação ao armazenamento remoto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -35023,6 +35302,30 @@ x-i18n:
       sourceHash: 6ecb5b2cd703
       provenance: machine
       outputHash: 4cf9ed438fca
+    paths./api/v1/remote-sources.get.summary:
+      sourceHash: 6917400db2c3
+      provenance: machine
+      outputHash: 78556ef8f124
+    paths./api/v1/remote-sources.get.description:
+      sourceHash: 741308c26a63
+      provenance: machine
+      outputHash: 8b7fd4b8b4c7
+    paths./api/v1/remote-sources/{sourceId}/browse.get.summary:
+      sourceHash: 3c93ac62b1eb
+      provenance: machine
+      outputHash: 3692975965b8
+    paths./api/v1/remote-sources/{sourceId}/browse.get.description:
+      sourceHash: '115492398772'
+      provenance: machine
+      outputHash: cf28ab5896e5
+    paths./api/v1/remote-sources/{sourceId}/download.get.summary:
+      sourceHash: 5aa23a4d20b4
+      provenance: machine
+      outputHash: 23ae90714c40
+    paths./api/v1/remote-sources/{sourceId}/download.get.description:
+      sourceHash: c4e289476053
+      provenance: machine
+      outputHash: aed4a6ecabf8
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -40831,6 +41134,94 @@ x-i18n:
       sourceHash: 6ca1b618a9b9
       provenance: machine
       outputHash: 538e498b5c8f
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/200/description:
+      sourceHash: 21531fd5a181
+      provenance: machine
+      outputHash: 56d1b1b1beb4
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/403/description:
+      sourceHash: 645b7b301e44
+      provenance: machine
+      outputHash: 55401bff279e
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: b671bae4dfb2
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/1/description:
+      sourceHash: 6d9546d5215f
+      provenance: machine
+      outputHash: f68a9bea3f70
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/2/description:
+      sourceHash: 394489beeee6
+      provenance: machine
+      outputHash: d864b2c2f214
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/3/description:
+      sourceHash: a73e89ec27d5
+      provenance: machine
+      outputHash: 32a73a825ec9
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/200/description:
+      sourceHash: 62884cd84200
+      provenance: machine
+      outputHash: 2eebfb26f3c9
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/400/description:
+      sourceHash: 03fcbc439c6e
+      provenance: machine
+      outputHash: 31a06833ea45
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 1e7d87662b8c
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/404/description:
+      sourceHash: 3f8798951bff
+      provenance: machine
+      outputHash: fb503c455893
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 9648ec5c5712
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: b671bae4dfb2
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/1/description:
+      sourceHash: 2c58499742ef
+      provenance: machine
+      outputHash: 89f6714677ee
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/200/description:
+      sourceHash: c9d34f64b3a9
+      provenance: machine
+      outputHash: 3f08feb5200f
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/400/description:
+      sourceHash: 75ee241418db
+      provenance: machine
+      outputHash: 635f058b01ad
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 1e7d87662b8c
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/404/description:
+      sourceHash: 3de69518fbfa
+      provenance: machine
+      outputHash: ab8b40d7d00e
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/413/description:
+      sourceHash: bd6d37490028
+      provenance: machine
+      outputHash: a6bb33341eb1
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 9648ec5c5712
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine

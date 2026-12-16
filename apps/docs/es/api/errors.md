@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: f6fc0a2ccf51
+i18n_output_hash: 6605f4b6979e
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos o restaurar un archivo eliminado superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
+
+## Fuentes remotas {#remote-source-codes}
+
+Las rutas de `/api/v1/remote-sources` exploran un almacén Nextcloud, WebDAV o S3 que ha configurado un administrador y descargan un archivo de él. Un archivo que supere `MAX_UPLOAD_SIZE_MB` devuelve `PAYLOAD_TOO_LARGE` con estado 413. Explorar una fuente S3 en una instancia sin la función de licencia `s3_storage` devuelve `ENTERPRISE_REQUIRED`.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | La ruta no es una ruta relativa simple dentro de la fuente, por ejemplo porque contiene `..`, una barra invertida o un carácter de control, o porque nombra un archivo donde se esperaba una carpeta. El cursor de paginación también puede estar mal formado. | Envía una ruta tomada de una respuesta de exploración, sin modificarla. |
+| `REMOTE_NOT_FOUND` | 404 | La fuente no está configurada en esta instancia, o la carpeta o el archivo no existe en ella. | Vuelve a listar las fuentes y explora de nuevo hasta el archivo. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | El almacén remoto rechazó la solicitud, rechazó las credenciales configuradas, redirigió fuera de la carpeta configurada o envió un listado que el servidor no puede leer. | Reintenta. Si sigue fallando, un administrador revisa la URL de la fuente y las credenciales en el entorno del servidor. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | El almacén remoto no respondió a tiempo. | Reintenta tras una breve espera. |
 
 ## Almacenamiento {#storage-codes}
 

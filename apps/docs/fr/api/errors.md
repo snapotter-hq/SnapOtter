@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 4dfa97a4c070
+i18n_output_hash: 35e6def71313
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers ou la restauration d'un fichier supprimé dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
 | `INVALID_STORED_NAME` | 400 | Le serveur a rejeté un nom de fichier stocké. | Téléversez à nouveau le fichier. |
+
+## Sources distantes {#remote-source-codes}
+
+Les routes `/api/v1/remote-sources` parcourent un stockage Nextcloud, WebDAV ou S3 configuré par un administrateur et en récupèrent un fichier. Un fichier de plus de `MAX_UPLOAD_SIZE_MB` renvoie `PAYLOAD_TOO_LARGE` avec le statut 413. Parcourir une source S3 sur une instance sans la fonctionnalité de licence `s3_storage` renvoie `ENTERPRISE_REQUIRED`.
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Le chemin n'est pas un simple chemin relatif sous la source, par exemple parce qu'il contient `..`, une barre oblique inverse ou un caractère de contrôle, ou qu'il désigne un fichier là où un dossier était attendu. Le curseur de pagination peut aussi être mal formé. | Envoyez un chemin issu d'une réponse de navigation, sans le modifier. |
+| `REMOTE_NOT_FOUND` | 404 | La source n'est pas configurée sur cette instance, ou le dossier ou le fichier n'y existe pas. | Listez de nouveau les sources, puis parcourez à nouveau jusqu'au fichier. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Le stockage distant a refusé la requête, rejeté les identifiants configurés, redirigé hors du dossier configuré ou envoyé un listing que le serveur ne peut pas lire. | Réessayez. Si l'erreur persiste, un administrateur vérifie l'URL de la source et les identifiants dans l'environnement du serveur. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Le stockage distant n'a pas répondu à temps. | Réessayez après une courte attente. |
 
 ## Stockage {#storage-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: db7e38a9f072
+i18n_output_hash: bd6e328fa4c1
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Opslaan in Bestanden of een verwijderd bestand herstellen zou het opslagquotum van de gebruiker overschrijden. | Verwijder bestanden, of vraag een beheerder om meer ruimte. |
 | `INVALID_STORED_NAME` | 400 | De server heeft een opgeslagen bestandsnaam afgewezen. | Upload het bestand opnieuw. |
+
+## Externe bronnen {#remote-source-codes}
+
+De routes onder `/api/v1/remote-sources` bladeren door een Nextcloud-, WebDAV- of S3-opslag die een beheerder heeft ingesteld en halen daaruit een bestand op. Een bestand groter dan `MAX_UPLOAD_SIZE_MB` geeft `PAYLOAD_TOO_LARGE` met status 413. Bladeren door een S3-bron op een instantie zonder de licentiefunctie `s3_storage` geeft `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Het pad is geen eenvoudig relatief pad onder de bron, bijvoorbeeld omdat het `..`, een backslash of een stuurteken bevat, of een bestand noemt waar een map werd verwacht. Ook de paginatiecursor kan onjuist zijn. | Stuur een pad uit een browse-antwoord, zonder het te wijzigen. |
+| `REMOTE_NOT_FOUND` | 404 | De bron is op deze instantie niet ingesteld, of de map of het bestand bestaat er niet. | Vraag de bronnen opnieuw op en blader dan opnieuw naar het bestand. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | De externe opslag weigerde het verzoek, wees de ingestelde inloggegevens af, verwees door buiten de ingestelde map of stuurde een lijst die de server niet kan lezen. | Probeer het opnieuw. Blijft het mislukken, dan controleert een beheerder de bron-URL en de inloggegevens in de serveromgeving. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | De externe opslag antwoordde niet op tijd. | Probeer het na korte tijd opnieuw. |
 
 ## Opslag {#storage-codes}
 

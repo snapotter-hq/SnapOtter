@@ -251,6 +251,33 @@ const validatedEnvSchema = z
       .default("false")
       .transform((v) => v === "true"),
     S3_PREFIX: z.string().default(""),
+    WEBDAV_SOURCE_URL: z.string().trim().default(""),
+    WEBDAV_SOURCE_USERNAME: z.string().default(""),
+    WEBDAV_SOURCE_PASSWORD: z.string().default(""),
+    WEBDAV_SOURCE_NAME: z
+      .string()
+      .trim()
+      .default("Nextcloud / WebDAV")
+      .transform((v) => v || "Nextcloud / WebDAV"),
+    S3_SOURCE_BUCKET: z.string().trim().default(""),
+    S3_SOURCE_REGION: z
+      .string()
+      .trim()
+      .default("us-east-1")
+      .transform((v) => v || "us-east-1"),
+    S3_SOURCE_ENDPOINT: z.string().trim().default(""),
+    S3_SOURCE_ACCESS_KEY_ID: z.string().default(""),
+    S3_SOURCE_SECRET_ACCESS_KEY: z.string().default(""),
+    S3_SOURCE_FORCE_PATH_STYLE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    S3_SOURCE_PREFIX: z.string().trim().default(""),
+    S3_SOURCE_NAME: z
+      .string()
+      .trim()
+      .default("S3")
+      .transform((v) => v || "S3"),
     SNAPOTTER_LICENSE_KEY: z.string().default(""),
     FILE_MAX_AGE_HOURS: z.coerce.number().default(72),
     CLEANUP_INTERVAL_MINUTES: z.coerce.number().default(60),
@@ -567,6 +594,56 @@ const validatedEnvSchema = z
           code: z.ZodIssueCode.custom,
           message: "S3_SECRET_ACCESS_KEY is required when STORAGE_MODE=s3",
           path: ["S3_SECRET_ACCESS_KEY"],
+        });
+      }
+    }
+    if (data.WEBDAV_SOURCE_URL) {
+      if (!isHttpOrHttpsUrl(data.WEBDAV_SOURCE_URL) || /[?#]/.test(data.WEBDAV_SOURCE_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "WEBDAV_SOURCE_URL must be an http(s) URL with no query string or fragment, such as https://cloud.example.com/remote.php/dav/files/alice",
+          path: ["WEBDAV_SOURCE_URL"],
+        });
+      } else {
+        const parsed = new URL(data.WEBDAV_SOURCE_URL);
+        if (parsed.username || parsed.password) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              "WEBDAV_SOURCE_URL must not contain a username or password; set WEBDAV_SOURCE_USERNAME and WEBDAV_SOURCE_PASSWORD instead",
+            path: ["WEBDAV_SOURCE_URL"],
+          });
+        }
+      }
+    }
+    if (data.WEBDAV_SOURCE_PASSWORD && !data.WEBDAV_SOURCE_USERNAME) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "WEBDAV_SOURCE_USERNAME is required when WEBDAV_SOURCE_PASSWORD is set",
+        path: ["WEBDAV_SOURCE_USERNAME"],
+      });
+    }
+    if (data.S3_SOURCE_BUCKET) {
+      if (!data.S3_SOURCE_ACCESS_KEY_ID) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_ACCESS_KEY_ID is required when S3_SOURCE_BUCKET is set",
+          path: ["S3_SOURCE_ACCESS_KEY_ID"],
+        });
+      }
+      if (!data.S3_SOURCE_SECRET_ACCESS_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_SECRET_ACCESS_KEY is required when S3_SOURCE_BUCKET is set",
+          path: ["S3_SOURCE_SECRET_ACCESS_KEY"],
+        });
+      }
+      if (data.S3_SOURCE_ENDPOINT && !isHttpOrHttpsUrl(data.S3_SOURCE_ENDPOINT)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_ENDPOINT must be an http(s) URL such as https://s3.example.com",
+          path: ["S3_SOURCE_ENDPOINT"],
         });
       }
     }

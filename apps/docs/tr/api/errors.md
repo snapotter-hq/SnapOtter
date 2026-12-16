@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 7617beb4402e
+i18n_output_hash: 268ed871f818
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Files'a kaydetmek veya silinen bir dosyayı geri yüklemek kullanıcının depolama kotasını aşacak. | Dosyaları silin veya bir yöneticiden daha fazla alan isteyin. |
 | `INVALID_STORED_NAME` | 400 | Sunucu, saklanan bir dosya adını reddetti. | Dosyayı yeniden yükleyin. |
+
+## Uzak kaynaklar {#remote-source-codes}
+
+`/api/v1/remote-sources` yolları, bir yöneticinin kurduğu Nextcloud, WebDAV veya S3 deposunda gezinir ve oradan bir dosya çeker. `MAX_UPLOAD_SIZE_MB` değerini aşan bir dosya, 413 durumuyla `PAYLOAD_TOO_LARGE` döndürür. `s3_storage` lisans özelliği olmayan bir örnekte S3 kaynağında gezinmek `ENTERPRISE_REQUIRED` döndürür.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Yol, kaynağın altında düz bir göreli yol değildir; örneğin `..`, ters eğik çizgi veya denetim karakteri içerir ya da klasör beklenen yerde bir dosyayı gösterir. Sayfalama imleci de hatalı olabilir. | Gezinme yanıtından alınan yolu değiştirmeden gönderin. |
+| `REMOTE_NOT_FOUND` | 404 | Kaynak bu örnekte yapılandırılmamış ya da klasör veya dosya içinde yok. | Kaynakları yeniden listeleyin, sonra dosyaya yeniden gidin. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Uzak depo isteği reddetti, yapılandırılmış kimlik bilgilerini kabul etmedi, yapılandırılmış klasörün dışına yönlendirdi ya da sunucunun okuyamadığı bir liste gönderdi. | Yeniden deneyin. Hata sürerse bir yönetici sunucu ortamındaki kaynak URL'sini ve kimlik bilgilerini kontrol eder. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Uzak depo zamanında yanıt vermedi. | Kısa bir süre bekleyip yeniden deneyin. |
 
 ## Depolama {#storage-codes}
 

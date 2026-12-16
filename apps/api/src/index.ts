@@ -121,6 +121,7 @@ import { registerMemeTemplates } from "./routes/meme-templates.js";
 import { registerPipelineRoutes } from "./routes/pipeline.js";
 import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerRemoteSourcesRoutes } from "./routes/remote-sources.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { registerShareRoutes } from "./routes/shares.js";
@@ -591,6 +592,9 @@ await registerBatchRoutes(app);
 
 // URL fetch routes (server-side image fetching with SSRF protection)
 await registerFetchUrlsRoute(app);
+
+// Remote input source browsing routes (WebDAV / Nextcloud and enterprise S3)
+await registerRemoteSourcesRoutes(app);
 
 // Pipeline routes (must be after tool routes so the registry is populated)
 await registerPipelineRoutes(app);

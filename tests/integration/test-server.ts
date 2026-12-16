@@ -87,6 +87,7 @@ import { registerMemeTemplates } from "../../apps/api/src/routes/meme-templates.
 import { registerPipelineRoutes } from "../../apps/api/src/routes/pipeline.js";
 import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
+import { registerRemoteSourcesRoutes } from "../../apps/api/src/routes/remote-sources.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
 import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
@@ -300,6 +301,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
 
   // URL fetch routes
   await registerFetchUrlsRoute(app);
+
+  // Remote input source browsing routes
+  await registerRemoteSourcesRoutes(app);
 
   // Pipeline routes
   await registerPipelineRoutes(app);
