@@ -7,9 +7,11 @@ import { adapter as docsAdapter } from "../../../scripts/i18n/adapters/docs-md.m
 import { hash } from "../../../scripts/i18n/lib/hash.mjs";
 import { localeCodes } from "../../../scripts/i18n/lib/shared-i18n.mjs";
 
-// #5890: ocr-pdf gained `outputFormat` (`text` or `pdf`), and `pdf` works only
-// on the Fast tier. The tool page and the OpenAPI settings bullet are kept by
-// hand in every locale, so pin the new text in each copy and keep the i18n
+// #5891: ocr-pdf gained `outputFormat` (`text` or `pdf`), and `pdf` now works
+// on every tier. Balanced and Best need an accurate OCR pack with text-layer
+// support; an older pack returns 501 FEATURE_INCOMPATIBLE with
+// ocr-pack-update-required. The tool page and the OpenAPI settings bullet are
+// kept by hand in every locale, so pin the text in each copy and keep the i18n
 // stamps current with the English source.
 
 const ROOT = process.cwd();
@@ -34,11 +36,11 @@ async function settingsDescription(locale: string): Promise<string> {
 }
 
 describe("ocr-pdf documents the outputFormat setting (#5890)", () => {
-  it.each(ALL)("has the row, the pdf example and the Fast-only note in %s", (locale: string) => {
+  it.each(ALL)("has the row, the pdf example and the every-tier note in %s", (locale: string) => {
     const lines = readPage(locale);
     const rows = lines.filter((line: string) => line.startsWith("| outputFormat |"));
     expect(rows, `${locale}: outputFormat rows`).toHaveLength(1);
-    for (const token of ['`"text"`', "`text`", "`pdf`", "`.pdf`", "`fast`"]) {
+    for (const token of ['`"text"`', "`text`", "`pdf`", "`.pdf`", "`balanced`", "`best`"]) {
       expect(rows[0], `${locale}: row ${token}`).toContain(token);
     }
 
@@ -49,10 +51,17 @@ describe("ocr-pdf documents the outputFormat setting (#5890)", () => {
     const notes = lines.filter(
       (line: string) => line.startsWith("- ") && line.includes('`outputFormat: "pdf"`'),
     );
-    expect(notes, `${locale}: Fast-only note`).toHaveLength(1);
-    for (const token of ["`fast`", "`balanced`", "`best`", "`400`", "`FEATURE_INCOMPATIBLE`"]) {
+    expect(notes, `${locale}: every-tier note`).toHaveLength(1);
+    for (const token of [
+      "`balanced`",
+      "`best`",
+      "`501`",
+      "`FEATURE_INCOMPATIBLE`",
+      "`ocr-pack-update-required`",
+    ]) {
       expect(notes[0], `${locale}: note ${token}`).toContain(token);
     }
+    expect(notes[0], `${locale}: should not mention 400`).not.toContain("`400`");
   });
 
   it.each(ALL)("has the outputFormat bullet in the %s OpenAPI spec", async (locale: string) => {
@@ -60,9 +69,19 @@ describe("ocr-pdf documents the outputFormat setting (#5890)", () => {
       .split("\n")
       .filter((line: string) => line.startsWith("- `outputFormat`"));
     expect(bullets, `${locale}: outputFormat bullets`).toHaveLength(1);
-    for (const token of ['"text"', "pdf", "fast", "400 FEATURE_INCOMPATIBLE"]) {
+    for (const token of [
+      '"text"',
+      "pdf",
+      "balanced",
+      "best",
+      "501 FEATURE_INCOMPATIBLE",
+      "ocr-pack-update-required",
+    ]) {
       expect(bullets[0], `${locale}: bullet ${token}`).toContain(token);
     }
+    expect(bullets[0], `${locale}: should not mention 400`).not.toContain(
+      "400 FEATURE_INCOMPATIBLE",
+    );
   });
 });
 

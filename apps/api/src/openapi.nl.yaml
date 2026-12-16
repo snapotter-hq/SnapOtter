@@ -18520,7 +18520,7 @@ paths:
                     - `language` (string, standaard "auto") - Een van: auto, en, de, fr, es, zh, ja, ko, ar. Koreaans en Arabisch worden niet ondersteund door fast en de verouderde tesseract-alias
                     - `pages` (string, standaard "all") - Paginaselectie, bijv. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, optioneel) - Lokaal contrast verbeteren. Fast past dit direct toe; accurate-niveaus behouden de variant alleen wanneer de gekalibreerde scoring het resultaat verbetert. Standaard true voor Best en false voor Fast/Balanced
-                    - `outputFormat` (string, standaard "text") - Een van: text, pdf. text geeft een transcriptie als platte tekst terug; pdf geeft de geselecteerde pagina's terug als doorzoekbare PDF met een onzichtbare tekstlaag. pdf werkt alleen met quality fast; balanced en best geven 400 FEATURE_INCOMPATIBLE terug. Stel quality in op fast, omdat zonder quality een nauwkeurig niveau gekozen kan worden
+                    - `outputFormat` (string, standaard "text") - Een van: text, pdf. text geeft een transcriptie als platte tekst terug; pdf geeft de geselecteerde pagina's terug als doorzoekbare PDF met een onzichtbare tekstlaag. pdf werkt met elk kwaliteitsniveau; balanced en best hebben een nauwkeurig OCR-pakket met ondersteuning voor een tekstlaag nodig, en een pakket dat vóór die ondersteuning is gebouwd geeft 501 FEATURE_INCOMPATIBLE (ocr-pack-update-required) terug
                     - `engine` (string, verouderd) - Compatibiliteitsalias: tesseract wordt fast; de verouderde paddleocr-waarde wordt balanced maar laadt PaddlePaddle niet
                 clientJobId:
                   type: string
@@ -44122,9 +44122,9 @@ x-i18n:
       provenance: machine
       outputHash: 8077835727b7
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 7306bbe22b2d
+      sourceHash: 2185d498e76a
       provenance: machine
-      outputHash: efa20bfe621d
+      outputHash: fea3f69789bd
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
