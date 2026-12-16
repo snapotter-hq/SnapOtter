@@ -8621,7 +8621,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: Pemanggil tidak memiliki files:own maupun files:all
+          description: Pemanggil tidak memiliki files:own maupun files:all, atau pustaka file dinonaktifkan pada instans ini
           content:
             application/json:
               schema:
@@ -40916,9 +40916,9 @@ x-i18n:
       provenance: machine
       outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 25eb48c403f8
+      outputHash: 3a0b5548985e
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

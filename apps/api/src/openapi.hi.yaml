@@ -8620,7 +8620,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: कॉल करने वाले के पास न files:own है, न files:all
+          description: कॉल करने वाले के पास न files:own है, न files:all, या इस इंस्टेंस पर फ़ाइल लाइब्रेरी बंद है
           content:
             application/json:
               schema:
@@ -40912,9 +40912,9 @@ x-i18n:
       provenance: machine
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 861d3058f3e2
+      outputHash: fbe65ff90a3e
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

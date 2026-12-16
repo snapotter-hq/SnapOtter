@@ -8628,7 +8628,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "403":
-          description: The caller has neither files:own nor files:all
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
           content:
             application/json:
               schema:

@@ -8621,7 +8621,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: El solicitante no tiene files:own ni files:all
+          description: El solicitante no tiene files:own ni files:all, o la biblioteca de archivos está desactivada en esta instancia
           content:
             application/json:
               schema:
@@ -40918,9 +40918,9 @@ x-i18n:
       provenance: machine
       outputHash: 36908be02d35
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: fc36e9ff6078
+      outputHash: 840db66b2ffc
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

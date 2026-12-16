@@ -8621,7 +8621,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: L'appelant n'a ni files:own ni files:all
+          description: L'appelant n'a ni files:own ni files:all, ou la bibliothèque de fichiers est désactivée sur cette instance
           content:
             application/json:
               schema:
@@ -40890,9 +40890,9 @@ x-i18n:
       provenance: machine
       outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: b8d23ea44111
+      outputHash: e06402580671
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

@@ -8617,7 +8617,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: Der Aufrufer hat weder files:own noch files:all
+          description: Der Aufrufer hat weder files:own noch files:all, oder die Dateibibliothek ist auf dieser Instanz deaktiviert
           content:
             application/json:
               schema:
@@ -40912,9 +40912,9 @@ x-i18n:
       provenance: machine
       outputHash: aebd3f1702dc
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 020066709dcb
+      outputHash: 41f75419e7fd
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

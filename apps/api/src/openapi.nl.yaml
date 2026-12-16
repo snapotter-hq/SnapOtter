@@ -8590,7 +8590,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: De aanroeper heeft files:own noch files:all
+          description: De aanroeper heeft files:own noch files:all, of de bestandsbibliotheek is uitgeschakeld op deze instantie
           content:
             application/json:
               schema:
@@ -40846,9 +40846,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f8ca1b3be80
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: ebf79c9b533f
+      outputHash: 87f4a6a94f5e
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine

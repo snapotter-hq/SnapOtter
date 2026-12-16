@@ -8620,7 +8620,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: لا يملك المستدعي files:own ولا files:all
+          description: لا يملك المستدعي files:own ولا files:all، أو أن مكتبة الملفات معطلة في هذا المثيل
           content:
             application/json:
               schema:
@@ -40918,9 +40918,9 @@ x-i18n:
       provenance: machine
       outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 53eced0ecdee
+      outputHash: e8b078da0868
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
