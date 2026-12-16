@@ -1,0 +1,821 @@
+"""Remote HTTP server wrapping the AI sidecar dispatcher (issue #189).
+
+Exposes the "ai" dispatcher profile over HTTP using Python's standard library
+so heavy ML inference can run on a separate GPU workstation while loaded
+models stay cached across requests in-process.
+
+Endpoints:
+    GET  /livez            - Minimal unauthenticated liveness check
+    GET  /v1/capabilities  - Installed AI bundles, GPU frameworks, and memory
+    POST /v1/run           - Execute an allowed AI script on staged inputs
+"""
+
+from __future__ import annotations
+
+import argparse
+import hmac
+import ipaddress
+import json
+import os
+import signal
+import socket
+import struct
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dispatcher  # noqa: E402
+import gpu  # noqa: E402
+import session_cache  # noqa: E402
+
+BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
+DEFAULT_PORT = 13590
+DEFAULT_MAX_REQUEST_BYTES = 512 * 1024 * 1024
+MAX_HEADER_BYTES = 1024 * 1024
+
+_AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
+_EXEC_LOCK = threading.Lock()
+
+# Literal allowlists ensure neither script names nor staged file extensions carry
+# request-derived taint into filesystem paths.
+_CANONICAL_AI_SCRIPTS: tuple[str, ...] = (
+    "alt_text",
+    "colorize",
+    "detect_faces",
+    "enhance_faces",
+    "face_landmarks",
+    "gif_remove_bg",
+    "inpaint",
+    "inpaint_hq",
+    "noise_removal",
+    "outpaint",
+    "red_eye_removal",
+    "remove_bg",
+    "restore",
+    "transcribe",
+    "upscale",
+)
+
+_ALLOWED_STAGE_EXTENSIONS: tuple[str, ...] = (
+    ".aac",
+    ".avi",
+    ".bin",
+    ".bmp",
+    ".flac",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".jpeg",
+    ".jpg",
+    ".json",
+    ".m4a",
+    ".mkv",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".ogg",
+    ".opus",
+    ".pdf",
+    ".png",
+    ".svg",
+    ".tif",
+    ".tiff",
+    ".txt",
+    ".wav",
+    ".webm",
+    ".webp",
+)
+
+
+def _canonical_extension(filename: str) -> str:
+    _, raw_ext = os.path.splitext(filename)
+    lowered = raw_ext.lower()
+    for allowed_ext in _ALLOWED_STAGE_EXTENSIONS:
+        if lowered == allowed_ext:
+            return allowed_ext
+    return ""
+
+
+class RemoteProtocolError(Exception):
+    """Client error mapped to an HTTP 4xx JSON response."""
+
+    def __init__(self, status: int, code: str, message: str, **extra: Any) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+        self.extra = extra
+
+
+def is_loopback_host(host: str) -> bool:
+    cleaned = (host or "").strip().lower()
+    if cleaned.startswith("[") and cleaned.endswith("]"):
+        cleaned = cleaned[1:-1]
+    if cleaned == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(cleaned).is_loopback
+    except ValueError:
+        return False
+
+
+def sanitize_filename(name: Any) -> str:
+    """Validate that a wire filename is a plain basename with no traversal."""
+    if not isinstance(name, str) or not name or len(name) > 255:
+        raise RemoteProtocolError(400, "invalid_filename", "Filename must be a non-empty basename")
+    if name in (".", "..") or "/" in name or "\\" in name or "\x00" in name:
+        raise RemoteProtocolError(
+            400, "invalid_filename", "Filename must not contain path separators or traversal"
+        )
+    if os.path.isabs(name) or os.path.basename(name) != name:
+        raise RemoteProtocolError(400, "invalid_filename", "Filename must be a plain basename")
+    if any(ord(ch) < 32 for ch in name):
+        raise RemoteProtocolError(
+            400, "invalid_filename", "Filename must not contain control characters"
+        )
+    return name
+
+
+def _ensure_within_directory(base_dir: str, candidate_path: str) -> str:
+    real_base = os.path.realpath(base_dir)
+    real_candidate = os.path.realpath(candidate_path)
+    if not real_candidate.startswith(real_base + os.sep):
+        raise RemoteProtocolError(
+            400, "invalid_filename", "Resolved file path escaped the staging directory"
+        )
+    return real_candidate
+
+
+def _read_installed_ai_bundles(installed_path: str) -> dict[str, dict[str, Any]]:
+    try:
+        with open(installed_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    raw_bundles = data.get("bundles")
+    if not isinstance(raw_bundles, dict):
+        return {}
+    result: dict[str, dict[str, Any]] = {}
+    for bundle_id, meta in raw_bundles.items():
+        if bundle_id not in _AI_BUNDLE_IDS:
+            continue
+        entry: dict[str, Any] = {}
+        if isinstance(meta, dict):
+            if isinstance(meta.get("version"), str):
+                entry["version"] = meta["version"]
+            if isinstance(meta.get("models"), list):
+                entry["models"] = [m for m in meta["models"] if isinstance(m, str)]
+        result[bundle_id] = entry
+    return result
+
+
+def _probe_host_memory() -> dict[str, int | None]:
+    total_bytes: int | None = None
+    avail_bytes: int | None = None
+
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 2 and parts[0] == "MemTotal:":
+                    total_bytes = int(parts[1]) * 1024
+                elif len(parts) >= 2 and parts[0] == "MemAvailable:":
+                    avail_bytes = int(parts[1]) * 1024
+    except (OSError, ValueError):
+        pass
+
+    if total_bytes is None:
+        try:
+            page_size = os.sysconf("SC_PAGE_SIZE")
+            phys_pages = os.sysconf("SC_PHYS_PAGES")
+            if isinstance(page_size, int) and isinstance(phys_pages, int) and page_size > 0 and phys_pages > 0:
+                total_bytes = page_size * phys_pages
+        except (AttributeError, OSError, ValueError):
+            pass
+
+    try:
+        with open("/sys/fs/cgroup/memory.max", encoding="utf-8") as f:
+            raw_max = f.read().strip()
+        if raw_max and raw_max != "max":
+            cg_max = int(raw_max)
+            if 0 < cg_max < (1 << 60):
+                if total_bytes is None or cg_max < total_bytes:
+                    total_bytes = cg_max
+                try:
+                    with open("/sys/fs/cgroup/memory.current", encoding="utf-8") as cf:
+                        cg_cur = int(cf.read().strip())
+                    cg_avail = max(0, cg_max - max(0, cg_cur))
+                    if avail_bytes is None or cg_avail < avail_bytes:
+                        avail_bytes = cg_avail
+                except (OSError, ValueError):
+                    pass
+    except (OSError, ValueError):
+        pass
+
+    if avail_bytes is None and total_bytes is not None:
+        avail_bytes = total_bytes
+
+    return {"totalBytes": total_bytes, "availableBytes": avail_bytes}
+
+
+def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
+    gpu_avail = False
+    frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
+    try:
+        gpu_avail = bool(gpu.gpu_available())
+        probed = gpu.gpu_frameworks_available()
+        if isinstance(probed, dict):
+            frameworks = {
+                "torch": bool(probed.get("torch")),
+                "onnx": bool(probed.get("onnx")),
+                "ctranslate2": bool(probed.get("ctranslate2")),
+            }
+    except Exception as exc:
+        print(
+            json.dumps({"warning": f"[remote_server] GPU detection failed: {exc}"}),
+            file=sys.stderr,
+            flush=True,
+        )
+    return gpu_avail, frameworks
+
+
+def _run_ai_script_capturing_stderr(
+    script_name: str,
+    args: list[str],
+    installed_path: str,
+    otel_headers: dict[str, str] | None = None,
+) -> tuple[str, str, int]:
+    """Run an AI dispatcher script under the process-wide execution lock."""
+    with _EXEC_LOCK:
+        read_fd, write_fd = os.pipe()
+        real_stderr_fd = os.dup(2)
+        old_sys_stderr = sys.stderr
+        os.dup2(write_fd, 2)
+        os.close(write_fd)
+        sys.stderr = os.fdopen(2, "w", closefd=False)
+
+        captured_err: list[str] = []
+
+        def _drain_stderr() -> None:
+            with os.fdopen(read_fd, "rb") as reader:
+                while True:
+                    chunk = reader.read(8192)
+                    if not chunk:
+                        break
+                    try:
+                        os.write(real_stderr_fd, chunk)
+                    except OSError:
+                        pass
+                    captured_err.append(chunk.decode("utf-8", errors="replace"))
+
+        drain_thread = threading.Thread(target=_drain_stderr, daemon=True)
+        drain_thread.start()
+
+        prev_allowed = dispatcher.ALLOWED_SCRIPTS
+        prev_installed_path = dispatcher.INSTALLED_PATH
+        stdout_output = ""
+        exit_code = 1
+        try:
+            dispatcher.ALLOWED_SCRIPTS = set(dispatcher.AI_ALLOWED_SCRIPTS)
+            dispatcher.INSTALLED_PATH = installed_path
+
+            otel_ctx = None
+            if otel_headers and dispatcher._tracer:
+                try:
+                    from opentelemetry.trace.propagation.tracecontext import (
+                        TraceContextTextMapPropagator,
+                    )
+
+                    otel_ctx = TraceContextTextMapPropagator().extract(carrier=otel_headers)
+                except Exception:
+                    otel_ctx = None
+
+            if otel_ctx and dispatcher._tracer:
+                from opentelemetry import context as otel_context
+                from opentelemetry.trace import StatusCode
+
+                token = otel_context.attach(otel_ctx)
+                span = dispatcher._tracer.start_span(f"sidecar.{script_name}", context=otel_ctx)
+                try:
+                    stdout_output, exit_code = dispatcher._run_script_main(script_name, args)
+                    if exit_code != 0:
+                        span.set_status(StatusCode.ERROR, f"exit code {exit_code}")
+                except Exception as exc:
+                    span.set_status(StatusCode.ERROR, str(exc))
+                    span.record_exception(exc)
+                    raise
+                finally:
+                    span.end()
+                    otel_context.detach(token)
+                    if dispatcher._tracer_provider:
+                        try:
+                            dispatcher._tracer_provider.force_flush()
+                        except Exception:
+                            pass
+            else:
+                stdout_output, exit_code = dispatcher._run_script_main(script_name, args)
+        except Exception as exc:
+            stdout_output = json.dumps(
+                {"success": False, "error": str(exc).strip() or type(exc).__name__}
+            )
+            exit_code = 1
+        finally:
+            dispatcher.ALLOWED_SCRIPTS = prev_allowed
+            dispatcher.INSTALLED_PATH = prev_installed_path
+            try:
+                sys.stderr.flush()
+            except OSError:
+                pass
+            os.dup2(real_stderr_fd, 2)
+            os.close(real_stderr_fd)
+            sys.stderr = old_sys_stderr
+            drain_thread.join(timeout=10)
+            dispatcher._cleanup_after_request()
+
+        return stdout_output, "".join(captured_err).strip(), exit_code
+
+
+class RemoteAiHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        handler_cls: type[BaseHTTPRequestHandler],
+        *,
+        expected_token: str,
+        max_request_bytes: int,
+        installed_path: str,
+    ) -> None:
+        host = server_address[0]
+        if ":" in host and not host.startswith("["):
+            self.address_family = socket.AF_INET6
+        self.expected_token = expected_token
+        self.max_request_bytes = max_request_bytes
+        self.installed_path = installed_path
+        super().__init__(server_address, handler_cls)
+
+
+def _read_exact(rfile: Any, count: int) -> bytes:
+    chunks: list[bytes] = []
+    remaining = count
+    while remaining > 0:
+        piece = rfile.read(min(remaining, 65536))
+        if not piece:
+            raise RemoteProtocolError(400, "truncated_body", "Request body ended prematurely")
+        chunks.append(piece)
+        remaining -= len(piece)
+    return b"".join(chunks)
+
+
+def _validate_script_name(script_name: Any) -> str:
+    if not isinstance(script_name, str) or not dispatcher._SCRIPT_NAME_RE.match(script_name):
+        raise RemoteProtocolError(
+            400,
+            "invalid_script_name",
+            f"Script name contains invalid characters: {script_name!r}",
+            success=False,
+        )
+    for canonical in _CANONICAL_AI_SCRIPTS:
+        if script_name == canonical and canonical in dispatcher.AI_ALLOWED_SCRIPTS:
+            return canonical
+    raise RemoteProtocolError(
+        400,
+        "script_not_allowed",
+        f"Script '{script_name}' is not in the allowed AI scripts list",
+        success=False,
+    )
+
+
+class RemoteAiRequestHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        # Suppress default per-request stderr access log spam (including headers/paths);
+        # structured errors and warnings go through stderr JSON lines instead.
+        return
+
+    @property
+    def _ai_server(self) -> RemoteAiHTTPServer:
+        return self.server  # type: ignore[return-value]
+
+    def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+        raw = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_binary_frame(self, header_obj: dict[str, Any], blobs: list[bytes]) -> None:
+        header_bytes = json.dumps(header_obj).encode("utf-8")
+        total_len = 4 + len(header_bytes) + sum(len(b) for b in blobs)
+        self.send_response(200)
+        self.send_header("Content-Type", BINARY_FRAME_CONTENT_TYPE)
+        self.send_header("Content-Length", str(total_len))
+        self.end_headers()
+        self.wfile.write(struct.pack(">I", len(header_bytes)))
+        self.wfile.write(header_bytes)
+        for blob in blobs:
+            self.wfile.write(blob)
+
+    def _require_auth(self) -> bool:
+        expected = self._ai_server.expected_token
+        if not expected:
+            return True
+        auth_header = self.headers.get("Authorization", "")
+        scheme, _, presented = auth_header.partition(" ")
+        if scheme != "Bearer" or not presented:
+            self._send_json(
+                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
+            )
+            return False
+        if not hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8")):
+            self._send_json(
+                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
+            )
+            return False
+        return True
+
+    def _drain_unread_body(self, remaining: int) -> None:
+        # Drain small unread payloads so HTTP clients on Windows/macOS always
+        # read our 4xx JSON response instead of seeing a TCP reset on write.
+        if 0 < remaining <= 4 * 1024 * 1024:
+            try:
+                _read_exact(self.rfile, remaining)
+            except Exception:
+                self.close_connection = True
+        elif remaining > 0:
+            self.close_connection = True
+
+    def do_GET(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path == "/livez":
+            self._send_json(200, {"status": "ok"})
+            return
+
+        if path == "/v1/capabilities":
+            if not self._require_auth():
+                return
+            bundles = _read_installed_ai_bundles(self._ai_server.installed_path)
+            gpu_avail, gpu_frameworks = _probe_gpu_status()
+            self._send_json(
+                200,
+                {
+                    "protocolVersion": 1,
+                    "profile": "ai",
+                    "bundles": bundles,
+                    "installedBundles": sorted(bundles.keys()),
+                    "allowedScripts": sorted(dispatcher.AI_ALLOWED_SCRIPTS),
+                    "gpu": gpu_avail,
+                    "gpuFrameworks": gpu_frameworks,
+                    "memory": _probe_host_memory(),
+                },
+            )
+            return
+
+        self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
+
+    def do_POST(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path != "/v1/run":
+            self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
+            return
+
+        raw_len = self.headers.get("Content-Length")
+        content_length = 0
+        if raw_len is not None:
+            try:
+                content_length = int(raw_len)
+            except ValueError:
+                content_length = -1
+
+        if not self._require_auth():
+            self._drain_unread_body(max(0, content_length))
+            return
+
+        if raw_len is None or content_length < 0:
+            self.close_connection = True
+            self._send_json(
+                400, {"error": "invalid_content_length", "message": "Valid Content-Length required"}
+            )
+            return
+
+        if content_length > self._ai_server.max_request_bytes:
+            self._drain_unread_body(content_length)
+            self._send_json(
+                413,
+                {
+                    "error": "payload_too_large",
+                    "message": f"Request exceeds {self._ai_server.max_request_bytes} byte limit",
+                },
+            )
+            return
+
+        content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if content_type != BINARY_FRAME_CONTENT_TYPE:
+            self._drain_unread_body(content_length)
+            self._send_json(
+                415,
+                {
+                    "error": "unsupported_media_type",
+                    "message": f"Expected Content-Type {BINARY_FRAME_CONTENT_TYPE}",
+                },
+            )
+            return
+
+        bytes_read = 0
+        try:
+            if content_length < 4:
+                raise RemoteProtocolError(400, "malformed_frame", "Frame shorter than header prefix")
+            prefix = _read_exact(self.rfile, 4)
+            bytes_read += 4
+            (header_len,) = struct.unpack(">I", prefix)
+            if header_len <= 0 or header_len > MAX_HEADER_BYTES or 4 + header_len > content_length:
+                raise RemoteProtocolError(400, "malformed_frame", "Invalid frame header length")
+
+            header_raw = _read_exact(self.rfile, header_len)
+            bytes_read += header_len
+            try:
+                header = json.loads(header_raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise RemoteProtocolError(400, "malformed_frame", "Invalid frame JSON") from exc
+
+            if not isinstance(header, dict):
+                raise RemoteProtocolError(400, "malformed_frame", "Frame header must be an object")
+
+            script_name = _validate_script_name(header.get("script"))
+
+            raw_args = header.get("args")
+            raw_files = header.get("files", [])
+            if not isinstance(raw_args, list) or not isinstance(raw_files, list):
+                raise RemoteProtocolError(400, "malformed_frame", "args and files must be arrays")
+
+            file_specs: list[tuple[str, str, int]] = []
+            seen_slots: set[str] = set()
+            expected_blob_bytes = 0
+            for entry in raw_files:
+                if not isinstance(entry, dict):
+                    raise RemoteProtocolError(400, "malformed_frame", "File entry must be an object")
+                slot = entry.get("slot")
+                if not isinstance(slot, str) or not dispatcher._SCRIPT_NAME_RE.match(slot):
+                    raise RemoteProtocolError(400, "malformed_frame", "Invalid file slot identifier")
+                if slot in seen_slots:
+                    raise RemoteProtocolError(400, "malformed_frame", f"Duplicate file slot: {slot}")
+                seen_slots.add(slot)
+                fname = sanitize_filename(entry.get("filename"))
+                size = entry.get("size")
+                if not isinstance(size, int) or size < 0:
+                    raise RemoteProtocolError(400, "malformed_frame", "Invalid file byte size")
+                expected_blob_bytes += size
+                file_specs.append((slot, fname, size))
+
+            if 4 + header_len + expected_blob_bytes != content_length:
+                raise RemoteProtocolError(
+                    400, "malformed_frame", "Frame file sizes do not match Content-Length"
+                )
+
+            # Validate all arg descriptors BEFORE staging any files to disk.
+            validated_args: list[dict[str, Any]] = []
+            output_slots: list[tuple[str, str]] = []
+            for item in raw_args:
+                if not isinstance(item, dict):
+                    raise RemoteProtocolError(400, "malformed_frame", "Arg entry must be an object")
+                kind = item.get("kind")
+                if kind == "literal":
+                    val = item.get("value")
+                    if not isinstance(val, str):
+                        raise RemoteProtocolError(
+                            400, "malformed_frame", "Literal arg value must be a string"
+                        )
+                    validated_args.append({"kind": "literal", "value": val})
+                elif kind == "input":
+                    slot = item.get("slot")
+                    fname = sanitize_filename(item.get("filename"))
+                    if not isinstance(slot, str) or slot not in seen_slots:
+                        raise RemoteProtocolError(
+                            400, "malformed_frame", f"Input arg references unknown slot: {slot!r}"
+                        )
+                    validated_args.append({"kind": "input", "slot": slot, "filename": fname})
+                elif kind == "output":
+                    slot = item.get("slot")
+                    fname = sanitize_filename(item.get("filename"))
+                    if not isinstance(slot, str) or not dispatcher._SCRIPT_NAME_RE.match(slot):
+                        raise RemoteProtocolError(400, "malformed_frame", "Invalid output slot")
+                    output_slots.append((slot, fname))
+                    validated_args.append({"kind": "output", "slot": slot, "filename": fname})
+                elif kind == "json_with_inputs":
+                    obj = item.get("object")
+                    rewrites = item.get("inputFields", {})
+                    if not isinstance(obj, dict) or not isinstance(rewrites, dict):
+                        raise RemoteProtocolError(
+                            400, "malformed_frame", "Invalid json_with_inputs descriptor"
+                        )
+                    for field_name, slot in rewrites.items():
+                        if not isinstance(field_name, str) or not isinstance(slot, str) or slot not in seen_slots:
+                            raise RemoteProtocolError(
+                                400, "malformed_frame", "json_with_inputs references unknown slot"
+                            )
+                    validated_args.append(
+                        {"kind": "json_with_inputs", "object": dict(obj), "inputFields": rewrites}
+                    )
+                else:
+                    raise RemoteProtocolError(400, "malformed_frame", f"Unknown arg kind: {kind!r}")
+
+            with tempfile.TemporaryDirectory(prefix="snapotter-remote-ai-") as temp_root:
+                in_root = os.path.join(temp_root, "in")
+                out_root = os.path.join(temp_root, "out")
+                os.makedirs(in_root, mode=0o700, exist_ok=True)
+                os.makedirs(out_root, mode=0o700, exist_ok=True)
+
+                staged_inputs: dict[str, str] = {}
+                for idx, (slot, fname, size) in enumerate(file_specs):
+                    safe_ext = _canonical_extension(fname)
+                    dest_path = _ensure_within_directory(
+                        in_root, os.path.join(in_root, f"input_{idx}{safe_ext}")
+                    )
+                    remaining = size
+                    with open(dest_path, "wb") as out_f:
+                        while remaining > 0:
+                            chunk = _read_exact(self.rfile, min(remaining, 65536))
+                            bytes_read += len(chunk)
+                            out_f.write(chunk)
+                            remaining -= len(chunk)
+                    staged_inputs[slot] = dest_path
+
+                script_args: list[str] = []
+                out_stem_map: dict[str, str] = {}
+                out_idx = 0
+                primary_out_slot = output_slots[0][0] if output_slots else "out_0"
+                for arg_item in validated_args:
+                    kind = arg_item["kind"]
+                    if kind == "literal":
+                        script_args.append(arg_item["value"])
+                    elif kind == "input":
+                        script_args.append(staged_inputs[arg_item["slot"]])
+                    elif kind == "output":
+                        safe_out_ext = _canonical_extension(arg_item["filename"])
+                        stage_stem = f"output_{out_idx}"
+                        out_idx += 1
+                        out_stem_map[stage_stem] = os.path.splitext(arg_item["filename"])[0]
+                        out_path = _ensure_within_directory(
+                            out_root, os.path.join(out_root, f"{stage_stem}{safe_out_ext}")
+                        )
+                        script_args.append(out_path)
+                    elif kind == "json_with_inputs":
+                        patched = dict(arg_item["object"])
+                        for field_name, slot in arg_item["inputFields"].items():
+                            patched[field_name] = staged_inputs[slot]
+                        script_args.append(json.dumps(patched))
+
+                otel_headers: dict[str, str] = {}
+                if self.headers.get("traceparent"):
+                    otel_headers["traceparent"] = self.headers["traceparent"]
+                if self.headers.get("tracestate"):
+                    otel_headers["tracestate"] = self.headers["tracestate"]
+
+                stdout_str, stderr_str, exit_code = _run_ai_script_capturing_stderr(
+                    script_name,
+                    script_args,
+                    self._ai_server.installed_path,
+                    otel_headers or None,
+                )
+
+                outputs_meta: list[dict[str, Any]] = []
+                output_blobs: list[bytes] = []
+                real_out_root = os.path.realpath(out_root)
+                for generated_name in sorted(os.listdir(real_out_root)):
+                    candidate = os.path.realpath(os.path.join(real_out_root, generated_name))
+                    if not candidate.startswith(real_out_root + os.sep):
+                        continue
+                    if os.path.islink(candidate) or not os.path.isfile(candidate):
+                        continue
+                    with open(candidate, "rb") as f:
+                        blob = f.read()
+                    gen_stem, gen_ext = os.path.splitext(generated_name)
+                    logical_stem = out_stem_map.get(gen_stem, gen_stem)
+                    wire_filename = sanitize_filename(f"{logical_stem}{gen_ext}")
+                    outputs_meta.append(
+                        {
+                            "slot": primary_out_slot,
+                            "filename": wire_filename,
+                            "size": len(blob),
+                        }
+                    )
+                    output_blobs.append(blob)
+
+            # Temp directory is already cleaned up before response bytes leave the server.
+            self._send_binary_frame(
+                {
+                    "stdout": stdout_str,
+                    "stderr": stderr_str,
+                    "exitCode": exit_code,
+                    "outputs": outputs_meta,
+                },
+                output_blobs,
+            )
+        except RemoteProtocolError as err:
+            self._drain_unread_body(max(0, content_length - bytes_read))
+            self._send_json(
+                err.status,
+                {"error": err.code, "message": err.message, **err.extra},
+            )
+
+
+def create_remote_server(
+    host: str = "127.0.0.1",
+    port: int = DEFAULT_PORT,
+    token: str | None = None,
+    max_request_bytes: int | None = None,
+    installed_path: str | None = None,
+) -> RemoteAiHTTPServer:
+    cleaned_token = (token if token is not None else os.environ.get("AI_REMOTE_TOKEN", "")).strip()
+    if not is_loopback_host(host) and not cleaned_token:
+        raise ValueError(
+            "AI_REMOTE_TOKEN must be set when binding remote_server to a non-loopback address"
+        )
+    max_bytes = (
+        max_request_bytes
+        if max_request_bytes is not None
+        else dispatcher._env_non_negative_int("AI_REMOTE_MAX_REQUEST_BYTES", DEFAULT_MAX_REQUEST_BYTES)
+    )
+    if max_bytes <= 0:
+        max_bytes = DEFAULT_MAX_REQUEST_BYTES
+
+    resolved_installed = installed_path or os.path.join(
+        os.environ.get("DATA_DIR", "/data"), "ai", "installed.json"
+    )
+    models_dir = os.path.join(os.environ.get("DATA_DIR", "/data"), "ai", "models")
+    if os.path.isdir(models_dir):
+        os.environ.setdefault("U2NET_HOME", os.path.join(models_dir, "rembg"))
+
+    return RemoteAiHTTPServer(
+        (host, port),
+        RemoteAiRequestHandler,
+        expected_token=cleaned_token,
+        max_request_bytes=max_bytes,
+        installed_path=resolved_installed,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="SnapOtter remote AI sidecar server")
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("AI_REMOTE_HOST", "127.0.0.1"),
+        help="Bind address (default: AI_REMOTE_HOST or 127.0.0.1)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("AI_REMOTE_PORT", str(DEFAULT_PORT))),
+        help=f"Bind port (default: AI_REMOTE_PORT or {DEFAULT_PORT})",
+    )
+    parsed = parser.parse_args(argv)
+
+    session_cache.start_idle_reaper()
+    dispatcher._init_tracing()
+    server = create_remote_server(host=parsed.host, port=parsed.port)
+    bound_host, bound_port = server.server_address[:2]
+    gpu_avail, gpu_frameworks = _probe_gpu_status()
+
+    print(
+        json.dumps(
+            {
+                "ready": True,
+                "host": bound_host,
+                "port": bound_port,
+                "gpu": gpu_avail,
+                "gpuFrameworks": gpu_frameworks,
+            }
+        ),
+        file=sys.stderr,
+        flush=True,
+    )
+
+    def _handle_stop(_signum: int, _frame: Any) -> None:
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _handle_stop)
+    signal.signal(signal.SIGINT, _handle_stop)
+
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        if dispatcher._tracer_provider:
+            try:
+                dispatcher._tracer_provider.shutdown()
+            except Exception:
+                pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

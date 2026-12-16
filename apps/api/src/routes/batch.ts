@@ -100,6 +100,7 @@ import {
 import { isUniqueViolation } from "../lib/pg-errors.js";
 import { resolveCanonicalToolId, resolveToolPool } from "../lib/pool.js";
 import { rateLimitMax } from "../lib/rate-limit-max.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { toStorableJson } from "../lib/storable-json.js";
@@ -412,6 +413,9 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
 
           // Settings errors take precedence over feature availability. This keeps
           // unavailable installations from masking invalid client input.
+          if (safeIsRemoteAiConfigured()) {
+            await safeRefreshRemoteAiCapabilities();
+          }
           const missingBundleId = getFirstMissingBundleForTool(toolId);
           if (missingBundleId) {
             const bundle = FEATURE_BUNDLES[missingBundleId];

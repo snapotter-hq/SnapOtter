@@ -78,6 +78,8 @@ ALLOWED_SCRIPTS = {
     "upscale",
 }
 
+AI_ALLOWED_SCRIPTS = frozenset(ALLOWED_SCRIPTS)
+
 # Strict pattern: lowercase alphanumeric and underscores only.
 # No path separators, no dots, no spaces, no special characters.
 _SCRIPT_NAME_RE = re.compile(r"^[a-z0-9_]+$")
@@ -270,8 +272,11 @@ def _run_script_main(script_name, args):
     try:
         sys.argv = ["script.py"] + args
 
-        # Load and run the script
-        script_path = os.path.join(script_dir, script_name + ".py")
+        # Load and run the script (resolve and verify containment in script_dir)
+        real_script_dir = os.path.realpath(script_dir)
+        script_path = os.path.realpath(os.path.join(real_script_dir, script_name + ".py"))
+        if not script_path.startswith(real_script_dir + os.sep):
+            raise ValueError(f"Script path escaped dispatcher directory: {script_name!r}")
 
         module_globals = {"__name__": "__main__", "__file__": script_path}
 

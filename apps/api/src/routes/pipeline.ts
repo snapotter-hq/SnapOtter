@@ -102,6 +102,7 @@ import {
 } from "../lib/ocr-pdf-ingress.js";
 import { isUniqueViolation } from "../lib/pg-errors.js";
 import { resolveToolPool } from "../lib/pool.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { isStorableJson, toStorableJson } from "../lib/storable-json.js";
@@ -893,6 +894,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
 
             // Validate settings before reporting unavailable mandatory bundles, so
             // feature state never masks malformed step input.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
@@ -1733,6 +1737,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             }
 
             // Keep the validation order identical to single-file pipelines.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];

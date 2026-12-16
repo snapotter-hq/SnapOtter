@@ -90,6 +90,7 @@ import {
   runOcrRuntimeMaintenance,
   writeBufferFully,
 } from "../lib/ocr-runtime-install.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { requirePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
 
@@ -142,7 +143,8 @@ export { readManifest };
 export function collectProtectedBundleTargets(
   manifest: Manifest,
   bundleIdToUninstall: string,
-  isInstalled: (bundleId: string) => boolean = isFeatureInstalled,
+  isInstalled: (bundleId: string) => boolean = (id) =>
+    isFeatureInstalled(id, { includeRemote: false }),
 ): { protectedFiles: Set<string>; protectedDirs: Set<string> } {
   const protectedFiles = new Set<string>();
   const protectedDirs = new Set<string>();
@@ -170,7 +172,10 @@ function refuseHostUnsupportedBundle(bundleId: string, reply: FastifyReply): boo
   // A healthy install from before the gate keeps its usual answer (already
   // installed, or skipped by a tool install): that request downloads nothing.
   // A broken one would be downloaded again, so it is refused like a new one.
-  if (isFeatureInstalled(bundleId) && (bundleId === "ocr" || !verifyBundleModels(bundleId))) {
+  if (
+    isFeatureInstalled(bundleId, { includeRemote: false }) &&
+    (bundleId === "ocr" || !verifyBundleModels(bundleId))
+  ) {
     return false;
   }
   const reason = getBundleHostUnsupportedReason(bundleId);
@@ -291,6 +296,12 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
   app.get("/api/v1/features", async (request: FastifyRequest, reply: FastifyReply) => {
     const user = requireAuth(request, reply);
     if (!user) return reply;
+
+    if (safeIsRemoteAiConfigured()) {
+      await safeRefreshRemoteAiCapabilities({
+        timeoutMs: Math.min(env.AI_REMOTE_CONNECT_TIMEOUT_MS, 1_500),
+      });
+    }
 
     // The upscale panel warns before the run that a large photo will be
     // reduced on a CPU host (#5036). Null means a GPU may run it uncapped;
@@ -431,7 +442,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
         return reply.status(404).send({ error: `Unknown bundle: ${bundleId}` });
       }
 
-      if (bundleId !== "ocr" && !isFeatureInstalled(bundleId)) {
+      if (bundleId !== "ocr" && !isFeatureInstalled(bundleId, { includeRemote: false })) {
         return reply.status(409).send({ error: `Bundle "${bundleId}" is not installed` });
       }
 
