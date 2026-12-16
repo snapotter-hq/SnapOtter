@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: bf1c7ce1d3c5
+i18n_output_hash: 8f6c5c1d78d8
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `text-overlay` | Накладення тексту | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Композиція зображень | `x`, `y`, `opacity`, `blend` - другий файл накладається зверху |
 | `meme-generator` | Генератор мемів | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Підтримує режим шаблону (тіло JSON з `templateId`) або режим власного зображення (multipart з файлом). |
+| `annotate` | Анотування | Необов'язковий другий файл `file` (прозорий шар PNG) або декларативні `annotations` (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Утиліти {#utilities}
 

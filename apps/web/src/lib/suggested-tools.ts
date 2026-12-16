@@ -14,6 +14,8 @@ const TOOL_SUGGESTIONS: Record<string, string[]> = {
   "watermark-text": ["compress", "convert"],
   "watermark-image": ["compress", "convert"],
   "text-overlay": ["compress", "convert"],
+  annotate: ["beautify", "compress", "convert", "resize"],
+  beautify: ["annotate", "compress", "convert", "resize"],
   colorize: ["adjust-colors", "image-enhancement", "upscale", "compress"],
   "restore-photo": ["colorize", "upscale", "image-enhancement", "adjust-colors"],
   sharpening: ["adjust-colors", "compress", "convert", "resize"],

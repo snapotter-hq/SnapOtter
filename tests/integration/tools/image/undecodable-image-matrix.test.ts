@@ -51,6 +51,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "vectorize",
   "image-dpi",
   "signature-for-forms",
+  "annotate",
 ] as const;
 
 // Non-preset image tools in TOOLS that are NOT in FACTORY_SINGLE_IMAGE_TOOLS:

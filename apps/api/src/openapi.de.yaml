@@ -4946,6 +4946,77 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/annotate:
+    post:
+      operationId: annotateImage
+      tags:
+        - Image
+      summary: Bild kommentieren
+      description: Kommentieren Sie ein Bild mit einer optionalen transparenten PNG-Überlagerung oder deklarativen Pfeilen, Formen, Texten und Weichzeichnerbereichen.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Quellbilddatei, optional gefolgt von einer transparenten PNG-Überlagerungsdatei
+                settings:
+                  type: string
+                  description: |-
+                    JSON-Zeichenkette mit Optionen:
+                    - `annotations` (Array, Standard []) - Deklarative Anmerkungen (arrow, rect, ellipse, line, text, blur) mit Koordinaten, Farbe, strokeWidth, fontSize, Deckkraft und blurSigma
+                    - `format` (Zeichenkette, Standard "auto") - Eines von: auto, png, jpeg, jpg, webp, avif, tiff
+                    - `quality` (Ganzzahl 1-100, Standard 95) - Ausgabekomprimierungsqualität für verlustbehaftete Formate
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Vom Client vergebene Job-ID für die SSE-Fortschrittsverfolgung
+            example:
+              file:
+                - photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Kommentiertes Bild
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Ungültige Eingabe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/meme-templates:
     get:
       operationId: listMemeTemplates
@@ -34954,6 +35025,14 @@ x-i18n:
       sourceHash: 7aa04984be62
       provenance: machine
       outputHash: '930651030166'
+    paths./api/v1/tools/image/annotate.post.summary:
+      sourceHash: bbd05ba3041f
+      provenance: human
+      outputHash: 2f34c8a71b66
+    paths./api/v1/tools/image/annotate.post.description:
+      sourceHash: b4c07313e27a
+      provenance: human
+      outputHash: 2cb94e94d6e6
     paths./api/v1/meme-templates.get.summary:
       sourceHash: fd3392277306
       provenance: machine
@@ -39982,6 +40061,30 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 6ae58fc99dfc
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 26e163577fcf
+      provenance: human
+      outputHash: c940364b4504
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8d6956ef47e2
+      provenance: human
+      outputHash: 85f6de74ba4d
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: human
+      outputHash: 9cb13ec6950f
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/200/description:
+      sourceHash: b2fcee11131d
+      provenance: human
+      outputHash: 357a4b751c38
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 5933f12cbf78
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: aebd3f1702dc
     ptr:/paths/~1api~1v1~1meme-templates/get/responses/200/description:
       sourceHash: 47680e12ef60
       provenance: machine

@@ -4926,6 +4926,77 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/annotate:
+    post:
+      operationId: annotateImage
+      tags:
+        - Image
+      summary: 图片标注
+      description: 使用可选透明 PNG 叠加层或声明式箭头、形状、文字与模糊项为图片添加标注。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 源图片文件，可选附加一个透明 PNG 叠加图层
+                settings:
+                  type: string
+                  description: |-
+                    包含选项的 JSON 字符串：
+                    - `annotations`（数组，默认 []）- 声明式标注项（arrow、rect、ellipse、line、text、blur），含坐标、颜色、strokeWidth、fontSize、不透明度与 blurSigma
+                    - `format`（字符串，默认 "auto"）- 可选值：auto、png、jpeg、jpg、webp、avif、tiff
+                    - `quality`（整数 1-100，默认 95）- 有损格式的输出压缩质量
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 客户端提供的任务 ID，用于 SSE 进度跟踪
+            example:
+              file:
+                - photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 已标注的图片
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 输入无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身份验证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/meme-templates:
     get:
       operationId: listMemeTemplates
@@ -34883,6 +34954,14 @@ x-i18n:
       sourceHash: 7aa04984be62
       provenance: machine
       outputHash: c4f577ed4c3c
+    paths./api/v1/tools/image/annotate.post.summary:
+      sourceHash: bbd05ba3041f
+      provenance: human
+      outputHash: 46176bcd6fde
+    paths./api/v1/tools/image/annotate.post.description:
+      sourceHash: b4c07313e27a
+      provenance: human
+      outputHash: de9c82336590
     paths./api/v1/meme-templates.get.summary:
       sourceHash: fd3392277306
       provenance: machine
@@ -39911,6 +39990,30 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ae173945fb80
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 26e163577fcf
+      provenance: human
+      outputHash: aca10018334e
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8d6956ef47e2
+      provenance: human
+      outputHash: 50fb5f2de9c3
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: human
+      outputHash: a6e89c20dc2f
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/200/description:
+      sourceHash: b2fcee11131d
+      provenance: human
+      outputHash: fff756e70a86
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 619fce373c81
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: 7febe43544a1
     ptr:/paths/~1api~1v1~1meme-templates/get/responses/200/description:
       sourceHash: 47680e12ef60
       provenance: machine

@@ -18,6 +18,7 @@ export type DisplayMode =
   | "interactive-sign"
   | "interactive-text"
   | "interactive-split"
+  | "interactive-annotate"
   | "no-dropzone"
   | "custom-results"
   | "media-player"
@@ -46,6 +47,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "text-overlay": "interactive-text",
   compose: "before-after",
   "meme-generator": "no-dropzone",
+  annotate: "interactive-annotate",
 
   // Utilities
   info: "no-comparison",

@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: 08d2b3a41294
+i18n_output_hash: 9deac15cb5b8
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `text-overlay` | Metin Yer Paylaşımı | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Görüntü Kompozisyonu | `x`, `y`, `opacity`, `blend` - ikinci dosya üstte katmanlanır |
 | `meme-generator` | Meme Oluşturucu | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Şablon modunu (`templateId` içeren JSON gövdesi) veya özel görüntü modunu (dosya içeren multipart) destekler. |
+| `annotate` | Açıklama Ekle | İsteğe bağlı ikinci saydam PNG `file` katmanı veya bildirimsel `annotations` (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Yardımcı Programlar {#utilities}
 

@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: 13c39552b399
+i18n_output_hash: 76921f3f66ef
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `text-overlay` | 텍스트 오버레이 | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | 이미지 합성 | `x`, `y`, `opacity`, `blend` - 두 번째 파일이 위에 레이어링됩니다 |
 | `meme-generator` | 밈 생성기 | `templateId`, `textLayout`(top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes`([{id, text}]), `fontFamily`(anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. 템플릿 모드(`templateId`를 담은 JSON 본문) 또는 커스텀 이미지 모드(파일을 담은 멀티파트)를 지원합니다. |
+| `annotate` | 주석 추가 | 투명 PNG 오버레이 `file`(선택적 두 번째 파일) 또는 선언형 `annotations`(`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format`(auto/png/jpeg/webp/avif/tiff), `quality`(1-100) |
 
 ### 유틸리티 {#utilities}
 

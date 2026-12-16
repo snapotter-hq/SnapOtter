@@ -7,6 +7,7 @@ import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../..
 import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
 import { registerAltText } from "./alt-text.js";
+import { registerAnnotate } from "./annotate.js";
 import { registerAspectPad } from "./aspect-pad.js";
 import { registerAspectRatioCalculator } from "./aspect-ratio-calculator.js";
 import { registerAudioChannels } from "./audio-channels.js";
@@ -241,6 +242,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "text-overlay", register: registerTextOverlay },
   { id: "compose", register: registerCompose },
   { id: "meme-generator", register: registerMemeGenerator },
+  { id: "annotate", register: registerAnnotate },
 
   // Utilities
   { id: "info", register: registerInfo },

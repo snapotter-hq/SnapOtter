@@ -172,6 +172,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   "watermark-text": "edit",
   "watermark-image": "edit",
   "text-overlay": "edit",
+  annotate: "edit",
   "remove-gif-background": "edit",
   "background-replace": "edit",
   "blur-background": "edit",
