@@ -45,6 +45,7 @@ let adminToken: string;
 let userToken: string;
 let root: string;
 let pipelineId: string;
+let userPipelineId: string;
 const originalRoot = env.WATCH_FOLDERS_ROOT;
 
 function auth(token: string) {
@@ -96,6 +97,15 @@ beforeAll(async () => {
   });
   expect(saved.statusCode).toBe(201);
   pipelineId = JSON.parse(saved.body).id;
+
+  const userSaved = await testApp.app.inject({
+    method: "POST",
+    url: "/api/v1/pipeline/save",
+    headers: auth(userToken),
+    payload: { name: "user shrink", steps: [{ toolId: "resize", settings: { width: 50 } }] },
+  });
+  expect(userSaved.statusCode).toBe(201);
+  userPipelineId = JSON.parse(userSaved.body).id;
 });
 
 afterAll(async () => {
@@ -161,7 +171,9 @@ describe("schedule routes (#180)", () => {
       payload: { enabled: false },
     });
     expect(JSON.parse(paused.body).schedule).toMatchObject({ enabled: false, nextRunAt: null });
-    expect(await getQueue("system").getJobScheduler(schedulerIdFor(schedule.id))).toBeFalsy();
+    // BullMQ answers a removed scheduler with an empty record, not undefined.
+    const removed = await getQueue("system").getJobScheduler(schedulerIdFor(schedule.id));
+    expect(removed?.pattern ?? null).toBeNull();
 
     const del = await testApp.app.inject({
       method: "DELETE",
@@ -194,7 +206,9 @@ describe("schedule routes (#180)", () => {
     }
 
     // The admin holds pipelines:all, so another user's schedule is reachable.
-    const userOwn = JSON.parse((await createSchedule(userToken)).body).schedule;
+    const userOwn = JSON.parse(
+      (await createSchedule(userToken, { pipelineId: userPipelineId })).body,
+    ).schedule;
     const adminDelete = await testApp.app.inject({
       method: "DELETE",
       url: `/api/v1/schedules/${userOwn.id}`,
@@ -227,7 +241,7 @@ describe("schedule routes (#180)", () => {
       { inputDir: "team-a", outputDir: "elsewhere/out" },
       { inputDir: "elsewhere/in", outputDir: "team-a/out/deeper" },
     ]) {
-      const res = await createSchedule(userToken, overrides);
+      const res = await createSchedule(userToken, { pipelineId: userPipelineId, ...overrides });
       expect(res.statusCode, JSON.stringify(overrides)).toBe(400);
       expect(JSON.parse(res.body).code).toBe("WATCH_FOLDERS_OVERLAP");
     }
@@ -590,8 +604,8 @@ describe("migration 0019: scheduled_pipelines (#180)", () => {
     await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS });
 
     await pool.query(
-      `INSERT INTO scheduled_pipelines (id, user_id, pipeline_id, name, cron_expression, input_dir, output_dir)
-       VALUES ('s1', 'u1', 'p1', 'n', '0 2 * * *', 'in', 'out')`,
+      `INSERT INTO scheduled_pipelines (id, user_id, pipeline_id, name, cron_expression, input_dir, output_dir, created_at)
+       VALUES ('s1', 'u1', 'p1', 'n', '0 2 * * *', 'in', 'out', now())`,
     );
     const { rows } = await pool.query(
       "SELECT timezone, processed_action, enabled, last_run_status, last_run_processed_count, processed_files FROM scheduled_pipelines",
