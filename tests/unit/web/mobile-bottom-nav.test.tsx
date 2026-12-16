@@ -48,9 +48,18 @@ describe("MobileBottomNav", () => {
     // Navigation links (i18n keys render their English values)
     expect(screen.getByText("Tools")).toBeDefined();
     expect(screen.getByText("Automate")).toBeDefined();
-    expect(screen.getByText("Editor")).toBeDefined();
     expect(screen.getByText("Files")).toBeDefined();
     expect(screen.getByText("Settings")).toBeDefined();
+  });
+
+  it("omits the desktop-only editor link (#6309)", () => {
+    renderNav(() => {});
+
+    const links = document.querySelectorAll("a");
+    const hrefs = Array.from(links).map((a) => a.getAttribute("href"));
+
+    expect(screen.queryByText("Editor")).toBeNull();
+    expect(hrefs).not.toContain("/editor");
   });
 
   it("renders as a nav element with fixed positioning", () => {
@@ -71,8 +80,8 @@ describe("MobileBottomNav", () => {
 
     expect(hrefs).toContain("/");
     expect(hrefs).toContain("/automate");
-    expect(hrefs).toContain("/editor");
     expect(hrefs).toContain("/files");
+    expect(hrefs).not.toContain("/editor");
   });
 
   it("settings button calls onSettingsClick when clicked", () => {
@@ -93,17 +102,9 @@ describe("MobileBottomNav", () => {
 
   it("renders an svg icon for each navigation item", () => {
     renderNav(() => {});
-    // All five items (Tools, Automate, Editor, Files, Settings) render inline
-    // SVG icons. The Editor icon used to be a CSS-masked <span> that rendered
-    // as nothing when its mask asset failed to load; it is now an inline SVG
-    // like the rest, so it always draws.
+    // All four items (Tools, Automate, Files, Settings) render inline SVG icons.
     const svgs = document.querySelectorAll("nav svg");
-    expect(svgs.length).toBe(5);
-
-    const editorLink = Array.from(document.querySelectorAll("a")).find(
-      (a) => a.getAttribute("href") === "/editor",
-    );
-    expect(editorLink?.querySelector("svg")).not.toBeNull();
+    expect(svgs.length).toBe(4);
   });
 
   it("hides Files and Settings on a restricted no-login role (#778)", () => {
