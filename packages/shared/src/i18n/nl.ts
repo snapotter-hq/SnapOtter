@@ -6596,6 +6596,7 @@ export const nl: TranslationKeys = {
     loadFailed: "Je bestanden laden mislukt.",
     selectFilePrompt: "Selecteer een bestand om details te bekijken",
     openFile: "Bestand openen",
+    openInEditor: "Openen in editor",
     selectFile: "Bestand selecteren",
     openInPipeline: "Openen in pipeline",
     dropFilesHere: "Sleep bestanden hierheen",
@@ -6619,6 +6620,8 @@ export const nl: TranslationKeys = {
     details: {
       previewFailedRetry: "Voorbeeld genereren mislukt. Probeer het opnieuw.",
       loadFailed: "Dit bestand kon niet worden geladen.",
+      openInEditorFailed:
+        "Het bestand kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
     },
   },
   dropzone: {

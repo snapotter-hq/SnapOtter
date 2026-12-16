@@ -8628,7 +8628,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "403":
-          description: The caller has neither files:own nor files:all
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
           content:
             application/json:
               schema:
@@ -10380,7 +10380,7 @@ paths:
       description: |
         Returns the stored status of a job without holding a connection open. Poll it after a 202 response, or use it as a fallback when the progress stream drops.
 
-        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present.
+        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present. For a canceled batch that packaged finished files, the progress stream closes with a terminal `completed` frame carrying that partial ZIP as `result`, so read `status` here rather than from the stream when you need to tell cancellation from completion.
 
         Access follows the progress stream: the job's owner, a user with `files:all`, or a user with `features:manage` for a feature-install job. Any other caller gets 404.
       parameters:
@@ -10432,6 +10432,10 @@ paths:
       description: >
         Server-Sent Events stream for tracking long-running jobs. Sends single-file,
         batch, and heartbeat frames, and closes immediately after a terminal job event.
+        A canceled batch that packaged finished files closes the stream with a terminal
+        `completed` frame carrying the partial ZIP as `result`; trust the download URL in
+        `result` and check `GET /api/v1/jobs/{jobId}` rather than reading cancellation from
+        the stream `status`.
       parameters:
         - name: jobId
           in: path
@@ -12011,8 +12015,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number >= 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after startS)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number >= 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after startS). Used when mode is "range"
+                    - `cutStartS` (number >= 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number >= 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
                     - `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe
             example:
               file: photo.png
@@ -14111,8 +14118,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number, min 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after start)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number, min 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after start). Used when mode is "range"
+                    - `cutStartS` (number, min 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number, min 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18548,6 +18558,7 @@ paths:
                     - `subject` (string, optional, max 500) - Document subject
                     - `keywords` (string, optional, max 500) - Document keywords
                     - `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.
+                    - `removeAttachments` (boolean, optional) - Also remove embedded files from the PDF. Requires stripAll to be true.
             example:
               file: photo.png
               settings: '{}'
@@ -18884,6 +18895,7 @@ paths:
                   description: |
                     JSON string with options:
                     - `pretty` (boolean, default true) - Pretty-print JSON output with indentation
+                    - `typed` (boolean, default false) - Coerce numeric, boolean, and empty CSV cells to JSON numbers, booleans, and null when converting CSV to JSON. Leading-zero numbers, exponent forms, and integers outside the safe range stay text.
             example:
               file: photo.png
               settings: '{}'
@@ -30274,7 +30286,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to MP3 input file (.aiff)
+                  description: AIFF to MP3 input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30349,7 +30361,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to WAV input file (.aiff)
+                  description: AIFF to WAV input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30424,7 +30436,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to FLAC input file (.aiff)
+                  description: AIFF to FLAC input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30499,7 +30511,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to OGG input file (.aiff)
+                  description: AIFF to OGG input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30574,7 +30586,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to M4A input file (.aiff)
+                  description: AIFF to M4A input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |

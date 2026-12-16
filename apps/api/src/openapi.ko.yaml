@@ -8620,7 +8620,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: 호출자에게 files:own 권한도 files:all 권한도 없음
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
           content:
             application/json:
               schema:
@@ -10387,7 +10387,7 @@ paths:
       description: |
         연결을 열어 두지 않고 작업의 저장된 상태를 반환합니다. 202 응답 후에 폴링하거나, 진행 스트림이 끊기면 대체 수단으로 사용하세요.
 
-        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요.
+        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요. 완료된 파일을 패키징한 취소된 배치의 경우, 진행 스트림은 해당 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 닫히므로 취소와 완료를 구분해야 할 때는 스트림이 아니라 여기에서 `status`를 확인하세요.
 
         접근 권한은 진행 스트림과 같습니다. 작업 소유자, `files:all` 권한이 있는 사용자, 또는 기능 설치 작업의 경우 `features:manage` 권한이 있는 사용자가 조회할 수 있습니다. 그 외 호출자에게는 404가 반환됩니다.
       parameters:
@@ -10436,7 +10436,8 @@ paths:
       tags:
         - System
       summary: 작업 진행 상황(SSE)
-      description: 장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다.
+      description: |
+        장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다. 완료된 파일을 패키징한 취소된 배치는 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 스트림을 닫습니다. `result`의 다운로드 URL을 신뢰하고, 스트림의 `status`에서 취소 여부를 읽는 대신 `GET /api/v1/jobs/{jobId}`를 확인하세요.
       parameters:
         - name: jobId
           in: path
@@ -12026,8 +12027,11 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `startS` (숫자 >= 0, 기본값 0) - 시작 시간(초)
-                    - `endS` (숫자, 필수) - 끝 시간(초, startS보다 커야 함)
+                    - `mode` (문자열, 기본값 "range") - range, ends 중 하나입니다. "range"는 startS부터 endS까지 유지하고, "ends"는 앞에서 cutStartS, 뒤에서 cutEndS를 제거하며, 감지된 길이를 기준으로 계산합니다
+                    - `startS` (숫자 >= 0, 기본값 0) - 시작 시간(초). mode가 "range"일 때 사용합니다
+                    - `endS` (숫자, mode가 "range"일 때 필수) - 끝 시간(초, startS보다 커야 함). mode가 "range"일 때 사용합니다
+                    - `cutStartS` (숫자 >= 0, 기본값 0) - 앞에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다
+                    - `cutEndS` (숫자 >= 0, 기본값 0) - 뒤에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다. cutStartS와 cutEndS 중 하나 이상은 0보다 커야 합니다
                     - `precise` (불리언, 기본값 false) - 다음 키프레임부터 복사하는 대신 전체 구간을 다시 인코딩해 시작과 끝 프레임을 정확히 자르기
             example:
               file: photo.png
@@ -14095,8 +14099,11 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `startS` (숫자, 최소 0, 기본값 0) - 시작 시간(초)
-                    - `endS` (숫자, 필수) - 끝 시간(초, 시작보다 커야 함)
+                    - `mode` (문자열, 기본값 "range") - range, ends 중 하나입니다. "range"는 startS부터 endS까지 유지하고, "ends"는 앞에서 cutStartS, 뒤에서 cutEndS를 제거하며, 감지된 길이를 기준으로 계산합니다
+                    - `startS` (숫자, 최소 0, 기본값 0) - 시작 시간(초). mode가 "range"일 때 사용합니다
+                    - `endS` (숫자, mode가 "range"일 때 필수) - 끝 시간(초, 시작보다 커야 함). mode가 "range"일 때 사용합니다
+                    - `cutStartS` (숫자, 최소 0, 기본값 0) - 앞에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다
+                    - `cutEndS` (숫자, 최소 0, 기본값 0) - 뒤에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다. cutStartS와 cutEndS 중 하나 이상은 0보다 커야 합니다
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18470,6 +18477,7 @@ paths:
                     - `subject` (문자열, 선택, 최대 500) - 문서 주제
                     - `keywords` (문자열, 선택, 최대 500) - 문서 키워드
                     - `stripAll` (불리언, 선택) - 위 필드를 쓰기 전에 Info 사전 전체(날짜, Creator, Producer, 사용자 지정 키)와 XMP 스트림을 제거합니다. XMP를 제거하면 PDF/A 준수가 깨집니다.
+                    - `removeAttachments` (불리언, 선택) - PDF에 포함된 파일도 제거합니다. stripAll이 true여야 합니다.
             example:
               file: photo.png
               settings: '{}'
@@ -18802,6 +18810,7 @@ paths:
                   description: |
                     옵션이 담긴 JSON 문자열:
                     - `pretty` (불리언, 기본값 true) - 들여쓰기를 적용해 JSON 출력을 보기 좋게 정렬
+                    - `typed` (불리언, 기본값 false) - CSV를 JSON으로 변환할 때 숫자, 불리언, 빈 셀을 JSON 숫자, 불리언, null로 변환합니다. 앞에 0이 붙은 숫자, 지수 표기, 안전 범위를 벗어난 정수는 텍스트로 유지됩니다.
             example:
               file: photo.png
               settings: '{}'
@@ -30046,7 +30055,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 MP3로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 MP3로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30120,7 +30129,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 WAV로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 WAV로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30194,7 +30203,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 FLAC로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 FLAC로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30268,7 +30277,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 OGG로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 OGG로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30342,7 +30351,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 M4A로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 M4A로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -35269,17 +35278,17 @@ x-i18n:
       provenance: machine
       outputHash: 4dd1558f304f
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 7eabb7df9e54
+      outputHash: 9ba3a70ca052
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 239dc3a96683
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: eab032311532
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 853e77b432e6
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -40901,9 +40910,9 @@ x-i18n:
       provenance: machine
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 1baf097803dd
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -41977,9 +41986,9 @@ x-i18n:
       provenance: machine
       outputHash: 17fd224bba8f
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 6e26976b95a3
+      outputHash: 98efa2cb7071
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42657,9 +42666,9 @@ x-i18n:
       provenance: machine
       outputHash: 65f8acd50400
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 475a37cae4d3
+      outputHash: 6f3bcb93274c
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44137,9 +44146,9 @@ x-i18n:
       provenance: machine
       outputHash: 612434be3282
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: a91b409b0039
+      outputHash: e40522ecbf72
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44265,9 +44274,9 @@ x-i18n:
       provenance: machine
       outputHash: 879eff5c6d88
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: c74f688e2b4b
+      outputHash: 090b7e4b6b21
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48365,9 +48374,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 3e19842f945d
+      outputHash: 777bb45acedc
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48393,9 +48402,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 528066f952d1
+      outputHash: 1452529c07fe
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48421,9 +48430,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: ea8d5574d241
+      outputHash: 0d52ff222f8c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48449,9 +48458,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 25e11cec6deb
+      outputHash: 7b73c275e160
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48477,9 +48486,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: 8c2fce5e2a9f
+      outputHash: ab08767919c4
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine

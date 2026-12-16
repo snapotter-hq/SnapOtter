@@ -8589,7 +8589,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: 呼叫端既沒有 files:own 也沒有 files:all
+          description: 呼叫端既沒有 files:own 也沒有 files:all，或者此執行個體已停用檔案庫
           content:
             application/json:
               schema:
@@ -10354,7 +10354,7 @@ paths:
       description: |
         回傳工作的已儲存狀態，不會保持連線開啟。收到 202 回應後可輪詢此端點，或在進度串流中斷時作為備援。
 
-        `status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。`completed`、`failed` 與 `canceled` 為終止狀態。已取消的工作仍可能帶有部分 `result`（例如已完成檔案的 ZIP），因此只要 `result` 存在，就應讀取它。
+        `status` 為 `queued`、`processing`、`completed`、`failed` 或 `canceled` 其中之一。`completed`、`failed` 與 `canceled` 為終止狀態。已取消的工作仍可能帶有部分 `result`（例如已完成檔案的 ZIP），因此只要 `result` 存在，就應讀取它。對於已封裝已完成檔案的已取消批次工作，進度串流會以攜帶該部分 ZIP（作為 `result`）的終止 `completed` 訊框關閉，因此需要區分取消與完成時，請在此處讀取 `status`，而非從串流讀取。
 
         存取權限與進度串流相同：工作擁有者、具有 `files:all` 的使用者，或具有 `features:manage` 的使用者（用於功能套件安裝工作）。其他呼叫者會收到 404。
       parameters:
@@ -10403,7 +10403,8 @@ paths:
       tags:
         - System
       summary: 工作進度（SSE）
-      description: 用於追蹤長時間執行工作的 Server-Sent Events 串流。它會傳送單一檔案、批次和 heartbeat 框架，並在工作的最終事件後立即關閉。
+      description: |
+        用於追蹤長時間執行工作的 Server-Sent Events 串流。它會傳送單一檔案、批次和 heartbeat 框架，並在工作的最終事件後立即關閉。已封裝已完成檔案的已取消批次工作會以攜帶部分 ZIP（作為 `result`）的終止 `completed` 訊框關閉串流；請信任 `result` 中的下載 URL，並查看 `GET /api/v1/jobs/{jobId}`，而非從串流的 `status` 判斷是否已取消。
       parameters:
         - name: jobId
           in: path
@@ -11974,8 +11975,11 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `startS`（number >= 0，預設 0）- 起始時間（秒）
-                    - `endS`（number，必填）- 結束時間（秒，必須晚於 startS）
+                    - `mode` （string，預設 "range"）- range、ends 之一。"range" 保留 startS 到 endS；"ends" 從開頭裁掉 cutStartS、從結尾裁掉 cutEndS，並根據探查到的時長解析
+                    - `startS` （number >= 0，預設 0）- 起始時間（秒）。用於 mode 為 "range" 時
+                    - `endS` （number，mode 為 "range" 時必填）- 結束時間（秒，必須晚於 startS）。用於 mode 為 "range" 時
+                    - `cutStartS` （number >= 0，預設 0）- 從開頭裁掉的秒數。用於 mode 為 "ends" 時
+                    - `cutEndS` （number >= 0，預設 0）- 從結尾裁掉的秒數。用於 mode 為 "ends" 時；cutStartS 或 cutEndS 至少有一項必須大於 0
                     - `precise`（boolean，預設 false）- 重新編碼整個區間以取得精確的起訖影格，而非從下一個關鍵影格開始複製
             example:
               file: photo.png
@@ -14040,8 +14044,11 @@ paths:
                   type: string
                   description: |
                     選項的 JSON 字串：
-                    - `startS`（number，最小 0，預設 0）- 起始時間（秒）
-                    - `endS`（number，必填）- 結束時間（秒，必須晚於起始時間）
+                    - `mode` （string，預設 "range"）- range、ends 之一。"range" 保留 startS 到 endS；"ends" 從開頭裁掉 cutStartS、從結尾裁掉 cutEndS，並根據探查到的時長解析
+                    - `startS` （number，最小 0，預設 0）- 起始時間（秒）。用於 mode 為 "range" 時
+                    - `endS` （number，mode 為 "range" 時必填）- 結束時間（秒，必須晚於起始時間）。用於 mode 為 "range" 時
+                    - `cutStartS` （number，最小 0，預設 0）- 從開頭裁掉的秒數。用於 mode 為 "ends" 時
+                    - `cutEndS` （number，最小 0，預設 0）- 從結尾裁掉的秒數。用於 mode 為 "ends" 時；cutStartS 或 cutEndS 至少有一項必須大於 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18405,6 +18412,7 @@ paths:
                     - `subject`（string，選填，最多 500）- 文件主旨
                     - `keywords`（string，選填，最多 500）- 文件關鍵字
                     - `stripAll`（boolean，選填）- 在寫入上述欄位之前，移除整個 Info 字典（日期、Creator、Producer、自訂鍵）和 XMP 串流。移除 XMP 會破壞 PDF/A 相容性。
+                    - `removeAttachments` （boolean，選填）- 同時移除 PDF 中的內嵌檔案。要求 stripAll 為 true。
             example:
               file: photo.png
               settings: '{}'
@@ -18737,6 +18745,7 @@ paths:
                   description: |
                     選項的 JSON 字串：
                     - `pretty`（boolean，預設 true）- 輸出 JSON 時以縮排格式化
+                    - `typed` （boolean，預設 false）- 將 CSV 轉換為 JSON 時，把數字、布林值與空儲存格轉換為 JSON 數字、布林值與 null。前導零數字、指數形式以及超出安全範圍的整數保持為文字。
             example:
               file: photo.png
               settings: '{}'
@@ -29966,7 +29975,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF 轉 MP3 的輸入檔（.aiff）
+                  description: AIFF 轉 MP3 的輸入檔（.aiff, .aif）
                 settings:
                   type: string
                   description: |
@@ -30040,7 +30049,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF 轉 WAV 的輸入檔（.aiff）
+                  description: AIFF 轉 WAV 的輸入檔（.aiff, .aif）
                 settings:
                   type: string
                   description: |
@@ -30114,7 +30123,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF 轉 FLAC 的輸入檔（.aiff）
+                  description: AIFF 轉 FLAC 的輸入檔（.aiff, .aif）
                 settings:
                   type: string
                   description: |
@@ -30188,7 +30197,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF 轉 OGG 的輸入檔（.aiff）
+                  description: AIFF 轉 OGG 的輸入檔（.aiff, .aif）
                 settings:
                   type: string
                   description: |
@@ -30262,7 +30271,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF 轉 M4A 的輸入檔（.aiff）
+                  description: AIFF 轉 M4A 的輸入檔（.aiff, .aif）
                 settings:
                   type: string
                   description: |
@@ -35187,17 +35196,17 @@ x-i18n:
       provenance: machine
       outputHash: 963ea598813b
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: bf1a179d7842
+      outputHash: bdd9dfac2721
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 127e63366e6e
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 96e965eba064
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: ca5362f81471
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -40819,9 +40828,9 @@ x-i18n:
       provenance: machine
       outputHash: 6a06a757cbea
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: a9898db65e8c
+      outputHash: f7dc10be6987
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -41895,9 +41904,9 @@ x-i18n:
       provenance: machine
       outputHash: a8bd3c97ee8d
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 625a34846c76
+      outputHash: 125a8a8e8077
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42575,9 +42584,9 @@ x-i18n:
       provenance: machine
       outputHash: d7c1ca8c15dc
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 2a1a7ffb43a7
+      outputHash: a6719894d857
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44055,9 +44064,9 @@ x-i18n:
       provenance: machine
       outputHash: c7ce8550550e
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: 3e95e8546dbe
+      outputHash: 494df527cff7
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44183,9 +44192,9 @@ x-i18n:
       provenance: machine
       outputHash: f1e765f600c6
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: c98d494d9f8d
+      outputHash: 9b85d5dbf0ad
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48283,9 +48292,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 698bc44d489a
+      outputHash: 34356342ae59
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48311,9 +48320,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 817ddd10e43f
+      outputHash: 4932cd62b28c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48339,9 +48348,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: de059941c26c
+      outputHash: b1c6564f30c1
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48367,9 +48376,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 6bfe0f26ae55
+      outputHash: 4bc86e3307bb
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48395,9 +48404,9 @@ x-i18n:
       provenance: machine
       outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: e4ab64c3f34b
+      outputHash: 768579c2bd81
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine

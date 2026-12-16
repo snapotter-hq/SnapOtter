@@ -2,7 +2,7 @@
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 1215b6130142
+i18n_output_hash: 825e16e46980
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ Jeder Aufruf gibt `202` mit einer `jobId` und einem `queued`-Flag zurück: `fals
 
 Zwei Dinge sollten Sie erwarten. Das Bundle `ocr` führt eine Host-Kompatibilitätsprüfung durch und lehnt Hosts unterhalb seines signierten Minimums ab, sodass es fehlschlagen kann, während die anderen sieben erfolgreich sind (siehe [Genaue OCR-Laufzeitinstallation](#accurate-ocr-runtime-installation)). Und `POST /api/v1/admin/features/reset` gibt `409` zurück, solange eine Installation läuft, sodass ein teilweise abgeschlossener Lauf beendet werden muss oder der Container neu gestartet werden muss, bevor die Umgebung geleert werden kann.
 
-`AI_PRELOAD_BUNDLES` in der App-Container-Umgebung reiht dieselben Installationen beim Start ein, und `snapotter-features preload --bundles all` führt sie einmal in einem laufenden Container aus, beides ohne Admin-Schlüssel (siehe [KI-Tools](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` in der App-Container-Umgebung reiht dieselben Installationen beim Start ein, und `snapotter-features preload --bundles all` führt sie einmal in einem laufenden Container aus, beides ohne Admin-Schlüssel (siehe [KI-Tools](/de/guide/configuration#ai-tools)).
 
 ### Genaue OCR-Laufzeitinstallation {#accurate-ocr-runtime-installation}
 

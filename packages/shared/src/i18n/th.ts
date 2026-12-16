@@ -6429,6 +6429,7 @@ export const th: TranslationKeys = {
     loadFailed: "โหลดไฟล์ของคุณไม่สำเร็จ",
     selectFilePrompt: "เลือกไฟล์เพื่อดูรายละเอียด",
     openFile: "เปิดไฟล์",
+    openInEditor: "เปิดในโปรแกรมแก้ไข",
     selectFile: "เลือกไฟล์",
     openInPipeline: "เปิดในไปป์ไลน์",
     dropFilesHere: "วางไฟล์ที่นี่",
@@ -6452,6 +6453,7 @@ export const th: TranslationKeys = {
     details: {
       previewFailedRetry: "สร้างตัวอย่างไม่สำเร็จ ลองอีกครั้ง",
       loadFailed: "โหลดไฟล์นี้ไม่สำเร็จ",
+      openInEditorFailed: "ไม่สามารถเปิดไฟล์ในโปรแกรมแก้ไขได้ ลองดาวน์โหลดแล้วเปิดด้วยตนเอง",
     },
   },
   dropzone: {

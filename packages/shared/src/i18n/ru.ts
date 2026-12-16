@@ -6624,6 +6624,7 @@ export const ru: TranslationKeys = {
     loadFailed: "Не удалось загрузить ваши файлы.",
     selectFilePrompt: "Выберите файл для просмотра информации",
     openFile: "Открыть файл",
+    openInEditor: "Открыть в редакторе",
     selectFile: "Выбрать файл",
     openInPipeline: "Открыть в конвейере",
     dropFilesHere: "Перетащите файлы сюда",
@@ -6649,6 +6650,8 @@ export const ru: TranslationKeys = {
     details: {
       previewFailedRetry: "Не удалось сгенерировать предпросмотр. Попробуйте снова.",
       loadFailed: "Не удалось загрузить этот файл.",
+      openInEditorFailed:
+        "Не удалось открыть файл в редакторе. Попробуйте скачать файл и открыть его вручную.",
     },
   },
   dropzone: {

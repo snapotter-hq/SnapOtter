@@ -6537,6 +6537,7 @@ export const vi: TranslationKeys = {
     loadFailed: "Không thể tải tệp của bạn.",
     selectFilePrompt: "Chọn tệp để xem chi tiết",
     openFile: "Mở tệp",
+    openInEditor: "Mở trong trình chỉnh sửa",
     selectFile: "Chọn tệp",
     openInPipeline: "Mở trong quy trình",
     dropFilesHere: "Thả tệp vào đây",
@@ -6560,6 +6561,8 @@ export const vi: TranslationKeys = {
     details: {
       previewFailedRetry: "Tạo xem trước thất bại. Hãy thử lại.",
       loadFailed: "Không thể tải tệp này.",
+      openInEditorFailed:
+        "Không thể mở tệp trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
     },
   },
   dropzone: {

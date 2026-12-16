@@ -6574,6 +6574,7 @@ export const tr: TranslationKeys = {
     loadFailed: "Dosyalarınız yüklenemedi.",
     selectFilePrompt: "Ayrıntıları görmek için bir dosya seçin",
     openFile: "Dosyayı Aç",
+    openInEditor: "Düzenleyicide Aç",
     selectFile: "Dosya Seç",
     openInPipeline: "İş Hattında Aç",
     dropFilesHere: "Dosyaları buraya bırakın",
@@ -6597,6 +6598,7 @@ export const tr: TranslationKeys = {
     details: {
       previewFailedRetry: "Önizleme oluşturulamadı. Tekrar deneyin.",
       loadFailed: "Bu dosya yüklenemedi.",
+      openInEditorFailed: "Dosya düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
     },
   },
   dropzone: {

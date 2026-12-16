@@ -8620,7 +8620,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: कॉल करने वाले के पास न files:own है, न files:all
+          description: कॉल करने वाले के पास न files:own है, न files:all, या इस इंस्टेंस पर फ़ाइल लाइब्रेरी बंद है
           content:
             application/json:
               schema:
@@ -10387,7 +10387,7 @@ paths:
       description: |
         बिना कनेक्शन खुला रखे job की संग्रहीत स्थिति लौटाता है। 202 प्रतिक्रिया के बाद इसे poll करें, या progress stream बंद होने पर fallback के रूप में इसका उपयोग करें।
 
-        `status` `queued`, `processing`, `completed`, `failed` या `canceled` में से एक है। `completed`, `failed` और `canceled` terminal हैं। Canceled job में फिर भी आंशिक `result` हो सकता है (जैसे पूरी हुई फ़ाइलों का ZIP), इसलिए `result` मौजूद होने पर उसे ज़रूर पढ़ें।
+        `status` `queued`, `processing`, `completed`, `failed` या `canceled` में से एक है। `completed`, `failed` और `canceled` terminal हैं। Canceled job में फिर भी आंशिक `result` हो सकता है (जैसे पूरी हुई फ़ाइलों का ZIP), इसलिए `result` मौजूद होने पर उसे ज़रूर पढ़ें। पूरी हुई फ़ाइलों को पैकेज करने वाले रद्द बैच के लिए, progress stream उस आंशिक ZIP को `result` के रूप में ले जाने वाले टर्मिनल `completed` फ़्रेम के साथ बंद होता है, इसलिए रद्दीकरण और पूर्णता में अंतर जानने के लिए `status` स्ट्रीम के बजाय यहीं पढ़ें।
 
         पहुँच progress stream के अनुसार होती है: job का owner, `files:all` वाला उपयोगकर्ता, या feature-install job के लिए `features:manage` वाला उपयोगकर्ता। कोई अन्य caller 404 पाता है।
       parameters:
@@ -10436,7 +10436,8 @@ paths:
       tags:
         - System
       summary: Job प्रगति (SSE)
-      description: लंबे समय तक चलने वाले कार्यों को ट्रैक करने के लिए Server-Sent Events स्ट्रीम। यह एकल-फ़ाइल, बैच और हार्टबीट फ़्रेम भेजती है और अंतिम कार्य इवेंट के तुरंत बाद बंद हो जाती है।
+      description: |
+        लंबे समय तक चलने वाले कार्यों को ट्रैक करने के लिए Server-Sent Events स्ट्रीम। यह एकल-फ़ाइल, बैच और हार्टबीट फ़्रेम भेजती है और अंतिम कार्य इवेंट के तुरंत बाद बंद हो जाती है। पूरी हुई फ़ाइलों को पैकेज करने वाला रद्द बैच आंशिक ZIP को `result` के रूप में ले जाने वाले टर्मिनल `completed` फ़्रेम के साथ स्ट्रीम को बंद करता है; `result` में दिए गए डाउनलोड URL पर भरोसा करें और स्ट्रीम के `status` से रद्दीकरण पढ़ने के बजाय `GET /api/v1/jobs/{jobId}` जाँचें।
       parameters:
         - name: jobId
           in: path
@@ -12031,8 +12032,11 @@ paths:
                   type: string
                   description: |
                     JSON स्ट्रिंग, विकल्पों के साथ:
-                    - `startS` (संख्या >= 0, डिफ़ॉल्ट 0) - सेकंड में प्रारंभ समय
-                    - `endS` (संख्या, आवश्यक) - सेकंड में समाप्ति समय (startS के बाद होना चाहिए)
+                    - `mode` (स्ट्रिंग, डिफ़ॉल्ट "range") - इनमें से एक: range, ends। "range" startS से endS तक रखता है; "ends" शुरुआत से cutStartS और अंत से cutEndS हटाता है, जो पता लगाई गई अवधि के आधार पर तय होता है
+                    - `startS` (संख्या >= 0, डिफ़ॉल्ट 0) - सेकंड में प्रारंभ समय। mode के "range" होने पर उपयोग होता है
+                    - `endS` (संख्या, mode के "range" होने पर आवश्यक) - सेकंड में समाप्ति समय (startS के बाद होना चाहिए)। mode के "range" होने पर उपयोग होता है
+                    - `cutStartS` (संख्या >= 0, डिफ़ॉल्ट 0) - शुरुआत से काटे जाने वाले सेकंड। mode के "ends" होने पर उपयोग होता है
+                    - `cutEndS` (संख्या >= 0, डिफ़ॉल्ट 0) - अंत से काटे जाने वाले सेकंड। mode के "ends" होने पर उपयोग होता है; cutStartS या cutEndS में से कम से कम एक 0 से अधिक होना चाहिए
                     - `precise` (बूलियन, डिफ़ॉल्ट false) - अगले कीफ़्रेम से कॉपी करने के बजाय, सटीक प्रारंभ और समाप्ति फ़्रेम के लिए पूरी रेंज को दोबारा एन्कोड करें
             example:
               file: photo.png
@@ -14100,8 +14104,11 @@ paths:
                   type: string
                   description: |
                     विकल्पों वाली JSON स्ट्रिंग:
-                    - `startS` (number, min 0, default 0) - सेकंड में शुरुआती समय
-                    - `endS` (number, required) - सेकंड में अंतिम समय (शुरुआत के बाद होना चाहिए)
+                    - `mode` (string, default "range") - इनमें से एक: range, ends। "range" startS से endS तक रखता है; "ends" शुरुआत से cutStartS और अंत से cutEndS हटाता है, जो पता लगाई गई अवधि के आधार पर तय होता है
+                    - `startS` (number, min 0, default 0) - सेकंड में शुरुआती समय। mode के "range" होने पर उपयोग होता है
+                    - `endS` (number, mode के "range" होने पर required) - सेकंड में अंतिम समय (शुरुआत के बाद होना चाहिए)। mode के "range" होने पर उपयोग होता है
+                    - `cutStartS` (number, min 0, default 0) - शुरुआत से काटे जाने वाले सेकंड। mode के "ends" होने पर उपयोग होता है
+                    - `cutEndS` (number, min 0, default 0) - अंत से काटे जाने वाले सेकंड। mode के "ends" होने पर उपयोग होता है; cutStartS या cutEndS में से कम से कम एक 0 से अधिक होना चाहिए
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18475,6 +18482,7 @@ paths:
                     - `subject` (string, optional, max 500) - दस्तावेज़ विषय
                     - `keywords` (string, optional, max 500) - दस्तावेज़ कीवर्ड
                     - `stripAll` (boolean, optional) - ऊपर के फ़ील्ड लिखने से पहले पूरी Info डिक्शनरी (तारीखें, Creator, Producer, कस्टम कुंजियाँ) और XMP स्ट्रीम हटाता है। XMP हटाने से PDF/A अनुरूपता टूट जाती है।
+                    - `removeAttachments` (boolean, optional) - PDF से एम्बेडेड फ़ाइलें भी हटाता है। इसके लिए stripAll का true होना आवश्यक है।
             example:
               file: photo.png
               settings: '{}'
@@ -18807,6 +18815,7 @@ paths:
                   description: |
                     विकल्पों वाली JSON स्ट्रिंग:
                     - `pretty` (boolean, default true) - इंडेंटेशन के साथ JSON आउटपुट सुंदर करें
+                    - `typed` (boolean, default false) - CSV को JSON में बदलते समय संख्यात्मक, बूलियन और खाली CSV सेल को JSON संख्या, बूलियन और null में बदलता है। अग्रणी शून्य वाली संख्याएँ, घातांक रूप और सुरक्षित सीमा से बाहर के पूर्णांक टेक्स्ट ही रहते हैं।
             example:
               file: photo.png
               settings: '{}'
@@ -30048,7 +30057,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF से MP3 इनपुट फ़ाइल (.aiff)
+                  description: AIFF से MP3 इनपुट फ़ाइल (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30122,7 +30131,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF से WAV इनपुट फ़ाइल (.aiff)
+                  description: AIFF से WAV इनपुट फ़ाइल (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30196,7 +30205,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF से FLAC इनपुट फ़ाइल (.aiff)
+                  description: AIFF से FLAC इनपुट फ़ाइल (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30270,7 +30279,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF से OGG इनपुट फ़ाइल (.aiff)
+                  description: AIFF से OGG इनपुट फ़ाइल (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30344,7 +30353,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF से M4A इनपुट फ़ाइल (.aiff)
+                  description: AIFF से M4A इनपुट फ़ाइल (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -35271,17 +35280,17 @@ x-i18n:
       provenance: machine
       outputHash: cc22982cd8a3
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 714db74cd2a5
+      outputHash: 8cab3e347a42
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 01ebf40a4868
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 4fb6dcbff064
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 8be70700896a
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -40903,9 +40912,9 @@ x-i18n:
       provenance: machine
       outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 861d3058f3e2
+      outputHash: fbe65ff90a3e
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -41979,9 +41988,9 @@ x-i18n:
       provenance: machine
       outputHash: 395e10e409db
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 802814d7e9ec
+      outputHash: 70923c13259e
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42659,9 +42668,9 @@ x-i18n:
       provenance: machine
       outputHash: b25e25c891e7
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 25f94aede583
+      outputHash: bc07f9c64d80
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44139,9 +44148,9 @@ x-i18n:
       provenance: machine
       outputHash: 048c486cbf3c
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: 2d7150806d72
+      outputHash: ebcb25a7a8c0
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44267,9 +44276,9 @@ x-i18n:
       provenance: machine
       outputHash: bd7b68c6ecc8
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: 7ed6e7c24b7d
+      outputHash: 48ea78c7aa54
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48367,9 +48376,9 @@ x-i18n:
       provenance: machine
       outputHash: c00ddf368708
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: fa0ebc0e5c21
+      outputHash: 928dbff1cf5b
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48395,9 +48404,9 @@ x-i18n:
       provenance: machine
       outputHash: c00ddf368708
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: f2a5bb515e72
+      outputHash: cdf100b86246
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48423,9 +48432,9 @@ x-i18n:
       provenance: machine
       outputHash: c00ddf368708
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: 81274cc5744d
+      outputHash: 178d800a113d
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48451,9 +48460,9 @@ x-i18n:
       provenance: machine
       outputHash: c00ddf368708
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 795ef4cb265c
+      outputHash: c2ca5599e49a
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48479,9 +48488,9 @@ x-i18n:
       provenance: machine
       outputHash: c00ddf368708
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: 51e910312a5e
+      outputHash: 1372d9ceadf4
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine

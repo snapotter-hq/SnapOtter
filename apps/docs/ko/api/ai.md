@@ -2,7 +2,7 @@
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: f73bfdc17cec
+i18n_output_hash: f5e6a904f8dd
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ done
 
 예상할 점이 두 가지 있습니다. `ocr` 번들은 호스트 호환성 사전 검사를 실행하고 서명된 최소 사양에 미달하는 호스트를 거부하므로, 나머지 일곱 개가 성공해도 실패할 수 있습니다([정확한 OCR 런타임 설치](#accurate-ocr-runtime-installation) 참고). 그리고 설치가 진행 중인 동안에는 `POST /api/v1/admin/features/reset`가 `409`를 반환하므로, 진행 중인 실행이 끝나거나 컨테이너를 재시작한 뒤에야 환경을 초기화할 수 있습니다.
 
-앱 컨테이너의 `AI_PRELOAD_BUNDLES`는 부팅 시 같은 설치를 대기열에 넣고, `snapotter-features preload --bundles all`은 실행 중인 컨테이너에서 한 번 실행합니다. 둘 다 관리자 키가 필요 없습니다([AI 도구](/guide/configuration#ai-tools) 참고).
+앱 컨테이너의 `AI_PRELOAD_BUNDLES`는 부팅 시 같은 설치를 대기열에 넣고, `snapotter-features preload --bundles all`은 실행 중인 컨테이너에서 한 번 실행합니다. 둘 다 관리자 키가 필요 없습니다([AI 도구](/ko/guide/configuration#ai-tools) 참고).
 
 ### 정확한 OCR 런타임 설치 {#accurate-ocr-runtime-installation}
 

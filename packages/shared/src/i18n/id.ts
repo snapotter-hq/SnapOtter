@@ -6567,6 +6567,7 @@ export const id: TranslationKeys = {
     loadFailed: "Gagal memuat file Anda.",
     selectFilePrompt: "Pilih file untuk melihat detail",
     openFile: "Buka File",
+    openInEditor: "Buka di Editor",
     selectFile: "Pilih File",
     openInPipeline: "Buka di Pipeline",
     dropFilesHere: "Letakkan file di sini",
@@ -6590,6 +6591,7 @@ export const id: TranslationKeys = {
     details: {
       previewFailedRetry: "Pembuatan pratinjau gagal. Coba lagi.",
       loadFailed: "Gagal memuat file ini.",
+      openInEditorFailed: "Tidak dapat membuka file di editor. Coba unduh lalu buka secara manual.",
     },
   },
   dropzone: {

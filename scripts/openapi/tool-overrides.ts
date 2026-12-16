@@ -2668,7 +2668,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
   "trim-video": {
     description: "Cut a clip out of a video.",
     settingsDescription:
-      "JSON string with options:\n- `startS` (number >= 0, default 0) - Start time in seconds\n- `endS` (number, required) - End time in seconds (must be after startS)\n- `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe\n",
+      'JSON string with options:\n- `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration\n- `startS` (number >= 0, default 0) - Start time in seconds. Used when mode is "range"\n- `endS` (number, required when mode is "range") - End time in seconds (must be after startS). Used when mode is "range"\n- `cutStartS` (number >= 0, default 0) - Seconds to cut from the start. Used when mode is "ends"\n- `cutEndS` (number >= 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0\n- `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe\n',
     include422: false,
   },
   "mute-video": {
@@ -2908,7 +2908,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
   "trim-audio": {
     description: "Cut a section out of an audio file.",
     settingsDescription:
-      "JSON string with options:\n- `startS` (number, min 0, default 0) - Start time in seconds\n- `endS` (number, required) - End time in seconds (must be after start)\n",
+      'JSON string with options:\n- `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration\n- `startS` (number, min 0, default 0) - Start time in seconds. Used when mode is "range"\n- `endS` (number, required when mode is "range") - End time in seconds (must be after start). Used when mode is "range"\n- `cutStartS` (number, min 0, default 0) - Seconds to cut from the start. Used when mode is "ends"\n- `cutEndS` (number, min 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0\n',
     include422: false,
   },
   "extract-audio": {
@@ -3676,7 +3676,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     description: "Read and write PDF document metadata.",
     fileDescription: "PDF file to process (.pdf)",
     settingsDescription:
-      "JSON string with options:\n- `title` (string, optional, max 500) - Document title\n- `author` (string, optional, max 500) - Document author\n- `subject` (string, optional, max 500) - Document subject\n- `keywords` (string, optional, max 500) - Document keywords\n- `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.\n",
+      "JSON string with options:\n- `title` (string, optional, max 500) - Document title\n- `author` (string, optional, max 500) - Document author\n- `subject` (string, optional, max 500) - Document subject\n- `keywords` (string, optional, max 500) - Document keywords\n- `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.\n- `removeAttachments` (boolean, optional) - Also remove embedded files from the PDF. Requires stripAll to be true.\n",
     response200: {
       description: "Processed PDF with updated metadata",
       content: {
@@ -3797,7 +3797,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       "Convert between CSV and JSON, both directions. Upload a CSV or TSV file to get JSON, or upload a JSON array of objects to get CSV.",
     fileDescription: "CSV, TSV, or JSON file to convert",
     settingsDescription:
-      "JSON string with options:\n- `pretty` (boolean, default true) - Pretty-print JSON output with indentation\n",
+      "JSON string with options:\n- `pretty` (boolean, default true) - Pretty-print JSON output with indentation\n- `typed` (boolean, default false) - Coerce numeric, boolean, and empty CSV cells to JSON numbers, booleans, and null when converting CSV to JSON. Leading-zero numbers, exponent forms, and integers outside the safe range stay text.\n",
     response200Description: "Converted file",
     include422: false,
   },
@@ -4153,20 +4153,5 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     fileDescription: "ZIP archive to extract",
     response200Description: "Extracted file or repackaged ZIP archive",
     include422: false,
-  },
-  "aiff-to-mp3": {
-    fileDescription: "AIFF to MP3 input file (.aiff)",
-  },
-  "aiff-to-wav": {
-    fileDescription: "AIFF to WAV input file (.aiff)",
-  },
-  "aiff-to-flac": {
-    fileDescription: "AIFF to FLAC input file (.aiff)",
-  },
-  "aiff-to-ogg": {
-    fileDescription: "AIFF to OGG input file (.aiff)",
-  },
-  "aiff-to-m4a": {
-    fileDescription: "AIFF to M4A input file (.aiff)",
   },
 };

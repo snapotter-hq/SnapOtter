@@ -555,8 +555,9 @@ jobs:
         # runs both suites, each as its own compose step (#5087).
         #
         # VITEST_SHARD is read by test-unit's command in docker-compose.test.yml,
-        # which passes it to vitest as --shard. --no-build runs the image the step
-        # above loaded.
+        # which passes it to vitest as --shard for the cost-aware sequencer to
+        # partition with the container cost table. --no-build runs the image the
+        # step above loaded.
         run: VITEST_SHARD=${{ matrix.shard }}/3 docker compose -f docker/docker-compose.test.yml up --no-build --exit-code-from test-unit test-unit
       - name: Report disk after the run
         # Free disk space prints headroom before the build, when it always looks

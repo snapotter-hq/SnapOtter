@@ -6509,6 +6509,7 @@ export const ja: TranslationKeys = {
     loadFailed: "ファイルを読み込めませんでした。",
     selectFilePrompt: "ファイルを選択して詳細を表示",
     openFile: "ファイルを開く",
+    openInEditor: "エディターで開く",
     selectFile: "ファイルを選択",
     openInPipeline: "パイプラインで開く",
     dropFilesHere: "ここにファイルをドロップ",
@@ -6532,6 +6533,8 @@ export const ja: TranslationKeys = {
     details: {
       previewFailedRetry: "プレビューの生成に失敗しました。もう一度お試しください。",
       loadFailed: "このファイルを読み込めませんでした。",
+      openInEditorFailed:
+        "エディターでファイルを開けませんでした。ダウンロードしてから手動で開いてみてください。",
     },
   },
   dropzone: {

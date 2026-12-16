@@ -332,6 +332,22 @@ function HomeSearchBar({
 
 // ── Modality Tabs ────────────────────────────────────────────────
 
+function isRtlElement(element: HTMLElement): boolean {
+  const computed = element.ownerDocument.defaultView
+    ?.getComputedStyle?.(element)
+    ?.direction?.toLowerCase();
+  if (computed === "rtl") return true;
+  if (computed === "ltr") return false;
+
+  // Fallback for DOM environments without computed CSS direction.
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const dir = node.getAttribute("dir")?.toLowerCase();
+    if (dir === "rtl") return true;
+    if (dir === "ltr" || dir === "auto") return false;
+  }
+  return element.ownerDocument.documentElement?.getAttribute("dir")?.toLowerCase() === "rtl";
+}
+
 function ModalityTabs({
   tabs,
   activeTab,
@@ -348,16 +364,17 @@ function ModalityTabs({
 
   // ARIA tabs pattern: arrows, Home and End select a tab and move focus with it.
   // Automatic activation, so a keyboard user lands on the grid they chose.
+  // Horizontal arrows mirror in RTL so ArrowLeft advances to the next DOM tab.
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (activeIndex === -1) return;
     let nextIndex: number;
     switch (event.key) {
       case "ArrowRight":
-        nextIndex = (activeIndex + 1) % tabs.length;
+      case "ArrowLeft": {
+        const forward = (event.key === "ArrowRight") !== isRtlElement(event.currentTarget);
+        nextIndex = (activeIndex + (forward ? 1 : -1) + tabs.length) % tabs.length;
         break;
-      case "ArrowLeft":
-        nextIndex = (activeIndex - 1 + tabs.length) % tabs.length;
-        break;
+      }
       case "Home":
         nextIndex = 0;
         break;

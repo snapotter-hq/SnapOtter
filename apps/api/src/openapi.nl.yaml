@@ -8590,7 +8590,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: De aanroeper heeft files:own noch files:all
+          description: De aanroeper heeft files:own noch files:all, of de bestandsbibliotheek is uitgeschakeld op deze instantie
           content:
             application/json:
               schema:
@@ -10355,7 +10355,7 @@ paths:
       description: |
         Geeft de opgeslagen status van een job terug zonder een verbinding open te houden. Poll deze na een 202-respons, of gebruik hem als terugvaloptie wanneer de voortgangsstream wegvalt.
 
-        `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. `completed`, `failed` en `canceled` zijn eindstatussen. Een geannuleerde job kan nog steeds een gedeeltelijke `result` bevatten (bijvoorbeeld een ZIP van de bestanden die klaar waren), dus lees `result` wanneer die aanwezig is.
+        `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. `completed`, `failed` en `canceled` zijn eindstatussen. Een geannuleerde job kan nog steeds een gedeeltelijke `result` bevatten (bijvoorbeeld een ZIP van de bestanden die klaar waren), dus lees `result` wanneer die aanwezig is. Voor een geannuleerde batch die voltooide bestanden heeft verpakt, sluit de voortgangsstream met een terminaal `completed`-frame dat die gedeeltelijke ZIP als `result` bevat; lees `status` dus hier in plaats van uit de stream wanneer je annulering van voltooiing wilt onderscheiden.
 
         De toegang volgt de voortgangsstream: de eigenaar van de job, een gebruiker met `files:all`, of een gebruiker met `features:manage` voor een job die een feature installeert. Elke andere aanroeper krijgt 404.
       parameters:
@@ -10404,7 +10404,8 @@ paths:
       tags:
         - System
       summary: Jobvoortgang (SSE)
-      description: Server-Sent Events-stream voor het volgen van langlopende taken. De stream verzendt frames voor één bestand, batches en heartbeats en sluit direct na een terminale taakgebeurtenis.
+      description: |
+        Server-Sent Events-stream voor het volgen van langlopende taken. De stream verzendt frames voor één bestand, batches en heartbeats en sluit direct na een terminale taakgebeurtenis. Een geannuleerde batch die voltooide bestanden heeft verpakt, sluit de stream met een terminaal `completed`-frame dat de gedeeltelijke ZIP als `result` bevat; vertrouw op de download-URL in `result` en controleer `GET /api/v1/jobs/{jobId}` in plaats van annulering af te lezen uit de `status` van de stream.
       parameters:
         - name: jobId
           in: path
@@ -11990,8 +11991,11 @@ paths:
                   type: string
                   description: |
                     JSON-string met opties:
-                    - `startS` (number >= 0, standaard 0) - Starttijd in seconden
-                    - `endS` (number, vereist) - Eindtijd in seconden (moet na startS liggen)
+                    - `mode` (string, standaard "range") - Een van: range, ends. "range" behoudt startS tot endS; "ends" verwijdert cutStartS aan het begin en cutEndS aan het einde, bepaald ten opzichte van de gedetecteerde duur
+                    - `startS` (number >= 0, standaard 0) - Starttijd in seconden. Gebruikt wanneer mode "range" is
+                    - `endS` (number, vereist wanneer mode "range" is) - Eindtijd in seconden (moet na startS liggen). Gebruikt wanneer mode "range" is
+                    - `cutStartS` (number >= 0, standaard 0) - Seconden om van het begin af te snijden. Gebruikt wanneer mode "ends" is
+                    - `cutEndS` (number >= 0, standaard 0) - Seconden om van het einde af te snijden. Gebruikt wanneer mode "ends" is; ten minste één van cutStartS of cutEndS moet groter zijn dan 0
                     - `precise` (boolean, standaard false) - Het hele bereik opnieuw coderen voor exacte begin- en eindframes, in plaats van te kopiëren vanaf het volgende keyframe
             example:
               file: photo.png
@@ -14056,8 +14060,11 @@ paths:
                   type: string
                   description: |
                     JSON-string met opties:
-                    - `startS` (number, min 0, standaard 0) - Starttijd in seconden
-                    - `endS` (number, verplicht) - Eindtijd in seconden (moet na start liggen)
+                    - `mode` (string, standaard "range") - Een van: range, ends. "range" behoudt startS tot endS; "ends" verwijdert cutStartS aan het begin en cutEndS aan het einde, bepaald ten opzichte van de gedetecteerde duur
+                    - `startS` (number, min 0, standaard 0) - Starttijd in seconden. Gebruikt wanneer mode "range" is
+                    - `endS` (number, verplicht wanneer mode "range" is) - Eindtijd in seconden (moet na start liggen). Gebruikt wanneer mode "range" is
+                    - `cutStartS` (number, min 0, standaard 0) - Seconden om van het begin af te snijden. Gebruikt wanneer mode "ends" is
+                    - `cutEndS` (number, min 0, standaard 0) - Seconden om van het einde af te snijden. Gebruikt wanneer mode "ends" is; ten minste één van cutStartS of cutEndS moet groter zijn dan 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18421,6 +18428,7 @@ paths:
                     - `subject` (string, optioneel, max 500) - Documentonderwerp
                     - `keywords` (string, optioneel, max 500) - Documentsleutelwoorden
                     - `stripAll` (boolean, optioneel) - Verwijdert het hele Info-woordenboek (datums, Creator, Producer, eigen sleutels) en de XMP-stream voordat de velden hierboven worden geschreven. Het verwijderen van XMP verbreekt de PDF/A-conformiteit.
+                    - `removeAttachments` (boolean, optioneel) - Verwijdert ook ingebedde bestanden uit de PDF. Vereist dat stripAll true is.
             example:
               file: photo.png
               settings: '{}'
@@ -18753,6 +18761,7 @@ paths:
                   description: |
                     JSON-string met opties:
                     - `pretty` (boolean, standaard true) - JSON-uitvoer afdrukken met inspringing
+                    - `typed` (boolean, standaard false) - Zet numerieke, booleaanse en lege CSV-cellen om in JSON-nummers, booleans en null bij het converteren van CSV naar JSON. Getallen met voorloopnullen, exponentvormen en gehele getallen buiten het veilige bereik blijven tekst.
             example:
               file: photo.png
               settings: '{}'
@@ -29982,7 +29991,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF naar MP3-invoerbestand (.aiff)
+                  description: AIFF naar MP3-invoerbestand (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30056,7 +30065,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF naar WAV-invoerbestand (.aiff)
+                  description: AIFF naar WAV-invoerbestand (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30130,7 +30139,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF naar FLAC-invoerbestand (.aiff)
+                  description: AIFF naar FLAC-invoerbestand (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30204,7 +30213,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF naar OGG-invoerbestand (.aiff)
+                  description: AIFF naar OGG-invoerbestand (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30278,7 +30287,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF naar M4A-invoerbestand (.aiff)
+                  description: AIFF naar M4A-invoerbestand (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -35205,17 +35214,17 @@ x-i18n:
       provenance: machine
       outputHash: eaee34799513
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: bfe35a8ac9be
+      outputHash: dde7c99010dd
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 5cc3d510d311
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: b554670bf725
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 176c09fe41be
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -40837,9 +40846,9 @@ x-i18n:
       provenance: machine
       outputHash: 1f8ca1b3be80
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: ebf79c9b533f
+      outputHash: 87f4a6a94f5e
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -41913,9 +41922,9 @@ x-i18n:
       provenance: machine
       outputHash: 2abf8651618a
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 779e6608ca49
+      outputHash: 80f366fcd284
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42593,9 +42602,9 @@ x-i18n:
       provenance: machine
       outputHash: 845eaffe6cf0
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 99cf94d9545d
+      outputHash: de3624e742a9
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44073,9 +44082,9 @@ x-i18n:
       provenance: machine
       outputHash: 8077835727b7
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: aa5ab7dc7fdb
+      outputHash: 92c834e1d949
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44201,9 +44210,9 @@ x-i18n:
       provenance: machine
       outputHash: 92b64310708e
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: 47b2f101a6bb
+      outputHash: 985bfa465df6
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48301,9 +48310,9 @@ x-i18n:
       provenance: machine
       outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 808e5d7b1f67
+      outputHash: 7cf2e725ec09
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48329,9 +48338,9 @@ x-i18n:
       provenance: machine
       outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 856eaa9f7944
+      outputHash: 7525d4791a36
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48357,9 +48366,9 @@ x-i18n:
       provenance: machine
       outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: 674f165cb04a
+      outputHash: ace278e0b4ad
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48385,9 +48394,9 @@ x-i18n:
       provenance: machine
       outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 2fcb9472efa9
+      outputHash: 1ab0c42876f7
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48413,9 +48422,9 @@ x-i18n:
       provenance: machine
       outputHash: a11644519e75
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: 3fcd5c69d668
+      outputHash: 74bcb42483c2
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine

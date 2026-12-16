@@ -6622,6 +6622,7 @@ export const de: TranslationKeys = {
     loadFailed: "Ihre Dateien konnten nicht geladen werden.",
     selectFilePrompt: "Datei auswählen, um Details anzuzeigen",
     openFile: "Datei öffnen",
+    openInEditor: "Im Editor öffnen",
     selectFile: "Datei auswählen",
     openInPipeline: "In Pipeline öffnen",
     dropFilesHere: "Dateien hier ablegen",
@@ -6646,6 +6647,8 @@ export const de: TranslationKeys = {
     details: {
       previewFailedRetry: "Vorschauerzeugung fehlgeschlagen. Erneut versuchen.",
       loadFailed: "Diese Datei konnte nicht geladen werden.",
+      openInEditorFailed:
+        "Die Datei konnte nicht im Editor geöffnet werden. Laden Sie sie herunter und öffnen Sie sie manuell.",
     },
   },
   dropzone: {
