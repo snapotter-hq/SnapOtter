@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pdfcpuAvailable, qpdfPageCount } from "@snapotter/doc-engine";
+import { pdfcpuAvailable, qpdfAvailable, qpdfPageCount } from "@snapotter/doc-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
@@ -67,25 +68,46 @@ describe.skipIf(!pdfcpuAvailable())("nup-pdf (requires pdfcpu)", () => {
     }
   }, 60_000);
 
-  it("draws the page border by default and drops it when border is false", async () => {
-    const download = async (settings: Record<string, unknown>) => {
-      const res = await runTool(settings);
-      expect(res.statusCode).toBe(200);
-      const envelope = JSON.parse(res.body);
-      const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
-      expect(dl.statusCode).toBe(200);
-      return dl.rawPayload;
-    };
+  it.skipIf(!qpdfAvailable())(
+    "draws the page border by default and drops it when border is false",
+    async () => {
+      const download = async (settings: Record<string, unknown>) => {
+        const res = await runTool(settings);
+        expect(res.statusCode).toBe(200);
+        const envelope = JSON.parse(res.body);
+        const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+        expect(dl.statusCode).toBe(200);
+        return dl.rawPayload;
+      };
 
-    const defaultPayload = await download({ perSheet: 2 });
-    const borderOn = await download({ perSheet: 2, border: true });
-    const borderOff = await download({ perSheet: 2, border: false });
+      // Count the 0.1pt rectangles pdfcpu strokes around each placed page.
+      // Comparing byte lengths flaked (#6272): two runs with the same settings
+      // can differ by a few bytes of per-file metadata, so read the uncompressed
+      // content streams instead.
+      const borderStrokes = (pdf: Buffer) => {
+        const dir = mkdtempSync(join(tmpdir(), "nup-pdf-border-"));
+        try {
+          const file = join(dir, "nup.pdf");
+          const qdf = join(dir, "nup-qdf.pdf");
+          writeFileSync(file, pdf);
+          execFileSync("qpdf", ["--qdf", "--object-streams=disable", file, qdf]);
+          return (readFileSync(qdf, "latin1").match(/0\.1 w/g) ?? []).length;
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
+        }
+      };
 
-    // border:true matches the old default, and border:false writes fewer bytes
-    // because pdfcpu's per-sheet border rectangle is gone.
-    expect(borderOn.length).toBe(defaultPayload.length);
-    expect(borderOff.length).toBeLessThan(borderOn.length);
-  }, 60_000);
+      const defaultStrokes = borderStrokes(await download({ perSheet: 2 }));
+      const onStrokes = borderStrokes(await download({ perSheet: 2, border: true }));
+      const offStrokes = borderStrokes(await download({ perSheet: 2, border: false }));
+
+      // border:true matches the old default, and border:false drops the border.
+      expect(defaultStrokes).toBeGreaterThan(0);
+      expect(onStrokes).toBe(defaultStrokes);
+      expect(offStrokes).toBe(0);
+    },
+    60_000,
+  );
 
   it("applies the chosen page margin without changing the sheet count", async () => {
     const download = async (settings: Record<string, unknown>) => {

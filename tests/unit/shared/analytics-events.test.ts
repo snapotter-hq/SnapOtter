@@ -2,8 +2,8 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
-  it("has exactly 33 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(33);
+  it("has exactly 35 event keys", () => {
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(35);
   });
 
   it("contains the expected keys", () => {
@@ -33,6 +33,8 @@ describe("ANALYTICS_EVENTS", () => {
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_TEMPLATE_SELECTED");
     expect(ANALYTICS_EVENTS).toHaveProperty("STARTER_JOB_CLICKED");
     expect(ANALYTICS_EVENTS).toHaveProperty("TOOL_SUGGESTION_CLICKED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("HOME_FILE_DROPPED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("HOME_TOOL_SUGGESTION_CLICKED");
     expect(ANALYTICS_EVENTS).toHaveProperty("AUTH_LOGIN");
     expect(ANALYTICS_EVENTS).toHaveProperty("AUTH_LOGIN_FAILED");
     expect(ANALYTICS_EVENTS).toHaveProperty("FEEDBACK_PROMPT_SHOWN");

@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 929690614101
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: d555d9e5cc82
+i18n_output_hash: 64e6901deb1d
 i18n_hash_version: 2
 ---
 
@@ -573,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` is een van `queued`, `processing`, `completed`, `failed` of `canceled`. Een mislukte taak bevat `error.message` en, als die er is, `error.code`. Een geannuleerde taak kan toch een gedeeltelijk `result` hebben, zoals een ZIP van de bestanden die klaar waren, dus lees `result` altijd als het aanwezig is. De voortgangsstroom meldt dezelfde taak als `status: "completed"` met hetzelfde `result` (zie [Voortgang volgen](#progress-tracking)), dus lees `status` hier, niet uit de stroom, wanneer je wilt weten of de batch is geannuleerd.
 
+## Handtekening overdracht {#signature-handoff}
+
+De `sign-pdf`-tool kan een handtekening van een telefoon halen. Maak een overdrachtssessie voor de ondertekeningstaak, geef `/sign/<token>` weer als een QR-code en voer een enquête uit totdat de telefoon een PNG-bestand uploadt. De desktoproutes hebben het sessietoken nodig; de twee openbare routes nemen alleen het overdrachtstoken mee.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Creëer een sessie van een `jobId`. Retourneert de sessie-ID, het token, het mobiele pad en de vervaldatum met `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controleer de sessie. Geeft de status `pending` terug, of `ready` met de handtekening. Alleen de maker die dezelfde taak controleert, kan deze lezen. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiek | De telefoon controleert de verbinding. Retourneert de status `pending` of `used` en de vervaldatum. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiek | Upload één PNG-handtekening, maximaal 1 MB. Retourneert `{"ok":true}`. |
+
+Het token is de volledige mogelijkheid die de telefoon krijgt. Het is één keer geldig, verloopt na vijf minuten en bereikt geen document-, taakrij- of gebruikersgegevens. Een link accepteert één upload; de eerste peiling die de handtekening vindt, verbruikt deze. `404` betekent dat de link nooit heeft bestaan, `409` betekent dat deze al is gebruikt en `410` betekent dat deze is verlopen. Een niet-PNG-upload krijgt `415`, een ontbrekende of ongeldige afbeelding krijgt `400` en een upload van meer dan 1 MB krijgt `413`. Voor deze routes geldt geen tarieflimiet per route; de globale limiter geldt nog steeds.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Bestandsbibliotheek {#file-library}
 
 Persistente bestandsopslag met versiegeschiedenis.
@@ -596,6 +625,26 @@ Persistente bestandsopslag met versiegeschiedenis.
 | `GET` | `/api/v1/download/:jobId/:filename` | Een verwerkt bestand downloaden uit een werkruimte |
 
 Om een tool-resultaat automatisch op te slaan in de bibliotheek, voeg je `fileId` toe als multipart-formulierveld dat verwijst naar een bestaand bibliotheekbestand. Het verwerkte resultaat wordt opgeslagen als een nieuwe versie.
+
+## Resultaat delen {#result-sharing}
+
+Een voltooid toolresultaat kan worden gedeeld met een openbare link. De link opent de `/s/<token>`-pagina, die geen app-shell heeft en geen account nodig heeft: het token in de URL is de enige referentie. Tokens zijn base64url-waarden van 43 tekens, die bij het maken één keer worden geretourneerd en worden opgeslagen als SHA-256-samenvattingen, zodat een databaselezing een link niet opnieuw kan afspelen.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Maak een link voor één voltooide uitvoer waarvan de beller eigenaar is. Lichaam `{jobId,filename,expiresIn,password?}`; `201` retourneert `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Een koppeling intrekken. Een ingetrokken link wordt onmiddellijk niet meer opgelost |
+| `GET` | `/api/v1/shares/:token` | Publiek | Los metadata op, of `{requiresPassword,expiresAt}` totdat de link is ontgrendeld |
+| `POST` | `/api/v1/shares/:token/unlock` | Publiek | Controleer het wachtwoord en stel een browsertoekenning per uur in |
+| `GET` | `/api/v1/shares/:token/content` | Publiek | Streambytes voor de preview. Rasterafbeeldingen inline, andere typen gedwongen tot een bijlage |
+| `GET` | `/api/v1/shares/:token/download` | Publiek | Stream bytes als bijlage |
+
+`expiresIn` is `1h`, `24h` of `7d`. De vervaldatum overschrijdt nooit de retentiedeadline van het resultaat, en `clamped: true` zegt dat de deadline deze heeft ingekort. Het optionele wachtwoord is 4 tot 128 tekens. Vijf foute pogingen vergrendelen de link gedurende vijftien minuten en beantwoorden `429` met `Retry-After`; een correct wachtwoord stelt een uurlijkse toekenning in, begrensd door het verlopen van de link.
+
+Create reageert met `404` wanneer de taak, uitvoer of resterende retentie verdwenen is, en met `403` wanneer delen is uitgeschakeld. Dat gebeurt op een instantie waarvan elke bezoeker dezelfde beperkte anonieme gebruiker is (#778), en op optionele auth-instanties totdat iemand zich aanmeldt (#132). Onbekende, ingetrokken, verlopen en geveegde links reageren allemaal met `404`, nooit een andere status die zou bevestigen dat een token bestond. Een met een wachtwoord beveiligde link reageert met `401` vanaf de inhoud en downloadroutes totdat `unlock` slaagt. `unlock` antwoordt met `401` voor een verkeerd wachtwoord, `400` voor een verkeerd gevormd lichaam en `404` voor een dode link. Revoke reageert met `404` voor een ontbrekende of vreemde link.
+
+De metadata-, inhoud- en downloadroutes verzenden `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` en `X-Robots-Tag: noindex, nofollow`. De `/s/<token>`-pagina stelt ook de metatags `robots` en `referrer` in. Er is geen snelheidslimiet per route ingesteld, dus de globale limiter is van toepassing.
+
 
 ## API-sleutelbeheer {#api-key-management}
 
@@ -634,6 +683,20 @@ Gebruikersvoorkeuren staan los van instance-instellingen. Elke geauthenticeerde 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | De voorkeuren van de huidige gebruiker ophalen als `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Een of meer voorkeurssleutels voor de huidige gebruiker upserten |
+
+## Opgeslagen gereedschapsvoorinstellingen {#saved-tool-presets}
+
+Een voorinstelling is één benoemd instellingenobject voor één tool, met een reikwijdte zoals de bestandsbibliotheek: gebruikers zien en wijzigen hun eigen rijen, en `files:all` bereikt elke eigenaar. Een toolpagina slaat de instellingen op en laadt ze terug in hetzelfde formulier, dus `settings` is hetzelfde JSON-object dat het toolverzoek accepteert. Het is beperkt tot 16 KB.
+
+| Methode | Pad | Toegang | Beschrijving |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Vermeld de voorinstellingen van de gebruiker voor één tool, de nieuwste eerst |
+| `POST` | `/api/v1/tool-presets` | Auth | Bewaar `{toolId,name,settings}` en retourneer `{preset}` met `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Hernoem de voorinstelling, vervang de instellingen ervan, of beide |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Verwijder een voorinstelling en retourneer `{ok:true}` |
+
+Namen zijn uniek per gebruiker en tool; een duplicaat antwoordt `409` met `CONFLICT`. Een ontbrekende, vreemde of reeds verwijderde preset antwoordt `404` met `NOT_FOUND`, nooit `403`. Validatie verwerpt een onbekende tool-ID, een blanco naam of een naam van meer dan 80 tekens, en een niet-object- of meer dan 16 KB instellingenpayload met `400` en `VALIDATION_ERROR`. Deze routes gebruiken de globale limiter en stellen geen limiet per route in.
+
 
 ## Rollen {#roles}
 

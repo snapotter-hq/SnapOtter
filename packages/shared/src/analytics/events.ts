@@ -43,6 +43,10 @@ export const ANALYTICS_EVENTS = {
   STARTER_JOB_CLICKED: "starter_job_clicked",
   // A next-tool chip on a finished result was clicked (#5433).
   TOOL_SUGGESTION_CLICKED: "tool_suggestion_clicked",
+  // Files were dropped or selected on the home page start-from-a-file dropzone (#5432).
+  HOME_FILE_DROPPED: "home_file_dropped",
+  // A suggested tool from the home page file dropzone was chosen (#5432).
+  HOME_TOOL_SUGGESTION_CLICKED: "home_tool_suggestion_clicked",
   // The review panel offered to keep a chained sequence, and the person
   // accepted that offer (#5665).
   AUTOMATION_PROMPT_SHOWN: "automation_prompt_shown",
@@ -236,6 +240,19 @@ export interface ToolSuggestionClickedProperties {
   source_tool_id: string;
   /** The next tool the person chose. */
   target_tool_id: string;
+}
+
+export interface HomeFileDroppedProperties {
+  file_count: number;
+  /** Safe extension without dot (never the filename), "mixed", or "unknown". */
+  input_format: string;
+  suggestion_count: number;
+}
+
+export interface HomeToolSuggestionClickedProperties {
+  tool_id: string;
+  intent: "shrink" | "convert" | "edit" | "extract";
+  file_count: number;
 }
 
 export interface AutomationPromptProperties {

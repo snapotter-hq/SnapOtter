@@ -81,6 +81,11 @@ export const fr: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tâche",
     viewAll: "Voir toutes les tâches",
+    openInTool: "Ouvrir dans {tool}",
+    openToolAction: "Ouvrir dans l'outil",
+    restoreFailed: "Impossible de rouvrir cette tâche. Ses fichiers ont peut-être expiré.",
+    restoredWithoutInput:
+      "Le fichier d'origine n'est plus disponible. Déposez un autre fichier pour relancer.",
   },
 
   jobsHistory: {
@@ -2960,6 +2965,9 @@ export const fr: TranslationKeys = {
       removeWatermark: "Supprimer le filigrane",
       removeWatermarkHelp: "Détecte et supprime les filigranes semi-transparents",
       requiresEraser: "Nécessite le pack Effaceur d'objets",
+      cpuTimeWarning: "L’exécution sur CPU peut prendre plus de 10 minutes par image.",
+      insufficientMemory:
+        "Nécessite environ {requiredGb} Go de mémoire sur un hôte CPU ; cet hôte dispose de {limitGb} Go.",
       advanced: "Avancé",
       defringe: "Supprimer les franges",
       outputFormat: "Format de sortie",
@@ -5144,6 +5152,20 @@ export const fr: TranslationKeys = {
     files: "Fichiers",
     toolCount: "{count} outils",
     heading: "Outils SnapOtter",
+    startFromFileTitle: "Partir d'un fichier",
+    startFromFilePrompt: "Déposez des fichiers ici pour voir les outils compatibles",
+    startFromFilePrivacy:
+      "Les fichiers restent dans votre navigateur jusqu'à l'exécution d'un outil.",
+    startFromFileBrowse: "Choisir des fichiers",
+    startFromFileDropActive: "Déposez les fichiers pour trouver des outils",
+    suggestedToolsHeading: "Outils suggérés ({count})",
+    intentShrink: "Réduire",
+    intentConvert: "Convertir",
+    intentEdit: "Modifier",
+    intentExtract: "Extraire",
+    noToolsForFile: "Aucun outil ne prend encore en charge ce type de fichier.",
+    noSingleToolForMixedFiles:
+      "Aucun outil unique n'accepte tous les fichiers déposés ensemble. Déposez des fichiers d'un même type ou retirez-en pour affiner la sélection.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Rechercher des outils...",
@@ -5163,6 +5185,7 @@ export const fr: TranslationKeys = {
         save: "Enregistrer",
         exportAs: "Exporter sous...",
         quickExportPng: "Export rapide en PNG",
+        runTool: "Appliquer un outil",
         close: "Fermer",
       },
       edit: {
@@ -5415,6 +5438,7 @@ export const fr: TranslationKeys = {
       text: {
         systemFonts: "Polices système",
         appFonts: "Polices de l'application",
+        textContent: "Contenu du texte",
         fontSize: "Taille de police",
         bold: "Gras",
         italic: "Italique",
@@ -5717,6 +5741,11 @@ export const fr: TranslationKeys = {
         saveProject: "Enregistrer le projet",
         loadProject: "Charger le projet",
         invalidProject: "Ce fichier n'est pas un projet SnapOtter valide.",
+      },
+      replaceUnsaved: {
+        title: "Remplacer les modifications non enregistrées ?",
+        body: "L'éditeur contient des modifications non enregistrées. L'ouverture de cette image les remplacera.",
+        confirm: "Remplacer et ouvrir",
       },
       autosaveRecovery: {
         message: "Travail non enregistré récupéré ({time}).",
@@ -6669,6 +6698,8 @@ export const fr: TranslationKeys = {
     undoButton: "Annuler",
     downloadButton: "Télécharger",
     openInEditor: "Ouvrir dans l'éditeur",
+    openInEditorFailed:
+      "Impossible d'ouvrir le résultat dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
     reviewHeading: "Vérification",
     continueEditing: "Continuer l'édition",
     downloadAllZipSize: "Tout télécharger (ZIP, {size})",
@@ -7045,6 +7076,7 @@ export const fr: TranslationKeys = {
     aiStatusQueued: "Fonctionnalité AI en attente d'installation",
     aiStatusInstalling: "Installation de la fonctionnalité AI",
     needsAdmin: "Admin requis",
+    insufficientMemory: "Nécessite ~{requiredGb} Go de RAM (hôte : {limitGb} Go)",
   },
   appLayout: {
     mobileNavTools: "Outils",

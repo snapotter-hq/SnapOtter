@@ -6,6 +6,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "tsc",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "lint": "biome check src/"
@@ -19,5 +20,11 @@
     "@types/node": "^22.20.5",
     "typescript": "^5.7.0"
   },
-  "license": "AGPL-3.0"
+  "license": "AGPL-3.0",
+  "exports": {
+    ".": {
+      "snapotter-prod": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  }
 }

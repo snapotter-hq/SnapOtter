@@ -14,6 +14,12 @@ export type FeatureCompatibility = "compatible" | "incompatible" | "invalid";
 
 export type OcrQualityTier = "fast" | "balanced" | "best";
 
+export interface ToolUnavailableInfo {
+  reason: "insufficient-memory";
+  requiredMemoryBytes: number;
+  limitBytes: number;
+}
+
 /**
  * A bundle install's current progress frame. `bytes` and `total` are present
  * only while a download is in flight; verify, extract and install frames carry

@@ -79,6 +79,11 @@ export const pl: TranslationKeys = {
     pipeline: "Potok",
     unknownTool: "Zadanie",
     viewAll: "Zobacz wszystkie zadania",
+    openInTool: "Otwórz w: {tool}",
+    openToolAction: "Otwórz w narzędziu",
+    restoreFailed: "Nie udało się ponownie otworzyć tego zadania. Pliki mogły wygasnąć.",
+    restoredWithoutInput:
+      "Oryginalny plik nie jest już dostępny. Upuść nowy plik, aby uruchomić ponownie.",
   },
 
   jobsHistory: {
@@ -253,7 +258,7 @@ export const pl: TranslationKeys = {
     "pdf-organize": "Organizacja",
     "pdf-edit": "Edycja i adnotacje",
     "pdf-security": "Zabezpieczenia",
-    "pdf-optimize": "Optymalizacja",
+    "pdf-optimize": "Optymalizacja PDF",
     "doc-convert": "Konwersja dokumentów",
     data: "Pliki",
     archives: "Archiwa",
@@ -2964,6 +2969,9 @@ export const pl: TranslationKeys = {
       removeWatermark: "Usuń znak wodny",
       removeWatermarkHelp: "Wykryj i usuń półprzezroczyste znaki wodne",
       requiresEraser: "Wymaga pakietu usuwania obiektów",
+      cpuTimeWarning: "Przetwarzanie na CPU może zająć ponad 10 minut na obraz.",
+      insufficientMemory:
+        "Wymaga około {requiredGb} GB pamięci na hoście CPU; ten host ma {limitGb} GB.",
       advanced: "Zaawansowane",
       defringe: "Usuwanie obwódki",
       outputFormat: "Format wyjściowy",
@@ -5148,6 +5156,19 @@ export const pl: TranslationKeys = {
     files: "Pliki",
     toolCount: "{count} narzędzi",
     heading: "Narzędzia SnapOtter",
+    startFromFileTitle: "Zacznij od pliku",
+    startFromFilePrompt: "Upuść pliki tutaj, aby zobaczyć pasujące narzędzia",
+    startFromFilePrivacy: "Pliki pozostają w przeglądarce do czasu uruchomienia narzędzia.",
+    startFromFileBrowse: "Wybierz pliki",
+    startFromFileDropActive: "Upuść pliki, aby dopasować narzędzia",
+    suggestedToolsHeading: "Sugerowane narzędzia ({count})",
+    intentShrink: "Zmniejsz",
+    intentConvert: "Konwertuj",
+    intentEdit: "Edytuj",
+    intentExtract: "Wyodrębnij",
+    noToolsForFile: "Żadne narzędzie nie obsługuje jeszcze tego typu pliku.",
+    noSingleToolForMixedFiles:
+      "Żadne pojedyncze narzędzie nie obsługuje wszystkich upuszczonych plików naraz. Upuść pliki jednego typu lub usuń część plików.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Szukaj narzędzi...",
@@ -5167,6 +5188,7 @@ export const pl: TranslationKeys = {
         save: "Zapisz",
         exportAs: "Eksportuj jako...",
         quickExportPng: "Szybki eksport jako PNG",
+        runTool: "Uruchom narzędzie na tym obrazie",
         close: "Zamknij",
       },
       edit: {
@@ -5419,6 +5441,7 @@ export const pl: TranslationKeys = {
       text: {
         systemFonts: "Czcionki systemowe",
         appFonts: "Czcionki aplikacji",
+        textContent: "Treść tekstu",
         fontSize: "Rozmiar czcionki",
         bold: "Pogrubienie",
         italic: "Kursywa",
@@ -5721,6 +5744,11 @@ export const pl: TranslationKeys = {
         saveProject: "Zapisz projekt",
         loadProject: "Wczytaj projekt",
         invalidProject: "Ten plik nie jest prawidłowym projektem SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Zastąpić niezapisane zmiany?",
+        body: "W edytorze są niezapisane zmiany. Otwarcie tego obrazu je zastąpi.",
+        confirm: "Zastąp i otwórz",
       },
       autosaveRecovery: {
         message: "Odzyskano niezapisaną pracę z {time}.",
@@ -6681,6 +6709,8 @@ export const pl: TranslationKeys = {
     undoButton: "Cofnij",
     downloadButton: "Pobierz",
     openInEditor: "Otwórz w edytorze",
+    openInEditorFailed:
+      "Nie udało się otworzyć wyniku w edytorze. Pobierz plik i otwórz go ręcznie.",
     reviewHeading: "Przegląd",
     continueEditing: "Kontynuuj edycję",
     downloadAllZipSize: "Pobierz wszystko (ZIP, {size})",
@@ -7055,6 +7085,7 @@ export const pl: TranslationKeys = {
     aiStatusQueued: "Funkcja AI czeka w kolejce do instalacji",
     aiStatusInstalling: "Instalowanie funkcji AI",
     needsAdmin: "Wymaga administratora",
+    insufficientMemory: "Wymaga ~{requiredGb} GB RAM (host ma {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Narzędzia",

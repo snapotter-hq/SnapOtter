@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -70,8 +71,23 @@ export function VignetteSettings({
     };
   }, [strength, color, radius, softness, roundness, centerX, centerY]);
 
+  const presetSettings = useMemo(
+    () => ({ strength, color, radius, softness, roundness, centerX, centerY }),
+    [strength, color, radius, softness, roundness, centerX, centerY],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.strength != null) setStrength(Number(next.strength));
+    if (typeof next.color === "string") setColor(next.color);
+    if (next.radius != null) setRadius(Number(next.radius));
+    if (next.softness != null) setSoftness(Number(next.softness));
+    if (next.roundness != null) setRoundness(Number(next.roundness));
+    if (next.centerX != null) setCenterX(Number(next.centerX));
+    if (next.centerY != null) setCenterY(Number(next.centerY));
+  }, []);
+  useToolPresetBridge("vignette", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { strength, color, radius, softness, roundness, centerX, centerY };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

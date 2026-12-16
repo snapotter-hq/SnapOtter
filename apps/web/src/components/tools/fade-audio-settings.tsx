@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -15,11 +16,18 @@ export function FadeAudioSettings() {
   const [fadeInS, setFadeInS] = useState(1);
   const [fadeOutS, setFadeOutS] = useState(1);
 
+  const presetSettings = useMemo(() => ({ fadeInS, fadeOutS }), [fadeInS, fadeOutS]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.fadeInS != null) setFadeInS(Number(next.fadeInS));
+    if (next.fadeOutS != null) setFadeOutS(Number(next.fadeOutS));
+  }, []);
+  useToolPresetBridge("fade-audio", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { fadeInS, fadeOutS };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

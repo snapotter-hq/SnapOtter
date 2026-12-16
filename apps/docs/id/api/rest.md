@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 929690614101
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: bf3995944c91
+i18n_output_hash: a78111fd0b6a
 i18n_hash_version: 2
 ---
 
@@ -573,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. Job yang gagal menyertakan `error.message`, ditambah `error.code` jika ada. Job yang dibatalkan tetap dapat membawa `result` parsial, misalnya ZIP berisi file yang sudah selesai, jadi baca `result` setiap kali ada. Aliran progres melaporkan job yang sama sebagai `status: "completed"` dengan `result` yang sama (lihat [Pelacakan Progres](#progress-tracking)), jadi baca `status` di sini, bukan dari aliran, saat Anda perlu tahu apakah batch dibatalkan.
 
+## Penyerahan Tanda Tangan {#signature-handoff}
+
+Alat `sign-pdf` dapat mengambil tanda tangan dari telepon. Buat sesi handoff untuk pekerjaan penandatanganan, render `/sign/<token>` sebagai kode QR, dan polling hingga ponsel mengunggah PNG. Rute desktop memerlukan token sesi; kedua jalur umum hanya mengambil token serah terima.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Buat sesi dari `jobId`. Mengembalikan ID sesi, token, jalur seluler, dan kedaluwarsa dengan `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Periksa sesinya. Mengembalikan status `pending`, atau `ready` dengan tanda tangan. Hanya pencipta yang memeriksa pekerjaan yang sama yang dapat membacanya. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telepon memeriksa tautannya. Mengembalikan status `pending` atau `used` dan masa berlakunya. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Unggah satu tanda tangan PNG, maksimal 1 MB. Mengembalikan `{"ok":true}`. |
+
+Tokennya adalah keseluruhan kemampuan yang didapat ponsel. Ini berlaku sekali, habis masa berlakunya setelah lima menit, dan tidak mencapai dokumen, baris pekerjaan, atau data pengguna. Sebuah tautan menerima satu unggahan; jajak pendapat pertama yang menemukan tanda tangan akan mengkonsumsinya. `404` berarti tautan tidak pernah ada, `409` berarti sudah digunakan, dan `410` berarti kedaluwarsa. Unggahan non-PNG mendapat `415`, gambar yang hilang atau tidak valid mendapat `400`, dan unggahan lebih dari 1 MB mendapat `413`. Rute-rute ini tidak menetapkan batasan tarif per rute; pembatas global masih berlaku.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Pustaka File {#file-library}
 
 Penyimpanan file persisten dengan riwayat versi.
@@ -596,6 +625,26 @@ Penyimpanan file persisten dengan riwayat versi.
 | `GET` | `/api/v1/download/:jobId/:filename` | Unduh file yang diproses dari ruang kerja |
 
 Untuk menyimpan otomatis hasil tool ke pustaka, sertakan `fileId` sebagai field formulir multipart yang mereferensikan file pustaka yang sudah ada. Hasil yang diproses akan disimpan sebagai versi baru.
+
+## Pembagian Hasil {#result-sharing}
+
+Hasil alat yang sudah jadi dapat dibagikan melalui tautan publik. Tautan tersebut membuka halaman `/s/<token>`, yang tidak memiliki shell aplikasi dan tidak memerlukan akun: token di URL adalah satu-satunya kredensial. Token adalah nilai base64url 43 karakter, dikembalikan satu kali saat pembuatan dan disimpan sebagai intisari SHA-256, sehingga pembacaan database tidak dapat memutar ulang tautan.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Buat tautan untuk satu keluaran selesai yang dimiliki penelepon. Tubuh `{jobId,filename,expiresIn,password?}`; `201` mengembalikan `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Cabut tautan. Tautan yang dicabut akan segera berhenti diselesaikan |
+| `GET` | `/api/v1/shares/:token` | Publik | Selesaikan metadata, atau `{requiresPassword,expiresAt}` hingga tautan tidak terkunci |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Periksa kata sandi dan atur izin browser setiap jam |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Streaming byte untuk pratinjau. Gambar raster sebaris, jenis lainnya dipaksa untuk dilampirkan |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streaming byte sebagai lampiran |
+
+`expiresIn` adalah `1h`, `24h`, atau `7d`. Masa berlakunya tidak pernah melebihi batas waktu penyimpanan hasil, dan `clamped: true` mengatakan batas waktu tersebut memperpendeknya. Kata sandi opsional adalah 4 hingga 128 karakter. Lima upaya salah mengunci tautan selama lima belas menit dan menjawab `429` dengan `Retry-After`; kata sandi yang benar menetapkan pemberian per jam yang dibatasi oleh masa berlaku tautan.
+
+Buat respons dengan `404` ketika pekerjaan, output, atau sisa retensi hilang, dan `403` ketika berbagi dinonaktifkan. Itu terjadi pada sebuah instance yang setiap pengunjungnya adalah pengguna anonim terbatas yang sama (#778), dan pada instance autentikasi opsional hingga seseorang masuk (#132). Tautan yang tidak dikenal, dicabut, kedaluwarsa, dan disapu semuanya merespons dengan `404`, tidak pernah ada status berbeda yang akan mengonfirmasi keberadaan token. Tautan yang dilindungi kata sandi merespons dengan `401` dari konten dan rute unduhan hingga `unlock` berhasil. `unlock` merespons dengan `401` untuk kata sandi yang salah, `400` untuk format badan salah, dan `404` untuk tautan mati. Cabut respons dengan `404` untuk tautan yang hilang atau asing.
+
+Metadata, konten, dan rute pengunduhan mengirimkan `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, dan `X-Robots-Tag: noindex, nofollow`. Halaman `/s/<token>` juga menyetel tag meta `robots` dan `referrer`. Tidak ada batasan tarif per rute yang ditetapkan, sehingga batasan global berlaku.
+
 
 ## Manajemen Kunci API {#api-key-management}
 
@@ -634,6 +683,20 @@ Preferensi per pengguna terpisah dari pengaturan instans. Setiap pengguna teraut
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Dapatkan preferensi pengguna saat ini sebagai `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert satu atau lebih kunci preferensi untuk pengguna saat ini |
+
+## Preset Alat Tersimpan {#saved-tool-presets}
+
+Preset adalah objek pengaturan bernama untuk satu alat, yang memiliki cakupan seperti pustaka file: pengguna melihat dan mengubah baris mereka sendiri, dan `files:all` menjangkau setiap pemilik. Halaman alat menyimpan pengaturan yang dimilikinya dan memuatnya kembali ke bentuk yang sama, jadi `settings` adalah objek JSON yang sama dengan yang diterima permintaan alat. Ini dibatasi hingga 16 KB.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Buat daftar preset pengguna untuk satu alat, yang terbaru terlebih dahulu |
+| `POST` | `/api/v1/tool-presets` | Auth | Simpan `{toolId,name,settings}` dan kembalikan `{preset}` dengan `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Ganti nama preset, ganti pengaturannya, atau keduanya |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Hapus preset dan kembalikan `{ok:true}` |
+
+Nama bersifat unik untuk setiap pengguna dan alat; jawaban duplikat `409` dengan `CONFLICT`. Jawaban preset yang hilang, asing, atau sudah dihapus `404` dengan `NOT_FOUND`, tidak pernah `403`. Validasi menolak ID alat yang tidak diketahui, nama kosong atau lebih dari 80 karakter, dan payload pengaturan non-objek atau lebih dari 16 KB dengan `400` dan `VALIDATION_ERROR`. Rute-rute ini menggunakan pembatas global dan tidak menetapkan batasan per rute.
+
 
 ## Peran {#roles}
 

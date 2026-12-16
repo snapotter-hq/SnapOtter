@@ -48,7 +48,10 @@ vi.mock("../../../apps/api/src/lib/logger.js", () => ({ logger: loggerMock }));
 
 vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
   sharedRedis: () => redisMocks,
-  createRedisSubscriberConnection: vi.fn(() => subscriberMocks),
+  subscribeChannel: vi.fn(async (_channel: string, handler: (msg: string) => void) => {
+    await subscriberMocks.subscribe();
+    subscriberMocks.on("message", (_ch: string, msg: string) => handler(msg));
+  }),
 }));
 
 vi.mock("../../../apps/api/src/plugins/auth.js", () => ({
@@ -1356,14 +1359,14 @@ describe("progress fault logging (#4177)", () => {
     await vi.waitFor(() =>
       expect(loggerMock.error).toHaveBeenCalledWith({ err }, "SSE progress subscribe failed"),
     );
-    // createRedisSubscriberConnection already logs every connection error
-    // through the logger; a second listener here would double each line.
+    // subscribeChannel routes through the shared pubsub subscriber, which
+    // already logs connection errors once (#4552, #2707).
     expect(subscriberMocks.on.mock.calls.map(([event]) => event)).not.toContain("error");
-    // The shared listener labels its lines with this name (#4552).
-    const { createRedisSubscriberConnection } = await import(
-      "../../../apps/api/src/jobs/connection.js"
+    const { subscribeChannel } = await import("../../../apps/api/src/jobs/connection.js");
+    expect(subscribeChannel).toHaveBeenCalledWith(
+      expect.stringContaining(":progress"),
+      expect.any(Function),
     );
-    expect(createRedisSubscriberConnection).toHaveBeenCalledWith("sse-progress");
     expect(consoleSpy).not.toHaveBeenCalled();
   });
 });

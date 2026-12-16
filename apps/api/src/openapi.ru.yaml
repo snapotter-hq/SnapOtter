@@ -152,6 +152,35 @@ components:
           type: string
           description: Идентификатор запроса для поддержки и сопоставления записей в журнале.
           example: req-42
+    ToolPreset:
+      type: object
+      required:
+        - id
+        - toolId
+        - name
+        - settings
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: Инструмент, которому принадлежит пресет.
+        name:
+          type: string
+          description: Имя предустановки, отображаемое пользователю, уникальное для каждого пользователя и инструмента.
+        settings:
+          type: object
+          additionalProperties: true
+          description: Полезная нагрузка настроек инструмента, сохраненная как заданная. Тот же объект, который отправляет форма инструмента.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     JobStatus:
       type: object
       required:
@@ -7987,6 +8016,406 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags:
+        - Files
+      summary: Создать ссылку для обмена результатами
+      description: Создайте общедоступную ссылку для одного готового вывода, которым владеет вызывающий объект. Срок действия ссылки истекает по истечении выбранного периода, ограниченного сроком хранения результата. Общий доступ отключен, если экземпляр выполняет ограниченную общую анонимную роль.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+                - filename
+                - expiresIn
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: Задача, которая произвела результат
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Имя выходного файла из результата задания без пути
+                expiresIn:
+                  type: string
+                  enum:
+                    - 1h
+                    - 24h
+                    - 7d
+                  description: Запрошенный срок действия ссылки
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: Перед отображением файла требуется дополнительный пароль.
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        '201':
+          description: Ссылка для общего доступа создана.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - token
+                  - path
+                  - expiresAt
+                  - passwordProtected
+                  - clamped
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: Непрозрачный токен ссылки. Необработанный токен возвращается один раз и сохраняется как дайджест SHA-256.
+                  path:
+                    type: string
+                    description: Путь общедоступного предварительного просмотра ссылки
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: Истинно, когда срок хранения результатов сокращает запрошенное время жизни.
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                passwordProtected: true
+                clamped: false
+        '400':
+          description: Неверный запрос на общий доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: В этом экземпляре отключен обмен результатами
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Результат не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags:
+        - Files
+      summary: Отменить ссылку на обмен результатами
+      description: Отмените одну из ссылок вызывающего абонента. Отозванная ссылка немедленно перестает разрешаться. Отсутствующая или внешняя ссылка отвечает тем же 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор общего ресурса возвращается при создании
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Доля отозвана
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - id
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Поделиться не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags:
+        - Files
+      summary: Разрешить ссылку на общий результат
+      description: Никакой аутентификации не требуется. Возвращайте метаданные для активной ссылки или только шлюз пароля, пока ссылка не будет разблокирована. Неизвестные, отозванные, просроченные и удаленные ссылки отвечают с кодом 404. Ответы содержат заголовки noindex и no-referrer.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Непрозрачный токен из ссылки общего доступа
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Поделитесь метаданными или паролем
+          headers:
+            Cache-Control:
+              description: Всегда конфиденциально, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Всегда no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Всегда noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requiresPassword
+                  - expiresAt
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: Присутствует только после прохождения шлюза пароля, если он есть в ссылке.
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        '404':
+          description: Поделиться не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags:
+        - Files
+      summary: Разблокировать ссылку для обмена результатами
+      description: Никакой аутентификации не требуется. Проверьте пароль ссылки и установите почасовое разрешение браузера, ограниченное сроком действия ссылки. Пять неправильных паролей блокируют ссылку на пятнадцать минут. Ссылка без пароля отвечает нормально и без гранта.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Непрозрачный токен из ссылки общего доступа
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        '200':
+          description: Ссылка разблокирована
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: Неверное тело пароля
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Неправильный пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Поделиться не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags:
+        - Files
+      summary: Отобразить результат, поделиться контентом
+      description: Никакой аутентификации не требуется. Потоковая передача общего файла для страницы предварительного просмотра. Растровые изображения отображаются в режиме онлайн; любой другой тип вынужден привязываться. Ссылки, защищенные паролем, сначала требуют разрешения на разблокировку.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Непрозрачный токен из ссылки общего доступа
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Общие байты файла
+          headers:
+            Cache-Control:
+              description: Всегда конфиденциально, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Всегда no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Всегда noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: Требуется пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Поделиться не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags:
+        - Files
+      summary: Скачать общий результат
+      description: Никакой аутентификации не требуется. Передавайте общий файл в виде вложения. Ссылки, защищенные паролем, сначала требуют разрешения на разблокировку.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: Непрозрачный токен из ссылки общего доступа
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: Общие байты файла
+          headers:
+            Cache-Control:
+              description: Всегда конфиденциально, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: Всегда no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: Всегда noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: Требуется пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Поделиться не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -9961,7 +10390,7 @@ paths:
       description: |
         Возвращает сохранённый статус задачи без удержания открытого соединения. Опрашивайте его после ответа 202 или используйте как запасной вариант, когда поток прогресса обрывается.
 
-        `status` принимает одно из значений: `queued`, `processing`, `completed`, `failed` или `canceled`. `completed`, `failed` и `canceled` являются конечными. Отменённая задача может всё ещё содержать частичный `result` (например, ZIP с файлами, которые успели завершиться), поэтому читайте `result` всякий раз, когда он присутствует.
+        `status` принимает одно из значений: `queued`, `processing`, `completed`, `failed` или `canceled`. `completed`, `failed` и `canceled` являются конечными. Отменённая задача может всё ещё содержать частичный `result` (например, ZIP с файлами, которые успели завершиться), поэтому читайте `result` всякий раз, когда он присутствует. Для отменённого пакетного задания, упаковавшего готовые файлы, поток прогресса закрывается терминальным кадром `completed` с этим частичным ZIP в `result`, поэтому читайте `status` здесь, а не из потока, когда нужно отличить отмену от полного завершения.
 
         Доступ определяется так же, как для потока прогресса: владелец задачи, пользователь с `files:all` или пользователь с `features:manage` для задачи установки набора функций. Любой другой вызывающий получает 404.
       parameters:
@@ -10010,7 +10439,8 @@ paths:
       tags:
         - System
       summary: Прогресс задачи (SSE)
-      description: Поток Server-Sent Events для отслеживания длительных заданий. Он отправляет кадры одиночных файлов, пакетов и heartbeat и закрывается сразу после конечного события задания.
+      description: |
+        Поток Server-Sent Events для отслеживания длительных заданий. Он отправляет кадры одиночных файлов, пакетов и heartbeat и закрывается сразу после конечного события задания. Отменённое пакетное задание, упаковавшее готовые файлы, закрывает поток терминальным кадром `completed` с частичным ZIP в `result`; ориентируйтесь на URL загрузки в `result` и проверяйте `GET /api/v1/jobs/{jobId}`, а не определяйте отмену по полю `status` из потока.
       parameters:
         - name: jobId
           in: path
@@ -20675,6 +21105,287 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/sign-pdf/handoff:
+    post:
+      operationId: createSignPdfHandoff
+      tags:
+        - PDF
+      summary: Создать передачу подписи
+      description: Создайте одноразовую ссылку для подписи на мобильном устройстве для задания на подпись на настольном компьютере. Срок действия ссылки истекает через пять минут и не содержит ничего, кроме полученной подписи.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: Идентификатор задания подписи на рабочем столе, к которому привязана ссылка
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '201':
+          description: Сеанс передачи обслуживания создан.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessionId
+                  - token
+                  - mobilePath
+                  - expiresAt
+                properties:
+                  sessionId:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                  mobilePath:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                sessionId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                mobilePath: /sign/6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId отсутствует или недействителен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+  /api/v1/tools/pdf/sign-pdf/handoff/{sessionId}:
+    get:
+      operationId: getSignPdfHandoff
+      tags:
+        - PDF
+      summary: Получить статус передачи подписи
+      description: Проверьте сеанс передачи обслуживания с собственным сеансом рабочего стола. Первый запрос, обнаруживший подпись, использует ее, поэтому подпись можно прочитать один раз.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сеанса передачи обслуживания возвращается при создании
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        - name: jobId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Идентификатор задания подписи на рабочем столе, к которому привязан сеанс
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Статус передачи
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - ready
+                  signature:
+                    type: string
+                    description: Подпись PNG как data URL, присутствует только тогда, когда статус готов.
+                  jobId:
+                    type: string
+                    description: Идентификатор задания подписи на рабочем столе, присутствует только в том случае, если статус готов.
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId отсутствует или недействителен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Сеанс подписи не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Сеанс подписания истек или подпись уже доставлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}:
+    get:
+      operationId: getSignPdfHandoffLink
+      tags:
+        - PDF
+      summary: Проверить ссылку на передачу подписи
+      description: Никакой аутентификации не требуется. Телефон проверяет, работает ли отсканированная ссылка. Токен представляет собой всю возможность, он не достигает других данных и действителен один раз в течение пяти минут.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Токен передачи обслуживания по ссылке QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      responses:
+        '200':
+          description: Статус ссылки
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - used
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Неверная ссылка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ссылка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Срок действия ссылки истек
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}/signature:
+    post:
+      operationId: uploadSignPdfHandoffSignature
+      tags:
+        - PDF
+      summary: Загрузить подпись для ссылки на передачу
+      description: Никакой аутентификации не требуется. Загрузите одну подпись PNG для сеанса ссылки, до 1 MB. Ссылка принимает одну загрузку, и рабочий стол читает ее один раз.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Токен передачи обслуживания по ссылке QR
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Подпись PNG, до 1 MB
+            example:
+              file: signature.png
+      responses:
+        '200':
+          description: Подпись сохранена
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: Изображение подписи отсутствует или недействительно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ссылка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ссылка уже использована
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: Срок действия ссылки истек
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: Подпись должна быть PNG.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/tools/image/jpg-to-png:
     post:
       operationId: jpgToPngTool
@@ -30150,6 +30861,268 @@ paths:
           description: Требуется аутентификация
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags:
+        - Settings
+      summary: Список предустановок инструментов
+      description: Перечислите сохраненные пользователем настройки для одного инструмента. Пользователь с `files:all` видит пресеты каждого владельца.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Идентификатор инструмента, пресеты которого нужно перечислить
+          example: resize
+      responses:
+        '200':
+          description: Список предустановок
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - presets
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolPreset'
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: '2026-12-14T10:00:00.000Z'
+                    updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Идентификатор инструмента отсутствует или неизвестен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+    post:
+      operationId: createToolPreset
+      tags:
+        - Settings
+      summary: Создать набор настроек инструмента
+      description: Сохраните именованные полезные данные настроек для одного инструмента. Имена уникальны для каждого пользователя и инструмента, а размер объекта настроек ограничен 16 KB.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - toolId
+                - name
+                - settings
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Инструмент, которому принадлежит пресет
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Предустановленное имя, уникальное для каждого пользователя и инструмента.
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Полезная нагрузка настроек инструмента, до 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        '201':
+          description: Пресет создан.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: Неверная предустановка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Для этого инструмента уже существует набор настроек с таким названием.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags:
+        - Settings
+      summary: Обновить предустановку инструмента
+      description: Переименуйте пресет, замените его настройки или и то, и другое. Имена остаются уникальными для каждого пользователя и инструмента.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Предустановленный идентификатор
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: Новое имя пресета
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: Полезная нагрузка настроек замены, до 16 KB
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        '200':
+          description: Предустановка обновлена
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: Неверная предустановка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Предустановка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Для этого инструмента уже существует набор настроек с таким названием.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteToolPreset
+      tags:
+        - Settings
+      summary: Удалить набор настроек инструмента
+      description: Удалите одну предустановку, принадлежащую пользователю, или любую предустановку, если у пользователя есть `files:all`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Предустановленный идентификатор
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Предустановка удалена.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: Предустановка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -33996,6 +34969,54 @@ x-i18n:
       sourceHash: d5e04d49c594
       provenance: machine
       outputHash: 635b1ddf0587
+    paths./api/v1/result-shares.post.summary:
+      sourceHash: 6dc55f0fb2e3
+      provenance: machine
+      outputHash: bba5e996518f
+    paths./api/v1/result-shares.post.description:
+      sourceHash: 6028edab735e
+      provenance: machine
+      outputHash: e9250d89ed6a
+    paths./api/v1/result-shares/{id}.delete.summary:
+      sourceHash: 5b6e8cedf4a0
+      provenance: machine
+      outputHash: e172d36f2476
+    paths./api/v1/result-shares/{id}.delete.description:
+      sourceHash: 3d2580ec9977
+      provenance: machine
+      outputHash: 7c41c5b3eb12
+    paths./api/v1/shares/{token}.get.summary:
+      sourceHash: b6e556044f69
+      provenance: machine
+      outputHash: b414bed6c458
+    paths./api/v1/shares/{token}.get.description:
+      sourceHash: fd1ffb734066
+      provenance: machine
+      outputHash: 1798220ef335
+    paths./api/v1/shares/{token}/unlock.post.summary:
+      sourceHash: 480d704e1a74
+      provenance: machine
+      outputHash: 6f008897decd
+    paths./api/v1/shares/{token}/unlock.post.description:
+      sourceHash: bdb0294c18be
+      provenance: machine
+      outputHash: 7b8f1a57d51a
+    paths./api/v1/shares/{token}/content.get.summary:
+      sourceHash: d5cbaf554b6f
+      provenance: machine
+      outputHash: 5bf8c9401645
+    paths./api/v1/shares/{token}/content.get.description:
+      sourceHash: 46f738f478ea
+      provenance: machine
+      outputHash: d785237da758
+    paths./api/v1/shares/{token}/download.get.summary:
+      sourceHash: 5a5a63bb817f
+      provenance: machine
+      outputHash: ed24ea4e1b82
+    paths./api/v1/shares/{token}/download.get.description:
+      sourceHash: 6ecb5b2cd703
+      provenance: machine
+      outputHash: 929230243b20
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -34257,17 +35278,17 @@ x-i18n:
       provenance: machine
       outputHash: 1a0a9625d0d2
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 8976cd0c593c
+      outputHash: 806783ca844c
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: bc22ee48ca3f
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 58704fa8f50b
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 342438006d16
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -35452,6 +36473,38 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: c4148ab5f174
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
+      sourceHash: 61c5c3360bcc
+      provenance: machine
+      outputHash: d7ec59a3a992
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.description:
+      sourceHash: 6458da1c9f15
+      provenance: machine
+      outputHash: f67bb2a3e8aa
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.summary:
+      sourceHash: 4ebfabb99938
+      provenance: machine
+      outputHash: ae1824605435
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.description:
+      sourceHash: 404a1cd16cc9
+      provenance: machine
+      outputHash: 37c643515507
+    paths./api/v1/sign-pdf-handoff/{token}.get.summary:
+      sourceHash: b327cff975dc
+      provenance: machine
+      outputHash: f813da94d9e6
+    paths./api/v1/sign-pdf-handoff/{token}.get.description:
+      sourceHash: 4b6b73df4677
+      provenance: machine
+      outputHash: 3e85238ca795
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.summary:
+      sourceHash: bf2315475f95
+      provenance: machine
+      outputHash: 9060d2758146
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.description:
+      sourceHash: b6b8952df7bb
+      provenance: machine
+      outputHash: 45d0958e665c
     paths./api/v1/tools/image/jpg-to-png.post.summary:
       sourceHash: 2b455c24e59e
       provenance: machine
@@ -36460,6 +37513,38 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 0d5241b62709
+    paths./api/v1/tool-presets.get.summary:
+      sourceHash: 337a90d3fb13
+      provenance: machine
+      outputHash: aff141dca077
+    paths./api/v1/tool-presets.get.description:
+      sourceHash: db1d649386f4
+      provenance: machine
+      outputHash: 4e90135d8ede
+    paths./api/v1/tool-presets.post.summary:
+      sourceHash: db5775ea9094
+      provenance: machine
+      outputHash: c46a46d80b96
+    paths./api/v1/tool-presets.post.description:
+      sourceHash: 2380f8bfbe3b
+      provenance: machine
+      outputHash: d2d8a2d780c0
+    paths./api/v1/tool-presets/{id}.patch.summary:
+      sourceHash: 86b08999ea0f
+      provenance: machine
+      outputHash: b8fdc74a78f1
+    paths./api/v1/tool-presets/{id}.patch.description:
+      sourceHash: c08b5dcac64f
+      provenance: machine
+      outputHash: f454390f9a46
+    paths./api/v1/tool-presets/{id}.delete.summary:
+      sourceHash: 75fd6030c552
+      provenance: machine
+      outputHash: 00c5633662ea
+    paths./api/v1/tool-presets/{id}.delete.description:
+      sourceHash: 015c545b596b
+      provenance: machine
+      outputHash: 50411438587d
     paths./api/v1/preferences.get.summary:
       sourceHash: 14eccfecf549
       provenance: machine
@@ -37044,6 +38129,18 @@ x-i18n:
       sourceHash: 7a9822038dbc
       provenance: machine
       outputHash: 47cb41f5d878
+    ptr:/components/schemas/ToolPreset/properties/toolId/description:
+      sourceHash: 60b62a8bf43f
+      provenance: machine
+      outputHash: 11bc588f30ac
+    ptr:/components/schemas/ToolPreset/properties/name/description:
+      sourceHash: 6edef897a09e
+      provenance: machine
+      outputHash: b23b73d1ca47
+    ptr:/components/schemas/ToolPreset/properties/settings/description:
+      sourceHash: 4c82a5ed8b50
+      provenance: machine
+      outputHash: f1bfe9c4adf8
     ptr:/components/schemas/JobStatus/properties/status/description:
       sourceHash: c733f9fae6bb
       provenance: machine
@@ -39560,6 +40657,174 @@ x-i18n:
       sourceHash: c9bbbe834722
       provenance: machine
       outputHash: eb22ded67683
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 7055eaa712da
+      provenance: machine
+      outputHash: 719d1463912a
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/filename/description:
+      sourceHash: 9ddb10700238
+      provenance: machine
+      outputHash: 914aef4a0784
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/expiresIn/description:
+      sourceHash: 73db35a0f40d
+      provenance: machine
+      outputHash: 060d01f4f8b6
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/password/description:
+      sourceHash: efd8ff71f188
+      provenance: machine
+      outputHash: bfe169bb383f
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/description:
+      sourceHash: 8d0174715812
+      provenance: machine
+      outputHash: ff0fae1172b3
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/token/description:
+      sourceHash: 4a39516eb31f
+      provenance: machine
+      outputHash: e739d8c110cf
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/path/description:
+      sourceHash: da74a351ad7b
+      provenance: machine
+      outputHash: 28bf1beaf0c6
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/clamped/description:
+      sourceHash: eacb607dd08c
+      provenance: machine
+      outputHash: bef35aba7820
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/400/description:
+      sourceHash: d75cecdaf36a
+      provenance: machine
+      outputHash: 4d1e8c553dab
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/403/description:
+      sourceHash: a9d040cc6496
+      provenance: machine
+      outputHash: 8b51831c1f9a
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/404/description:
+      sourceHash: e9ab214adeec
+      provenance: machine
+      outputHash: 46162f574685
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/parameters/0/description:
+      sourceHash: 3264fc3f4799
+      provenance: machine
+      outputHash: 1d34d578e961
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/200/description:
+      sourceHash: f7f196016d8b
+      provenance: machine
+      outputHash: c26e9264f425
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 2a94d85136b2
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 89ee04287035
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/description:
+      sourceHash: eca926e50824
+      provenance: machine
+      outputHash: 7f2aa21beb93
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: f190e5dc629f
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 97082557f31e
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 86ea8f4ec285
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/content/application~1json/schema/properties/filename/description:
+      sourceHash: 40fbe132b86c
+      provenance: machine
+      outputHash: 876e1ec365dd
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 2a94d85136b2
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 89ee04287035
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/200/description:
+      sourceHash: 6b7e83eba262
+      provenance: machine
+      outputHash: 89dccfa7684b
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/400/description:
+      sourceHash: c2c4f3c14e25
+      provenance: machine
+      outputHash: 316d22829401
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/401/description:
+      sourceHash: 2dde10bde49e
+      provenance: machine
+      outputHash: 84437e6ec34e
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 2a94d85136b2
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 89ee04287035
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: fff13a463f18
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: f190e5dc629f
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 97082557f31e
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 86ea8f4ec285
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: bd3d524f8464
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 2a94d85136b2
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 89ee04287035
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: fff13a463f18
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: f190e5dc629f
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 97082557f31e
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 86ea8f4ec285
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: bd3d524f8464
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 2a94d85136b2
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine
@@ -43780,6 +45045,110 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: dea70993e963
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: bffb622ce5f5
+      provenance: machine
+      outputHash: 2fb064748c3d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/201/description:
+      sourceHash: 596887ca64d7
+      provenance: machine
+      outputHash: 867e694b373b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: 7cc5c0bbda2f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/0/description:
+      sourceHash: c262abef4480
+      provenance: machine
+      outputHash: 5c5e654a8024
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/1/description:
+      sourceHash: 602a07b6c6dc
+      provenance: machine
+      outputHash: 1d1abd318e65
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/description:
+      sourceHash: fcbeae481e10
+      provenance: machine
+      outputHash: 3deab1b82b2c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/signature/description:
+      sourceHash: d525438ee43f
+      provenance: machine
+      outputHash: ade45303b11b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 5c5507c63810
+      provenance: machine
+      outputHash: 75fbae92cef9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: 7cc5c0bbda2f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/404/description:
+      sourceHash: 3154363a99b8
+      provenance: machine
+      outputHash: 520569743f54
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/410/description:
+      sourceHash: f4fe1100f416
+      provenance: machine
+      outputHash: 71d378bc4e90
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 985102c0f7a5
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/200/description:
+      sourceHash: 23a039f8c6aa
+      provenance: machine
+      outputHash: f9f22c30b61e
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/400/description:
+      sourceHash: 925893a29862
+      provenance: machine
+      outputHash: 988f9665318a
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 824870a3e07c
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: 0a551d1a4ac7
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 985102c0f7a5
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 1d28383d1292
+      provenance: machine
+      outputHash: 68e2bc9ef01a
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/200/description:
+      sourceHash: b5e59e6adb66
+      provenance: machine
+      outputHash: 6785f54096c4
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/400/description:
+      sourceHash: 63e5790b9f12
+      provenance: machine
+      outputHash: eca8e7ed220f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 824870a3e07c
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/409/description:
+      sourceHash: 9db371dcbef2
+      provenance: machine
+      outputHash: c1358d7a00b5
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: 0a551d1a4ac7
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/415/description:
+      sourceHash: 71a3b85f5f95
+      provenance: machine
+      outputHash: 1833dff025c0
     ptr:/paths/~1api~1v1~1tools~1image~1jpg-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 0f21a00ef76a
       provenance: machine
@@ -47304,6 +48673,98 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
+      sourceHash: 432144553f5a
+      provenance: machine
+      outputHash: a0cd5376dbd6
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/200/description:
+      sourceHash: d735e4b0de53
+      provenance: machine
+      outputHash: a071f4889b61
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/400/description:
+      sourceHash: 6509a4c6aa89
+      provenance: machine
+      outputHash: 696583030a4e
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/toolId/description:
+      sourceHash: 219c06e15062
+      provenance: machine
+      outputHash: '448844755964'
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 5ee7f2f296b5
+      provenance: machine
+      outputHash: e59749e97f6a
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: 2fc52b561edd
+      provenance: machine
+      outputHash: 0f15e8b32ec0
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/201/description:
+      sourceHash: 3538cd9bcfd2
+      provenance: machine
+      outputHash: e96f6032c99c
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 7fa0b020d5a7
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 167275bf1ecc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 79939ef29c2d
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 76429c7f3065
+      provenance: machine
+      outputHash: 5ed15049376b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: eea13152d58b
+      provenance: machine
+      outputHash: c98ab3017f1b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/200/description:
+      sourceHash: 64e5a1cb1baa
+      provenance: machine
+      outputHash: 88c39727f10f
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 7fa0b020d5a7
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 0724a58499be
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 167275bf1ecc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 79939ef29c2d
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/200/description:
+      sourceHash: 26f0360c9ddd
+      provenance: machine
+      outputHash: aa3e2b0d396f
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 0724a58499be
     ptr:/paths/~1api~1v1~1preferences/get/responses/200/description:
       sourceHash: 383d554efbc5
       provenance: machine

@@ -78,6 +78,10 @@ export const hi: TranslationKeys = {
     pipeline: "पाइपलाइन",
     unknownTool: "काम",
     viewAll: "सभी काम देखें",
+    openInTool: "{tool} में खोलें",
+    openToolAction: "टूल में खोलें",
+    restoreFailed: "यह काम फिर से नहीं खोला जा सका। इसकी फ़ाइलें शायद समाप्त हो चुकी हैं।",
+    restoredWithoutInput: "मूल इनपुट अब उपलब्ध नहीं है। फिर से चलाने के लिए नई फ़ाइल डालें।",
   },
 
   jobsHistory: {
@@ -2677,6 +2681,9 @@ export const hi: TranslationKeys = {
       removeWatermark: "वॉटरमार्क हटाएं",
       removeWatermarkHelp: "अर्ध-पारदर्शी वॉटरमार्क डिटेक्ट करें और हटाएं",
       requiresEraser: "ऑब्जेक्ट इरेज़र बंडल आवश्यक",
+      cpuTimeWarning: "CPU पर चलने में प्रति छवि 10+ मिनट लग सकते हैं।",
+      insufficientMemory:
+        "CPU होस्ट पर लगभग {requiredGb} GB मेमोरी की आवश्यकता है; इस होस्ट में {limitGb} GB है।",
       advanced: "उन्नत",
       defringe: "डीफ्रिंज",
       outputFormat: "आउटपुट फॉर्मेट",
@@ -4840,6 +4847,19 @@ export const hi: TranslationKeys = {
     files: "फ़ाइल्स",
     toolCount: "{count} टूल",
     heading: "SnapOtter टूल्स",
+    startFromFileTitle: "फ़ाइल से शुरू करें",
+    startFromFilePrompt: "उपयुक्त टूल देखने के लिए फ़ाइलें यहाँ छोड़ें",
+    startFromFilePrivacy: "जब तक आप कोई टूल नहीं चलाते, फ़ाइलें आपके ब्राउज़र में ही रहती हैं।",
+    startFromFileBrowse: "फ़ाइलें चुनें",
+    startFromFileDropActive: "टूल खोजने के लिए फ़ाइलें छोड़ें",
+    suggestedToolsHeading: "सुझाए गए टूल ({count})",
+    intentShrink: "आकार घटाएँ",
+    intentConvert: "बदलें",
+    intentEdit: "संपादित करें",
+    intentExtract: "निकालें",
+    noToolsForFile: "अभी कोई टूल इस फ़ाइल प्रकार का समर्थन नहीं करता।",
+    noSingleToolForMixedFiles:
+      "कोई एक टूल एक साथ छोड़ी गई सभी फ़ाइलों को स्वीकार नहीं करता। एक ही प्रकार की फ़ाइलें छोड़ें या चयन सीमित करने के लिए कुछ फ़ाइलें हटाएँ।",
   },
   fullscreenGrid: {
     searchPlaceholder: "टूल्स खोजें...",
@@ -4859,6 +4879,7 @@ export const hi: TranslationKeys = {
         save: "सहेजें",
         exportAs: "इस रूप में एक्सपोर्ट करें...",
         quickExportPng: "PNG के रूप में त्वरित एक्सपोर्ट",
+        runTool: "इस पर टूल चलाएं",
         close: "बंद करें",
       },
       edit: {
@@ -5110,6 +5131,7 @@ export const hi: TranslationKeys = {
       text: {
         systemFonts: "सिस्टम फ़ॉन्ट",
         appFonts: "ऐप फ़ॉन्ट",
+        textContent: "टेक्स्ट सामग्री",
         fontSize: "फ़ॉन्ट साइज़",
         bold: "बोल्ड",
         italic: "इटैलिक",
@@ -5410,6 +5432,11 @@ export const hi: TranslationKeys = {
         saveProject: "प्रोजेक्ट सहेजें",
         loadProject: "प्रोजेक्ट लोड करें",
         invalidProject: "यह फ़ाइल एक वैध SnapOtter प्रोजेक्ट नहीं है।",
+      },
+      replaceUnsaved: {
+        title: "क्या बिना सहेजे बदलाव बदलें?",
+        body: "एडिटर में अभी बिना सहेजे बदलाव खुले हैं। यह छवि खोलने पर वे बदल जाएंगे।",
+        confirm: "बदलें और खोलें",
       },
       autosaveRecovery: {
         message: "{time} का सहेजा न गया काम पुनर्प्राप्त किया गया।",
@@ -6326,6 +6353,7 @@ export const hi: TranslationKeys = {
     undoButton: "पूर्ववत",
     downloadButton: "डाउनलोड",
     openInEditor: "एडिटर में खोलें",
+    openInEditorFailed: "परिणाम एडिटर में नहीं खुल सका। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
     reviewHeading: "समीक्षा",
     continueEditing: "संपादन जारी रखें",
     downloadAllZipSize: "सभी डाउनलोड करें (ZIP, {size})",
@@ -6672,6 +6700,7 @@ export const hi: TranslationKeys = {
     aiStatusQueued: "AI फीचर इंस्टॉलेशन के लिए कतार में है",
     aiStatusInstalling: "AI फीचर इंस्टॉल हो रहा है",
     needsAdmin: "एडमिन आवश्यक",
+    insufficientMemory: "~{requiredGb} GB RAM आवश्यक (होस्ट में {limitGb} GB है)",
   },
   appLayout: {
     mobileNavTools: "टूल्स",

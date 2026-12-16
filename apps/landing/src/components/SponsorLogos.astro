@@ -1,0 +1,131 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import {
+  type FeaturedSponsor,
+  getActiveFeaturedSponsors,
+  partitionSponsorsByTier,
+  toSponsorCard,
+} from "@snapotter/shared";
+import { t } from "@/i18n";
+
+interface Props {
+  locale?: string;
+  sponsors?: readonly FeaturedSponsor[];
+  variant?: "light" | "dark";
+}
+
+const { locale = "en", sponsors = getActiveFeaturedSponsors(), variant = "light" } = Astro.props;
+const active = getActiveFeaturedSponsors(sponsors);
+const { large, standard } = partitionSponsorsByTier(active);
+const isDark = variant === "dark";
+const sponsorPageUrl = "https://github.com/sponsors/snapotter-hq";
+
+const tierRows = [
+  {
+    tier: 500 as const,
+    cards: large.map(toSponsorCard),
+    rowClass: "mt-8 flex flex-wrap items-center justify-center gap-6",
+    cardClass: "card-hover flex items-center justify-center rounded-2xl border px-8 py-5",
+    imgClass: "h-14 w-auto max-w-[220px] object-contain sm:h-16 sm:max-w-[260px]",
+  },
+  {
+    tier: 150 as const,
+    cards: standard.map(toSponsorCard),
+    rowClass: `${large.length > 0 ? "mt-6" : "mt-8"} flex flex-wrap items-center justify-center gap-4`,
+    cardClass: "card-hover flex items-center justify-center rounded-xl border px-6 py-4",
+    imgClass: "h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px]",
+  },
+].filter((row) => row.cards.length > 0);
+---
+
+<div
+  id="sponsors"
+  class:list={[
+    "reveal mx-auto mt-16 max-w-4xl border-t pt-12 text-center",
+    isDark ? "border-dark-border" : "border-border",
+  ]}
+>
+  <h3
+    class:list={[
+      "font-display text-xl font-bold tracking-tight sm:text-2xl",
+      isDark ? "text-dark-fg" : "text-foreground",
+    ]}
+  >
+    {t(locale, "home.sponsors.title")}
+  </h3>
+  <p class:list={["mx-auto mt-2 max-w-xl text-sm", isDark ? "text-dark-muted" : "text-muted"]}>
+    {t(locale, "home.sponsors.subtitle")}
+  </p>
+
+  {
+    tierRows.length > 0 ? (
+      <>
+        {tierRows.map((row) => (
+          <div class={row.rowClass} data-sponsor-tier={String(row.tier)}>
+            {row.cards.map((card) => (
+              <a
+                href={card.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  row.cardClass,
+                  isDark && card.logoDarkSrc
+                    ? "border-dark-border bg-dark-surface"
+                    : isDark
+                      ? "border-dark-border bg-surface"
+                      : "border-border bg-surface",
+                ]}
+              >
+                <img
+                  src={isDark && card.logoDarkSrc ? card.logoDarkSrc : card.logoSrc}
+                  alt={card.name}
+                  width={card.width}
+                  height={card.height}
+                  class={row.imgClass}
+                  loading="lazy"
+                />
+              </a>
+            ))}
+          </div>
+        ))}
+
+        <p class:list={["mt-6 text-xs", isDark ? "text-dark-muted" : "text-muted"]}>
+          <a
+            href={sponsorPageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={[
+              "font-semibold underline-offset-4 hover:underline",
+              isDark ? "text-primary-light" : "text-primary-ink hover:text-primary-ink-strong",
+            ]}
+          >
+            {t(locale, "home.sponsors.cta")}
+          </a>
+        </p>
+      </>
+    ) : (
+      <a
+        href={sponsorPageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[
+          "mx-auto mt-8 flex max-w-lg flex-col items-center gap-1.5 rounded-2xl border border-dashed px-8 py-6 transition-colors hover:border-primary",
+          isDark ? "border-dark-border bg-dark-surface" : "border-border bg-surface",
+        ]}
+      >
+        <span
+          class:list={[
+            "font-display text-base font-bold",
+            isDark ? "text-primary-light" : "text-primary-ink",
+          ]}
+        >
+          {t(locale, "home.sponsors.emptyTitle")}
+        </span>
+        <span class:list={["text-sm", isDark ? "text-dark-muted" : "text-muted"]}>
+          {t(locale, "home.sponsors.emptySubtitle")}
+        </span>
+      </a>
+    )
+  }
+</div>

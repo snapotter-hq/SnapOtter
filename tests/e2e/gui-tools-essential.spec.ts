@@ -43,8 +43,9 @@ test.describe("GUI Essential Tools", () => {
       await expect(page.getByRole("button", { name: "50%" })).toBeVisible();
       await expect(page.getByRole("button", { name: "75%" })).toBeVisible();
 
-      // Switch to Presets tab
-      await page.getByText("Presets").click();
+      // Switch to Presets tab. Scoped to the settings form: the saved-presets
+      // bar above every tool's settings is also titled "Presets" (#6254).
+      await page.locator("form").getByRole("button", { name: "Presets", exact: true }).click();
       await expect(page.getByText("Instagram").first()).toBeVisible();
 
       // Switch back to Custom Size

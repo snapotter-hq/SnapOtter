@@ -1383,6 +1383,31 @@ describe("pipeline step error message formatting", () => {
     }
   });
 
+  it("rejects a non-finite step setting on /api/v1/pipeline/save (#6265)", async () => {
+    vi.clearAllMocks();
+
+    const app = Fastify({ logger: false });
+    registerErrorHandler(app);
+    await registerPipelineRoutes(app);
+    await app.ready();
+
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { "content-type": "application/json" },
+        payload: `{"name":"Infinite","steps":[{"toolId":"${stepErrorTestToolId}","settings":{"width":1e999}}]}`,
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toMatchObject({
+        error: `Step 1 (${stepErrorTestToolId}): Invalid settings`,
+        details: [{ path: "width", message: "Number must be finite" }],
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
   it("rejects invalid step settings on /api/v1/pipeline/save and names the step (#2283)", async () => {
     vi.clearAllMocks();
 

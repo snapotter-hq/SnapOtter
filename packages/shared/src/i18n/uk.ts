@@ -80,6 +80,12 @@ export const uk: TranslationKeys = {
     pipeline: "Конвеєр",
     unknownTool: "Завдання",
     viewAll: "Усі завдання",
+    openInTool: "Відкрити в: {tool}",
+    openToolAction: "Відкрити в інструменті",
+    restoreFailed:
+      "Не вдалося повторно відкрити це завдання. Термін зберігання файлів міг спливти.",
+    restoredWithoutInput:
+      "Вихідний файл більше недоступний. Додайте новий файл, щоб запустити знову.",
   },
 
   jobsHistory: {
@@ -255,7 +261,7 @@ export const uk: TranslationKeys = {
     "pdf-organize": "Впорядкування",
     "pdf-edit": "Редагування та анотації",
     "pdf-security": "Безпека",
-    "pdf-optimize": "Оптимізація",
+    "pdf-optimize": "Оптимізація PDF",
     "doc-convert": "Конвертація документів",
     data: "Файли",
     archives: "Архіви",
@@ -2969,6 +2975,9 @@ export const uk: TranslationKeys = {
       removeWatermark: "Видалити водяний знак",
       removeWatermarkHelp: "Виявлення та видалення напівпрозорих водяних знаків",
       requiresEraser: "Потрібен пакет видалення об'єктів",
+      cpuTimeWarning: "Виконання на CPU може тривати 10+ хвилин на зображення.",
+      insufficientMemory:
+        "Потрібно близько {requiredGb} ГБ пам’яті на CPU-хості; цей хост має {limitGb} ГБ.",
       advanced: "Розширені",
       defringe: "Видалення ореолу",
       outputFormat: "Формат виводу",
@@ -5151,6 +5160,19 @@ export const uk: TranslationKeys = {
     files: "Файли",
     toolCount: "{count} інструментів",
     heading: "Інструменти SnapOtter",
+    startFromFileTitle: "Почати з файлу",
+    startFromFilePrompt: "Перетягніть файли сюди, щоб побачити відповідні інструменти",
+    startFromFilePrivacy: "Файли залишаються у браузері, доки ви не запустите інструмент.",
+    startFromFileBrowse: "Вибрати файли",
+    startFromFileDropActive: "Відпустіть файли для підбору інструментів",
+    suggestedToolsHeading: "Рекомендовані інструменти ({count})",
+    intentShrink: "Зменшити",
+    intentConvert: "Конвертувати",
+    intentEdit: "Редагувати",
+    intentExtract: "Витягти",
+    noToolsForFile: "Жоден інструмент ще не підтримує цей тип файлу.",
+    noSingleToolForMixedFiles:
+      "Жоден інструмент не приймає всі перетягнуті файли одночасно. Виберіть файли одного типу або видаліть зайві.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Пошук інструментів...",
@@ -5170,6 +5192,7 @@ export const uk: TranslationKeys = {
         save: "Зберегти",
         exportAs: "Експортувати як...",
         quickExportPng: "Швидкий експорт у PNG",
+        runTool: "Застосувати інструмент",
         close: "Закрити",
       },
       edit: {
@@ -5421,6 +5444,7 @@ export const uk: TranslationKeys = {
       text: {
         systemFonts: "Системні шрифти",
         appFonts: "Шрифти застосунку",
+        textContent: "Вміст тексту",
         fontSize: "Розмір шрифту",
         bold: "Жирний",
         italic: "Курсив",
@@ -5723,6 +5747,11 @@ export const uk: TranslationKeys = {
         saveProject: "Зберегти проєкт",
         loadProject: "Відкрити проєкт",
         invalidProject: "Цей файл не є дійсним проєктом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Замінити незбережені зміни?",
+        body: "У редакторі є незбережені зміни. Відкриття цього зображення замінить їх.",
+        confirm: "Замінити й відкрити",
       },
       autosaveRecovery: {
         message: "Відновлено незбережену роботу від {time}.",
@@ -6675,6 +6704,8 @@ export const uk: TranslationKeys = {
     undoButton: "Скасувати",
     downloadButton: "Завантажити",
     openInEditor: "Відкрити у редакторі",
+    openInEditorFailed:
+      "Не вдалося відкрити результат у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
     reviewHeading: "Огляд",
     continueEditing: "Продовжити редагування",
     downloadAllZipSize: "Завантажити все (ZIP, {size})",
@@ -7044,6 +7075,7 @@ export const uk: TranslationKeys = {
     aiStatusQueued: "AI-функція в черзі на встановлення",
     aiStatusInstalling: "AI-функція встановлюється",
     needsAdmin: "Потрібен адміністратор",
+    insufficientMemory: "Потрібно ~{requiredGb} ГБ RAM (хост має {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Інструменти",

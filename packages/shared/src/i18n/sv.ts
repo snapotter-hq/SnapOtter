@@ -78,6 +78,11 @@ export const sv: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Jobb",
     viewAll: "Visa alla jobb",
+    openInTool: "Öppna i {tool}",
+    openToolAction: "Öppna i verktyget",
+    restoreFailed: "Det gick inte att öppna jobbet igen. Filerna kan ha löpt ut.",
+    restoredWithoutInput:
+      "Originalfilen är inte längre tillgänglig. Släpp en ny fil för att köra igen.",
   },
 
   jobsHistory: {
@@ -2933,6 +2938,9 @@ export const sv: TranslationKeys = {
       removeWatermark: "Ta bort vattenstämpel",
       removeWatermarkHelp: "Detektera och ta bort halvtransparenta vattenstämplar",
       requiresEraser: "Kräver Objektraderarens paket",
+      cpuTimeWarning: "Körning på CPU kan ta 10+ minuter per bild.",
+      insufficientMemory:
+        "Kräver cirka {requiredGb} GB minne på en CPU-värd; denna värd har {limitGb} GB.",
       advanced: "Avancerat",
       defringe: "Kantkorrigering",
       outputFormat: "Utdataformat",
@@ -5109,6 +5117,19 @@ export const sv: TranslationKeys = {
     files: "Filer",
     toolCount: "{count} verktyg",
     heading: "SnapOtter-verktyg",
+    startFromFileTitle: "Börja med en fil",
+    startFromFilePrompt: "Släpp filer här för att se passande verktyg",
+    startFromFilePrivacy: "Filer stannar i webbläsaren tills du kör ett verktyg.",
+    startFromFileBrowse: "Välj filer",
+    startFromFileDropActive: "Släpp filerna för att matcha verktyg",
+    suggestedToolsHeading: "Föreslagna verktyg ({count})",
+    intentShrink: "Krymp",
+    intentConvert: "Konvertera",
+    intentEdit: "Redigera",
+    intentExtract: "Extrahera",
+    noToolsForFile: "Inga verktyg stöder den här filtypen ännu.",
+    noSingleToolForMixedFiles:
+      "Inget enskilt verktyg tar emot alla släppta filer tillsammans. Släpp filer av samma typ eller ta bort filer för att avgränsa urvalet.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Sök verktyg...",
@@ -5128,6 +5149,7 @@ export const sv: TranslationKeys = {
         save: "Spara",
         exportAs: "Exportera som...",
         quickExportPng: "Snabbexport som PNG",
+        runTool: "Kör ett verktyg på detta",
         close: "Stäng",
       },
       edit: {
@@ -5379,6 +5401,7 @@ export const sv: TranslationKeys = {
       text: {
         systemFonts: "Systemtypsnitt",
         appFonts: "Apptypsnitt",
+        textContent: "Textinnehåll",
         fontSize: "Teckenstorlek",
         bold: "Fet",
         italic: "Kursiv",
@@ -5681,6 +5704,11 @@ export const sv: TranslationKeys = {
         saveProject: "Spara projekt",
         loadProject: "Öppna projekt",
         invalidProject: "Den här filen är inte ett giltigt SnapOtter-projekt.",
+      },
+      replaceUnsaved: {
+        title: "Ersätt osparade ändringar?",
+        body: "Redigeraren har osparade ändringar. Om du öppnar den här bilden ersätts de.",
+        confirm: "Ersätt och öppna",
       },
       autosaveRecovery: {
         message: "Återställde osparat arbete från {time}.",
@@ -6615,6 +6643,8 @@ export const sv: TranslationKeys = {
     undoButton: "Ångra",
     downloadButton: "Ladda ner",
     openInEditor: "Öppna i redigerare",
+    openInEditorFailed:
+      "Det gick inte att öppna resultatet i redigeraren. Försök att ladda ner det och öppna det manuellt.",
     reviewHeading: "Granska",
     continueEditing: "Fortsätt redigera",
     downloadAllZipSize: "Ladda ner alla (ZIP, {size})",
@@ -6981,6 +7011,7 @@ export const sv: TranslationKeys = {
     aiStatusQueued: "AI-funktionen väntar på installation",
     aiStatusInstalling: "AI-funktionen installeras",
     needsAdmin: "Admin krävs",
+    insufficientMemory: "Kräver ~{requiredGb} GB RAM (värden har {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Verktyg",

@@ -79,6 +79,12 @@ export const ja: TranslationKeys = {
     pipeline: "パイプライン",
     unknownTool: "ジョブ",
     viewAll: "すべてのジョブを表示",
+    openInTool: "{tool}で開く",
+    openToolAction: "ツールで開く",
+    restoreFailed:
+      "このジョブを再度開けませんでした。ファイルの有効期限が切れている可能性があります。",
+    restoredWithoutInput:
+      "元の入力ファイルは利用できなくなりました。再実行するには新しいファイルをドロップしてください。",
   },
 
   jobsHistory: {
@@ -256,7 +262,7 @@ export const ja: TranslationKeys = {
     "pdf-organize": "整理",
     "pdf-edit": "編集 & 注釈",
     "pdf-security": "セキュリティ",
-    "pdf-optimize": "最適化",
+    "pdf-optimize": "PDF 最適化",
     "doc-convert": "ドキュメント変換",
     data: "ファイル",
     archives: "アーカイブ",
@@ -2888,6 +2894,9 @@ export const ja: TranslationKeys = {
       removeWatermark: "ウォーターマーク除去",
       removeWatermarkHelp: "半透明ウォーターマークを検出して除去",
       requiresEraser: "オブジェクト消去バンドルが必要",
+      cpuTimeWarning: "CPUでの実行は画像1枚あたり10分以上かかる場合があります。",
+      insufficientMemory:
+        "CPUホストでは約 {requiredGb} GB のメモリが必要です（このホストは {limitGb} GB）。",
       advanced: "詳細",
       defringe: "フリンジ除去",
       outputFormat: "出力フォーマット",
@@ -5060,6 +5069,19 @@ export const ja: TranslationKeys = {
     files: "ファイル",
     toolCount: "{count} 個のツール",
     heading: "SnapOtter ツール",
+    startFromFileTitle: "ファイルから始める",
+    startFromFilePrompt: "ファイルをここにドロップして対応ツールを表示",
+    startFromFilePrivacy: "ツールを実行するまでファイルはブラウザ内に留まります。",
+    startFromFileBrowse: "ファイルを選択",
+    startFromFileDropActive: "ドロップしてツールを探す",
+    suggestedToolsHeading: "おすすめのツール ({count})",
+    intentShrink: "圧縮・縮小",
+    intentConvert: "変換",
+    intentEdit: "編集",
+    intentExtract: "抽出",
+    noToolsForFile: "このファイル形式に対応したツールはまだありません。",
+    noSingleToolForMixedFiles:
+      "ドロップされたすべてのファイルを同時に受け付けるツールがありません。同じ種類のファイルをドロップするか、ファイルを減らしてください。",
   },
   fullscreenGrid: {
     searchPlaceholder: "ツールを検索...",
@@ -5079,6 +5101,7 @@ export const ja: TranslationKeys = {
         save: "保存",
         exportAs: "書き出し...",
         quickExportPng: "PNGで書き出し",
+        runTool: "この画像でツールを実行",
         close: "閉じる",
       },
       edit: {
@@ -5330,6 +5353,7 @@ export const ja: TranslationKeys = {
       text: {
         systemFonts: "システムフォント",
         appFonts: "アプリのフォント",
+        textContent: "テキスト内容",
         fontSize: "フォントサイズ",
         bold: "太字",
         italic: "斜体",
@@ -5632,6 +5656,11 @@ export const ja: TranslationKeys = {
         saveProject: "プロジェクトを保存",
         loadProject: "プロジェクトを読み込み",
         invalidProject: "このファイルは有効なSnapOtterプロジェクトではありません。",
+      },
+      replaceUnsaved: {
+        title: "保存していない編集を置き換えますか？",
+        body: "エディターに未保存の変更があります。この画像を開くと現在の編集は置き換えられます。",
+        confirm: "置き換えて開く",
       },
       autosaveRecovery: {
         message: "{time} の未保存の作業を復元しました。",
@@ -6562,6 +6591,8 @@ export const ja: TranslationKeys = {
     undoButton: "元に戻す",
     downloadButton: "ダウンロード",
     openInEditor: "エディターで開く",
+    openInEditorFailed:
+      "エディターで結果を開けませんでした。ダウンロードしてから手動で開いてみてください。",
     reviewHeading: "レビュー",
     continueEditing: "編集を続行",
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",
@@ -6936,6 +6967,7 @@ export const ja: TranslationKeys = {
     aiStatusQueued: "AI機能はインストール待ちです",
     aiStatusInstalling: "AI機能をインストールしています",
     needsAdmin: "管理者が必要",
+    insufficientMemory: "約 {requiredGb} GB RAM が必要（ホスト: {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "ツール",

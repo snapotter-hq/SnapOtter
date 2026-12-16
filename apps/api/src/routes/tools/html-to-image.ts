@@ -174,7 +174,7 @@ export function registerHtmlToImage(app: FastifyInstance) {
       }
       const clientJobId = clientJobIdField ?? null;
 
-      if (!isBrowserAvailable()) {
+      if (!(await isBrowserAvailable())) {
         return reply.status(503).send({
           error: "Screenshot service is not available. Chromium is not installed.",
           code: "BROWSER_NOT_AVAILABLE",

@@ -222,6 +222,47 @@ describe("PipelineBuilder touch and mouse step reordering (#2596)", () => {
     expect(onRemoveStep).toHaveBeenCalledWith("step-2");
   });
 
+  it("toggles step expansion via Enter and Space on the step header without nested interactive elements (#177)", () => {
+    const onToggleStep = vi.fn();
+    const { container } = render(
+      <PipelineBuilder
+        steps={STEPS}
+        expandedStepId="step-1"
+        onRemoveStep={() => {}}
+        onReorderSteps={() => {}}
+        onUpdateSettings={() => {}}
+        onToggleStep={onToggleStep}
+      />,
+    );
+
+    const stepHeaders = Array.from(
+      container.querySelectorAll('div[role="button"]'),
+    ) as HTMLElement[];
+    expect(stepHeaders).toHaveLength(2);
+    expect(stepHeaders[0]).toHaveAttribute("aria-expanded", "true");
+    expect(stepHeaders[1]).toHaveAttribute("aria-expanded", "false");
+
+    // Drag handles and remove buttons must be siblings of the step header toggle, not nested inside it.
+    const handles = Array.from(
+      container.querySelectorAll('span[aria-roledescription="sortable"]'),
+    ) as HTMLElement[];
+    expect(handles).toHaveLength(2);
+    for (const handle of handles) {
+      expect(handle).toHaveAttribute("aria-label", "Drag to reorder");
+      expect(handle).toHaveAttribute("title", "Drag to reorder");
+      expect(handle.closest('div[role="button"]')).toBeNull();
+    }
+    for (const removeBtn of screen.getAllByTitle("Remove")) {
+      expect(removeBtn.closest('div[role="button"]')).toBeNull();
+    }
+
+    fireEvent.keyDown(stepHeaders[0], { key: "Enter", code: "Enter" });
+    expect(onToggleStep).toHaveBeenLastCalledWith(null);
+
+    fireEvent.keyDown(stepHeaders[1], { key: " ", code: "Space" });
+    expect(onToggleStep).toHaveBeenLastCalledWith("step-2");
+  });
+
   it("reorders steps via keyboard on the grip handle without toggling step expansion", async () => {
     const onReorderSteps = vi.fn();
     const onToggleStep = vi.fn();
@@ -412,5 +453,265 @@ describe("PipelineBuilder touch and mouse step reordering (#2596)", () => {
 
     expect(screen.queryByTestId("pipeline-step-drag-overlay")).toBeNull();
     expect(onReorderSteps).not.toHaveBeenCalled();
+  });
+
+  it("reorders a collapsed step dropped onto an expanded step header (#177)", async () => {
+    const onReorderSteps = vi.fn();
+    const { container } = render(
+      <PipelineBuilder
+        steps={STEPS}
+        expandedStepId="step-2"
+        onRemoveStep={() => {}}
+        onReorderSteps={onReorderSteps}
+        onUpdateSettings={() => {}}
+        onToggleStep={() => {}}
+      />,
+    );
+
+    const handles = Array.from(
+      container.querySelectorAll('span[aria-roledescription="sortable"]'),
+    ) as HTMLElement[];
+    const rows = handles.map((h) => h.closest(".rounded-lg") as HTMLElement);
+    vi.spyOn(rows[0], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 400,
+      bottom: 56,
+      width: 400,
+      height: 56,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(rows[1], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 64,
+      left: 0,
+      top: 64,
+      right: 400,
+      bottom: 380,
+      width: 400,
+      height: 316,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      fireEvent.mouseDown(handles[0], { button: 0, clientX: 20, clientY: 28 });
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 36 });
+    });
+    act(() => {
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 90 });
+    });
+    await act(async () => {
+      fireEvent.mouseUp(document, { clientX: 20, clientY: 90 });
+    });
+
+    await waitFor(() => {
+      expect(onReorderSteps).toHaveBeenCalledWith("step-1", "step-2");
+    });
+  });
+
+  it("keeps an expanded step in place when dragged slightly downward, and reorders only when dragged over the earlier step (#177)", async () => {
+    const onReorderSteps = vi.fn();
+    const { container } = render(
+      <PipelineBuilder
+        steps={STEPS}
+        expandedStepId="step-2"
+        onRemoveStep={() => {}}
+        onReorderSteps={onReorderSteps}
+        onUpdateSettings={() => {}}
+        onToggleStep={() => {}}
+      />,
+    );
+
+    const handles = Array.from(
+      container.querySelectorAll('span[aria-roledescription="sortable"]'),
+    ) as HTMLElement[];
+    const rows = handles.map((h) => h.closest(".rounded-lg") as HTMLElement);
+    vi.spyOn(rows[0], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 400,
+      bottom: 56,
+      width: 400,
+      height: 56,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(rows[1], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 64,
+      left: 0,
+      top: 64,
+      right: 400,
+      bottom: 380,
+      width: 400,
+      height: 316,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      fireEvent.mouseDown(handles[1], { button: 0, clientX: 20, clientY: 92 });
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 100 });
+    });
+    act(() => {
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 110 });
+    });
+    await act(async () => {
+      fireEvent.mouseUp(document, { clientX: 20, clientY: 110 });
+    });
+
+    expect(onReorderSteps).not.toHaveBeenCalled();
+
+    act(() => {
+      fireEvent.mouseDown(handles[1], { button: 0, clientX: 20, clientY: 92 });
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 84 });
+    });
+    act(() => {
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 28 });
+    });
+    await act(async () => {
+      fireEvent.mouseUp(document, { clientX: 20, clientY: 28 });
+    });
+
+    await waitFor(() => {
+      expect(onReorderSteps).toHaveBeenCalledWith("step-2", "step-1");
+    });
+  });
+
+  it("reorders steps via keyboard when the target or active step is expanded (#177)", async () => {
+    const onReorderSteps = vi.fn();
+    const { container } = render(
+      <PipelineBuilder
+        steps={STEPS}
+        expandedStepId="step-2"
+        onRemoveStep={() => {}}
+        onReorderSteps={onReorderSteps}
+        onUpdateSettings={() => {}}
+        onToggleStep={() => {}}
+      />,
+    );
+
+    const handles = Array.from(
+      container.querySelectorAll('span[aria-roledescription="sortable"]'),
+    ) as HTMLElement[];
+    const rows = handles.map((h) => h.closest(".rounded-lg") as HTMLElement);
+    vi.spyOn(rows[0], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 400,
+      bottom: 56,
+      width: 400,
+      height: 56,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(rows[1], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 64,
+      left: 0,
+      top: 64,
+      right: 400,
+      bottom: 380,
+      width: 400,
+      height: 316,
+      toJSON: () => ({}),
+    });
+
+    // Move collapsed step-1 down onto expanded step-2.
+    act(() => {
+      fireEvent.keyDown(handles[0], { key: " ", code: "Space" });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+    act(() => {
+      fireEvent.keyDown(document, { key: "ArrowDown", code: "ArrowDown" });
+    });
+    await act(async () => {
+      fireEvent.keyDown(document, { key: " ", code: "Space" });
+    });
+
+    await waitFor(() => {
+      expect(onReorderSteps).toHaveBeenCalledWith("step-1", "step-2");
+    });
+
+    onReorderSteps.mockClear();
+
+    // Move expanded step-2 up onto collapsed step-1.
+    act(() => {
+      fireEvent.keyDown(handles[1], { key: " ", code: "Space" });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+    act(() => {
+      fireEvent.keyDown(document, { key: "ArrowUp", code: "ArrowUp" });
+    });
+    await act(async () => {
+      fireEvent.keyDown(document, { key: " ", code: "Space" });
+    });
+
+    await waitFor(() => {
+      expect(onReorderSteps).toHaveBeenCalledWith("step-2", "step-1");
+    });
+  });
+
+  it("drops onto the last step when dragged past the bottom of the list (#177)", async () => {
+    const onReorderSteps = vi.fn();
+    const { container } = render(
+      <PipelineBuilder
+        steps={STEPS}
+        expandedStepId="step-2"
+        onRemoveStep={() => {}}
+        onReorderSteps={onReorderSteps}
+        onUpdateSettings={() => {}}
+        onToggleStep={() => {}}
+      />,
+    );
+
+    const handles = Array.from(
+      container.querySelectorAll('span[aria-roledescription="sortable"]'),
+    ) as HTMLElement[];
+    const rows = handles.map((h) => h.closest(".rounded-lg") as HTMLElement);
+    vi.spyOn(rows[0], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 400,
+      bottom: 56,
+      width: 400,
+      height: 56,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(rows[1], "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 64,
+      left: 0,
+      top: 64,
+      right: 400,
+      bottom: 380,
+      width: 400,
+      height: 316,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      fireEvent.mouseDown(handles[0], { button: 0, clientX: 20, clientY: 28 });
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 36 });
+    });
+    act(() => {
+      fireEvent.mouseMove(document, { clientX: 20, clientY: 450 });
+    });
+    await act(async () => {
+      fireEvent.mouseUp(document, { clientX: 20, clientY: 450 });
+    });
+
+    await waitFor(() => {
+      expect(onReorderSteps).toHaveBeenCalledWith("step-1", "step-2");
+    });
   });
 });

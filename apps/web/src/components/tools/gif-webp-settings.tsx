@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -27,8 +28,19 @@ export function GifWebpSettings() {
   const [lossless, setLossless] = useState(false);
   const [resizePercent, setResizePercent] = useState(100);
 
+  const presetSettings = useMemo(
+    () => ({ quality, lossless, resizePercent }),
+    [quality, lossless, resizePercent],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (next.lossless != null) setLossless(Boolean(next.lossless));
+    if (next.resizePercent != null) setResizePercent(Number(next.resizePercent));
+  }, []);
+  useToolPresetBridge("gif-webp", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { quality, lossless, resizePercent };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

@@ -78,6 +78,10 @@ export const vi: TranslationKeys = {
     pipeline: "Quy trình",
     unknownTool: "Tác vụ",
     viewAll: "Xem tất cả tác vụ",
+    openInTool: "Mở trong {tool}",
+    openToolAction: "Mở trong công cụ",
+    restoreFailed: "Không thể mở lại tác vụ này. Các tệp có thể đã hết hạn.",
+    restoredWithoutInput: "Tệp gốc không còn khả dụng. Thả tệp mới để chạy lại.",
   },
 
   jobsHistory: {
@@ -256,7 +260,7 @@ export const vi: TranslationKeys = {
     "pdf-organize": "Sắp xếp",
     "pdf-edit": "Chỉnh sửa & Chú thích",
     "pdf-security": "Bảo mật",
-    "pdf-optimize": "Tối ưu hóa",
+    "pdf-optimize": "Tối ưu hóa PDF",
     "doc-convert": "Chuyển đổi tài liệu",
     data: "Tệp",
     archives: "Lưu trữ",
@@ -2927,6 +2931,9 @@ export const vi: TranslationKeys = {
       removeWatermark: "Xóa hình mờ",
       removeWatermarkHelp: "Phát hiện và xóa hình mờ bán trong suốt",
       requiresEraser: "Yêu cầu gói Xóa đối tượng",
+      cpuTimeWarning: "Chạy trên CPU có thể mất hơn 10 phút cho mỗi ảnh.",
+      insufficientMemory:
+        "Cần khoảng {requiredGb} GB bộ nhớ trên máy chủ CPU; máy chủ này có {limitGb} GB.",
       advanced: "Nâng cao",
       defringe: "Khử viền",
       outputFormat: "Định dạng đầu ra",
@@ -5096,6 +5103,19 @@ export const vi: TranslationKeys = {
     files: "Tệp",
     toolCount: "{count} công cụ",
     heading: "Công cụ SnapOtter",
+    startFromFileTitle: "Bắt đầu từ tệp",
+    startFromFilePrompt: "Thả tệp vào đây để xem các công cụ phù hợp",
+    startFromFilePrivacy: "Tệp vẫn ở trong trình duyệt cho đến khi bạn chạy một công cụ.",
+    startFromFileBrowse: "Chọn tệp",
+    startFromFileDropActive: "Thả tệp để tìm công cụ phù hợp",
+    suggestedToolsHeading: "Công cụ gợi ý ({count})",
+    intentShrink: "Thu nhỏ",
+    intentConvert: "Chuyển đổi",
+    intentEdit: "Chỉnh sửa",
+    intentExtract: "Trích xuất",
+    noToolsForFile: "Chưa có công cụ nào hỗ trợ loại tệp này.",
+    noSingleToolForMixedFiles:
+      "Không có công cụ đơn lẻ nào nhận tất cả tệp đã thả cùng lúc. Hãy thả các tệp cùng loại hoặc gỡ bớt tệp.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Tìm kiếm công cụ...",
@@ -5115,6 +5135,7 @@ export const vi: TranslationKeys = {
         save: "Lưu",
         exportAs: "Xuất dưới dạng...",
         quickExportPng: "Xuất nhanh PNG",
+        runTool: "Chạy công cụ trên ảnh này",
         close: "Đóng",
       },
       edit: {
@@ -5365,6 +5386,7 @@ export const vi: TranslationKeys = {
       text: {
         systemFonts: "Phông hệ thống",
         appFonts: "Phông ứng dụng",
+        textContent: "Nội dung văn bản",
         fontSize: "Cỡ chữ",
         bold: "Đậm",
         italic: "Nghiêng",
@@ -5665,6 +5687,11 @@ export const vi: TranslationKeys = {
         saveProject: "Lưu dự án",
         loadProject: "Mở dự án",
         invalidProject: "Tệp này không phải là dự án SnapOtter hợp lệ.",
+      },
+      replaceUnsaved: {
+        title: "Thay thế các chỉnh sửa chưa lưu?",
+        body: "Trình chỉnh sửa hiện có thay đổi chưa được lưu. Mở ảnh này sẽ thay thế chúng.",
+        confirm: "Thay thế và mở",
       },
       autosaveRecovery: {
         message: "Đã khôi phục phần việc chưa lưu từ {time}.",
@@ -6592,6 +6619,8 @@ export const vi: TranslationKeys = {
     undoButton: "Hoàn tác",
     downloadButton: "Tải xuống",
     openInEditor: "Mở trong trình chỉnh sửa",
+    openInEditorFailed:
+      "Không thể mở kết quả trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
     reviewHeading: "Xem lại",
     continueEditing: "Tiếp tục chỉnh sửa",
     downloadAllZipSize: "Tải tất cả (ZIP, {size})",
@@ -6951,6 +6980,7 @@ export const vi: TranslationKeys = {
     aiStatusQueued: "Tính năng AI đang chờ cài đặt",
     aiStatusInstalling: "Đang cài đặt tính năng AI",
     needsAdmin: "Cần quản trị viên",
+    insufficientMemory: "Cần ~{requiredGb} GB RAM (máy chủ có {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Công cụ",

@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import scalarPlugin, { type FastifyApiReferenceOptions } from "@scalar/fastify-api-reference";
 import {
   APP_VERSION,
@@ -13,9 +12,8 @@ import {
 import type { FastifyInstance } from "fastify";
 import yaml from "js-yaml";
 import { env } from "../config.js";
+import { API_CODE_ROOT } from "../lib/api-paths.js";
 import { generateLocaleLlmsTxt, resolveSpecFile } from "./openapi-i18n.js";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Every openapi*.yaml opens with this server block (see tests/unit/api/base-path.test.ts).
 const ROOT_SERVER_ENTRY = "\nservers:\n  - url: /\n";
@@ -271,7 +269,7 @@ async function loadLocaleToolStrings(
 }
 
 export async function docsRoutes(app: FastifyInstance): Promise<void> {
-  const specPath = resolve(__dirname, "../openapi.yaml");
+  const specPath = resolve(API_CODE_ROOT, "openapi.yaml");
   // Point the spec's root server entry at the deployment path so "try it"
   // requests stay under it. A text edit rather than a YAML round trip keeps the
   // rest of the file (descriptions, formatting) intact and costs nothing per

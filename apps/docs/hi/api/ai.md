@@ -2,7 +2,7 @@
 description: "सभी लोकल ML टूल के साथ AI इंजन संदर्भ। बैकग्राउंड हटाना, अपस्केलिंग, OCR, फेस डिटेक्शन, फोटो रिस्टोरेशन, और बहुत कुछ।"
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 8f34c1ca4869
+i18n_output_hash: a037f87e2deb
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ done
 
 दो बातें अपेक्षित हैं। `ocr` बंडल एक होस्ट-संगतता preflight चलाता है और अपने हस्ताक्षरित न्यूनतम से नीचे के होस्ट अस्वीकार करता है, इसलिए बाकी सात सफल होने पर भी यह विफल हो सकता है ([सटीक OCR रनटाइम इंस्टॉलेशन](#accurate-ocr-runtime-installation) देखें)। और जब कोई भी इंस्टॉल चल रहा हो तब `POST /api/v1/admin/features/reset` `409` लौटाता है, इसलिए आधे रास्ते तक पहुँचे रन को पूरा होना ही होगा या वातावरण मिटाए जाने से पहले कंटेनर को पुनः प्रारंभ करना होगा।
 
-ऐप कंटेनर पर `AI_PRELOAD_BUNDLES` बूट पर वही इंस्टॉल कतार में लगाता है, और `snapotter-features preload --bundles all` उन्हें चालू कंटेनर में एक बार चलाता है, दोनों में एडमिन कुंजी की ज़रूरत नहीं (देखें [AI टूल](/guide/configuration#ai-tools))।
+ऐप कंटेनर पर `AI_PRELOAD_BUNDLES` बूट पर वही इंस्टॉल कतार में लगाता है, और `snapotter-features preload --bundles all` उन्हें चालू कंटेनर में एक बार चलाता है, दोनों में एडमिन कुंजी की ज़रूरत नहीं (देखें [AI टूल](/hi/guide/configuration#ai-tools))।
 
 ### सटीक OCR रनटाइम इंस्टॉलेशन {#accurate-ocr-runtime-installation}
 

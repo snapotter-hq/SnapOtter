@@ -9,6 +9,11 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.test
     container_name: SnapOtter-test-unit
+    # The nightly Docker Container E2E job builds this image once, loads it, and
+    # runs three shard containers against it with --no-build, so the tag here is
+    # the tag that job builds (docker/docker-compose.test.yml is the one place
+    # that names it). `pnpm test:docker` builds the same tag locally.
+    image: snapotter-test-unit:test
     # Functional gate: run the suite without --coverage. The lean test image
     # skips binary-gated tools (AI models need on-demand bundles, etc.), so it
     # cannot meet the host-calibrated coverage thresholds; coverage stays
@@ -21,12 +26,19 @@ services:
     # The lazy-chunk build check is out too: it production-builds apps/demo,
     # whose dependencies Dockerfile.test never installs.
     # Host CI runs all of them on every PR.
+    #
+    # Sharding: VITEST_SHARD=<index>/<count> runs one slice of the test files.
+    # The nightly Docker Container E2E job sets it to 1/3, 2/3 and 3/3 across
+    # three containers so the suite stops growing linearly in one serial run.
+    # `pnpm test:docker` leaves it unset, and vitest treats 1/1 as the single
+    # shard holding every file, so the local stack stays one serial container.
     command:
       [
         "pnpm",
         "vitest",
         "run",
         "--reporter=verbose",
+        "--shard=${VITEST_SHARD:-1/1}",
         "--exclude",
         "**/tests/unit/infra/public-tool-counts.test.ts",
         "--exclude",

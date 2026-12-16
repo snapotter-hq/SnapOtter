@@ -80,6 +80,11 @@ export const ru: TranslationKeys = {
     pipeline: "Конвейер",
     unknownTool: "Задача",
     viewAll: "Все задачи",
+    openInTool: "Открыть в: {tool}",
+    openToolAction: "Открыть в инструменте",
+    restoreFailed: "Не удалось повторно открыть эту задачу. Срок хранения файлов мог истечь.",
+    restoredWithoutInput:
+      "Исходный файл больше недоступен. Добавьте новый файл, чтобы запустить снова.",
   },
 
   jobsHistory: {
@@ -255,7 +260,7 @@ export const ru: TranslationKeys = {
     "pdf-organize": "Организация",
     "pdf-edit": "Редактирование и аннотации",
     "pdf-security": "Безопасность",
-    "pdf-optimize": "Оптимизация",
+    "pdf-optimize": "Оптимизация PDF",
     "doc-convert": "Конвертация документов",
     data: "Файлы",
     archives: "Архивы",
@@ -2969,6 +2974,9 @@ export const ru: TranslationKeys = {
       removeWatermark: "Удалить водяной знак",
       removeWatermarkHelp: "Обнаружение и удаление полупрозрачных водяных знаков",
       requiresEraser: "Требуется пакет удаления объектов",
+      cpuTimeWarning: "Обработка на CPU может занять более 10 минут на изображение.",
+      insufficientMemory:
+        "Требуется около {requiredGb} ГБ памяти на CPU-хосте; на этом хосте доступно {limitGb} ГБ.",
       advanced: "Расширенные",
       defringe: "Удаление ореола",
       outputFormat: "Формат вывода",
@@ -5153,6 +5161,19 @@ export const ru: TranslationKeys = {
     files: "Файлы",
     toolCount: "{count} инструментов",
     heading: "Инструменты SnapOtter",
+    startFromFileTitle: "Начать с файла",
+    startFromFilePrompt: "Перетащите файлы сюда, чтобы увидеть подходящие инструменты",
+    startFromFilePrivacy: "Файлы остаются в браузере, пока вы не запустите инструмент.",
+    startFromFileBrowse: "Выбрать файлы",
+    startFromFileDropActive: "Отпустите файлы для подбора инструментов",
+    suggestedToolsHeading: "Подходящие инструменты ({count})",
+    intentShrink: "Сжать",
+    intentConvert: "Конвертировать",
+    intentEdit: "Редактировать",
+    intentExtract: "Извлечь",
+    noToolsForFile: "Пока ни один инструмент не поддерживает этот тип файла.",
+    noSingleToolForMixedFiles:
+      "Ни один инструмент не принимает все перетащенные файлы одновременно. Выберите файлы одного типа или удалите лишние.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Поиск инструментов...",
@@ -5172,6 +5193,7 @@ export const ru: TranslationKeys = {
         save: "Сохранить",
         exportAs: "Экспортировать как...",
         quickExportPng: "Быстрый экспорт в PNG",
+        runTool: "Применить инструмент",
         close: "Закрыть",
       },
       edit: {
@@ -5424,6 +5446,7 @@ export const ru: TranslationKeys = {
       text: {
         systemFonts: "Системные шрифты",
         appFonts: "Шрифты приложения",
+        textContent: "Содержимое текста",
         fontSize: "Размер шрифта",
         bold: "Полужирный",
         italic: "Курсив",
@@ -5725,6 +5748,11 @@ export const ru: TranslationKeys = {
         saveProject: "Сохранить проект",
         loadProject: "Загрузить проект",
         invalidProject: "Этот файл не является допустимым проектом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Заменить несохранённые изменения?",
+        body: "В редакторе есть несохранённые изменения. Открытие этого изображения заменит их.",
+        confirm: "Заменить и открыть",
       },
       autosaveRecovery: {
         message: "Восстановлена несохранённая работа от {time}.",
@@ -6679,6 +6707,8 @@ export const ru: TranslationKeys = {
     undoButton: "Отменить",
     downloadButton: "Скачать",
     openInEditor: "Открыть в редакторе",
+    openInEditorFailed:
+      "Не удалось открыть результат в редакторе. Попробуйте скачать файл и открыть его вручную.",
     reviewHeading: "Обзор",
     continueEditing: "Продолжить редактирование",
     downloadAllZipSize: "Скачать всё (ZIP, {size})",
@@ -7049,6 +7079,7 @@ export const ru: TranslationKeys = {
     aiStatusQueued: "AI-функция в очереди на установку",
     aiStatusInstalling: "AI-функция устанавливается",
     needsAdmin: "Нужен администратор",
+    insufficientMemory: "Нужно ~{requiredGb} ГБ ОЗУ (на хосте {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Инструменты",

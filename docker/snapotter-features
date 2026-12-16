@@ -11,4 +11,4 @@ if [ -r /usr/local/bin/embedded-lib.sh ]; then
     export_embedded_db_env "$EMBEDDED_DB_SECRETS_DIR" || exit 1
   fi
 fi
-cd /app/apps/api && exec ./node_modules/.bin/tsx src/scripts/preload-features.ts "$@"
+cd /app/apps/api && exec node --conditions=snapotter-prod --enable-source-maps dist/scripts/preload-features.js "$@"

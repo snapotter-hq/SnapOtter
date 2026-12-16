@@ -51,10 +51,15 @@ else
     --username=postgres --encoding=UTF8 --locale=C \
     --auth-local=trust --auth-host=trust )
 
-  # Loopback only, and avoid the 64MB /dev/shm for parallel workers.
+  # Loopback only, avoid the 64MB /dev/shm for parallel workers, and right-size
+  # memory defaults for the single in-container API (pool max 10) instead of
+  # stock 128MB shared_buffers / 100 max_connections (#2707).
   {
     echo "listen_addresses = '127.0.0.1'"
     echo "dynamic_shared_memory_type = mmap"
+    echo "shared_buffers = '${EMBEDDED_PG_SHARED_BUFFERS:-32MB}'"
+    echo "max_connections = ${EMBEDDED_PG_MAX_CONNECTIONS:-25}"
+    echo "wal_buffers = '${EMBEDDED_PG_WAL_BUFFERS:-1MB}'"
   } >> "$TMP/postgresql.conf"
 
   # Create the two app roles and the database via single-user mode: no socket, no

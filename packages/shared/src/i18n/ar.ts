@@ -78,6 +78,10 @@ export const ar: TranslationKeys = {
     pipeline: "مسار المعالجة",
     unknownTool: "مهمة",
     viewAll: "عرض كل المهام",
+    openInTool: "فتح في {tool}",
+    openToolAction: "فتح في الأداة",
+    restoreFailed: "تعذرت إعادة فتح هذه المهمة. ربما انتهت صلاحية ملفاتها.",
+    restoredWithoutInput: "الملف الأصلي لم يعد متاحًا. أفلت ملفًا جديدًا للتشغيل مجددًا.",
   },
 
   jobsHistory: {
@@ -2953,6 +2957,9 @@ export const ar: TranslationKeys = {
       removeWatermark: "إزالة العلامة المائية",
       removeWatermarkHelp: "اكتشاف وإزالة العلامات المائية شبه الشفافة",
       requiresEraser: "يتطلب حزمة ممحاة الكائنات",
+      cpuTimeWarning: "قد يستغرق التشغيل على المعالج أكثر من 10 دقائق لكل صورة.",
+      insufficientMemory:
+        "يحتاج إلى نحو {requiredGb} جيجابايت من الذاكرة على مضيف المعالج فقط؛ هذا المضيف لديه {limitGb} جيجابايت.",
       advanced: "متقدم",
       defringe: "إزالة الهالة",
       outputFormat: "صيغة الإخراج",
@@ -5128,6 +5135,19 @@ export const ar: TranslationKeys = {
     files: "الملفات",
     toolCount: "{count} أداة",
     heading: "أدوات SnapOtter",
+    startFromFileTitle: "ابدأ من ملف",
+    startFromFilePrompt: "أسقط الملفات هنا لعرض الأدوات المتوافقة",
+    startFromFilePrivacy: "تبقى الملفات في متصفحك حتى تشغّل أداة.",
+    startFromFileBrowse: "اختيار الملفات",
+    startFromFileDropActive: "أسقط الملفات لمطابقة الأدوات",
+    suggestedToolsHeading: "الأدوات المقترحة ({count})",
+    intentShrink: "تقليص",
+    intentConvert: "تحويل",
+    intentEdit: "تحرير",
+    intentExtract: "استخراج",
+    noToolsForFile: "لا توجد أدوات تدعم نوع الملف هذا بعد.",
+    noSingleToolForMixedFiles:
+      "لا توجد أداة واحدة تقبل جميع الملفات المسقطة معاً. أسقط ملفات من نوع واحد، أو أزل بعض الملفات.",
   },
   fullscreenGrid: {
     searchPlaceholder: "البحث في الأدوات...",
@@ -5147,6 +5167,7 @@ export const ar: TranslationKeys = {
         save: "حفظ",
         exportAs: "تصدير كـ...",
         quickExportPng: "تصدير سريع كـ PNG",
+        runTool: "تشغيل أداة على هذه الصورة",
         close: "إغلاق",
       },
       edit: {
@@ -5398,6 +5419,7 @@ export const ar: TranslationKeys = {
       text: {
         systemFonts: "خطوط النظام",
         appFonts: "خطوط التطبيق",
+        textContent: "محتوى النص",
         fontSize: "حجم الخط",
         bold: "عريض",
         italic: "مائل",
@@ -5697,6 +5719,11 @@ export const ar: TranslationKeys = {
         saveProject: "حفظ المشروع",
         loadProject: "تحميل المشروع",
         invalidProject: "هذا الملف ليس مشروع SnapOtter صالحًا.",
+      },
+      replaceUnsaved: {
+        title: "استبدال التعديلات غير المحفوظة؟",
+        body: "يحتوي المحرر حاليًا على تغييرات غير محفوظة. سيؤدي فتح هذه الصورة إلى استبدالها.",
+        confirm: "استبدال وفتح",
       },
       autosaveRecovery: {
         message: "تم استرجاع عمل غير محفوظ من {time}.",
@@ -6642,6 +6669,7 @@ export const ar: TranslationKeys = {
     undoButton: "تراجع",
     downloadButton: "تحميل",
     openInEditor: "فتح في المحرر",
+    openInEditorFailed: "تعذّر فتح النتيجة في المحرر. حاول تنزيلها وفتحها يدويًا.",
     reviewHeading: "مراجعة",
     continueEditing: "متابعة التعديل",
     downloadAllZipSize: "تحميل الكل (ZIP، {size})",
@@ -6992,6 +7020,7 @@ export const ar: TranslationKeys = {
     aiStatusQueued: "ميزة AI في قائمة انتظار التثبيت",
     aiStatusInstalling: "جارٍ تثبيت ميزة AI",
     needsAdmin: "تحتاج إلى مسؤول",
+    insufficientMemory: "يحتاج ~{requiredGb} جيجابايت RAM (المضيف لديه {limitGb} جيجابايت)",
   },
   appLayout: {
     mobileNavTools: "الأدوات",

@@ -31,6 +31,7 @@ import { formatZodErrors, friendlyError } from "../lib/errors.js";
 import { getFirstMissingBundleForTool, isToolInstalled } from "../lib/feature-status.js";
 import { createUniqueNamer } from "../lib/filename.js";
 import { multipartFailure } from "../lib/multipart-parts.js";
+import { findNonFiniteNumber } from "../lib/non-finite.js";
 import {
   deletePrefix,
   getObjectBuffer,
@@ -718,6 +719,13 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
         let settings: T;
         try {
           const parsed = settingsRaw ? JSON.parse(settingsRaw) : {};
+          const nonFinitePath = findNonFiniteNumber(parsed);
+          if (nonFinitePath !== null) {
+            return reply.status(400).send({
+              error: "Invalid settings",
+              details: `${nonFinitePath}: Number must be finite`,
+            });
+          }
           const result = config.settingsSchema.safeParse(parsed);
           if (!result.success) {
             return reply.status(400).send({

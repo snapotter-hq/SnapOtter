@@ -100,6 +100,65 @@ describe("generated tool process harness", () => {
     await expect(readFile(scratchPath)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  // #6291: JSON.parse turns 1e999 into Infinity and zod 3's unbounded
+  // z.number() accepts it, so a schema-derived case can carry a value no
+  // request can deliver any more. The HTTP boundary rejects it in
+  // apps/api/src/routes/tool-factory.ts (and batch.ts, pipeline.ts); the
+  // generated lanes call processV2 directly and must apply the same rule.
+  it("rejects non-finite settings before calling processV2", async () => {
+    const processV2 = vi.fn(async () => ({
+      buffer: Buffer.from("result"),
+      filename: "result.bin",
+      contentType: "application/octet-stream",
+    }));
+
+    const error = await runGeneratedTool(
+      config(processV2),
+      [{ buffer: Buffer.from("input"), filename: "input.bin", ref: "generated/input.bin" }],
+      { targetSizeKb: Number.POSITIVE_INFINITY },
+    ).catch((thrown: unknown) => thrown);
+
+    expect(error).toBeInstanceOf(InputValidationError);
+    expect(isExpectedGeneratedRejection(error)).toBe(true);
+    expect(error).toMatchObject({ details: "targetSizeKb: Number must be finite" });
+    expect(processV2).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-finite number nested in settings", async () => {
+    const processV2 = vi.fn(async () => ({
+      buffer: Buffer.from("result"),
+      filename: "result.bin",
+      contentType: "application/octet-stream",
+    }));
+
+    const error = await runGeneratedTool(
+      config(processV2),
+      [{ buffer: Buffer.from("input"), filename: "input.bin", ref: "generated/input.bin" }],
+      { crop: { stops: [0.25, Number.NEGATIVE_INFINITY] } },
+    ).catch((thrown: unknown) => thrown);
+
+    expect(error).toBeInstanceOf(InputValidationError);
+    expect(error).toMatchObject({ details: "crop.stops.1: Number must be finite" });
+    expect(processV2).not.toHaveBeenCalled();
+  });
+
+  it("still runs settings whose nested numbers are finite", async () => {
+    const processV2 = vi.fn(async () => ({
+      buffer: Buffer.from("result"),
+      filename: "result.bin",
+      contentType: "application/octet-stream",
+    }));
+
+    const output = await runGeneratedTool(
+      config(processV2),
+      [{ buffer: Buffer.from("input"), filename: "input.bin", ref: "generated/input.bin" }],
+      { quality: 80, crop: { x: 0, y: -3.5, stops: [0, 0.5, 1] } },
+    );
+
+    expect(output.equals(Buffer.from("result"))).toBe(true);
+    expect(processV2).toHaveBeenCalledOnce();
+  });
+
   it("builds the configured minimum cardinality and honors mixed input kinds", async () => {
     const fixtureRoot = await mkdtemp(join(tmpdir(), "snapotter-generated-fixtures-"));
     const fixtures: GeneratedFixture[] = [

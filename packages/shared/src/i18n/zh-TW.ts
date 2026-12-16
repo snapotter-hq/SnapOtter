@@ -78,6 +78,10 @@ export const zhTW: TranslationKeys = {
     pipeline: "流水線",
     unknownTool: "任務",
     viewAll: "查看全部任務",
+    openInTool: "在 {tool} 中開啟",
+    openToolAction: "在工具中開啟",
+    restoreFailed: "無法重新開啟此任務。其檔案可能已過期。",
+    restoredWithoutInput: "原始輸入檔案已不再可用。拖入新檔案即可再次執行。",
   },
 
   jobsHistory: {
@@ -249,7 +253,7 @@ export const zhTW: TranslationKeys = {
     "pdf-organize": "整理",
     "pdf-edit": "編輯與標註",
     "pdf-security": "安全性",
-    "pdf-optimize": "最佳化",
+    "pdf-optimize": "PDF 最佳化",
     "doc-convert": "文件轉換",
     data: "檔案",
     archives: "壓縮檔",
@@ -2602,6 +2606,8 @@ export const zhTW: TranslationKeys = {
       removeWatermark: "移除浮水印",
       removeWatermarkHelp: "偵測並移除半透明浮水印",
       requiresEraser: "需要物件擦除套件",
+      cpuTimeWarning: "在 CPU 上執行每張圖片可能需要 10 分鐘以上。",
+      insufficientMemory: "在 CPU 主機上需要約 {requiredGb} GB 記憶體；目前主機有 {limitGb} GB。",
       advanced: "進階",
       defringe: "去邊",
       outputFormat: "輸出格式",
@@ -4754,6 +4760,19 @@ export const zhTW: TranslationKeys = {
     files: "檔案",
     toolCount: "{count} 個工具",
     heading: "SnapOtter 工具",
+    startFromFileTitle: "從檔案開始",
+    startFromFilePrompt: "將檔案拖放到這裡以查看支援的工具",
+    startFromFilePrivacy: "在您執行工具之前，檔案都會保留在瀏覽器中。",
+    startFromFileBrowse: "選擇檔案",
+    startFromFileDropActive: "放開檔案以配對工具",
+    suggestedToolsHeading: "推薦工具 ({count})",
+    intentShrink: "縮小",
+    intentConvert: "轉換",
+    intentEdit: "編輯",
+    intentExtract: "擷取",
+    noToolsForFile: "目前尚無支援此檔案類型的工具。",
+    noSingleToolForMixedFiles:
+      "沒有單一工具能同時接受所有拖入的檔案。請拖入同一類型的檔案，或移除部分檔案。",
   },
   fullscreenGrid: {
     searchPlaceholder: "搜尋工具...",
@@ -4773,6 +4792,7 @@ export const zhTW: TranslationKeys = {
         save: "儲存",
         exportAs: "匯出為...",
         quickExportPng: "快速匯出為PNG",
+        runTool: "對此影像執行工具",
         close: "關閉",
       },
       edit: {
@@ -5022,6 +5042,7 @@ export const zhTW: TranslationKeys = {
       text: {
         systemFonts: "系統字型",
         appFonts: "應用程式字型",
+        textContent: "文字內容",
         fontSize: "字型大小",
         bold: "粗體",
         italic: "斜體",
@@ -5319,6 +5340,11 @@ export const zhTW: TranslationKeys = {
         saveProject: "儲存專案",
         loadProject: "載入專案",
         invalidProject: "此檔案不是有效的 SnapOtter 專案。",
+      },
+      replaceUnsaved: {
+        title: "要取代未儲存的編輯嗎？",
+        body: "編輯器中目前有未儲存的變更。開啟這張影像將會取代它們。",
+        confirm: "取代並開啟",
       },
       autosaveRecovery: {
         message: "已復原 {time} 尚未儲存的工作內容。",
@@ -6214,6 +6240,7 @@ export const zhTW: TranslationKeys = {
     undoButton: "復原",
     downloadButton: "下載",
     openInEditor: "在編輯器中開啟",
+    openInEditorFailed: "無法在編輯器中開啟結果。請嘗試下載後手動開啟。",
     reviewHeading: "檢閱",
     continueEditing: "繼續編輯",
     downloadAllZipSize: "全部下載（ZIP，{size}）",
@@ -6527,6 +6554,7 @@ export const zhTW: TranslationKeys = {
     aiStatusQueued: "AI 功能已加入安裝佇列",
     aiStatusInstalling: "正在安裝 AI 功能",
     needsAdmin: "需要管理員",
+    insufficientMemory: "需要約 {requiredGb} GB 記憶體（主機有 {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "工具",

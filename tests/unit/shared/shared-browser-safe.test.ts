@@ -54,9 +54,12 @@ describe("packages/shared stays loadable in the browser (#1394)", () => {
 
   it("keeps server-only code out of the root barrel", async () => {
     const pkg = JSON.parse(readFileSync(join(SHARED_SRC, "../package.json"), "utf8")) as {
-      exports: Record<string, string>;
+      exports: Record<string, string | Record<string, string>>;
     };
-    expect(pkg.exports["./server"]).toBe("./src/server/index.ts");
+    const serverExport = pkg.exports["./server"];
+    expect(typeof serverExport === "string" ? serverExport : serverExport?.default).toBe(
+      "./src/server/index.ts",
+    );
     // The scan above is only meaningful if the directory it skips exists.
     expect(sourceFiles(SERVER_SRC).length).toBeGreaterThan(0);
 

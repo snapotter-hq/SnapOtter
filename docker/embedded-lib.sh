@@ -612,14 +612,56 @@ bootstrap_ai_venv() {
   if [ "$_bav_need" = true ]; then
     "$3" || return 1
     if [ -f "$2/installed.json" ]; then
+      _bav_had_bundles="$(python3 - "$2" <<'PY'
+import json
+import os
+import sys
+
+ai_dir = sys.argv[1]
+installed_path = os.path.join(ai_dir, "installed.json")
+pending_path = os.path.join(ai_dir, "pending-reinstall.json")
+tmp_path = f"{pending_path}.tmp"
+
+try:
+    with open(installed_path, "r", encoding="utf-8") as f:
+        installed = json.load(f)
+except Exception:
+    installed = {}
+
+bundles = installed.get("bundles") if isinstance(installed, dict) else None
+if not isinstance(bundles, dict) or not bundles:
+    print("0")
+    raise SystemExit(0)
+
+existing = []
+try:
+    with open(pending_path, "r", encoding="utf-8") as f:
+        pending_data = json.load(f)
+        if isinstance(pending_data, dict) and isinstance(pending_data.get("bundles"), list):
+            existing = [b for b in pending_data["bundles"] if isinstance(b, str) and b]
+except Exception:
+    existing = []
+
+merged = list(dict.fromkeys(existing + [k for k in bundles.keys() if isinstance(k, str) and k]))
+if merged:
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump({"bundles": merged}, f)
+    os.replace(tmp_path, pending_path)
+    print("1")
+else:
+    print("0")
+PY
+)" || return 1
       echo '{"bundles":{}}' > "$2/installed.json" || return 1
-      echo "WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page."
+      if [ "$_bav_had_bundles" = "1" ]; then
+        echo "WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup."
+      fi
     fi
     echo "AI venv ready at $_bav_venv"
   elif [ -d "$_bav_venv" ]; then
     rewrite_venv_paths "$_bav_venv" "$_bav_base" "$_bav_venv" || return 1
   fi
-  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current _bav_venv_empty
+  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current _bav_venv_empty _bav_had_bundles
 }
 
 # wait_for_service <label> <timeout_seconds> <expect> <probe> [args...]

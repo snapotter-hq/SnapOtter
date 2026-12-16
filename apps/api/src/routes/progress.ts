@@ -14,7 +14,7 @@ import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { db, schema } from "../db/index.js";
 import { batchAliasTarget } from "../jobs/batch-alias.js";
-import { createRedisSubscriberConnection, sharedRedis } from "../jobs/connection.js";
+import { sharedRedis, subscribeChannel } from "../jobs/connection.js";
 import { queuePositionFor } from "../jobs/queues.js";
 import { bullPrefix, isPool, type Pool } from "../jobs/types.js";
 import { getSecurityHeaders } from "../lib/csp.js";
@@ -914,18 +914,12 @@ export function publishEphemeral(
 
 type FrameCallback = (json: string) => void;
 const sseListeners = new Map<string, Set<FrameCallback>>();
-let sseSubscriber: ReturnType<typeof createRedisSubscriberConnection> | null = null;
+let sseSubscribed = false;
 
 function ensureSubscriber(): void {
-  if (sseSubscriber) return;
-  // ioredis auto-resubscribes after reconnects. Connection errors are logged
-  // by the listener createRedisSubscriberConnection attaches; another one here
-  // would write every reconnect attempt to the log twice.
-  sseSubscriber = createRedisSubscriberConnection("sse-progress");
-  void sseSubscriber.subscribe(progressChannel()).catch((err) => {
-    logger.error({ err }, "SSE progress subscribe failed");
-  });
-  sseSubscriber.on("message", (_channel: string, message: string) => {
+  if (sseSubscribed) return;
+  sseSubscribed = true;
+  void subscribeChannel(progressChannel(), (message: string) => {
     try {
       const parsed = JSON.parse(message) as { jobId?: string };
       if (!parsed.jobId) return;
@@ -938,6 +932,9 @@ function ensureSubscriber(): void {
     } catch {
       // Malformed message; ignore
     }
+  }).catch((err) => {
+    sseSubscribed = false;
+    logger.error({ err }, "SSE progress subscribe failed");
   });
 }
 

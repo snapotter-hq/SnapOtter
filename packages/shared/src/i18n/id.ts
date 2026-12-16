@@ -79,6 +79,11 @@ export const id: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tugas",
     viewAll: "Lihat semua tugas",
+    openInTool: "Buka di {tool}",
+    openToolAction: "Buka di alat",
+    restoreFailed: "Tidak dapat membuka kembali tugas ini. File-nya mungkin sudah kedaluwarsa.",
+    restoredWithoutInput:
+      "Input asli tidak lagi tersedia. Letakkan file baru untuk menjalankan lagi.",
   },
 
   jobsHistory: {
@@ -255,7 +260,7 @@ export const id: TranslationKeys = {
     "pdf-organize": "Atur",
     "pdf-edit": "Edit & Anotasi",
     "pdf-security": "Keamanan",
-    "pdf-optimize": "Optimasi",
+    "pdf-optimize": "Optimasi PDF",
     "doc-convert": "Konversi Dokumen",
     data: "File",
     archives: "Arsip",
@@ -2938,6 +2943,9 @@ export const id: TranslationKeys = {
       removeWatermark: "Hapus Watermark",
       removeWatermarkHelp: "Deteksi dan hapus watermark semi-transparan",
       requiresEraser: "Memerlukan bundel Penghapus Objek",
+      cpuTimeWarning: "Berjalan di CPU dapat memakan waktu 10+ menit per gambar.",
+      insufficientMemory:
+        "Memerlukan sekitar {requiredGb} GB memori di host CPU; host ini memiliki {limitGb} GB.",
       advanced: "Lanjutan",
       defringe: "Defringe",
       outputFormat: "Format Output",
@@ -5115,6 +5123,19 @@ export const id: TranslationKeys = {
     files: "File",
     toolCount: "{count} alat",
     heading: "Alat SnapOtter",
+    startFromFileTitle: "Mulai dari file",
+    startFromFilePrompt: "Letakkan file di sini untuk melihat alat yang cocok",
+    startFromFilePrivacy: "File tetap berada di browser Anda sampai Anda menjalankan alat.",
+    startFromFileBrowse: "Pilih file",
+    startFromFileDropActive: "Lepaskan file untuk mencocokkan alat",
+    suggestedToolsHeading: "Alat yang disarankan ({count})",
+    intentShrink: "Perkecil",
+    intentConvert: "Konversi",
+    intentEdit: "Edit",
+    intentExtract: "Ekstrak",
+    noToolsForFile: "Belum ada alat yang mendukung jenis file ini.",
+    noSingleToolForMixedFiles:
+      "Tidak ada satu alat pun yang menerima semua file ini sekaligus. Letakkan file bertipe sama atau hapus beberapa file.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Cari alat...",
@@ -5134,6 +5155,7 @@ export const id: TranslationKeys = {
         save: "Simpan",
         exportAs: "Ekspor Sebagai...",
         quickExportPng: "Ekspor Cepat PNG",
+        runTool: "Jalankan alat pada gambar ini",
         close: "Tutup",
       },
       edit: {
@@ -5385,6 +5407,7 @@ export const id: TranslationKeys = {
       text: {
         systemFonts: "Font Sistem",
         appFonts: "Font Aplikasi",
+        textContent: "Konten teks",
         fontSize: "Ukuran font",
         bold: "Tebal",
         italic: "Miring",
@@ -5686,6 +5709,11 @@ export const id: TranslationKeys = {
         saveProject: "Simpan Proyek",
         loadProject: "Muat Proyek",
         invalidProject: "File ini bukan proyek SnapOtter yang valid.",
+      },
+      replaceUnsaved: {
+        title: "Ganti editan yang belum disimpan?",
+        body: "Editor saat ini memiliki perubahan yang belum disimpan. Membuka gambar ini akan menggantinya.",
+        confirm: "Ganti dan buka",
       },
       autosaveRecovery: {
         message: "Memulihkan pekerjaan yang belum tersimpan dari {time}.",
@@ -6623,6 +6651,7 @@ export const id: TranslationKeys = {
     undoButton: "Urungkan",
     downloadButton: "Unduh",
     openInEditor: "Buka di Editor",
+    openInEditorFailed: "Tidak dapat membuka hasil di editor. Coba unduh lalu buka secara manual.",
     reviewHeading: "Tinjau",
     continueEditing: "Lanjutkan mengedit",
     downloadAllZipSize: "Unduh Semua (ZIP, {size})",
@@ -6986,6 +7015,7 @@ export const id: TranslationKeys = {
     aiStatusQueued: "Fitur AI dalam antrean instalasi",
     aiStatusInstalling: "Fitur AI sedang diinstal",
     needsAdmin: "Butuh admin",
+    insufficientMemory: "Perlu ~{requiredGb} GB RAM (host memiliki {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Alat",

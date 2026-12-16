@@ -3,9 +3,10 @@ import {
   WHISPER_MODEL_SIZES,
   type WhisperModelSize,
 } from "@snapotter/shared";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -29,12 +30,23 @@ export function TranscribeAudioSettings() {
   const [model, setModel] = useState<WhisperModelSize>(DEFAULT_WHISPER_MODEL);
   const [outputFormat, setOutputFormat] = useState("txt");
 
+  const presetSettings = useMemo(
+    () => ({ language, model, outputFormat }),
+    [language, model, outputFormat],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.language === "string") setLanguage(next.language);
+    if (typeof next.model === "string") setModel(next.model as WhisperModelSize);
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat);
+  }, []);
+  useToolPresetBridge("transcribe-audio", presetSettings, applyPreset);
+
   const ts = t.toolSettings["transcribe-audio"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { language, model, outputFormat };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

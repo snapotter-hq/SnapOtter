@@ -4,6 +4,13 @@ export function format(template: string, values: Record<string, string | number>
   return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? `{${key}}`));
 }
 
+/** Format a byte count as GiB without trailing `.0` for whole numbers. */
+export function formatGib(bytes: number): string {
+  const gib = bytes / 1024 ** 3;
+  const rounded = Math.round(gib * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
 const pluralRulesCache = new Map<string, Intl.PluralRules>();
 
 function getPluralRules(locale: string): Intl.PluralRules {

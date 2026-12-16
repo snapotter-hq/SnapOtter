@@ -1,8 +1,9 @@
 import { isSafeMessageError, MAX_RESIZE_OUTPUT_DIMENSION, SafeError } from "@snapotter/shared";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { captureHandledError } from "@/lib/analytics";
@@ -116,6 +117,16 @@ export function OptimizeForWebSettings({ onComparisonPreview }: OptimizeForWebSe
     if (mh > 0) settings.maxHeight = mh;
     return settings;
   }, [format, quality, maxWidth, maxHeight, stripMetadata]);
+
+  const presetSettings = useMemo(() => buildSettings(), [buildSettings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.format === "string") setFormat(next.format as WebFormat);
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (next.stripMetadata != null) setStripMetadata(Boolean(next.stripMetadata));
+    setMaxWidth(next.maxWidth != null ? String(next.maxWidth) : "");
+    setMaxHeight(next.maxHeight != null ? String(next.maxHeight) : "");
+  }, []);
+  useToolPresetBridge("optimize-for-web", presetSettings, applyPreset);
 
   const prevBuildSettingsRef = useRef(buildSettings);
   if (prevBuildSettingsRef.current !== buildSettings) {

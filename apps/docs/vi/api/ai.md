@@ -2,7 +2,7 @@
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 87bd859196e5
+i18n_output_hash: ad69936d5e1a
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Mỗi lần gọi trả về `202` với một `jobId` và cờ `queued`: `false
 
 Có hai điều cần lưu ý. Gói `ocr` chạy kiểm tra trước về khả năng tương thích máy chủ và từ chối các máy chủ dưới mức tối thiểu đã ký của nó, vì vậy nó có thể thất bại trong khi bảy gói còn lại thành công (xem [Cài đặt thời gian chạy OCR chính xác](#accurate-ocr-runtime-installation)). Và `POST /api/v1/admin/features/reset` trả về `409` khi có bất kỳ quá trình cài đặt nào đang diễn ra, vì vậy một lần chạy đang dang dở phải hoàn tất hoặc container phải được khởi động lại trước khi môi trường có thể bị xóa.
 
-`AI_PRELOAD_BUNDLES` trên vùng chứa ứng dụng xếp hàng các bản cài đặt tương tự khi khởi động, và `snapotter-features preload --bundles all` chạy chúng một lần trong vùng chứa đang hoạt động, cả hai đều không cần khóa quản trị (xem [Công cụ AI](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` trên vùng chứa ứng dụng xếp hàng các bản cài đặt tương tự khi khởi động, và `snapotter-features preload --bundles all` chạy chúng một lần trong vùng chứa đang hoạt động, cả hai đều không cần khóa quản trị (xem [Công cụ AI](/vi/guide/configuration#ai-tools)).
 
 ### Cài đặt thời gian chạy OCR chính xác {#accurate-ocr-runtime-installation}
 

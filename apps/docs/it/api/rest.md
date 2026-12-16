@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 929690614101
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: a5371cd0b83b
+i18n_output_hash: 05f5d4c73847
 i18n_hash_version: 2
 ---
 
@@ -573,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` è uno tra `queued`, `processing`, `completed`, `failed` o `canceled`. Un job fallito include `error.message` e, quando presente, `error.code`. Un job annullato può comunque contenere un `result` parziale, ad esempio uno ZIP dei file completati, quindi leggi `result` ogni volta che è presente. Lo stream di avanzamento riporta lo stesso job come `status: "completed"` con lo stesso `result` (vedi [Tracciamento dell'avanzamento](#progress-tracking)), quindi leggi `status` qui, non dallo stream, quando devi sapere se il batch è stato annullato.
 
+## Trasferimento della firma {#signature-handoff}
+
+Lo strumento `sign-pdf` può acquisire una firma da un telefono. Crea una sessione di trasferimento per il processo di firma, esegui il rendering di `/sign/<token>` come codice QR ed esegui il polling finché il telefono non carica un PNG. I percorsi desktop necessitano del token di sessione; i due percorsi pubblici accettano solo il token di handoff.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Crea una sessione da un `jobId`. Restituisce l'ID sessione, il token, il percorso mobile e la scadenza con `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controlla la sessione. Restituisce uno stato `pending` o `ready` con la firma. Solo il creatore che controlla lo stesso lavoro può leggerlo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Pubblico | Il telefono controlla il collegamento. Restituisce lo stato `pending` o `used` e la scadenza. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Pubblico | Carica una firma PNG, fino a 1 MB. Restituisce `{"ok":true}`. |
+
+Il token rappresenta l'intera capacità acquisita dal telefono. È valido una volta, scade dopo cinque minuti e non raggiunge alcun documento, riga di lavoro o dati utente. Un collegamento accetta un caricamento; il primo sondaggio che trova la firma la consuma. `404` significa che il collegamento non è mai esistito, `409` significa che era già utilizzato e `410` significa che è scaduto. Un caricamento non PNG ottiene `415`, un'immagine mancante o non valida ottiene `400` e un caricamento superiore a 1 MB ottiene `413`. Queste rotte non prevedono limiti di tariffa per tratta; si applica ancora il limitatore globale.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Libreria file {#file-library}
 
 Archiviazione persistente dei file con cronologia delle versioni.
@@ -596,6 +625,26 @@ Archiviazione persistente dei file con cronologia delle versioni.
 | `GET` | `/api/v1/download/:jobId/:filename` | Scarica un file elaborato da uno spazio di lavoro |
 
 Per salvare automaticamente il risultato di uno strumento nella libreria, includi `fileId` come campo del modulo multipart che fa riferimento a un file esistente della libreria. Il risultato elaborato verrà salvato come nuova versione.
+
+## Condivisione dei risultati {#result-sharing}
+
+Il risultato di uno strumento finito può essere condiviso con un collegamento pubblico. Il collegamento apre la pagina `/s/<token>`, che non ha la shell dell'app e non necessita di account: il token nell'URL è l'unica credenziale. I token sono valori base64url di 43 caratteri, restituiti una volta alla creazione e archiviati come digest SHA-256, quindi una lettura del database non può riprodurre un collegamento.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Crea un collegamento per un output finito di proprietà del chiamante. Corpo `{jobId,filename,expiresIn,password?}`; `201` restituisce `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoca un collegamento. Un collegamento revocato smette di risolversi immediatamente |
+| `GET` | `/api/v1/shares/:token` | Pubblico | Risolvi i metadati o `{requiresPassword,expiresAt}` finché il collegamento non viene sbloccato |
+| `POST` | `/api/v1/shares/:token/unlock` | Pubblico | Controlla la password e imposta una concessione oraria del browser |
+| `GET` | `/api/v1/shares/:token/content` | Pubblico | Streaming di byte per l'anteprima. Immagini raster in linea, altri tipi forzati in allegato |
+| `GET` | `/api/v1/shares/:token/download` | Pubblico | Trasmetti i byte come allegato |
+
+`expiresIn` è `1h`, `24h` o `7d`. La scadenza non supera mai la scadenza di conservazione del risultato e `clamped: true` afferma che la scadenza l'ha abbreviata. La password opzionale è composta da 4 a 128 caratteri. Cinque tentativi sbagliati bloccano la connessione per quindici minuti e rispondono `429` con `Retry-After`; una password corretta imposta una concessione oraria limitata dalla scadenza del collegamento.
+
+Crea risponde con `404` quando il processo, l'output o la conservazione rimanente sono scomparsi e `403` quando la condivisione è disabilitata. Ciò accade su un'istanza in cui ogni visitatore è lo stesso utente anonimo limitato (#778) e su istanze con autenticazione facoltativa finché qualcuno non accede (#132). I collegamenti sconosciuti, revocati, scaduti e spazzati rispondono tutti con `404`, mai uno stato diverso che confermerebbe l'esistenza di un token. Un collegamento protetto da password risponde con `401` dal contenuto e dai percorsi di download finché `unlock` non riesce. `unlock` risponde con `401` per una password errata, `400` per un corpo non valido e `404` per un collegamento non funzionante. Revoke risponde con `404` per un collegamento mancante o estraneo.
+
+I metadati, i contenuti e i percorsi di download inviano `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `X-Robots-Tag: noindex, nofollow`. La pagina `/s/<token>` imposta anche i meta tag `robots` e `referrer`. Non è impostato alcun limite di tariffa per tratta, quindi si applica il limitatore globale.
+
 
 ## Gestione delle chiavi API {#api-key-management}
 
@@ -634,6 +683,20 @@ Le preferenze per utente sono separate dalle impostazioni dell'istanza. Qualsias
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Ottiene le preferenze dell'utente corrente come `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Inserisce o aggiorna una o più chiavi di preferenza per l'utente corrente |
+
+## Preimpostazioni degli strumenti salvate {#saved-tool-presets}
+
+Una preimpostazione è un oggetto impostazioni denominato per uno strumento, con ambito simile alla libreria di file: gli utenti vedono e modificano le proprie righe e `files:all` raggiunge ogni proprietario. Una pagina dello strumento salva le impostazioni di cui dispone e le ricarica nello stesso modulo, quindi `settings` è lo stesso oggetto JSON accettato dalla richiesta dello strumento. È limitato a 16 KB.
+
+| Metodo | Percorso | Accesso | Descrizione |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Elenca le preimpostazioni dell'utente per uno strumento, iniziando dal più recente |
+| `POST` | `/api/v1/tool-presets` | Auth | Salva `{toolId,name,settings}` e restituisce `{preset}` con `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rinominare la preimpostazione, sostituirne le impostazioni o entrambe le cose |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Elimina una preimpostazione e restituisce `{ok:true}` |
+
+I nomi sono univoci per utente e strumento; un duplicato risponde `409` con `CONFLICT`. Una preimpostazione mancante, estranea o già eliminata risponde `404` con `NOT_FOUND`, mai `403`. La convalida rifiuta un ID strumento sconosciuto, un nome vuoto o di oltre 80 caratteri e un payload di impostazioni non oggetto o superiore a 16 KB con `400` e `VALIDATION_ERROR`. Questi percorsi utilizzano il limitatore globale e non impostano alcun limite per percorso.
+
 
 ## Ruoli {#roles}
 

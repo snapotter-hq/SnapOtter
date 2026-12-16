@@ -1,7 +1,7 @@
 ---
 description: "Docker を使って SnapOtter を本番環境にデプロイします。ハードウェア要件、GPU のセットアップ、Nginx、Traefik、Cloudflare のリバースプロキシ設定を扱います。"
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: b2147cacbd01
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ AI バンドルを変更するときは、レプリカを 1 つだけ起動し�
 
 ### イメージ更新後の AI バンドル {#ai-bundles-after-an-image-upgrade}
 
-AI バンドルは `/data/ai/venv` の Python 環境内にあり、コンテナが初回起動時にイメージから展開します。更新でイメージのベース Python パッケージが変わると、`/opt/venv/.venv-version` のスタンプ (インタープリターのバージョンと `pip freeze` のハッシュ) がボリューム上のコピーと一致しなくなります。次回起動時に SnapOtter はイメージから `/data/ai/venv` を再構築し、`/data/ai/installed.json` をリセットするため、インストール済みのバンドルは **Settings → AI Features** から再インストールするまで動作しません。バンドルがインストールされていた場合、コンテナログには `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.` と出力されます。これは該当リリースでは想定どおりで、障害ではありません。`/data/ai/models` のモデルは保持され、スタンプが変わる更新でのみ発生するため、ほとんどのアップグレードではバンドルはそのまま残ります。
+AI バンドルは `/data/ai/venv` の Python 環境内にあり、コンテナが初回起動時にイメージから展開します。更新でイメージのベース Python パッケージが変わると、`/opt/venv/.venv-version` のスタンプ (インタープリターのバージョンと `pip freeze` のハッシュ) がボリューム上のコピーと一致しなくなります。次回起動時に SnapOtter はイメージから `/data/ai/venv` を再構築し、`/data/ai/installed.json` をリセットするため、インストール済みのバンドルは **Settings → AI Features** から再インストールするまで動作しません。バンドルがインストールされていた場合、コンテナログには `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.` と出力されます。これは該当リリースでは想定どおりで、障害ではありません。`/data/ai/models` のモデルは保持され、スタンプが変わる更新でのみ発生するため、ほとんどのアップグレードではバンドルはそのまま残ります。
 
 ## ボリューム {#volumes}
 
@@ -446,6 +446,8 @@ AI バンドルは `/data/ai/venv` の Python 環境内にあり、コンテナ�
 | `/tmp/workspace` (app) | 一時的な処理用ファイルとジョブの出力 (自動でクリーンアップされます)。`/data` には保存されないため、このディレクトリをマウントしていないとコンテナの置き換え時に結果が失われます | 推奨 |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL のデータディレクトリ (ユーザー、設定、パイプライン、ジョブ) | **はい**。ないとデータが失われます |
 | `SnapOtter-redisdata` (redis) | 永続的なジョブキューのための Redis の append-only ファイル | 推奨 |
+
+`/data` 全体をマウントせず AI の状態だけを個別に永続化する場合は、`/data/ai/venv` やその兄弟ディレクトリを個別にマウントするのではなく、`/data/ai` 全体をマウントしてください。
 
 ### `docker run` でジョブの出力を保持する {#keeping-job-output}
 

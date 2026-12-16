@@ -901,3 +901,12 @@ export function resolveWorkerThreads(env: Env): number {
   }
   return Math.max(2, availableParallelism() - 1);
 }
+
+export function resolveSharpCacheOptions(
+  env: Env,
+): false | { memory: number; files: number; items: number } {
+  if (resolveConcurrency(env) === 1) {
+    return false;
+  }
+  return { memory: 16, files: 0, items: 20 };
+}

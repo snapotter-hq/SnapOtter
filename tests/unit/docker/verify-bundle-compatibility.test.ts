@@ -77,8 +77,11 @@ function buildFixture(opts: Fixture) {
 
   // The script runs "${VENV}/bin/python3"; this wrapper points it at the
   // scratch site-packages so importlib.metadata sees only the fixture packages.
+  // -S keeps the host's own site-packages (dist-packages, user site) off
+  // sys.path: a real venv never sees them, and a runner whose apt packages
+  // pulled in python3-protobuf otherwise leaks a second protobuf in (#6009).
   const python = join(venv, "bin", "python3");
-  writeFileSync(python, `#!/bin/sh\nPYTHONPATH="${sitePackages}" exec python3 "$@"\n`);
+  writeFileSync(python, `#!/bin/sh\nPYTHONPATH="${sitePackages}" exec python3 -S "$@"\n`);
   chmodSync(python, 0o755);
 
   for (const [name, version] of opts.installed ?? []) {
@@ -141,13 +144,13 @@ function buildFixture(opts: Fixture) {
   return { dir, script };
 }
 
-function runVerify(opts: Fixture, revision?: number) {
+function runVerify(opts: Fixture, revision?: number, env: NodeJS.ProcessEnv = {}) {
   const { dir, script } = buildFixture(opts);
   const args = [script, "amd64-gpu", join(dir, "bundles")];
   if (revision !== undefined) args.push(String(revision));
   const result = spawnSync("bash", args, {
     encoding: "utf8",
-    env: { ...process.env, INSTALL_FEATURE_PY: INSTALLER },
+    env: { ...process.env, INSTALL_FEATURE_PY: INSTALLER, ...env },
   });
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
@@ -337,6 +340,35 @@ describe("verify-bundle-compatibility.sh exit codes", () => {
     );
     expect(run.status, run.output).toBe(0);
     expect(run.output).toContain("Installed background-removal");
+    expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
+  });
+
+  it("sees only the fixture venv, not packages the host Python has (#6009)", (ctx) => {
+    // Stand in for a runner whose system Python carries its own protobuf
+    // (Debian's python3-protobuf): a user site the host python3 would load.
+    const userBase = mkdtempSync(join(tmpdir(), "verify-bundle-host-"));
+    const env = { ...process.env, PYTHONUSERBASE: userBase };
+    const hostPython = (code: string) =>
+      execFileSync("python3", ["-c", code], { encoding: "utf8", env }).trim();
+    writeRecordedDist(hostPython("import site; print(site.getusersitepackages())"), [
+      "protobuf",
+      "4.21.12",
+      {},
+      false,
+    ]);
+    // A python3 that is itself a venv has no user site, so nothing leaks and
+    // the run below would prove nothing.
+    const hostSees = hostPython(
+      "import importlib.metadata as m; print([d.version for d in m.distributions() if d.metadata['Name'] == 'protobuf'])",
+    );
+    if (!hostSees.includes("4.21.12")) ctx.skip();
+
+    const run = runVerify(
+      { installed: [["protobuf", "7.36.2"]], constraints: ["protobuf==7.36.2"] },
+      undefined,
+      env,
+    );
+    expect(run.status, run.output).toBe(0);
     expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
   });
 

@@ -78,6 +78,10 @@ export const th: TranslationKeys = {
     pipeline: "ไปป์ไลน์",
     unknownTool: "งาน",
     viewAll: "ดูงานทั้งหมด",
+    openInTool: "เปิดใน {tool}",
+    openToolAction: "เปิดในเครื่องมือ",
+    restoreFailed: "ไม่สามารถเปิดงานนี้ซ้ำได้ ไฟล์อาจหมดอายุแล้ว",
+    restoredWithoutInput: "ไม่มีไฟล์ต้นฉบับอยู่แล้ว วางไฟล์ใหม่เพื่อรันอีกครั้ง",
   },
 
   jobsHistory: {
@@ -2870,6 +2874,8 @@ export const th: TranslationKeys = {
       removeWatermark: "ลบลายน้ำ",
       removeWatermarkHelp: "ตรวจจับและลบลายน้ำกึ่งโปร่งใส",
       requiresEraser: "ต้องการชุดลบวัตถุ",
+      cpuTimeWarning: "การประมวลผลบน CPU อาจใช้เวลา 10+ นาทีต่อภาพ",
+      insufficientMemory: "ต้องการหน่วยความจำประมาณ {requiredGb} GB บนโฮสต์ CPU แต่โฮสต์นี้มี {limitGb} GB",
       advanced: "ขั้นสูง",
       defringe: "ลบขอบสี",
       outputFormat: "รูปแบบเอาต์พุต",
@@ -5022,6 +5028,19 @@ export const th: TranslationKeys = {
     files: "ไฟล์",
     toolCount: "{count} เครื่องมือ",
     heading: "เครื่องมือ SnapOtter",
+    startFromFileTitle: "เริ่มต้นจากไฟล์",
+    startFromFilePrompt: "วางไฟล์ที่นี่เพื่อดูเครื่องมือที่รองรับ",
+    startFromFilePrivacy: "ไฟล์จะอยู่ในเบราว์เซอร์ของคุณจนกว่าคุณจะเรียกใช้เครื่องมือ",
+    startFromFileBrowse: "เลือกไฟล์",
+    startFromFileDropActive: "วางไฟล์เพื่อจับคู่เครื่องมือ",
+    suggestedToolsHeading: "เครื่องมือที่แนะนำ ({count})",
+    intentShrink: "ลดขนาด",
+    intentConvert: "แปลงไฟล์",
+    intentEdit: "แก้ไข",
+    intentExtract: "แยกข้อมูล",
+    noToolsForFile: "ยังไม่มีเครื่องมือที่รองรับไฟล์ประเภทนี้",
+    noSingleToolForMixedFiles:
+      "ไม่มีเครื่องมือเดียวที่รองรับไฟล์ทั้งหมดที่วางพร้อมกัน กรุณาวางไฟล์ประเภทเดียวกันหรือลบไฟล์ออกบางส่วน",
   },
   fullscreenGrid: {
     searchPlaceholder: "ค้นหาเครื่องมือ...",
@@ -5041,6 +5060,7 @@ export const th: TranslationKeys = {
         save: "บันทึก",
         exportAs: "ส่งออกเป็น...",
         quickExportPng: "ส่งออกเร็ว PNG",
+        runTool: "ใช้เครื่องมือกับภาพนี้",
         close: "ปิด",
       },
       edit: {
@@ -5291,6 +5311,7 @@ export const th: TranslationKeys = {
       text: {
         systemFonts: "ฟอนต์ระบบ",
         appFonts: "ฟอนต์ของแอป",
+        textContent: "เนื้อหาข้อความ",
         fontSize: "ขนาดตัวอักษร",
         bold: "ตัวหนา",
         italic: "ตัวเอียง",
@@ -5587,6 +5608,11 @@ export const th: TranslationKeys = {
         saveProject: "บันทึกโปรเจกต์",
         loadProject: "โหลดโปรเจกต์",
         invalidProject: "ไฟล์นี้ไม่ใช่โปรเจกต์ SnapOtter ที่ถูกต้อง",
+      },
+      replaceUnsaved: {
+        title: "แทนที่การแก้ไขที่ยังไม่ได้บันทึกหรือไม่?",
+        body: "ตัวแก้ไขมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก การเปิดภาพนี้จะแทนที่การแก้ไขดังกล่าว",
+        confirm: "แทนที่และเปิด",
       },
       autosaveRecovery: {
         message: "กู้คืนงานที่ยังไม่ได้บันทึกจาก {time} แล้ว",
@@ -6484,6 +6510,7 @@ export const th: TranslationKeys = {
     undoButton: "เลิกทำ",
     downloadButton: "ดาวน์โหลด",
     openInEditor: "เปิดในโปรแกรมแก้ไข",
+    openInEditorFailed: "ไม่สามารถเปิดผลลัพธ์ในโปรแกรมแก้ไขได้ ลองดาวน์โหลดแล้วเปิดด้วยตนเอง",
     reviewHeading: "ตรวจทาน",
     continueEditing: "แก้ไขต่อ",
     downloadAllZipSize: "ดาวน์โหลดทั้งหมด (ZIP, {size})",
@@ -6799,6 +6826,7 @@ export const th: TranslationKeys = {
     aiStatusQueued: "ฟีเจอร์ AI อยู่ในคิวรอติดตั้ง",
     aiStatusInstalling: "กำลังติดตั้งฟีเจอร์ AI",
     needsAdmin: "ต้องใช้ผู้ดูแลระบบ",
+    insufficientMemory: "ต้องการ ~{requiredGb} GB RAM (โฮสต์มี {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "เครื่องมือ",

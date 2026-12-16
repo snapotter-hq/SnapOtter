@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -48,11 +49,28 @@ export function DocumentScannerSettings() {
   const hasFile = files.length > 0;
   const canSubmit = hasFile && !processing;
 
+  const presetSettings = useMemo<Record<string, unknown>>(() => {
+    const settings: Record<string, unknown> = { mode };
+    if (!autoDetect) settings.corners = corners;
+    return settings;
+  }, [mode, autoDetect, corners]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.mode === "color" || next.mode === "grayscale" || next.mode === "black-white") {
+      setMode(next.mode);
+    }
+    if (Array.isArray(next.corners) && next.corners.length === 4) {
+      setAutoDetect(false);
+      setCorners(next.corners as [Corner, Corner, Corner, Corner]);
+    } else if (next.mode != null) {
+      setAutoDetect(true);
+    }
+  }, []);
+  useToolPresetBridge("document-scanner", presetSettings, applyPreset);
+
   const handleSubmit = (event: React.SyntheticEvent) => {
     event.preventDefault();
     if (!canSubmit) return;
-    const settings: Record<string, unknown> = { mode };
-    if (!autoDetect) settings.corners = corners;
+    const settings = presetSettings;
     if (files.length > 1) processAllFiles(files, settings);
     else processFiles(files, settings);
   };

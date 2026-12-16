@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 929690614101
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 8da87e0c0e85
+i18n_output_hash: 08d2b3a41294
 i18n_hash_version: 2
 ---
 
@@ -573,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` değeri `queued`, `processing`, `completed`, `failed` veya `canceled` olabilir. Başarısız bir iş `error.message` ve varsa `error.code` içerir. İptal edilen bir iş yine de kısmi bir `result` taşıyabilir (örneğin tamamlanan dosyaların ZIP'i), bu yüzden `result` mevcut olduğunda her zaman okuyun. İlerleme akışı aynı işi aynı `result` ile `status: "completed"` olarak bildirir (bkz. [İlerleme İzleme](#progress-tracking)); bu nedenle toplu işin iptal edilip edilmediğini bilmeniz gerektiğinde `status` değerini akıştan değil buradan okuyun.
 
+## İmza Aktarımı {#signature-handoff}
+
+`sign-pdf` aracı bir telefondan imza alabilir. İmzalama işi için bir geçiş oturumu oluşturun, `/sign/<token>`'yi QR kodu olarak işleyin ve telefon bir PNG yükleyene kadar yoklayın. Masaüstü rotaları oturum belirtecine ihtiyaç duyar; iki genel rota yalnızca aktarma jetonunu alır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Kimlik doğrulamalı | `jobId`'dan bir oturum oluşturun. `201` ile oturum kimliğini, belirteci, mobil yolu ve sona erme tarihini döndürür. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Kimlik doğrulamalı | Oturumu kontrol edin. İmzayla birlikte `pending` durumunu veya `ready` değerini döndürür. Yalnızca aynı işi kontrol eden yaratıcı bunu okuyabilir. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Herkese açık | Telefon bağlantıyı kontrol eder. `pending` veya `used` durumunu ve sona erme tarihini döndürür. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Herkese açık | 1 MB'a kadar bir PNG imzası yükleyin. `{"ok":true}` değerini döndürür. |
+
+Belirteç, telefonun sahip olduğu tüm yetenektir. Bir kez geçerlidir, beş dakika sonra sona erer ve hiçbir belgeye, iş satırına veya kullanıcı verisine ulaşmaz. Bir bağlantı bir yüklemeyi kabul eder; imzayı bulan ilk anket onu tüketir. `404` bağlantının hiç var olmadığı, `409` zaten kullanıldığı ve `410` süresinin dolduğu anlamına gelir. PNG olmayan bir yükleme `415`, eksik veya geçersiz bir resim `400` ve 1 MB'ın üzerindeki yükleme `413` alır. Bu rotalar, rota başına hız sınırı belirlemez; küresel sınırlayıcı hala geçerlidir.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Dosya Kitaplığı {#file-library}
 
 Sürüm geçmişiyle kalıcı dosya depolama.
@@ -596,6 +625,26 @@ Sürüm geçmişiyle kalıcı dosya depolama.
 | `GET` | `/api/v1/download/:jobId/:filename` | Bir çalışma alanından işlenmiş bir dosya indir |
 
 Bir araç sonucunu kitaplığa otomatik kaydetmek için, mevcut bir kitaplık dosyasına başvuran bir multipart form alanı olarak `fileId` ekleyin. İşlenen sonuç yeni bir sürüm olarak kaydedilir.
+
+## Sonuç Paylaşımı {#result-sharing}
+
+Tamamlanan bir araç sonucu genel bir bağlantıyla paylaşılabilir. Bağlantı, uygulama kabuğu olmayan ve hesap gerektirmeyen `/s/<token>` sayfasını açar: URL'deki belirteç tek kimlik bilgisidir. Belirteçler, oluşturma sırasında bir kez döndürülen ve SHA-256 özetleri olarak depolanan 43 karakterlik base64url değerleridir, dolayısıyla bir veritabanı okuması bir bağlantıyı yeniden oynatamaz.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Kimlik doğrulamalı | Arayanın sahip olduğu bitmiş bir çıktı için bir bağlantı oluşturun. Gövde `{jobId,filename,expiresIn,password?}`; `201`, `{id,token,path,expiresAt,passwordProtected,clamped}` değerini döndürür |
+| `DELETE` | `/api/v1/result-shares/:id` | Kimlik doğrulamalı | Bir bağlantıyı iptal edin. İptal edilen bir bağlantının çözümlenmesi anında durdurulur |
+| `GET` | `/api/v1/shares/:token` | Herkese açık | Bağlantının kilidi açılana kadar meta verileri çözümleyin veya `{requiresPassword,expiresAt}` |
+| `POST` | `/api/v1/shares/:token/unlock` | Herkese açık | Şifreyi kontrol edin ve saatlik bir tarayıcı izni ayarlayın |
+| `GET` | `/api/v1/shares/:token/content` | Herkese açık | Önizleme için akış baytları. Raster görüntüler satır içi, diğer türler bir eke zorlanır |
+| `GET` | `/api/v1/shares/:token/download` | Herkese açık | Baytları ek olarak aktarın |
+
+`expiresIn`, `1h`, `24h` veya `7d`'dir. Son kullanma tarihi hiçbir zaman sonucun saklama son tarihini aşmaz ve `clamped: true` son tarihin onu kısalttığını söylüyor. İsteğe bağlı şifre 4 ila 128 karakter arasındadır. Beş yanlış deneme, bağlantıyı on beş dakika süreyle kilitler ve `429`'ye `Retry-After` ile yanıt verir; doğru bir şifre, bağlantının geçerlilik süresinin sona ermesiyle sınırlanan saatlik bir hibe belirler.
+
+İş, çıktı veya kalan saklama sona erdiğinde `404` ile, paylaşım devre dışı bırakıldığında ise `403` ile yanıt oluşturun. Bu, her ziyaretçisi aynı kısıtlı anonim kullanıcı (#778) olan bir örnekte ve birisi oturum açana kadar (#132) isteğe bağlı kimlik doğrulama örneklerinde gerçekleşir. Bilinmeyen, iptal edilmiş, süresi dolmuş ve süpürülmüş bağlantıların tümü `404` ile yanıt verir; hiçbir zaman bir belirtecin var olduğunu doğrulayacak farklı bir durum olmaz. Parola korumalı bir bağlantı, `unlock` başarılı olana kadar içerikten ve indirme yollarından `401` ile yanıt verir. `unlock` yanlış şifre için `401`, hatalı biçimlendirilmiş gövde için `400` ve ölü bağlantı için `404` ile yanıt verir. İptal, eksik veya yabancı bir bağlantı için `404` ile yanıt verir.
+
+Meta veriler, içerik ve indirme yolları `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` ve `X-Robots-Tag: noindex, nofollow` gönderir. `/s/<token>` sayfası aynı zamanda `robots` ve `referrer` meta etiketlerini de ayarlar. Rota başına hız sınırı ayarlanmadığından genel sınırlayıcı uygulanır.
+
 
 ## API Anahtarı Yönetimi {#api-key-management}
 
@@ -634,6 +683,20 @@ Kullanıcı başına tercihler, örnek ayarlarından ayrıdır. Kimliği doğrul
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Geçerli kullanıcının tercihlerini `{ "preferences": { ... } }` olarak al |
 | `PUT` | `/api/v1/preferences` | Geçerli kullanıcı için bir veya daha fazla tercih anahtarını ekle/güncelle |
+
+## Kaydedilmiş Araç Ön Ayarları {#saved-tool-presets}
+
+Ön ayar, dosya kitaplığı gibi kapsamı olan, bir araç için adlandırılmış ayarlar nesnesidir: kullanıcılar kendi satırlarını görür ve değiştirir ve `files:all` her sahipe ulaşır. Bir araç sayfası, sahip olduğu ayarları kaydeder ve bunları aynı forma geri yükler; dolayısıyla `settings`, araç isteğinin kabul ettiği JSON nesnesinin aynısıdır. 16 KB ile sınırlıdır.
+
+| Yöntem | Yol | Erişim | Açıklama |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Kimlik doğrulamalı | Kullanıcının bir araç için ön ayarlarını, en yenisi önce gelecek şekilde listeleyin |
+| `POST` | `/api/v1/tool-presets` | Kimlik doğrulamalı | `{toolId,name,settings}` kaydedin ve `{preset}` ile `201` değerini döndürün |
+| `PATCH` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Ön ayarı yeniden adlandırın, ayarlarını değiştirin veya her ikisini birden yapın |
+| `DELETE` | `/api/v1/tool-presets/:id` | Kimlik doğrulamalı | Bir ön ayarı silin ve `{ok:true}` değerini döndürün |
+
+Adlar kullanıcı ve araç başına benzersizdir; bir kopya `409` ile `CONFLICT` yanıtını verir. Eksik, yabancı veya önceden silinmiş bir ön ayar `404`'yi `NOT_FOUND` ile yanıtlar, asla `403` ile yanıt vermez. Doğrulama, bilinmeyen bir araç kimliğini, boş veya 80 karakterden uzun bir adı ve `400` ve `VALIDATION_ERROR` ile nesne olmayan veya 16 KB'nin üzerinde ayar yükünü reddeder. Bu rotalar genel sınırlayıcıyı kullanır ve rota başına sınır belirlemez.
+
 
 ## Roller {#roles}
 

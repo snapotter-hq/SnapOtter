@@ -1,4 +1,8 @@
-import type { FeatureBundleState, FeatureInstallProgress } from "@snapotter/shared";
+import type {
+  FeatureBundleState,
+  FeatureInstallProgress,
+  ToolUnavailableInfo,
+} from "@snapotter/shared";
 import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
@@ -21,6 +25,8 @@ function requiredBundlesForTool(toolId: string): string[] {
 interface FeaturesResponse {
   bundles: FeatureBundleState[];
   upscaleCpuMaxMp?: number | null;
+  onnxCpuOnly?: boolean;
+  toolUnavailableReasons?: Record<string, ToolUnavailableInfo>;
   /** Whether Reset can rebuild the shared venv; false on a native install. */
   canReseedVenv?: boolean;
 }
@@ -43,6 +49,10 @@ interface FeaturesState {
    * run upscales uncapped or the server is too old to say (#5036).
    */
   upscaleCpuMaxMp: number | null;
+  /** True when the server has no GPU available for ONNX inference. */
+  onnxCpuOnly: boolean;
+  /** Per-tool unavailability reasons when the host can never meet a tool's gate (#4808). */
+  toolUnavailableReasons: Record<string, ToolUnavailableInfo>;
   /**
    * Whether Reset can rebuild the shared venv from a packaged base, which is
    * what makes it a full wipe. True when the server is too old to say, so the
@@ -112,6 +122,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       set({
         bundles: data.bundles,
         upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+        onnxCpuOnly: data.onnxCpuOnly ?? false,
+        toolUnavailableReasons: data.toolUnavailableReasons ?? {},
         canReseedVenv: data.canReseedVenv ?? true,
         loaded: true,
         bundlesStale: false,
@@ -399,6 +411,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     loadError: false,
     bundlesStale: false,
     upscaleCpuMaxMp: null,
+    onnxCpuOnly: false,
+    toolUnavailableReasons: {},
     canReseedVenv: true,
     installing: {},
     errors: {},
@@ -425,6 +439,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         set({
           bundles: data.bundles,
           upscaleCpuMaxMp: data.upscaleCpuMaxMp ?? null,
+          onnxCpuOnly: data.onnxCpuOnly ?? false,
+          toolUnavailableReasons: data.toolUnavailableReasons ?? {},
           canReseedVenv: data.canReseedVenv ?? true,
           loaded: true,
           loadError: false,

@@ -80,6 +80,11 @@ export const es: TranslationKeys = {
     pipeline: "Flujo",
     unknownTool: "Tarea",
     viewAll: "Ver todas las tareas",
+    openInTool: "Abrir en {tool}",
+    openToolAction: "Abrir en la herramienta",
+    restoreFailed: "No se pudo reabrir esta tarea. Es posible que sus archivos hayan caducado.",
+    restoredWithoutInput:
+      "El archivo de entrada ya no está disponible. Suelta otro archivo para volver a ejecutar.",
   },
 
   jobsHistory: {
@@ -2933,6 +2938,9 @@ export const es: TranslationKeys = {
       removeWatermark: "Eliminar marca de agua",
       removeWatermarkHelp: "Detecta y elimina marcas de agua semitransparentes",
       requiresEraser: "Requiere el paquete de Borrador de objetos",
+      cpuTimeWarning: "Ejecutar en CPU puede tardar más de 10 minutos por imagen.",
+      insufficientMemory:
+        "Necesita unos {requiredGb} GB de memoria en un host con CPU; este host tiene {limitGb} GB.",
       advanced: "Avanzado",
       defringe: "Eliminar bordes",
       outputFormat: "Formato de salida",
@@ -5116,6 +5124,20 @@ export const es: TranslationKeys = {
     files: "Archivos",
     toolCount: "{count} herramientas",
     heading: "Herramientas de SnapOtter",
+    startFromFileTitle: "Empezar desde un archivo",
+    startFromFilePrompt: "Suelta archivos aquí para ver herramientas compatibles",
+    startFromFilePrivacy:
+      "Los archivos permanecen en tu navegador hasta que ejecutas una herramienta.",
+    startFromFileBrowse: "Elegir archivos",
+    startFromFileDropActive: "Suelta archivos para ver opciones",
+    suggestedToolsHeading: "Herramientas sugeridas ({count})",
+    intentShrink: "Reducir",
+    intentConvert: "Convertir",
+    intentEdit: "Editar",
+    intentExtract: "Extraer",
+    noToolsForFile: "Ninguna herramienta admite este tipo de archivo todavía.",
+    noSingleToolForMixedFiles:
+      "Ninguna herramienta única acepta todos los archivos soltados juntos. Suelta archivos de un solo tipo o quita archivos para acotar la selección.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Buscar herramientas...",
@@ -5135,6 +5157,7 @@ export const es: TranslationKeys = {
         save: "Guardar",
         exportAs: "Exportar como...",
         quickExportPng: "Exportación rápida como PNG",
+        runTool: "Ejecutar una herramienta",
         close: "Cerrar",
       },
       edit: {
@@ -5387,6 +5410,7 @@ export const es: TranslationKeys = {
       text: {
         systemFonts: "Fuentes del sistema",
         appFonts: "Fuentes de la app",
+        textContent: "Contenido del texto",
         fontSize: "Tamaño de fuente",
         bold: "Negrita",
         italic: "Cursiva",
@@ -5689,6 +5713,11 @@ export const es: TranslationKeys = {
         saveProject: "Guardar proyecto",
         loadProject: "Cargar proyecto",
         invalidProject: "Este archivo no es un proyecto de SnapOtter válido.",
+      },
+      replaceUnsaved: {
+        title: "¿Reemplazar cambios sin guardar?",
+        body: "El editor tiene cambios sin guardar. Si abres esta imagen, se reemplazarán.",
+        confirm: "Reemplazar y abrir",
       },
       autosaveRecovery: {
         message: "Se recuperó trabajo sin guardar de {time}.",
@@ -6635,6 +6664,8 @@ export const es: TranslationKeys = {
     undoButton: "Deshacer",
     downloadButton: "Descargar",
     openInEditor: "Abrir en el editor",
+    openInEditorFailed:
+      "No se pudo abrir el resultado en el editor. Descárgalo y ábrelo manualmente.",
     reviewHeading: "Revisar",
     continueEditing: "Continuar editando",
     downloadAllZipSize: "Descargar todo (ZIP, {size})",
@@ -7014,6 +7045,7 @@ export const es: TranslationKeys = {
     aiStatusQueued: "Función de AI en cola para instalación",
     aiStatusInstalling: "Instalando función de AI",
     needsAdmin: "Requiere admin",
+    insufficientMemory: "Requiere ~{requiredGb} GB RAM (el host tiene {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Herramientas",

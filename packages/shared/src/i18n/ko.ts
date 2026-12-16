@@ -78,6 +78,10 @@ export const ko: TranslationKeys = {
     pipeline: "파이프라인",
     unknownTool: "작업",
     viewAll: "모든 작업 보기",
+    openInTool: "{tool}에서 열기",
+    openToolAction: "도구에서 열기",
+    restoreFailed: "이 작업을 다시 열 수 없습니다. 파일이 만료되었을 수 있습니다.",
+    restoredWithoutInput: "원본 입력 파일이 더 이상 없습니다. 다시 실행하려면 새 파일을 놓으세요.",
   },
 
   jobsHistory: {
@@ -253,7 +257,7 @@ export const ko: TranslationKeys = {
     "pdf-organize": "정리",
     "pdf-edit": "편집 & 주석",
     "pdf-security": "보안",
-    "pdf-optimize": "최적화",
+    "pdf-optimize": "PDF 최적화",
     "doc-convert": "문서 변환",
     data: "파일",
     archives: "압축 파일",
@@ -2862,6 +2866,9 @@ export const ko: TranslationKeys = {
       removeWatermark: "워터마크 제거",
       removeWatermarkHelp: "반투명 워터마크 감지 및 제거",
       requiresEraser: "객체 지우기 번들 필요",
+      cpuTimeWarning: "CPU에서 실행하면 이미지당 10분 이상 걸릴 수 있습니다.",
+      insufficientMemory:
+        "CPU 호스트에서는 약 {requiredGb} GB의 메모리가 필요합니다. 이 호스트는 {limitGb} GB입니다.",
       advanced: "고급",
       defringe: "디프린지",
       outputFormat: "출력 포맷",
@@ -5031,6 +5038,19 @@ export const ko: TranslationKeys = {
     files: "파일",
     toolCount: "{count}개 도구",
     heading: "SnapOtter 도구",
+    startFromFileTitle: "파일로 시작하기",
+    startFromFilePrompt: "파일을 여기에 놓으면 맞는 도구를 볼 수 있습니다",
+    startFromFilePrivacy: "도구를 실행하기 전까지 파일은 브라우저에만 머뭅니다.",
+    startFromFileBrowse: "파일 선택",
+    startFromFileDropActive: "파일을 놓아 도구 찾기",
+    suggestedToolsHeading: "추천 도구 ({count})",
+    intentShrink: "줄이기",
+    intentConvert: "변환",
+    intentEdit: "편집",
+    intentExtract: "추출",
+    noToolsForFile: "이 파일 형식을 지원하는 도구가 아직 없습니다.",
+    noSingleToolForMixedFiles:
+      "놓은 모든 파일을 함께 처리할 수 있는 단일 도구가 없습니다. 같은 형식의 파일을 놓거나 일부 파일을 제거해 주세요.",
   },
   fullscreenGrid: {
     searchPlaceholder: "도구 검색...",
@@ -5050,6 +5070,7 @@ export const ko: TranslationKeys = {
         save: "저장",
         exportAs: "내보내기...",
         quickExportPng: "PNG로 빠른 내보내기",
+        runTool: "이 이미지에 도구 실행",
         close: "닫기",
       },
       edit: {
@@ -5301,6 +5322,7 @@ export const ko: TranslationKeys = {
       text: {
         systemFonts: "시스템 글꼴",
         appFonts: "앱 글꼴",
+        textContent: "텍스트 내용",
         fontSize: "글꼴 크기",
         bold: "굵게",
         italic: "기울임꼴",
@@ -5601,6 +5623,11 @@ export const ko: TranslationKeys = {
         saveProject: "프로젝트 저장",
         loadProject: "프로젝트 불러오기",
         invalidProject: "이 파일은 유효한 SnapOtter 프로젝트가 아닙니다.",
+      },
+      replaceUnsaved: {
+        title: "저장하지 않은 편집 내용을 바꿀까요?",
+        body: "에디터에 저장하지 않은 변경 사항이 있습니다. 이 이미지를 열면 기존 편집 내용이 대체됩니다.",
+        confirm: "바꾸고 열기",
       },
       autosaveRecovery: {
         message: "{time}의 저장되지 않은 작업을 복구했습니다.",
@@ -6518,6 +6545,7 @@ export const ko: TranslationKeys = {
     undoButton: "실행 취소",
     downloadButton: "다운로드",
     openInEditor: "에디터에서 열기",
+    openInEditorFailed: "에디터에서 결과를 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
     reviewHeading: "리뷰",
     continueEditing: "편집 계속하기",
     downloadAllZipSize: "전체 다운로드 (ZIP, {size})",
@@ -6879,6 +6907,7 @@ export const ko: TranslationKeys = {
     aiStatusQueued: "AI 기능이 설치 대기 중입니다",
     aiStatusInstalling: "AI 기능을 설치하는 중입니다",
     needsAdmin: "관리자 필요",
+    insufficientMemory: "~{requiredGb} GB RAM 필요 (호스트 {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "도구",

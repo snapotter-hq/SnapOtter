@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -47,8 +48,19 @@ export function AltTextSettings() {
     descriptive: s.styleDescriptive,
   };
 
+  const presetSettings = useMemo(() => ({ length, style }), [length, style]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.length === "short" || next.length === "medium" || next.length === "detailed") {
+      setLength(next.length);
+    }
+    if (next.style === "neutral" || next.style === "descriptive") {
+      setStyle(next.style);
+    }
+  }, []);
+  useToolPresetBridge("alt-text", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { length, style };
+    const settings = presetSettings;
     if (hasMultiple) processAllFiles(files, settings);
     else processFiles(files, settings);
   };

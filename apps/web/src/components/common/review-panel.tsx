@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -28,6 +29,7 @@ import {
   DOWNLOAD_SHORTCUT,
   formatShortcut,
 } from "@/hooks/use-keyboard-shortcuts";
+import { useMobile } from "@/hooks/use-mobile";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import {
   buildClipboardImageBlob,
@@ -35,6 +37,11 @@ import {
   clipboardImageMode,
 } from "@/lib/copy-image";
 import { formatFileSize, triggerDownload } from "@/lib/download";
+import {
+  fetchEditorHandoffFile,
+  isEditorOpenableImage,
+  setEditorHandoff,
+} from "@/lib/editor-handoff";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
@@ -47,13 +54,16 @@ import {
 } from "@/lib/suggested-tool-handoff";
 import { getToolName } from "@/lib/tool-i18n";
 import { cn, copyImageToClipboard } from "@/lib/utils";
+import { useEditorStore } from "@/stores/editor-store";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { useSaveToFilesStore } from "@/stores/save-to-files-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { AUTOMATION_PROMPT_MIN_STEPS, useToolChainStore } from "@/stores/tool-chain-store";
 import { ToolFeedbackPrompt } from "../feedback/tool-feedback-prompt";
+import { ConfirmDialog } from "./confirm-dialog";
 import { CopyFeedback, type CopyFeedbackStatus, useCopyNonce } from "./copy-feedback";
+import { ImageEditIcon } from "./image-edit-icon";
 import { ShareResultDialog } from "./share-result-dialog";
 
 /** Tools whose primary output is text/data, not a downloadable file. */
@@ -150,6 +160,8 @@ interface ReviewPanelProps {
   savedLibraryFileId?: string | null;
   /** Non-fatal notices the tool attached to this result, one per line (#5699). */
   warnings?: string[] | null;
+  /** True when loaded from job history (#138), so ReviewPanel owns the download. */
+  restoredFromJob?: boolean;
 }
 
 export function ReviewPanel({
@@ -166,9 +178,11 @@ export function ReviewPanel({
   failedCount,
   savedLibraryFileId,
   warnings,
+  restoredFromJob,
 }: ReviewPanelProps) {
   const { t } = useTranslation();
   const { libraryEnabled, sharingEnabled } = useAuth();
+  const isMobile = useMobile();
   const navigate = useNavigate();
   const settingsLoaded = useSettingsStore((s) => s.loaded);
   const disabledTools = useSettingsStore((s) => s.disabledTools) ?? [];
@@ -278,7 +292,8 @@ export function ReviewPanel({
 
   const isDataOutput = DATA_OUTPUT_TOOLS.has(currentToolId);
   const isMultiOutput = MULTI_OUTPUT_TOOLS.has(currentToolId);
-  const settingsOwnsDownload = SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch;
+  const settingsOwnsDownload =
+    SETTINGS_OWNED_DOWNLOAD_TOOLS.has(currentToolId) && !isBatch && !restoredFromJob;
   const copyMode = clipboardImageMode(fileType);
   // Copy is only meaningful for one image: batch results and multi-file ZIPs
   // have no single image, and non-image or non-decodable formats would need a
@@ -380,6 +395,84 @@ export function ReviewPanel({
     downloadUrl != null && !processing && !isDataOutput && !isMultiOutput && !settingsOwnsDownload;
 
   const [promotingResult, setPromotingResult] = useState(false);
+  const [openingInEditor, setOpeningInEditor] = useState(false);
+  const [confirmReplaceEditor, setConfirmReplaceEditor] = useState(false);
+  const editorFetchAbortRef = useRef<AbortController | null>(null);
+  const latestDownloadUrlRef = useRef<string | null>(downloadUrl);
+
+  useEffect(() => {
+    latestDownloadUrlRef.current = downloadUrl;
+    return () => {
+      editorFetchAbortRef.current?.abort();
+      setConfirmReplaceEditor(false);
+    };
+  }, [downloadUrl]);
+
+  const canOpenInEditor =
+    !isMobile &&
+    !processing &&
+    !isDataOutput &&
+    !isMultiOutput &&
+    !isBatch &&
+    downloadUrl != null &&
+    isEditorOpenableImage(resultExtension);
+
+  const openResultInEditor = useCallback(
+    async (replaceConfirmed: boolean) => {
+      const url = downloadUrl;
+      if (!url || openingInEditor) return;
+      const { entries, selectedIndex } = useFileStore.getState();
+      const claimEntry =
+        entries[selectedIndex]?.processedUrl === url
+          ? entries[selectedIndex]
+          : entries.find((candidate) => candidate.processedUrl === url);
+      const claimEntryId = claimEntry?.id;
+
+      editorFetchAbortRef.current?.abort();
+      const controller = new AbortController();
+      editorFetchAbortRef.current = controller;
+      setOpeningInEditor(true);
+      try {
+        const file = await fetchEditorHandoffFile({
+          downloadUrl: url,
+          filename,
+          fileType,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || latestDownloadUrlRef.current !== url) return;
+        if (claimEntryId) {
+          useFileStore.getState().markClaimedById(claimEntryId, url);
+        }
+        setEditorHandoff(file, { replaceConfirmed });
+        navigate("/editor");
+      } catch (err) {
+        if (
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        console.error("Failed to open result in editor:", err);
+        toast.error(t.reviewPanel.openInEditorFailed);
+      } finally {
+        if (editorFetchAbortRef.current === controller) {
+          editorFetchAbortRef.current = null;
+        }
+        setOpeningInEditor(false);
+      }
+    },
+    [downloadUrl, fileType, filename, navigate, openingInEditor, t.reviewPanel.openInEditorFailed],
+  );
+
+  const handleOpenInEditorClick = useCallback(() => {
+    if (!downloadUrl || openingInEditor) return;
+    if (useEditorStore.getState().isDirty) {
+      setConfirmReplaceEditor(true);
+      return;
+    }
+    void openResultInEditor(false);
+  }, [downloadUrl, openResultInEditor, openingInEditor]);
+
   const handleUseAsInput = useCallback(async () => {
     const url = downloadUrl;
     if (!url) return;
@@ -601,6 +694,37 @@ export function ReviewPanel({
           )}
           {isBatch ? t.reviewPanel.useAsInputSelected : t.reviewPanel.useAsInput}
         </button>
+      )}
+
+      {/* Hand a single image result straight to the image editor (#5444) */}
+      {canOpenInEditor && (
+        <button
+          type="button"
+          data-testid="open-in-editor"
+          disabled={openingInEditor}
+          aria-busy={openingInEditor}
+          onClick={handleOpenInEditorClick}
+          className="w-full py-2 rounded-lg border border-border text-foreground hover:bg-muted text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+        >
+          {openingInEditor ? (
+            <div className="h-3.5 w-3.5 border-1.5 border-current border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <ImageEditIcon className="h-3.5 w-3.5 shrink-0" />
+          )}
+          {t.reviewPanel.openInEditor}
+        </button>
+      )}
+      {confirmReplaceEditor && (
+        <ConfirmDialog
+          title={t.editor.ui.replaceUnsaved.title}
+          body={t.editor.ui.replaceUnsaved.body}
+          confirmLabel={t.editor.ui.replaceUnsaved.confirm}
+          onConfirm={() => {
+            setConfirmReplaceEditor(false);
+            void openResultInEditor(true);
+          }}
+          onCancel={() => setConfirmReplaceEditor(false)}
+        />
       )}
 
       {/* Result already auto-saved to the library: show where it went

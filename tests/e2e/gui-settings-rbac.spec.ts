@@ -155,14 +155,14 @@ base.describe("RBAC Settings Visibility - Admin", () => {
     ).toBeVisible();
   });
 
-  base("admin sees all 12 nav items", async ({ page }) => {
+  base("admin sees all 13 nav items", async ({ page }) => {
     await page.goto("/");
     await openSettings(page);
 
     // Count the navigation buttons in the settings dialog sidebar
     const navButtons = page.locator(".w-48 button");
     const count = await navButtons.count();
-    expect(count).toBe(12);
+    expect(count).toBe(13);
   });
 
   base("admin can navigate to System Settings and see configuration", async ({ page }) => {

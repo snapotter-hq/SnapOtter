@@ -312,6 +312,7 @@ export async function runMediaTool(
       audioSampleRate: number | null;
       hasAudio: boolean;
       audio: MediaStreamInfo | undefined;
+      video: MediaStreamInfo | undefined;
     },
   ) => string[],
   opts: { timeoutMs?: number } = {},
@@ -323,6 +324,7 @@ export async function runMediaTool(
   const info = await probeMedia(inPath);
   const outPath = join(dir, outName);
   const audio = info.streams.find((s) => s.type === "audio");
+  const video = info.streams.find((s) => s.type === "video" && !s.attachedPic);
   await runFfmpegWithProgress(
     ctx,
     argsFor(inPath, outPath, {
@@ -330,6 +332,7 @@ export async function runMediaTool(
       audioSampleRate: audio?.sampleRate ?? null,
       hasAudio: audio !== undefined,
       audio,
+      video,
     }),
     info.durationS,
     opts,

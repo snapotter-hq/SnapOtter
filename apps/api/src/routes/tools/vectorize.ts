@@ -1,6 +1,4 @@
-import { vectorize as vtrace } from "@neplex/vectorizer";
 import type { FastifyInstance } from "fastify";
-import potrace from "potrace";
 import sharp from "sharp";
 import { z } from "zod";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
@@ -17,10 +15,12 @@ const settingsSchema = z.object({
   invert: z.boolean().default(false),
 });
 
-function traceImage(
+async function traceImage(
   buffer: Buffer,
   options: { threshold: number; turdSize: number; alphamax: number },
 ): Promise<string> {
+  const potraceMod = await import("potrace");
+  const potrace = potraceMod.default ?? potraceMod;
   return new Promise((resolve, reject) => {
     potrace.trace(buffer, options, (err: Error | null, svg: string) => {
       if (err) reject(err);
@@ -68,6 +68,7 @@ async function vectorizeBuffer(
   let svg: string;
 
   if (settings.colorMode === "color") {
+    const { vectorize: vtrace } = await import("@neplex/vectorizer");
     svg = await vtrace(pngBuffer, {
       colorMode: 0,
       colorPrecision: settings.colorPrecision,

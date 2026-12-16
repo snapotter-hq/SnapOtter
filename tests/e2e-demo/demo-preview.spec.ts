@@ -46,7 +46,7 @@ test("demo boots straight into the dashboard with no login screen", async ({ pag
   expect(theme.bannerBackground).toBe("rgb(224, 120, 50)");
 
   // The dashboard tool grid renders without any login/change-password gate.
-  const allTab = page.getByRole("button", { name: /^All\s*\d+$/ });
+  const allTab = page.getByRole("tab", { name: /^All\s*\d+$/ });
   await expect(allTab).toBeVisible();
   const allCount = Number((await allTab.textContent())?.match(/\d+$/)?.[0] ?? 0);
   expect(allCount).toBeGreaterThan(100);

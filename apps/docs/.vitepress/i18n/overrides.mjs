@@ -10,6 +10,12 @@
 /** @type {Record<string, Record<string, string>>} */
 export const OVERRIDES = {
   "zh-CN": {
+    "home.sponsors.title": "赞助商",
+    "home.sponsors.subtitle": "由支持自托管开源项目的组织赞助支持。",
+    "home.sponsors.emptyTitle": "在此展示您的徽标",
+    "home.sponsors.emptySubtitle":
+      "在 GitHub 上赞助 SnapOtter，即可在我们的 README、主页和文档站点展示您的徽标。",
+    "home.sponsors.cta": "成为赞助商",
     "home.title": "SnapOtter 文档",
     "home.heroSub": "安装、运维并在你自托管的文件工具箱上进行构建。一条命令即可运行：",
     "home.copy": "复制",
@@ -96,6 +102,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "在 GitHub 上编辑此页",
   },
   "zh-TW": {
+    "home.sponsors.title": "贊助商",
+    "home.sponsors.subtitle": "由支持自架開源專案的組織贊助支持。",
+    "home.sponsors.emptyTitle": "在此展示您的標誌",
+    "home.sponsors.emptySubtitle":
+      "在 GitHub 上贊助 SnapOtter，即可在我們的 README、首頁與文件網站展示您的標誌。",
+    "home.sponsors.cta": "成為贊助商",
     "home.title": "SnapOtter 文件",
     "home.heroSub": "安裝、營運並基於你自架的檔案工具箱進行開發。一行指令即可啟動：",
     "home.copy": "複製",
@@ -182,6 +194,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "在 GitHub 上編輯此頁面",
   },
   ja: {
+    "home.sponsors.title": "スポンサー",
+    "home.sponsors.subtitle":
+      "セルフホスト型のオープンソースを支援する企業・団体に支えられています。",
+    "home.sponsors.emptyTitle": "ここにロゴを掲載",
+    "home.sponsors.emptySubtitle":
+      "GitHub で SnapOtter を支援すると、README、ランディングページ、ドキュメントにロゴを掲載できます。",
+    "home.sponsors.cta": "スポンサーになる",
     "home.title": "SnapOtter ドキュメント",
     "home.heroSub":
       "セルフホスト型のファイルツールキットをインストールし、運用し、その上に構築しましょう。ワンコマンドで起動できます:",
@@ -269,6 +288,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "GitHub でこのページを編集",
   },
   ko: {
+    "home.sponsors.title": "스폰서",
+    "home.sponsors.subtitle": "셀프 호스팅 오픈소스를 후원하는 기업과 단체가 함께합니다.",
+    "home.sponsors.emptyTitle": "여기에 로고 게재",
+    "home.sponsors.emptySubtitle":
+      "GitHub에서 SnapOtter를 후원하면 README, 랜딩 페이지, 문서 사이트에 로고가 게재됩니다.",
+    "home.sponsors.cta": "스폰서 되기",
     "home.title": "SnapOtter 문서",
     "home.heroSub":
       "자체 호스팅하는 파일 툴킷을 설치하고, 운영하고, 그 위에 직접 구축하세요. 명령어 하나로 실행할 수 있습니다:",
@@ -356,6 +381,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "GitHub에서 이 페이지 편집",
   },
   es: {
+    "home.sponsors.title": "Patrocinadores",
+    "home.sponsors.subtitle":
+      "Respaldado por organizaciones que apoyan el código abierto autohospedado.",
+    "home.sponsors.emptyTitle": "Tu logotipo aquí",
+    "home.sponsors.emptySubtitle":
+      "Patrocina SnapOtter en GitHub para mostrar tu logotipo en nuestro README, página principal y documentación.",
+    "home.sponsors.cta": "Hazte patrocinador",
     "home.title": "Documentación de SnapOtter",
     "home.heroSub":
       "Instala, opera y desarrolla sobre tu kit de herramientas de archivos autoalojado. Ponlo en marcha con un solo comando:",
@@ -443,6 +475,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Editar esta página en GitHub",
   },
   fr: {
+    "home.sponsors.title": "Nos sponsors",
+    "home.sponsors.subtitle":
+      "Soutenu par des organisations qui appuient l'open source auto-hébergé.",
+    "home.sponsors.emptyTitle": "Votre logo ici",
+    "home.sponsors.emptySubtitle":
+      "Sponsorisez SnapOtter sur GitHub pour afficher votre logo dans notre README, sur le site et dans la documentation.",
+    "home.sponsors.cta": "Devenir sponsor",
     "home.title": "Documentation SnapOtter",
     "home.heroSub":
       "Installez, exploitez et développez sur votre boîte à outils de fichiers auto-hébergée. Lancez-vous en une seule commande :",
@@ -530,6 +569,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Modifier cette page sur GitHub",
   },
   it: {
+    "home.sponsors.title": "Sponsor",
+    "home.sponsors.subtitle":
+      "Sostenuto da organizzazioni che supportano l'open source self-hosted.",
+    "home.sponsors.emptyTitle": "Il tuo logo qui",
+    "home.sponsors.emptySubtitle":
+      "Sponsorizza SnapOtter su GitHub per mostrare il tuo logo nel nostro README, nella landing page e nella documentazione.",
+    "home.sponsors.cta": "Diventa sponsor",
     "home.title": "Documentazione di SnapOtter",
     "home.heroSub":
       "Installa, gestisci e sviluppa sul tuo toolkit di file self-hosted. Parti con un solo comando:",
@@ -617,6 +663,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Modifica questa pagina su GitHub",
   },
   "pt-BR": {
+    "home.sponsors.title": "Patrocinadores",
+    "home.sponsors.subtitle":
+      "Apoiado por organizações que fortalecem o código aberto auto-hospedado.",
+    "home.sponsors.emptyTitle": "Seu logotipo aqui",
+    "home.sponsors.emptySubtitle":
+      "Patrocine o SnapOtter no GitHub para exibir seu logotipo no nosso README, na página inicial e na documentação.",
+    "home.sponsors.cta": "Tornar-se patrocinador",
     "home.title": "Documentação do SnapOtter",
     "home.heroSub":
       "Instale, opere e desenvolva sobre o seu kit de ferramentas de arquivos auto-hospedado. Comece a usar com um único comando:",
@@ -704,6 +757,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Editar esta página no GitHub",
   },
   de: {
+    "home.sponsors.title": "Sponsoren",
+    "home.sponsors.subtitle":
+      "Unterstützt von Organisationen, die selbst gehostete Open-Source-Software fördern.",
+    "home.sponsors.emptyTitle": "Dein Logo hier",
+    "home.sponsors.emptySubtitle":
+      "Sponsere SnapOtter auf GitHub, um dein Logo in unserem README, auf der Startseite und in den Docs zu zeigen.",
+    "home.sponsors.cta": "Sponsor werden",
     "home.title": "SnapOtter Dokumentation",
     "home.heroSub":
       "Installieren, betreiben und erweitern Sie Ihr selbst gehostetes Dateitoolkit. Mit einem einzigen Befehl loslegen:",
@@ -791,6 +851,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Diese Seite auf GitHub bearbeiten",
   },
   nl: {
+    "home.sponsors.title": "Onze sponsors",
+    "home.sponsors.subtitle":
+      "Gesteund door organisaties die zelf-gehoste open source ondersteunen.",
+    "home.sponsors.emptyTitle": "Jouw logo hier",
+    "home.sponsors.emptySubtitle":
+      "Sponsor SnapOtter op GitHub om je logo te tonen in onze README, op de landingspagina en in de documentatie.",
+    "home.sponsors.cta": "Word sponsor",
     "home.title": "SnapOtter-documentatie",
     "home.heroSub":
       "Installeer, beheer en bouw op je zelf gehoste bestandstoolkit. Aan de slag met één commando:",
@@ -878,6 +945,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "Bewerk deze pagina op GitHub",
   },
   sv: {
+    "home.sponsors.title": "Sponsorer",
+    "home.sponsors.subtitle": "Stöds av organisationer som stöttar egenhostad öppen källkod.",
+    "home.sponsors.emptyTitle": "Er logotyp här",
+    "home.sponsors.emptySubtitle":
+      "Sponsra SnapOtter på GitHub för att visa er logotyp i vår README, på landningssidan och i dokumentationen.",
+    "home.sponsors.cta": "Bli sponsor",
     "home.title": "SnapOtter-dokumentation",
     "home.heroSub":
       "Installera, drifta och bygg vidare på din egenhostade filverktygslåda. Kom igång med ett enda kommando:",
@@ -965,6 +1038,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Redigera den här sidan på GitHub",
   },
   ru: {
+    "home.sponsors.title": "Спонсоры",
+    "home.sponsors.subtitle":
+      "При поддержке организаций, развивающих open source для самостоятельного хостинга.",
+    "home.sponsors.emptyTitle": "Здесь может быть ваш логотип",
+    "home.sponsors.emptySubtitle":
+      "Станьте спонсором SnapOtter на GitHub, чтобы разместить ваш логотип в README, на сайте и в документации.",
+    "home.sponsors.cta": "Стать спонсором",
     "home.title": "Документация SnapOtter",
     "home.heroSub":
       "Устанавливайте, обслуживайте и развивайте свой самостоятельно размещаемый набор файловых инструментов. Запуск одной командой:",
@@ -1052,6 +1132,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Изменить эту страницу на GitHub",
   },
   pl: {
+    "home.sponsors.title": "Sponsorzy",
+    "home.sponsors.subtitle":
+      "Wspierany przez organizacje rozwijające otwarte oprogramowanie self-hosted.",
+    "home.sponsors.emptyTitle": "Twoje logo tutaj",
+    "home.sponsors.emptySubtitle":
+      "Wesprzyj SnapOtter na GitHubie, aby zaprezentować swoje logo w pliku README, na stronie głównej i w dokumentacji.",
+    "home.sponsors.cta": "Zostań sponsorem",
     "home.title": "Dokumentacja SnapOtter",
     "home.heroSub":
       "Zainstaluj, zarządzaj i rozwijaj swój samodzielnie hostowany zestaw narzędzi do plików. Uruchom go jednym poleceniem:",
@@ -1139,6 +1226,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Edytuj tę stronę na GitHub",
   },
   uk: {
+    "home.sponsors.title": "Спонсори",
+    "home.sponsors.subtitle":
+      "За підтримки організацій, що розвивають open source для самостійного хостингу.",
+    "home.sponsors.emptyTitle": "Тут може бути ваш логотип",
+    "home.sponsors.emptySubtitle":
+      "Підтримайте SnapOtter на GitHub, щоб розмістити ваш логотип у README, на сайті та в документації.",
+    "home.sponsors.cta": "Стати спонсором",
     "home.title": "Документація SnapOtter",
     "home.heroSub":
       "Встановлюйте, керуйте та розробляйте на власному наборі інструментів для файлів. Запуск однією командою:",
@@ -1226,6 +1320,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "Редагувати цю сторінку на GitHub",
   },
   ar: {
+    "home.sponsors.title": "الرعاة",
+    "home.sponsors.subtitle": "بدعم من مؤسسات تساند البرمجيات مفتوحة المصدر المستضافة ذاتيًا.",
+    "home.sponsors.emptyTitle": "شعارك هنا",
+    "home.sponsors.emptySubtitle":
+      "ارْعَ SnapOtter على GitHub لعرض شعارك في ملف README والصفحة الرئيسية وموقع التوثيق.",
+    "home.sponsors.cta": "كن راعيًا",
     "home.title": "توثيق SnapOtter",
     "home.heroSub": "ثبّت أدوات الملفات المستضافة ذاتيًا وشغّلها وابنِ عليها. ابدأ التشغيل بأمر واحد:",
     "home.copy": "نسخ",
@@ -1312,6 +1412,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "حرّر هذه الصفحة على GitHub",
   },
   tr: {
+    "home.sponsors.title": "Sponsorlar",
+    "home.sponsors.subtitle":
+      "Kendi sunucunuzda barındırılan açık kaynak yazılımları destekleyen kuruluşların katkılarıyla.",
+    "home.sponsors.emptyTitle": "Logonuz burada",
+    "home.sponsors.emptySubtitle":
+      "Logonuzu README dosyasında, ana sayfada ve belgelerde göstermek için GitHub üzerinden SnapOtter'a sponsor olun.",
+    "home.sponsors.cta": "Sponsor olun",
     "home.title": "SnapOtter Belgeleri",
     "home.heroSub":
       "Kendi barındırdığınız dosya araç setini kurun, işletin ve üzerine geliştirin. Tek komutla çalışır hale getirin:",
@@ -1399,6 +1506,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "Bu sayfayı GitHub'da düzenle",
   },
   hi: {
+    "home.sponsors.title": "स्पॉन्सर",
+    "home.sponsors.subtitle": "सेल्फ़-होस्टेड ओपन सोर्स का समर्थन करने वाले संगठनों द्वारा समर्थित।",
+    "home.sponsors.emptyTitle": "आपका लोगो यहाँ",
+    "home.sponsors.emptySubtitle":
+      "हमारी README, मुख्य वेबसाइट और डॉक्स पर अपना लोगो दिखाने के लिए GitHub पर SnapOtter को स्पॉन्सर करें।",
+    "home.sponsors.cta": "स्पॉन्सर बनें",
     "home.title": "SnapOtter दस्तावेज़",
     "home.heroSub":
       "अपने सेल्फ-होस्टेड फ़ाइल टूलकिट को इंस्टॉल करें, चलाएँ और उस पर बनाएँ। सिर्फ़ एक कमांड में शुरू करें:",
@@ -1486,6 +1599,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "इस पेज को GitHub पर संपादित करें",
   },
   vi: {
+    "home.sponsors.title": "Nhà tài trợ",
+    "home.sponsors.subtitle": "Được tài trợ bởi các tổ chức ủng hộ mã nguồn mở tự lưu trữ.",
+    "home.sponsors.emptyTitle": "Logo của bạn tại đây",
+    "home.sponsors.emptySubtitle":
+      "Tài trợ SnapOtter trên GitHub để hiển thị logo của bạn trên README, trang chủ và trang tài liệu.",
+    "home.sponsors.cta": "Trở thành nhà tài trợ",
     "home.title": "Tài liệu SnapOtter",
     "home.heroSub":
       "Cài đặt, vận hành và phát triển trên bộ công cụ tệp tự lưu trữ của bạn. Khởi chạy chỉ với một lệnh:",
@@ -1573,6 +1692,13 @@ export const OVERRIDES = {
     "sidebar.editLink": "Chỉnh sửa trang này trên GitHub",
   },
   id: {
+    "home.sponsors.title": "Sponsor",
+    "home.sponsors.subtitle":
+      "Didukung oleh organisasi yang mendukung perangkat lunak open source self-hosted.",
+    "home.sponsors.emptyTitle": "Logo Anda di sini",
+    "home.sponsors.emptySubtitle":
+      "Sponsori SnapOtter di GitHub untuk menampilkan logo Anda di README, halaman utama, dan dokumentasi kami.",
+    "home.sponsors.cta": "Jadi sponsor",
     "home.title": "Dokumentasi SnapOtter",
     "home.heroSub":
       "Instal, operasikan, dan bangun di atas toolkit file self-hosted Anda. Jalankan hanya dengan satu perintah:",
@@ -1660,6 +1786,12 @@ export const OVERRIDES = {
     "sidebar.editLink": "Edit halaman ini di GitHub",
   },
   th: {
+    "home.sponsors.title": "ผู้สนับสนุน",
+    "home.sponsors.subtitle": "ได้รับการสนับสนุนจากองค์กรที่ร่วมผลักดันโอเพนซอร์สแบบ self-hosted",
+    "home.sponsors.emptyTitle": "วางโลโก้ของคุณที่นี่",
+    "home.sponsors.emptySubtitle":
+      "สนับสนุน SnapOtter บน GitHub เพื่อแสดงโลโก้ของคุณบน README หน้าแรก และเอกสารประกอบ",
+    "home.sponsors.cta": "ร่วมเป็นผู้สนับสนุน",
     "home.title": "เอกสารประกอบ SnapOtter",
     "home.heroSub":
       "ติดตั้ง ดูแล และต่อยอดชุดเครื่องมือจัดการไฟล์แบบ self-hosted ของคุณ เริ่มใช้งานได้ด้วยคำสั่งเดียว:",

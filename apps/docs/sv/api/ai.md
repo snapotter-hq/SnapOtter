@@ -2,7 +2,7 @@
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 99b356f352b6
+i18n_output_hash: da63d622fc48
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Varje anrop returnerar `202` med ett `jobId` och en `queued`-flagga: `false` fö
 
 Två saker att förvänta sig. Paketet `ocr` kör en förkontroll av värdkompatibilitet och vägrar värdar under sitt signerade minimum, så det kan misslyckas medan de andra sju lyckas (se [Exakt OCR runtime installation](#accurate-ocr-runtime-installation)). Och `POST /api/v1/admin/features/reset` returnerar `409` medan en installation pågår, så en körning som är halvvägs måste bli klar eller containern måste startas om innan miljön kan rensas.
 
-`AI_PRELOAD_BUNDLES` på appcontainern köar samma installationer vid start, och `snapotter-features preload --bundles all` kör dem en gång i en körande container, båda utan adminkyckel (se [AI-verktyg](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` på appcontainern köar samma installationer vid start, och `snapotter-features preload --bundles all` kör dem en gång i en körande container, båda utan adminkyckel (se [AI-verktyg](/sv/guide/configuration#ai-tools)).
 
 ### Exakt OCR runtime installation {#accurate-ocr-runtime-installation}
 

@@ -4,7 +4,8 @@ import { ProgressCard } from "@/components/common/progress-card";
 import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
-import { format } from "@/lib/format";
+import { format, formatGib } from "@/lib/format";
+import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 
 type OutputFormat = "png" | "webp";
@@ -142,12 +143,15 @@ export function TransparencyFixerControls({
 export function TransparencyFixerSettings() {
   const { t } = useTranslation();
   const { files } = useFileStore();
+  const onnxCpuOnly = useFeaturesStore((s) => s.onnxCpuOnly);
+  const unavailable = useFeaturesStore((s) => s.toolUnavailableReasons["transparency-fixer"]);
   const { processFiles, processAllFiles, processing, error, progress } =
     useToolProcessor("transparency-fixer");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const { applyKey } = useToolPresetBridge("transparency-fixer", settings, setSettings);
 
   const handleProcess = () => {
+    if (unavailable) return;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {
@@ -157,10 +161,31 @@ export function TransparencyFixerSettings() {
 
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
+  const unavailableMessage = unavailable
+    ? format(t.toolSettings["transparency-fixer"].insufficientMemory, {
+        requiredGb: formatGib(unavailable.requiredMemoryBytes),
+        limitGb: formatGib(unavailable.limitBytes),
+      })
+    : null;
 
   return (
     <div className="space-y-4">
       <TransparencyFixerControls key={applyKey} settings={settings} onChange={setSettings} />
+
+      {unavailableMessage && (
+        <p
+          className="text-xs text-muted-foreground rounded-lg border border-border bg-muted/40 px-3 py-2"
+          data-testid="transparency-fixer-unavailable"
+        >
+          {unavailableMessage}
+        </p>
+      )}
+
+      {!unavailableMessage && onnxCpuOnly && (
+        <p className="text-xs text-muted-foreground" data-testid="transparency-fixer-cpu-warning">
+          {t.toolSettings["transparency-fixer"].cpuTimeWarning}
+        </p>
+      )}
 
       {/* Error */}
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
@@ -185,7 +210,7 @@ export function TransparencyFixerSettings() {
           type="button"
           data-testid="transparency-fixer-submit"
           onClick={handleProcess}
-          disabled={!hasFile || processing}
+          disabled={!hasFile || processing || !!unavailable}
           className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {hasMultiple

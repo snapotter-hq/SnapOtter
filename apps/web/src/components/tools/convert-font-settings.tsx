@@ -1,6 +1,7 @@
 import { FONT_FORMATS, type FontFormat } from "@snapotter/shared";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -30,8 +31,14 @@ export function ConvertFontSettings() {
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
+  const presetSettings = useMemo(() => ({ format: selected }), [selected]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.format === "string") setOutFormat(next.format as FontFormat);
+  }, []);
+  useToolPresetBridge("convert-font", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { format: selected };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

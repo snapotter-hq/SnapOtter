@@ -456,3 +456,27 @@ export const usePdfToImageStore = create<PdfToImageState>((set, get) => ({
     set({ ...initialState });
   },
 }));
+
+export function pdfToImagePresetSettings(
+  state: Pick<PdfToImageState, "format" | "dpi" | "customDpi" | "quality" | "colorMode">,
+): Record<string, unknown> {
+  return {
+    format: state.format,
+    dpi: state.dpi,
+    customDpi: state.customDpi,
+    quality: state.quality,
+    colorMode: state.colorMode,
+  };
+}
+
+export function applyPdfToImagePresetSettings(next: Record<string, unknown>): void {
+  const store = usePdfToImageStore.getState();
+  if (typeof next.format === "string") store.setFormat(next.format);
+  if (typeof next.dpi === "number" && Number.isFinite(next.dpi)) store.setDpi(next.dpi);
+  if (typeof next.customDpi === "boolean") store.setCustomDpi(next.customDpi);
+  if (typeof next.quality === "number" && Number.isFinite(next.quality))
+    store.setQuality(next.quality);
+  if (next.colorMode === "color" || next.colorMode === "grayscale" || next.colorMode === "bw") {
+    store.setColorMode(next.colorMode);
+  }
+}

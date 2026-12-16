@@ -720,6 +720,31 @@ describe("createToolRoute", () => {
       );
     });
 
+    it("returns 400 for a non-finite number in an unbounded settings field (#6265)", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      // Accepts anything, like an unbounded z.number() does for Infinity.
+      const acceptAll = {
+        safeParse: (data: unknown) => ({ success: true as const, data }),
+        parse: (data: unknown) => data,
+      };
+      createToolRoute(app as never, makeMockConfig(id, acceptAll));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settings: '{"nested":{"x":1e999}}',
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "Invalid settings",
+        details: "nested.x: Number must be finite",
+      });
+    });
+
     it("returns 400 for an invalid saveMode field", async () => {
       const app = createMockApp();
       const id = "resize";

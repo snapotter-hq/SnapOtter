@@ -124,6 +124,140 @@ describe("seamCarve", () => {
     expect(caireCall?.[1]).toContain("600");
   });
 
+  describe("1 px side while the other side grows (#6293)", () => {
+    function mockSharpCalls() {
+      const resize = vi.fn().mockReturnThis();
+      vi.mocked(sharp).mockImplementation(
+        () =>
+          ({
+            png: vi.fn().mockReturnThis(),
+            jpeg: vi.fn().mockReturnThis(),
+            resize,
+            toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-jpeg-data")),
+            metadata: vi.fn().mockResolvedValue({ width: 800, height: 600 }),
+          }) as unknown as ReturnType<typeof sharp>,
+      );
+      return resize;
+    }
+
+    function caireArgs(): string[] {
+      const call = mockExecFileAsync.mock.calls.find(
+        (c: unknown[]) => Array.isArray(c[1]) && c[1].includes("-in"),
+      );
+      return call?.[1] as string[];
+    }
+
+    it("asks caire for 2 px and flattens the result to 1 px", async () => {
+      const { seamCarve } = await importFresh();
+      const resize = mockSharpCalls();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1000, height: 1 });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-width") + 1]).toBe("1000");
+      expect(args[args.indexOf("-height") + 1]).toBe("2");
+      expect(resize).toHaveBeenLastCalledWith(1000, 1, { fit: "fill" });
+    });
+
+    it("applies the floor to a 1 px width as well", async () => {
+      const { seamCarve } = await importFresh();
+      const resize = mockSharpCalls();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, height: 900 });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-width") + 1]).toBe("2");
+      expect(args[args.indexOf("-height") + 1]).toBe("900");
+      expect(resize).toHaveBeenLastCalledWith(1, 900, { fit: "fill" });
+    });
+
+    it("leaves a pure shrink to 1 px alone, caire handles it", async () => {
+      const { seamCarve } = await importFresh();
+      const resize = mockSharpCalls();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 400, height: 1 });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-height") + 1]).toBe("1");
+      expect(resize).not.toHaveBeenCalledWith(400, 1, { fit: "fill" });
+    });
+  });
+
+  describe("1 x 1 target with Protect faces (#6300)", () => {
+    function caireArgs(): string[] {
+      const call = mockExecFileAsync.mock.calls.find(
+        (c: unknown[]) => Array.isArray(c[1]) && c[1].includes("-in"),
+      );
+      return call?.[1] as string[];
+    }
+
+    it("asks caire for 2 x 2 and flattens to 1 x 1", async () => {
+      const { seamCarve } = await importFresh();
+      const resize = vi.fn().mockReturnThis();
+      vi.mocked(sharp).mockImplementation(
+        () =>
+          ({
+            png: vi.fn().mockReturnThis(),
+            jpeg: vi.fn().mockReturnThis(),
+            resize,
+            toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-jpeg-data")),
+            metadata: vi.fn().mockResolvedValue({ width: 800, height: 600 }),
+          }) as unknown as ReturnType<typeof sharp>,
+      );
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, height: 1, protectFaces: true });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-width") + 1]).toBe("2");
+      expect(args[args.indexOf("-height") + 1]).toBe("2");
+      expect(resize).toHaveBeenLastCalledWith(1, 1, { fit: "fill" });
+    });
+
+    it("applies the same floor in square mode", async () => {
+      const { seamCarve } = await importFresh();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, square: true, protectFaces: true });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-width") + 1]).toBe("2");
+      expect(args[args.indexOf("-height") + 1]).toBe("2");
+    });
+
+    it("leaves 1 x 1 alone without Protect faces", async () => {
+      const { seamCarve } = await importFresh();
+      await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, height: 1 });
+
+      const args = caireArgs();
+      expect(args[args.indexOf("-width") + 1]).toBe("1");
+      expect(args[args.indexOf("-height") + 1]).toBe("1");
+    });
+  });
+
+  describe("caire refuses a size that would deform a face (#6294)", () => {
+    const faceError = Object.assign(new Error("Command failed: caire"), {
+      code: 1,
+      killed: false,
+      stderr:
+        "Error resizing the image: \n\tReason: cannot resize the image to the specified dimension without face deformation.\n",
+    });
+
+    it("turns the refusal into a 400 ToolInputError naming the size", async () => {
+      const { seamCarve } = await importFresh();
+      mockExecFileAsync.mockReset();
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" }); // caire -help
+      mockExecFileAsync.mockRejectedValueOnce(faceError);
+
+      const rejected = seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, protectFaces: true });
+      await expect(rejected).rejects.toSatisfy(isToolInputError);
+      await expect(rejected).rejects.toThrow("Protect faces can't resize this image to 1 x 600");
+    });
+
+    it("leaves the same stderr alone when Protect faces is off", async () => {
+      const { seamCarve } = await importFresh();
+      mockExecFileAsync.mockReset();
+      mockExecFileAsync.mockResolvedValueOnce({ stdout: "", stderr: "" });
+      mockExecFileAsync.mockRejectedValueOnce(faceError);
+
+      const rejected = seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { width: 1, protectFaces: false });
+      await expect(rejected).rejects.not.toSatisfy(isToolInputError);
+    });
+  });
+
   it("passes protectFaces option as -face flag", async () => {
     const { seamCarve } = await importFresh();
     await seamCarve(FAKE_INPUT, FAKE_OUTPUT_DIR, { protectFaces: true });

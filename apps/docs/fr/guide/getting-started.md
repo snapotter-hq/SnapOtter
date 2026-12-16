@@ -1,8 +1,8 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_source_hash: 06efe0ea0cd0
-i18n_provenance: human
-i18n_output_hash: fd30b1034e23
+i18n_source_hash: 660995924883
+i18n_provenance: machine
+i18n_output_hash: 739110e8660b
 i18n_hash_version: 2
 ---
 
@@ -146,8 +146,8 @@ pnpm dev
 | **Image** | 119 | Extraire les photos, Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format |
 | **Vidéo** | 64 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 58 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
-| **PDF / Document** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Word vers PDF, Excel vers PDF, Pivoter, Protéger, Réparer |
-| **Fichiers** | 35 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, préréglages de format |
+| **PDF et documents** | 40 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Pivoter, Protéger, Réparer |
+| **Autres fichiers** | 35 | CSV vers JSON, JSON vers XML, Fusionner des CSV, Diviser un CSV, Créer un ZIP, Extraire un ZIP, Créateur de graphiques, YAML/JSON, Convertir une police, Calculatrice de proportions, Base64, CSV / Excel vers SQL, Word vers PDF, Excel vers PDF, préréglages de format |
 
 ### Pipelines {#pipelines}
 

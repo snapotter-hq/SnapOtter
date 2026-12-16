@@ -173,7 +173,7 @@ describe("browser-service capture honours an AbortSignal (#5004)", () => {
     }
 
     nextPage = makeLoadingPage;
-    expect(service.isBrowserAvailable()).toBe(true);
+    expect(await service.isBrowserAvailable()).toBe(true);
     await expect(service.captureHtml("<p>x</p>", options)).resolves.toEqual(Buffer.from("png"));
   });
 

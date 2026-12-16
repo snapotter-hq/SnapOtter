@@ -1126,10 +1126,10 @@ describe("Barcode Read when the decoder fails to start", () => {
     });
   }
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
     // Leave the decoder working for anything that runs after this block.
-    initZXingReader();
+    await initZXingReader();
   });
 
   it("answers 503, not 422, and the next request decodes normally", async () => {
@@ -1141,7 +1141,7 @@ describe("Barcode Read when the decoder fails to start", () => {
       Promise.reject(new RangeError("could not allocate memory")),
     );
     // Force a fresh instantiation: the one the spy fails.
-    initZXingReader();
+    await initZXingReader();
     expect(WebAssembly.instantiate).not.toBe(realInstantiate);
 
     const failed = await readQr();
@@ -1197,9 +1197,9 @@ describe("Barcode Read server-side failures", () => {
     });
   }
 
-  afterEach(() => {
+  afterEach(async () => {
     // A fresh decoder instance, and with it a fresh heap.
-    initZXingReader();
+    await initZXingReader();
   });
 
   it("answers 503 when the decoder can't fit the image, then recovers", async () => {

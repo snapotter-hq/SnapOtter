@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
 import { ToolSubmitButton } from "@/components/common/tool-submit-button";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -79,17 +80,37 @@ export function MultiPhotoExtractSettings() {
   const hasFile = files.length > 0;
   const canSubmit = hasFile && !processing;
 
-  const handleSubmit = (event: React.SyntheticEvent) => {
-    event.preventDefault();
-    if (!canSubmit) return;
-    const settings = {
+  const presetSettings = useMemo(
+    () => ({
       backgroundTolerance,
       minArea,
       maxPhotos,
       padding,
       outputFormat,
       ...(outputFormat === "png" ? {} : { quality }),
-    };
+    }),
+    [backgroundTolerance, minArea, maxPhotos, padding, outputFormat, quality],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.backgroundTolerance != null) setBackgroundTolerance(Number(next.backgroundTolerance));
+    if (next.minArea != null) setMinArea(Number(next.minArea));
+    if (next.maxPhotos != null) setMaxPhotos(Number(next.maxPhotos));
+    if (next.padding != null) setPadding(Number(next.padding));
+    if (
+      next.outputFormat === "png" ||
+      next.outputFormat === "jpg" ||
+      next.outputFormat === "webp"
+    ) {
+      setOutputFormat(next.outputFormat);
+    }
+    if (next.quality != null) setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("multi-photo-extract", presetSettings, applyPreset);
+
+  const handleSubmit = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    const settings = presetSettings;
     if (files.length > 1) processAllFiles(files, settings);
     else processFiles(files, settings);
   };

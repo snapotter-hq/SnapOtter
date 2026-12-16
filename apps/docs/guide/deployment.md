@@ -432,7 +432,7 @@ Change AI bundles with only one replica running. Installing a bundle, importing 
 
 ### AI bundles after an image upgrade {#ai-bundles-after-an-image-upgrade}
 
-AI bundles live inside the Python environment at `/data/ai/venv`, which the container seeds from the image on first start. When an update changes the image's base Python packages, the `/opt/venv/.venv-version` stamp (a hash of the interpreter version and `pip freeze`) stops matching the copy on the volume. The next start rebuilds `/data/ai/venv` from the image and resets `/data/ai/installed.json`, so installed bundles stop working until you reinstall them from **Settings → AI Features**. If bundles were installed, the container log prints `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, which is expected on those releases and not a failure. Models under `/data/ai/models` are kept, and only an update that moves the stamp triggers this, so most upgrades leave your bundles in place.
+AI bundles live inside the Python environment at `/data/ai/venv`, which the container seeds from the image on first start. When an update changes the image's base Python packages, the `/opt/venv/.venv-version` stamp (a hash of the interpreter version and `pip freeze`) stops matching the copy on the volume. The next start rebuilds `/data/ai/venv` from the image, resets `/data/ai/installed.json`, and automatically queues your previously installed bundles to reinstall on startup. If bundles were installed, the container log prints `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, which is expected on those releases and not a failure. Models under `/data/ai/models` are kept, and only an update that moves the stamp triggers this, so most upgrades leave your bundles in place. Air-gapped deployments without HuggingFace access can re-import bundles from **Settings → AI Features**.
 
 ## Volumes {#volumes}
 
@@ -442,6 +442,8 @@ AI bundles live inside the Python environment at `/data/ai/venv`, which the cont
 | `/tmp/workspace` (app) | Temporary processing files and job output (auto-cleaned). Not stored under `/data`, so results are lost when the container is replaced unless this is mounted | Recommended |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL data directory (users, settings, pipelines, jobs) | **Yes** - data loss without it |
 | `SnapOtter-redisdata` (redis) | Redis append-only file for durable job queues | Recommended |
+
+If you persist AI state separately instead of mounting all of `/data`, mount `/data/ai` as a whole rather than mounting `/data/ai/venv` and its siblings individually.
 
 ### Keeping job output with `docker run` {#keeping-job-output}
 

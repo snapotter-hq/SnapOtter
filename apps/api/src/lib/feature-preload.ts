@@ -10,9 +10,12 @@
  * no-op, so a container that restarts every night does not reinstall anything.
  */
 
+import { existsSync, readFileSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
 import { FEATURE_BUNDLES } from "@snapotter/shared";
 import { getOcrInstallPreflightError, queueBundleInstallIfNeeded } from "./feature-install.js";
 import {
+  getAiDir,
   getBundleHostUnsupportedReason,
   getFeatureStates,
   isFeatureInstalled,
@@ -134,5 +137,54 @@ export async function preloadBundles(
     });
   }
 
+  return results;
+}
+
+const PENDING_REINSTALL_FILE = "pending-reinstall.json";
+
+/**
+ * Queue any AI bundles that were installed before a base-venv image upgrade
+ * reset `installed.json` (#5798). Removes `pending-reinstall.json` once the
+ * bundles have been handed off to the install queue; retains it on queueing
+ * failure so the next boot retries.
+ */
+export async function reinstallPendingBundles(): Promise<PreloadResult[]> {
+  const pendingPath = join(getAiDir(), PENDING_REINSTALL_FILE);
+  if (!existsSync(pendingPath)) return [];
+
+  let bundleIds: string[] = [];
+  try {
+    const raw = JSON.parse(readFileSync(pendingPath, "utf-8")) as { bundles?: unknown };
+    if (Array.isArray(raw?.bundles)) {
+      bundleIds = raw.bundles.filter((id): id is string => typeof id === "string" && id.length > 0);
+    }
+  } catch (err) {
+    logger.warn({ err, pendingPath }, "[feature-preload] Corrupt pending-reinstall.json; clearing");
+    try {
+      unlinkSync(pendingPath);
+    } catch {
+      // best-effort
+    }
+    return [];
+  }
+
+  if (bundleIds.length === 0) {
+    try {
+      unlinkSync(pendingPath);
+    } catch {
+      // best-effort
+    }
+    return [];
+  }
+
+  const results = await preloadBundles(bundleIds);
+  try {
+    unlinkSync(pendingPath);
+  } catch (err) {
+    logger.warn(
+      { err, pendingPath },
+      "[feature-preload] Failed to remove pending-reinstall.json after queueing",
+    );
+  }
   return results;
 }

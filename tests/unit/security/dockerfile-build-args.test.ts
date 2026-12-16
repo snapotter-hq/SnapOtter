@@ -306,9 +306,9 @@ describe("Dockerfile build args", () => {
 
     expect(production).toContain("corepack disable pnpm");
     expect(production).not.toContain('CMD ["pnpm"');
-    expect(production).toContain('CMD ["./node_modules/.bin/tsx"');
+    expect(production).toContain('CMD ["node", "--conditions=snapotter-prod"');
     expect(snapotterRun).not.toContain("pnpm");
-    expect(snapotterRun).toContain("exec s6-setuidgid snapotter ./node_modules/.bin/tsx");
+    expect(snapotterRun).toContain("exec s6-setuidgid snapotter node --conditions=snapotter-prod");
   });
 
   it("removes build-time Node package managers from the production runtime", () => {
@@ -403,8 +403,10 @@ describe("Dockerfile build args", () => {
     // rows, so it needs the embedded database URL the entrypoint exported.
     expect(features).toContain(`. ${dest}`);
     expect(features).toMatch(/decide_run_mode/);
-    expect(features).toContain("cd /app/apps/api && exec ./node_modules/.bin/tsx");
-    expect(features).toContain('src/scripts/preload-features.ts "$@"');
+    expect(features).toContain(
+      "cd /app/apps/api && exec node --conditions=snapotter-prod --enable-source-maps",
+    );
+    expect(features).toContain('dist/scripts/preload-features.js "$@"');
   });
 
   it("gives snapotter-admin the embedded database URLs the entrypoint exports", () => {
@@ -514,6 +516,76 @@ describe("Dockerfile build args", () => {
       expect(line, `${name} pg_isready must target POSTGRES_DB with -d`).toContain(
         "-d ${POSTGRES_DB",
       );
+    }
+  });
+
+  it("pre-compiles workspace packages and runs production Node with snapotter-prod exports", () => {
+    const workspacePackages = [
+      "packages/shared",
+      "packages/ai",
+      "packages/doc-engine",
+      "packages/enterprise",
+      "packages/image-engine",
+      "packages/media-engine",
+    ];
+
+    for (const pkgDir of workspacePackages) {
+      const pkg = JSON.parse(readFileSync(resolve(root, pkgDir, "package.json"), "utf8")) as {
+        scripts?: Record<string, string>;
+        exports?: Record<string, Record<string, string>>;
+      };
+      expect(pkg.scripts?.build, `${pkgDir} must define build: tsc`).toBe("tsc");
+      expect(pkg.exports?.["."]?.["snapotter-prod"], `${pkgDir} root prod export`).toBe(
+        "./dist/index.js",
+      );
+      expect(pkg.exports?.["."]?.default, `${pkgDir} root dev export`).toBe("./src/index.ts");
+    }
+
+    const apiPkg = JSON.parse(readFileSync(resolve(root, "apps/api/package.json"), "utf8")) as {
+      scripts?: Record<string, string>;
+    };
+    expect(apiPkg.scripts?.build).toContain("bundle-api.mjs");
+
+    const builder = stageBody("builder");
+    expect(builder).toContain("pnpm --filter @snapotter/api... build");
+    const builderInstallIdx = builder.indexOf("pnpm install --frozen-lockfile");
+    const builderApiBuildIdx = builder.indexOf("pnpm --filter @snapotter/api... build");
+    expect(builderInstallIdx).toBeGreaterThan(0);
+    expect(builderApiBuildIdx).toBeGreaterThan(builderInstallIdx);
+    for (const dir of ["apps/api", ...workspacePackages]) {
+      expect(
+        builder.slice(0, builderInstallIdx),
+        `builder must copy ${dir}/package.json before pnpm install`,
+      ).toContain(`${dir}/package.json`);
+      expect(
+        builder.slice(0, builderApiBuildIdx),
+        `builder must copy ${dir}/src before compiling @snapotter/api...`,
+      ).toContain(`COPY ${dir}/src ./${dir}/src`);
+    }
+    expect(builder.slice(0, builderApiBuildIdx)).toContain(
+      "COPY scripts/bundle-api.mjs ./scripts/",
+    );
+
+    const production = stageBody("production");
+    for (const dir of ["apps/api", ...workspacePackages]) {
+      expect(production, `production stage must copy ${dir}/dist`).toContain(
+        `COPY --from=builder /app/${dir}/dist ./${dir}/dist`,
+      );
+    }
+    expect(production).toContain('"--conditions=snapotter-prod"');
+    expect(production).toContain('"dist/index.js"');
+
+    const adminScript = readFileSync(resolve(root, "docker/snapotter-admin"), "utf8");
+    const featuresScript = readFileSync(resolve(root, "docker/snapotter-features"), "utf8");
+    for (const [name, content] of [
+      ["s6/snapotter/run", snapotterRun],
+      ["snapotter-admin", adminScript],
+      ["snapotter-features", featuresScript],
+    ] as const) {
+      expect(content, `${name} should use compiled Node runtime`).toContain(
+        "--conditions=snapotter-prod",
+      );
+      expect(content, `${name} should not boot via tsx`).not.toContain("./node_modules/.bin/tsx");
     }
   });
 });
