@@ -3970,6 +3970,108 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: Product Photo Finish
+      description: |
+        Recorta uma foto de produto de estúdio em torno do objeto e eleva sua exposição. A remoção de fundo
+        encontra o objeto, o recorte cresce pela margem e é feito a partir do original, e um ganho de gama
+        por imagem clareia objetos escuros sem mexer em um fundo preto. Requer que o pacote de recurso
+        de remoção de fundo esteja instalado.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Arquivo de imagem a processar
+                settings:
+                  type: string
+                  description: |
+                    String JSON com opções:
+                    - `margin` (inteiro 0-50, padrão 6) - Espaço mantido ao redor do objeto, como porcentagem do tamanho dele, dividido entre os dois lados
+                    - `liftStrength` (número 0-2, padrão 1) - Multiplicador do ganho de exposição; 0 deixa a exposição como está
+                    - `backdrop` (string, padrão "keep") - Um destes: keep, color
+                    - `backgroundColor` (string, padrão "#ffffff") - Cor hexadecimal usada quando backdrop é color
+                    - `outputFormat` (string, padrão "png") - Um destes: png, jpeg, webp, avif
+                    - `quality` (inteiro 1-100, opcional) - Qualidade de saída para jpeg, webp e avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID de job fornecido pelo cliente para acompanhar o progresso via SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Aceito para processamento assíncrono. Acompanhe o progresso via SSE em /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL de status do job (mesmo valor de statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Entrada inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação necessária
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Recurso não instalado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Falha no processamento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
     post:
       operationId: vectorizeImage
@@ -35534,6 +35636,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: 8f1699133717
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: d78df3798c6d
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: ef983169b54a
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -40362,6 +40472,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6e87ce8a1e5f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 1aee1a832f6f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: cefae45189ab
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 759ac4f21846
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 9389f7290ecc
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: bc32f86d748c
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 9b7b2f558bde
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6e87ce8a1e5f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 850406dcd194
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine

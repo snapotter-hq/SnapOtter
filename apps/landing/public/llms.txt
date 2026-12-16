@@ -18,7 +18,7 @@ Core: Resize Image, Crop Image, Rotate & Flip Image, Convert Image (JPEG/PNG/Web
 
 Adjustments: Adjust Colors (brightness/contrast/saturation/temperature), Sharpen Image, Replace & Invert Color, Color Blindness Simulation, Duotone, Vignette, Pixelate.
 
-AI-Powered: Remove Background (rembg), Remove GIF Background, Image Upscaling (2x/4x, RealESRGAN), Object Eraser (LaMa), Extract Text from Image (OCR) (built-in Tesseract plus optional RapidOCR/PP-OCR ONNX accuracy tiers), Blur Faces & PII, Smart Crop, Image Enhancement, Face Enhancement, AI Colorization, Noise Removal, Red Eye Removal, Photo Restoration, Passport Photo (30+ countries), Content-Aware Resize, AI Canvas Expand, Background Replace, Blur Background, PNG Transparency Fixer.
+AI-Powered: Remove Background (rembg), Remove GIF Background, Image Upscaling (2x/4x, RealESRGAN), Object Eraser (LaMa), Extract Text from Image (OCR) (built-in Tesseract plus optional RapidOCR/PP-OCR ONNX accuracy tiers), Blur Faces & PII, Smart Crop, Product Photo Finish, Image Enhancement, Face Enhancement, AI Colorization, Noise Removal, Red Eye Removal, Photo Restoration, Passport Photo (30+ countries), Content-Aware Resize, AI Canvas Expand, Background Replace, Blur Background, PNG Transparency Fixer.
 
 Watermark & Overlay: Text Watermark, Image Watermark, Text Overlay, Image Composition, Meme Generator.
 

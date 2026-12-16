@@ -17,6 +17,7 @@ i18n_stale: true
 
 شغّل أمراً واحداً:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 تجعل وحدة NVIDIA GPU أدوات الذكاء الاصطناعي الثقيلة أسرع بكثير: التكبير (نحو 47 مرة)، وتحسين الوجوه (نحو 12 مرة)، والتفريغ النصي، وإزالة الخلفية (نحو 4 مرات لكل منهما). أما OCR وكشف الوجوه واستعادة الصور فتبقى معتمدة على CPU، ولا يفيدها GPU. الصورة نفسها تخدم الحالتين؛ أضف `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### حاوية واحدة مع Compose {#single-container-compose}
 
 هي حاوية الوضع المضمَّن نفسها الواردة في البدء السريع، لكنها مكتوبة بصيغة ملف Compose ليسهل تتبعها وتعديلها. احفظها باسم `docker-compose.yml` ثم شغّل `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ volumes:
 
 استخدم ملف الإنتاج الذي يُصان ويُختبر مع كل إصدار بدلاً من نسخ مثال Compose مختصر من هذه الصفحة:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 يُنشر كل من Docker Hub وGHCR الصورة نفسها مع كل إصدار. للسحب من GHCR، بدّل اسم الصورة:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### البناء من المصدر {#build-from-source}
 
 **المتطلبات:** Node.js 22.22+ وpnpm 9+ وDocker (لـ Postgres وRedis) وPython 3.11+ (لميزات الذكاء الاصطناعي) وGit.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ pnpm dev
 ### REST API ومفاتيح API {#rest-api-api-keys}
 
 كل أداة متاحة عبر HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

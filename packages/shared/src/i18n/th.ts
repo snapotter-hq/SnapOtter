@@ -895,6 +895,10 @@ export const th: TranslationKeys = {
       name: "ครอปอัจฉริยะ",
       description: "ครอปอัจฉริยะตามตัวแบบ ใบหน้า หรือตัดขอบ",
     },
+    "product-photo-finish": {
+      name: "ปรับแต่งภาพสินค้า",
+      description: "ครอบตัดภาพสินค้าจากสตูดิโอรอบตัววัตถุและเพิ่มแสง",
+    },
     "image-enhancement": {
       name: "ปรับปรุงภาพ",
       description: "ปรับปรุงอัตโนมัติในคลิกเดียวด้วยการวิเคราะห์อัจฉริยะ",
@@ -2554,6 +2558,23 @@ export const th: TranslationKeys = {
       submitTrim: "ตัดขอบ",
       maxDimensionExceeded: "ใช้ขนาดตั้งแต่ 1 ถึง {max} px",
       cropAreaExceeded: "การครอปนี้เกินขีดจำกัด {max} พิกเซล ลดความกว้าง ความสูง หรือระยะห่างภายในลง",
+    },
+    "product-photo-finish": {
+      margin: "ระยะขอบ",
+      marginHint: "พื้นที่ที่เว้นไว้รอบวัตถุ เป็นเปอร์เซ็นต์ของขนาดวัตถุ",
+      liftStrength: "เพิ่มแสง",
+      liftStrengthHint:
+        "ระดับการทำให้วัตถุสว่างขึ้น 0 คือคงแสงเดิม และ 1 คือค่าเริ่มต้นที่ปรับเทียบแล้ว ฉากหลังสีดำจะไม่ถูกทำให้สว่าง",
+      backdrop: "ฉากหลัง",
+      keepBackdrop: "คงไว้",
+      flatColor: "สีพื้น",
+      backgroundColor: "สีพื้นหลัง",
+      outputFormat: "รูปแบบเอาต์พุต",
+      finishDescription:
+        "หาวัตถุ ครอบตัดรอบวัตถุ และเพิ่มแสงให้แต่ละภาพ ออกแบบมาสำหรับภาพถ่ายสตูดิโอบนฉากหลังเรียบ",
+      submit: "ปรับแต่งภาพ",
+      submitBatch: "ปรับแต่งภาพ ({count} ไฟล์)",
+      progressLabel: "กำลังปรับแต่งภาพ",
     },
     imageEnhancement: {
       enhancementMode: "โหมดปรับปรุง",

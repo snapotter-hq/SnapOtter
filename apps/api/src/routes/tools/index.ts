@@ -129,6 +129,7 @@ import { registerPitchShift } from "./pitch-shift.js";
 import { registerPixelate } from "./pixelate.js";
 import { registerPopularTools } from "./popular.js";
 import { registerPowerpointToPdf } from "./powerpoint-to-pdf.js";
+import { registerProductPhotoFinish } from "./product-photo-finish.js";
 import { registerProportionCalculator } from "./proportion-calculator.js";
 import { registerProtectPdf } from "./protect-pdf.js";
 import { registerQrGenerate } from "./qr-generate.js";
@@ -423,6 +424,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "erase-object", register: registerEraseObject },
   { id: "sign-pdf", register: registerSignPdf },
   { id: "smart-crop", register: registerSmartCrop },
+  { id: "product-photo-finish", register: registerProductPhotoFinish },
   { id: "image-enhancement", register: registerImageEnhancement },
   { id: "content-aware-resize", register: registerContentAwareResize },
   { id: "ai-canvas-expand", register: registerAiCanvasExpand },

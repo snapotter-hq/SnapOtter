@@ -120,7 +120,8 @@
         "passport-photo",
         "transparency-fixer",
         "background-replace",
-        "blur-background"
+        "blur-background",
+        "product-photo-finish"
       ]
     },
     "face-detection": {

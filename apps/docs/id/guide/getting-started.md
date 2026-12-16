@@ -17,6 +17,7 @@ Jelajahi UI lengkap di [demo.snapotter.com](https://demo.snapotter.com), tanpa p
 
 Jalankan satu perintah:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ Untuk detail tentang apa yang dikumpulkan, lihat [Apa yang dikumpulkan SnapOtter
 
 GPU NVIDIA membuat alat AI yang berat jauh lebih cepat: upscaling (sekitar 47 kali), peningkatan wajah (sekitar 12 kali), transkripsi, dan penghapusan latar belakang (masing-masing sekitar 4 kali). OCR, deteksi wajah, dan pemulihan foto tetap bergantung pada CPU, jadi GPU tidak membantu alat-alat itu. Image yang sama berlaku untuk keduanya; tambahkan `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ Ini memerlukan [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/clo
 ### Single Container dengan Compose {#single-container-compose}
 
 Container mode embedded yang sama seperti di Mulai Cepat, ditulis sebagai file Compose agar lebih mudah dipantau dan diubah. Simpan sebagai `docker-compose.yml` lalu jalankan `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ Di Podman dengan SELinux, lihat [Podman dan SELinux](/id/guide/deployment#podman
 
 Gunakan file produksi yang dirawat dan diuji pada setiap rilis, jangan menyalin contoh Compose ringkas dari halaman ini:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ Lihat [Konfigurasi](/id/guide/configuration) untuk semua variabel lingkungan dan
 
 Docker Hub dan GHCR sama-sama menerbitkan image yang sama pada setiap rilis. Untuk menarik dari GHCR, ganti nama image:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Build dari Source {#build-from-source}
 
 **Prasyarat:** Node.js 22.22+, pnpm 9+, Docker (untuk Postgres + Redis), Python 3.11+ (untuk fitur AI), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ Penyimpanan bersifat eksplisit: hasil yang Anda simpan ke pustaka dipertahankan 
 ### REST API & API Key {#rest-api-api-keys}
 
 Setiap alat dapat diakses melalui HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

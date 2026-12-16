@@ -680,6 +680,10 @@ export const hi: TranslationKeys = {
       name: "स्मार्ट क्रॉप",
       description: "विषय, चेहरा, या ट्रिम-आधारित स्मार्ट क्रॉपिंग",
     },
+    "product-photo-finish": {
+      name: "प्रोडक्ट फोटो फिनिश",
+      description: "स्टूडियो प्रोडक्ट फोटो को ऑब्जेक्ट के चारों ओर क्रॉप करें और एक्सपोज़र बढ़ाएँ",
+    },
     "image-enhancement": {
       name: "इमेज एन्हांसमेंट",
       description: "स्मार्ट विश्लेषण के साथ एक क्लिक में ऑटो-सुधार",
@@ -2361,6 +2365,23 @@ export const hi: TranslationKeys = {
       submitTrim: "बॉर्डर ट्रिम",
       maxDimensionExceeded: "1 से {max} px तक का आकार इस्तेमाल करें।",
       cropAreaExceeded: "यह क्रॉप {max} पिक्सेल की सीमा से बड़ा है। चौड़ाई, ऊंचाई या पैडिंग कम करें।",
+    },
+    "product-photo-finish": {
+      margin: "मार्जिन",
+      marginHint: "ऑब्जेक्ट के चारों ओर छोड़ी गई जगह, उसके आकार के प्रतिशत में",
+      liftStrength: "एक्सपोज़र बढ़ोतरी",
+      liftStrengthHint:
+        "ऑब्जेक्ट को कितना उजला किया जाए। 0 एक्सपोज़र को वैसा ही रखता है और 1 कैलिब्रेट किया गया डिफ़ॉल्ट है। काले बैकड्रॉप कभी उजले नहीं किए जाते।",
+      backdrop: "बैकड्रॉप",
+      keepBackdrop: "रखें",
+      flatColor: "एक रंग",
+      backgroundColor: "बैकग्राउंड रंग",
+      outputFormat: "आउटपुट फॉर्मेट",
+      finishDescription:
+        "ऑब्जेक्ट को ढूँढता है, उसके चारों ओर क्रॉप करता है और हर इमेज का एक्सपोज़र बढ़ाता है। सादे बैकड्रॉप पर स्टूडियो शॉट के लिए बना है।",
+      submit: "फोटो फिनिश करें",
+      submitBatch: "फोटो फिनिश करें ({count} फ़ाइलें)",
+      progressLabel: "फोटो फिनिश हो रही है",
     },
     imageEnhancement: {
       enhancementMode: "एन्हांसमेंट मोड",

@@ -17,6 +17,7 @@ i18n_stale: true
 
 एक कमांड चलाएँ:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ Error monitoring [Sentry](https://sentry.io) द्वारा संचाल�
 
 NVIDIA GPU भारी AI tools को काफ़ी तेज़ कर देता है: upscaling (लगभग 47 गुना), face enhancement (लगभग 12 गुना), transcription, और background removal (हर एक लगभग 4 गुना)। OCR, face detection, और photo restoration CPU-आधारित ही रहते हैं, इसलिए GPU से उन्हें मदद नहीं मिलती। दोनों के लिए वही image काम करती है; `--gpus all` जोड़ें:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### Compose के साथ Single Container {#single-container-compose}
 
 Quick Start वाला ही embedded-mode container, जिसे Compose फ़ाइल के रूप में लिखा गया है ताकि उसे सँभालना और बदलना आसान हो। इसे `docker-compose.yml` नाम से सेव करें और `docker compose up -d` चलाएँ:
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ SELinux वाले Podman के लिए [Podman और SELinux](/hi/guide/d
 
 इस पेज से संक्षिप्त Compose उदाहरण कॉपी करने के बजाय, हर release के साथ बनाए रखी और परखी गई production फ़ाइल का उपयोग करें:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ Canonical [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtte
 
 Docker Hub और GHCR दोनों हर release पर वही image प्रकाशित करते हैं। GHCR से pull करने के लिए image का नाम बदलें:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Source से Build {#build-from-source}
 
 **आवश्यकताएँ:** Node.js 22.22+, pnpm 9+, Docker (Postgres + Redis के लिए), Python 3.11+ (AI फ़ीचर्स के लिए), Git।
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ Pipelines में डिफ़ॉल्ट रूप से 20 steps की �
 ### REST API और API Keys {#rest-api-api-keys}
 
 हर tool HTTP के ज़रिए उपलब्ध है:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

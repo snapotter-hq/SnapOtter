@@ -53,6 +53,8 @@
 /tools/blur-faces /tools/image/blur-faces/ 301
 /tools/smart-crop/ /tools/image/smart-crop/ 301
 /tools/smart-crop /tools/image/smart-crop/ 301
+/tools/product-photo-finish/ /tools/image/product-photo-finish/ 301
+/tools/product-photo-finish /tools/image/product-photo-finish/ 301
 /tools/image-enhancement/ /tools/image/image-enhancement/ 301
 /tools/image-enhancement /tools/image/image-enhancement/ 301
 /tools/enhance-faces/ /tools/image/enhance-faces/ 301

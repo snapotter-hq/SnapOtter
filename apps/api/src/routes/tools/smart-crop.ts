@@ -9,6 +9,7 @@ import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
+import { growBoxByPercent } from "../../lib/crop-box.js";
 import { isFeatureInstalled } from "../../lib/feature-status.js";
 import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
@@ -98,26 +99,7 @@ function clampRegion(
   };
 }
 
-interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-// Padding grows the box by that percent of its own size, half on each side, as
-// in subject and face modes. Each edge stops at the image border on its own, so
-// an object touching the frame keeps its margin on the other sides rather than
-// being shifted off centre the way clampRegion would.
-export function growTrimBox(box: Box, padding: number, imgW: number, imgH: number): Box {
-  const marginX = Math.round((box.width * padding) / 200);
-  const marginY = Math.round((box.height * padding) / 200);
-  const left = Math.max(0, box.left - marginX);
-  const top = Math.max(0, box.top - marginY);
-  const right = Math.min(imgW, box.left + box.width + marginX);
-  const bottom = Math.min(imgH, box.top + box.height + marginY);
-  return { left, top, width: right - left, height: bottom - top };
-}
+export { growBoxByPercent as growTrimBox };
 
 /**
  * The crop a mode picked from page 1, applied to one page.
@@ -286,7 +268,7 @@ async function planTrim(
     width: info.width,
     height: info.height,
   };
-  const region = growTrimBox(trimmed, settings.padding, width, height);
+  const region = growBoxByPercent(trimmed, settings.padding, width, height);
 
   if (!settings.padToSquare && !settings.targetSize) {
     return (page) => sharp(page).extract(region).png().toBuffer();

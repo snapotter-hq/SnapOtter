@@ -908,6 +908,10 @@ export const nl: TranslationKeys = {
       name: "Slim bijsnijden",
       description: "Slim bijsnijden op onderwerp, gezicht of randen",
     },
+    "product-photo-finish": {
+      name: "Productfoto afwerken",
+      description: "Snijd studioproductfoto's bij rond het object en verhoog de belichting",
+    },
     "image-enhancement": {
       name: "Beeldverbetering",
       description: "Automatisch verbeteren met één klik dankzij slimme analyse",
@@ -2634,6 +2638,23 @@ export const nl: TranslationKeys = {
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       cropAreaExceeded:
         "Deze uitsnede overschrijdt de limiet van {max} pixels. Verklein de breedte, hoogte of opvulling.",
+    },
+    "product-photo-finish": {
+      margin: "Marge",
+      marginHint: "Ruimte rond het object, als percentage van de grootte",
+      liftStrength: "Belichting verhogen",
+      liftStrengthHint:
+        "Hoeveel het object wordt opgehelderd. 0 laat de belichting zoals ze is en 1 is de gekalibreerde standaard. Zwarte achtergronden worden nooit opgehelderd.",
+      backdrop: "Achtergrond",
+      keepBackdrop: "Behouden",
+      flatColor: "Effen kleur",
+      backgroundColor: "Achtergrondkleur",
+      outputFormat: "Uitvoerformaat",
+      finishDescription:
+        "Vindt het object, snijdt eromheen bij en verhoogt de belichting van elke afbeelding. Bedoeld voor studiofoto's op een effen achtergrond.",
+      submit: "Foto afwerken",
+      submitBatch: "Foto's afwerken ({count} bestanden)",
+      progressLabel: "Foto afwerken",
     },
     imageEnhancement: {
       enhancementMode: "Verbeteringsmodus",

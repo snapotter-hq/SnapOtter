@@ -906,6 +906,10 @@ export const sv: TranslationKeys = {
       name: "Smart beskäring",
       description: "Smart motiv-, ansikts- eller kantbeskäring",
     },
+    "product-photo-finish": {
+      name: "Slutbehandla produktfoto",
+      description: "Beskär studioproduktfoton runt objektet och höj exponeringen",
+    },
     "image-enhancement": {
       name: "Bildförstärkning",
       description: "Automatisk förbättring med ett klick genom smart analys",
@@ -2617,6 +2621,23 @@ export const sv: TranslationKeys = {
       maxDimensionExceeded: "Använd en storlek från 1 till {max} px.",
       cropAreaExceeded:
         "Det här utsnittet överskrider gränsen på {max} pixlar. Minska bredden, höjden eller utfyllnaden.",
+    },
+    "product-photo-finish": {
+      margin: "Marginal",
+      marginHint: "Utrymme som lämnas runt objektet, i procent av dess storlek",
+      liftStrength: "Exponeringshöjning",
+      liftStrengthHint:
+        "Hur mycket objektet ljusas upp. 0 lämnar exponeringen som den är och 1 är det kalibrerade standardvärdet. Svarta bakgrunder ljusas aldrig upp.",
+      backdrop: "Bakgrund",
+      keepBackdrop: "Behåll",
+      flatColor: "Enfärgad",
+      backgroundColor: "Bakgrundsfärg",
+      outputFormat: "Utdataformat",
+      finishDescription:
+        "Hittar objektet, beskär runt det och höjer exponeringen för varje bild. Gjord för studiofoton på enkel bakgrund.",
+      submit: "Slutbehandla foto",
+      submitBatch: "Slutbehandla foton ({count} filer)",
+      progressLabel: "Slutbehandlar foto",
     },
     imageEnhancement: {
       enhancementMode: "Förstärkningsmetod",

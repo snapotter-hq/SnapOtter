@@ -531,6 +531,7 @@ function buildBaseTheme() {
                   { text: "Extract Text from Image (OCR)", link: "/tools/image/ocr" },
                   { text: "Blur Faces & PII", link: "/tools/image/blur-faces" },
                   { text: "Smart Crop", link: "/tools/image/smart-crop" },
+                  { text: "Product Photo Finish", link: "/tools/image/product-photo-finish" },
                   { text: "Image Enhancement", link: "/tools/image/image-enhancement" },
                   { text: "Face Enhancement", link: "/tools/image/enhance-faces" },
                   { text: "AI Colorization", link: "/tools/image/colorize" },

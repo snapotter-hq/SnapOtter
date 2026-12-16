@@ -4833,6 +4833,44 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "product-photo-finish": {
+    searchTitle: "Product Photo Finish - Crop and Brighten Studio Product Photos",
+    h1: "Product Photo Finish: Crop and Brighten Studio Product Photos",
+    longDescription:
+      "Finish studio product photos in one step. The tool finds the object with AI background removal, crops around it with a margin you choose, and lifts the exposure for each photo, strongest on dark objects and barely on bright ones. Black backdrops stay black. Keep the original backdrop or flatten the object onto a solid color, and run a whole shoot as a batch.",
+    useCases: [
+      "Crop a studio shoot to the product on gradient sweeps and shadowed backdrops where trimming fails",
+      "Brighten dark products without washing out white porcelain or grey the black backdrop",
+      "Put every product on the same flat color for a marketplace listing",
+      "Batch finish a whole set with consistent margins",
+    ],
+    features: [
+      "Mask-driven crop that follows the object, not the backdrop",
+      "Margin control, the same as Smart Crop's trim mode",
+      "Per-image exposure lift with an adjustable strength",
+      "Black backdrops are kept black",
+      "Keep the backdrop or flatten to a color",
+      "PNG, JPEG, WebP, and AVIF output",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Smart Crop's Auto Trim?",
+        a: "Auto Trim compares every pixel with the top-left corner, so gradient backdrops, soft shadows, and props touching the frame edge can leave the crop untouched. This tool finds the object first with AI background removal and crops around it.",
+      },
+      {
+        q: "Does it change the photo's colors?",
+        a: "It applies a gamma lift to the exposure, chosen from how bright the object is. Dark objects get the most lift and bright ones barely change. A lift strength setting lets you turn it down to zero or up to twice the default.",
+      },
+      {
+        q: "What happens to a black backdrop?",
+        a: "A backdrop dark enough to read as black is never brightened. The blacks get a small pull that keeps a little grey, so the photo does not look crushed.",
+      },
+      {
+        q: "Does it need an AI model?",
+        a: "Yes. It uses the background removal model to find the object, which runs on your own server. Install the Background Removal feature bundle first.",
+      },
+    ],
+  },
   "image-enhancement": {
     searchTitle: "Enhance Image Quality - One-Click Auto Fix",
     longDescription:

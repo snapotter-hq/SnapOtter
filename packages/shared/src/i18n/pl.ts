@@ -901,6 +901,10 @@ export const pl: TranslationKeys = {
       name: "Inteligentne kadrowanie",
       description: "Inteligentne kadrowanie według obiektu, twarzy lub przycinania krawędzi",
     },
+    "product-photo-finish": {
+      name: "Wykończenie zdjęcia produktu",
+      description: "Przycina studyjne zdjęcia produktów wokół obiektu i podnosi ekspozycję",
+    },
     "image-enhancement": {
       name: "Ulepszanie obrazu",
       description: "Automatyczna poprawa jednym kliknięciem dzięki inteligentnej analizie",
@@ -2645,6 +2649,23 @@ export const pl: TranslationKeys = {
       maxDimensionExceeded: "Użyj rozmiaru od 1 do {max} px.",
       cropAreaExceeded:
         "Ten kadr przekracza limit {max} pikseli. Zmniejsz szerokość, wysokość lub margines wewnętrzny.",
+    },
+    "product-photo-finish": {
+      margin: "Margines",
+      marginHint: "Odstęp wokół obiektu, w procentach jego rozmiaru",
+      liftStrength: "Podniesienie ekspozycji",
+      liftStrengthHint:
+        "Jak mocno rozjaśnić obiekt. 0 zostawia ekspozycję bez zmian, a 1 to skalibrowana wartość domyślna. Czarne tła nigdy nie są rozjaśniane.",
+      backdrop: "Tło",
+      keepBackdrop: "Zachowaj",
+      flatColor: "Jednolity kolor",
+      backgroundColor: "Kolor tła",
+      outputFormat: "Format wyjściowy",
+      finishDescription:
+        "Znajduje obiekt, przycina wokół niego i podnosi ekspozycję każdego obrazu. Stworzone do zdjęć studyjnych na gładkim tle.",
+      submit: "Wykończ zdjęcie",
+      submitBatch: "Wykończ zdjęcia ({count} plików)",
+      progressLabel: "Wykańczanie zdjęcia",
     },
     imageEnhancement: {
       enhancementMode: "Tryb ulepszenia",

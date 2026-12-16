@@ -17,6 +17,7 @@ Explore la interfaz completa en [demo.snapotter.com](https://demo.snapotter.com)
 
 Ejecute un solo comando:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ Para obtener detalles sobre lo que se recopila, consulte [Qué recopila SnapOtte
 
 Una GPU NVIDIA acelera mucho las herramientas de IA más pesadas: ampliación (unas 47 veces), mejora de rostros (unas 12 veces), transcripción y eliminación de fondo (unas 4 veces cada una). El OCR, la detección de rostros y la restauración de fotos siguen usando la CPU, así que una GPU no les ayuda. La misma imagen sirve para ambos casos; añada `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ Requiere el [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-
 ### Contenedor único con Compose {#single-container-compose}
 
 El mismo contenedor en modo integrado que en el inicio rápido, escrito como archivo Compose para que sea más fácil de seguir y de modificar. Guárdelo como `docker-compose.yml` y ejecute `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ En Podman con SELinux, consulte [Podman y SELinux](/es/guide/deployment#podman-s
 
 Utilice el archivo de producción que se mantiene y prueba con cada versión, en lugar de copiar un ejemplo abreviado de Compose de esta página:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ Consulte [Configuración](/es/guide/configuration) para ver todas las variables 
 
 Docker Hub y GHCR publican la misma imagen en cada versión. Para descargarla de GHCR, cambie el nombre de la imagen:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Compilar desde el código fuente {#build-from-source}
 
 **Requisitos previos:** Node.js 22.22+, pnpm 9+, Docker (para Postgres + Redis), Python 3.11+ (para las funciones de IA), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ El guardado es explícito: los resultados que guarda en la biblioteca se conserv
 ### REST API y claves de API {#rest-api-api-keys}
 
 Todas las herramientas son accesibles mediante HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

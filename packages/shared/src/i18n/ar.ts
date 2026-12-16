@@ -896,6 +896,10 @@ export const ar: TranslationKeys = {
       name: "قص ذكي",
       description: "قص ذكي حسب الموضوع أو الوجه أو التقليم",
     },
+    "product-photo-finish": {
+      name: "إنهاء صور المنتجات",
+      description: "اقتصاص صور المنتجات حول العنصر ورفع التعريض",
+    },
     "image-enhancement": {
       name: "تحسين الصور",
       description: "تحسين تلقائي بنقرة واحدة بتحليل ذكي",
@@ -2637,6 +2641,23 @@ export const ar: TranslationKeys = {
       maxDimensionExceeded: "استخدم مقاسًا من 1 إلى {max} بكسل.",
       cropAreaExceeded:
         "هذا الاقتصاص يتجاوز حد {max} بكسل. قلّل العرض أو الارتفاع أو المساحة الإضافية.",
+    },
+    "product-photo-finish": {
+      margin: "الهامش",
+      marginHint: "المسافة المتروكة حول العنصر، كنسبة مئوية من حجمه",
+      liftStrength: "رفع التعريض",
+      liftStrengthHint:
+        "مقدار تفتيح العنصر. القيمة 0 تترك التعريض كما هو، و1 هي القيمة الافتراضية المعايَرة. لا تُفتَّح الخلفيات السوداء أبدًا.",
+      backdrop: "الخلفية",
+      keepBackdrop: "إبقاء",
+      flatColor: "لون موحد",
+      backgroundColor: "لون الخلفية",
+      outputFormat: "صيغة الإخراج",
+      finishDescription:
+        "يعثر على العنصر ويقتص حوله ويرفع التعريض لكل صورة. مخصص للقطات الاستوديو على خلفية سادة.",
+      submit: "إنهاء الصورة",
+      submitBatch: "إنهاء الصور ({count} ملفات)",
+      progressLabel: "جارٍ إنهاء الصورة",
     },
     imageEnhancement: {
       enhancementMode: "وضع التحسين",

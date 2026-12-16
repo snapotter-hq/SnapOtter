@@ -717,6 +717,12 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     response202: null,
     include422: false,
   },
+  "product-photo-finish": {
+    description:
+      "Crop a studio product photo around the object and lift its exposure. Background removal finds the\nobject, the crop grows by the margin and is cut from the original, and a per-image gamma lift\nbrightens dark objects without touching a black backdrop. Requires the background-removal feature\nbundle to be installed.\n",
+    settingsDescription:
+      'JSON string with options:\n- `margin` (integer 0-50, default 6) - Space kept around the object, as a percent of its size split across both sides\n- `liftStrength` (number 0-2, default 1) - Multiplier on the exposure lift; 0 leaves the exposure alone\n- `backdrop` (string, default "keep") - One of: keep, color\n- `backgroundColor` (string, default "#ffffff") - Hex color used when backdrop is color\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
+  },
   "image-enhancement": {
     operationId: "enhanceImage",
     summary: "Image enhancement",

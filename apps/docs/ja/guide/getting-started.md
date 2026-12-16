@@ -17,6 +17,7 @@ i18n_stale: true
 
 次のコマンドを 1 つ実行します。
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ SnapOtter には匿名のプロダクト分析がデフォルトで含まれて�
 
 NVIDIA GPU があると、負荷の高い AI ツールが大幅に速くなります。アップスケール（約 47 倍）、顔の補正（約 12 倍）、文字起こし、背景除去（それぞれ約 4 倍）が対象です。OCR、顔検出、写真の復元は CPU ベースのままなので、GPU を使っても速くなりません。同じイメージで両方に対応します。`--gpus all` を追加してください。
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### Compose による単一コンテナ {#single-container-compose}
 
 クイックスタートと同じ組み込みモードのコンテナを Compose ファイルにしたものです。管理や変更がしやすくなります。`docker-compose.yml` として保存し、`docker compose up -d` を実行してください。
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ SELinux が有効な Podman で使う場合は、[Podman と SELinux](/ja/guide/
 
 このページの簡略化した Compose の例をコピーするのではなく、リリースごとにメンテナンスおよびテストされている本番用ファイルを使ってください。
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Docker Hub と GHCR のどちらでも、リリースごとに同じイメージが公開されます。GHCR から取得するには、イメージ名を入れ替えます。
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### ソースからのビルド {#build-from-source}
 
 **前提条件:** Node.js 22.22+、pnpm 9+、Docker（Postgres と Redis 用）、Python 3.11+（AI 機能用）、Git。
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ pnpm dev
 ### REST API と API キー {#rest-api-api-keys}
 
 すべてのツールは HTTP 経由で利用できます。
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

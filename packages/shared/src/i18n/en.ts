@@ -879,6 +879,10 @@ export const en = {
       name: "Smart Crop",
       description: "Smart subject, face, or trim-based cropping",
     },
+    "product-photo-finish": {
+      name: "Product Photo Finish",
+      description: "Crop studio product photos around the object and lift the exposure",
+    },
     "image-enhancement": {
       name: "Image Enhancement",
       description: "One-click auto-improve with smart analysis",
@@ -2536,6 +2540,23 @@ export const en = {
       submitSubject: "Smart Crop",
       submitFace: "Face Crop",
       submitTrim: "Trim Borders",
+    },
+    "product-photo-finish": {
+      margin: "Margin",
+      marginHint: "Space kept around the object, as a percent of its size",
+      liftStrength: "Exposure lift",
+      liftStrengthHint:
+        "How much the object is brightened. 0 leaves the exposure alone and 1 is the calibrated default. Black backdrops are never brightened.",
+      backdrop: "Backdrop",
+      keepBackdrop: "Keep",
+      flatColor: "Flat color",
+      backgroundColor: "Background color",
+      outputFormat: "Output Format",
+      finishDescription:
+        "Finds the object, crops around it, and lifts the exposure for each image. Made for studio shots on a plain backdrop.",
+      submit: "Finish Photo",
+      submitBatch: "Finish Photos ({count} files)",
+      progressLabel: "Finishing photo",
     },
     imageEnhancement: {
       enhancementMode: "Enhancement Mode",

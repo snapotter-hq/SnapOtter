@@ -3970,6 +3970,107 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: प्रोडक्ट फ़ोटो फ़िनिश
+      description: |
+        स्टूडियो प्रोडक्ट फ़ोटो को ऑब्जेक्ट के आसपास क्रॉप करता है और उसका एक्सपोज़र बढ़ाता है। बैकग्राउंड हटाने की सुविधा ऑब्जेक्ट को ढूँढती है,
+        क्रॉप मार्जिन के अनुसार बढ़ता है और मूल फ़ोटो से काटा जाता है, और हर इमेज के लिए गामा लिफ़्ट काले बैकग्राउंड को छुए बिना गहरे ऑब्जेक्ट को
+        उजला करती है। इसके लिए बैकग्राउंड-रिमूवल फ़ीचर बंडल इंस्टॉल होना ज़रूरी है।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: प्रोसेस की जाने वाली इमेज फ़ाइल
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों वाली JSON स्ट्रिंग:
+                    - `margin` (पूर्णांक 0-50, डिफ़ॉल्ट 6) - ऑब्जेक्ट के आसपास छोड़ी गई जगह, उसके आकार के प्रतिशत के रूप में, जो दोनों ओर बँटती है
+                    - `liftStrength` (संख्या 0-2, डिफ़ॉल्ट 1) - एक्सपोज़र लिफ़्ट पर गुणक; 0 एक्सपोज़र को जैसा है वैसा रखता है
+                    - `backdrop` (स्ट्रिंग, डिफ़ॉल्ट "keep") - इनमें से एक: keep, color
+                    - `backgroundColor` (स्ट्रिंग, डिफ़ॉल्ट "#ffffff") - backdrop के color होने पर इस्तेमाल होने वाला हेक्स रंग
+                    - `outputFormat` (स्ट्रिंग, डिफ़ॉल्ट "png") - इनमें से एक: png, jpeg, webp, avif
+                    - `quality` (पूर्णांक 1-100, वैकल्पिक) - jpeg, webp और avif के लिए आउटपुट गुणवत्ता
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE प्रगति ट्रैकिंग के लिए क्लाइंट द्वारा दी गई जॉब ID
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: एसिंक्रोनस प्रोसेसिंग के लिए स्वीकार किया गया। प्रगति को SSE के ज़रिए /api/v1/jobs/{jobId}/progress पर ट्रैक करें।
+          headers:
+            Location:
+              description: जॉब का स्टेटस URL (statusUrl के समान मान)।
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: फ़ीचर इंस्टॉल नहीं है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: प्रोसेसिंग विफल रही
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
     post:
       operationId: vectorizeImage
@@ -35530,6 +35631,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: 0da719170d96
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: 8b3409df0c28
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: 3f043d2caee6
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -40358,6 +40467,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: a70db60b116f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: b5489a700c33
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: b34ea4ac3bf8
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 5cb9156624eb
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 9a5d866a56c5
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: e163c093596e
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 53cb1ad3ee04
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine

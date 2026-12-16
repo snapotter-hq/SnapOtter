@@ -17,6 +17,7 @@ Verken de volledige gebruikersinterface op [demo.snapotter.com](https://demo.sna
 
 Voer één opdracht uit:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -47,6 +48,7 @@ Zie [Wat SnapOtter verzamelt](/nl/guide/telemetry) voor details over wat er word
 
 Een NVIDIA GPU maakt de zware AI-tools veel sneller: opschalen (ongeveer 47 keer), gezichtsverbetering (ongeveer 12 keer), transcriptie en achtergrondverwijdering (elk ongeveer 4 keer). OCR, gezichtsdetectie en fotorestauratie blijven CPU-gebaseerd, dus een GPU helpt daar niet. Dezelfde image dekt beide; voeg `--gpus all` toe:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ Vereist de [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-n
 ### Enkele container met Compose {#single-container-compose}
 
 Dezelfde container in embedded modus als in de snelstart, opgeschreven als Compose-bestand zodat hij makkelijker bij te houden en aan te passen is. Sla het op als `docker-compose.yml` en voer `docker compose up -d` uit:
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ Zie [Podman en SELinux](/nl/guide/deployment#podman-selinux) als u Podman met SE
 
 Gebruik het productiebestand dat bij elke release wordt onderhouden en getest, in plaats van een verkort Compose-voorbeeld van deze pagina over te nemen:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ Zie [Configuratie](/nl/guide/configuration) voor alle omgevingsvariabelen en [Be
 
 Docker Hub en GHCR publiceren bij elke release dezelfde image. Wissel de imagenaam om van GHCR te pullen:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Bouwen vanaf de broncode {#build-from-source}
 
 **Vereisten:** Node.js 22.22+, pnpm 9+, Docker (voor Postgres + Redis), Python 3.11+ (voor AI-functies), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -170,6 +176,7 @@ Opslaan is expliciet: resultaten die u in de bibliotheek opslaat blijven bewaard
 ### REST API en API-sleutels {#rest-api-api-keys}
 
 Elke tool is bereikbaar via HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
