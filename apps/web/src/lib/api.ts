@@ -574,6 +574,60 @@ export function getFileDownloadUrl(id: string): string {
   return appUrl(`/api/v1/files/${id}/download`);
 }
 
+export type RemoteSourceId = "webdav" | "s3";
+
+export interface RemoteSource {
+  id: RemoteSourceId;
+  type: RemoteSourceId;
+  name: string;
+}
+
+export interface RemoteEntry {
+  name: string;
+  path: string;
+  type: "directory" | "file";
+  size: number;
+  lastModified: string | null;
+  contentType: string | null;
+}
+
+export interface RemoteListing {
+  sourceId: RemoteSourceId;
+  path: string;
+  entries: RemoteEntry[];
+  nextCursor: string | null;
+}
+
+/**
+ * The dropzone asks for this on every tool page, so it stays quiet: no
+ * connection-banner side effect, and any failure reads as "no sources".
+ */
+export async function apiListRemoteSources(): Promise<RemoteSource[]> {
+  try {
+    const res = await fetch(`${API_BASE}/v1/remote-sources`, { headers: formatHeaders() });
+    if (!res.ok) return [];
+    const body = (await res.json()) as { sources?: RemoteSource[] };
+    return Array.isArray(body.sources) ? body.sources : [];
+  } catch {
+    return [];
+  }
+}
+
+export function apiBrowseRemoteSource(
+  sourceId: RemoteSourceId,
+  path: string,
+  cursor?: string,
+): Promise<RemoteListing> {
+  const params = new URLSearchParams({ path });
+  if (cursor) params.set("cursor", cursor);
+  return apiGet(`/v1/remote-sources/${sourceId}/browse?${params.toString()}`);
+}
+
+export function getRemoteSourceDownloadUrl(sourceId: RemoteSourceId, path: string): string {
+  const params = new URLSearchParams({ path });
+  return appUrl(`/api/v1/remote-sources/${sourceId}/download?${params.toString()}`);
+}
+
 export function getFilePreviewUrl(id: string): string {
   return appUrl(`/api/v1/files/${id}/preview`);
 }

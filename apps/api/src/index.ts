@@ -98,9 +98,7 @@ import {
 import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
-import { registerPostHogProxy } from "./plugins/posthog-proxy.js";
 import { registerSaml } from "./plugins/saml.js";
-import { registerStatic } from "./plugins/static.js";
 import { toolAccessMiddleware } from "./plugins/tool-access.js";
 import { skipUnmatchedRequestBodies } from "./plugins/unmatched-body.js";
 import { registerUpload } from "./plugins/upload.js";
@@ -118,10 +116,12 @@ import { registerFetchUrlsRoute } from "./routes/fetch-urls.js";
 import { filePreviewRoutes } from "./routes/file-preview.js";
 import { fileRoutes } from "./routes/files.js";
 import { registerJobRoutes } from "./routes/jobs.js";
+import { registerMcpRoutes } from "./routes/mcp.js";
 import { registerMemeTemplates } from "./routes/meme-templates.js";
 import { registerPipelineRoutes } from "./routes/pipeline.js";
 import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerRemoteSourcesRoutes } from "./routes/remote-sources.js";
 import { rolesRoutes } from "./routes/roles.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { registerShareRoutes } from "./routes/shares.js";
@@ -593,6 +593,9 @@ await registerBatchRoutes(app);
 // URL fetch routes (server-side image fetching with SSRF protection)
 await registerFetchUrlsRoute(app);
 
+// Remote input source browsing routes (WebDAV / Nextcloud and enterprise S3)
+await registerRemoteSourcesRoutes(app);
+
 // Pipeline routes (must be after tool routes so the registry is populated)
 await registerPipelineRoutes(app);
 
@@ -612,6 +615,7 @@ await analyticsRoutes(app);
 // through this origin so ad blockers don't drop it. On by default; the
 // break-glass env (SNAPOTTER_POSTHOG_PROXY=off) keeps the client on the direct host.
 if (posthogProxyEnabled()) {
+  const { registerPostHogProxy } = await import("./plugins/posthog-proxy.js");
   await registerPostHogProxy(app);
 }
 
@@ -777,9 +781,11 @@ app.get("/api/v1/readyz", async (_request, reply) => {
 // Cancel a job (authenticated; owner or files:all only)
 registerJobRoutes(app);
 registerShareRoutes(app);
+await registerMcpRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {
+  const { registerStatic } = await import("./plugins/static.js");
   await registerStatic(app);
 }
 

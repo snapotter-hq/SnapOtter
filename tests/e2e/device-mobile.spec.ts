@@ -897,6 +897,7 @@ test.describe("@mobile Responsive chrome", () => {
 
     await expect(bottomNav.getByText("Tools")).toBeVisible();
     await expect(bottomNav.getByText("Automate")).toBeVisible();
+    await expect(bottomNav.getByText("Editor")).toHaveCount(0);
     await expect(bottomNav.getByText("Files")).toBeVisible();
     await expect(bottomNav.getByText("Settings")).toBeVisible();
   });

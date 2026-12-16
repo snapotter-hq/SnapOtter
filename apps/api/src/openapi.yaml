@@ -4966,6 +4966,78 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
+  /api/v1/tools/image/annotate:
+    post:
+      operationId: annotateImage
+      tags:
+        - Image
+      summary: Annotate Image
+      description: Annotate an image using an optional transparent overlay PNG layer or declarative arrow, shape, text, and blur items.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Source image file, optionally followed by a transparent PNG overlay layer
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `annotations` (array, default []) - Declarative annotation items (arrow, rect, ellipse, line, text, blur) with coordinates, color, strokeWidth, fontSize, opacity, and blurSigma
+                    - `format` (string, default "auto") - One of: auto, png, jpeg, jpg, webp, avif, tiff
+                    - `quality` (integer 1-100, default 95) - Output compression quality for lossy formats
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file:
+                - photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Annotated image
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /api/v1/meme-templates:
     get:
       operationId: listMemeTemplates
@@ -8426,6 +8498,253 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /api/v1/remote-sources:
+    get:
+      operationId: listRemoteSources
+      tags: [Files]
+      summary: List configured remote input sources
+      description: Returns operator-configured remote storage sources available to browse as tool inputs. WebDAV sources are included whenever configured; S3 sources require the s3_storage enterprise feature. Requires tools:use permission.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Configured remote input sources
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sources]
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, type, name]
+                      properties:
+                        id:
+                          type: string
+                          enum: [webdav, s3]
+                        type:
+                          type: string
+                          enum: [webdav, s3]
+                        name:
+                          type: string
+              example:
+                sources:
+                  - id: webdav
+                    type: webdav
+                    name: Nextcloud / WebDAV
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Missing tools:use permission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/remote-sources/{sourceId}/browse:
+    get:
+      operationId: browseRemoteSource
+      tags: [Files]
+      summary: Browse a remote input source folder
+      description: Lists direct child folders and files at a normalized relative sub-path under the configured remote source root. S3 sources require the s3_storage enterprise feature. Requires tools:use permission.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Configured remote source identifier
+          schema:
+            type: string
+            enum: [webdav, s3]
+          example: webdav
+        - name: path
+          in: query
+          description: Relative folder path under the configured source root
+          schema:
+            type: string
+            default: ""
+          example: Photos/2026
+        - name: limit
+          in: query
+          description: Maximum entries returned per page (1 to 500, default 200)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+          example: 200
+        - name: cursor
+          in: query
+          description: Pagination cursor returned by a previous browse call
+          schema:
+            type: string
+          example: "200"
+      responses:
+        "200":
+          description: Folder contents
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sourceId, path, entries, nextCursor]
+                properties:
+                  sourceId:
+                    type: string
+                    enum: [webdav, s3]
+                  path:
+                    type: string
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, path, type, size, lastModified, contentType]
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                          enum: [directory, file]
+                        size:
+                          type: integer
+                        lastModified:
+                          type: [string, "null"]
+                        contentType:
+                          type: [string, "null"]
+                  nextCursor:
+                    type: [string, "null"]
+              example:
+                sourceId: webdav
+                path: Photos/2026
+                entries:
+                  - name: Raw
+                    path: Photos/2026/Raw
+                    type: directory
+                    size: 0
+                    lastModified: "2026-10-15T09:00:00.000Z"
+                    contentType: null
+                  - name: holiday.jpg
+                    path: Photos/2026/holiday.jpg
+                    type: file
+                    size: 184320
+                    lastModified: "2026-10-15T10:30:00.000Z"
+                    contentType: image/jpeg
+                nextCursor: null
+        "400":
+          description: Invalid path or query parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Missing tools:use permission or s3_storage enterprise feature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Remote source or folder not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          description: Upstream remote storage request failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/remote-sources/{sourceId}/download:
+    get:
+      operationId: downloadRemoteSourceFile
+      tags: [Files]
+      summary: Stream a file from a remote input source
+      description: Streams one file from the configured remote source as an attachment, capped at MAX_UPLOAD_SIZE_MB when set. S3 sources require the s3_storage enterprise feature. Requires tools:use permission.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Configured remote source identifier
+          schema:
+            type: string
+            enum: [webdav, s3]
+          example: webdav
+        - name: path
+          in: query
+          required: true
+          description: Relative file path under the configured source root
+          schema:
+            type: string
+          example: Photos/2026/holiday.jpg
+      responses:
+        "200":
+          description: Remote file bytes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "(binary data)"
+        "400":
+          description: Invalid remote file path
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Missing tools:use permission or s3_storage enterprise feature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Remote source or file not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Remote file exceeds MAX_UPLOAD_SIZE_MB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          description: Upstream remote storage request failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /api/v1/files:
     get:
       operationId: listFiles
@@ -8628,7 +8947,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
         "403":
-          description: The caller has neither files:own nor files:all
+          description: The caller has neither files:own nor files:all, or the file library is disabled on this instance
           content:
             application/json:
               schema:
@@ -10380,7 +10699,7 @@ paths:
       description: |
         Returns the stored status of a job without holding a connection open. Poll it after a 202 response, or use it as a fallback when the progress stream drops.
 
-        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present.
+        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present. For a canceled batch that packaged finished files, the progress stream closes with a terminal `completed` frame carrying that partial ZIP as `result`, so read `status` here rather than from the stream when you need to tell cancellation from completion.
 
         Access follows the progress stream: the job's owner, a user with `files:all`, or a user with `features:manage` for a feature-install job. Any other caller gets 404.
       parameters:
@@ -10432,6 +10751,10 @@ paths:
       description: >
         Server-Sent Events stream for tracking long-running jobs. Sends single-file,
         batch, and heartbeat frames, and closes immediately after a terminal job event.
+        A canceled batch that packaged finished files closes the stream with a terminal
+        `completed` frame carrying the partial ZIP as `result`; trust the download URL in
+        `result` and check `GET /api/v1/jobs/{jobId}` rather than reading cancellation from
+        the stream `status`.
       parameters:
         - name: jobId
           in: path
@@ -12011,8 +12334,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number >= 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after startS)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number >= 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after startS). Used when mode is "range"
+                    - `cutStartS` (number >= 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number >= 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
                     - `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe
             example:
               file: photo.png
@@ -14111,8 +14437,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number, min 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after start)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number, min 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after start). Used when mode is "range"
+                    - `cutStartS` (number, min 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number, min 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18548,6 +18877,7 @@ paths:
                     - `subject` (string, optional, max 500) - Document subject
                     - `keywords` (string, optional, max 500) - Document keywords
                     - `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.
+                    - `removeAttachments` (boolean, optional) - Also remove embedded files from the PDF. Requires stripAll to be true.
             example:
               file: photo.png
               settings: '{}'
@@ -18641,7 +18971,7 @@ paths:
                     - `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, ar. Korean and Arabic are unsupported by fast and the legacy tesseract alias
                     - `pages` (string, default "all") - Page selection, e.g. "all", "1-3", "1,3,5"
                     - `enhance` (boolean, optional) - Improve local contrast. Fast applies it directly; accurate tiers retain the variant only when calibrated scoring improves the result. Defaults to true for Best and false for Fast/Balanced
-                    - `outputFormat` (string, default "text") - One of: text, pdf. text returns a plain-text transcript; pdf returns the selected pages as a searchable PDF with an invisible text layer. pdf works only with quality fast; balanced and best return 400 FEATURE_INCOMPATIBLE. Set quality to fast, because an omitted quality can select an accurate tier
+                    - `outputFormat` (string, default "text") - One of: text, pdf. text returns a plain-text transcript; pdf returns the selected pages as a searchable PDF with an invisible text layer. pdf works with every quality tier; balanced and best need an accurate OCR pack with text-layer support, and a pack built before it returns 501 FEATURE_INCOMPATIBLE (ocr-pack-update-required)
                     - `engine` (string, deprecated) - Compatibility alias: tesseract maps to fast; the legacy paddleocr value maps to balanced but does not load PaddlePaddle
                 clientJobId:
                   type: string
@@ -18884,6 +19214,7 @@ paths:
                   description: |
                     JSON string with options:
                     - `pretty` (boolean, default true) - Pretty-print JSON output with indentation
+                    - `typed` (boolean, default false) - Coerce numeric, boolean, and empty CSV cells to JSON numbers, booleans, and null when converting CSV to JSON. Leading-zero numbers, exponent forms, and integers outside the safe range stay text.
             example:
               file: photo.png
               settings: '{}'
@@ -30274,7 +30605,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to MP3 input file (.aiff)
+                  description: AIFF to MP3 input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30349,7 +30680,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to WAV input file (.aiff)
+                  description: AIFF to WAV input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30424,7 +30755,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to FLAC input file (.aiff)
+                  description: AIFF to FLAC input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30499,7 +30830,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to OGG input file (.aiff)
+                  description: AIFF to OGG input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30574,7 +30905,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to M4A input file (.aiff)
+                  description: AIFF to M4A input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |

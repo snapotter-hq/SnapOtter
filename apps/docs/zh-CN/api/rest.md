@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 30391db13196
+i18n_source_hash: 49555e59ce2e
 i18n_provenance: human
-i18n_output_hash: 691aaa64479a
+i18n_output_hash: e7938d5e659f
 i18n_hash_version: 2
 ---
 
@@ -237,6 +237,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `text-overlay` | 文字叠加 | `text`、`font`、`fontSize`、`color`、`x`、`y`、`background`、`padding`、`borderRadius` |
 | `compose` | 图片合成 | `x`、`y`、`opacity`、`blend` - 第二个文件叠在上层 |
 | `meme-generator` | 表情包生成器 | `templateId`、`textLayout`（top-bottom/top-only/bottom-only/center/side-by-side）、`textBoxes`（[{id, text}]）、`fontFamily`（anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto）、`fontSize`、`textColor`、`strokeColor`、`textAlign`、`allCaps`。支持模板模式（带 `templateId` 的 JSON 请求体）或自定义图片模式（带文件的 multipart）。 |
+| `annotate` | 图片标注 | 可选第二文件 `file`（透明 PNG 叠加层）或声明式 `annotations`（`arrow`、`rect`、`ellipse`、`line`、`text`、`blur`）、`format`（auto/png/jpeg/webp/avif/tiff）、`quality`（1-100） |
 
 ### 实用工具 {#utilities}
 

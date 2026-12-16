@@ -1,8 +1,8 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
-i18n_source_hash: 660995924883
+i18n_source_hash: f03b914a1a0d
 i18n_provenance: machine
-i18n_output_hash: 2364acc12230
+i18n_output_hash: 0203c249a6c4
 i18n_hash_version: 2
 ---
 
@@ -143,7 +143,7 @@ pnpm dev
 
 | Phương thức | Số lượng | Công cụ ví dụ |
 |----------|-------|---------------|
-| **Ảnh** | 119 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
+| **Ảnh** | 120 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, Chú thích ảnh |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Âm thanh** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF và tài liệu** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |

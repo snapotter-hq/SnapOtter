@@ -202,6 +202,17 @@ Tools, batch runs, and pipelines that need an optional AI bundle use these codes
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Saving to Files or restoring a deleted file would exceed the user's storage quota. | Delete files, or ask an administrator for more space. |
 | `INVALID_STORED_NAME` | 400 | The server rejected a stored file name. | Upload the file again. |
 
+## Remote sources {#remote-source-codes}
+
+The `/api/v1/remote-sources` routes browse a Nextcloud, WebDAV, or S3 store that an administrator set up, and pull a file from it. A file over `MAX_UPLOAD_SIZE_MB` returns `PAYLOAD_TOO_LARGE` with status 413. Browsing an S3 source on an instance without the `s3_storage` licence feature returns `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | The path is not a plain relative path under the source, for example it contains `..`, a backslash, or a control character, or it names a file where a folder was expected. The pagination cursor can also be malformed. | Send a path taken from a browse response, without changing it. |
+| `REMOTE_NOT_FOUND` | 404 | The source is not configured on this instance, or the folder or file does not exist on it. | List the sources again, then browse to the file again. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | The remote store refused the request, rejected the configured credentials, redirected outside the configured folder, or sent a listing the server cannot read. | Retry. If it keeps failing, an administrator checks the source URL and credentials in the server environment. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | The remote store did not answer in time. | Retry after a short wait. |
+
 ## Storage {#storage-codes}
 
 A tool or upload route answers 503 when the server cannot store the upload or the result. The `code` names the storage condition. A 503 can also carry `ENGINE_UNAVAILABLE`, listed under [Features and AI bundles](#feature-codes).

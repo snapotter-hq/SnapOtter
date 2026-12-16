@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 1d5cd7609421
+i18n_output_hash: ebb7f3d81fb5
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件或恢复已删除的文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
 | `INVALID_STORED_NAME` | 400 | 服务器拒绝了已存储的文件名。 | 重新上传文件。 |
+
+## 远程来源 {#remote-source-codes}
+
+`/api/v1/remote-sources` 路由用于浏览管理员配置的 Nextcloud、WebDAV 或 S3 存储，并从中拉取文件。超过 `MAX_UPLOAD_SIZE_MB` 的文件会返回状态 413 的 `PAYLOAD_TOO_LARGE`。在没有 `s3_storage` 许可功能的实例上浏览 S3 来源会返回 `ENTERPRISE_REQUIRED`。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | 路径不是来源下的普通相对路径，例如包含 `..`、反斜杠或控制字符，或在应为文件夹的位置指向了文件。分页游标也可能格式不正确。 | 发送从浏览响应中取得的路径，不要修改。 |
+| `REMOTE_NOT_FOUND` | 404 | 此实例上未配置该来源，或其中不存在该文件夹或文件。 | 重新列出来源，然后再次浏览到该文件。 |
+| `REMOTE_UPSTREAM_ERROR` | 502 | 远程存储拒绝了请求、拒绝了已配置的凭据、重定向到了配置文件夹之外，或返回了服务器无法读取的列表。 | 请重试。若持续失败，由管理员检查服务器环境中的来源 URL 和凭据。 |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | 远程存储未在规定时间内响应。 | 稍等片刻后重试。 |
 
 ## 存储 {#storage-codes}
 

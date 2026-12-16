@@ -83,6 +83,7 @@ import {
 import { getSectionName, getToolName } from "@/lib/tool-i18n";
 import { type ComparisonPreview, getToolRegistryEntry } from "@/lib/tool-registry";
 import { canCarryWorkingImage, hasCommittedWorkingImage } from "@/lib/working-image";
+import { useAnnotateStore } from "@/stores/annotate-store";
 import { useBase64Store } from "@/stores/base64-store";
 import { useCollageStore } from "@/stores/collage-store";
 import { useDuplicateStore } from "@/stores/duplicate-store";
@@ -97,6 +98,10 @@ import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useQrStore } from "@/stores/qr-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useSplitStore } from "@/stores/split-store";
+
+const AnnotateCanvas = lazy(() =>
+  import("@/components/tools/annotate-canvas").then((m) => ({ default: m.AnnotateCanvas })),
+);
 
 const MediaPlayerView = lazy(() =>
   import("@/components/tools/media-player-view").then((m) => ({ default: m.MediaPlayerView })),
@@ -805,6 +810,7 @@ function ToolPageContent({
     setRestoringJob(false);
     setRestoredSettings(null);
     handledJobIdRef.current = null;
+    useAnnotateStore.getState().resetAll();
   }, [toolId]);
 
   useEffect(() => {
@@ -907,6 +913,7 @@ function ToolPageContent({
       if (!allowIntakeRef.current()) return;
       cancelPendingRestore();
       setEraserSliderInitPos(null);
+      useAnnotateStore.getState().resetSession();
       reset();
       setFiles(newFiles);
     },
@@ -960,6 +967,7 @@ function ToolPageContent({
     usePassportPhotoStore.getState().reset();
     useDuplicateStore.getState().reset();
     useSplitStore.getState().reset();
+    useAnnotateStore.getState().resetSession();
   }, [allowIntake, cancelPendingRestore, reset]);
 
   // Same guard as Clear all: a run in flight keeps its file set (#4836).
@@ -1214,7 +1222,9 @@ function ToolPageContent({
     ? `processed-${selectedIndex}`
     : displayMode === "interactive-eraser"
       ? "pending-eraser"
-      : `pending-${selectedIndex}`;
+      : displayMode === "interactive-annotate"
+        ? "pending-annotate"
+        : `pending-${selectedIndex}`;
 
   // Derive processed file info: use stored filename for batch results (blob URLs),
   // fall back to parsing the download URL for single-file results
@@ -1465,7 +1475,8 @@ function ToolPageContent({
       !hasProcessed &&
       currentEntry?.status === "failed" &&
       displayMode !== "interactive-sign" &&
-      displayMode !== "interactive-eraser"
+      displayMode !== "interactive-eraser" &&
+      displayMode !== "interactive-annotate"
     ) {
       return (
         // Bounded by the image area and scrolling inside it; m-auto centres the card
@@ -1545,6 +1556,27 @@ function ToolPageContent({
           onCropChange={handleCropChange}
           onImageLoad={setCropImgDimensions}
         />
+      );
+    }
+
+    if (
+      displayMode === "interactive-annotate" &&
+      hasFile &&
+      !hasProcessed &&
+      originalBlobUrl &&
+      !currentEntry?.previewLoading
+    ) {
+      return (
+        <Suspense
+          fallback={<div className="text-sm text-muted-foreground">{t.common.loading}</div>}
+        >
+          <AnnotateCanvas
+            entryId={currentEntry?.id ?? ""}
+            imageSrc={originalBlobUrl}
+            naturalWidth={currentEntry?.originalWidth}
+            naturalHeight={currentEntry?.originalHeight}
+          />
+        </Suspense>
       );
     }
 

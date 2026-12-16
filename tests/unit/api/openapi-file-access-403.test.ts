@@ -43,6 +43,18 @@ const ROUTES: Route[] = [
     existing: ["200", "400", "401", "429"],
   },
   {
+    path: "/api/v1/files/download",
+    method: "post",
+    library: true,
+    existing: ["200", "400", "401", "404", "429"],
+  },
+  {
+    path: "/api/v1/files/restore",
+    method: "post",
+    library: true,
+    existing: ["200", "400", "401", "413", "429"],
+  },
+  {
     path: "/api/v1/files/upload",
     method: "post",
     library: true,
@@ -103,7 +115,7 @@ const specFiles = readdirSync(SPEC_DIR)
   .filter((file) => /^openapi(\.[A-Za-z-]+)?\.yaml$/.test(file))
   .sort();
 
-describe("file access 403 in the API reference (#3781, #6199)", () => {
+describe("file access 403 in the API reference (#3781, #6199, #6252)", () => {
   it("finds the English spec and all 20 translated copies", () => {
     expect(specFiles).toHaveLength(21);
   });

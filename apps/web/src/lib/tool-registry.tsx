@@ -405,6 +405,11 @@ const MemeGeneratorPreview = lazy(() =>
     default: m.MemeGeneratorPreview,
   })),
 );
+const AnnotateSettings = lazy(() =>
+  import("@/components/tools/annotate-settings").then((m) => ({
+    default: m.AnnotateSettings,
+  })),
+);
 const ColorBlindnessSettings = lazy(() =>
   import("@/components/tools/color-blindness-settings").then((m) => ({
     default: m.ColorBlindnessSettings,
@@ -1118,6 +1123,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["text-overlay", { Settings: TextOverlaySettings }],
   ["compose", { Settings: ComposeSettings }],
   ["meme-generator", { Settings: MemeGeneratorSettings, ResultsPanel: MemeGeneratorPreview }],
+  ["annotate", { Settings: AnnotateSettings }],
 
   // Utilities
   ["info", { Settings: InfoSettings }],

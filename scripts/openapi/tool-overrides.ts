@@ -605,7 +605,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       maxLength: 536870912,
     },
     settingsDescription:
-      'JSON string with options:\n- `quality` (string, optional) - One of: fast, balanced, best. When both quality and engine are omitted, uses the best available tier in this order: best, balanced, fast. Korean never selects fast; it uses best, then balanced, or returns an accurate-runtime install/compatibility error\n- `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, ar. Korean and Arabic are unsupported by fast and the legacy tesseract alias\n- `pages` (string, default "all") - Page selection, e.g. "all", "1-3", "1,3,5"\n- `enhance` (boolean, optional) - Improve local contrast. Fast applies it directly; accurate tiers retain the variant only when calibrated scoring improves the result. Defaults to true for Best and false for Fast/Balanced\n- `outputFormat` (string, default "text") - One of: text, pdf. text returns a plain-text transcript; pdf returns the selected pages as a searchable PDF with an invisible text layer. pdf works only with quality fast; balanced and best return 400 FEATURE_INCOMPATIBLE. Set quality to fast, because an omitted quality can select an accurate tier\n- `engine` (string, deprecated) - Compatibility alias: tesseract maps to fast; the legacy paddleocr value maps to balanced but does not load PaddlePaddle\n',
+      'JSON string with options:\n- `quality` (string, optional) - One of: fast, balanced, best. When both quality and engine are omitted, uses the best available tier in this order: best, balanced, fast. Korean never selects fast; it uses best, then balanced, or returns an accurate-runtime install/compatibility error\n- `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, ar. Korean and Arabic are unsupported by fast and the legacy tesseract alias\n- `pages` (string, default "all") - Page selection, e.g. "all", "1-3", "1,3,5"\n- `enhance` (boolean, optional) - Improve local contrast. Fast applies it directly; accurate tiers retain the variant only when calibrated scoring improves the result. Defaults to true for Best and false for Fast/Balanced\n- `outputFormat` (string, default "text") - One of: text, pdf. text returns a plain-text transcript; pdf returns the selected pages as a searchable PDF with an invisible text layer. pdf works with every quality tier; balanced and best need an accurate OCR pack with text-layer support, and a pack built before it returns 501 FEATURE_INCOMPATIBLE (ocr-pack-update-required)\n- `engine` (string, deprecated) - Compatibility alias: tesseract maps to fast; the legacy paddleocr value maps to balanced but does not load PaddlePaddle\n',
     response202: {
       description:
         "Accepted for async processing. Track progress via SSE at /api/v1/jobs/{jobId}/progress.",
@@ -881,6 +881,24 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     description: "Add styled text overlay with optional background box.",
     settingsDescription:
       'JSON string with options:\n- `text` (string, required) - Overlay text. There is no fixed length limit; the settings payload size is the bound\n- `fontSize` (number 8-200, default 48) - Font size in pixels\n- `color` (hex string, default "#FFFFFF") - Text color\n- `position` (string, default "bottom") - One of: top, center, bottom, custom\n- `x` (number 0-100, default 50) - Horizontal centre of the text as a percentage of image width; used when position is custom\n- `y` (number 0-100, default 50) - Vertical centre of the text as a percentage of image height; used when position is custom\n- `wrap` (boolean, default true) - Wrap long text onto several lines\n- `maxWidth` (number 10-100, default 90) - Widest a wrapped line may get, as a percentage of image width\n- `backgroundBox` (boolean, default false) - Show background box behind text\n- `backgroundColor` (hex string, default "#000000") - Background box color\n- `shadow` (boolean, default true) - Add text shadow\n',
+    include422: false,
+  },
+  annotate: {
+    operationId: "annotateImage",
+    summary: "Annotate Image",
+    description:
+      "Annotate an image using an optional transparent overlay PNG layer or declarative arrow, shape, text, and blur items.",
+    multiFile: true,
+    fileDescription: "Source image file, optionally followed by a transparent PNG overlay layer",
+    settingsDescription:
+      'JSON string with options:\n- `annotations` (array, default []) - Declarative annotation items (arrow, rect, ellipse, line, text, blur) with coordinates, color, strokeWidth, fontSize, opacity, and blurSigma\n- `format` (string, default "auto") - One of: auto, png, jpeg, jpg, webp, avif, tiff\n- `quality` (integer 1-100, default 95) - Output compression quality for lossy formats\n',
+    includeClientJobId: true,
+    requestExample: {
+      file: ["photo.png"],
+      settings: "{}",
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
+    response200Description: "Annotated image",
     include422: false,
   },
   compose: {
@@ -2668,7 +2686,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
   "trim-video": {
     description: "Cut a clip out of a video.",
     settingsDescription:
-      "JSON string with options:\n- `startS` (number >= 0, default 0) - Start time in seconds\n- `endS` (number, required) - End time in seconds (must be after startS)\n- `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe\n",
+      'JSON string with options:\n- `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration\n- `startS` (number >= 0, default 0) - Start time in seconds. Used when mode is "range"\n- `endS` (number, required when mode is "range") - End time in seconds (must be after startS). Used when mode is "range"\n- `cutStartS` (number >= 0, default 0) - Seconds to cut from the start. Used when mode is "ends"\n- `cutEndS` (number >= 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0\n- `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe\n',
     include422: false,
   },
   "mute-video": {
@@ -2908,7 +2926,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
   "trim-audio": {
     description: "Cut a section out of an audio file.",
     settingsDescription:
-      "JSON string with options:\n- `startS` (number, min 0, default 0) - Start time in seconds\n- `endS` (number, required) - End time in seconds (must be after start)\n",
+      'JSON string with options:\n- `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration\n- `startS` (number, min 0, default 0) - Start time in seconds. Used when mode is "range"\n- `endS` (number, required when mode is "range") - End time in seconds (must be after start). Used when mode is "range"\n- `cutStartS` (number, min 0, default 0) - Seconds to cut from the start. Used when mode is "ends"\n- `cutEndS` (number, min 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0\n',
     include422: false,
   },
   "extract-audio": {
@@ -3676,7 +3694,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     description: "Read and write PDF document metadata.",
     fileDescription: "PDF file to process (.pdf)",
     settingsDescription:
-      "JSON string with options:\n- `title` (string, optional, max 500) - Document title\n- `author` (string, optional, max 500) - Document author\n- `subject` (string, optional, max 500) - Document subject\n- `keywords` (string, optional, max 500) - Document keywords\n- `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.\n",
+      "JSON string with options:\n- `title` (string, optional, max 500) - Document title\n- `author` (string, optional, max 500) - Document author\n- `subject` (string, optional, max 500) - Document subject\n- `keywords` (string, optional, max 500) - Document keywords\n- `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.\n- `removeAttachments` (boolean, optional) - Also remove embedded files from the PDF. Requires stripAll to be true.\n",
     response200: {
       description: "Processed PDF with updated metadata",
       content: {
@@ -3797,7 +3815,7 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       "Convert between CSV and JSON, both directions. Upload a CSV or TSV file to get JSON, or upload a JSON array of objects to get CSV.",
     fileDescription: "CSV, TSV, or JSON file to convert",
     settingsDescription:
-      "JSON string with options:\n- `pretty` (boolean, default true) - Pretty-print JSON output with indentation\n",
+      "JSON string with options:\n- `pretty` (boolean, default true) - Pretty-print JSON output with indentation\n- `typed` (boolean, default false) - Coerce numeric, boolean, and empty CSV cells to JSON numbers, booleans, and null when converting CSV to JSON. Leading-zero numbers, exponent forms, and integers outside the safe range stay text.\n",
     response200Description: "Converted file",
     include422: false,
   },
@@ -4153,20 +4171,5 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     fileDescription: "ZIP archive to extract",
     response200Description: "Extracted file or repackaged ZIP archive",
     include422: false,
-  },
-  "aiff-to-mp3": {
-    fileDescription: "AIFF to MP3 input file (.aiff)",
-  },
-  "aiff-to-wav": {
-    fileDescription: "AIFF to WAV input file (.aiff)",
-  },
-  "aiff-to-flac": {
-    fileDescription: "AIFF to FLAC input file (.aiff)",
-  },
-  "aiff-to-ogg": {
-    fileDescription: "AIFF to OGG input file (.aiff)",
-  },
-  "aiff-to-m4a": {
-    fileDescription: "AIFF to M4A input file (.aiff)",
   },
 };

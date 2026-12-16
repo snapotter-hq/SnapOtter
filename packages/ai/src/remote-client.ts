@@ -115,7 +115,7 @@ export function resolveRemoteAiConfig(
 
   const url = normalizeRemoteAiUrl(rawUrl);
   const parsed = new URL(url);
-  const token = rawEnv.AI_REMOTE_TOKEN?.trim() ?? "";
+  const token = (rawEnv.AI_REMOTE_TOKEN ?? "").trim();
   if (!isLoopbackHost(parsed.hostname) && !token) {
     throw new SafeError(
       "AI_REMOTE_TOKEN is required when AI_REMOTE_URL points to a non-loopback host",

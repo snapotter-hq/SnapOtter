@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  captureAnnotationsOverlayCanvas,
   captureDocumentCanvas,
   captureDocumentContext,
   captureHasPixels,
@@ -322,5 +323,55 @@ describe("captureDocumentCanvas", () => {
     captureDocumentCanvas(stage, 800, 600);
 
     expect(node.visible()).toBe(false);
+  });
+});
+
+describe("captureAnnotationsOverlayCanvas", () => {
+  it("hides transformer, source image, and grid layer during capture and restores them", () => {
+    const vis = new Map([
+      [".editor-transformer", true],
+      [".editor-source-image", true],
+      [".editor-grid-layer", true],
+    ]);
+    const nodes = new Map(
+      [...vis.keys()].map((selector) => [
+        selector,
+        {
+          visible: vi.fn((next?: boolean) => {
+            if (typeof next === "boolean") vis.set(selector, next);
+            return vis.get(selector);
+          }),
+        },
+      ]),
+    );
+    const stage = {
+      width: () => 500,
+      height: () => 400,
+      scaleX: () => 0.5,
+      scaleY: () => 0.5,
+      x: () => 12,
+      y: () => 24,
+      size: vi.fn(),
+      scale: vi.fn(),
+      position: vi.fn(),
+      draw: vi.fn(),
+      find: vi.fn((selector: string) => {
+        const n = nodes.get(selector);
+        return n ? [n] : [];
+      }),
+      toCanvas: vi.fn(() => {
+        expect(vis.get(".editor-transformer")).toBe(false);
+        expect(vis.get(".editor-source-image")).toBe(false);
+        expect(vis.get(".editor-grid-layer")).toBe(false);
+        return { width: 1000, height: 800 };
+      }),
+    } as unknown as Stage;
+
+    const canvas = captureAnnotationsOverlayCanvas(stage, 1000, 800);
+    expect(canvas).toEqual({ width: 1000, height: 800 });
+    expect(vis.get(".editor-transformer")).toBe(true);
+    expect(vis.get(".editor-source-image")).toBe(true);
+    expect(vis.get(".editor-grid-layer")).toBe(true);
+    expect(stage.size).toHaveBeenCalledWith({ width: 500, height: 400 });
   });
 });

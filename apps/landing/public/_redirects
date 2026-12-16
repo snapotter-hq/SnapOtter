@@ -91,6 +91,8 @@
 /tools/compose /tools/image/compose/ 301
 /tools/meme-generator/ /tools/image/meme-generator/ 301
 /tools/meme-generator /tools/image/meme-generator/ 301
+/tools/annotate/ /tools/image/annotate/ 301
+/tools/annotate /tools/image/annotate/ 301
 /tools/info/ /tools/image/info/ 301
 /tools/info /tools/image/info/ 301
 /tools/alt-text/ /tools/image/alt-text/ 301

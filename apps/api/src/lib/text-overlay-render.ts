@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import sharp, { type OverlayOptions } from "sharp";
 import { InputValidationError } from "../modality/contract.js";
+import { API_STATIC_DIR } from "./api-paths.js";
 
 export type TextOverlayPosition = "top" | "center" | "bottom" | "custom";
 
@@ -38,10 +39,7 @@ const INVISIBLE_TEXT = /^[\s\u200b-\u200d\u2060\ufeff]*$/;
 // Pin a bundled sans-serif font so Pango's wrapped height never depends on the host's
 // fontconfig resolution for `sans-serif` (#6227).
 const OVERLAY_FONT_FAMILY = "Liberation Sans";
-const OVERLAY_FONT_FILE = join(
-  import.meta.dirname,
-  "../../static/fonts/LiberationSans-Regular.ttf",
-);
+const OVERLAY_FONT_FILE = join(API_STATIC_DIR, "fonts/LiberationSans-Regular.ttf");
 
 function ensureFontconfig(): void {
   // Pango on macOS defaults to CoreText, which ignores Sharp's `fontfile`

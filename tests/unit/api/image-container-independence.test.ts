@@ -11,6 +11,7 @@ import { env } from "../../../apps/api/src/config.js";
 import { getObjectBuffer } from "../../../apps/api/src/lib/object-storage.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerColorAdjustments } from "../../../apps/api/src/routes/tools/adjust-colors.js";
+import { registerAnnotate } from "../../../apps/api/src/routes/tools/annotate.js";
 import { registerBeautify } from "../../../apps/api/src/routes/tools/beautify.js";
 import { registerBorder } from "../../../apps/api/src/routes/tools/border.js";
 import { registerCircleCrop } from "../../../apps/api/src/routes/tools/circle-crop.js";
@@ -94,6 +95,7 @@ beforeAll(() => {
   registerRotate(app);
   registerRoundedCrop(app);
   registerSharpening(app);
+  registerAnnotate(app);
   registerSignatureForForms(app);
   registerSmartCrop(app);
   registerSplit(app);
@@ -120,6 +122,9 @@ beforeAll(() => {
  */
 const SETTINGS: Record<string, Record<string, unknown>> = {
   "adjust-colors": { sharpness: 80 },
+  annotate: {
+    annotations: [{ type: "arrow", x: 5, y: 5, x2: 50, y2: 50, color: "#008000", strokeWidth: 6 }],
+  },
   beautify: {},
   border: { borderWidth: 10, borderColor: "#008000" },
   "circle-crop": { borderWidth: 6, borderColor: "#008000" },

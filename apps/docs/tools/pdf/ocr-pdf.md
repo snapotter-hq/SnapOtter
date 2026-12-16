@@ -21,7 +21,7 @@ Accepts multipart form data with a PDF file and an optional JSON `settings` fiel
 | language | string | No | `"auto"` | Document language: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `ar`. Fast does not support `ko` or `ar` |
 | pages | string | No | `"all"` | Page selection, e.g. `"all"`, `"1-3"`, `"1,3,5"` |
 | enhance | boolean | No | Tier-dependent | Improve local contrast before recognition. Fast applies it directly; Balanced and Best retain the variant only when calibrated scoring improves the result. Defaults to `true` for `best` and `false` for `fast`/`balanced` |
-| outputFormat | string | No | `"text"` | Output format: `text` returns a plain-text transcript (`.txt`). `pdf` returns the selected pages as a searchable PDF with an invisible text layer (`.pdf`). `pdf` works only with the `fast` tier |
+| outputFormat | string | No | `"text"` | Output format: `text` returns a plain-text transcript (`.txt`). `pdf` returns the selected pages as a searchable PDF with an invisible text layer (`.pdf`). `pdf` works with every tier; `balanced` and `best` need an accurate OCR pack with text-layer support |
 | engine | string | No | - | Deprecated compatibility alias. Use `quality` instead. `tesseract` maps to `fast`; the legacy `paddleocr` value maps to `balanced` but does not load PaddlePaddle |
 
 If `quality` and the deprecated `engine` field are both omitted, SnapOtter selects the highest available tier in this order: `best`, `balanced`, `fast`. Korean and Arabic never select `fast`; they use `best`, then `balanced`, or return the accurate-runtime install or compatibility error.
@@ -35,7 +35,7 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
   -F 'settings={"quality": "best", "language": "en", "pages": "1-5", "enhance": true}'
 ```
 
-To get a searchable PDF instead of text, set `outputFormat` to `pdf` and `quality` to `fast`:
+To get a searchable PDF instead of text, set `outputFormat` to `pdf`. This example uses the built-in `fast` tier:
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/pdf/ocr-pdf \
@@ -62,7 +62,7 @@ Returns `202 Accepted`. Track progress via SSE at `/api/v1/jobs/{jobId}/progress
 - Fast supports `auto`, `en`, `de`, `es`, `fr`, `zh`, and `ja`, but not Korean (`ko`) or Arabic (`ar`). Both require the accurate pack and `balanced` or `best`.
 - The accurate pack supports official Linux amd64 and arm64 containers and uses ONNX Runtime on CPU, including on NVIDIA hosts. Unsupported hosts receive an explicit incompatibility error for Korean or Arabic rather than a Fast fallback.
 - An explicitly requested tier is never silently downgraded. If `balanced` or `best` is unavailable, the API returns `409` (`FEATURE_NOT_INSTALLED`) / `501` (`FEATURE_INCOMPATIBLE`). Explicit Fast or legacy `tesseract` with Korean or Arabic returns `FEATURE_INCOMPATIBLE` with `fast-korean-unsupported` or `fast-arabic-unsupported` as the compatibility reason before queueing.
-- `outputFormat: "pdf"` works only with `fast`. With `balanced` or `best`, the API returns `400` (`FEATURE_INCOMPATIBLE`) before it queues the job. When you omit `quality` and the accurate pack is installed, SnapOtter can select an accurate tier, so set `quality` to `fast`. The searchable PDF contains only the selected pages, and its total size is limited to 64 MiB.
+- `outputFormat: "pdf"` works with every tier. `balanced` and `best` need an accurate OCR pack with text-layer support: with a pack built before it, the API returns `501` (`FEATURE_INCOMPATIBLE`, compatibility reason `ocr-pack-update-required`) before it queues the job, and the fix is to update the pack in Settings > AI Features. The searchable PDF contains only the selected pages, and its total size is limited to 64 MiB.
 - PDF pages are rasterized at high resolution before OCR. `best` runs the higher-accuracy medium PP-OCRv6 models and scores orientation and enhancement variants, improving recognition at the cost of speed.
 - The `auto` language setting enables recognition across the supported script set; an explicit hint can improve results for a known document language.
 - You can target specific pages using ranges (`"1-3"`), comma-separated lists (`"1,3,5"`), or `"all"` for every page.

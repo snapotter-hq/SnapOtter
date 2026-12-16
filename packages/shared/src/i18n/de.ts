@@ -982,6 +982,11 @@ export const de: TranslationKeys = {
       name: "Meme-Generator",
       description: "Memes mit Vorlagen und eigenem Text erstellen",
     },
+    annotate: {
+      name: "Bild kommentieren",
+      description:
+        "Pfeile, Formen, Text-Callouts, Hervorhebungen und Weichzeichnen sensibler Bereiche",
+    },
     info: {
       name: "Bildinformationen",
       description: "Alle Metadaten und Bildeigenschaften anzeigen",
@@ -3500,6 +3505,45 @@ export const de: TranslationKeys = {
       extractBatch: "Aus {count} Seiten extrahieren",
       extracting: "Fotos werden gesucht...",
     },
+    annotate: {
+      canvasToolbarLabel: "Anmerkungswerkzeuge",
+      arrow: "Pfeil",
+      rect: "Rechteck",
+      ellipse: "Kreis",
+      line: "Linie",
+      text: "Text",
+      draw: "Zeichnen",
+      highlight: "Hervorheben",
+      blur: "Weichzeichnen",
+      select: "Auswählen",
+      undo: "Rückgängig",
+      redo: "Wiederherstellen",
+      deleteSelected: "Auswahl löschen",
+      clearAll: "Alles löschen",
+      fitToScreen: "An Ansicht anpassen",
+      color: "Farbe",
+      customColor: "Benutzerdefinierte Farbe",
+      fill: "Formfüllung",
+      fillOutline: "Umriss",
+      fillTint: "Getönt",
+      fillSolid: "Gefüllt",
+      strokeWidth: "Strichstärke",
+      fontSize: "Schriftgröße",
+      blurSize: "Weichzeichnergröße",
+      blurStrength: "Weichzeichnerstärke",
+      outputFormat: "Ausgabeformat",
+      originalFormat: "Wie Original",
+      quality: "Qualität",
+      submit: "Anmerkungen anwenden",
+      submitDisabledReason: "Zeichnen Sie mindestens eine Anmerkung auf das Bild",
+      progressLabel: "Anmerkungen werden angewendet",
+      shortcutsHint:
+        "Zum Zeichnen ziehen. Halten Sie Shift für gerade Linien oder Kreise gedrückt. Mit Text klicken und tippen.",
+      captureEmptyError:
+        "Anmerkungsebene konnte nicht erfasst werden. Versuchen Sie erneut zu zeichnen oder ein kleineres Bild.",
+      captureTaintedError:
+        "Der Bild-Host blockiert den ursprungsübergreifenden Zugriff. Laden Sie die Datei erneut hoch.",
+    },
     border: {
       blur: "Weichzeichnen",
       opacity: "Deckkraft",
@@ -5045,6 +5089,7 @@ export const de: TranslationKeys = {
     applyAndDownload: "Anwenden & Herunterladen",
     andMore: "und {count} weitere",
     importFromFiles: "Aus Dateien importieren",
+    importFromRemote: "Aus Remote-Speicher",
     installedReady: "{tool} ist bereit. Legen Sie eine Datei ab, um zu starten.",
     saveToFiles: "In Dateien speichern",
     savedToFiles: "In Dateien gespeichert",
@@ -5444,6 +5489,7 @@ export const de: TranslationKeys = {
       text: {
         systemFonts: "Systemschriften",
         appFonts: "App-Schriften",
+        textContent: "Textinhalt",
         fontSize: "Schriftgröße",
         bold: "Fett",
         italic: "Kursiv",
@@ -6621,6 +6667,7 @@ export const de: TranslationKeys = {
     loadFailed: "Ihre Dateien konnten nicht geladen werden.",
     selectFilePrompt: "Datei auswählen, um Details anzuzeigen",
     openFile: "Datei öffnen",
+    openInEditor: "Im Editor öffnen",
     selectFile: "Datei auswählen",
     openInPipeline: "In Pipeline öffnen",
     dropFilesHere: "Dateien hier ablegen",
@@ -6635,14 +6682,18 @@ export const de: TranslationKeys = {
     delete: "Löschen",
     pipeline: "Pipeline",
     download: "Herunterladen",
-    deletedCount: "{count} Dateien gelöscht",
-    deletedCountSingular: "{count} Datei gelöscht",
+    deletedCount: {
+      one: "{count} Datei gelöscht",
+      other: "{count} Dateien gelöscht",
+    },
     restoreFailed:
       "Die Dateien konnten nicht wiederhergestellt werden. Möglicherweise wurden sie bereits entfernt.",
     downloadFailed: "Die ausgewählten Dateien konnten nicht heruntergeladen werden.",
     details: {
       previewFailedRetry: "Vorschauerzeugung fehlgeschlagen. Erneut versuchen.",
       loadFailed: "Diese Datei konnte nicht geladen werden.",
+      openInEditorFailed:
+        "Die Datei konnte nicht im Editor geöffnet werden. Laden Sie sie herunter und öffnen Sie sie manuell.",
     },
   },
   dropzone: {
@@ -7104,7 +7155,6 @@ export const de: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Werkzeuge",
     mobileNavAutomate: "Automatisieren",
-    mobileNavEditor: "Editor",
     mobileNavFiles: "Dateien",
     mobileNavSettings: "Einstellungen",
     topNav: {
@@ -7286,6 +7336,22 @@ export const de: TranslationKeys = {
       importing: "Wird importiert...",
       importCount: "Importieren ({count})",
       import: "Importieren",
+      importFailed: "{failed} von {total} Dateien konnten nicht importiert werden.",
+    },
+    remoteSources: {
+      title: "Aus Remote-Speicher importieren",
+      source: "Quelle",
+      root: "Start",
+      breadcrumb: "Ordnerpfad",
+      close: "Schließen",
+      loading: "Wird geladen...",
+      loadFailed: "Dieser Ordner konnte nicht geladen werden.",
+      empty: "In diesem Ordner gibt es keine Dateien, die dieses Tool öffnen kann.",
+      loadMore: "Mehr laden",
+      openFolder: "Ordner {name} öffnen",
+      importing: "Wird importiert...",
+      import: "Importieren",
+      importCount: "Importieren ({count})",
       importFailed: "{failed} von {total} Dateien konnten nicht importiert werden.",
     },
     metadataGrid: {

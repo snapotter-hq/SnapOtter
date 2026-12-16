@@ -82,10 +82,12 @@ import { registerFetchUrlsRoute } from "../../apps/api/src/routes/fetch-urls.js"
 import { filePreviewRoutes } from "../../apps/api/src/routes/file-preview.js";
 import { fileRoutes } from "../../apps/api/src/routes/files.js";
 import { registerJobRoutes } from "../../apps/api/src/routes/jobs.js";
+import { registerMcpRoutes } from "../../apps/api/src/routes/mcp.js";
 import { registerMemeTemplates } from "../../apps/api/src/routes/meme-templates.js";
 import { registerPipelineRoutes } from "../../apps/api/src/routes/pipeline.js";
 import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
+import { registerRemoteSourcesRoutes } from "../../apps/api/src/routes/remote-sources.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
 import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
@@ -300,6 +302,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // URL fetch routes
   await registerFetchUrlsRoute(app);
 
+  // Remote input source browsing routes
+  await registerRemoteSourcesRoutes(app);
+
   // Pipeline routes
   await registerPipelineRoutes(app);
 
@@ -310,6 +315,7 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // ownership check is exercised by integration tests, not a divergent copy.
   registerJobRoutes(app);
   registerShareRoutes(app);
+  await registerMcpRoutes(app);
 
   // API key management routes
   await apiKeyRoutes(app);

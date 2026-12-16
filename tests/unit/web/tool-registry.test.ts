@@ -178,6 +178,9 @@ vi.mock("@/components/tools/meme-generator-settings", () => ({
 vi.mock("@/components/tools/meme-generator-preview", () => ({
   MemeGeneratorPreview: () => null,
 }));
+vi.mock("@/components/tools/annotate-settings", () => ({
+  AnnotateSettings: () => null,
+}));
 vi.mock("@/components/tools/color-blindness-settings", () => ({
   ColorBlindnessSettings: () => null,
 }));
@@ -351,6 +354,7 @@ describe("toolRegistry", () => {
       "interactive-split",
       "interactive-sign",
       "interactive-text",
+      "interactive-annotate",
       "no-dropzone",
       "custom-results",
       "media-player",
@@ -454,6 +458,11 @@ describe("toolRegistry", () => {
   it("split uses interactive-split display mode", () => {
     const split = toolRegistry.get("split");
     expect(split?.displayMode).toBe("interactive-split");
+  });
+
+  it("annotate uses interactive-annotate display mode", () => {
+    const annotate = toolRegistry.get("annotate");
+    expect(annotate?.displayMode).toBe("interactive-annotate");
   });
 
   it("every tool in shared TOOLS[] has a matching registry entry", () => {

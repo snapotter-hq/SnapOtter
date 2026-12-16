@@ -133,6 +133,7 @@ COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./pa
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
 COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
+COPY packages/enterprise/package.json packages/enterprise/tsconfig.json ./packages/enterprise/
 
 # pnpm patchedDependencies (package.json) needs the patch files present before
 # install, or `pnpm install` aborts with ENOENT on the patch.
@@ -163,18 +164,28 @@ RUN SNAPOTTER_POSTHOG_PROJECT_ID="${SNAPOTTER_POSTHOG_PROJECT_ID}" \
     SNAPOTTER_SENTRY_DSN_WEB="${SNAPOTTER_SENTRY_DSN_WEB}" \
     node scripts/bake-analytics.mjs ${SNAPOTTER_ANALYTICS}
 
-# Build the web frontend and compile the API + workspace packages so production
-# runs pre-compiled JS under node instead of tsx (#2707). When a
-# SENTRY_AUTH_TOKEN build secret is supplied (the published image build does),
-# the Sentry Vite plugin uploads source maps for SENTRY_RELEASE; without it the
-# plugin is a no-op and no maps are emitted.
+# Build the web frontend first so API/engine changes keep the Vite build cached.
+# When a SENTRY_AUTH_TOKEN build secret is supplied (the published image build
+# does), the Sentry Vite plugin uploads source maps for SENTRY_RELEASE; without
+# it the plugin is a no-op and no maps are emitted.
 ARG SENTRY_RELEASE=
 RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
     --mount=type=secret,id=sentry_auth_token,required=false \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     SENTRY_RELEASE="${SENTRY_RELEASE}" \
     VITE_SENTRY_RELEASE="${SENTRY_RELEASE}" \
-    pnpm --filter @snapotter/web build && \
+    pnpm --filter @snapotter/web build
+
+# Compile workspace packages and bundle @snapotter/api with esbuild so
+# production runs compact pre-bundled JS under Node instead of tsx (#2707, #4805).
+COPY scripts/bundle-api.mjs ./scripts/
+COPY packages/image-engine/src ./packages/image-engine/src
+COPY packages/media-engine/src ./packages/media-engine/src
+COPY packages/doc-engine/src ./packages/doc-engine/src
+COPY packages/ai/src ./packages/ai/src
+COPY packages/enterprise/src ./packages/enterprise/src
+COPY apps/api/src ./apps/api/src
+RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
     pnpm --filter @snapotter/api... build
 
 # ============================================

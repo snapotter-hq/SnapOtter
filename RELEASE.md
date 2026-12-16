@@ -6,7 +6,7 @@ SnapOtter ships a multi-arch container image to Docker Hub (`snapotter/snapotter
 
 `.github/workflows/release.yml` runs on `workflow_dispatch` only. Nothing publishes when a PR merges to `main`. One dispatch runs these jobs:
 
-1. `release`: semantic-release computes the next version from the Conventional Commits since the last tag, runs `scripts/sync-version.sh` (workspace versions, `APP_VERSION`, version-pinned docs references, docs changelog), tags it, and creates a **draft** GitHub release with the committed notes.
+1. `release`: semantic-release computes the next version from the Conventional Commits since the last tag, runs `scripts/sync-version.sh` (workspace versions, `APP_VERSION`, version-pinned docs references, `DOCKERHUB.md` banner and tag table, docs changelog), tags it, and creates a **draft** GitHub release with the committed notes.
 2. `prebuilt` and `archive-security`: build the source archives (amd64, arm64), then verify, scan, and attest them before they are attached to the release.
 3. `publish-approval`: **gated.** The first approval. Nothing from step 4 on runs until a maintainer approves it, so a rejection here publishes nothing to Docker Hub, GHCR, or HuggingFace.
 4. `docker`: builds both arches and pushes them to Docker Hub + GHCR **by digest only**. These pushes are unnamed and are not pullable by any tag.
@@ -69,6 +69,8 @@ If `RELEASE_TOKEN` is missing, the workflow falls back to the default token, the
 2. Optional: to override the auto-generated release notes, add a `.release-notes.md` on `main`. If present, it replaces the GitHub release body and seeds the docs changelog. The generated changelog section is English only, so a custom-notes release also needs the translation handoff in [Translate the docs changelog](#translate-the-docs-changelog). `sync-version.sh` stops the run when the localized changelogs are stale, so nothing is tagged until that handoff is done.
 
    If the release changes the image's base Python packages or interpreter version, the `/opt/venv/.venv-version` stamp moves, and the first start reseeds `/data/ai/venv` and resets installed AI bundles. Call that out in the release's Upgrade Notes so upgraders know to reinstall their bundles from Settings → AI Features, and point at the deployment guide's "AI bundles after an image upgrade" section (`apps/docs/guide/deployment.md`).
+
+   Optional: to include release-specific highlights in the Docker Hub overview banner, stage `.dockerhub-banner.md` on `main` before dispatching `release.yml` with only the summary sentences (omit the `**SnapOtter X.Y is out.**` prefix and release-notes link). `scripts/sync-version.sh` rewrites the banner and tag table in `DOCKERHUB.md`, verifies the 25,000-byte Docker Hub overview limit, and removes `.dockerhub-banner.md` in the tagged release commit. When `.dockerhub-banner.md` is absent, `sync-version.sh` replaces the previous release's banner with a factual one-line banner pointing at `releases/tag/vX.Y.Z` so old highlights never carry forward.
 3. Dispatch the workflow:
    ```bash
    gh workflow run release.yml --repo snapotter-hq/SnapOtter \
@@ -117,7 +119,7 @@ To abort, **Reject** the deployment instead. The version tag and the GitHub rele
       ```
 - [ ] A `[GitHub]` release post appears in Discord `#announcements` within about a minute of the release going public.
 - [ ] If the release shipped custom notes, translate the new docs changelog section in every locale, as described in [Translate the docs changelog](#translate-the-docs-changelog).
-- [ ] Update the release banner and tag table in `DOCKERHUB.md` and open a PR. The Docker Hub description syncs from it through its own workflow once merged. Do this after the tags are live, not before, because the banner says what `latest` points at.
+- [ ] Confirm `dockerhub-description.yml` synced `DOCKERHUB.md` from `refs/tags/vX.Y.Z` once the release went public. `scripts/sync-version.sh` updates the banner and tag table in the release commit before tagging, so no post-release `DOCKERHUB.md` PR is needed; for out-of-band overview edits between releases, run `scripts/update-dockerhub-overview.sh` locally instead of expecting a push to `main` to sync Docker Hub.
 
 ## Translate the docs changelog
 

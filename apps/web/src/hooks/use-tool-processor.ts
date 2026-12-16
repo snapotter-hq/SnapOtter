@@ -1346,12 +1346,17 @@ export function useToolProcessor(toolId: string) {
         const cleanSettings = { ...settings };
         const bgImageFile = cleanSettings._bgImageFile as File | undefined;
         delete cleanSettings._bgImageFile;
+        const overlayFile = cleanSettings._overlayFile as File | undefined;
+        delete cleanSettings._overlayFile;
 
         const formData = new FormData();
         if (MULTI_FILE_TOOLS.has(toolId) && files.length > 1) {
           for (const f of files) formData.append("file", f);
         } else {
           formData.append("file", files[capturedIndex] ?? files[0]);
+        }
+        if (overlayFile) {
+          formData.append("file", overlayFile);
         }
         formData.append("settings", JSON.stringify(cleanSettings));
         if (bgImageFile) {

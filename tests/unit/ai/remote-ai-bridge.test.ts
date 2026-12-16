@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type RequestListener, type Server } from "node:http";
 import { createServer as createNetServer, type Socket } from "node:net";
@@ -7,6 +8,10 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEnv } from "../../../apps/api/src/lib/env.js";
 import { hasPython, pythonBin } from "../../helpers/python-gate.js";
+
+// Generated per run so no secret-looking literal lives in the source.
+const LAN_TOKEN = `lan-${randomUUID()}`;
+const LIVE_TOKEN = `live-${randomUUID()}`;
 
 function packBinaryFrame(header: Record<string, unknown>, blobs: Buffer[] = []): Buffer {
   const headerBuf = Buffer.from(JSON.stringify(header), "utf-8");
@@ -131,10 +136,10 @@ describe("remote AI compute config and bridge (issue #189)", () => {
 
       const withToken = loadEnv({
         AI_REMOTE_URL: "http://gpu-workstation.lan:13590/",
-        AI_REMOTE_TOKEN: "lan-shared-secret",
+        AI_REMOTE_TOKEN: LAN_TOKEN,
       });
       expect(withToken.AI_REMOTE_URL).toBe("http://gpu-workstation.lan:13590");
-      expect(withToken.AI_REMOTE_TOKEN).toBe("lan-shared-secret");
+      expect(withToken.AI_REMOTE_TOKEN).toBe(LAN_TOKEN);
     });
 
     it("allows loopback AI_REMOTE_URL without token and rejects malformed URLs", () => {
@@ -549,7 +554,7 @@ describe("remote AI compute config and bridge (issue #189)", () => {
           env: {
             ...process.env,
             DATA_DIR: remoteDataDir,
-            AI_REMOTE_TOKEN: "e2e-live-secret",
+            AI_REMOTE_TOKEN: LIVE_TOKEN,
             PYTHONUNBUFFERED: "1",
           },
           stdio: ["ignore", "pipe", "pipe"],
@@ -586,7 +591,7 @@ describe("remote AI compute config and bridge (issue #189)", () => {
         });
 
         vi.stubEnv("AI_REMOTE_URL", `http://127.0.0.1:${port}`);
-        vi.stubEnv("AI_REMOTE_TOKEN", "e2e-live-secret");
+        vi.stubEnv("AI_REMOTE_TOKEN", LIVE_TOKEN);
 
         const sharp = (await import("sharp")).default;
         const pngInput = await sharp({

@@ -15,7 +15,6 @@ import {
   statfs,
 } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
   assertOcrRuntimeMemory,
@@ -29,6 +28,7 @@ import {
   verifyRuntimeIndex,
 } from "@snapotter/ai";
 import { SafeError } from "@snapotter/shared";
+import { REPO_ROOT } from "./api-paths.js";
 
 export type { OcrRuntimeTrustKey, VerifiedOcrRuntimeIndex };
 export { canonicalRuntimeJson, loadOcrRuntimeTrustKeys, verifyRuntimeIndex };
@@ -85,7 +85,7 @@ const RETRYABLE_NETWORK_CODES = new Set([
   "UND_ERR_SOCKET",
 ]);
 const DEFAULT_SYSTEM_PYTHON = "/usr/bin/python3";
-const PROJECT_ROOT = resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
+const PROJECT_ROOT = REPO_ROOT;
 const execFileAsync = promisify(execFile);
 
 export interface DownloadOcrRuntimeReleaseOptions {

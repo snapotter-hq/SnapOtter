@@ -4950,6 +4950,77 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/annotate:
+    post:
+      operationId: annotateImage
+      tags:
+        - Image
+      summary: Anotar imagem
+      description: Adicione anotações a uma imagem usando uma camada PNG transparente opcional ou itens declarativos de seta, forma, texto e desfoque.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Arquivo de imagem de origem, opcionalmente seguido por uma camada PNG transparente
+                settings:
+                  type: string
+                  description: |-
+                    String JSON com opções:
+                    - `annotations` (array, padrão []) - Itens declarativos de anotação (arrow, rect, ellipse, line, text, blur) com coordenadas, cor, strokeWidth, fontSize, opacidade e blurSigma
+                    - `format` (string, padrão "auto") - Um de: auto, png, jpeg, jpg, webp, avif, tiff
+                    - `quality` (inteiro 1-100, padrão 95) - Qualidade de compressão de saída para formatos com perda
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID do trabalho fornecido pelo cliente para acompanhar o progresso via SSE
+            example:
+              file:
+                - photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Imagem anotada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Entrada inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação necessária
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/meme-templates:
     get:
       operationId: listMemeTemplates
@@ -8415,6 +8486,285 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources:
+    get:
+      operationId: listRemoteSources
+      tags:
+        - Files
+      summary: Listar fontes remotas de entrada configuradas
+      description: Retorna as fontes de armazenamento remoto configuradas pelo operador disponíveis para navegação como entradas de ferramentas. Fontes WebDAV são incluídas sempre que configuradas; fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Fontes remotas de entrada configuradas
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sources
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - type
+                        - name
+                      properties:
+                        id:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        type:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        name:
+                          type: string
+              example:
+                sources:
+                  - id: webdav
+                    type: webdav
+                    name: Nextcloud / WebDAV
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/remote-sources/{sourceId}/browse:
+    get:
+      operationId: browseRemoteSource
+      tags:
+        - Files
+      summary: Navegar por uma pasta de fonte remota de entrada
+      description: Lista subpastas e arquivos diretos em um subcaminho relativo normalizado sob a raiz da fonte remota configurada. Fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Identificador da fonte remota configurada
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          description: Caminho relativo da pasta sob a raiz da fonte configurada
+          schema:
+            type: string
+            default: ''
+          example: Photos/2026
+        - name: limit
+          in: query
+          description: Máximo de itens retornados por página (1 a 500, padrão 200)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+          example: 200
+        - name: cursor
+          in: query
+          description: Cursor de paginação retornado por uma chamada anterior
+          schema:
+            type: string
+          example: '200'
+      responses:
+        '200':
+          description: Conteúdo da pasta
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sourceId
+                  - path
+                  - entries
+                  - nextCursor
+                properties:
+                  sourceId:
+                    type: string
+                    enum:
+                      - webdav
+                      - s3
+                  path:
+                    type: string
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - path
+                        - type
+                        - size
+                        - lastModified
+                        - contentType
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - directory
+                            - file
+                        size:
+                          type: integer
+                        lastModified:
+                          type:
+                            - string
+                            - 'null'
+                        contentType:
+                          type:
+                            - string
+                            - 'null'
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+              example:
+                sourceId: webdav
+                path: Photos/2026
+                entries:
+                  - name: Raw
+                    path: Photos/2026/Raw
+                    type: directory
+                    size: 0
+                    lastModified: '2026-10-15T09:00:00.000Z'
+                    contentType: null
+                  - name: holiday.jpg
+                    path: Photos/2026/holiday.jpg
+                    type: file
+                    size: 184320
+                    lastModified: '2026-10-15T10:30:00.000Z'
+                    contentType: image/jpeg
+                nextCursor: null
+        '400':
+          description: Caminho ou parâmetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ou recurso corporativo s3_storage ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Fonte remota ou pasta não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Falha na solicitação ao armazenamento remoto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources/{sourceId}/download:
+    get:
+      operationId: downloadRemoteSourceFile
+      tags:
+        - Files
+      summary: Transmitir um arquivo de uma fonte remota de entrada
+      description: Transmite um arquivo da fonte remota configurada como anexo, limitado a MAX_UPLOAD_SIZE_MB quando definido. Fontes S3 exigem o recurso corporativo s3_storage. Requer a permissão tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Identificador da fonte remota configurada
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          required: true
+          description: Caminho relativo do arquivo sob a raiz da fonte configurada
+          schema:
+            type: string
+          example: Photos/2026/holiday.jpg
+      responses:
+        '200':
+          description: Bytes do arquivo remoto
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '400':
+          description: Caminho de arquivo remoto inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação obrigatória
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Permissão tools:use ou recurso corporativo s3_storage ausente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Fonte remota ou arquivo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: O arquivo remoto excede MAX_UPLOAD_SIZE_MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Falha na solicitação ao armazenamento remoto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -8621,7 +8971,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: Quem chamou não tem files:own nem files:all
+          description: Quem chamou não tem files:own nem files:all, ou a biblioteca de arquivos está desativada nesta instância
           content:
             application/json:
               schema:
@@ -10388,7 +10738,7 @@ paths:
       description: |
         Retorna o status armazenado de um job sem manter uma conexão aberta. Consulte-o após uma resposta 202, ou use-o como alternativa quando o stream de progresso for interrompido.
 
-        `status` é um de `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` e `canceled` são estados finais. Um job cancelado ainda pode ter um `result` parcial (por exemplo, um ZIP dos arquivos que terminaram), então leia `result` sempre que ele estiver presente.
+        `status` é um de `queued`, `processing`, `completed`, `failed` ou `canceled`. `completed`, `failed` e `canceled` são estados finais. Um job cancelado ainda pode ter um `result` parcial (por exemplo, um ZIP dos arquivos que terminaram), então leia `result` sempre que ele estiver presente. Para um lote cancelado que empacotou arquivos concluídos, o stream de progresso é fechado com um frame terminal `completed` carregando esse ZIP parcial em `result`; portanto, leia `status` aqui, e não no stream, quando precisar diferenciar cancelamento de conclusão.
 
         O acesso segue o stream de progresso: o dono do job, um usuário com `files:all` ou um usuário com `features:manage` para um job de instalação de recurso. Qualquer outro chamador recebe 404.
       parameters:
@@ -10437,7 +10787,8 @@ paths:
       tags:
         - System
       summary: Progresso do job (SSE)
-      description: Stream de Server-Sent Events para acompanhar tarefas de longa duração. Envia frames de arquivo único, lote e heartbeat e fecha imediatamente após um evento terminal da tarefa.
+      description: |
+        Stream de Server-Sent Events para acompanhar tarefas de longa duração. Envia frames de arquivo único, lote e heartbeat e fecha imediatamente após um evento terminal da tarefa. Um lote cancelado que empacotou arquivos concluídos fecha o stream com um frame terminal `completed` carregando o ZIP parcial em `result`; confie na URL de download em `result` e consulte `GET /api/v1/jobs/{jobId}` em vez de ler o cancelamento a partir do `status` do stream.
       parameters:
         - name: jobId
           in: path
@@ -12032,8 +12383,11 @@ paths:
                   type: string
                   description: |
                     String JSON com as opções:
-                    - `startS` (número >= 0, padrão 0) - Tempo inicial em segundos
-                    - `endS` (número, obrigatório) - Tempo final em segundos (deve ser posterior a startS)
+                    - `mode` (string, padrão "range") - Um de: range, ends. "range" mantém startS até endS; "ends" remove cutStartS do início e cutEndS do fim, calculado em relação à duração detectada
+                    - `startS` (número >= 0, padrão 0) - Tempo inicial em segundos. Usado quando mode é "range"
+                    - `endS` (número, obrigatório quando mode é "range") - Tempo final em segundos (deve ser posterior a startS). Usado quando mode é "range"
+                    - `cutStartS` (número >= 0, padrão 0) - Segundos a cortar do início. Usado quando mode é "ends"
+                    - `cutEndS` (número >= 0, padrão 0) - Segundos a cortar do final. Usado quando mode é "ends"; pelo menos um entre cutStartS e cutEndS deve ser maior que 0
                     - `precise` (booleano, padrão false) - Recodificar todo o intervalo para obter quadros inicial e final exatos, em vez de copiar a partir do próximo keyframe
             example:
               file: photo.png
@@ -14101,8 +14455,11 @@ paths:
                   type: string
                   description: |
                     String JSON com as opções:
-                    - `startS` (número, mínimo 0, padrão 0) - Tempo inicial em segundos
-                    - `endS` (número, obrigatório) - Tempo final em segundos (deve ser posterior ao início)
+                    - `mode` (string, padrão "range") - Um de: range, ends. "range" mantém startS até endS; "ends" remove cutStartS do início e cutEndS do fim, calculado em relação à duração detectada
+                    - `startS` (número, mínimo 0, padrão 0) - Tempo inicial em segundos. Usado quando mode é "range"
+                    - `endS` (número, obrigatório quando mode é "range") - Tempo final em segundos (deve ser posterior ao início). Usado quando mode é "range"
+                    - `cutStartS` (número, mínimo 0, padrão 0) - Segundos a cortar do início. Usado quando mode é "ends"
+                    - `cutEndS` (número, mínimo 0, padrão 0) - Segundos a cortar do final. Usado quando mode é "ends"; pelo menos um entre cutStartS e cutEndS deve ser maior que 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18476,6 +18833,7 @@ paths:
                     - `subject` (string, opcional, máximo 500) - Assunto do documento
                     - `keywords` (string, opcional, máximo 500) - Palavras-chave do documento
                     - `stripAll` (booleano, opcional) - Remove todo o dicionário Info (datas, Creator, Producer, chaves personalizadas) e o fluxo XMP antes de gravar os campos acima. Remover o XMP quebra a conformidade com PDF/A.
+                    - `removeAttachments` (booleano, opcional) - Também remove arquivos incorporados do PDF. Requer stripAll como true.
             example:
               file: photo.png
               settings: '{}'
@@ -18567,7 +18925,7 @@ paths:
                     - `language` (string, padrão "auto") - Um de: auto, en, de, fr, es, zh, ja, ko, ar. Coreano e árabe não são suportados pelo fast nem pelo alias legado tesseract
                     - `pages` (string, padrão "all") - Seleção de páginas, por exemplo "all", "1-3", "1,3,5"
                     - `enhance` (booleano, opcional) - Melhorar o contraste local. O fast aplica diretamente; os níveis accurate mantêm a variante somente quando a pontuação calibrada melhora o resultado. Padrão true para Best e false para Fast/Balanced
-                    - `outputFormat` (string, padrão "text") - Um de: text, pdf. text retorna uma transcrição em texto simples; pdf retorna as páginas selecionadas como um PDF pesquisável com uma camada de texto invisível. pdf funciona apenas com quality fast; balanced e best retornam 400 FEATURE_INCOMPATIBLE. Defina quality como fast, porque sem quality um nível preciso pode ser selecionado
+                    - `outputFormat` (string, padrão "text") - Um de: text, pdf. text retorna uma transcrição em texto simples; pdf retorna as páginas selecionadas como um PDF pesquisável com uma camada de texto invisível. pdf funciona com todos os níveis de qualidade; balanced e best precisam de um pacote OCR preciso com suporte a camada de texto, e um pacote compilado antes desse suporte retorna 501 FEATURE_INCOMPATIBLE (ocr-pack-update-required)
                     - `engine` (string, obsoleto) - Alias de compatibilidade: tesseract vira fast; o valor legado paddleocr vira balanced, mas não carrega o PaddlePaddle
                 clientJobId:
                   type: string
@@ -18808,6 +19166,7 @@ paths:
                   description: |
                     String JSON com as opções:
                     - `pretty` (booleano, padrão true) - Formatar a saída JSON com indentação
+                    - `typed` (booleano, padrão false) - Converte células CSV numéricas, booleanas e vazias em números, booleanos e null JSON ao converter CSV para JSON. Números com zeros à esquerda, formas exponenciais e inteiros fora do intervalo seguro permanecem texto.
             example:
               file: photo.png
               settings: '{}'
@@ -30052,7 +30411,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Arquivo de entrada AIFF para MP3 (.aiff)
+                  description: Arquivo de entrada AIFF para MP3 (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30126,7 +30485,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Arquivo de entrada AIFF para WAV (.aiff)
+                  description: Arquivo de entrada AIFF para WAV (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30200,7 +30559,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Arquivo de entrada AIFF para FLAC (.aiff)
+                  description: Arquivo de entrada AIFF para FLAC (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30274,7 +30633,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Arquivo de entrada AIFF para OGG (.aiff)
+                  description: Arquivo de entrada AIFF para OGG (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30348,7 +30707,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Arquivo de entrada AIFF para M4A (.aiff)
+                  description: Arquivo de entrada AIFF para M4A (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -34670,6 +35029,14 @@ x-i18n:
       sourceHash: 7aa04984be62
       provenance: machine
       outputHash: 96ad3a461842
+    paths./api/v1/tools/image/annotate.post.summary:
+      sourceHash: bbd05ba3041f
+      provenance: human
+      outputHash: 7f5a5647596e
+    paths./api/v1/tools/image/annotate.post.description:
+      sourceHash: b4c07313e27a
+      provenance: human
+      outputHash: 483d34bf89cf
     paths./api/v1/meme-templates.get.summary:
       sourceHash: fd3392277306
       provenance: machine
@@ -35014,6 +35381,30 @@ x-i18n:
       sourceHash: 6ecb5b2cd703
       provenance: machine
       outputHash: 4cf9ed438fca
+    paths./api/v1/remote-sources.get.summary:
+      sourceHash: 6917400db2c3
+      provenance: machine
+      outputHash: 78556ef8f124
+    paths./api/v1/remote-sources.get.description:
+      sourceHash: 741308c26a63
+      provenance: machine
+      outputHash: 8b7fd4b8b4c7
+    paths./api/v1/remote-sources/{sourceId}/browse.get.summary:
+      sourceHash: 3c93ac62b1eb
+      provenance: machine
+      outputHash: 3692975965b8
+    paths./api/v1/remote-sources/{sourceId}/browse.get.description:
+      sourceHash: '115492398772'
+      provenance: machine
+      outputHash: cf28ab5896e5
+    paths./api/v1/remote-sources/{sourceId}/download.get.summary:
+      sourceHash: 5aa23a4d20b4
+      provenance: machine
+      outputHash: 23ae90714c40
+    paths./api/v1/remote-sources/{sourceId}/download.get.description:
+      sourceHash: c4e289476053
+      provenance: machine
+      outputHash: aed4a6ecabf8
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -35275,17 +35666,17 @@ x-i18n:
       provenance: machine
       outputHash: cb521b15fb16
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: f1ac1e25c899
+      outputHash: 8534aa8e6b5f
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: e9e36feeec9f
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: cfb5327a040b
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: faf823d71e2d
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -39674,6 +40065,30 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 856791dfa18c
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 26e163577fcf
+      provenance: human
+      outputHash: 48da3f8c3387
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 8d6956ef47e2
+      provenance: human
+      outputHash: 641a57a98b11
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: human
+      outputHash: f8b651195df1
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/200/description:
+      sourceHash: b2fcee11131d
+      provenance: human
+      outputHash: 75b422b9ab89
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: human
+      outputHash: 9b7b2f558bde
+    ptr:/paths/~1api~1v1~1tools~1image~1annotate/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: 6e87ce8a1e5f
     ptr:/paths/~1api~1v1~1meme-templates/get/responses/200/description:
       sourceHash: 47680e12ef60
       provenance: machine
@@ -40822,6 +41237,94 @@ x-i18n:
       sourceHash: 6ca1b618a9b9
       provenance: machine
       outputHash: 538e498b5c8f
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/200/description:
+      sourceHash: 21531fd5a181
+      provenance: machine
+      outputHash: 56d1b1b1beb4
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/403/description:
+      sourceHash: 645b7b301e44
+      provenance: machine
+      outputHash: 55401bff279e
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: b671bae4dfb2
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/1/description:
+      sourceHash: 6d9546d5215f
+      provenance: machine
+      outputHash: f68a9bea3f70
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/2/description:
+      sourceHash: 394489beeee6
+      provenance: machine
+      outputHash: d864b2c2f214
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/3/description:
+      sourceHash: a73e89ec27d5
+      provenance: machine
+      outputHash: 32a73a825ec9
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/200/description:
+      sourceHash: 62884cd84200
+      provenance: machine
+      outputHash: 2eebfb26f3c9
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/400/description:
+      sourceHash: 03fcbc439c6e
+      provenance: machine
+      outputHash: 31a06833ea45
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 1e7d87662b8c
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/404/description:
+      sourceHash: 3f8798951bff
+      provenance: machine
+      outputHash: fb503c455893
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 9648ec5c5712
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: b671bae4dfb2
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/1/description:
+      sourceHash: 2c58499742ef
+      provenance: machine
+      outputHash: 89f6714677ee
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/200/description:
+      sourceHash: c9d34f64b3a9
+      provenance: machine
+      outputHash: 3f08feb5200f
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/400/description:
+      sourceHash: 75ee241418db
+      provenance: machine
+      outputHash: 635f058b01ad
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 030feef52e68
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 1e7d87662b8c
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/404/description:
+      sourceHash: 3de69518fbfa
+      provenance: machine
+      outputHash: ab8b40d7d00e
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/413/description:
+      sourceHash: bd6d37490028
+      provenance: machine
+      outputHash: a6bb33341eb1
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 9648ec5c5712
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine
@@ -40907,9 +41410,9 @@ x-i18n:
       provenance: machine
       outputHash: 6e87ce8a1e5f
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: bfb39960b2e1
+      outputHash: ad0283564161
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -41983,9 +42486,9 @@ x-i18n:
       provenance: machine
       outputHash: a54c5b12f15a
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 27a199067812
+      outputHash: 44b32efe2f6e
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42663,9 +43166,9 @@ x-i18n:
       provenance: machine
       outputHash: 29f339cef274
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 5f1cb4b1708e
+      outputHash: '3405850410e4'
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44143,9 +44646,9 @@ x-i18n:
       provenance: machine
       outputHash: dafe50d91670
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: 37fecbf43eec
+      outputHash: 99f1c75048ab
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44183,9 +44686,9 @@ x-i18n:
       provenance: machine
       outputHash: dafe50d91670
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 7306bbe22b2d
+      sourceHash: 2185d498e76a
       provenance: machine
-      outputHash: 344de69469cf
+      outputHash: d6808c464b10
     ptr:/paths/~1api~1v1~1tools~1pdf~1ocr-pdf/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
       sourceHash: 9e6b02fdac57
       provenance: machine
@@ -44271,9 +44774,9 @@ x-i18n:
       provenance: machine
       outputHash: 5e5070693fff
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: 73d34ab4c5e5
+      outputHash: 563a6a8bdf50
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48371,9 +48874,9 @@ x-i18n:
       provenance: machine
       outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 16993e7d9701
+      outputHash: bb5b35fee0f1
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48399,9 +48902,9 @@ x-i18n:
       provenance: machine
       outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 9eb07c3c4600
+      outputHash: b289888b35a6
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48427,9 +48930,9 @@ x-i18n:
       provenance: machine
       outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: 9683af2cabe4
+      outputHash: 73567ed70943
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48455,9 +48958,9 @@ x-i18n:
       provenance: machine
       outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 8b87341add80
+      outputHash: 7cc660609162
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48483,9 +48986,9 @@ x-i18n:
       provenance: machine
       outputHash: 856791dfa18c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: 5cb17e6d8efb
+      outputHash: 13d9f20fe585
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine

@@ -2,7 +2,7 @@
 description: "Referência do motor de IA com todas as ferramentas de ML locais. Remoção de fundo, ampliação, OCR, detecção de rostos, restauração de fotos e muito mais."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 5a22d22c024b
+i18n_output_hash: 3514246ef717
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Cada chamada retorna `202` com um `jobId` e um sinalizador `queued`: `false` par
 
 Duas coisas para esperar. O pacote `ocr` executa uma pré-verificação de compatibilidade com o host e recusa hosts abaixo do mínimo assinado, então ele pode falhar enquanto os outros sete têm sucesso (veja [Instalação precisa do tempo de execução do OCR](#accurate-ocr-runtime-installation)). E `POST /api/v1/admin/features/reset` retorna `409` enquanto qualquer instalação estiver em andamento, então uma execução em curso precisa terminar ou o contêiner precisa ser reiniciado antes que o ambiente possa ser apagado.
 
-`AI_PRELOAD_BUNDLES` no contêiner do app enfileira as mesmas instalações na inicialização, e `snapotter-features preload --bundles all` as executa uma vez em um contêiner em execução, ambos sem chave de administrador (veja [Ferramentas de IA](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` no contêiner do app enfileira as mesmas instalações na inicialização, e `snapotter-features preload --bundles all` as executa uma vez em um contêiner em execução, ambos sem chave de administrador (veja [Ferramentas de IA](/pt-BR/guide/configuration#ai-tools)).
 
 ### Instalação precisa do tempo de execução do OCR {#accurate-ocr-runtime-installation}
 

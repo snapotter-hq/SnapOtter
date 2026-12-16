@@ -126,12 +126,15 @@ describe("i18n untranslated values", () => {
   // #6066: the Video and Audio tabs both headed groups "Edit", "Convert",
   // "Effects & Compose" and "Metadata", and the PDF tab reused "Convert". A
   // heading has to mean one thing across tabs, so each modality names itself.
-  it("keeps video, audio and document category labels distinct in every locale", async () => {
+  // #6242: "optimization" (Image) and "pdf-optimize" (PDF) also collapsed onto
+  // the same label in nine locales.
+  it("keeps video, audio, image and document category labels distinct in every locale", async () => {
     const groups = [
       ["video-edit", "audio-edit"],
       ["video-effects", "audio-effects"],
       ["video-metadata", "audio-metadata"],
       ["video-convert", "audio-convert", "doc-convert"],
+      ["optimization", "pdf-optimize"],
     ] as const;
 
     for (const locale of SUPPORTED_LOCALES) {

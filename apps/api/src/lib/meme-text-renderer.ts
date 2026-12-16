@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import opentype from "opentype.js";
+import { API_STATIC_DIR } from "./api-paths.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -35,7 +36,7 @@ export interface MemeTextOptions {
 // Font loading & caching
 // ---------------------------------------------------------------------------
 
-const FONT_DIR = join(import.meta.dirname, "../../static/fonts");
+const FONT_DIR = join(API_STATIC_DIR, "fonts");
 
 const FONT_MAP: Record<string, string> = {
   anton: "Anton-Regular.ttf",

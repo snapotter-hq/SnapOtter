@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 5cc37270bf0d
+i18n_output_hash: 3e276db2bf54
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File o il ripristino di un file eliminato supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
+
+## Origini remote {#remote-source-codes}
+
+Le route `/api/v1/remote-sources` sfogliano un archivio Nextcloud, WebDAV o S3 configurato da un amministratore e ne scaricano un file. Un file oltre `MAX_UPLOAD_SIZE_MB` restituisce `PAYLOAD_TOO_LARGE` con stato 413. Sfogliare un'origine S3 su un'istanza senza la funzione di licenza `s3_storage` restituisce `ENTERPRISE_REQUIRED`.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Il percorso non è un semplice percorso relativo sotto l'origine, ad esempio perché contiene `..`, una barra rovesciata o un carattere di controllo, oppure indica un file dove era attesa una cartella. Anche il cursore di paginazione può essere malformato. | Invia un percorso preso da una risposta di esplorazione, senza modificarlo. |
+| `REMOTE_NOT_FOUND` | 404 | L'origine non è configurata su questa istanza, oppure la cartella o il file non esiste. | Elenca di nuovo le origini, poi sfoglia di nuovo fino al file. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | L'archivio remoto ha rifiutato la richiesta, respinto le credenziali configurate, reindirizzato fuori dalla cartella configurata o inviato un elenco che il server non riesce a leggere. | Riprova. Se continua a fallire, un amministratore controlla l'URL dell'origine e le credenziali nell'ambiente del server. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | L'archivio remoto non ha risposto in tempo. | Riprova dopo una breve attesa. |
 
 ## Archiviazione {#storage-codes}
 

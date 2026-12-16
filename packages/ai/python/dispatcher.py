@@ -451,6 +451,7 @@ def _cleanup_after_request():
 
 
 def main():
+    os.environ[session_cache.DISPATCHER_ENV] = "1"
     # Signal readiness with GPU status
     gpu = False
     gpu_frameworks = {"torch": False, "onnx": False, "ctranslate2": False}

@@ -981,6 +981,11 @@ export const fr: TranslationKeys = {
       name: "Générateur de Mème",
       description: "Créer des mèmes avec des modèles et du texte personnalisé",
     },
+    annotate: {
+      name: "Annoter une image",
+      description:
+        "Dessinez des flèches, formes, textes, surlignages et floutez les zones sensibles",
+    },
     info: {
       name: "Info image",
       description: "Consultez toutes les métadonnées et propriétés de l'image",
@@ -3497,6 +3502,45 @@ export const fr: TranslationKeys = {
       extractBatch: "Extraire de {count} pages",
       extracting: "Recherche des photos...",
     },
+    annotate: {
+      canvasToolbarLabel: "Outils d'annotation",
+      arrow: "Flèche",
+      rect: "Rectangle",
+      ellipse: "Cercle",
+      line: "Ligne",
+      text: "Texte",
+      draw: "Dessiner",
+      highlight: "Surligner",
+      blur: "Flouter",
+      select: "Sélectionner",
+      undo: "Annuler",
+      redo: "Rétablir",
+      deleteSelected: "Supprimer la sélection",
+      clearAll: "Tout effacer",
+      fitToScreen: "Ajuster à la vue",
+      color: "Couleur",
+      customColor: "Couleur personnalisée",
+      fill: "Remplissage",
+      fillOutline: "Contour",
+      fillTint: "Teinte",
+      fillSolid: "Plein",
+      strokeWidth: "Épaisseur du trait",
+      fontSize: "Taille de police",
+      blurSize: "Taille du flou",
+      blurStrength: "Intensité du flou",
+      outputFormat: "Format de sortie",
+      originalFormat: "Comme l'original",
+      quality: "Qualité",
+      submit: "Appliquer les annotations",
+      submitDisabledReason: "Dessinez au moins une annotation sur l'image",
+      progressLabel: "Application des annotations",
+      shortcutsHint:
+        "Glissez pour dessiner. Maintenez Maj pour des lignes droites ou des cercles. Cliquez avec Texte pour saisir.",
+      captureEmptyError:
+        "Impossible de capturer le calque d'annotations. Réessayez avec une image plus petite.",
+      captureTaintedError:
+        "L'hôte de l'image bloque l'accès inter-origines. Importez de nouveau le fichier.",
+    },
     border: {
       blur: "Flou",
       opacity: "Opacité",
@@ -5039,6 +5083,7 @@ export const fr: TranslationKeys = {
     applyAndDownload: "Appliquer et télécharger",
     andMore: "et {count} de plus",
     importFromFiles: "Importer depuis Fichiers",
+    importFromRemote: "Depuis un stockage distant",
     installedReady: "{tool} est prêt. Déposez un fichier pour commencer.",
     saveToFiles: "Enregistrer dans Fichiers",
     savedToFiles: "Enregistré dans Fichiers",
@@ -5438,6 +5483,7 @@ export const fr: TranslationKeys = {
       text: {
         systemFonts: "Polices système",
         appFonts: "Polices de l'application",
+        textContent: "Contenu du texte",
         fontSize: "Taille de police",
         bold: "Gras",
         italic: "Italique",
@@ -6611,6 +6657,7 @@ export const fr: TranslationKeys = {
     loadFailed: "Impossible de charger vos fichiers.",
     selectFilePrompt: "Sélectionnez un fichier pour voir les détails",
     openFile: "Ouvrir le fichier",
+    openInEditor: "Ouvrir dans l'éditeur",
     selectFile: "Sélectionner le fichier",
     openInPipeline: "Ouvrir dans le pipeline",
     dropFilesHere: "Déposez les fichiers ici",
@@ -6625,14 +6672,18 @@ export const fr: TranslationKeys = {
     delete: "Supprimer",
     pipeline: "Pipeline",
     download: "Télécharger",
-    deletedCount: "{count} fichiers supprimés",
-    deletedCountSingular: "{count} fichier supprimé",
+    deletedCount: {
+      one: "{count} fichier supprimé",
+      other: "{count} fichiers supprimés",
+    },
     restoreFailed:
       "Impossible de restaurer les fichiers. Ils ont peut-être déjà été supprimés définitivement.",
     downloadFailed: "Impossible de télécharger les fichiers sélectionnés.",
     details: {
       previewFailedRetry: "Échec de la génération de l'aperçu. Réessayez.",
       loadFailed: "Impossible de charger ce fichier.",
+      openInEditorFailed:
+        "Impossible d'ouvrir le fichier dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
     },
   },
   dropzone: {
@@ -7080,7 +7131,6 @@ export const fr: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Outils",
     mobileNavAutomate: "Automatiser",
-    mobileNavEditor: "Éditeur",
     mobileNavFiles: "Fichiers",
     mobileNavSettings: "Paramètres",
     topNav: {
@@ -7263,6 +7313,22 @@ export const fr: TranslationKeys = {
       importing: "Importation...",
       importCount: "Importer ({count})",
       import: "Importer",
+      importFailed: "Impossible d'importer {failed} fichiers sur {total}.",
+    },
+    remoteSources: {
+      title: "Importer depuis un stockage distant",
+      source: "Source",
+      root: "Accueil",
+      breadcrumb: "Chemin du dossier",
+      close: "Fermer",
+      loading: "Chargement...",
+      loadFailed: "Impossible de charger ce dossier.",
+      empty: "Ce dossier ne contient aucun fichier que cet outil peut ouvrir.",
+      loadMore: "Charger plus",
+      openFolder: "Ouvrir le dossier {name}",
+      importing: "Importation...",
+      import: "Importer",
+      importCount: "Importer ({count})",
       importFailed: "Impossible d'importer {failed} fichiers sur {total}.",
     },
     metadataGrid: {

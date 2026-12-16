@@ -279,6 +279,34 @@ const OFF_THE_REFERENCE_PAGES = new Map([
     "library orphan sweep grace period; documented in .env.example",
   ],
   ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
+  [
+    "AI_REMOTE_URL",
+    "remote AI sidecar URL; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_TOKEN",
+    "remote AI sidecar shared secret; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_CONNECT_TIMEOUT_MS",
+    "remote AI sidecar connect/wake timeout; documented in .env.example until the worker image ships",
+  ],
+  [
+    "AI_REMOTE_FALLBACK",
+    "remote AI sidecar fallback mode; documented in .env.example until the worker image ships",
+  ],
+  ["WEBDAV_SOURCE_URL", "remote input WebDAV base URL; documented in .env.example"],
+  ["WEBDAV_SOURCE_USERNAME", "remote input WebDAV username; documented in .env.example"],
+  ["WEBDAV_SOURCE_PASSWORD", "remote input WebDAV password; documented in .env.example"],
+  ["WEBDAV_SOURCE_NAME", "remote input WebDAV display label; documented in .env.example"],
+  ["S3_SOURCE_BUCKET", "remote input S3 bucket; documented in .env.example"],
+  ["S3_SOURCE_REGION", "remote input S3 region; documented in .env.example"],
+  ["S3_SOURCE_ENDPOINT", "remote input S3 endpoint; documented in .env.example"],
+  ["S3_SOURCE_ACCESS_KEY_ID", "remote input S3 access key id; documented in .env.example"],
+  ["S3_SOURCE_SECRET_ACCESS_KEY", "remote input S3 secret access key; documented in .env.example"],
+  ["S3_SOURCE_FORCE_PATH_STYLE", "remote input S3 path-style toggle; documented in .env.example"],
+  ["S3_SOURCE_PREFIX", "remote input S3 key prefix; documented in .env.example"],
+  ["S3_SOURCE_NAME", "remote input S3 display label; documented in .env.example"],
 ]);
 
 describe("schema coverage", () => {

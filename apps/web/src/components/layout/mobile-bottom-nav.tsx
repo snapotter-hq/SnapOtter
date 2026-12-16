@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useSignInDialogStore } from "@/stores/sign-in-dialog-store";
-import { ImageEditIcon } from "../common/image-edit-icon";
 
 interface MobileBottomNavProps {
   onSettingsClick?: () => void;
@@ -24,9 +23,9 @@ export function MobileBottomNav({ onSettingsClick }: MobileBottomNavProps) {
       className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-sm border-t border-border flex items-center justify-around px-2 py-2"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
+      {/* The image editor is desktop-only and shows a fallback notice on mobile (#6309). */}
       <MobileNavItem icon={LayoutGrid} label={t.appLayout.mobileNavTools} href="/" />
       <MobileNavItem icon={Workflow} label={t.appLayout.mobileNavAutomate} href="/automate" />
-      <MobileNavItem icon={ImageEditIcon} label={t.appLayout.mobileNavEditor} href="/editor" />
       {libraryEnabled && (
         <MobileNavItem icon={FolderOpen} label={t.appLayout.mobileNavFiles} href="/files" />
       )}

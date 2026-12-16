@@ -2,7 +2,15 @@ import os from "node:os";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 import { BaseSequencer } from "vitest/node";
-import { compareHeaviestFirst, partitionByCost } from "./tests/helpers/shard-partition.js";
+import {
+  type CostProfile,
+  compareHeaviestFirst,
+  partitionByCost,
+} from "./tests/helpers/shard-partition.js";
+
+// The docker test-unit container measures its own per-file costs (compose sets
+// VITEST_COST_PROFILE=docker); host CI keeps the host table.
+const costProfile: CostProfile = process.env.VITEST_COST_PROFILE === "docker" ? "docker" : "host";
 
 // Resolve api-workspace packages that pnpm only exposes under apps/api/node_modules.
 const apiNodeModules = path.resolve(__dirname, "apps/api/node_modules");
@@ -27,7 +35,7 @@ const landingNodeModules = path.resolve(__dirname, "apps/landing/node_modules");
 class CostAwareSequencer extends BaseSequencer {
   async sort(specs: Parameters<BaseSequencer["sort"]>[0]) {
     if (!this.ctx.config.shard) return super.sort(specs);
-    return [...specs].sort((a, b) => compareHeaviestFirst(a.moduleId, b.moduleId));
+    return [...specs].sort((a, b) => compareHeaviestFirst(a.moduleId, b.moduleId, costProfile));
   }
 
   async shard(specs: Parameters<BaseSequencer["shard"]>[0]) {
@@ -36,7 +44,7 @@ class CostAwareSequencer extends BaseSequencer {
 
     const { index, count } = shardConfig;
     const byModuleId = new Map(specs.map((spec) => [spec.moduleId, spec]));
-    const bin = partitionByCost([...byModuleId.keys()], count)[index - 1] ?? [];
+    const bin = partitionByCost([...byModuleId.keys()], count, costProfile)[index - 1] ?? [];
 
     return bin.map((moduleId) => byModuleId.get(moduleId)).filter((spec) => spec !== undefined);
   }

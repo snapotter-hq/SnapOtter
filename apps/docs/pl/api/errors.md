@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: c8beb640334f
+i18n_output_hash: 1dc0abe3127b
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików lub przywrócenie usuniętego pliku przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
 | `INVALID_STORED_NAME` | 400 | Serwer odrzucił zapisaną nazwę pliku. | Wgrać plik ponownie. |
+
+## Zdalne źródła {#remote-source-codes}
+
+Trasy `/api/v1/remote-sources` przeglądają magazyn Nextcloud, WebDAV lub S3 skonfigurowany przez administratora i pobierają z niego plik. Plik większy niż `MAX_UPLOAD_SIZE_MB` zwraca `PAYLOAD_TOO_LARGE` ze statusem 413. Przeglądanie źródła S3 w instancji bez funkcji licencji `s3_storage` zwraca `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Ścieżka nie jest zwykłą ścieżką względną w obrębie źródła, na przykład zawiera `..`, ukośnik odwrotny lub znak sterujący albo wskazuje plik tam, gdzie oczekiwano folderu. Niepoprawny może być też kursor paginacji. | Wyślij ścieżkę z odpowiedzi przeglądania, bez zmian. |
+| `REMOTE_NOT_FOUND` | 404 | Źródło nie jest skonfigurowane w tej instancji albo folder lub plik w nim nie istnieje. | Wyświetl źródła ponownie, a potem znów przejdź do pliku. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Zdalny magazyn odrzucił żądanie, odrzucił skonfigurowane dane logowania, przekierował poza skonfigurowany folder albo wysłał listing, którego serwer nie potrafi odczytać. | Spróbuj ponownie. Jeśli błąd się powtarza, administrator sprawdza adres URL źródła i dane logowania w środowisku serwera. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Zdalny magazyn nie odpowiedział na czas. | Spróbuj ponownie po krótkiej chwili. |
 
 ## Pamięć masowa {#storage-codes}
 

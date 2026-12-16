@@ -74,6 +74,18 @@ const HEAVY_TARGETS = [
       },
     ],
   },
+  {
+    name: "qrcode (via qr-generate)",
+    routeModule: "../../../apps/api/src/routes/tools/qr-generate.js",
+    registerFn: "registerQrGenerate",
+    packages: [{ specifier: "qrcode", resolved: resolveApiPackage("qrcode") }],
+  },
+  {
+    name: "postal-mime (via merge-text)",
+    routeModule: "../../../apps/api/src/routes/tools/merge-text.js",
+    registerFn: "registerMergeText",
+    packages: [{ specifier: "postal-mime", resolved: resolveApiPackage("postal-mime") }],
+  },
 ] as const;
 
 const mockedIds: string[] = [];

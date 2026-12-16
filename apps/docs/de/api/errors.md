@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: ba7382a46edf
+i18n_output_hash: b475ed4beb2d
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien oder das Wiederherstellen einer gelöschten Datei würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
 | `INVALID_STORED_NAME` | 400 | Der Server hat einen gespeicherten Dateinamen abgelehnt. | Laden Sie die Datei erneut hoch. |
+
+## Remote-Quellen {#remote-source-codes}
+
+Die Routen unter `/api/v1/remote-sources` durchsuchen einen Nextcloud-, WebDAV- oder S3-Speicher, den eine Administratorin oder ein Administrator eingerichtet hat, und laden daraus eine Datei. Eine Datei über `MAX_UPLOAD_SIZE_MB` liefert `PAYLOAD_TOO_LARGE` mit Status 413. Das Durchsuchen einer S3-Quelle auf einer Instanz ohne die Lizenzfunktion `s3_storage` liefert `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Der Pfad ist kein einfacher relativer Pfad unterhalb der Quelle, etwa weil er `..`, einen Backslash oder ein Steuerzeichen enthält oder eine Datei nennt, wo ein Ordner erwartet wurde. Auch der Paginierungs-Cursor kann fehlerhaft sein. | Senden Sie einen Pfad aus einer Browse-Antwort, ohne ihn zu ändern. |
+| `REMOTE_NOT_FOUND` | 404 | Die Quelle ist auf dieser Instanz nicht konfiguriert, oder der Ordner bzw. die Datei existiert dort nicht. | Listen Sie die Quellen erneut auf und navigieren Sie dann erneut zur Datei. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Der Remote-Speicher hat die Anfrage abgelehnt, die konfigurierten Zugangsdaten zurückgewiesen, außerhalb des konfigurierten Ordners umgeleitet oder eine Auflistung gesendet, die der Server nicht lesen kann. | Versuchen Sie es erneut. Schlägt es weiter fehl, prüft eine Administratorin oder ein Administrator die Quell-URL und die Zugangsdaten in der Serverumgebung. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Der Remote-Speicher hat nicht rechtzeitig geantwortet. | Versuchen Sie es nach kurzer Wartezeit erneut. |
 
 ## Storage {#storage-codes}
 

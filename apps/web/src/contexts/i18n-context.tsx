@@ -153,9 +153,12 @@ function resolveEffectiveLocale(requested: string, translations: TranslationKeys
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState(() => detectLocale());
-  const [translations, setTranslations] = useState<TranslationKeys>(en);
+  const [loaded, setLoaded] = useState<{ locale: string; t: TranslationKeys }>({
+    locale: "en",
+    t: en,
+  });
   const hasExplicitChoiceRef = useRef(false);
-  const effectiveLocale = resolveEffectiveLocale(locale, translations);
+  const effectiveLocale = loaded.locale;
   const dir = getDir(effectiveLocale);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: instance default only checked once on initial mount
@@ -182,12 +185,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     loadLocale(locale).then((t) => {
       if (cancelled) return;
-      setTranslations(t);
+      const effective = resolveEffectiveLocale(locale, t);
+      setLoaded({ locale: effective, t });
       // Tag Sentry with the active locale so locale-specific i18n/interpolation
       // crashes are identifiable as such. When a chunk load fails and falls back
       // to English, tag as "en" so Sentry reflects what the user actually sees.
       import("@/lib/analytics")
-        .then(({ setSentryTag }) => setSentryTag("locale", resolveEffectiveLocale(locale, t)))
+        .then(({ setSentryTag }) => setSentryTag("locale", effective))
         .catch((error) => {
           // The locale still works; the tag is only diagnostics. Say why it's
           // missing rather than swallowing the failure (#4044).
@@ -200,8 +204,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, [locale]);
 
   useEffect(() => {
-    setCurrentTranslations(translations);
-  }, [translations]);
+    setCurrentTranslations(loaded.t, loaded.locale);
+  }, [loaded]);
 
   useEffect(() => {
     document.documentElement.lang = effectiveLocale;
@@ -222,7 +226,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   return (
     <I18nContext.Provider
       value={{
-        t: translations,
+        t: loaded.t,
         locale,
         dir,
         setLocale,
