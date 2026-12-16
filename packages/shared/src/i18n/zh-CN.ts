@@ -6158,6 +6158,7 @@ export const zhCN: TranslationKeys = {
     loadFailed: "无法加载您的文件。",
     selectFilePrompt: "选择文件查看详情",
     openFile: "打开文件",
+    openInEditor: "在编辑器中打开",
     selectFile: "选择文件",
     openInPipeline: "在流水线中打开",
     dropFilesHere: "将文件拖放到此处",
@@ -6179,6 +6180,7 @@ export const zhCN: TranslationKeys = {
     details: {
       previewFailedRetry: "预览生成失败。请重试。",
       loadFailed: "无法加载此文件。",
+      openInEditorFailed: "无法在编辑器中打开文件。请尝试下载后手动打开。",
     },
   },
   dropzone: {

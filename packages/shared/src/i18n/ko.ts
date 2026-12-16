@@ -6463,6 +6463,7 @@ export const ko: TranslationKeys = {
     loadFailed: "파일을 불러오지 못했습니다.",
     selectFilePrompt: "파일을 선택하여 상세 정보를 확인하세요",
     openFile: "파일 열기",
+    openInEditor: "에디터에서 열기",
     selectFile: "파일 선택",
     openInPipeline: "파이프라인에서 열기",
     dropFilesHere: "여기에 파일을 놓으세요",
@@ -6484,6 +6485,7 @@ export const ko: TranslationKeys = {
     details: {
       previewFailedRetry: "미리보기 생성에 실패했습니다. 다시 시도하세요.",
       loadFailed: "이 파일을 불러오지 못했습니다.",
+      openInEditorFailed: "에디터에서 파일을 열 수 없습니다. 다운로드한 뒤 직접 열어 보세요.",
     },
   },
   dropzone: {

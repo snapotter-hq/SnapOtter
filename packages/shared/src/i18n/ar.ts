@@ -6587,6 +6587,7 @@ export const ar: TranslationKeys = {
     loadFailed: "تعذّر تحميل ملفاتك.",
     selectFilePrompt: "اختر ملفًا لعرض التفاصيل",
     openFile: "فتح الملف",
+    openInEditor: "فتح في المحرر",
     selectFile: "اختيار الملف",
     openInPipeline: "فتح في المسار",
     dropFilesHere: "أسقط الملفات هنا",
@@ -6608,6 +6609,7 @@ export const ar: TranslationKeys = {
     details: {
       previewFailedRetry: "فشل إنشاء المعاينة. حاول مرة أخرى.",
       loadFailed: "تعذّر تحميل هذا الملف.",
+      openInEditorFailed: "تعذّر فتح الملف في المحرر. حاول تنزيله وفتحه يدويًا.",
     },
   },
   dropzone: {

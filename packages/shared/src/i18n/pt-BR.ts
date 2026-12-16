@@ -6584,6 +6584,7 @@ export const ptBR: TranslationKeys = {
     loadFailed: "Não foi possível carregar seus arquivos.",
     selectFilePrompt: "Selecione um arquivo para ver os detalhes",
     openFile: "Abrir arquivo",
+    openInEditor: "Abrir no editor",
     selectFile: "Selecionar arquivo",
     openInPipeline: "Abrir no Pipeline",
     dropFilesHere: "Solte os arquivos aqui",
@@ -6605,6 +6606,8 @@ export const ptBR: TranslationKeys = {
     details: {
       previewFailedRetry: "Falha ao gerar a pré-visualização. Tente novamente.",
       loadFailed: "Não foi possível carregar este arquivo.",
+      openInEditorFailed:
+        "Não foi possível abrir o arquivo no editor. Tente baixá-lo e abri-lo manualmente.",
     },
   },
   dropzone: {

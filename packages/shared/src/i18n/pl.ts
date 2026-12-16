@@ -6626,6 +6626,7 @@ export const pl: TranslationKeys = {
     loadFailed: "Nie udało się wczytać Twoich plików.",
     selectFilePrompt: "Wybierz plik, aby zobaczyć szczegóły",
     openFile: "Otwórz plik",
+    openInEditor: "Otwórz w edytorze",
     selectFile: "Wybierz plik",
     openInPipeline: "Otwórz w potoku",
     dropFilesHere: "Upuść pliki tutaj",
@@ -6647,6 +6648,8 @@ export const pl: TranslationKeys = {
     details: {
       previewFailedRetry: "Generowanie podglądu nie powiodło się. Spróbuj ponownie.",
       loadFailed: "Nie udało się wczytać tego pliku.",
+      openInEditorFailed:
+        "Nie udało się otworzyć pliku w edytorze. Pobierz plik i otwórz go ręcznie.",
     },
   },
   dropzone: {
