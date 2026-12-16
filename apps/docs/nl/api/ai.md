@@ -2,7 +2,7 @@
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: c3334f39f9c8
+i18n_output_hash: 5b56fbef8409
 i18n_hash_version: 2
 ---
 
@@ -106,7 +106,7 @@ Elke aanroep geeft `202` terug met een `jobId` en een `queued`-vlag: `false` voo
 
 Twee dingen die je kunt verwachten. De `ocr`-bundel voert een preflight op hostcompatibiliteit uit en weigert hosts onder het ondertekende minimum, dus hij kan mislukken terwijl de andere zeven slagen (zie [Nauwkeurige OCR runtime-installatie](#accurate-ocr-runtime-installation)). En `POST /api/v1/admin/features/reset` geeft `409` terug zolang er een installatie loopt, dus een run die al bezig is moet eerst klaar zijn, of de container moet opnieuw worden gestart voordat de omgeving kan worden gewist.
 
-`AI_PRELOAD_BUNDLES` op de app-container zet dezelfde installaties bij het opstarten in de wachtrij, en `snapotter-features preload --bundles all` voert ze eenmalig uit in een draaiende container, beide zonder beheerderssleutel (zie [AI-tools](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` op de app-container zet dezelfde installaties bij het opstarten in de wachtrij, en `snapotter-features preload --bundles all` voert ze eenmalig uit in een draaiende container, beide zonder beheerderssleutel (zie [AI-tools](/nl/guide/configuration#ai-tools)).
 
 ### Nauwkeurige OCR runtime-installatie {#accurate-ocr-runtime-installation}
 

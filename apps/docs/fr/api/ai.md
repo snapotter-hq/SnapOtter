@@ -2,7 +2,7 @@
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
 i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 9cb57ffce342
+i18n_output_hash: 54bbc2f009e3
 i18n_hash_version: 2
 ---
 
@@ -107,7 +107,7 @@ Chaque appel renvoie `202` avec un `jobId` et un indicateur `queued` : `false` p
 
 Deux choses à prévoir. Le bundle `ocr` exécute une vérification préalable de compatibilité avec l'hôte et refuse les hôtes en dessous de son minimum signé, si bien qu'il peut échouer alors que les sept autres réussissent (voir [Installation précise du runtime OCR](#accurate-ocr-runtime-installation)). Et `POST /api/v1/admin/features/reset` renvoie `409` tant qu'une installation est en cours : une exécution partielle doit donc aller au bout, ou le conteneur doit être redémarré, avant que l'environnement puisse être effacé.
 
-`AI_PRELOAD_BUNDLES` sur le conteneur de l'application met les mêmes installations en file au démarrage, et `snapotter-features preload --bundles all` les exécute une fois dans un conteneur en marche, sans clé d'administrateur dans les deux cas (voir [Outils d'IA](/guide/configuration#ai-tools)).
+`AI_PRELOAD_BUNDLES` sur le conteneur de l'application met les mêmes installations en file au démarrage, et `snapotter-features preload --bundles all` les exécute une fois dans un conteneur en marche, sans clé d'administrateur dans les deux cas (voir [Outils d'IA](/fr/guide/configuration#ai-tools)).
 
 ### Installation précise du runtime OCR {#accurate-ocr-runtime-installation}
 
