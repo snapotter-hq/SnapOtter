@@ -58,6 +58,10 @@ fi
 # aligned with the tag and immutable artifact names created by this release.
 node "$ROOT/scripts/sync-published-docs-version.mjs" "$VERSION"
 
+# Keep the Docker Hub overview banner and tag table aligned with the tagged
+# release commit before tagging (dockerhub-description.yml syncs from the tag).
+node "$ROOT/scripts/sync-dockerhub-version.mjs" "$VERSION"
+
 # Archive optional custom notes under their immutable release version before the
 # semantic-release git plugin commits and tags them. This makes a tag-only retry
 # able to reconstruct the exact draft body and published docs changelog.
