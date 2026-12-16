@@ -6611,8 +6611,10 @@ export const nl: TranslationKeys = {
     delete: "Verwijderen",
     pipeline: "Pipeline",
     download: "Downloaden",
-    deletedCount: "{count} bestanden verwijderd",
-    deletedCountSingular: "{count} bestand verwijderd",
+    deletedCount: {
+      one: "{count} bestand verwijderd",
+      other: "{count} bestanden verwijderd",
+    },
     restoreFailed: "De bestanden konden niet worden hersteld. Mogelijk zijn ze al verwijderd.",
     downloadFailed: "De geselecteerde bestanden downloaden mislukt.",
     details: {

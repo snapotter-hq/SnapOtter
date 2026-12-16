@@ -6602,8 +6602,14 @@ export const ar: TranslationKeys = {
     delete: "حذف",
     pipeline: "سلسلة المعالجة",
     download: "تنزيل",
-    deletedCount: "تم حذف {count} ملفات",
-    deletedCountSingular: "تم حذف {count} ملف",
+    deletedCount: {
+      zero: "لم يتم حذف أي ملفات",
+      one: "تم حذف {count} ملف",
+      two: "تم حذف ملفين",
+      few: "تم حذف {count} ملفات",
+      many: "تم حذف {count} ملفًا",
+      other: "تم حذف {count} ملف",
+    },
     restoreFailed: "تعذّرت استعادة الملفات. ربما حُذفت نهائيًا.",
     downloadFailed: "تعذّر تنزيل الملفات المحددة.",
     details: {

@@ -6595,8 +6595,10 @@ export const es: TranslationKeys = {
     delete: "Eliminar",
     pipeline: "Pipeline",
     download: "Descargar",
-    deletedCount: "{count} archivos eliminados",
-    deletedCountSingular: "{count} archivo eliminado",
+    deletedCount: {
+      one: "{count} archivo eliminado",
+      other: "{count} archivos eliminados",
+    },
     restoreFailed: "No se pudieron restaurar los archivos. Es posible que ya se hayan eliminado.",
     downloadFailed: "No se pudieron descargar los archivos seleccionados.",
     details: {

@@ -6582,8 +6582,10 @@ export const id: TranslationKeys = {
     delete: "Hapus",
     pipeline: "Pipeline",
     download: "Unduh",
-    deletedCount: "{count} file dihapus",
-    deletedCountSingular: "{count} file dihapus",
+    deletedCount: {
+      one: "{count} file dihapus",
+      other: "{count} file dihapus",
+    },
     restoreFailed: "Tidak dapat memulihkan file. File mungkin sudah terhapus permanen.",
     downloadFailed: "Gagal mengunduh file yang dipilih.",
     details: {

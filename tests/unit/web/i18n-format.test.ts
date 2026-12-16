@@ -140,6 +140,32 @@ describe("plural with the real catalogs", () => {
     expect(plural(0, fr.automate.fileCount, "fr")).toBe(fr.automate.fileCount.other);
     expect(plural(1, ja.automate.fileCount, "ja")).toBe(ja.automate.fileCount.one);
   });
+
+  it.each([
+    ["ru", 1, "Удалён 1 файл", ru.files.deletedCount],
+    ["ru", 2, "Удалено 2 файла", ru.files.deletedCount],
+    ["ru", 5, "Удалено 5 файлов", ru.files.deletedCount],
+    ["ru", 21, "Удалён 21 файл", ru.files.deletedCount],
+    ["uk", 1, "Видалено 1 файл", uk.files.deletedCount],
+    ["uk", 2, "Видалено 2 файли", uk.files.deletedCount],
+    ["uk", 5, "Видалено 5 файлів", uk.files.deletedCount],
+    ["uk", 21, "Видалено 21 файл", uk.files.deletedCount],
+    ["pl", 1, "Usunięto 1 plik", pl.files.deletedCount],
+    ["pl", 2, "Usunięto 2 pliki", pl.files.deletedCount],
+    ["pl", 5, "Usunięto 5 plików", pl.files.deletedCount],
+    ["pl", 21, "Usunięto 21 plików", pl.files.deletedCount],
+    ["ar", 0, "لم يتم حذف أي ملفات", ar.files.deletedCount],
+    ["ar", 1, "تم حذف 1 ملف", ar.files.deletedCount],
+    ["ar", 2, "تم حذف ملفين", ar.files.deletedCount],
+    ["ar", 3, "تم حذف 3 ملفات", ar.files.deletedCount],
+    ["ar", 11, "تم حذف 11 ملفًا", ar.files.deletedCount],
+    ["ar", 100, "تم حذف 100 ملف", ar.files.deletedCount],
+  ] as const)(
+    "formats files.deletedCount for %s count %i (#6152)",
+    (locale, count, expected, forms) => {
+      expect(format(plural(count, forms, locale), { count })).toBe(expected);
+    },
+  );
 });
 
 describe("formatFileSize", () => {

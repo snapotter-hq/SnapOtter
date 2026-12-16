@@ -9,8 +9,8 @@ import {
   type UserFile,
   userErrorMessage,
 } from "@/lib/api";
-import { currentTranslations } from "@/lib/current-translations";
-import { format } from "@/lib/format";
+import { currentLocale, currentTranslations } from "@/lib/current-translations";
+import { format, plural } from "@/lib/format";
 import { UNDO_TOAST_MS } from "@/lib/undo-toast";
 
 interface FilesPageState {
@@ -181,18 +181,14 @@ export const useFilesPageStore = create<FilesPageState>((set, get) => ({
       }
       if (deletedCount > 0) {
         const t = currentTranslations();
-        toast(
-          format(idsToDelete.length === 1 ? t.files.deletedCountSingular : t.files.deletedCount, {
-            count: idsToDelete.length,
-          }),
-          {
-            duration: UNDO_TOAST_MS,
-            action: {
-              label: t.common.undo,
-              onClick: () => void undoDelete(idsToDelete, () => get().fetchFiles()),
-            },
+        const count = idsToDelete.length;
+        toast(format(plural(count, t.files.deletedCount, currentLocale()), { count }), {
+          duration: UNDO_TOAST_MS,
+          action: {
+            label: t.common.undo,
+            onClick: () => void undoDelete(idsToDelete, () => get().fetchFiles()),
           },
-        );
+        });
       }
       const deletedSet = new Set(idsToDelete);
       const nextKnownFiles = new Map(get().knownFiles);

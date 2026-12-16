@@ -6637,8 +6637,10 @@ export const de: TranslationKeys = {
     delete: "Löschen",
     pipeline: "Pipeline",
     download: "Herunterladen",
-    deletedCount: "{count} Dateien gelöscht",
-    deletedCountSingular: "{count} Datei gelöscht",
+    deletedCount: {
+      one: "{count} Datei gelöscht",
+      other: "{count} Dateien gelöscht",
+    },
     restoreFailed:
       "Die Dateien konnten nicht wiederhergestellt werden. Möglicherweise wurden sie bereits entfernt.",
     downloadFailed: "Die ausgewählten Dateien konnten nicht heruntergeladen werden.",

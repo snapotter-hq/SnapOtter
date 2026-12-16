@@ -6576,8 +6576,10 @@ export const sv: TranslationKeys = {
     delete: "Ta bort",
     pipeline: "Pipeline",
     download: "Ladda ner",
-    deletedCount: "{count} filer raderade",
-    deletedCountSingular: "{count} fil raderad",
+    deletedCount: {
+      one: "{count} fil raderad",
+      other: "{count} filer raderade",
+    },
     restoreFailed: "Det gick inte att återställa filerna. De kan redan vara borttagna.",
     downloadFailed: "Kunde inte ladda ned de valda filerna.",
     details: {

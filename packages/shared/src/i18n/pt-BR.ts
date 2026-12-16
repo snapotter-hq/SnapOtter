@@ -6599,8 +6599,10 @@ export const ptBR: TranslationKeys = {
     delete: "Excluir",
     pipeline: "Pipeline",
     download: "Baixar",
-    deletedCount: "{count} arquivos excluídos",
-    deletedCountSingular: "{count} arquivo excluído",
+    deletedCount: {
+      one: "{count} arquivo excluído",
+      other: "{count} arquivos excluídos",
+    },
     restoreFailed: "Não foi possível restaurar os arquivos. Eles podem já ter sido removidos.",
     downloadFailed: "Não foi possível baixar os arquivos selecionados.",
     details: {

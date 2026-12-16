@@ -6635,8 +6635,12 @@ export const uk: TranslationKeys = {
     delete: "Видалити",
     pipeline: "Конвеєр",
     download: "Завантажити",
-    deletedCount: "Видалено файлів: {count}",
-    deletedCountSingular: "Видалено файлів: {count}",
+    deletedCount: {
+      one: "Видалено {count} файл",
+      few: "Видалено {count} файли",
+      many: "Видалено {count} файлів",
+      other: "Видалено {count} файлів",
+    },
     restoreFailed: "Не вдалося відновити файли. Можливо, їх уже видалено.",
     downloadFailed: "Не вдалося завантажити вибрані файли.",
     details: {

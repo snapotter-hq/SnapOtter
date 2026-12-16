@@ -6286,8 +6286,10 @@ export const hi: TranslationKeys = {
     delete: "हटाएं",
     pipeline: "पाइपलाइन",
     download: "डाउनलोड",
-    deletedCount: "{count} फ़ाइलें हटाई गईं",
-    deletedCountSingular: "{count} फ़ाइल हटाई गई",
+    deletedCount: {
+      one: "{count} फ़ाइल हटाई गई",
+      other: "{count} फ़ाइलें हटाई गईं",
+    },
     restoreFailed: "फ़ाइलें पुनर्स्थापित नहीं हो सकीं। हो सकता है वे पहले ही हटा दी गई हों।",
     downloadFailed: "चुनी गई फ़ाइलें डाउनलोड नहीं हो सकीं।",
     details: {

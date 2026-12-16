@@ -6444,8 +6444,10 @@ export const th: TranslationKeys = {
     delete: "ลบ",
     pipeline: "Pipeline",
     download: "ดาวน์โหลด",
-    deletedCount: "ลบ {count} ไฟล์แล้ว",
-    deletedCountSingular: "ลบ {count} ไฟล์แล้ว",
+    deletedCount: {
+      one: "ลบ {count} ไฟล์แล้ว",
+      other: "ลบ {count} ไฟล์แล้ว",
+    },
     restoreFailed: "กู้คืนไฟล์ไม่สำเร็จ ไฟล์อาจถูกลบไปแล้ว",
     downloadFailed: "ดาวน์โหลดไฟล์ที่เลือกไม่สำเร็จ",
     details: {

@@ -6491,8 +6491,10 @@ export const en = {
     delete: "Delete",
     pipeline: "Pipeline",
     download: "Download",
-    deletedCount: "{count} files deleted",
-    deletedCountSingular: "{count} file deleted",
+    deletedCount: {
+      one: "{count} file deleted",
+      other: "{count} files deleted",
+    },
     restoreFailed: "Couldn't restore the files. They may already be gone.",
     downloadFailed: "Couldn't download the selected files.",
     details: {

@@ -6174,8 +6174,10 @@ export const zhTW: TranslationKeys = {
     delete: "刪除",
     pipeline: "自動化流程",
     download: "下載",
-    deletedCount: "已刪除 {count} 個檔案",
-    deletedCountSingular: "已刪除 {count} 個檔案",
+    deletedCount: {
+      one: "已刪除 {count} 個檔案",
+      other: "已刪除 {count} 個檔案",
+    },
     restoreFailed: "無法還原這些檔案。它們可能已被永久刪除。",
     downloadFailed: "無法下載所選檔案。",
     details: {

@@ -6639,8 +6639,12 @@ export const ru: TranslationKeys = {
     delete: "Удалить",
     pipeline: "Конвейер",
     download: "Скачать",
-    deletedCount: "Удалено файлов: {count}",
-    deletedCountSingular: "Удалено файлов: {count}",
+    deletedCount: {
+      one: "Удалён {count} файл",
+      few: "Удалено {count} файла",
+      many: "Удалено {count} файлов",
+      other: "Удалено {count} файлов",
+    },
     restoreFailed: "Не удалось восстановить файлы. Возможно, они уже удалены.",
     downloadFailed: "Не удалось скачать выбранные файлы.",
     details: {
