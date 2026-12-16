@@ -1823,6 +1823,23 @@ paths:
           description: Изображение макета с размером результата и положением углов дизайна
           content:
             application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ToolResponse'
@@ -1844,19 +1861,6 @@ paths:
                               type: number
                             'y':
                               type: number
-              example:
-                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
-                downloadUrl: /api/v1/download/abc123/output.png
-                originalSize: 1
-                processedSize: 1
-                previewUrl: example
-                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
-                template: example
-                width: 1
-                height: 1
-                designCorners:
-                  - x: 1
-                    'y': 1
         '400':
           description: Недопустимые входные данные
           content:
