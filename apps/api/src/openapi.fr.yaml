@@ -12009,8 +12009,11 @@ paths:
                   type: string
                   description: |
                     Chaîne JSON avec les options :
-                    - `startS` (nombre >= 0, par défaut 0) - Heure de début en secondes
-                    - `endS` (nombre, obligatoire) - Heure de fin en secondes (doit être postérieure à startS)
+                    - `mode` (chaîne, par défaut "range") - Parmi : range, ends. "range" conserve startS jusqu'à endS ; "ends" retire cutStartS du début et cutEndS de la fin, calculé par rapport à la durée détectée
+                    - `startS` (nombre >= 0, par défaut 0) - Heure de début en secondes. Utilisé lorsque mode vaut "range"
+                    - `endS` (nombre, obligatoire lorsque mode vaut "range") - Heure de fin en secondes (doit être postérieure à startS). Utilisé lorsque mode vaut "range"
+                    - `cutStartS` (nombre >= 0, par défaut 0) - Secondes à retirer du début. Utilisé lorsque mode vaut "ends"
+                    - `cutEndS` (nombre >= 0, par défaut 0) - Secondes à retirer de la fin. Utilisé lorsque mode vaut "ends" ; au moins un de cutStartS ou cutEndS doit être supérieur à 0
                     - `precise` (booléen, par défaut false) - Réencoder toute la plage pour obtenir des images de début et de fin exactes, au lieu de copier à partir de la prochaine image clé
             example:
               file: photo.png
@@ -14078,8 +14081,11 @@ paths:
                   type: string
                   description: |
                     Chaîne JSON avec les options :
-                    - `startS` (nombre, minimum 0, par défaut 0) - Temps de début en secondes
-                    - `endS` (nombre, obligatoire) - Temps de fin en secondes (doit être postérieur au début)
+                    - `mode` (chaîne, par défaut "range") - Parmi : range, ends. "range" conserve startS jusqu'à endS ; "ends" retire cutStartS du début et cutEndS de la fin, calculé par rapport à la durée détectée
+                    - `startS` (nombre, minimum 0, par défaut 0) - Temps de début en secondes. Utilisé lorsque mode vaut "range"
+                    - `endS` (nombre, obligatoire lorsque mode vaut "range") - Temps de fin en secondes (doit être postérieur au début). Utilisé lorsque mode vaut "range"
+                    - `cutStartS` (nombre, minimum 0, par défaut 0) - Secondes à retirer du début. Utilisé lorsque mode vaut "ends"
+                    - `cutEndS` (nombre, minimum 0, par défaut 0) - Secondes à retirer de la fin. Utilisé lorsque mode vaut "ends" ; au moins un de cutStartS ou cutEndS doit être supérieur à 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18453,6 +18459,7 @@ paths:
                     - `subject` (chaîne, facultatif, 500 caractères max) - Sujet du document
                     - `keywords` (chaîne, facultatif, 500 caractères max) - Mots-clés du document
                     - `stripAll` (booléen, facultatif) - Supprime tout le dictionnaire Info (dates, Creator, Producer, clés personnalisées) et le flux XMP avant d'écrire les champs ci-dessus. Supprimer le XMP fait perdre la conformité PDF/A.
+                    - `removeAttachments` (booléen, facultatif) - Supprime aussi les fichiers intégrés du PDF. Nécessite que stripAll soit true.
             example:
               file: photo.png
               settings: '{}'
@@ -18785,6 +18792,7 @@ paths:
                   description: |
                     Chaîne JSON avec les options :
                     - `pretty` (booléen, par défaut true) - Mise en forme JSON avec indentation
+                    - `typed` (booléen, par défaut false) - Convertit les cellules CSV numériques, booléennes et vides en nombres, booléens et null JSON lors de la conversion CSV vers JSON. Les nombres avec des zéros initiaux, les formes exponentielles et les entiers hors de la plage sûre restent du texte.
             example:
               file: photo.png
               settings: '{}'
@@ -30029,7 +30037,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Fichier d'entrée AIFF vers MP3 (.aiff)
+                  description: Fichier d'entrée AIFF vers MP3 (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30103,7 +30111,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Fichier d'entrée AIFF vers WAV (.aiff)
+                  description: Fichier d'entrée AIFF vers WAV (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30177,7 +30185,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Fichier d'entrée AIFF vers FLAC (.aiff)
+                  description: Fichier d'entrée AIFF vers FLAC (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30251,7 +30259,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Fichier d'entrée AIFF vers OGG (.aiff)
+                  description: Fichier d'entrée AIFF vers OGG (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30325,7 +30333,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Fichier d'entrée AIFF vers M4A (.aiff)
+                  description: Fichier d'entrée AIFF vers M4A (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -41958,9 +41966,9 @@ x-i18n:
       provenance: machine
       outputHash: 33138663ea0f
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: ed0c869e76be
+      outputHash: b9266669142d
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -42638,9 +42646,9 @@ x-i18n:
       provenance: machine
       outputHash: cc6e2be2c4bc
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: a4f1a7f02f40
+      outputHash: 6fd5653afcab
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -44118,9 +44126,9 @@ x-i18n:
       provenance: machine
       outputHash: 1c72cdd2bb8f
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: c3a42ba7d54b
+      outputHash: 825a909b192d
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -44246,9 +44254,9 @@ x-i18n:
       provenance: machine
       outputHash: 2053b733793a
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: 5c858304e129
+      outputHash: eaa81446faa6
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -48346,9 +48354,9 @@ x-i18n:
       provenance: machine
       outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 5190e0a91a4b
+      outputHash: ef24aa5beecf
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -48374,9 +48382,9 @@ x-i18n:
       provenance: machine
       outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 9a30115a88aa
+      outputHash: bc07e0303a9b
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -48402,9 +48410,9 @@ x-i18n:
       provenance: machine
       outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: f7ef20e23f8b
+      outputHash: 38784741f695
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -48430,9 +48438,9 @@ x-i18n:
       provenance: machine
       outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 63c3736f2e9d
+      outputHash: e135c87e6a0a
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -48458,9 +48466,9 @@ x-i18n:
       provenance: machine
       outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: be14a595a210
+      outputHash: 6a757d5aa735
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine
