@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 32cc91631fea
+i18n_output_hash: f1d480c4dc9b
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | 儲存到檔案或還原已刪除的檔案會超出使用者的儲存空間配額。 | 請刪除檔案，或請管理員提供更多空間。 |
 | `INVALID_STORED_NAME` | 400 | 伺服器拒絕了儲存的檔案名稱。 | 請重新上傳檔案。 |
+
+## 遠端來源 {#remote-source-codes}
+
+`/api/v1/remote-sources` 路由用來瀏覽管理員設定的 Nextcloud、WebDAV 或 S3 儲存空間，並從中取得檔案。超過 `MAX_UPLOAD_SIZE_MB` 的檔案會回傳狀態 413 的 `PAYLOAD_TOO_LARGE`。在沒有 `s3_storage` 授權功能的執行個體上瀏覽 S3 來源會回傳 `ENTERPRISE_REQUIRED`。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | 路徑不是來源底下的一般相對路徑，例如包含 `..`、反斜線或控制字元，或在應為資料夾的位置指向了檔案。分頁游標也可能格式不正確。 | 傳送從瀏覽回應取得的路徑，請勿修改。 |
+| `REMOTE_NOT_FOUND` | 404 | 此執行個體上未設定該來源，或其中不存在該資料夾或檔案。 | 重新列出來源，然後再次瀏覽到該檔案。 |
+| `REMOTE_UPSTREAM_ERROR` | 502 | 遠端儲存空間拒絕了請求、拒絕了已設定的憑證、重新導向到設定資料夾之外，或回傳了伺服器無法讀取的清單。 | 請重試。若持續失敗，由管理員檢查伺服器環境中的來源 URL 與憑證。 |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | 遠端儲存空間未在時限內回應。 | 稍候片刻後重試。 |
 
 ## 儲存空間 {#storage-codes}
 

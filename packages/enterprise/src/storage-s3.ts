@@ -650,7 +650,7 @@ export function createS3SourceBrowser(opts: S3Config): S3SourceBrowser {
 
       const directories: S3BrowseEntry[] = [];
       for (const cp of list.CommonPrefixes ?? []) {
-        if (!cp.Prefix || !cp.Prefix.startsWith(targetPrefix)) continue;
+        if (!cp.Prefix?.startsWith(targetPrefix)) continue;
         const name = cp.Prefix.slice(targetPrefix.length).replace(/\/+$/, "");
         if (!name || name.includes("/") || name === "." || name === "..") continue;
         directories.push({

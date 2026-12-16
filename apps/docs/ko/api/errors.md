@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 72615f4fc2d8
+i18n_output_hash: c63788ff148b
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | 파일에 저장하거나 삭제된 파일을 복원하면 사용자의 저장 용량 할당량을 초과합니다. | 파일을 삭제하거나 관리자에게 더 많은 공간을 요청하세요. |
 | `INVALID_STORED_NAME` | 400 | 서버가 저장된 파일 이름을 거부했습니다. | 파일을 다시 업로드하세요. |
+
+## 원격 소스 {#remote-source-codes}
+
+`/api/v1/remote-sources` 경로는 관리자가 설정한 Nextcloud, WebDAV, S3 저장소를 탐색하고 그곳에서 파일을 가져옵니다. `MAX_UPLOAD_SIZE_MB`를 넘는 파일은 상태 413과 함께 `PAYLOAD_TOO_LARGE`를 반환합니다. `s3_storage` 라이선스 기능이 없는 인스턴스에서 S3 소스를 탐색하면 `ENTERPRISE_REQUIRED`를 반환합니다.
+
+| `code` | 상태 | 의미 | 대응 방법 |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | 경로가 소스 아래의 단순한 상대 경로가 아닙니다. 예를 들어 `..`, 역슬래시, 제어 문자가 들어 있거나 폴더가 와야 할 자리에 파일을 가리킵니다. 페이지 커서가 잘못된 경우도 있습니다. | 탐색 응답에서 받은 경로를 수정하지 말고 그대로 보내세요. |
+| `REMOTE_NOT_FOUND` | 404 | 이 인스턴스에 소스가 설정되어 있지 않거나, 폴더 또는 파일이 존재하지 않습니다. | 소스 목록을 다시 불러온 뒤 파일까지 다시 탐색하세요. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | 원격 저장소가 요청을 거부했거나, 설정된 자격 증명을 거부했거나, 설정된 폴더 밖으로 리디렉션했거나, 서버가 읽을 수 없는 목록을 보냈습니다. | 다시 시도하세요. 계속 실패하면 관리자가 서버 환경의 소스 URL과 자격 증명을 확인합니다. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | 원격 저장소가 제때 응답하지 않았습니다. | 잠시 기다린 뒤 다시 시도하세요. |
 
 ## 스토리지 {#storage-codes}
 

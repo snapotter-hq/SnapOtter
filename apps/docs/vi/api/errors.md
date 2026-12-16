@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 0ae83853e2a9
+i18n_output_hash: 08748138146c
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files hoặc khôi phục tệp đã xóa sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
 | `INVALID_STORED_NAME` | 400 | Máy chủ từ chối tên của một tệp đã lưu. | Tải tệp lên lại. |
+
+## Nguồn từ xa {#remote-source-codes}
+
+Các route `/api/v1/remote-sources` duyệt một kho Nextcloud, WebDAV hoặc S3 do quản trị viên thiết lập và lấy một tệp từ đó. Tệp vượt quá `MAX_UPLOAD_SIZE_MB` trả về `PAYLOAD_TOO_LARGE` với trạng thái 413. Duyệt nguồn S3 trên một phiên bản không có tính năng giấy phép `s3_storage` trả về `ENTERPRISE_REQUIRED`.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Đường dẫn không phải đường dẫn tương đối đơn giản bên dưới nguồn, ví dụ chứa `..`, dấu gạch chéo ngược hoặc ký tự điều khiển, hoặc chỉ một tệp ở nơi cần một thư mục. Con trỏ phân trang cũng có thể sai định dạng. | Gửi đường dẫn lấy từ phản hồi duyệt, không chỉnh sửa. |
+| `REMOTE_NOT_FOUND` | 404 | Nguồn chưa được cấu hình trên phiên bản này, hoặc thư mục hay tệp không tồn tại trong đó. | Liệt kê lại các nguồn, rồi duyệt lại đến tệp. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Kho từ xa từ chối yêu cầu, từ chối thông tin xác thực đã cấu hình, chuyển hướng ra ngoài thư mục đã cấu hình hoặc gửi danh sách mà máy chủ không đọc được. | Thử lại. Nếu vẫn lỗi, quản trị viên kiểm tra URL nguồn và thông tin xác thực trong môi trường máy chủ. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Kho từ xa không phản hồi kịp thời. | Thử lại sau một lúc. |
 
 ## Lưu trữ {#storage-codes}
 

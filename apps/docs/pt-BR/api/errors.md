@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 50caac856cb9
+i18n_output_hash: 9bf4495776b6
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Salvar em Arquivos ou restaurar um arquivo excluído excederia a cota de armazenamento do usuário. | Exclua arquivos ou peça mais espaço a um administrador. |
 | `INVALID_STORED_NAME` | 400 | O servidor rejeitou o nome de um arquivo armazenado. | Envie o arquivo novamente. |
+
+## Fontes remotas {#remote-source-codes}
+
+As rotas `/api/v1/remote-sources` navegam por um armazenamento Nextcloud, WebDAV ou S3 que um administrador configurou e baixam um arquivo dele. Um arquivo acima de `MAX_UPLOAD_SIZE_MB` retorna `PAYLOAD_TOO_LARGE` com status 413. Navegar por uma fonte S3 em uma instância sem o recurso de licença `s3_storage` retorna `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | O caminho não é um caminho relativo simples dentro da fonte, por exemplo porque contém `..`, uma barra invertida ou um caractere de controle, ou nomeia um arquivo onde se esperava uma pasta. O cursor de paginação também pode estar malformado. | Envie um caminho tirado de uma resposta de navegação, sem alterá-lo. |
+| `REMOTE_NOT_FOUND` | 404 | A fonte não está configurada nesta instância, ou a pasta ou o arquivo não existe nela. | Liste as fontes novamente e navegue de novo até o arquivo. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | O armazenamento remoto recusou a solicitação, rejeitou as credenciais configuradas, redirecionou para fora da pasta configurada ou enviou uma listagem que o servidor não consegue ler. | Tente novamente. Se continuar falhando, um administrador confere a URL da fonte e as credenciais no ambiente do servidor. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | O armazenamento remoto não respondeu a tempo. | Tente novamente após uma breve espera. |
 
 ## Armazenamento {#storage-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: f97e12206269
+i18n_output_hash: a8a326cecef9
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files atau memulihkan file yang dihapus akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
+
+## Sumber jarak jauh {#remote-source-codes}
+
+Rute `/api/v1/remote-sources` menjelajahi penyimpanan Nextcloud, WebDAV, atau S3 yang disiapkan administrator dan mengambil satu file darinya. File yang melebihi `MAX_UPLOAD_SIZE_MB` mengembalikan `PAYLOAD_TOO_LARGE` dengan status 413. Menjelajahi sumber S3 pada instance tanpa fitur lisensi `s3_storage` mengembalikan `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Jalur bukan jalur relatif biasa di bawah sumber, misalnya berisi `..`, garis miring terbalik, atau karakter kontrol, atau menyebut file di tempat yang seharusnya folder. Kursor paginasi juga bisa tidak valid. | Kirim jalur yang diambil dari respons penjelajahan, tanpa mengubahnya. |
+| `REMOTE_NOT_FOUND` | 404 | Sumber tidak dikonfigurasi pada instance ini, atau folder atau file tidak ada di dalamnya. | Tampilkan daftar sumber lagi, lalu jelajahi kembali sampai ke file. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Penyimpanan jarak jauh menolak permintaan, menolak kredensial yang dikonfigurasi, mengalihkan ke luar folder yang dikonfigurasi, atau mengirim daftar yang tidak bisa dibaca server. | Coba lagi. Jika terus gagal, administrator memeriksa URL sumber dan kredensial di lingkungan server. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Penyimpanan jarak jauh tidak menjawab tepat waktu. | Coba lagi setelah menunggu sebentar. |
 
 ## Penyimpanan {#storage-codes}
 

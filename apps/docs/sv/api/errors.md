@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: d379cb4c666c
+i18n_source_hash: 5dc802bba047
 i18n_provenance: machine
-i18n_output_hash: 2310e7a2a65e
+i18n_output_hash: b6fdf8bb8d2b
 i18n_hash_version: 2
 ---
 
@@ -204,6 +204,17 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 |--------|--------|---------|------------|
 | `STORAGE_QUOTA_EXCEEDED` | 413 | Att spara i Filer eller återställa en borttagen fil skulle överskrida användarens lagringskvot. | Radera filer, eller be en administratör om mer utrymme. |
 | `INVALID_STORED_NAME` | 400 | Servern avvisade ett lagrat filnamn. | Ladda upp filen igen. |
+
+## Fjärrkällor {#remote-source-codes}
+
+Rutterna under `/api/v1/remote-sources` bläddrar i en Nextcloud-, WebDAV- eller S3-lagring som en administratör har ställt in och hämtar en fil därifrån. En fil över `MAX_UPLOAD_SIZE_MB` ger `PAYLOAD_TOO_LARGE` med status 413. Att bläddra i en S3-källa på en instans utan licensfunktionen `s3_storage` ger `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Sökvägen är inte en vanlig relativ sökväg under källan, till exempel för att den innehåller `..`, ett omvänt snedstreck eller ett kontrolltecken, eller pekar på en fil där en mapp förväntades. Sidnumreringens markör kan också vara felformad. | Skicka en sökväg från ett bläddringssvar, utan att ändra den. |
+| `REMOTE_NOT_FOUND` | 404 | Källan är inte konfigurerad på den här instansen, eller så finns inte mappen eller filen där. | Lista källorna igen och bläddra sedan fram till filen på nytt. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Fjärrlagringen nekade begäran, avvisade de konfigurerade inloggningsuppgifterna, omdirigerade utanför den konfigurerade mappen eller skickade en lista som servern inte kan läsa. | Försök igen. Om det fortsätter att misslyckas kontrollerar en administratör källans URL och inloggningsuppgifterna i servermiljön. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Fjärrlagringen svarade inte i tid. | Försök igen efter en kort stund. |
 
 ## Lagring {#storage-codes}
 
