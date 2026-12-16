@@ -3600,9 +3600,9 @@ export const de: TranslationKeys = {
       templateTshirt: "T-Shirt",
       templateCustom: "Eigene Vorlage",
       customHint:
-        "Füge dein Vorlagenbild als zweite Datei hinzu. Die Ecken sind Prozentwerte der Vorlage, im Uhrzeigersinn von oben links.",
+        "Fügen Sie Ihr Vorlagenbild als zweite Datei hinzu. Die Ecken sind Prozentwerte der Vorlage, im Uhrzeigersinn von oben links.",
       customNeedsTemplate:
-        "Füge ein Vorlagenbild als zweite Datei hinzu, um den eigenen Modus zu nutzen.",
+        "Fügen Sie ein Vorlagenbild als zweite Datei hinzu, um den eigenen Modus zu nutzen.",
       cornerTopLeft: "Oben links",
       cornerTopRight: "Oben rechts",
       cornerBottomRight: "Unten rechts",

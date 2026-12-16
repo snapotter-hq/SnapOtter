@@ -2468,6 +2468,21 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       description: "Mockup image with output size and design corner positions",
       content: {
         "application/json": {
+          example: {
+            jobId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            downloadUrl: "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png",
+            originalSize: 48000,
+            processedSize: 210000,
+            template: "phone-tilted",
+            width: 1400,
+            height: 1400,
+            designCorners: [
+              { x: 430, y: 260 },
+              { x: 930, y: 200 },
+              { x: 990, y: 1160 },
+              { x: 380, y: 1230 },
+            ],
+          },
           schema: {
             allOf: [
               {
