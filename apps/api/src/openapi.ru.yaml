@@ -8473,6 +8473,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/remote-sources/{sourceId}/browse:
     get:
       operationId: browseRemoteSource
