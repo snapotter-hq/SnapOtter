@@ -45,7 +45,7 @@ vi.mock("../../../apps/api/src/lib/upload-cleanup.js", async (importOriginal) =>
 }));
 
 vi.mock("../../../apps/api/src/lib/browser-service.js", () => ({
-  isBrowserAvailable: vi.fn(() => true),
+  isBrowserAvailable: vi.fn(async () => true),
   captureHtml: vi.fn(async () => Buffer.from("html-png")),
   capturePage: vi.fn(async () => Buffer.from("url-png")),
 }));
@@ -122,7 +122,7 @@ let app: Awaited<ReturnType<typeof buildApp>>;
 beforeEach(() => {
   vi.clearAllMocks();
   jobRows.rows = [];
-  vi.mocked(isBrowserAvailable).mockReturnValue(true);
+  vi.mocked(isBrowserAvailable).mockResolvedValue(true);
 });
 
 afterEach(async () => {
@@ -258,7 +258,7 @@ describe("html-to-image route queues a job (#4337)", () => {
     });
     expect(badId.statusCode).toBe(400);
 
-    vi.mocked(isBrowserAvailable).mockReturnValueOnce(false);
+    vi.mocked(isBrowserAvailable).mockResolvedValueOnce(false);
     const noBrowser = await app.inject({
       method: "POST",
       url: URL_PATH,

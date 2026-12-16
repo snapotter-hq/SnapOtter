@@ -17,7 +17,13 @@ vi.mock("@/components/layout/app-layout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-import { isConversionPresetId, TOOLS } from "@snapotter/shared";
+import {
+  en,
+  isCompressPresetId,
+  isConversionPresetId,
+  TOOLS,
+  toolSection,
+} from "@snapotter/shared";
 import { HomePage } from "@/pages/home-page";
 import { useFeaturesStore } from "@/stores/features-store";
 import { usePinnedToolsStore } from "@/stores/pinned-tools-store";
@@ -98,10 +104,14 @@ describe("home browse grid leaves converter presets out", () => {
     renderHome();
 
     const browsable = TOOLS.filter(
-      (tool) => !tool.disabled && !tool.experimental && !isConversionPresetId(tool.id),
+      (tool) =>
+        !tool.disabled &&
+        !tool.experimental &&
+        !isConversionPresetId(tool.id) &&
+        !isCompressPresetId(tool.id),
     ).length;
     expect(
-      screen.getByRole("button", { name: new RegExp(`^All\\s*${browsable}$`) }),
+      screen.getByRole("tab", { name: new RegExp(`^All\\s*${browsable}$`) }),
     ).toBeInTheDocument();
   });
 
@@ -113,5 +123,71 @@ describe("home browse grid leaves converter presets out", () => {
     });
 
     expect(cardFor("heic-to-jpg")).not.toBeNull();
+  });
+});
+
+// #6067: the ten target-size compress presets are the same card flood #5434
+// removed for format pairs. Grid, section tabs and counts skip them; search
+// still finds them.
+describe("home browse grid leaves compress presets out", () => {
+  it("does not render target-size compress preset cards", () => {
+    renderHome();
+
+    expect(cardFor("compress-image-to-50kb")).toBeNull();
+    expect(cardFor("compress-pdf-to-100kb")).toBeNull();
+    expect(cardFor("compress-pdf-to-2mb")).toBeNull();
+  });
+
+  it("keeps the generic compress cards", () => {
+    renderHome();
+
+    expect(cardFor("compress")).not.toBeNull();
+    expect(cardFor("compress-pdf")).not.toBeNull();
+  });
+
+  it("counts section tabs without compress presets", () => {
+    renderHome();
+
+    const sectionCount = (section: string, hidePresets: boolean) =>
+      TOOLS.filter(
+        (tool) =>
+          !tool.disabled &&
+          !tool.experimental &&
+          (!hidePresets || !isConversionPresetId(tool.id)) &&
+          (!hidePresets || !isCompressPresetId(tool.id)) &&
+          toolSection(tool) === section,
+      ).length;
+    // The section label comes from the locale so a copy rename (PDF & Documents)
+    // doesn't break this count assertion.
+    const labelled = (section: "image" | "pdf", count: number) =>
+      new RegExp(`^${en.sections[section].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${count}$`);
+
+    for (const section of ["image", "pdf"] as const) {
+      expect(
+        screen.getByRole("tab", { name: labelled(section, sectionCount(section, true)) }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByRole("button", { name: labelled(section, sectionCount(section, true)) })
+          .length,
+      ).toBeGreaterThan(0);
+      // The unfiltered count still includes the hidden presets, so seeing it
+      // would mean a tab or section header is counting cards the grid omits.
+      expect(
+        screen.queryByRole("button", { name: labelled(section, sectionCount(section, false)) }),
+      ).toBeNull();
+      expect(
+        screen.queryByRole("tab", { name: labelled(section, sectionCount(section, false)) }),
+      ).toBeNull();
+    }
+  });
+
+  it("still returns the preset from search", () => {
+    renderHome();
+
+    fireEvent.change(screen.getByLabelText(/^Search \d+ tools/), {
+      target: { value: "compress image to 50kb" },
+    });
+
+    expect(cardFor("compress-image-to-50kb")).not.toBeNull();
   });
 });

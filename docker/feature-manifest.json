@@ -576,16 +576,16 @@
       "targets": {
         "linux-amd64-cpu-py312": {
           "file": "v3/ocr-linux-amd64-cpu-py312.tar.gz",
-          "compressedSizeEstimate": 252146577,
-          "extractedSizeEstimate": 519457701,
+          "compressedSizeEstimate": 252308000,
+          "extractedSizeEstimate": 519789205,
           "sizeKind": "measured-estimate",
           "minimumMemoryBytes": 4294967296,
           "requirements": "docker/ocr-runtime-requirements-amd64.txt"
         },
         "linux-arm64-cpu-py312": {
           "file": "v3/ocr-linux-arm64-cpu-py312.tar.gz",
-          "compressedSizeEstimate": 225588891,
-          "extractedSizeEstimate": 435069449,
+          "compressedSizeEstimate": 225750314,
+          "extractedSizeEstimate": 435400953,
           "sizeKind": "measured-estimate",
           "minimumMemoryBytes": 4294967296,
           "requirements": "docker/ocr-runtime-requirements-arm64.txt"

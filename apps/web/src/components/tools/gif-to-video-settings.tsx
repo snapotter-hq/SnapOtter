@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -16,11 +17,17 @@ export function GifToVideoSettings() {
 
   const [fmt, setFmt] = useState<Format>("mp4");
 
+  const presetSettings = useMemo(() => ({ format: fmt }), [fmt]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.format === "string") setFmt(next.format as Format);
+  }, []);
+  useToolPresetBridge("gif-to-video", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { format: fmt };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

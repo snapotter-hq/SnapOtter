@@ -1,6 +1,7 @@
 import { formatTargetKb, kbToBytes } from "@snapotter/shared";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -83,6 +84,22 @@ export function ConvertAudioSettings() {
   const targetKb = toTargetKb(targetSizeValue, sizeUnit);
   const canProcess = mode === "bitrate" || targetKb > 0;
 
+  const presetSettings = useMemo(
+    () => buildSettings(outFormat, mode, bitrateKbps, targetKb, sampleRate),
+    [outFormat, mode, bitrateKbps, targetKb, sampleRate],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.format === "string") setOutFormat(next.format as AudioFormat);
+    if (next.mode === "bitrate" || next.mode === "targetSize") setMode(next.mode);
+    if (next.bitrateKbps != null) setBitrateKbps(Number(next.bitrateKbps));
+    if (next.sampleRate != null) setSampleRate(Number(next.sampleRate));
+    if (next.targetSizeKb != null) {
+      setSizeUnit("KB");
+      setTargetSizeValue(String(next.targetSizeKb));
+    }
+  }, []);
+  useToolPresetBridge("convert-audio", presetSettings, applyPreset);
+
   const handleFormatChange = (format: AudioFormat) => {
     setOutFormat(format);
     const rate = sampleRatesFor(format).includes(sampleRate) ? sampleRate : 0;
@@ -105,7 +122,7 @@ export function ConvertAudioSettings() {
   };
 
   const handleProcess = () => {
-    const settings = buildSettings(outFormat, mode, bitrateKbps, targetKb, sampleRate);
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

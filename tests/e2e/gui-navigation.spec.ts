@@ -887,7 +887,8 @@ test.describe("Browser Back/Forward Navigation", () => {
 test.describe("Mobile Navigation", () => {
   // Removed: 2.0 deleted the mobile hamburger sidebar overlay (and its backdrop).
   // Mobile navigation is a fixed bottom nav (nav.fixed) with Tools, Automate,
-  // Editor, Files, and a Settings button; the tests below cover it.
+  // Files, and a Settings button; the desktop-only Editor is omitted (#6309).
+  // The tests below cover it.
 
   test("bottom nav navigates between all main sections", async ({ browser }) => {
     const context = await browser.newContext({
@@ -917,7 +918,7 @@ test.describe("Mobile Navigation", () => {
     await context.close();
   });
 
-  test("bottom nav has Editor link", async ({ browser }) => {
+  test("bottom nav omits the desktop-only Editor link (#6309)", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 375, height: 667 },
     });
@@ -929,10 +930,8 @@ test.describe("Mobile Navigation", () => {
     await page.waitForURL("/", { timeout: 15_000 });
 
     const bottomNav = page.locator("nav.fixed");
-    await expect(bottomNav.getByText("Editor")).toBeVisible();
-
-    await bottomNav.getByText("Editor").click();
-    await expect(page).toHaveURL("/editor");
+    await expect(bottomNav.getByText("Editor")).toHaveCount(0);
+    await expect(bottomNav.getByRole("link", { name: "Editor" })).toHaveCount(0);
 
     await context.close();
   });

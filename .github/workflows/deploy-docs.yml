@@ -1,19 +1,28 @@
 name: Deploy Docs to Cloudflare Pages
 
+# Publishes docs.snapotter.com from the latest published release tag rather than
+# main (#1034), so container settings merged between releases or waiting on the
+# publish-images gate never go live ahead of snapotter/snapotter:latest.
+# publish-release in release.yml flips the draft release with GITHUB_TOKEN,
+# which suppresses downstream `release` workflow triggers, so workflow_run on
+# Release covers automated releases while `release` covers manual publishes.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/docs/**"
-      # What the site captures lives in shared; a change there must go live too.
-      - "packages/shared/src/analytics/public-site.ts"
-  # Daily rebuild so the build-time GitHub star count refreshes even when no
-  # docs files changed (mirrors deploy-landing.yml, offset an hour so the two
-  # scheduled deploys don't fire at once, and off the top of the hour for the
-  # queueing reason described there).
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  # Daily rebuild of the latest published release tag so the build-time GitHub
+  # star count refreshes (mirrors deploy-landing.yml, offset an hour and off the
+  # top of the hour for the queueing reason described there).
   schedule:
     - cron: "23 8 * * *"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release tag to deploy (for example v2.4.0); defaults to the latest published release"
+        required: false
+        type: string
 
 concurrency:
   group: deploy-docs
@@ -25,9 +34,44 @@ permissions:
 jobs:
   deploy:
     name: Deploy
+    if: >-
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+      (github.event_name != 'release' || (!github.event.release.draft && !github.event.release.prerelease))
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve published release tag
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_TAG}" ]]; then
+            tag="${INPUT_TAG#refs/tags/}"
+          else
+            tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          fi
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Refusing to publish docs from non-release tag: ${tag}"
+            exit 1
+          fi
+          state="$(
+            gh release view "${tag}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --json isDraft,isPrerelease \
+              --jq '"\(.isDraft):\(.isPrerelease)"'
+          )"
+          if [[ "${state}" != "false:false" ]]; then
+            echo "::error::Release ${tag} is not a published stable release (draft:prerelease=${state})"
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/${tag}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.ref }}
+
       - uses: ./.github/actions/setup
 
       - name: Build Docs
@@ -55,8 +99,23 @@ jobs:
       # at the edge for the zone lands here too (#793). Web Analytics is kept
       # on purpose and allowlisted; Cloudflare Email Obfuscation's
       # email-decode.min.js is the one other known edge script (#1017).
+      # Refresh check-live-egress.mjs from the workflow commit after building
+      # and deploying the release tag so older tags can still run newer CLI
+      # flags declared in this workflow.
       - name: Verify the live site loads nothing third-party
-        run: node scripts/check-live-egress.mjs https://docs.snapotter.com/ --allow https://static.cloudflareinsights.com --allow-edge /cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${WORKFLOW_SHA}" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "::error::Invalid workflow commit SHA"
+            exit 1
+          }
+          if ! git cat-file -e "${WORKFLOW_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${WORKFLOW_SHA}"
+          fi
+          git checkout "${WORKFLOW_SHA}" -- scripts/check-live-egress.mjs
+          node scripts/check-live-egress.mjs https://docs.snapotter.com/ --allow https://static.cloudflareinsights.com --allow-edge /cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
 
       # Same guard as the landing deploy: the snippet is only emitted when the
       # key reaches the build, so check the page visitors get. VitePress

@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 5dec16311cc7
+i18n_output_hash: 294161f4ebfd
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `collage` | Collage / Grille | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-fichiers |
 | `stitch` | Assembler / Combiner | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-fichiers |
 | `split` | Découpe d'image | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extraire les photos | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Bordure et cadre | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Embellir une capture d'écran | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Rognage circulaire | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` vaut `queued`, `processing`, `completed`, `failed` ou `canceled`. Une tâche en échec inclut `error.message` et, s'il existe, `error.code`. Une tâche annulée peut tout de même porter un `result` partiel, par exemple un ZIP des fichiers terminés, lisez donc `result` dès qu'il est présent. Le flux de progression signale cette même tâche comme `status: "completed"` avec le même `result` (voir [Suivi de la progression](#progress-tracking)), donc lisez `status` ici, pas dans le flux, lorsque vous devez savoir si le lot a été annulé.
 
+## Transfert de signature {#signature-handoff}
+
+L'outil `sign-pdf` peut prendre une signature à partir d'un téléphone. Créez une session de transfert pour la tâche de signature, affichez `/sign/<token>` sous forme de code QR et interrogez jusqu'à ce que le téléphone télécharge un PNG. Les routes de bureau ont besoin du jeton de session ; les deux routes publiques n'empruntent que le jeton de transfert.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Créez une session à partir d'un `jobId`. Renvoie l'ID de session, le jeton, le chemin mobile et l'expiration avec `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Vérifiez la séance. Renvoie un statut `pending`, ou `ready` avec la signature. Seul le créateur vérifiant le même travail peut le lire. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | Le téléphone vérifie le lien. Renvoie le statut `pending` ou `used` et l'expiration. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Téléchargez une signature PNG, jusqu'à 1 Mo. Renvoie `{"ok":true}`. |
+
+Le jeton représente l’ensemble des capacités dont dispose le téléphone. Il est valide une fois, expire au bout de cinq minutes et n'atteint aucun document, ligne de tâche ou donnée utilisateur. Un lien accepte un téléchargement ; le premier sondage qui trouve la signature la consomme. `404` signifie que le lien n'a jamais existé, `409` signifie qu'il a déjà été utilisé et `410` signifie qu'il a expiré. Un téléchargement non PNG obtient `415`, une image manquante ou invalide obtient `400` et un téléchargement de plus de 1 Mo obtient `413`. Ces itinéraires ne fixent aucune limite de tarif par itinéraire ; le limiteur global s'applique toujours.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Bibliothèque de fichiers {#file-library}
 
 Stockage de fichiers persistant avec historique des versions.
@@ -595,6 +625,26 @@ Stockage de fichiers persistant avec historique des versions.
 | `GET` | `/api/v1/download/:jobId/:filename` | Télécharge un fichier traité depuis un espace de travail |
 
 Pour enregistrer automatiquement le résultat d'un outil dans la bibliothèque, incluez `fileId` comme champ de formulaire multipart référençant un fichier existant de la bibliothèque. Le résultat traité sera enregistré comme nouvelle version.
+
+## Partage des résultats {#result-sharing}
+
+Le résultat d'un outil fini peut être partagé avec un lien public. Le lien ouvre la page `/s/<token>`, qui n'a pas de shell d'application et ne nécessite aucun compte : le jeton dans l'URL est le seul identifiant. Les jetons sont des valeurs base64url de 43 caractères, renvoyées une fois lors de la création et stockées sous forme de résumés SHA-256, de sorte qu'une lecture de base de données ne peut pas relire un lien.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Créez un lien pour une sortie terminée que possède l'appelant. Corps `{jobId,filename,expiresIn,password?}` ; `201` renvoie `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Révoquer un lien. Un lien révoqué cesse de se résoudre immédiatement |
+| `GET` | `/api/v1/shares/:token` | Public | Résolvez les métadonnées, ou `{requiresPassword,expiresAt}` jusqu'à ce que le lien soit déverrouillé |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Vérifiez le mot de passe et définissez une allocation horaire du navigateur |
+| `GET` | `/api/v1/shares/:token/content` | Public | Flux d'octets pour l'aperçu. Images raster en ligne, autres types forcés à une pièce jointe |
+| `GET` | `/api/v1/shares/:token/download` | Public | Diffusez des octets en pièce jointe |
+
+`expiresIn` est `1h`, `24h` ou `7d`. L'expiration ne dépasse jamais le délai de conservation du résultat, et `clamped: true` indique que le délai l'a raccourci. Le mot de passe facultatif comprend 4 à 128 caractères. Cinq tentatives erronées verrouillent le lien pendant quinze minutes et répondent `429` par `Retry-After` ; un mot de passe correct définit une allocation horaire plafonnée par l'expiration du lien.
+
+Create répond par `404` lorsque la tâche, la sortie ou la rétention restante a disparu, et `403` lorsque le partage est désactivé. Cela se produit sur une instance dont chaque visiteur est le même utilisateur anonyme restreint (#778) et sur des instances à authentification facultative jusqu'à ce que quelqu'un se connecte (#132). Les liens inconnus, révoqués, expirés et balayés répondent tous par `404`, jamais un statut différent qui confirmerait l'existence d'un jeton. Un lien protégé par mot de passe répond par `401` à partir du contenu et des itinéraires de téléchargement jusqu'à ce que `unlock` réussisse. `unlock` répond par `401` pour un mot de passe erroné, `400` pour un corps mal formé et `404` pour un lien mort. Revoke répond avec `404` pour un lien manquant ou étranger.
+
+Les métadonnées, le contenu et les itinéraires de téléchargement envoient `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` et `X-Robots-Tag: noindex, nofollow`. La page `/s/<token>` définit également les balises méta `robots` et `referrer`. Aucune limite de tarif par itinéraire n'est définie, le limiteur global s'applique donc.
+
 
 ## Gestion des clés d'API {#api-key-management}
 
@@ -633,6 +683,20 @@ Les préférences par utilisateur sont distinctes des paramètres de l'instance.
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Récupère les préférences de l'utilisateur actuel sous forme de `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insère ou met à jour une ou plusieurs clés de préférence pour l'utilisateur actuel |
+
+## Préréglages d'outils enregistrés {#saved-tool-presets}
+
+Un préréglage est un objet de paramètres nommé pour un outil, dont la portée est la même que celle de la bibliothèque de fichiers : les utilisateurs voient et modifient leurs propres lignes, et `files:all` atteint chaque propriétaire. Une page d'outil enregistre les paramètres dont elle dispose et les charge dans le même formulaire, donc `settings` est le même objet JSON que la demande d'outil accepte. Il est limité à 16 Ko.
+
+| Méthode | Chemin | Accès | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Répertoriez les préréglages de l'utilisateur pour un outil, le plus récent en premier |
+| `POST` | `/api/v1/tool-presets` | Auth | Enregistrez `{toolId,name,settings}` et renvoyez `{preset}` avec `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Renommez le préréglage, remplacez ses paramètres, ou les deux |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Supprimer un préréglage et renvoyer `{ok:true}` |
+
+Les noms sont uniques par utilisateur et par outil ; un double répond `409` par `CONFLICT`. Un préréglage manquant, étranger ou déjà supprimé répond `404` par `NOT_FOUND`, jamais `403`. La validation rejette un ID d'outil inconnu, un nom vide ou comportant plus de 80 caractères et une charge utile de paramètres non-objet ou supérieure à 16 Ko avec `400` et `VALIDATION_ERROR`. Ces itinéraires utilisent le limiteur global et ne fixent aucune limite par itinéraire.
+
 
 ## Rôles {#roles}
 

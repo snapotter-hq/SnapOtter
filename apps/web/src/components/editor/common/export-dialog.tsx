@@ -2303,7 +2303,7 @@ export function restoreAutosave(data: AutosaveData): void {
  * Hook to run autosave on an interval. Call this in EditorPage.
  * Returns recovery state if found on mount.
  */
-export function useAutosave(): {
+export function useAutosave(options?: { suppressRecovery?: boolean }): {
   recoveryData: AutosaveData | null;
   dismissRecovery: () => void;
   restoreRecovery: () => void;
@@ -2311,12 +2311,15 @@ export function useAutosave(): {
   const [recoveryData, setRecoveryData] = useState<AutosaveData | null>(null);
   const sourceImageUrl = useEditorStore((s) => s.sourceImageUrl);
   const lastAutoSave = useEditorStore((s) => s.lastAutoSave);
+  const suppressRecoveryRef = useRef(Boolean(options?.suppressRecovery));
+  suppressRecoveryRef.current = Boolean(options?.suppressRecovery);
   const createdUrlsRef = useRef<string[]>([]);
   const restoredRef = useRef(false);
   const saveInFlightRef = useRef(false);
 
-  // Check for recovery on mount
+  // Check for recovery on mount unless superseded by an incoming handoff
   useEffect(() => {
+    if (suppressRecoveryRef.current) return;
     let cancelled = false;
     restoredRef.current = false;
     const data = loadAutosaveState();

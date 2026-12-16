@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -18,11 +19,18 @@ export function ConvertVideoSettings() {
   const [outFormat, setOutFormat] = useState<VideoFormat>("mp4");
   const [quality, setQuality] = useState<Quality>("balanced");
 
+  const presetSettings = useMemo(() => ({ format: outFormat, quality }), [outFormat, quality]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.format === "string") setOutFormat(next.format as VideoFormat);
+    if (typeof next.quality === "string") setQuality(next.quality as Quality);
+  }, []);
+  useToolPresetBridge("convert-video", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { format: outFormat, quality };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

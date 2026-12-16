@@ -1,8 +1,8 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: c779b5a93b2c
-i18n_provenance: human
-i18n_output_hash: 7bad3e071c08
+i18n_source_hash: 660995924883
+i18n_provenance: machine
+i18n_output_hash: e7c741299daf
 i18n_hash_version: 2
 ---
 
@@ -143,11 +143,11 @@ pnpm dev
 
 | Modalność | Liczba | Przykładowe narzędzia |
 |----------|-------|---------------|
-| **Obraz** | 118 | Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów |
+| **Obraz** | 119 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów |
 | **Wideo** | 64 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
 | **Audio** | 58 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
-| **PDF / Dokument** | 40 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Word do PDF, Excel do PDF, Obracanie, Zabezpieczanie, Naprawa |
-| **Pliki** | 35 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, presety formatów |
+| **PDF i dokumenty** | 40 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Obracanie, Zabezpieczanie, Naprawa |
+| **Inne pliki** | 35 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, Word do PDF, Excel do PDF, presety formatów |
 
 ### Potoki {#pipelines}
 

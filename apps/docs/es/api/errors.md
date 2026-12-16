@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 5272c5a8a102
+i18n_output_hash: f6fc0a2ccf51
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Antes de este cambio, un worker que fallaba con un error 4xx solo conservaba el 
 | `MFA_EXPIRED` | 401 | El desafío de MFA o de registro expiró o no coincide. | Inicie sesión de nuevo. |
 | `MFA_NOT_CONFIGURED` | 401 | La cuenta no tiene secreto TOTP, por lo que no se puede comprobar un código. | Registre MFA antes de iniciar sesión con un código. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA ya está activo en la cuenta. | No vuelva a registrarlo. |
+| `NO_PHOTOS_FOUND` | 400 | No se detectaron fotos separadas en la página. | Baja el umbral de fondo o el tamaño mínimo de foto e inténtalo de nuevo. |
 | `NO_PENDING_ENROLLMENT` | 400 | Llegó una confirmación de registro sin un registro pendiente. | Llame primero al endpoint de registro. |
 | `MFA_NOT_ENABLED` | 400 | La acción requiere que MFA esté activado, y está desactivado para este usuario. | Omita la acción o active MFA primero. |
 | `MFA_DECRYPTION_FAILED` | 500 | El secreto TOTP almacenado no se puede descifrar. | Acción del operador. Normalmente significa que la clave de cifrado cambió. Revise `DATA_ENCRYPTION_KEY` y `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Las herramientas, ejecuciones por lotes y pipelines que necesitan un paquete de 
 
 | `code` | Estado | Significado | Qué hacer |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Guardar en Archivos o restaurar un archivo eliminado superaría la cuota de almacenamiento del usuario. | Elimine archivos o pida más espacio a un administrador. |
 | `INVALID_STORED_NAME` | 400 | El servidor rechazó el nombre de un archivo almacenado. | Suba el archivo de nuevo. |
 
 ## Almacenamiento {#storage-codes}

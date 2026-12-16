@@ -381,16 +381,18 @@ export async function isAiSidecarRunning(page: Page): Promise<boolean> {
  * sometimes fires no requestAnimationFrame callbacks (measured 0 over a second,
  * #5655) even though the page is visible, and the stable half of the default
  * click waits for two frames, so the click hangs until the test times out.
- * Confirm the element is present and enabled, then force the click. Retried a
- * bounded number of times so a transient detach recovers.
+ * Wait for the element to be visible and enabled (these checks poll without
+ * frames), then force the click. Each attempt waits: right after a navigation
+ * the control may not have rendered yet, and checking only once made all three
+ * attempts fail instantly (#5605). Retried a bounded number of times so a
+ * transient detach recovers.
  */
 async function clickWithoutStability(locator: Locator, label: string): Promise<void> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    if ((await locator.count()) === 0 || !(await locator.isEnabled().catch(() => false))) {
-      continue;
-    }
     try {
+      await expect(locator).toBeVisible({ timeout: 10_000 });
+      await expect(locator).toBeEnabled({ timeout: 5_000 });
       await locator.click({ force: true, timeout: 5_000 });
       return;
     } catch (error) {
@@ -398,8 +400,8 @@ async function clickWithoutStability(locator: Locator, label: string): Promise<v
     }
   }
   throw new Error(
-    `Could not click ${label} after 3 attempts; it was detached or disabled. ` +
-      `The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
+    `Could not click ${label} after 3 attempts; it never became visible and enabled, or ` +
+      `detached. The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
       `Last error: ${String(lastError)}`,
   );
 }
@@ -526,6 +528,7 @@ export async function touchDragCropHandle(page: Page, fraction: number): Promise
 export type AppVersionMask = Pick<PageAssertionsToHaveScreenshotOptions, "mask" | "stylePath">;
 
 const APP_VERSION_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "app-version-mask.css");
+const JOBS_TRAY_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "jobs-tray-mask.css");
 
 export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionMask> {
   const version = scope.getByTestId("app-version");
@@ -534,6 +537,26 @@ export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionM
     'the app version (data-testid="app-version") is missing, so the screenshot can no longer mask it',
   ).toBeVisible();
   return { mask: [version], stylePath: APP_VERSION_STYLESHEET };
+}
+
+// ---------------------------------------------------------------------------
+// hideJobsTrayBadge(): screenshot options that drop the shared jobs badge (#6213)
+// ---------------------------------------------------------------------------
+// The badge counts queued or processing jobs for the one admin every spec
+// shares, and gui-visual-desktop starts a real compress run, so a shot taken
+// while another worker's run is in flight picks up its "1" (#6213). That is
+// server state, not tool layout, and no baseline contains it. jobs-tray-mask.css
+// hides it for the duration of the screenshot; appending to an existing
+// stylePath keeps maskAppVersion()'s stylesheet applied too.
+export function hideJobsTrayBadge(
+  options: PageAssertionsToHaveScreenshotOptions = {},
+): PageAssertionsToHaveScreenshotOptions {
+  const existing = options.stylePath
+    ? Array.isArray(options.stylePath)
+      ? options.stylePath
+      : [options.stylePath]
+    : [];
+  return { ...options, stylePath: [...existing, JOBS_TRAY_STYLESHEET] };
 }
 
 export { expect };

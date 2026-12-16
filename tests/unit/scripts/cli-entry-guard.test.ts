@@ -31,6 +31,13 @@ const inLeanTestImage = existsSync("/.dockerenv");
 
 const cases: EntryCase[] = [
   {
+    script: "scripts/bundle-api.mjs",
+    args: ["--help"],
+    status: 0,
+    stream: "stdout",
+    contains: "Usage: node scripts/bundle-api.mjs",
+  },
+  {
     script: "scripts/check-production-licenses.mjs",
     args: [],
     // `pnpm licenses list` fails on the landing and docs packages it can't find (#5820).
@@ -59,6 +66,13 @@ const cases: EntryCase[] = [
     status: 1,
     stream: "stderr",
     contains: "Usage: sync-published-docs-version.mjs",
+  },
+  {
+    script: "scripts/sync-dockerhub-version.mjs",
+    args: [],
+    status: 1,
+    stream: "stderr",
+    contains: "Usage: sync-dockerhub-version.mjs",
   },
   {
     script: "scripts/run-main-e2e.mjs",

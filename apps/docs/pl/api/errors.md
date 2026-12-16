@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: a80136cffa4a
+i18n_output_hash: c8beb640334f
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Przed tą zmianą worker, który kończył się błędem 4xx, zachowywał tylko 
 | `MFA_EXPIRED` | 401 | Wyzwanie MFA lub rejestracji wygasło albo nie pasuje. | Rozpocząć logowanie od nowa. |
 | `MFA_NOT_CONFIGURED` | 401 | Konto nie ma sekretu TOTP, więc nie można sprawdzić kodu. | Zarejestrować MFA przed zalogowaniem za pomocą kodu. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA jest już aktywne na koncie. | Nie rejestrować ponownie. |
+| `NO_PHOTOS_FOUND` | 400 | Na stronie nie wykryto osobnych zdjęć. | Zmniejsz próg tła lub minimalny rozmiar zdjęcia i spróbuj ponownie. |
 | `NO_PENDING_ENROLLMENT` | 400 | Potwierdzenie rejestracji nadeszło bez oczekującej rejestracji. | Najpierw wywołać endpoint rejestracji. |
 | `MFA_NOT_ENABLED` | 400 | Akcja wymaga włączonego MFA, a dla tego użytkownika jest wyłączone. | Pominąć akcję lub najpierw włączyć MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Zapisanego sekretu TOTP nie można odszyfrować. | Działanie operatora. Zwykle oznacza to, że klucz szyfrowania się zmienił. Sprawdzić `DATA_ENCRYPTION_KEY` i `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 
 | `code` | Status | Znaczenie | Co zrobić |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Zapis do Plików lub przywrócenie usuniętego pliku przekroczyłby limit miejsca użytkownika. | Usunąć pliki lub poprosić administratora o więcej miejsca. |
 | `INVALID_STORED_NAME` | 400 | Serwer odrzucił zapisaną nazwę pliku. | Wgrać plik ponownie. |
 
 ## Pamięć masowa {#storage-codes}

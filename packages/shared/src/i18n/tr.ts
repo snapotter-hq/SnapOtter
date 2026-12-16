@@ -80,6 +80,11 @@ export const tr: TranslationKeys = {
     pipeline: "İş akışı",
     unknownTool: "İş",
     viewAll: "Tüm işleri gör",
+    openInTool: "{tool} aracında aç",
+    openToolAction: "Araçta aç",
+    restoreFailed: "Bu iş yeniden açılamadı. Dosyalarının süresi dolmuş olabilir.",
+    restoredWithoutInput:
+      "Orijinal girdi artık kullanılamıyor. Yeniden çalıştırmak için yeni bir dosya bırakın.",
   },
 
   jobsHistory: {
@@ -244,20 +249,20 @@ export const tr: TranslationKeys = {
     utilities: "Yardımcı Araçlar",
     optimization: "Optimizasyon",
     format: "Biçim ve Dönüştürme",
-    "video-edit": "Düzenleme",
-    "video-convert": "Dönüştürme",
-    "video-effects": "Efektler ve Birleştirme",
+    "video-edit": "Video Düzenleme",
+    "video-convert": "Video Dönüştürme",
+    "video-effects": "Video Efektleri",
     "video-subtitles": "Altyazı",
-    "video-metadata": "Meta Veri",
-    "audio-edit": "Düzenleme",
-    "audio-convert": "Dönüştürme",
-    "audio-effects": "Efektler ve Birleştirme",
-    "audio-metadata": "Meta Veri",
+    "video-metadata": "Video Meta Verisi",
+    "audio-edit": "Ses Düzenleme",
+    "audio-convert": "Ses Dönüştürme",
+    "audio-effects": "Ses Efektleri",
+    "audio-metadata": "Ses Meta Verisi",
     "pdf-organize": "Organize Et",
     "pdf-edit": "Düzenle ve Not Ekle",
     "pdf-security": "Güvenlik",
     "pdf-optimize": "Optimize Et",
-    "doc-convert": "Dönüştürme",
+    "doc-convert": "Belge Dönüştürme",
     data: "Dosyalar",
     archives: "Arşivler",
   },
@@ -1015,6 +1020,11 @@ export const tr: TranslationKeys = {
       name: "Görüntü Böl",
       description:
         "Canlı önizleme ile görüntüleri ızgara karelerine veya piksel boyutuna göre bölün",
+    },
+    "multi-photo-extract": {
+      name: "Fotoğrafları çıkar",
+      description:
+        "Taranmış bir albüm sayfasındaki ayrı fotoğrafları bulur ve her birini kendi dosyasına kırpar",
     },
     border: {
       name: "Kenarlık ve Çerçeve",
@@ -2940,6 +2950,9 @@ export const tr: TranslationKeys = {
       removeWatermark: "Filigranı Kaldır",
       removeWatermarkHelp: "Yarı saydam filigranları algılayıp kaldırın",
       requiresEraser: "Nesne Silici paketi gerektirir",
+      cpuTimeWarning: "CPU üzerinde çalıştırmak görsel başına 10+ dakika sürebilir.",
+      insufficientMemory:
+        "CPU ana bilgisayarında yaklaşık {requiredGb} GB bellek gerekir; bu ana bilgisayarda {limitGb} GB var.",
       advanced: "Gelişmiş",
       defringe: "Kenar Temizleme",
       outputFormat: "Çıktı Biçimi",
@@ -3453,6 +3466,20 @@ export const tr: TranslationKeys = {
       auto: "Otomatik",
       splitFailed: "Bölme başarısız oldu",
       failedToSplit: "{name} bölünemedi: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Çıktı biçimi",
+      quality: "Kalite",
+      backgroundTolerance: "Arka plan eşiği",
+      backgroundToleranceHint:
+        "Bir pikselin fotoğrafın parçası sayılması için sayfa arka planından ne kadar farklı olması gerektiği. Koyu veya gürültülü taramalarda artırın, soluk bir fotoğraf atlanırsa azaltın.",
+      minArea: "En küçük fotoğraf boyutu (sayfanın %'si)",
+      maxPhotos: "En fazla fotoğraf",
+      padding: "Kenar boşluğu (px)",
+      hint: "Açık ve düzgün bir arka plan üzerinde net kenar boşlukları olan fotoğraflarda en iyi sonucu verir.",
+      extract: "Fotoğrafları çıkar",
+      extractBatch: "{count} sayfadan çıkar",
+      extracting: "Fotoğraflar aranıyor...",
     },
     border: {
       blur: "Bulanıklık",
@@ -5101,6 +5128,19 @@ export const tr: TranslationKeys = {
     files: "Dosyalar",
     toolCount: "{count} araç",
     heading: "SnapOtter Araçları",
+    startFromFileTitle: "Bir dosyayla başla",
+    startFromFilePrompt: "Uyumlu araçları görmek için dosyaları buraya bırakın",
+    startFromFilePrivacy: "Bir araç çalıştırana kadar dosyalar tarayıcınızda kalır.",
+    startFromFileBrowse: "Dosya seç",
+    startFromFileDropActive: "Araçlarla eşleştirmek için dosyaları bırakın",
+    suggestedToolsHeading: "Önerilen araçlar ({count})",
+    intentShrink: "Küçült",
+    intentConvert: "Dönüştür",
+    intentEdit: "Düzenle",
+    intentExtract: "Çıkar",
+    noToolsForFile: "Bu dosya türünü destekleyen bir araç henüz yok.",
+    noSingleToolForMixedFiles:
+      "Bırakılan tüm dosyaları birlikte kabul eden tek bir araç yok. Aynı türde dosyalar bırakın veya seçimi daraltmak için bazı dosyaları kaldırın.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Araç ara...",
@@ -5120,6 +5160,7 @@ export const tr: TranslationKeys = {
         save: "Kaydet",
         exportAs: "Farklı Dışa Aktar...",
         quickExportPng: "Hızlı PNG Olarak Dışa Aktar",
+        runTool: "Bunun üzerinde bir araç çalıştır",
         close: "Kapat",
       },
       edit: {
@@ -5371,6 +5412,7 @@ export const tr: TranslationKeys = {
       text: {
         systemFonts: "Sistem Yazı Tipleri",
         appFonts: "Uygulama Yazı Tipleri",
+        textContent: "Metin içeriği",
         fontSize: "Yazı tipi boyutu",
         bold: "Kalın",
         italic: "İtalik",
@@ -5673,6 +5715,11 @@ export const tr: TranslationKeys = {
         saveProject: "Projeyi Kaydet",
         loadProject: "Projeyi Yükle",
         invalidProject: "Bu dosya geçerli bir SnapOtter projesi değil.",
+      },
+      replaceUnsaved: {
+        title: "Kaydedilmemiş düzenlemeler değiştirilsin mi?",
+        body: "Düzenleyicide kaydedilmemiş değişiklikler var. Bu görseli açtığınızda değişiklikler değiştirilir.",
+        confirm: "Değiştir ve aç",
       },
       autosaveRecovery: {
         message: "{time} tarihinden kaydedilmemiş çalışma kurtarıldı.",
@@ -6527,6 +6574,7 @@ export const tr: TranslationKeys = {
     loadFailed: "Dosyalarınız yüklenemedi.",
     selectFilePrompt: "Ayrıntıları görmek için bir dosya seçin",
     openFile: "Dosyayı Aç",
+    openInEditor: "Düzenleyicide Aç",
     selectFile: "Dosya Seç",
     openInPipeline: "İş Hattında Aç",
     dropFilesHere: "Dosyaları buraya bırakın",
@@ -6541,13 +6589,16 @@ export const tr: TranslationKeys = {
     delete: "Sil",
     pipeline: "Pipeline",
     download: "İndir",
-    deletedCount: "{count} dosya silindi",
-    deletedCountSingular: "{count} dosya silindi",
+    deletedCount: {
+      one: "{count} dosya silindi",
+      other: "{count} dosya silindi",
+    },
     restoreFailed: "Dosyalar geri yüklenemedi. Zaten kaldırılmış olabilirler.",
     downloadFailed: "Seçilen dosyalar indirilemedi.",
     details: {
       previewFailedRetry: "Önizleme oluşturulamadı. Tekrar deneyin.",
       loadFailed: "Bu dosya yüklenemedi.",
+      openInEditorFailed: "Dosya düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
     },
   },
   dropzone: {
@@ -6610,6 +6661,7 @@ export const tr: TranslationKeys = {
     undoButton: "Geri Al",
     downloadButton: "İndir",
     openInEditor: "Düzenleyicide Aç",
+    openInEditorFailed: "Sonuç düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
     reviewHeading: "İncele",
     continueEditing: "Düzenlemeye devam et",
     downloadAllZipSize: "Tümünü İndir (ZIP, {size})",
@@ -6617,6 +6669,7 @@ export const tr: TranslationKeys = {
     downloadTypeSize: "{type} indir ({size})",
     copyImage: "Resmi kopyala",
     useAsInput: "Sonucu girdi olarak kullan",
+    useAsInputSelected: "Bu sonucu girdi olarak kullan",
     useAsInputActive: "Girdi önceki sonuç",
     nextSteps: "Sonraki",
     nextStepsHint: "Aynı dosyayla devam et",
@@ -6769,6 +6822,8 @@ export const tr: TranslationKeys = {
       NOT_ANIMATED:
         "Bu dosya animasyonlu bir GIF değil. Animasyonlu bir GIF seçin ve tekrar deneyin.",
       NO_PENDING_ENROLLMENT: "Devam eden bir iki adımlı giriş kurulumu yok. Yeniden başlatın.",
+      NO_PHOTOS_FOUND:
+        "Bu sayfada ayrı fotoğraf bulunamadı. Arka plan eşiğini veya en küçük fotoğraf boyutunu düşürüp tekrar deneyin.",
       NO_SIGNATURE_INK:
         "Bu eşikte imza mürekkebi bulunamadı. Eşiği yükseltin veya daha koyu bir tarama yükleyin.",
       OIDC_DISCOVERY_FAILED: "Çoklu oturum açma sağlayıcısına ulaşılamadı.",
@@ -6968,6 +7023,7 @@ export const tr: TranslationKeys = {
     aiStatusQueued: "AI özelliği kurulum için sırada",
     aiStatusInstalling: "AI özelliği yükleniyor",
     needsAdmin: "Yönetici gerekli",
+    insufficientMemory: "~{requiredGb} GB RAM gerekir (ana bilgisayarda {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Araçlar",

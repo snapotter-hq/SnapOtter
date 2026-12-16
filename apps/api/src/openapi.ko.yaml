@@ -152,6 +152,35 @@ components:
           type: string
           description: 지원 요청과 로그 추적에 사용하는 요청 ID입니다.
           example: req-42
+    ToolPreset:
+      type: object
+      required:
+        - id
+        - toolId
+        - name
+        - settings
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        toolId:
+          type: string
+          description: 사전 설정이 속한 도구입니다.
+        name:
+          type: string
+          description: 사용자에게 표시되는 사전 설정 이름은 사용자 및 도구별로 고유합니다.
+        settings:
+          type: object
+          additionalProperties: true
+          description: 도구 설정 페이로드는 지정된 대로 저장됩니다. 도구 양식이 보내는 동일한 개체입니다.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     JobStatus:
       type: object
       required:
@@ -641,7 +670,7 @@ paths:
                     - `background` (문자열, 선택) - `fit: "contain"`의 6자리 16진수 패딩 색상(예: #ffffff)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
       responses:
         '200':
           description: 처리된 이미지
@@ -713,7 +742,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":800}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -793,7 +822,7 @@ paths:
                     - `unit` (문자열, 선택) - 다음 중 하나: px, percent
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"left":0,"top":0,"width":100,"height":100}'
       responses:
         '200':
           description: 처리된 이미지
@@ -979,7 +1008,7 @@ paths:
                     - `quality` (숫자 1-100, 선택) - 출력 품질
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"png"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -3339,7 +3368,7 @@ paths:
                     - `rotation` (숫자 -360~360, 기본값 0) - 텍스트 회전 각도
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -3409,7 +3438,7 @@ paths:
                     - `shadow` (불리언, 기본값 true) - 텍스트 그림자 추가
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Hello"}'
       responses:
         '200':
           description: 처리된 이미지
@@ -4463,6 +4492,109 @@ paths:
               example: (binary data)
         '400':
           description: 잘못된 입력
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/multi-photo-extract:
+    post:
+      operationId: multiPhotoExtract
+      tags:
+        - Image
+      summary: 사진 추출
+      description: 배경 임계값과 연결된 영역으로 스캔한 앨범 페이지의 개별 사진을 찾아 각각을 잘라내고 사진마다 파일 하나가 담긴 ZIP을 반환합니다. 밝고 고른 배경에서 여백이 뚜렷한 사진에 가장 잘 맞습니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 처리할 스캔한 앨범 페이지
+                settings:
+                  type: string
+                  description: |
+                    옵션이 포함된 JSON 문자열:
+                    - `backgroundTolerance` (정수 1-255, 기본값 28) - 픽셀이 페이지 배경과 얼마나 달라야 사진의 일부로 볼지 정합니다. 어둡거나 노이즈가 많은 스캔에서는 높이고, 밝은 사진을 놓치면 낮추세요
+                    - `minArea` (숫자 0.1-50, 기본값 1) - 페이지 면적 대비 가장 작은 사진 상자의 비율
+                    - `maxPhotos` (정수 1-50, 기본값 20) - 반환할 최대 사진 수
+                    - `padding` (정수 0-200, 기본값 0) - 각 자르기 주위에 추가할 픽셀 수
+                    - `outputFormat` (문자열, 기본값 "png") - png, jpg, webp 중 하나
+                    - `quality` (정수 1-100, 기본값 90) - jpg 및 webp의 출력 품질
+            example:
+              file: album-page.png
+              settings: '{"backgroundTolerance": 28, "minArea": 1, "outputFormat": "png"}'
+      responses:
+        '200':
+          description: 감지된 사진마다 잘라낸 파일 하나가 담긴 ZIP 아카이브
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: 감지하고 잘라낸 사진 수
+                      width:
+                        type: integer
+                        description: 방향이 보정된 원본의 너비(픽셀)
+                      height:
+                        type: integer
+                        description: 방향이 보정된 원본의 높이(픽셀)
+                      photos:
+                        type: array
+                        description: 원본의 픽셀 좌표에서 감지한 상자, 읽기 순서
+                        items:
+                          type: object
+                          properties:
+                            left:
+                              type: integer
+                            top:
+                              type: integer
+                            width:
+                              type: integer
+                            height:
+                              type: integer
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/album_photos.zip
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                count: 2
+                width: 2480
+                height: 3508
+                photos:
+                  - left: 120
+                    top: 180
+                    width: 900
+                    height: 700
+                  - left: 1200
+                    top: 180
+                    width: 900
+                    height: 700
+        '400':
+          description: 잘못된 입력이거나 감지된 사진이 없는 페이지
           content:
             application/json:
               schema:
@@ -7882,6 +8014,406 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/result-shares:
+    post:
+      operationId: createResultShare
+      tags:
+        - Files
+      summary: 결과 공유 링크 생성
+      description: 호출자가 소유한 완성된 출력 하나에 대한 공개 링크를 만듭니다. 링크는 선택한 기간 이후 만료되며 결과 보존 기한까지 적용됩니다. 인스턴스가 제한된 공유 익명 역할을 실행하면 공유가 비활성화됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+                - filename
+                - expiresIn
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: 출력을 생성한 작업
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: 경로 없이 작업 결과의 출력 파일 이름
+                expiresIn:
+                  type: string
+                  enum:
+                    - 1h
+                    - 24h
+                    - 7d
+                  description: 요청된 링크 수명
+                password:
+                  type: string
+                  minLength: 4
+                  maxLength: 128
+                  description: 파일을 표시하려면 선택적 비밀번호가 필요합니다.
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              filename: output.png
+              expiresIn: 24h
+              password: correct horse
+      responses:
+        '201':
+          description: 공유 링크가 생성되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - token
+                  - path
+                  - expiresAt
+                  - passwordProtected
+                  - clamped
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                    description: 불투명 링크 토큰. 원시 토큰은 한 번 반환되고 SHA-256 다이제스트로 저장됩니다.
+                  path:
+                    type: string
+                    description: 링크의 공개 미리보기 경로
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  passwordProtected:
+                    type: boolean
+                  clamped:
+                    type: boolean
+                    description: 결과 보존 기한으로 인해 요청된 수명이 단축된 경우 True입니다.
+              example:
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                path: /s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                passwordProtected: true
+                clamped: false
+        '400':
+          description: 잘못된 공유 요청
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 이 인스턴스에서는 결과 공유가 비활성화되었습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 결과를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/result-shares/{id}:
+    delete:
+      operationId: revokeResultShare
+      tags:
+        - Files
+      summary: 결과 공유 링크 취소
+      description: 발신자의 링크 중 하나를 취소합니다. 취소된 링크는 즉시 확인이 중지됩니다. 누락된 링크나 외부 링크는 동일한 404로 응답합니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 생성 시 반환된 공유 ID
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 공유가 취소되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - id
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+                    format: uuid
+              example:
+                ok: true
+                id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 공유를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}:
+    get:
+      operationId: getResultShare
+      tags:
+        - Files
+      summary: 결과 공유 링크 해결
+      description: 인증이 필요하지 않습니다. 링크가 잠금 해제될 때까지 라이브 링크에 대한 메타데이터를 반환하거나 비밀번호 게이트만 반환합니다. 알 수 없음, 취소됨, 만료됨 및 스윕 링크는 모두 404로 응답합니다. 응답에는 noindex 및 no-referrer 헤더가 포함됩니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 공유 링크의 불투명 토큰
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 메타데이터 또는 비밀번호 게이트 공유
+          headers:
+            Cache-Control:
+              description: 항상 비공개입니다, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 항상 no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 항상 noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requiresPassword
+                  - expiresAt
+                properties:
+                  requiresPassword:
+                    type: boolean
+                  filename:
+                    type: string
+                    description: 링크에 비밀번호 게이트가 있는 경우 비밀번호 게이트를 통과한 후에만 표시됩니다.
+                  size:
+                    type: integer
+                  contentType:
+                    type: string
+                  previewable:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  contentUrl:
+                    type: string
+                  downloadUrl:
+                    type: string
+              example:
+                requiresPassword: false
+                filename: output.png
+                size: 1024
+                contentType: image/png
+                previewable: true
+                expiresAt: '2026-12-15T10:00:00.000Z'
+                contentUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/content
+                downloadUrl: /api/v1/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/download
+        '404':
+          description: 공유를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/unlock:
+    post:
+      operationId: unlockResultShare
+      tags:
+        - Files
+      summary: 결과 공유 링크 잠금 해제
+      description: 인증이 필요하지 않습니다. 링크 비밀번호를 확인하고 링크 만료로 제한되는 시간별 브라우저 허용을 설정하세요. 5개의 잘못된 비밀번호로 인해 링크가 15분 동안 잠깁니다. 비밀번호가 없는 링크는 승인 없이 ok로 응답합니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 공유 링크의 불투명 토큰
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: correct horse
+      responses:
+        '200':
+          description: 링크 잠금 해제됨
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: 잘못된 비밀번호 본문
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 잘못된 비밀번호
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 공유를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/shares/{token}/content:
+    get:
+      operationId: getResultShareContent
+      tags:
+        - Files
+      summary: 렌더링 결과 공유 내용
+      description: 인증이 필요하지 않습니다. 미리보기 페이지의 공유 파일을 스트리밍합니다. 래스터 이미지는 인라인으로 렌더링됩니다. 다른 모든 유형은 강제로 첨부됩니다. 비밀번호로 보호된 링크에는 먼저 잠금 해제 권한이 필요합니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 공유 링크의 불투명 토큰
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 공유 파일 바이트
+          headers:
+            Cache-Control:
+              description: 항상 비공개입니다, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 항상 no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 항상 noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: 비밀번호가 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 공유를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/shares/{token}/download:
+    get:
+      operationId: downloadResultShare
+      tags:
+        - Files
+      summary: 공유 결과 다운로드
+      description: 인증이 필요하지 않습니다. 공유 파일을 첨부 파일로 스트리밍합니다. 비밀번호로 보호된 링크에는 먼저 잠금 해제 권한이 필요합니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{43}$
+          description: 공유 링크의 불투명 토큰
+          example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        '200':
+          description: 공유 파일 바이트
+          headers:
+            Cache-Control:
+              description: 항상 비공개입니다, no-store.
+              schema:
+                type: string
+            Referrer-Policy:
+              description: 항상 no-referrer.
+              schema:
+                type: string
+            X-Robots-Tag:
+              description: 항상 noindex, nofollow.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '401':
+          description: 비밀번호가 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 공유를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -7967,6 +8499,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
@@ -8019,6 +8557,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '429':
           $ref: '#/components/responses/RateLimited'
   /api/v1/files/download:
@@ -8076,7 +8620,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
         '403':
-          description: 호출자에게 files:own 권한도 files:all 권한도 없음
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
           content:
             application/json:
               schema:
@@ -8213,6 +8757,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '413':
           description: 파일이 업로드 제한(`MAX_UPLOAD_SIZE_MB`)을 초과하거나, 저장하면 계정이 저장 용량 할당량을 넘습니다.
           content:
@@ -8284,6 +8834,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: 상위 파일을 찾을 수 없음
           content:
@@ -8380,6 +8936,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: 파일을 찾을 수 없음
           content:
@@ -8420,6 +8982,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: 파일을 찾을 수 없음
           content:
@@ -8454,6 +9022,12 @@ paths:
                 type: string
                 format: binary
               example: (binary data)
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: 파일을 찾을 수 없음
           content:
@@ -9813,7 +10387,7 @@ paths:
       description: |
         연결을 열어 두지 않고 작업의 저장된 상태를 반환합니다. 202 응답 후에 폴링하거나, 진행 스트림이 끊기면 대체 수단으로 사용하세요.
 
-        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요.
+        `status`은 `queued`, `processing`, `completed`, `failed`, `canceled` 중 하나입니다. `completed`, `failed`, `canceled`은 종료 상태입니다. 취소된 작업에도 부분 `result`(예: 완료된 파일의 ZIP)이 남아 있을 수 있으므로, `result`이 있으면 항상 확인하세요. 완료된 파일을 패키징한 취소된 배치의 경우, 진행 스트림은 해당 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 닫히므로 취소와 완료를 구분해야 할 때는 스트림이 아니라 여기에서 `status`를 확인하세요.
 
         접근 권한은 진행 스트림과 같습니다. 작업 소유자, `files:all` 권한이 있는 사용자, 또는 기능 설치 작업의 경우 `features:manage` 권한이 있는 사용자가 조회할 수 있습니다. 그 외 호출자에게는 404가 반환됩니다.
       parameters:
@@ -9862,7 +10436,8 @@ paths:
       tags:
         - System
       summary: 작업 진행 상황(SSE)
-      description: 장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다.
+      description: |
+        장기 실행 작업을 추적하는 Server-Sent Events 스트림입니다. 단일 파일, 배치 및 하트비트 프레임을 전송하고 작업의 최종 이벤트 직후 닫힙니다. 완료된 파일을 패키징한 취소된 배치는 부분 ZIP을 `result`에 담은 종료 `completed` 프레임으로 스트림을 닫습니다. `result`의 다운로드 URL을 신뢰하고, 스트림의 `status`에서 취소 여부를 읽는 대신 `GET /api/v1/jobs/{jobId}`를 확인하세요.
       parameters:
         - name: jobId
           in: path
@@ -11452,12 +12027,15 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `startS` (숫자 >= 0, 기본값 0) - 시작 시간(초)
-                    - `endS` (숫자, 필수) - 끝 시간(초, startS보다 커야 함)
+                    - `mode` (문자열, 기본값 "range") - range, ends 중 하나입니다. "range"는 startS부터 endS까지 유지하고, "ends"는 앞에서 cutStartS, 뒤에서 cutEndS를 제거하며, 감지된 길이를 기준으로 계산합니다
+                    - `startS` (숫자 >= 0, 기본값 0) - 시작 시간(초). mode가 "range"일 때 사용합니다
+                    - `endS` (숫자, mode가 "range"일 때 필수) - 끝 시간(초, startS보다 커야 함). mode가 "range"일 때 사용합니다
+                    - `cutStartS` (숫자 >= 0, 기본값 0) - 앞에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다
+                    - `cutEndS` (숫자 >= 0, 기본값 0) - 뒤에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다. cutStartS와 cutEndS 중 하나 이상은 0보다 커야 합니다
                     - `precise` (불리언, 기본값 false) - 다음 키프레임부터 복사하는 대신 전체 구간을 다시 인코딩해 시작과 끝 프레임을 정확히 자르기
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11663,7 +12241,7 @@ paths:
                     - `preset` (문자열, 기본값 "custom") - 다음 중 하나: custom, 2160p, 1440p, 1080p, 720p, 480p, 360p. "custom"이면 너비 또는 높이 중 하나가 필요합니다
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"preset":"720p"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11726,7 +12304,7 @@ paths:
                     - `y` (정수 0 이상, 기본값 0) - 왼쪽 위에서부터의 세로 오프셋
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"width":640,"height":360}'
       responses:
         '200':
           description: 처리된 비디오
@@ -11786,7 +12364,7 @@ paths:
                     - `transform` (문자열, 필수) - 다음 중 하나: cw90, ccw90, 180, hflip, vflip
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"transform":"cw90"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -12335,7 +12913,7 @@ paths:
                     - `color` (문자열, 기본값 "#ffffff") - 텍스트의 16진수 색상(예: "#ffffff")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 처리된 비디오
@@ -13521,11 +14099,14 @@ paths:
                   type: string
                   description: |
                     옵션이 담긴 JSON 문자열:
-                    - `startS` (숫자, 최소 0, 기본값 0) - 시작 시간(초)
-                    - `endS` (숫자, 필수) - 끝 시간(초, 시작보다 커야 함)
+                    - `mode` (문자열, 기본값 "range") - range, ends 중 하나입니다. "range"는 startS부터 endS까지 유지하고, "ends"는 앞에서 cutStartS, 뒤에서 cutEndS를 제거하며, 감지된 길이를 기준으로 계산합니다
+                    - `startS` (숫자, 최소 0, 기본값 0) - 시작 시간(초). mode가 "range"일 때 사용합니다
+                    - `endS` (숫자, mode가 "range"일 때 필수) - 끝 시간(초, 시작보다 커야 함). mode가 "range"일 때 사용합니다
+                    - `cutStartS` (숫자, 최소 0, 기본값 0) - 앞에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다
+                    - `cutEndS` (숫자, 최소 0, 기본값 0) - 뒤에서 잘라낼 초 수. mode가 "ends"일 때 사용합니다. cutStartS와 cutEndS 중 하나 이상은 0보다 커야 합니다
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","endS":10}'
       responses:
         '200':
           description: 처리된 오디오
@@ -13935,7 +14516,7 @@ paths:
                     - `mode` (문자열, 필수) - 다음 중 하나: stereo-to-mono, mono-to-stereo, swap
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"mono-to-stereo"}'
       responses:
         '200':
           description: 처리된 오디오
@@ -14657,7 +15238,7 @@ paths:
                     - `everyN` (정수 1-500, 선택) - N페이지 단위 덩어리로 나누기(mode가 "every"일 때 필수)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"mode":"range","range":"1-2"}'
       responses:
         '200':
           description: 나눈 PDF 또는 조각의 ZIP 아카이브
@@ -15269,7 +15850,7 @@ paths:
                     - `range` (문자열, 필수) - qpdf 문법의 페이지 범위(예: "1-5,8,10-z")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"range":"1-3"}'
       responses:
         '200':
           description: 새 PDF로 추출한 페이지
@@ -15329,7 +15910,7 @@ paths:
                     - `pages` (문자열, 필수) - qpdf 문법으로 제거할 페이지 범위(예: "3,5-7")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"pages":"1"}'
       responses:
         '200':
           description: 페이지가 제거된 PDF
@@ -15389,7 +15970,7 @@ paths:
                     - `order` (문자열, 필수) - qpdf 문법의 원하는 페이지 순서(예: "3,1,2,5-z")
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"order":"1,2,3"}'
       responses:
         '200':
           description: 재구성된 PDF
@@ -15453,7 +16034,7 @@ paths:
             example:
               file:
                 - photo.png
-              settings: '{}'
+              settings: '{"items":[{"doc":0,"page":1}],"pageCounts":[1]}'
       responses:
         '200':
           description: 조합된 PDF
@@ -15514,7 +16095,7 @@ paths:
                     - `ownerPassword` (문자열 1-256자, 선택) - 권한용 소유자 암호. 생략하면 userPassword를 사용합니다
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"userPassword":"change-me"}'
       responses:
         '200':
           description: 암호화된 PDF
@@ -15574,7 +16155,7 @@ paths:
                     - `password` (문자열 1-256자, 필수) - PDF 복호화에 쓸 암호
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"password":"change-me"}'
       responses:
         '200':
           description: 복호화된 PDF
@@ -16163,7 +16744,7 @@ paths:
                     - `rotation` (숫자 -180~180, 기본값 45) - 회전 각도(도)
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"text":"Confidential"}'
       responses:
         '200':
           description: 워터마크가 적용된 PDF
@@ -16289,7 +16870,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"docx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16370,7 +16951,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pptx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -16451,7 +17032,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"xlsx"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17069,7 +17650,7 @@ paths:
                   description: SSE 진행률 추적용으로 클라이언트가 제공하는 작업 ID
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"format":"pdf"}'
               clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
       responses:
         '202':
@@ -17336,7 +17917,7 @@ paths:
                     - `caseSensitive` (불리언, 기본값 false) - 대소문자 구분 여부
             example:
               file: photo.png
-              settings: '{}'
+              settings: '{"terms":["Confidential"]}'
       responses:
         '200':
           description: 처리된 PDF
@@ -17896,6 +18477,7 @@ paths:
                     - `subject` (문자열, 선택, 최대 500) - 문서 주제
                     - `keywords` (문자열, 선택, 최대 500) - 문서 키워드
                     - `stripAll` (불리언, 선택) - 위 필드를 쓰기 전에 Info 사전 전체(날짜, Creator, Producer, 사용자 지정 키)와 XMP 스트림을 제거합니다. XMP를 제거하면 PDF/A 준수가 깨집니다.
+                    - `removeAttachments` (불리언, 선택) - PDF에 포함된 파일도 제거합니다. stripAll이 true여야 합니다.
             example:
               file: photo.png
               settings: '{}'
@@ -18228,6 +18810,7 @@ paths:
                   description: |
                     옵션이 담긴 JSON 문자열:
                     - `pretty` (불리언, 기본값 true) - 들여쓰기를 적용해 JSON 출력을 보기 좋게 정렬
+                    - `typed` (불리언, 기본값 false) - CSV를 JSON으로 변환할 때 숫자, 불리언, 빈 셀을 JSON 숫자, 불리언, null로 변환합니다. 앞에 0이 붙은 숫자, 지수 표기, 안전 범위를 벗어난 정수는 텍스트로 유지됩니다.
             example:
               file: photo.png
               settings: '{}'
@@ -20522,6 +21105,287 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/sign-pdf/handoff:
+    post:
+      operationId: createSignPdfHandoff
+      tags:
+        - PDF
+      summary: 서명 전달 생성
+      description: 데스크톱 서명 작업을 위한 일회성 모바일 서명 링크를 만듭니다. 링크는 5분 후에 만료되며 수신한 서명 외에는 아무것도 전달하지 않습니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - jobId
+              properties:
+                jobId:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: 링크가 바인딩된 데스크톱 서명 작업 ID
+            example:
+              jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '201':
+          description: 핸드오프 세션이 생성되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessionId
+                  - token
+                  - mobilePath
+                  - expiresAt
+                properties:
+                  sessionId:
+                    type: string
+                    format: uuid
+                  token:
+                    type: string
+                  mobilePath:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                sessionId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                token: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                mobilePath: /sign/6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId이 누락되었거나 잘못되었습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+  /api/v1/tools/pdf/sign-pdf/handoff/{sessionId}:
+    get:
+      operationId: getSignPdfHandoff
+      tags:
+        - PDF
+      summary: 서명 전달 상태 가져오기
+      description: 데스크탑 자체 세션으로 핸드오프 세션을 확인합니다. 서명을 찾는 첫 번째 요청은 서명을 사용하므로 서명을 한 번만 읽을 수 있습니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 생성 시 반환된 핸드오프 세션 ID
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        - name: jobId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: 세션이 바인딩된 데스크톱 서명 작업 ID
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 핸드오프 상태
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - ready
+                  signature:
+                    type: string
+                    description: data URL로 PNG 서명(상태가 준비된 경우에만 표시됨)
+                  jobId:
+                    type: string
+                    description: 데스크톱 서명 작업 ID(상태가 준비된 경우에만 표시됨)
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: jobId이 누락되었거나 잘못되었습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 서명 세션을 찾을 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: 서명 세션이 만료되었거나 서명이 이미 전달되었습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}:
+    get:
+      operationId: getSignPdfHandoffLink
+      tags:
+        - PDF
+      summary: 서명 전달 링크 확인
+      description: 인증이 필요하지 않습니다. 전화기는 스캔한 링크가 여전히 작동하는지 확인합니다. 토큰은 전체 기능이며 다른 데이터에 도달하지 않으며 5분 동안 한 번만 유효합니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: QR 링크의 핸드오프 토큰
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      responses:
+        '200':
+          description: 링크 상태
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - expiresAt
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - pending
+                      - used
+                  expiresAt:
+                    type: string
+                    format: date-time
+              example:
+                status: pending
+                expiresAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: 잘못된 링크
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 링크를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: 링크가 만료되었습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sign-pdf-handoff/{token}/signature:
+    post:
+      operationId: uploadSignPdfHandoffSignature
+      tags:
+        - PDF
+      summary: 핸드오프 링크에 대한 서명 업로드
+      description: 인증이 필요하지 않습니다. 링크 세션에 대해 하나의 PNG 서명을 최대 1 MB까지 업로드하세요. 링크는 한 번의 업로드를 허용하고 데스크탑은 이를 한 번 읽습니다.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: QR 링크의 핸드오프 토큰
+          example: 6x2K9cQ0sVn1pR4tY7uW3zA8bE5fH0jL
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 서명 PNG, 최대 1 MB
+            example:
+              file: signature.png
+      responses:
+        '200':
+          description: 서명이 저장되었습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '400':
+          description: 서명 이미지가 없거나 유효하지 않습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 링크를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 이미 사용된 링크
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: 링크가 만료되었습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: 서명은 PNG이어야 합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/tools/image/jpg-to-png:
     post:
       operationId: jpgToPngTool
@@ -29191,7 +30055,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 MP3로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 MP3로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -29265,7 +30129,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 WAV로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 WAV로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -29339,7 +30203,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 FLAC로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 FLAC로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -29413,7 +30277,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 OGG로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 OGG로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -29487,7 +30351,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF에서 M4A로 변환할 입력 파일(.aiff)
+                  description: AIFF에서 M4A로 변환할 입력 파일(.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -29997,6 +30861,268 @@ paths:
           description: 인증 필요
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/tool-presets:
+    get:
+      operationId: listToolPresets
+      tags:
+        - Settings
+      summary: 도구 사전 설정 나열
+      description: 하나의 도구에 대해 사용자가 저장한 사전 설정을 나열합니다. `files:all`을(를) 가진 사용자는 모든 소유자의 사전 설정을 볼 수 있습니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: toolId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: 사전 설정을 나열할 도구 ID
+          example: resize
+      responses:
+        '200':
+          description: 프리셋 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - presets
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ToolPreset'
+              example:
+                presets:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    toolId: resize
+                    name: Web header
+                    settings:
+                      width: 1200
+                      format: webp
+                    createdAt: '2026-12-14T10:00:00.000Z'
+                    updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: 도구 ID가 없거나 알 수 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+    post:
+      operationId: createToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 만들기
+      description: 하나의 도구에 대한 명명된 설정 페이로드를 저장합니다. 이름은 사용자 및 도구마다 고유하며 설정 개체는 16 KB로 제한됩니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - toolId
+                - name
+                - settings
+              properties:
+                toolId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: 사전 설정이 속한 도구
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 사용자 및 도구별로 고유한 사전 설정 이름
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: 도구 설정 페이로드, 최대 16 KB
+            example:
+              toolId: resize
+              name: Web header
+              settings:
+                width: 1200
+                format: webp
+      responses:
+        '201':
+          description: 사전 설정이 생성되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header
+                  settings:
+                    width: 1200
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:00:00.000Z'
+        '400':
+          description: 잘못된 사전 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 이 도구에 해당 이름을 가진 사전 설정이 이미 존재합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tool-presets/{id}:
+    patch:
+      operationId: updateToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 업데이트
+      description: 사전 설정 이름을 바꾸거나 해당 설정을 바꾸거나 둘 다를 수행합니다. 이름은 사용자 및 도구별로 고유하게 유지됩니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 사전 설정 식별자
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 새 사전 설정 이름
+                settings:
+                  type: object
+                  additionalProperties: true
+                  description: 대체 설정 페이로드(최대 16 KB)
+            example:
+              name: Web header 2x
+              settings:
+                width: 2400
+                format: webp
+      responses:
+        '200':
+          description: 사전 설정이 업데이트되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - preset
+                properties:
+                  preset:
+                    $ref: '#/components/schemas/ToolPreset'
+              example:
+                preset:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  toolId: resize
+                  name: Web header 2x
+                  settings:
+                    width: 2400
+                    format: webp
+                  createdAt: '2026-12-14T10:00:00.000Z'
+                  updatedAt: '2026-12-14T10:05:00.000Z'
+        '400':
+          description: 잘못된 사전 설정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 사전 설정을 찾을 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 이 도구에 해당 이름을 가진 사전 설정이 이미 존재합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteToolPreset
+      tags:
+        - Settings
+      summary: 도구 사전 설정 삭제
+      description: 사용자가 소유한 하나의 사전 설정 또는 사용자에게 `files:all`이 있는 경우 사전 설정을 삭제합니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 사전 설정 식별자
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 사전 설정이 삭제되었습니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: 인증 필요
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '404':
+          description: 사전 설정을 찾을 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/preferences:
     get:
       operationId: getPreferences
@@ -30488,6 +31614,12 @@ paths:
           description: 미리보기를 지원하지 않음
         '401':
           description: 인증 필요
+        '403':
+          description: 호출자에게 files:own 권한도 files:all 권한도 없거나 이 인스턴스에서 파일 라이브러리가 비활성화되어 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
         '404':
           description: 파일을 찾을 수 없음
         '422':
@@ -33493,6 +34625,14 @@ x-i18n:
       sourceHash: d7d4988765b3
       provenance: machine
       outputHash: ccc23e45f04e
+    paths./api/v1/tools/image/multi-photo-extract.post.summary:
+      sourceHash: 7b5c29f419d2
+      provenance: human
+      outputHash: 8af412c1ace7
+    paths./api/v1/tools/image/multi-photo-extract.post.description:
+      sourceHash: cfda23db3123
+      provenance: human
+      outputHash: e2537f0b179e
     paths./api/v1/tools/image/bulk-rename.post.summary:
       sourceHash: 5489fe2b69b0
       provenance: machine
@@ -33829,6 +34969,54 @@ x-i18n:
       sourceHash: d5e04d49c594
       provenance: machine
       outputHash: dbb5749cc383
+    paths./api/v1/result-shares.post.summary:
+      sourceHash: 6dc55f0fb2e3
+      provenance: machine
+      outputHash: 0f5a57f9fb38
+    paths./api/v1/result-shares.post.description:
+      sourceHash: 6028edab735e
+      provenance: machine
+      outputHash: a3ee22f99f96
+    paths./api/v1/result-shares/{id}.delete.summary:
+      sourceHash: 5b6e8cedf4a0
+      provenance: machine
+      outputHash: ef31d625b1c2
+    paths./api/v1/result-shares/{id}.delete.description:
+      sourceHash: 3d2580ec9977
+      provenance: machine
+      outputHash: 0f2be2c2c7c4
+    paths./api/v1/shares/{token}.get.summary:
+      sourceHash: b6e556044f69
+      provenance: machine
+      outputHash: ad8858fe41e3
+    paths./api/v1/shares/{token}.get.description:
+      sourceHash: fd1ffb734066
+      provenance: machine
+      outputHash: 532a1b7d7224
+    paths./api/v1/shares/{token}/unlock.post.summary:
+      sourceHash: 480d704e1a74
+      provenance: machine
+      outputHash: 526538e52cda
+    paths./api/v1/shares/{token}/unlock.post.description:
+      sourceHash: bdb0294c18be
+      provenance: machine
+      outputHash: 0549b3accfa2
+    paths./api/v1/shares/{token}/content.get.summary:
+      sourceHash: d5cbaf554b6f
+      provenance: machine
+      outputHash: 6e6b3f54a43d
+    paths./api/v1/shares/{token}/content.get.description:
+      sourceHash: 46f738f478ea
+      provenance: machine
+      outputHash: 4d44eac1b9c9
+    paths./api/v1/shares/{token}/download.get.summary:
+      sourceHash: 5a5a63bb817f
+      provenance: machine
+      outputHash: b302f7834423
+    paths./api/v1/shares/{token}/download.get.description:
+      sourceHash: 6ecb5b2cd703
+      provenance: machine
+      outputHash: 1240346a86f4
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -34090,17 +35278,17 @@ x-i18n:
       provenance: machine
       outputHash: 4dd1558f304f
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 7eabb7df9e54
+      outputHash: 9ba3a70ca052
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 239dc3a96683
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: eab032311532
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 853e77b432e6
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine
@@ -35285,6 +36473,38 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: ac544e1768d2
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
+      sourceHash: 61c5c3360bcc
+      provenance: machine
+      outputHash: ed5ec6408048
+    paths./api/v1/tools/pdf/sign-pdf/handoff.post.description:
+      sourceHash: 6458da1c9f15
+      provenance: machine
+      outputHash: 3fe5e1a8dec3
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.summary:
+      sourceHash: 4ebfabb99938
+      provenance: machine
+      outputHash: 6b7783cc0383
+    paths./api/v1/tools/pdf/sign-pdf/handoff/{sessionId}.get.description:
+      sourceHash: 404a1cd16cc9
+      provenance: machine
+      outputHash: dc11a3ac6897
+    paths./api/v1/sign-pdf-handoff/{token}.get.summary:
+      sourceHash: b327cff975dc
+      provenance: machine
+      outputHash: 38f056944e3a
+    paths./api/v1/sign-pdf-handoff/{token}.get.description:
+      sourceHash: 4b6b73df4677
+      provenance: machine
+      outputHash: 88fb90b1c9ca
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.summary:
+      sourceHash: bf2315475f95
+      provenance: machine
+      outputHash: 9a7da2749860
+    paths./api/v1/sign-pdf-handoff/{token}/signature.post.description:
+      sourceHash: b6b8952df7bb
+      provenance: machine
+      outputHash: 4e0388fb330e
     paths./api/v1/tools/image/jpg-to-png.post.summary:
       sourceHash: 2b455c24e59e
       provenance: machine
@@ -36293,6 +37513,38 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 822f39fb3277
+    paths./api/v1/tool-presets.get.summary:
+      sourceHash: 337a90d3fb13
+      provenance: machine
+      outputHash: 22d47d8113b9
+    paths./api/v1/tool-presets.get.description:
+      sourceHash: db1d649386f4
+      provenance: machine
+      outputHash: 61fe2faa3de2
+    paths./api/v1/tool-presets.post.summary:
+      sourceHash: db5775ea9094
+      provenance: machine
+      outputHash: b505042076dd
+    paths./api/v1/tool-presets.post.description:
+      sourceHash: 2380f8bfbe3b
+      provenance: machine
+      outputHash: 323bdc89bb97
+    paths./api/v1/tool-presets/{id}.patch.summary:
+      sourceHash: 86b08999ea0f
+      provenance: machine
+      outputHash: 4bc9fd5bc70e
+    paths./api/v1/tool-presets/{id}.patch.description:
+      sourceHash: c08b5dcac64f
+      provenance: machine
+      outputHash: db0bf3f1fe3a
+    paths./api/v1/tool-presets/{id}.delete.summary:
+      sourceHash: 75fd6030c552
+      provenance: machine
+      outputHash: aa0aedd2d8ba
+    paths./api/v1/tool-presets/{id}.delete.description:
+      sourceHash: 015c545b596b
+      provenance: machine
+      outputHash: 8382074ff5a5
     paths./api/v1/preferences.get.summary:
       sourceHash: 14eccfecf549
       provenance: machine
@@ -36877,6 +38129,18 @@ x-i18n:
       sourceHash: 7a9822038dbc
       provenance: machine
       outputHash: 468948825c69
+    ptr:/components/schemas/ToolPreset/properties/toolId/description:
+      sourceHash: 60b62a8bf43f
+      provenance: machine
+      outputHash: 6919d855bf3b
+    ptr:/components/schemas/ToolPreset/properties/name/description:
+      sourceHash: 6edef897a09e
+      provenance: machine
+      outputHash: a07bad288f9d
+    ptr:/components/schemas/ToolPreset/properties/settings/description:
+      sourceHash: 4c82a5ed8b50
+      provenance: machine
+      outputHash: 9cc3119329bd
     ptr:/components/schemas/JobStatus/properties/status/description:
       sourceHash: c733f9fae6bb
       provenance: machine
@@ -38261,6 +39525,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4c0ab1177453
+      provenance: human
+      outputHash: 37ebaa4e1ca3
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 849742cf3077
+      provenance: human
+      outputHash: 058c95fcf157
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/description:
+      sourceHash: 578e99c55548
+      provenance: human
+      outputHash: ebb567dc7628
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/count/description:
+      sourceHash: afacb4d5c54d
+      provenance: human
+      outputHash: bde0b6ec5c6d
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/width/description:
+      sourceHash: 2ca58d4f1bf9
+      provenance: human
+      outputHash: 3198a12acc2f
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/height/description:
+      sourceHash: a6c67cf9295d
+      provenance: human
+      outputHash: 6d8542707c41
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/200/content/application~1json/schema/allOf/1/properties/photos/description:
+      sourceHash: 11d27fd82ca2
+      provenance: human
+      outputHash: ea29409b3a10
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/400/description:
+      sourceHash: 033f2ba8cfdd
+      provenance: human
+      outputHash: 70140e046b05
+    ptr:/paths/~1api~1v1~1tools~1image~1multi-photo-extract/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: human
+      outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1tools~1image~1bulk-rename/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 20c6e680bcae
       provenance: machine
@@ -39357,6 +40657,174 @@ x-i18n:
       sourceHash: c9bbbe834722
       provenance: machine
       outputHash: a65096e342c8
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 7055eaa712da
+      provenance: machine
+      outputHash: 0d00fab153e3
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/filename/description:
+      sourceHash: 9ddb10700238
+      provenance: machine
+      outputHash: e88ce7e2f19a
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/expiresIn/description:
+      sourceHash: 73db35a0f40d
+      provenance: machine
+      outputHash: 0e8cc30a3f28
+    ptr:/paths/~1api~1v1~1result-shares/post/requestBody/content/application~1json/schema/properties/password/description:
+      sourceHash: efd8ff71f188
+      provenance: machine
+      outputHash: 7bf277517e99
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/description:
+      sourceHash: 8d0174715812
+      provenance: machine
+      outputHash: 09f448232b47
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/token/description:
+      sourceHash: 4a39516eb31f
+      provenance: machine
+      outputHash: 7e23f7579d15
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/path/description:
+      sourceHash: da74a351ad7b
+      provenance: machine
+      outputHash: 8c6f0a2213a0
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/201/content/application~1json/schema/properties/clamped/description:
+      sourceHash: eacb607dd08c
+      provenance: machine
+      outputHash: 4d8280e0f64b
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/400/description:
+      sourceHash: d75cecdaf36a
+      provenance: machine
+      outputHash: 8317352fdd58
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/403/description:
+      sourceHash: a9d040cc6496
+      provenance: machine
+      outputHash: fce37f36723a
+    ptr:/paths/~1api~1v1~1result-shares/post/responses/404/description:
+      sourceHash: e9ab214adeec
+      provenance: machine
+      outputHash: b03b2fa92a0f
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/parameters/0/description:
+      sourceHash: 3264fc3f4799
+      provenance: machine
+      outputHash: 13924bb98d62
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/200/description:
+      sourceHash: f7f196016d8b
+      provenance: machine
+      outputHash: 324436c8abb8
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1result-shares~1{id}/delete/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 0607061de2b7
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 067ebae0e711
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/description:
+      sourceHash: eca926e50824
+      provenance: machine
+      outputHash: 87be10ecc143
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: b5a33b6d91ba
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 1ecd2dcdbe36
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 08e5a484f59b
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/200/content/application~1json/schema/properties/filename/description:
+      sourceHash: 40fbe132b86c
+      provenance: machine
+      outputHash: c0d1eb86174a
+    ptr:/paths/~1api~1v1~1shares~1{token}/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 0607061de2b7
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 067ebae0e711
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/200/description:
+      sourceHash: 6b7e83eba262
+      provenance: machine
+      outputHash: 0b563fc2b235
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/400/description:
+      sourceHash: c2c4f3c14e25
+      provenance: machine
+      outputHash: 401e67072984
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/401/description:
+      sourceHash: 2dde10bde49e
+      provenance: machine
+      outputHash: 74bfedc1d1ba
+    ptr:/paths/~1api~1v1~1shares~1{token}~1unlock/post/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 0607061de2b7
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 067ebae0e711
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: 58980cc41605
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: b5a33b6d91ba
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 1ecd2dcdbe36
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 08e5a484f59b
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 1e159381dc40
+    ptr:/paths/~1api~1v1~1shares~1{token}~1content/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 0607061de2b7
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/parameters/0/description:
+      sourceHash: 06f512b207af
+      provenance: machine
+      outputHash: 067ebae0e711
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/description:
+      sourceHash: 1c828bc48aa5
+      provenance: machine
+      outputHash: 58980cc41605
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Cache-Control/description:
+      sourceHash: 76a3401e7696
+      provenance: machine
+      outputHash: b5a33b6d91ba
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/Referrer-Policy/description:
+      sourceHash: b4ca1bef2a61
+      provenance: machine
+      outputHash: 1ecd2dcdbe36
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/200/headers/X-Robots-Tag/description:
+      sourceHash: c8c2b9f51af0
+      provenance: machine
+      outputHash: 08e5a484f59b
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/401/description:
+      sourceHash: d89f8159ad5e
+      provenance: machine
+      outputHash: 1e159381dc40
+    ptr:/paths/~1api~1v1~1shares~1{token}~1download/get/responses/404/description:
+      sourceHash: 6ca1b618a9b9
+      provenance: machine
+      outputHash: 0607061de2b7
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine
@@ -39393,6 +40861,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files/delete/requestBody/content/application~1json/schema/properties/ids/description:
       sourceHash: 3c87c955b5f3
       provenance: machine
@@ -39413,6 +40885,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files/delete/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1download/post/requestBody/content/application~1json/schema/properties/ids/description:
       sourceHash: 2011132f33ca
       provenance: machine
@@ -39434,9 +40910,9 @@ x-i18n:
       provenance: machine
       outputHash: 3f38a45f6f11
     ptr:/paths/~1api~1v1~1files~1download/post/responses/403/description:
-      sourceHash: 0e302e76c2d7
+      sourceHash: 9df108c32f1a
       provenance: machine
-      outputHash: 1baf097803dd
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1download/post/responses/404/description:
       sourceHash: 072ccfb204cb
       provenance: machine
@@ -39489,6 +40965,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1upload/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1upload/post/responses/413/description:
       sourceHash: a59cf861228b
       provenance: machine
@@ -39521,6 +41001,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1save-result/post/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1save-result/post/responses/404/description:
       sourceHash: b529bbae3662
       provenance: machine
@@ -39545,6 +41029,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1{id}/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1{id}/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -39561,6 +41049,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1{id}~1download/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1{id}~1download/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -39573,6 +41065,10 @@ x-i18n:
       sourceHash: e7e07d19483c
       provenance: machine
       outputHash: 4341d69f1d92
+    ptr:/paths/~1api~1v1~1files~1{id}~1thumbnail/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1{id}~1thumbnail/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine
@@ -40490,9 +41986,9 @@ x-i18n:
       provenance: machine
       outputHash: 17fd224bba8f
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6a7312703b1d
+      sourceHash: c05c662d8c6b
       provenance: machine
-      outputHash: 6e26976b95a3
+      outputHash: 98efa2cb7071
     ptr:/paths/~1api~1v1~1tools~1video~1trim-video/post/responses/200/description:
       sourceHash: fb43034e42ed
       provenance: machine
@@ -41170,9 +42666,9 @@ x-i18n:
       provenance: machine
       outputHash: 65f8acd50400
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e8b56cbe2abc
+      sourceHash: 28788902b9fc
       provenance: machine
-      outputHash: 475a37cae4d3
+      outputHash: 6f3bcb93274c
     ptr:/paths/~1api~1v1~1tools~1audio~1trim-audio/post/responses/200/description:
       sourceHash: 5b9e86bbf8f0
       provenance: machine
@@ -42650,9 +44146,9 @@ x-i18n:
       provenance: machine
       outputHash: 612434be3282
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 69e35e648fd4
+      sourceHash: 0d7fa62f6914
       provenance: machine
-      outputHash: a91b409b0039
+      outputHash: e40522ecbf72
     ptr:/paths/~1api~1v1~1tools~1pdf~1pdf-metadata/post/responses/200/description:
       sourceHash: a19925f5e3bb
       provenance: machine
@@ -42778,9 +44274,9 @@ x-i18n:
       provenance: machine
       outputHash: 879eff5c6d88
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: e711aa5bce63
+      sourceHash: 1be51411f11d
       provenance: machine
-      outputHash: c74f688e2b4b
+      outputHash: 090b7e4b6b21
     ptr:/paths/~1api~1v1~1tools~1files~1csv-json/post/responses/200/description:
       sourceHash: e52f3b1f7c73
       provenance: machine
@@ -43549,6 +45045,110 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 5b493f828da9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
+      sourceHash: bffb622ce5f5
+      provenance: machine
+      outputHash: 97522fa2bebe
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/201/description:
+      sourceHash: 596887ca64d7
+      provenance: machine
+      outputHash: 165feb339f8f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: b862ed85eae7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/0/description:
+      sourceHash: c262abef4480
+      provenance: machine
+      outputHash: d692071b0f75
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/parameters/1/description:
+      sourceHash: 602a07b6c6dc
+      provenance: machine
+      outputHash: 03913961c27f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/description:
+      sourceHash: fcbeae481e10
+      provenance: machine
+      outputHash: 4001668d2799
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/signature/description:
+      sourceHash: d525438ee43f
+      provenance: machine
+      outputHash: 53edb76ef458
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/200/content/application~1json/schema/properties/jobId/description:
+      sourceHash: 5c5507c63810
+      provenance: machine
+      outputHash: 153487b84ce7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/400/description:
+      sourceHash: fa85a9d4ad85
+      provenance: machine
+      outputHash: b862ed85eae7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/404/description:
+      sourceHash: 3154363a99b8
+      provenance: machine
+      outputHash: 4e448d48bdc6
+    ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff~1{sessionId}/get/responses/410/description:
+      sourceHash: f4fe1100f416
+      provenance: machine
+      outputHash: 7c24ebee9c3f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 22036915891f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/200/description:
+      sourceHash: 23a039f8c6aa
+      provenance: machine
+      outputHash: 4a0ee8537fea
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/400/description:
+      sourceHash: 925893a29862
+      provenance: machine
+      outputHash: 5258b3831250
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 2d34cc973cf9
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}/get/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: c400e1417cac
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/parameters/0/description:
+      sourceHash: d5734aea1864
+      provenance: machine
+      outputHash: 22036915891f
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 1d28383d1292
+      provenance: machine
+      outputHash: 0194c07f09b3
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/200/description:
+      sourceHash: b5e59e6adb66
+      provenance: machine
+      outputHash: 69eafe0aca2d
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/400/description:
+      sourceHash: 63e5790b9f12
+      provenance: machine
+      outputHash: dde825fc9c7c
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/404/description:
+      sourceHash: 33002c9cfac3
+      provenance: machine
+      outputHash: 2d34cc973cf9
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/409/description:
+      sourceHash: 9db371dcbef2
+      provenance: machine
+      outputHash: 3bd71406e4ac
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/410/description:
+      sourceHash: e61180e0dd8a
+      provenance: machine
+      outputHash: c400e1417cac
+    ptr:/paths/~1api~1v1~1sign-pdf-handoff~1{token}~1signature/post/responses/415/description:
+      sourceHash: 71a3b85f5f95
+      provenance: machine
+      outputHash: ba6471bea57e
     ptr:/paths/~1api~1v1~1tools~1image~1jpg-to-png/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 0f21a00ef76a
       provenance: machine
@@ -46774,9 +48374,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 35dda7e39d0a
+      sourceHash: 484aa7206cea
       provenance: machine
-      outputHash: 3e19842f945d
+      outputHash: 777bb45acedc
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-mp3/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 86acbc62f4c8
       provenance: machine
@@ -46802,9 +48402,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 5137617d30d7
+      sourceHash: 585c193459d2
       provenance: machine
-      outputHash: 528066f952d1
+      outputHash: 1452529c07fe
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-wav/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 855b53ede351
       provenance: machine
@@ -46830,9 +48430,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 181843e361ab
+      sourceHash: c92944b60060
       provenance: machine
-      outputHash: ea8d5574d241
+      outputHash: 0d52ff222f8c
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-flac/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 3a12ee328b33
       provenance: machine
@@ -46858,9 +48458,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: c1afdcf64a04
+      sourceHash: 6997628d8373
       provenance: machine
-      outputHash: 25e11cec6deb
+      outputHash: 7b73c275e160
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-ogg/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 5897a747764e
       provenance: machine
@@ -46886,9 +48486,9 @@ x-i18n:
       provenance: machine
       outputHash: 5b493f828da9
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
-      sourceHash: 44d130b0a2bf
+      sourceHash: 9d68b7b570b4
       provenance: machine
-      outputHash: 8c2fce5e2a9f
+      outputHash: ab08767919c4
     ptr:/paths/~1api~1v1~1tools~1audio~1aiff-to-m4a/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
       sourceHash: 6efdee37a1a0
       provenance: machine
@@ -47073,6 +48673,98 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
+      sourceHash: 432144553f5a
+      provenance: machine
+      outputHash: 188458e7ce25
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/200/description:
+      sourceHash: d735e4b0de53
+      provenance: machine
+      outputHash: fd09572a58be
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/400/description:
+      sourceHash: 6509a4c6aa89
+      provenance: machine
+      outputHash: 48254456c5ba
+    ptr:/paths/~1api~1v1~1tool-presets/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/toolId/description:
+      sourceHash: 219c06e15062
+      provenance: machine
+      outputHash: a9a3e1f46d48
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 5ee7f2f296b5
+      provenance: machine
+      outputHash: 78fee64d8892
+    ptr:/paths/~1api~1v1~1tool-presets/post/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: 2fc52b561edd
+      provenance: machine
+      outputHash: 06487209908b
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/201/description:
+      sourceHash: 3538cd9bcfd2
+      provenance: machine
+      outputHash: fefca5cf4e0b
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 5e030a37ad0f
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets/post/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 7508efb82618
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 901e52f5e0de
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/name/description:
+      sourceHash: 76429c7f3065
+      provenance: machine
+      outputHash: dd6cd56545cc
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/requestBody/content/application~1json/schema/properties/settings/description:
+      sourceHash: eea13152d58b
+      provenance: machine
+      outputHash: c06b6325791b
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/200/description:
+      sourceHash: 64e5a1cb1baa
+      provenance: machine
+      outputHash: 45679fcaf2f2
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/400/description:
+      sourceHash: 377664dcaf79
+      provenance: machine
+      outputHash: 5e030a37ad0f
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 3d98bf46ad0e
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/patch/responses/409/description:
+      sourceHash: 8a99ca4ebbb3
+      provenance: machine
+      outputHash: 7508efb82618
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/parameters/0/description:
+      sourceHash: 78ea15c9ce82
+      provenance: machine
+      outputHash: 901e52f5e0de
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/200/description:
+      sourceHash: 26f0360c9ddd
+      provenance: machine
+      outputHash: 78746e24a4b2
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1tool-presets~1{id}/delete/responses/404/description:
+      sourceHash: 6597d7c9b186
+      provenance: machine
+      outputHash: 3d98bf46ad0e
     ptr:/paths/~1api~1v1~1preferences/get/responses/200/description:
       sourceHash: 383d554efbc5
       provenance: machine
@@ -47213,6 +48905,10 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1files~1{id}~1preview/get/responses/403/description:
+      sourceHash: 9df108c32f1a
+      provenance: machine
+      outputHash: 1471f5f2672c
     ptr:/paths/~1api~1v1~1files~1{id}~1preview/get/responses/404/description:
       sourceHash: 3521021a2e87
       provenance: machine

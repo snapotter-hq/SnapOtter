@@ -72,6 +72,11 @@ describe("HQ erase tuning variables", () => {
     for (const name of names) expect(env[name]).toBe(`value-of-${name}`);
   });
 
+  it("does not forward the dispatcher-only session cache flag to spawned scripts", () => {
+    vi.stubEnv("AI_SESSION_CACHE_DISPATCHER", "1");
+    expect(buildMinimalEnv().AI_SESSION_CACHE_DISPATCHER).toBeUndefined();
+  });
+
   it("hands the sidecar a canonical 0 for the SNAPOTTER_GPU CPU override the docs describe (#4501)", () => {
     vi.stubEnv("SNAPOTTER_GPU", "false");
     expect(buildMinimalEnv().SNAPOTTER_GPU).toBe("0");

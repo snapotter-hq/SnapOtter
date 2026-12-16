@@ -30,6 +30,12 @@ export {
   increaseToMinSize,
 } from "./operations/increase-size.js";
 export { invert } from "./operations/invert.js";
+export {
+  detectPhotoRects,
+  type MultiPhotoDetection,
+  type MultiPhotoDetectOptions,
+  type MultiPhotoRect,
+} from "./operations/multi-photo.js";
 export { optimizeForWeb } from "./operations/optimize-for-web.js";
 export {
   MAX_RESIZE_OUTPUT_DIMENSION,

@@ -1,8 +1,9 @@
 import { Check, ClipboardCopy, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -45,8 +46,23 @@ export function SpriteSheetSettings() {
     later(() => setExportCopy(null), 1500, "exportCopy");
   };
 
+  const presetSettings = useMemo(
+    () => ({ columns, padding, background, format, quality }),
+    [columns, padding, background, format, quality],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.columns != null) setColumns(Number(next.columns));
+    if (next.padding != null) setPadding(Number(next.padding));
+    if (typeof next.background === "string") setBackground(next.background);
+    if (next.format === "png" || next.format === "webp" || next.format === "jpeg") {
+      setFormat(next.format);
+    }
+    if (next.quality != null) setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("sprite-sheet", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { columns, padding, background, format, quality };
+    const settings = presetSettings;
     // sprite-sheet packs every image into ONE sheet, so all files go in a
     // single request. It is a MULTI_FILE tool, so processFiles appends them
     // all; processAllFiles would wrongly fan out to the per-file batch route.

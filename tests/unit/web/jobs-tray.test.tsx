@@ -91,17 +91,57 @@ describe("JobsTray", () => {
       "href",
       "/api/v1/download/job-finished/out%20one.png",
     );
+    // Finished operations reopen in their tool with jobId; running rows go to the tool route.
+    const openLinks = screen.getAllByTestId("jobs-tray-open");
+    expect(openLinks[0]).toHaveAttribute("href", "/image/resize");
+    expect(openLinks[1]).toHaveAttribute("href", "/image/crop?jobId=job-finished");
     // The tray stays the quick look and points at the full page.
     expect(screen.getByTestId("jobs-tray-view-all")).toHaveAttribute("href", "/jobs");
+  });
+
+  it("closes the tray when an operation row is clicked and labels pipelines consistently", async () => {
+    apiGetMock.mockResolvedValue(
+      listResponse([
+        {
+          ...FINISHED,
+          jobId: "job-pipe-batch",
+          toolId: "pipeline-batch",
+          type: "batch",
+          result: { downloadUrl: "/api/v1/download/job-pipe-batch/batch.zip" },
+        },
+        {
+          ...FINISHED,
+          jobId: "job-upload",
+          toolId: "upload",
+          type: "single",
+          result: { downloadUrl: "/api/v1/download/job-upload/file.png" },
+        },
+      ]),
+    );
+    renderTray();
+
+    await waitFor(() => expect(apiGetMock).toHaveBeenCalled());
+    fireEvent.click(screen.getByTestId("jobs-tray-button"));
+
+    expect(screen.getByText("Pipeline")).toBeInTheDocument();
+    const openLinks = screen.getAllByTestId("jobs-tray-open");
+    expect(openLinks).toHaveLength(1);
+    expect(openLinks[0]).toHaveAttribute("href", "/automate?jobId=job-pipe-batch");
+
+    fireEvent.click(openLinks[0]);
+    expect(screen.queryByRole("region", { name: "Recent jobs" })).not.toBeInTheDocument();
   });
 
   it("opens the progress stream for a running row and settles it on the terminal frame", async () => {
     renderTray();
     await screen.findByTestId("jobs-tray-badge");
 
-    expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
-      "/api/v1/jobs/job-running/progress",
-    ]);
+    // The stream opens in an effect after the commit that shows the badge.
+    await waitFor(() =>
+      expect(FakeEventSource.instances.map((es) => es.url)).toEqual([
+        "/api/v1/jobs/job-running/progress",
+      ]),
+    );
 
     const refreshed = listResponse(
       [{ ...RUNNING, status: "completed", result: { downloadUrl: "/api/v1/download/x/y.png" } }],

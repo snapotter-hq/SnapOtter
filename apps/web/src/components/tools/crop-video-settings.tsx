@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -17,12 +18,21 @@ export function CropVideoSettings() {
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
 
+  const presetSettings = useMemo(() => ({ width, height, x, y }), [width, height, x, y]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.width != null) setWidth(next.width === "" ? "" : Number(next.width));
+    if (next.height != null) setHeight(next.height === "" ? "" : Number(next.height));
+    if (next.x != null) setX(Number(next.x));
+    if (next.y != null) setY(Number(next.y));
+  }, []);
+  useToolPresetBridge("crop-video", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
   const dimsValid = width !== "" && height !== "";
 
   const handleProcess = () => {
-    const settings = { width, height, x, y };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

@@ -161,8 +161,18 @@ export function NavigationGuard() {
       // renders and the guard asks about a navigation that goes nowhere.
       const next = normalizePath(nextLocation.pathname);
       if (NEVER_BLOCKED.has(next)) return false;
+      const current = normalizePath(currentLocation.pathname);
+      // Editor File > Run a tool on this intentionally sends a flattened copy
+      // to a tool route without discarding the open editor document.
+      if (
+        current === "/editor" &&
+        toolIdFromPath(next) !== null &&
+        (nextLocation.state as { fromEditor?: boolean } | null)?.fromEditor
+      ) {
+        return false;
+      }
       // automate-page clears router state by navigating to its own path.
-      return normalizePath(currentLocation.pathname) !== next;
+      return current !== next;
     },
     [hasWork],
   );

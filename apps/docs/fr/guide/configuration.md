@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: b48553e7dd63
+i18n_output_hash: 9098c36ba4de
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Note sur la télémétrie : le mode intégré hérite de la valeur d'analytique 
 | `MAX_CANVAS_PIXELS` | `0` (aucune limite) | Taille de canevas maximale en pixels pour les images de sortie. Mettez 0 pour aucune limite. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Plus grande sortie que l'outil Resize peut produire, en largeur fois hauteur en pixels (la valeur par défaut correspond à 8192 x 8192). Une sortie plus grande reçoit un `400` qui nomme la limite. Mettez 0 pour aucune limite de pixels ; le plafond de 16383 par côté s'applique toujours, donc 0 plafonne vers 268 MP. Une exécution de pipeline vérifie aussi `MAX_PIPELINE_STEP_PIXELS`, augmentez donc les deux quand une étape en demande davantage. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largeur fois hauteur maximale, en pixels, que le redimensionnement adapté au contenu accepte en entrée ou en sortie (25 MP par défaut). Une entrée ou une cible plus grande reçoit un `400` qui nomme la limite configurée. La découpe de coutures coûte bien plus cher qu'un redimensionnement simple, cette valeur est donc inférieure à `MAX_RESIZE_OUTPUT_PIXELS`. Mettez 0 pour aucune limite de pixels ; le plafond de 16383 par côté et la limite d'agrandissement de 2x restent applicables. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Secondes ajoutées au délai d'expiration du redimensionnement adapté au contenu pour chaque mégapixel source, avec un plancher de 120 s. Le message d'expiration indique les mégapixels de l'image, le budget obtenu et ce réglage. Mettez 0 pour aucun délai par image ; l'échéance des tâches longues (`JOB_TIMEOUT_LONG_S`) s'applique toujours. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Secondes ajoutées au délai d'expiration du redimensionnement adapté au contenu pour chaque mégapixel source, avec un plancher de 120 s. Le message d'expiration indique les mégapixels de l'image, le budget obtenu et ce réglage. Mettez 0 pour aucun délai par image ; l'échéance des tâches longues (`JOB_TIMEOUT_LONG_S`) s'applique toujours. |
 | `MAX_SVG_SIZE_MB` | `50` | Plus grand SVG accepté avant l'assainissement, en mégaoctets. Ici, `0` se comporte différemment des lignes voisines. Il supprime entièrement le plafond de taille appliqué avant l'analyse au lieu de le relever, laissez donc cette valeur définie. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Plus grande image de filigrane acceptée par Watermark Image, en kilooctets. Un fichier plus gros reçoit un `400` qui indique sa taille et la limite. Mettez 0 pour ne pas avoir de limite. |
 | `MAX_SPLIT_GRID` | `100` | Nombre maximal de colonnes ou de lignes accepté par Image Split sur chaque axe. Une grille plus grande reçoit un `400` qui indique la limite. Une requête reste plafonnée à 400 tuiles quelle que soit cette valeur. Mettez 0 pour ne pas limiter les axes. |
@@ -158,6 +158,7 @@ Ces variables sont lues par le sidecar Python. Définissez-les dans l'environnem
 | `SD15_INPAINT_PROMPT` | (vide) | Texte décrivant ce qu'il faut peindre dans la zone effacée. Vide donne les meilleurs résultats pour une suppression, car le modèle prolonge alors l'environnement. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texte décrivant ce qu'il faut tenir hors de la zone effacée. La valeur par défaut évite qu'un nouvel objet soit peint dans le trou. |
 | `SD15_INPAINT_SEED` | `0` | Graine aléatoire. Une graine fixe fait effacer de la même façon la même image avec le même masque à chaque fois. Changez-la pour obtenir un autre résultat. |
+| `AI_PRELOAD_BUNDLES` | (vide) | Installe ces groupes de fonctionnalités IA au démarrage, sans connexion administrateur. Définissez `all` ou une liste d'identifiants séparés par des virgules issue du [tableau des groupes](/fr/api/ai#feature-bundles). Un identifiant inconnu bloque le démarrage, et un groupe déjà installé est ignoré au démarrage suivant. Pour une installation ponctuelle sur un serveur en marche, exécutez `snapotter-features preload --bundles all` dans le conteneur. |
 
 ### Moteurs {#engines}
 

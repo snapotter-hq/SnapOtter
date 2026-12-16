@@ -764,6 +764,7 @@ export const useEditorStore = create<EditorState & EditorStateExtensions>()(
           editingTextId: null,
           layers: createDefaultLayers(),
           activeLayerId: DEFAULT_LAYER_ID,
+          isDirty: false,
           lastAction: { id: "loadImage" },
           _historyVersion: get()._historyVersion + 1,
         });

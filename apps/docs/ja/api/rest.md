@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: bc0a3d9eea42
+i18n_output_hash: 38bc2ff2eeee
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `collage` | コラージュ / グリッド | `template`, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
 | `stitch` | 連結 / 結合 | `direction`（horizontal/vertical/grid）, `gap`, `backgroundColor`, `alignment` - 複数ファイル |
 | `split` | 画像分割 | `mode`（grid/rows/cols）, `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | 写真を抽出 | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | ボーダーとフレーム | `width`, `color`, `style`（solid/gradient/pattern）, `borderRadius`, `padding`, `shadow` |
 | `beautify` | スクリーンショットの装飾 | `backgroundType`（solid/linear-gradient/radial-gradient/image/transparent）, `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame`（none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...）, `socialPreset`（none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt）, `watermarkText`, `outputFormat` |
 | `circle-crop` | 円形クロップ | `zoom`（1-5）, `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background`（transparent/hex）, `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。失敗したジョブには `error.message` が含まれ、ある場合は `error.code` も含まれます。キャンセルされたジョブでも、完了したファイルの ZIP などの部分的な `result` を持つことがあるため、`result` が存在する場合は常に読み取ってください。 進捗ストリームは同じジョブを同じ `result` 付きの `status: "completed"` として報告します（[進捗トラッキング](#progress-tracking)を参照）。バッチがキャンセルされたかどうかを知る必要があるときは、ストリームではなくここで `status` を読んでください。
 
+## 署名の引き継ぎ {#signature-handoff}
+
+`sign-pdf` ツールは電話から署名を取得できます。署名ジョブのハンドオフ セッションを作成し、`/sign/<token>` を QR コードとしてレンダリングし、電話機が PNG をアップロードするまでポーリングします。デスクトップ ルートにはセッション トークンが必要です。 2 つのパブリック ルートはハンドオフ トークンのみを受け取ります。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | `jobId` からセッションを作成します。セッション ID、トークン、モバイル パス、および有効期限を `201` で返します。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | セッションを確認してください。 `pending` ステータス、または署名付きの `ready` を返します。同じジョブをチェックしているクリエイターのみが読むことができます。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 電話機はリンクをチェックします。 `pending` または `used` ステータスと有効期限を返します。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 最大 1 MB の PNG 署名を 1 つアップロードします。 `{"ok":true}` を返します。 |
+
+トークンは、電話機が取得する機能全体です。これは 1 回有効で、5 分後に期限切れになり、ドキュメント、ジョブ行、またはユーザー データに到達しません。リンクは 1 つのアップロードを受け入れます。最初に署名を見つけたポーリングで署名が消費されます。 `404` はリンクが存在しなかったことを意味し、`409` はリンクがすでに使用されたことを意味し、`410` はリンクが期限切れになったことを意味します。 PNG 以外のアップロードは `415` を取得し、欠落または無効な画像は `400` を取得し、1 MB を超えるアップロードは `413` を取得します。これらのルートにはルートごとのレート制限が設定されていません。グローバル リミッターは引き続き適用されます。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## ファイルライブラリ {#file-library}
 
 バージョン履歴付きの永続的なファイルストレージ。
@@ -595,6 +625,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | ワークスペースから処理済みファイルをダウンロード |
 
 ツールの結果をライブラリに自動保存するには、既存のライブラリファイルを参照する `fileId` をマルチパートフォームフィールドとして含めます。処理結果は新しいバージョンとして保存されます。
+
+## 結果の共有 {#result-sharing}
+
+完成したツールの結果は、パブリック リンクで共有できます。リンクにより `/s/<token>` ページが開きます。このページにはアプリ シェルがなく、アカウントも必要ありません。URL 内のトークンが唯一の資格情報です。トークンは 43 文字の Base64url 値であり、作成時に 1 回返され、SHA-256 ダイジェストとして保存されるため、データベースの読み取りではリンクを再生できません。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 呼び出し元が所有する 1 つの完成した出力へのリンクを作成します。本文 `{jobId,filename,expiresIn,password?}`; `201` は `{id,token,path,expiresAt,passwordProtected,clamped}` を返します |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | リンクを取り消します。取り消されたリンクはすぐに解決を停止します |
+| `GET` | `/api/v1/shares/:token` | Public | リンクのロックが解除されるまでメタデータ、または `{requiresPassword,expiresAt}` を解決します。 |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | パスワードを確認し、時間ごとのブラウザ許可を設定します |
+| `GET` | `/api/v1/shares/:token/content` | Public | プレビュー用のストリームバイト。ラスター画像はインライン、その他のタイプは強制的に添付される |
+| `GET` | `/api/v1/shares/:token/download` | Public | バイトを添付ファイルとしてストリームする |
+
+`expiresIn` は `1h`、`24h`、または `7d` です。有効期限が結果の保存期限を超えることはなく、`clamped: true` は期限によって短縮されたと述べています。オプションのパスワードは 4 ～ 128 文字です。 5 回間違えるとリンクが 15 分間ロックされ、`429` に `Retry-After` で応答します。正しいパスワードを使用すると、リンクの有効期限を上限とする時間単位の許可が設定されます。
+
+Create は、ジョブ、出力、または残りの保持がなくなった場合は `404` で応答し、共有が無効になっている場合は `403` で応答します。これは、すべての訪問者が同じ制限された匿名ユーザーであるインスタンス (#778) と、誰かがサインインするまでオプション認証インスタンス (#132) で発生します。不明、取り消し、期限切れ、スイープされたリンクはすべて `404` で応答しますが、トークンの存在を確認するような別のステータスが返されることはありません。パスワードで保護されたリンクは、`unlock` が成功するまで、コンテンツおよびダウンロード ルートから `401` で応答します。 `unlock` は、パスワードが間違っている場合は `401`、本文が不正な場合は `400`、リンクが無効である場合は `404` で応答します。 Revoke は、欠落リンクまたは外部リンクに対して `404` で応答します。
+
+メタデータ、コンテンツ、およびダウンロード ルートは、`Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff`、および `X-Robots-Tag: noindex, nofollow` を送信します。 `/s/<token>` ページでは、`robots` および `referrer` メタ タグも設定します。ルートごとのレート制限は設定されていないため、グローバル リミッターが適用されます。
+
 
 ## API キー管理 {#api-key-management}
 
@@ -633,6 +683,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 現在のユーザーの環境設定を `{ "preferences": { ... } }` として取得 |
 | `PUT` | `/api/v1/preferences` | 現在のユーザーの 1 つ以上の環境設定キーをアップサート |
+
+## 保存されたツールプリセット {#saved-tool-presets}
+
+プリセットは 1 つのツールの 1 つの名前付き設定オブジェクトであり、ファイル ライブラリのようにスコープが設定されています。ユーザーは自分の行を表示および変更し、`files:all` はすべての所有者に届きます。ツール ページはその設定を保存し、同じフォームに再度読み込みます。そのため、`settings` はツール リクエストが受け入れるのと同じ JSON オブジェクトです。 16 KB に制限されています。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 1 つのツールのユーザーのプリセットを最新のものから順にリストします。 |
+| `POST` | `/api/v1/tool-presets` | Auth | `{toolId,name,settings}` を保存し、`201` で `{preset}` を返します |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | プリセットの名前を変更するか、その設定を置き換えるか、あるいはその両方を行います |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | プリセットを削除して `{ok:true}` を返す |
+
+名前はユーザーおよびツールごとに一意です。重複したものは `409` に `CONFLICT` で応答します。欠落しているプリセット、外部のプリセット、またはすでに削除されているプリセットは、`404` で `NOT_FOUND` を返しますが、`403` は返しません。検証では、不明なツール ID、空白または 80 文字を超える名前、`400` および `VALIDATION_ERROR` を含む非オブジェクトまたは 16 KB を超える設定ペイロードは拒否されます。これらのルートはグローバル リミッターを使用し、ルートごとの制限は設定しません。
+
 
 ## ロール {#roles}
 

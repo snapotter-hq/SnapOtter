@@ -28,9 +28,26 @@
       "sha256": "b1b379fcaf3219593a4c433feb1b35c780bed23fafaae440b1ae2771a9521e3a",
       "size": 2699,
       "license": "BSD-3-Clause"
+    },
+    {
+      "id": "ofl-1.1",
+      "url": "https://raw.githubusercontent.com/google/fonts/831b58ab22a076d54104f7a71fa6f00bd956fc50/ofl/scheherazadenew/OFL.txt",
+      "sourceUrl": "https://github.com/silnrsi/font-scheherazade",
+      "path": "THIRD_PARTY_LICENSES/OFL-1.1.txt",
+      "sha256": "5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163",
+      "size": 4495,
+      "license": "OFL-1.1"
     }
   ],
   "localAssets": [
+    {
+      "id": "arabic-text-layer-font",
+      "source": "packages/ai/python/models/ScheherazadeNew-Regular.ttf",
+      "path": "models/ScheherazadeNew-Regular.ttf",
+      "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
+      "size": 331504,
+      "license": "OFL-1.1"
+    },
     {
       "id": "best-v1-calibration",
       "source": "docker/ocr-best-v1-calibration.json",

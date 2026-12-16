@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: 9fc6a32ac7c2
+i18n_output_hash: 2b0fb2ae2423
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_CANVAS_PIXELS` | `0` (kein Limit) | Maximale Canvas-Größe in Pixeln für Ausgabebilder. Auf 0 setzen für kein Limit. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Größte Ausgabe, die das Resize-Tool erzeugen darf, als Breite mal Höhe in Pixeln (der Standardwert entspricht 8192 x 8192). Eine größere Ausgabe erhält ein `400`, das das Limit nennt. Auf 0 setzen für kein Pixel-Limit; die Obergrenze von 16383 pro Seite gilt weiterhin, 0 endet also bei etwa 268 MP. Ein Pipeline-Lauf prüft außerdem `MAX_PIPELINE_STEP_PIXELS`, erhöhen Sie also beide, wenn ein Schritt mehr verlangt. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Größte Breite mal Höhe in Pixeln, die die inhaltsbasierte Skalierung als Eingabe oder Ausgabe akzeptiert (standardmäßig 25 MP). Eine größere Eingabe oder ein größeres Ziel erhält einen `400`, der das konfigurierte Limit nennt. Seam Carving ist deutlich teurer als eine einfache Größenänderung, daher liegt dieser Wert unter `MAX_RESIZE_OUTPUT_PIXELS`. Auf 0 setzen für kein Pixellimit; die Obergrenze von 16383 pro Seite und die 2x-Vergrößerungsgrenze gelten weiterhin. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunden, die pro Quellmegapixel zum Timeout der inhaltsbasierten Skalierung hinzukommen, mit einer Untergrenze von 120 s. Die Timeout-Meldung nennt die Megapixel des Bildes, das resultierende Budget und diese Einstellung. Auf 0 setzen für kein Timeout pro Bild; die Frist für lange Jobs (`JOB_TIMEOUT_LONG_S`) gilt weiterhin. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Sekunden, die pro Quellmegapixel zum Timeout der inhaltsbasierten Skalierung hinzukommen, mit einer Untergrenze von 120 s. Die Timeout-Meldung nennt die Megapixel des Bildes, das resultierende Budget und diese Einstellung. Auf 0 setzen für kein Timeout pro Bild; die Frist für lange Jobs (`JOB_TIMEOUT_LONG_S`) gilt weiterhin. |
 | `MAX_SVG_SIZE_MB` | `50` | Größte vor dem Bereinigen akzeptierte SVG-Datei in Megabyte. `0` verhält sich hier anders als in den Zeilen darum herum. Es hebt die Größenobergrenze vor dem Parsen vollständig auf, statt sie anzuheben, also lassen Sie diesen Wert gesetzt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Größtes Wasserzeichenbild, das Watermark Image akzeptiert, in Kilobytes. Eine größere Datei erhält ein `400`, das ihre Größe und das Limit nennt. Auf 0 setzen für kein Limit. |
 | `MAX_SPLIT_GRID` | `100` | Höchste Spalten- oder Zeilenzahl, die Image Split pro Achse akzeptiert. Ein größeres Raster erhält ein `400`, das das Limit nennt. Eine Anfrage bleibt unabhängig davon auf 400 Kacheln begrenzt. Auf 0 setzen für kein Achsenlimit. |
@@ -158,6 +158,7 @@ Diese Variablen liest der Python-Sidecar. Setzen Sie sie in der Container-Umgebu
 | `SD15_INPAINT_PROMPT` | (leer) | Text, der beschreibt, was in den entfernten Bereich gemalt werden soll. Leer funktioniert beim Entfernen am besten, weil das Modell dann die Umgebung fortsetzt. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text, der beschreibt, was im entfernten Bereich nicht vorkommen soll. Der Standardwert hält das Modell davon ab, ein neues Objekt in die Lücke zu malen. |
 | `SD15_INPAINT_SEED` | `0` | Zufalls-Seed. Mit einem festen Seed werden dasselbe Bild und dieselbe Maske jedes Mal gleich entfernt. Ändern Sie ihn, um ein anderes Ergebnis zu erhalten. |
+| `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles beim Start, ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/de/api/ai#feature-bundles). Eine unbekannte ID stoppt den Start, und ein bereits installiertes Bundle wird beim nächsten Start übersprungen. Für eine einmalige Installation auf einem laufenden Server führen Sie `snapotter-features preload --bundles all` im Container aus. |
 
 ### Engines {#engines}
 

@@ -10,6 +10,7 @@ import type { Pool, ToolJobResult } from "../../apps/api/src/jobs/types.js";
 import { EMPTY_RESULT_WARNINGS } from "../../apps/api/src/lib/empty-result-warnings.js";
 import { resolveToolPool } from "../../apps/api/src/lib/pool.js";
 import type { SettledJobOutcome } from "../helpers/generated-case-accounting.js";
+import { generatedJobTimeoutMs } from "../helpers/generated-job-timeout.js";
 
 const LIVE_DATABASE_STATUSES = new Set(["queued", "processing"]);
 const TERMINAL_QUEUE_STATES = new Set(["completed", "failed"]);
@@ -21,9 +22,12 @@ export interface DownloadedJobArtifact {
   result: ToolJobResult;
 }
 
+export const DEFAULT_ASYNC_FALLBACK_TIMEOUT_MS = 25_000;
+
 export class AcceptedJobTimeoutError extends Error {
-  constructor(jobId: string, timeoutMs: number) {
-    super(`Job ${jobId} did not finish within ${timeoutMs}ms and was canceled`);
+  constructor(jobId: string, timeoutMs: number, details?: string) {
+    const suffix = details ? ` (${details})` : "";
+    super(`Job ${jobId} did not finish within ${timeoutMs}ms and was canceled${suffix}`);
     this.name = "AcceptedJobTimeoutError";
   }
 }
@@ -80,6 +84,28 @@ export async function cancelAcceptedJobAndWait(
 
 const TERMINAL_DATABASE_STATUSES = new Set(["completed", "failed", "canceled"]);
 
+async function readQueueState(pool: Pool, jobId: string): Promise<string> {
+  try {
+    const job = await getQueue(pool).getJob(jobId);
+    return job ? await job.getState() : "missing";
+  } catch {
+    return "unknown";
+  }
+}
+
+async function cancelAndThrowTimeout(
+  jobId: string,
+  pool: Pool,
+  timeoutMs: number,
+  row: { status: string; error: { message?: string } | null } | undefined,
+): Promise<AcceptedJobTimeoutError> {
+  const queueState = await readQueueState(pool, jobId);
+  const afterCancel = await cancelAcceptedJobAndWait(jobId, pool);
+  const errorDetail = row?.error?.message ? `, error=${row.error.message}` : "";
+  const details = `database=${row?.status ?? "missing"}, queue=${queueState}${errorDetail}, afterCancel=${afterCancel}`;
+  return new AcceptedJobTimeoutError(jobId, timeoutMs, details);
+}
+
 /**
  * Settle a 202 async-fallback response, and assert the job actually finished.
  *
@@ -101,7 +127,7 @@ const TERMINAL_DATABASE_STATUSES = new Set(["completed", "failed", "canceled"]);
  */
 export async function settleAsyncFallback(
   res: { statusCode: number; body: string },
-  timeoutMs = 120_000,
+  timeoutMs = DEFAULT_ASYNC_FALLBACK_TIMEOUT_MS,
 ): Promise<boolean> {
   if (res.statusCode !== 202) return false;
 
@@ -124,8 +150,12 @@ export async function settleAsyncFallback(
 
   if (!row || !TERMINAL_DATABASE_STATUSES.has(row.status)) {
     // Never leave it running: a stuck job starves every later test in the fork.
-    await cancelAcceptedJobAndWait(jobId, (row?.pool as Pool | undefined) ?? "image");
-    throw new AcceptedJobTimeoutError(jobId, timeoutMs);
+    throw await cancelAndThrowTimeout(
+      jobId,
+      (row?.pool as Pool | undefined) ?? "image",
+      timeoutMs,
+      row,
+    );
   }
 
   if (row.status === "failed") {
@@ -174,8 +204,12 @@ export async function settleAcceptedResponse(
   }
 
   if (!row || !TERMINAL_DATABASE_STATUSES.has(row.status)) {
-    await cancelAcceptedJobAndWait(jobId, (row?.pool as Pool | undefined) ?? "image");
-    throw new AcceptedJobTimeoutError(jobId, timeoutMs);
+    throw await cancelAndThrowTimeout(
+      jobId,
+      (row?.pool as Pool | undefined) ?? "image",
+      timeoutMs,
+      row,
+    );
   }
 
   if (row.status === "completed") {
@@ -289,7 +323,7 @@ export async function waitForGeneratedJobArtifact(
   token: string,
   toolId: string,
   jobId: string,
-  timeoutMs = 120_000,
+  timeoutMs = generatedJobTimeoutMs(toolId),
 ): Promise<ToolJobResult> {
   const result = await waitForAcceptedJobOrCancel(jobId, resolveToolPool(toolId), timeoutMs);
   if (result.outputRefs.length > 0) {

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { hasServerErrorStatus } from "@snapotter/shared";
-import bwipjs from "bwip-js/node";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -43,6 +42,7 @@ export function registerBarcodeGenerate(app: FastifyInstance) {
       const settings = result.data;
 
       try {
+        const { default: bwipjs } = await import("bwip-js/node");
         const buffer = await bwipjs.toBuffer({
           bcid: settings.type,
           text: settings.text,

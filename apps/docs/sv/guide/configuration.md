@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: e645d36c61b5
+i18n_output_hash: 0ac67c5b7715
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_CANVAS_PIXELS` | `0` (ingen gräns) | Största dukstorlek i pixlar för utdatabilder. Ange 0 för ingen gräns. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Största utdata som Resize-verktyget får skapa, som bredd gånger höjd i pixlar (standard är 8192 x 8192). Större utdata får ett `400` som namnger gränsen. Ange 0 för ingen pixelgräns; taket på 16383 per sida gäller fortfarande, så 0 når som mest cirka 268 MP. En pipelinekörning kontrollerar också `MAX_PIPELINE_STEP_PIXELS`, så höj båda när ett steg begär mer. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Största bredd gånger höjd, i pixlar, som den innehållsmedvetna storleksändringen accepterar som indata eller utdata (25 MP som standard). En större indata eller mål får ett `400` som anger den konfigurerade gränsen. Seam carving är mycket dyrare än en vanlig storleksändring, så detta värde ligger under `MAX_RESIZE_OUTPUT_PIXELS`. Sätt till 0 för ingen pixelgräns; taket på 16383 per sida och 2x-förstoringsgränsen gäller fortfarande. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekunder som läggs till tidsgränsen för den innehållsmedvetna storleksändringen per källmegapixel, med ett golv på 120 s. Tidsgränsmeddelandet anger bildens megapixlar, den resulterande budgeten och den här inställningen. Sätt till 0 för ingen tidsgräns per bild; tidsfristen för långa jobb (`JOB_TIMEOUT_LONG_S`) gäller fortfarande. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Sekunder som läggs till tidsgränsen för den innehållsmedvetna storleksändringen per källmegapixel, med ett golv på 120 s. Tidsgränsmeddelandet anger bildens megapixlar, den resulterande budgeten och den här inställningen. Sätt till 0 för ingen tidsgräns per bild; tidsfristen för långa jobb (`JOB_TIMEOUT_LONG_S`) gäller fortfarande. |
 | `MAX_SVG_SIZE_MB` | `50` | Största SVG som accepteras före sanering, i megabyte. `0` beter sig annorlunda här än i raderna omkring. Det tar bort storleksgränsen före tolkning helt i stället för att höja den, så låt denna vara satt. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Största vattenstämpelbild som Watermark Image accepterar, i kilobyte. En större fil får ett `400` som anger storleken och gränsen. Sätt till 0 för ingen gräns. |
 | `MAX_SPLIT_GRID` | `100` | Största antal kolumner eller rader som Image Split accepterar per axel. Ett större rutnät får ett `400` som anger gränsen. En begäran är fortfarande begränsad till 400 brickor oavsett detta värde. Sätt till 0 för ingen axelgräns. |
@@ -158,6 +158,7 @@ Dessa läses av Python-sidecaren. Ställ in dem i containermiljön (eller i `.en
 | `SD15_INPAINT_PROMPT` | (tom) | Text som beskriver vad som ska målas in i det raderade området. Tomt fungerar bäst för borttagning, eftersom modellen då fortsätter omgivningen. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text som beskriver vad som ska hållas utanför det raderade området. Standardvärdet styr bort från att måla ett nytt objekt i luckan. |
 | `SD15_INPAINT_SEED` | `0` | Slumpfrö. Ett fast frö raderar samma bild och mask på samma sätt varje gång. Ändra det för att få ett annat resultat. |
+| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
 
 ### Motorer {#engines}
 

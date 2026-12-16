@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Check, ClipboardCopy, Copy, Loader2, X } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { useTimeouts } from "@/hooks/use-timeouts";
@@ -50,6 +51,15 @@ export function ColorPaletteSettings() {
     useFileStore();
   const [count, setCount] = useState(8);
   const [format, setFormat] = useState<ColorFormat>("hex");
+
+  const presetSettings = useMemo(() => ({ count, format }), [count, format]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.count != null) setCount(Number(next.count));
+    if (next.format === "hex" || next.format === "rgb" || next.format === "hsl") {
+      setFormat(next.format);
+    }
+  }, []);
+  useToolPresetBridge("color-palette", presetSettings, applyPreset);
   const [palettesByEntry, setPalettesByEntry] = useState<Record<string, ExtractedPalette>>({});
   const [swatchCopy, setSwatchCopy] = useState<{ idx: number; ok: boolean } | null>(null);
   const [exportCopy, setExportCopy] = useState<{ kind: "css" | "json"; ok: boolean } | null>(null);

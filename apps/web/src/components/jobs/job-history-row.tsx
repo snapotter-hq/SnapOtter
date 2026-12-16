@@ -1,11 +1,9 @@
-import { TOOLS } from "@snapotter/shared";
+import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isRunningJob, type JobsListRow } from "@/hooks/use-jobs-tray";
-import { formatDateTime } from "@/lib/format";
-import { getToolName } from "@/lib/tool-i18n";
+import { format, formatDateTime } from "@/lib/format";
+import { jobOpenTarget, jobToolDisplayName } from "@/lib/job-navigation";
 import { cn } from "@/lib/utils";
-
-const TOOL_NAMES = new Map(TOOLS.map((tool) => [tool.id, tool.name]));
 
 /**
  * Hours until the result's retention deadline, rounded up. Null once the
@@ -23,12 +21,9 @@ function hoursLeft(expiresAt: string | null): number | null {
 export function JobHistoryRow({ job, onCancel }: { job: JobsListRow; onCancel: () => void }) {
   const { t, locale } = useTranslation();
   const running = isRunningJob(job);
-  const toolName =
-    job.toolId === "pipeline"
-      ? t.jobsTray.pipeline
-      : job.toolId
-        ? getToolName(t, job.toolId, TOOL_NAMES.get(job.toolId) ?? t.jobsTray.unknownTool)
-        : t.jobsTray.unknownTool;
+  const toolName = jobToolDisplayName(t, job.toolId);
+  const openTarget = jobOpenTarget(job);
+  const openLabel = format(t.jobsTray.openInTool, { tool: toolName });
   const status = running
     ? job.status === "queued"
       ? t.jobsTray.statusQueued
@@ -41,18 +36,43 @@ export function JobHistoryRow({ job, onCancel }: { job: JobsListRow; onCancel: (
   const hours = running ? null : hoursLeft(job.expiresAt);
   const seconds = job.durationMs === null ? null : Math.max(1, Math.round(job.durationMs / 1000));
 
+  const headerContent = (
+    <>
+      <div
+        className={cn(
+          "truncate text-sm text-foreground",
+          openTarget && "group-hover:text-primary-ink-strong group-hover:underline",
+        )}
+      >
+        {toolName}
+      </div>
+      <div className="text-xs text-muted-foreground">
+        {formatDateTime(job.createdAt, locale)}
+        {seconds !== null &&
+          ` · ${t.jobsHistory.durationSeconds.replace("{seconds}", String(seconds))}`}
+      </div>
+      {openTarget && <span className="sr-only"> ({t.jobsTray.openToolAction})</span>}
+    </>
+  );
+
   return (
     <li
       className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto]"
       data-testid="job-history-row"
     >
       <div className="min-w-0">
-        <div className="truncate text-sm text-foreground">{toolName}</div>
-        <div className="text-xs text-muted-foreground">
-          {formatDateTime(job.createdAt, locale)}
-          {seconds !== null &&
-            ` · ${t.jobsHistory.durationSeconds.replace("{seconds}", String(seconds))}`}
-        </div>
+        {openTarget ? (
+          <Link
+            to={openTarget}
+            title={openLabel}
+            className="group block min-w-0 rounded-md px-1.5 py-1 -mx-1.5 -my-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-testid="job-history-open"
+          >
+            {headerContent}
+          </Link>
+        ) : (
+          headerContent
+        )}
         {job.status === "failed" && job.error?.message && (
           <div className="mt-1 text-xs text-destructive break-words">{job.error.message}</div>
         )}

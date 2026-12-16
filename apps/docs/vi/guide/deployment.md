@@ -1,7 +1,7 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 9399ee7209cd
-i18n_provenance: machine
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
 i18n_output_hash: 92f12b215c4b
 i18n_hash_version: 2
 ---
@@ -436,7 +436,7 @@ Chỉ thay đổi các gói AI khi chỉ có một replica đang chạy. Việc 
 
 ### Gói AI sau khi nâng cấp image {#ai-bundles-after-an-image-upgrade}
 
-Các gói AI nằm trong môi trường Python tại `/data/ai/venv`, nơi vùng chứa nạp từ image trong lần khởi động đầu tiên. Khi một bản cập nhật thay đổi các gói Python nền của image, dấu `/opt/venv/.venv-version` (một hàm băm của phiên bản trình thông dịch và `pip freeze`) không còn khớp với bản sao trên ổ đĩa. Lần khởi động tiếp theo, SnapOtter dựng lại `/data/ai/venv` từ image và đặt lại `/data/ai/installed.json`, nên các gói đã cài sẽ ngừng hoạt động cho đến khi bạn cài lại chúng từ **Settings → AI Features**. Nếu có gói đã cài, nhật ký vùng chứa in ra `WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page.`, đây là điều dự kiến ở những bản phát hành đó và không phải lỗi. Các mô hình dưới `/data/ai/models` được giữ lại, và chỉ bản cập nhật làm thay đổi dấu mới kích hoạt điều này, nên hầu hết các lần nâng cấp để nguyên các gói của bạn.
+Các gói AI nằm trong môi trường Python tại `/data/ai/venv`, nơi vùng chứa nạp từ image trong lần khởi động đầu tiên. Khi một bản cập nhật thay đổi các gói Python nền của image, dấu `/opt/venv/.venv-version` (một hàm băm của phiên bản trình thông dịch và `pip freeze`) không còn khớp với bản sao trên ổ đĩa. Lần khởi động tiếp theo, SnapOtter dựng lại `/data/ai/venv` từ image và đặt lại `/data/ai/installed.json`, nên các gói đã cài sẽ ngừng hoạt động cho đến khi bạn cài lại chúng từ **Settings → AI Features**. Nếu có gói đã cài, nhật ký vùng chứa in ra `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, đây là điều dự kiến ở những bản phát hành đó và không phải lỗi. Các mô hình dưới `/data/ai/models` được giữ lại, và chỉ bản cập nhật làm thay đổi dấu mới kích hoạt điều này, nên hầu hết các lần nâng cấp để nguyên các gói của bạn.
 
 ## Volume {#volumes}
 
@@ -446,6 +446,8 @@ Các gói AI nằm trong môi trường Python tại `/data/ai/venv`, nơi vùng
 | `/tmp/workspace` (app) | Tệp xử lý tạm thời và kết quả đầu ra của job (tự động dọn). Không được lưu trong `/data`, nên kết quả sẽ mất khi container được thay thế nếu thư mục này không được mount | Khuyến nghị |
 | `SnapOtter-pgdata` (postgres) | Thư mục dữ liệu PostgreSQL (người dùng, cài đặt, pipeline, tác vụ) | **Có** - mất dữ liệu nếu thiếu |
 | `SnapOtter-redisdata` (redis) | Tệp append-only của Redis cho hàng đợi tác vụ bền vững | Khuyến nghị |
+
+Nếu bạn lưu trữ riêng trạng thái AI thay vì mount toàn bộ `/data`, hãy mount toàn bộ `/data/ai` thay vì mount riêng lẻ `/data/ai/venv` và các thư mục cùng cấp.
 
 ### Giữ lại kết quả đầu ra của job với `docker run` {#keeping-job-output}
 

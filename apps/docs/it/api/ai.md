@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 6c4010e83c19
+i18n_output_hash: e024d886d284
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,8 @@ done
 Ogni chiamata restituisce `202` con un `jobId` e un flag `queued`: `false` per quello che parte subito, `true` per gli altri. Un bundle già installato restituisce `409` e può essere ignorato senza problemi, il che rende il ciclo rieseguibile. Monitora l'avanzamento con `GET /api/v1/features`; al termine dell'esecuzione ogni bundle risulta `installed`.
 
 Due cose da aspettarsi. Il bundle `ocr` esegue un preflight di compatibilità con l'host e rifiuta gli host al di sotto del minimo firmato, quindi può fallire mentre gli altri sette riescono (vedi [Installazione runtime OCR accurata](#accurate-ocr-runtime-installation)). Inoltre `POST /api/v1/admin/features/reset` restituisce `409` mentre è in corso un'installazione, quindi un'esecuzione a metà deve terminare oppure il container deve essere riavviato prima che l'ambiente possa essere azzerato.
+
+`AI_PRELOAD_BUNDLES` sul contenitore dell'app accoda le stesse installazioni all'avvio, e `snapotter-features preload --bundles all` le esegue una volta in un contenitore in esecuzione, entrambi senza chiave admin (vedi [Strumenti IA](/it/guide/configuration#ai-tools)).
 
 ### Installazione runtime OCR accurata {#accurate-ocr-runtime-installation}
 

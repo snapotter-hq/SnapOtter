@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { useFileStore } from "@/stores/file-store";
@@ -23,13 +24,25 @@ export function ImagesToVideoSettings() {
   const hasEnough = files.length >= 2;
   const isVideo = outputFormat === "mp4";
 
-  const handleProcess = () => {
-    processFiles(
-      files,
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () =>
       isVideo
         ? { outputFormat, secondsPerImage, resolution, fps }
         : { outputFormat, frameDelayMs, loop },
-    );
+    [isVideo, outputFormat, secondsPerImage, resolution, fps, frameDelayMs, loop],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat as OutputFormat);
+    if (next.secondsPerImage != null) setSecondsPerImage(Number(next.secondsPerImage));
+    if (typeof next.resolution === "string") setResolution(next.resolution as Resolution);
+    if (next.fps != null) setFps(Number(next.fps));
+    if (next.frameDelayMs != null) setFrameDelayMs(Number(next.frameDelayMs));
+    if (next.loop != null) setLoop(Number(next.loop));
+  }, []);
+  useToolPresetBridge("images-to-video", presetSettings, applyPreset);
+
+  const handleProcess = () => {
+    processFiles(files, presetSettings);
   };
 
   return (

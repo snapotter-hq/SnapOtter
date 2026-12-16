@@ -1,7 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ffmpegAvailable } from "@snapotter/media-engine";
+import { ffmpegAvailable, resolveFfmpeg } from "@snapotter/media-engine";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { InputValidationError } from "../../../../apps/api/src/modality/contract.js";
@@ -103,6 +104,81 @@ describe.skipIf(!ffmpegAvailable())("video-to-gif (requires ffmpeg)", () => {
       { fps: 8, width: 64, startS: 0, durationS: 0.5 },
     );
     expect(pages).toBe(4);
+  });
+
+  // tiny.mp4 is 1s at 8 fps, last frame at 0.875s. At fps=1 the output grid
+  // used to start at 0, so nothing landed at or after 0.5s, and 0.95s sits
+  // past the last decoded frame: both wrote an empty GIF (exit 234, #6275).
+  it("gives a one-frame GIF for a start between output frames", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 1, width: 64, startS: 0.5, durationS: 5 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("gives a one-frame GIF for a start after the last frame", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 1, width: 64, startS: 0.95, durationS: 5 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("stops at the end of the clip when the duration runs past it", async () => {
+    const pages = await gifFrames(
+      { buffer: MP4, filename: "tiny.mp4" },
+      { fps: 8, width: 64, startS: 0, durationS: 5 },
+    );
+    expect(pages).toBe(8);
+  });
+
+  // 1s of 8 fps video under 4s of audio: the container reports 4s, so a start
+  // well past the last video frame passed the start check and used to write
+  // an empty GIF (#6282).
+  async function audioTailClip(): Promise<Buffer> {
+    const dir = await mkdtemp(join(tmpdir(), "snapotter-video-to-gif-tail-"));
+    try {
+      const out = join(dir, "tail.mp4");
+      execFileSync(resolveFfmpeg() ?? "ffmpeg", [
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc=size=64x64:rate=8:duration=1",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=frequency=440:duration=4",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        out,
+      ]);
+      return await readFile(out);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("gives a one-frame GIF for a start inside an audio-only tail", async () => {
+    const pages = await gifFrames(
+      { buffer: await audioTailClip(), filename: "tail.mp4" },
+      { fps: 1, width: 64, startS: 2.5, durationS: 5 },
+    );
+    expect(pages).toBe(1);
+  });
+
+  it("stops at the end of the video, not the audio, when the audio runs longer", async () => {
+    const pages = await gifFrames(
+      { buffer: await audioTailClip(), filename: "tail.mp4" },
+      { fps: 8, width: 64, startS: 0, durationS: 5 },
+    );
+    expect(pages).toBe(8);
   });
 
   it("rejects a start time beyond the video instead of running an empty encode", async () => {

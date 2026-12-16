@@ -1,10 +1,11 @@
 import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { Check, Copy, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -30,8 +31,25 @@ export function LqipPlaceholderSettings() {
   const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
+  const presetSettings = useMemo(
+    () => ({ width, blur, strategy, format, quality }),
+    [width, blur, strategy, format, quality],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.width != null) setWidth(Number(next.width));
+    if (next.blur != null) setBlur(Number(next.blur));
+    if (next.strategy === "blur" || next.strategy === "pixelate" || next.strategy === "solid") {
+      setStrategy(next.strategy);
+    }
+    if (next.format === "webp" || next.format === "png" || next.format === "jpeg") {
+      setFormat(next.format);
+    }
+    if (next.quality != null) setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("lqip-placeholder", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { width, blur, strategy, format, quality };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

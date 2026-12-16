@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -41,8 +42,16 @@ export function ColorBlindnessSettings() {
   const typeText = t.toolSettings["color-blindness"].types;
   const selectedInfo = typeText[simulationType];
 
+  const presetSettings = useMemo(() => ({ simulationType }), [simulationType]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.simulationType === "string") {
+      setSimulationType(next.simulationType as SimulationType);
+    }
+  }, []);
+  useToolPresetBridge("color-blindness", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { simulationType };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

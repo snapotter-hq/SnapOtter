@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -18,11 +19,22 @@ export function SplitPdfSettings() {
   const [range, setRange] = useState("");
   const [everyN, setEveryN] = useState(1);
 
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => (mode === "range" ? { mode, range } : { mode, everyN }),
+    [mode, range, everyN],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.mode === "range" || next.mode === "every") setMode(next.mode);
+    if (typeof next.range === "string") setRange(next.range);
+    if (next.everyN != null) setEveryN(Number(next.everyN));
+  }, []);
+  useToolPresetBridge("split-pdf", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = mode === "range" ? { mode, range } : { mode, everyN };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

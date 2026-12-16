@@ -79,6 +79,11 @@ export const ptBR: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tarefa",
     viewAll: "Ver todas as tarefas",
+    openInTool: "Abrir em {tool}",
+    openToolAction: "Abrir na ferramenta",
+    restoreFailed: "Não foi possível reabrir esta tarefa. Os arquivos podem ter expirado.",
+    restoredWithoutInput:
+      "O arquivo original não está mais disponível. Solte um novo arquivo para executar novamente.",
   },
 
   jobsHistory: {
@@ -245,20 +250,20 @@ export const ptBR: TranslationKeys = {
     utilities: "Utilitários",
     optimization: "Otimização",
     format: "Formato e conversão",
-    "video-edit": "Editar",
-    "video-convert": "Converter",
-    "video-effects": "Efeitos & Composição",
+    "video-edit": "Edição de vídeo",
+    "video-convert": "Conversão de vídeo",
+    "video-effects": "Efeitos de vídeo",
     "video-subtitles": "Legendas",
-    "video-metadata": "Metadados",
-    "audio-edit": "Editar",
-    "audio-convert": "Converter",
-    "audio-effects": "Efeitos & Composição",
-    "audio-metadata": "Metadados",
+    "video-metadata": "Metadados de vídeo",
+    "audio-edit": "Edição de áudio",
+    "audio-convert": "Conversão de áudio",
+    "audio-effects": "Efeitos de áudio",
+    "audio-metadata": "Metadados de áudio",
     "pdf-organize": "Organizar",
     "pdf-edit": "Editar & Anotar",
     "pdf-security": "Segurança",
     "pdf-optimize": "Otimizar",
-    "doc-convert": "Converter",
+    "doc-convert": "Conversão de documentos",
     data: "Arquivos",
     archives: "Compactados",
   },
@@ -1012,6 +1017,11 @@ export const ptBR: TranslationKeys = {
     split: {
       name: "Dividir Imagem",
       description: "Divida imagens em grade ou por tamanho em pixels com visualização ao vivo",
+    },
+    "multi-photo-extract": {
+      name: "Extrair fotos",
+      description:
+        "Detecta fotos separadas em uma página de álbum digitalizada e recorta cada uma em seu próprio arquivo",
     },
     border: {
       name: "Borda e moldura",
@@ -2938,6 +2948,9 @@ export const ptBR: TranslationKeys = {
       removeWatermark: "Remover marca d'água",
       removeWatermarkHelp: "Detecta e remove marcas d'água semitransparentes",
       requiresEraser: "Requer o pacote do Apagador de objetos",
+      cpuTimeWarning: "A execução na CPU pode levar mais de 10 minutos por imagem.",
+      insufficientMemory:
+        "Precisa de cerca de {requiredGb} GB de memória em um host CPU; este host tem {limitGb} GB.",
       advanced: "Avançado",
       defringe: "Remover franjas",
       outputFormat: "Formato de saída",
@@ -3450,6 +3463,20 @@ export const ptBR: TranslationKeys = {
       auto: "Automático",
       splitFailed: "Falha ao dividir",
       failedToSplit: "Falha ao dividir {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Formato de saída",
+      quality: "Qualidade",
+      backgroundTolerance: "Limite do fundo",
+      backgroundToleranceHint:
+        "O quanto um pixel precisa diferir do fundo da página para contar como parte de uma foto. Aumente em digitalizações escuras ou com ruído, diminua se uma foto clara não for encontrada.",
+      minArea: "Tamanho mínimo da foto (% da página)",
+      maxPhotos: "Máximo de fotos",
+      padding: "Margem (px)",
+      hint: "Funciona melhor com fotos de margens nítidas sobre um fundo claro e uniforme.",
+      extract: "Extrair fotos",
+      extractBatch: "Extrair de {count} páginas",
+      extracting: "Procurando fotos...",
     },
     border: {
       blur: "Desfoque",
@@ -5105,6 +5132,19 @@ export const ptBR: TranslationKeys = {
     files: "Arquivos",
     toolCount: "{count} ferramentas",
     heading: "Ferramentas SnapOtter",
+    startFromFileTitle: "Começar por um arquivo",
+    startFromFilePrompt: "Solte arquivos aqui para ver ferramentas compatíveis",
+    startFromFilePrivacy: "Os arquivos ficam no seu navegador até você executar uma ferramenta.",
+    startFromFileBrowse: "Escolher arquivos",
+    startFromFileDropActive: "Solte os arquivos para combinar ferramentas",
+    suggestedToolsHeading: "Ferramentas sugeridas ({count})",
+    intentShrink: "Reduzir",
+    intentConvert: "Converter",
+    intentEdit: "Editar",
+    intentExtract: "Extrair",
+    noToolsForFile: "Nenhuma ferramenta oferece suporte a este tipo de arquivo ainda.",
+    noSingleToolForMixedFiles:
+      "Nenhuma ferramenta única aceita todos os arquivos soltos juntos. Solte arquivos de um só tipo ou remova arquivos para refinar a seleção.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Buscar ferramentas...",
@@ -5124,6 +5164,7 @@ export const ptBR: TranslationKeys = {
         save: "Salvar",
         exportAs: "Exportar como...",
         quickExportPng: "Exportação rápida como PNG",
+        runTool: "Executar uma ferramenta",
         close: "Fechar",
       },
       edit: {
@@ -5376,6 +5417,7 @@ export const ptBR: TranslationKeys = {
       text: {
         systemFonts: "Fontes do sistema",
         appFonts: "Fontes do app",
+        textContent: "Conteúdo do texto",
         fontSize: "Tamanho da fonte",
         bold: "Negrito",
         italic: "Itálico",
@@ -5678,6 +5720,11 @@ export const ptBR: TranslationKeys = {
         saveProject: "Salvar projeto",
         loadProject: "Abrir projeto",
         invalidProject: "Este arquivo não é um projeto do SnapOtter válido.",
+      },
+      replaceUnsaved: {
+        title: "Substituir edições não salvas?",
+        body: "O editor tem alterações não salvas. Abrir esta imagem irá substituí-las.",
+        confirm: "Substituir e abrir",
       },
       autosaveRecovery: {
         message: "Trabalho não salvo recuperado de {time}.",
@@ -6537,6 +6584,7 @@ export const ptBR: TranslationKeys = {
     loadFailed: "Não foi possível carregar seus arquivos.",
     selectFilePrompt: "Selecione um arquivo para ver os detalhes",
     openFile: "Abrir arquivo",
+    openInEditor: "Abrir no editor",
     selectFile: "Selecionar arquivo",
     openInPipeline: "Abrir no Pipeline",
     dropFilesHere: "Solte os arquivos aqui",
@@ -6551,13 +6599,17 @@ export const ptBR: TranslationKeys = {
     delete: "Excluir",
     pipeline: "Pipeline",
     download: "Baixar",
-    deletedCount: "{count} arquivos excluídos",
-    deletedCountSingular: "{count} arquivo excluído",
+    deletedCount: {
+      one: "{count} arquivo excluído",
+      other: "{count} arquivos excluídos",
+    },
     restoreFailed: "Não foi possível restaurar os arquivos. Eles podem já ter sido removidos.",
     downloadFailed: "Não foi possível baixar os arquivos selecionados.",
     details: {
       previewFailedRetry: "Falha ao gerar a pré-visualização. Tente novamente.",
       loadFailed: "Não foi possível carregar este arquivo.",
+      openInEditorFailed:
+        "Não foi possível abrir o arquivo no editor. Tente baixá-lo e abri-lo manualmente.",
     },
   },
   dropzone: {
@@ -6621,6 +6673,8 @@ export const ptBR: TranslationKeys = {
     undoButton: "Desfazer",
     downloadButton: "Baixar",
     openInEditor: "Abrir no editor",
+    openInEditorFailed:
+      "Não foi possível abrir o resultado no editor. Tente baixá-lo e abri-lo manualmente.",
     reviewHeading: "Revisão",
     continueEditing: "Continuar editando",
     downloadAllZipSize: "Baixar tudo (ZIP, {size})",
@@ -6628,6 +6682,7 @@ export const ptBR: TranslationKeys = {
     downloadTypeSize: "Baixar {type} ({size})",
     copyImage: "Copiar imagem",
     useAsInput: "Usar o resultado como entrada",
+    useAsInputSelected: "Usar este resultado como entrada",
     useAsInputActive: "A entrada é o resultado anterior",
     nextSteps: "Próximo",
     nextStepsHint: "Continuar com o mesmo arquivo",
@@ -6781,6 +6836,8 @@ export const ptBR: TranslationKeys = {
       NOT_ANIMATED: "Este arquivo não é um GIF animado. Escolha um GIF animado e tente de novo.",
       NO_PENDING_ENROLLMENT:
         "Nenhuma configuração de duas etapas está em andamento. Inicie-a novamente.",
+      NO_PHOTOS_FOUND:
+        "Nenhuma foto separada foi encontrada nesta página. Diminua o limite do fundo ou o tamanho mínimo da foto e tente de novo.",
       NO_SIGNATURE_INK:
         "Nenhuma tinta de assinatura foi encontrada neste limite. Aumente o limite ou envie uma digitalização mais escura.",
       OIDC_DISCOVERY_FAILED: "Não foi possível acessar o provedor de login único.",
@@ -6990,6 +7047,7 @@ export const ptBR: TranslationKeys = {
     aiStatusQueued: "Recurso de AI na fila para instalação",
     aiStatusInstalling: "Instalando recurso de AI",
     needsAdmin: "Precisa de admin",
+    insufficientMemory: "Requer ~{requiredGb} GB RAM (host tem {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Ferramentas",

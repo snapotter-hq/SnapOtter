@@ -80,6 +80,12 @@ export const uk: TranslationKeys = {
     pipeline: "Конвеєр",
     unknownTool: "Завдання",
     viewAll: "Усі завдання",
+    openInTool: "Відкрити в: {tool}",
+    openToolAction: "Відкрити в інструменті",
+    restoreFailed:
+      "Не вдалося повторно відкрити це завдання. Термін зберігання файлів міг спливти.",
+    restoredWithoutInput:
+      "Вихідний файл більше недоступний. Додайте новий файл, щоб запустити знову.",
   },
 
   jobsHistory: {
@@ -243,20 +249,20 @@ export const uk: TranslationKeys = {
     utilities: "Утиліти",
     optimization: "Оптимізація",
     format: "Формат і конвертація",
-    "video-edit": "Редагування",
-    "video-convert": "Конвертація",
-    "video-effects": "Ефекти та композиція",
+    "video-edit": "Редагування відео",
+    "video-convert": "Конвертація відео",
+    "video-effects": "Ефекти відео",
     "video-subtitles": "Субтитри",
-    "video-metadata": "Метадані",
-    "audio-edit": "Редагування",
-    "audio-convert": "Конвертація",
-    "audio-effects": "Ефекти та композиція",
-    "audio-metadata": "Метадані",
+    "video-metadata": "Метадані відео",
+    "audio-edit": "Редагування аудіо",
+    "audio-convert": "Конвертація аудіо",
+    "audio-effects": "Ефекти аудіо",
+    "audio-metadata": "Метадані аудіо",
     "pdf-organize": "Впорядкування",
     "pdf-edit": "Редагування та анотації",
     "pdf-security": "Безпека",
-    "pdf-optimize": "Оптимізація",
-    "doc-convert": "Конвертація",
+    "pdf-optimize": "Оптимізація PDF",
+    "doc-convert": "Конвертація документів",
     data: "Файли",
     archives: "Архіви",
   },
@@ -1013,6 +1019,11 @@ export const uk: TranslationKeys = {
       name: "Розділення зображення",
       description:
         "Розділення зображень на плитки сітки або за розміром у пікселях з попереднім переглядом",
+    },
+    "multi-photo-extract": {
+      name: "Видобути фотографії",
+      description:
+        "Знаходить окремі фотографії на відсканованій сторінці альбому й обрізає кожну в окремий файл",
     },
     border: {
       name: "Рамка та обрамлення",
@@ -2964,6 +2975,9 @@ export const uk: TranslationKeys = {
       removeWatermark: "Видалити водяний знак",
       removeWatermarkHelp: "Виявлення та видалення напівпрозорих водяних знаків",
       requiresEraser: "Потрібен пакет видалення об'єктів",
+      cpuTimeWarning: "Виконання на CPU може тривати 10+ хвилин на зображення.",
+      insufficientMemory:
+        "Потрібно близько {requiredGb} ГБ пам’яті на CPU-хості; цей хост має {limitGb} ГБ.",
       advanced: "Розширені",
       defringe: "Видалення ореолу",
       outputFormat: "Формат виводу",
@@ -3482,6 +3496,20 @@ export const uk: TranslationKeys = {
       auto: "Авто",
       splitFailed: "Розділення не вдалося",
       failedToSplit: "Не вдалося розділити {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Формат виводу",
+      quality: "Якість",
+      backgroundTolerance: "Поріг фону",
+      backgroundToleranceHint:
+        "Наскільки піксель має відрізнятися від фону сторінки, щоб вважатися частиною фотографії. Збільште для темних або шумних сканів, зменште, якщо світле фото пропущено.",
+      minArea: "Мінімальний розмір фото (% сторінки)",
+      maxPhotos: "Максимум фотографій",
+      padding: "Відступ (px)",
+      hint: "Найкраще працює з фотографіями, що мають чіткі поля на світлому рівному фоні.",
+      extract: "Видобути фотографії",
+      extractBatch: "Видобути зі сторінок: {count}",
+      extracting: "Пошук фотографій...",
     },
     border: {
       blur: "Розмиття",
@@ -5132,6 +5160,19 @@ export const uk: TranslationKeys = {
     files: "Файли",
     toolCount: "{count} інструментів",
     heading: "Інструменти SnapOtter",
+    startFromFileTitle: "Почати з файлу",
+    startFromFilePrompt: "Перетягніть файли сюди, щоб побачити відповідні інструменти",
+    startFromFilePrivacy: "Файли залишаються у браузері, доки ви не запустите інструмент.",
+    startFromFileBrowse: "Вибрати файли",
+    startFromFileDropActive: "Відпустіть файли для підбору інструментів",
+    suggestedToolsHeading: "Рекомендовані інструменти ({count})",
+    intentShrink: "Зменшити",
+    intentConvert: "Конвертувати",
+    intentEdit: "Редагувати",
+    intentExtract: "Витягти",
+    noToolsForFile: "Жоден інструмент ще не підтримує цей тип файлу.",
+    noSingleToolForMixedFiles:
+      "Жоден інструмент не приймає всі перетягнуті файли одночасно. Виберіть файли одного типу або видаліть зайві.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Пошук інструментів...",
@@ -5151,6 +5192,7 @@ export const uk: TranslationKeys = {
         save: "Зберегти",
         exportAs: "Експортувати як...",
         quickExportPng: "Швидкий експорт у PNG",
+        runTool: "Застосувати інструмент",
         close: "Закрити",
       },
       edit: {
@@ -5402,6 +5444,7 @@ export const uk: TranslationKeys = {
       text: {
         systemFonts: "Системні шрифти",
         appFonts: "Шрифти застосунку",
+        textContent: "Вміст тексту",
         fontSize: "Розмір шрифту",
         bold: "Жирний",
         italic: "Курсив",
@@ -5704,6 +5747,11 @@ export const uk: TranslationKeys = {
         saveProject: "Зберегти проєкт",
         loadProject: "Відкрити проєкт",
         invalidProject: "Цей файл не є дійсним проєктом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Замінити незбережені зміни?",
+        body: "У редакторі є незбережені зміни. Відкриття цього зображення замінить їх.",
+        confirm: "Замінити й відкрити",
       },
       autosaveRecovery: {
         message: "Відновлено незбережену роботу від {time}.",
@@ -6572,6 +6620,7 @@ export const uk: TranslationKeys = {
     loadFailed: "Не вдалося завантажити ваші файли.",
     selectFilePrompt: "Виберіть файл для перегляду деталей",
     openFile: "Відкрити файл",
+    openInEditor: "Відкрити у редакторі",
     selectFile: "Вибрати файл",
     openInPipeline: "Відкрити в конвеєрі",
     dropFilesHere: "Перетягніть файли сюди",
@@ -6586,13 +6635,19 @@ export const uk: TranslationKeys = {
     delete: "Видалити",
     pipeline: "Конвеєр",
     download: "Завантажити",
-    deletedCount: "Видалено файлів: {count}",
-    deletedCountSingular: "Видалено файлів: {count}",
+    deletedCount: {
+      one: "Видалено {count} файл",
+      few: "Видалено {count} файли",
+      many: "Видалено {count} файлів",
+      other: "Видалено {count} файлів",
+    },
     restoreFailed: "Не вдалося відновити файли. Можливо, їх уже видалено.",
     downloadFailed: "Не вдалося завантажити вибрані файли.",
     details: {
       previewFailedRetry: "Не вдалося створити попередній перегляд. Спробуйте ще раз.",
       loadFailed: "Не вдалося завантажити цей файл.",
+      openInEditorFailed:
+        "Не вдалося відкрити файл у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
     },
   },
   dropzone: {
@@ -6656,6 +6711,8 @@ export const uk: TranslationKeys = {
     undoButton: "Скасувати",
     downloadButton: "Завантажити",
     openInEditor: "Відкрити у редакторі",
+    openInEditorFailed:
+      "Не вдалося відкрити результат у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
     reviewHeading: "Огляд",
     continueEditing: "Продовжити редагування",
     downloadAllZipSize: "Завантажити все (ZIP, {size})",
@@ -6663,6 +6720,7 @@ export const uk: TranslationKeys = {
     downloadTypeSize: "Завантажити {type} ({size})",
     copyImage: "Копіювати зображення",
     useAsInput: "Використати результат як вхідні дані",
+    useAsInputSelected: "Використати цей результат як вхідні дані",
     useAsInputActive: "Вхідні дані: попередній результат",
     nextSteps: "Далі",
     nextStepsHint: "Продовжити з тим самим файлом",
@@ -6815,6 +6873,8 @@ export const uk: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Перш ніж продовжити, потрібно змінити пароль.",
       NOT_ANIMATED: "Цей файл не є анімованим GIF. Виберіть анімований GIF і спробуйте ще раз.",
       NO_PENDING_ENROLLMENT: "Налаштування двофакторного входу не розпочато. Почніть знову.",
+      NO_PHOTOS_FOUND:
+        "На цій сторінці не знайдено окремих фотографій. Зменште поріг фону або мінімальний розмір фото й спробуйте знову.",
       NO_SIGNATURE_INK:
         "За цього порогу чорнила підпису не знайдено. Підніміть поріг або завантажте темніший скан.",
       OIDC_DISCOVERY_FAILED: "Не вдалося зв'язатися з провайдером єдиного входу.",
@@ -7022,6 +7082,7 @@ export const uk: TranslationKeys = {
     aiStatusQueued: "AI-функція в черзі на встановлення",
     aiStatusInstalling: "AI-функція встановлюється",
     needsAdmin: "Потрібен адміністратор",
+    insufficientMemory: "Потрібно ~{requiredGb} ГБ RAM (хост має {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Інструменти",

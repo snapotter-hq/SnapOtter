@@ -27,6 +27,7 @@ interface ProgressSpec {
     string,
     {
       get: {
+        description?: string;
         responses: Record<
           string,
           {
@@ -35,7 +36,10 @@ interface ProgressSpec {
               string,
               {
                 schema: {
-                  oneOf: Array<{ title?: string; properties?: Record<string, FrameProperty> }>;
+                  oneOf: Array<{
+                    title?: string;
+                    properties?: Record<string, FrameProperty & { enum?: string[] }>;
+                  }>;
                 };
               }
             >;
@@ -186,5 +190,41 @@ describe("API i18n adapter round-trips the new descriptions (#2207)", () => {
         "ptr:/paths/~1api~1v1~1jobs~1{jobId}~1progress/get/responses/200/content/text~1event-stream/schema/oneOf/1/properties/code/description",
       ),
     ).toBe(true);
+  });
+});
+
+describe("canceled batch status split in OpenAPI (#6212)", () => {
+  const opIds = [
+    "paths./api/v1/jobs/{jobId}.get.description",
+    "paths./api/v1/jobs/{jobId}/progress.get.description",
+  ];
+
+  it("documents the terminal completed frame for canceled batches on both operations", () => {
+    const statusDesc = english.paths["/api/v1/jobs/{jobId}"]?.get?.description ?? "";
+    const progressDesc = english.paths["/api/v1/jobs/{jobId}/progress"]?.get?.description ?? "";
+    expect(statusDesc).toContain("`completed`");
+    expect(statusDesc).toContain("partial ZIP");
+    expect(progressDesc).toContain("`completed`");
+    expect(progressDesc).toContain("partial ZIP");
+    expect(progressDesc).toContain("GET /api/v1/jobs/{jobId}");
+    const { batch } = progressFrameSchemas(english);
+    expect(batch?.properties?.status?.enum).toEqual(["processing", "completed", "failed"]);
+  });
+
+  it.each(localeSpecs)("%s translates both job descriptions with current stamps", (file) => {
+    const localized = loadSpec(file);
+    const stamps = localized["x-i18n"]?.entries ?? {};
+    const englishProse = new Map(proseFields(english));
+    const localizedProse = new Map(proseFields(localized));
+    for (const id of opIds) {
+      const stamp = stamps[id];
+      const translated = localizedProse.get(id) ?? "";
+      expect(stamp, `${file} ${id}`).toBeDefined();
+      expect(stamp.stale, `${file} ${id} stale`).toBeUndefined();
+      expect(stamp.sourceHash, `${file} ${id} sourceHash`).toBe(hash(englishProse.get(id) ?? ""));
+      expect(stamp.outputHash, `${file} ${id} outputHash`).toBe(hash(translated));
+      expect(translated, `${file} ${id} translated`).not.toBe(englishProse.get(id));
+      expect(translated, `${file} ${id} mentions completed`).toContain("`completed`");
+    }
   });
 });

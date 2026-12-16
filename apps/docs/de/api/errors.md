@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 5e5e829adce9
+i18n_output_hash: ba7382a46edf
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Vor dieser Änderung behielt ein Worker, der an einem 4xx-Fehler scheiterte, nur
 | `MFA_EXPIRED` | 401 | Die MFA- oder Registrierungs-Challenge ist abgelaufen oder passt nicht. | Starten Sie die Anmeldung erneut. |
 | `MFA_NOT_CONFIGURED` | 401 | Das Konto hat kein TOTP-Geheimnis, daher kann ein Code nicht geprüft werden. | Registrieren Sie MFA, bevor Sie sich mit einem Code anmelden. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA ist für das Konto bereits aktiv. | Nicht erneut registrieren. |
+| `NO_PHOTOS_FOUND` | 400 | Auf der Seite wurden keine einzelnen Fotos erkannt. | Verringern Sie die Hintergrundschwelle oder die Mindestgröße der Fotos und versuchen Sie es erneut. |
 | `NO_PENDING_ENROLLMENT` | 400 | Eine Registrierungsbestätigung ging ohne ausstehende Registrierung ein. | Rufen Sie zuerst den Registrierungsendpunkt auf. |
 | `MFA_NOT_ENABLED` | 400 | Die Aktion erfordert aktivierte MFA, und für diesen Benutzer ist sie deaktiviert. | Überspringen Sie die Aktion oder aktivieren Sie zuerst MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Das gespeicherte TOTP-Geheimnis kann nicht entschlüsselt werden. | Maßnahme des Betreibers. Meist bedeutet das, dass sich der Verschlüsselungsschlüssel geändert hat. Prüfen Sie `DATA_ENCRYPTION_KEY` und `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 
 | `code` | Status | Bedeutung | Was zu tun ist |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Das Speichern in Dateien oder das Wiederherstellen einer gelöschten Datei würde das Speicherkontingent des Benutzers überschreiten. | Löschen Sie Dateien oder bitten Sie einen Administrator um mehr Speicherplatz. |
 | `INVALID_STORED_NAME` | 400 | Der Server hat einen gespeicherten Dateinamen abgelehnt. | Laden Sie die Datei erneut hoch. |
 
 ## Storage {#storage-codes}

@@ -588,6 +588,23 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     }
   });
 
+  it("rejects a non-finite number in batch settings with a 400 (#6265)", async () => {
+    const reply = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      parts: [
+        { type: "file", filename: "first.png", content: Buffer.from("first-content") },
+        { type: "field", fieldname: "settings", value: '{"nested":{"x":1e999}}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(400);
+    expect(reply.payload).toEqual({
+      error: "Invalid settings",
+      details: "nested.x: Number must be finite",
+    });
+  });
+
   // The batch parent id names everything GET /api/v1/download serves without
   // auth (the ZIP and every child output), so a client-chosen clientJobId must
   // never become it. The client id only gets an alias row for SSE and cancel.

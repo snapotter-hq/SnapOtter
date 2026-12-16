@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -15,11 +16,18 @@ export function CsvJsonSettings() {
   const [pretty, setPretty] = useState(true);
   const [typed, setTyped] = useState(false);
 
+  const presetSettings = useMemo(() => ({ pretty, typed }), [pretty, typed]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.pretty != null) setPretty(Boolean(next.pretty));
+    if (next.typed != null) setTyped(Boolean(next.typed));
+  }, []);
+  useToolPresetBridge("csv-json", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { pretty, typed };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

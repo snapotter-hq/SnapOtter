@@ -13,6 +13,7 @@ import {
   llmsSidebar,
   stripHeadingIdsFromLlmsOutputs,
 } from "./llms-sidebar.mjs";
+import { copySponsorLogos, sponsorAssetsPlugin } from "./sponsors-assets.mjs";
 
 const NON_EN = SUPPORTED_LOCALES.filter((l) => l.code !== "en");
 const HOSTNAME = "https://docs.snapotter.com";
@@ -89,6 +90,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   "API reference": "sidebar.sec.apiReference",
   Project: "sidebar.sec.project",
   "REST API": "home.card.restApi",
+  CLI: "sidebar.page.cli",
   "Image engine": "sidebar.page.imageEngine",
   "AI engine": "sidebar.page.aiEngine",
   "OpenWebUI & OpenAPI": "sidebar.page.openwebui",
@@ -138,6 +140,7 @@ function localizeSidebar(items: any[], locale: string): any[] {
 export default defineConfig({
   async buildEnd(siteConfig) {
     await stripHeadingIdsFromLlmsOutputs(siteConfig.outDir);
+    await copySponsorLogos(siteConfig.outDir);
   },
   title: "SnapOtter",
   description:
@@ -281,6 +284,7 @@ export default defineConfig({
       },
     },
     plugins: [
+      sponsorAssetsPlugin(),
       pagefindPlugin({
         btnPlaceholder: "Search",
         placeholder: "Search tools, guides, and the API…",
@@ -682,6 +686,7 @@ function buildBaseTheme() {
         text: "API reference",
         items: [
           { text: "REST API", link: "/api/rest" },
+          { text: "CLI", link: "/api/cli" },
           { text: "OpenWebUI & OpenAPI", link: "/api/openwebui" },
           { text: "Error codes", link: "/api/errors" },
           { text: "Image engine", link: "/api/image-engine" },

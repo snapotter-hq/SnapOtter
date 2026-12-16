@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -88,8 +89,23 @@ export function AiCanvasExpandSettings() {
   const hasFile = files.length > 0;
   const hasExtension = extendTop > 0 || extendRight > 0 || extendBottom > 0 || extendLeft > 0;
 
+  const presetSettings = useMemo(
+    () => ({ extendTop, extendRight, extendBottom, extendLeft, tier }),
+    [extendTop, extendRight, extendBottom, extendLeft, tier],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.extendTop != null) setExtendTop(Number(next.extendTop));
+    if (next.extendRight != null) setExtendRight(Number(next.extendRight));
+    if (next.extendBottom != null) setExtendBottom(Number(next.extendBottom));
+    if (next.extendLeft != null) setExtendLeft(Number(next.extendLeft));
+    if (next.tier === "fast" || next.tier === "balanced" || next.tier === "high") {
+      setTier(next.tier);
+    }
+  }, []);
+  useToolPresetBridge("ai-canvas-expand", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { extendTop, extendRight, extendBottom, extendLeft, tier };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

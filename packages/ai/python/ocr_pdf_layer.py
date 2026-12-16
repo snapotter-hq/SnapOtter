@@ -10,6 +10,19 @@ PyMuPDF is part of the OCR runtime bundle, not the application venv. The import
 is lazy so importing the adapter never requires it, and a runtime built before
 text-layer support (no PyMuPDF) fails with a clear message instead of an
 ImportError traceback.
+
+Arabic needs its own embedded font (#6154). PyMuPDF's base-14 Helvetica has no
+Arabic glyphs, so the line is written with no usable character mapping and
+extraction returns bullets. The bundled font is Scheherazade New (SIL OFL 1.1),
+declared as a local asset in ``docker/ocr-runtime-models.json``. Its cmap maps
+the Arabic block and almost none of the Unicode presentation forms, which
+matters because PyMuPDF derives each glyph's ToUnicode entry from the font's
+cmap: a font that also maps U+FE70..U+FEFF extracts presentation forms instead
+of the characters the OCR returned.
+
+Arabic lines go through ``TextWriter`` with ``right_to_left=1``. ``insert_text``
+writes the run left to right, and mupdf's extraction then returns the line
+reversed.
 """
 
 from __future__ import annotations
@@ -19,9 +32,19 @@ from pathlib import Path
 from typing import Any, Sequence
 
 DEFAULT_DPI = 300.0
+_ARABIC_FONT_FILE = "ScheherazadeNew-Regular.ttf"
+# Arabic, Arabic Supplement, Arabic Extended-A, and both presentation-form
+# blocks, so presentation-form OCR output also takes the Arabic font.
+_ARABIC_SCRIPT = re.compile(
+    "[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]"
+)
 _MISSING_PYMUPDF = (
     "PyMuPDF is missing from this OCR runtime. Update the Accurate OCR pack in "
     "Settings > AI Features, then run it again."
+)
+_MISSING_ARABIC_FONT = (
+    "The OCR runtime is missing its Arabic text-layer font. Update the Accurate "
+    "OCR pack in Settings > AI Features, then run it again."
 )
 # A line narrower than this is detector noise, not text worth placing.
 _MIN_LINE_WIDTH_PT = 0.5
@@ -54,6 +77,13 @@ def _single_line(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _arabic_font(pymupdf: Any) -> Any:
+    font_path = Path(__file__).resolve().parent / "models" / _ARABIC_FONT_FILE
+    if not font_path.is_file():
+        raise RuntimeError(_MISSING_ARABIC_FONT)
+    return pymupdf.Font(fontfile=str(font_path))
+
+
 def write_searchable_page_pdf(
     raster_path: Path | str,
     lines: Sequence[dict[str, Any]],
@@ -65,7 +95,8 @@ def write_searchable_page_pdf(
 
     Returns ``(inserted, skipped)``. A line whose characters cannot be encoded
     is skipped rather than failing the whole page; the caller surfaces the count
-    as a warning. Raises RuntimeError when PyMuPDF is not installed.
+    as a warning. Raises RuntimeError when PyMuPDF, or its Arabic font, is not
+    installed.
     """
     pymupdf = _pymupdf()
     if not isinstance(dpi, (int, float)) or not dpi > 0:
@@ -87,6 +118,7 @@ def write_searchable_page_pdf(
         page = doc.new_page(width=page_width, height=page_height)
         page.insert_image(page.rect, filename=str(raster_path))
         font = pymupdf.Font("helv")
+        arabic_font = None
         inserted = 0
         skipped = 0
         for line in lines:
@@ -101,23 +133,52 @@ def write_searchable_page_pdf(
             if line_width < _MIN_LINE_WIDTH_PT or line_height <= 0:
                 skipped += 1
                 continue
-            natural = font.text_length(text, fontsize=1)
-            font_size = min(line_height * 0.85, line_width / natural) if natural > 0 else 0
+            right_to_left = bool(_ARABIC_SCRIPT.search(text))
+            if right_to_left and arabic_font is None:
+                arabic_font = _arabic_font(pymupdf)
+            line_font = arabic_font if right_to_left else font
+            # Measured at 100pt: per-glyph rounding at 1pt made the fitted size
+            # overshoot the line box by a few percent.
+            natural = line_font.text_length(text, fontsize=100) / 100
+            font_size = (
+                min(line_height * 0.85, line_width / natural) if natural > 0 else 0
+            )
             font_size = max(font_size, _MIN_FONT_SIZE_PT)
             baseline = bottom - line_height * 0.15
             try:
-                page.insert_text(
-                    (left, baseline),
-                    text,
-                    fontsize=font_size,
-                    fontname="helv",
-                    render_mode=3,
-                )
+                if right_to_left:
+                    # TextWriter lays the run out from its start point towards
+                    # the right even for an RTL run, so start it at the
+                    # polygon's right edge minus the width it really takes.
+                    run_width = line_font.text_length(text, fontsize=font_size)
+                    writer = pymupdf.TextWriter(page.rect)
+                    writer.append(
+                        (max(left, right - run_width), baseline),
+                        text,
+                        font=line_font,
+                        fontsize=font_size,
+                        right_to_left=1,
+                    )
+                    writer.write_text(page, render_mode=3)
+                else:
+                    page.insert_text(
+                        (left, baseline),
+                        text,
+                        fontsize=font_size,
+                        fontname="helv",
+                        render_mode=3,
+                    )
                 inserted += 1
             except Exception:
-                # A script the built-in font cannot represent stays visible in
+                # A script neither bundled font can represent stays visible in
                 # the image but not selectable; keep the rest of the page.
                 skipped += 1
+        if arabic_font is not None:
+            # Every page PDF carries its own embedded copy of the font. Without
+            # subsetting that is the whole 324 KiB face per page, which a long
+            # Arabic document turns into tens of megabytes and a trip over the
+            # 64 MiB searchable-PDF limit.
+            doc.subset_fonts()
         doc.save(str(out_path), garbage=3, deflate=True)
     finally:
         doc.close()

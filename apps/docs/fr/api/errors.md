@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: b763c6f743fc
+i18n_output_hash: 4dfa97a4c070
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Avant ce changement, un worker qui échouait sur une erreur 4xx ne conservait qu
 | `MFA_EXPIRED` | 401 | Le défi MFA ou d'inscription a expiré ou ne correspond pas. | Recommencez la connexion. |
 | `MFA_NOT_CONFIGURED` | 401 | Le compte n'a pas de secret TOTP, un code ne peut donc pas être vérifié. | Inscrivez la MFA avant de vous connecter avec un code. |
 | `MFA_ALREADY_ENABLED` | 409 | La MFA est déjà active sur le compte. | Ne vous inscrivez pas à nouveau. |
+| `NO_PHOTOS_FOUND` | 400 | Aucune photo séparée n'a été détectée sur la page. | Baissez le seuil du fond ou la taille minimale d'une photo, puis réessayez. |
 | `NO_PENDING_ENROLLMENT` | 400 | Une confirmation d'inscription est arrivée sans inscription en attente. | Appelez d'abord l'endpoint d'inscription. |
 | `MFA_NOT_ENABLED` | 400 | L'action exige que la MFA soit activée, et elle est désactivée pour cet utilisateur. | Ignorez l'action, ou activez d'abord la MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Le secret TOTP stocké ne peut pas être déchiffré. | Action de l'opérateur. Cela signifie généralement que la clé de chiffrement a changé. Vérifiez `DATA_ENCRYPTION_KEY` et `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 
 | `code` | Statut | Signification | Que faire |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | L'enregistrement dans Fichiers ou la restauration d'un fichier supprimé dépasserait le quota de stockage de l'utilisateur. | Supprimez des fichiers, ou demandez plus d'espace à un administrateur. |
 | `INVALID_STORED_NAME` | 400 | Le serveur a rejeté un nom de fichier stocké. | Téléversez à nouveau le fichier. |
 
 ## Stockage {#storage-codes}

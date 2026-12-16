@@ -13,6 +13,7 @@
 import {
   expect,
   expectNoPinnedSection,
+  hideJobsTrayBadge,
   hideServerRecentTools,
   maskAppVersion,
   openSettings,
@@ -37,9 +38,12 @@ test.describe("@mobile @visual Device visual regression", () => {
     await page.waitForTimeout(500);
     await expectNoPinnedSection(page);
 
-    await expect(page).toHaveScreenshot("device-home-mobile.png", {
-      fullPage: false,
-    });
+    await expect(page).toHaveScreenshot(
+      "device-home-mobile.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+      }),
+    );
   });
 
   test("tool page -- image resize (empty state)", async ({ loggedInPage: page }) => {
@@ -47,9 +51,12 @@ test.describe("@mobile @visual Device visual regression", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
 
-    await expect(page).toHaveScreenshot("device-resize-mobile.png", {
-      fullPage: false,
-    });
+    await expect(page).toHaveScreenshot(
+      "device-resize-mobile.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+      }),
+    );
   });
 
   test("settings dialog", async ({ loggedInPage: page }) => {
@@ -59,10 +66,13 @@ test.describe("@mobile @visual Device visual regression", () => {
     await openSettings(page);
     await page.waitForTimeout(500);
 
-    await expect(page).toHaveScreenshot("device-settings-mobile.png", {
-      fullPage: false,
-      ...(await maskAppVersion(page.getByRole("dialog"))),
-    });
+    await expect(page).toHaveScreenshot(
+      "device-settings-mobile.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+        ...(await maskAppVersion(page.getByRole("dialog"))),
+      }),
+    );
   });
 });
 
@@ -76,9 +86,12 @@ test.describe("@tablet @visual Device visual regression", () => {
     await page.waitForTimeout(500);
     await expectNoPinnedSection(page);
 
-    await expect(page).toHaveScreenshot("device-home-tablet.png", {
-      fullPage: false,
-    });
+    await expect(page).toHaveScreenshot(
+      "device-home-tablet.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+      }),
+    );
   });
 
   test("tool page -- image resize (empty state)", async ({ loggedInPage: page }) => {
@@ -86,9 +99,12 @@ test.describe("@tablet @visual Device visual regression", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
 
-    await expect(page).toHaveScreenshot("device-resize-tablet.png", {
-      fullPage: false,
-    });
+    await expect(page).toHaveScreenshot(
+      "device-resize-tablet.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+      }),
+    );
   });
 
   test("settings dialog", async ({ loggedInPage: page }) => {
@@ -98,9 +114,12 @@ test.describe("@tablet @visual Device visual regression", () => {
     await openSettings(page);
     await page.waitForTimeout(500);
 
-    await expect(page).toHaveScreenshot("device-settings-tablet.png", {
-      fullPage: false,
-      ...(await maskAppVersion(page.getByRole("dialog"))),
-    });
+    await expect(page).toHaveScreenshot(
+      "device-settings-tablet.png",
+      hideJobsTrayBadge({
+        fullPage: false,
+        ...(await maskAppVersion(page.getByRole("dialog"))),
+      }),
+    );
   });
 });

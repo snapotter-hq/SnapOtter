@@ -7,8 +7,19 @@ export const CONTENT_AWARE_MAX_ENLARGE_RATIO = 2;
 /** Floor for the caire timeout, so a tiny image still gets a usable budget. */
 export const CONTENT_AWARE_TIMEOUT_MIN_MS = 120_000;
 
-/** Default seconds added to the caire timeout per source megapixel. */
-export const CONTENT_AWARE_TIMEOUT_S_PER_MP = 10;
+/**
+ * Default seconds added to the caire timeout per source megapixel.
+ *
+ * caire recomputes the full Sobel energy map for every seam it removes, so a
+ * carve costs roughly (source pixels x seams removed), not just pixels. The
+ * old 10 s/MP was calibrated for a fast host and only looked adequate because
+ * the 120 s floor covered small carves: a 12 MP width-only request is a
+ * 1000x3000 carve of 600 seams, which measured 81 s on the fleet GPU host and
+ * 857 s on a 4-core laptop (71 s/MP). 80 s/MP is the value the CI integration
+ * shards already used (#6105) and clears that laptop; operators on slower
+ * hosts raise it (#6137).
+ */
+export const CONTENT_AWARE_TIMEOUT_S_PER_MP = 80;
 
 export interface ContentAwareTargetOptions {
   width?: number;

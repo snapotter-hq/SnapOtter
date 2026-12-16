@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -18,13 +19,26 @@ export function RedactPdfSettings() {
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
-  const terms = termsText
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+  const terms = useMemo(
+    () =>
+      termsText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0),
+    [termsText],
+  );
+
+  const presetSettings = useMemo(() => ({ terms, caseSensitive }), [terms, caseSensitive]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (Array.isArray(next.terms)) {
+      setTermsText(next.terms.filter((v): v is string => typeof v === "string").join("\n"));
+    }
+    if (next.caseSensitive != null) setCaseSensitive(Boolean(next.caseSensitive));
+  }, []);
+  useToolPresetBridge("redact-pdf", presetSettings, applyPreset);
 
   const handleProcess = () => {
-    const settings = { terms, caseSensitive };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

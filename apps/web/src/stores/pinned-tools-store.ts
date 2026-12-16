@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { apiGet, apiPut } from "@/lib/api";
+import { loadPreferences, savePreferences } from "@/lib/preferences";
 
 interface PinnedToolsState {
   /** Tool ids in display order, newest pin first. */
@@ -45,7 +45,7 @@ export const usePinnedToolsStore = create<PinnedToolsState>((set, get) => {
       const snapshot = get().pinnedTools;
       if (sameArray(snapshot, get().lastConfirmed)) return;
       try {
-        await apiPut("/v1/preferences", { pinnedTools: snapshot });
+        await savePreferences({ pinnedTools: snapshot });
         set({ lastConfirmed: snapshot });
       } catch {
         // Persist failed: roll the optimistic change back to the confirmed set.
@@ -66,8 +66,7 @@ export const usePinnedToolsStore = create<PinnedToolsState>((set, get) => {
 
       inFlight = (async () => {
         try {
-          const data = await apiGet<{ preferences: Record<string, unknown> }>("/v1/preferences");
-          const raw = data.preferences?.pinnedTools;
+          const raw = (await loadPreferences()).pinnedTools;
           const pins = isStringArray(raw) ? raw : [];
           set({ pinnedTools: pins, lastConfirmed: pins, loaded: true, loadError: false });
         } catch {

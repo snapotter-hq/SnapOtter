@@ -4,9 +4,11 @@ import { Monitor } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { CanvasResizeDialog } from "@/components/editor/common/canvas-resize-dialog";
 import {
   AutosaveRecoveryBanner,
+  clearAutosave,
   ExportDialog,
   saveEditorState,
   subscribeExportJobProgress,
@@ -30,6 +32,12 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { captureHandledError } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
+import {
+  consumeEditorHandoff,
+  EDITOR_SERVER_DECODED_EXTS,
+  type EditorHandoff,
+  hasEditorHandoff,
+} from "@/lib/editor-handoff";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
 import {
@@ -40,7 +48,7 @@ import {
 } from "@/lib/progress-frames";
 import { cancelPendingRebakes, useEditorStore } from "@/stores/editor-store";
 
-const SERVER_DECODED_EXTS = new Set(["psd", "tga", "exr", "hdr"]);
+const SERVER_DECODED_EXTS = EDITOR_SERVER_DECODED_EXTS;
 const EDITOR_OPEN_TOOL_ID = "editor-open";
 
 function isDocumentReplacementAction(action: { id: string }): boolean {
@@ -56,6 +64,12 @@ export function EditorPage() {
   sourceImageFailed.current = t.editor.ui.captureFailure.sourceImageFailed;
   usePageTitle(t.sidebar.editor);
   const isMobile = useMobile();
+  const isMobileRef = useRef(isMobile);
+  isMobileRef.current = isMobile;
+  const [suppressRecoveryOnMount] = useState(() => hasEditorHandoff());
+  const [pendingReplaceHandoff, setPendingReplaceHandoff] = useState<EditorHandoff | null>(null);
+  const pendingHandoffRef = useRef<EditorHandoff | null>(null);
+  const activeHandoffRunRef = useRef<number | null>(null);
   const sourceImageUrl = useEditorStore((s) => s.sourceImageUrl);
   const loadImage = useEditorStore((s) => s.loadImage);
   const rulersVisible = useEditorStore((s) => s.rulersVisible);
@@ -105,8 +119,10 @@ export function EditorPage() {
     };
   }, [closeDocumentModals]);
 
-  // Autosave recovery
-  const { recoveryData, dismissRecovery, restoreRecovery } = useAutosave();
+  // Autosave recovery (skipped when mounting from an explicit tool/file handoff)
+  const { recoveryData, dismissRecovery, restoreRecovery } = useAutosave({
+    suppressRecovery: suppressRecoveryOnMount,
+  });
 
   const handleManualSave = useCallback(() => {
     if (useEditorStore.getState().rebaking) return;
@@ -153,12 +169,21 @@ export function EditorPage() {
           URL.revokeObjectURL(url);
           return;
         }
+        if (activeHandoffRunRef.current === runId) {
+          activeHandoffRunRef.current = null;
+          pendingHandoffRef.current = null;
+          clearAutosave();
+        }
         closeDocumentModals();
         loadImage(url, img.naturalWidth, img.naturalHeight);
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
         if (openRunRef.current !== runId) return;
+        if (activeHandoffRunRef.current === runId) {
+          activeHandoffRunRef.current = null;
+          pendingHandoffRef.current = null;
+        }
         toast.error(sourceImageFailed.current, { id: "editor-source-image-failed" });
         if (fromServer) {
           console.error("Failed to decode server-converted image in browser");
@@ -185,6 +210,8 @@ export function EditorPage() {
           e.preventDefault();
           const blob = item.getAsFile();
           if (!blob) return;
+          activeHandoffRunRef.current = null;
+          pendingHandoffRef.current = null;
           const runId = ++openRunRef.current;
           stopOpenRef.current();
           stopOpenRef.current = () => {};
@@ -450,6 +477,9 @@ export function EditorPage() {
     [loadBlobImage, t],
   );
 
+  const handleOpenFileRef = useRef(handleOpenFile);
+  handleOpenFileRef.current = handleOpenFile;
+
   const handleOpenImage = useCallback(() => {
     const input = document.createElement("input");
     input.type = "file";
@@ -457,10 +487,28 @@ export function EditorPage() {
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
+      activeHandoffRunRef.current = null;
+      pendingHandoffRef.current = null;
       await handleOpenFile(file);
     };
     openFileInput(input);
   }, [handleOpenFile]);
+
+  useEffect(() => {
+    const handoff = pendingHandoffRef.current ?? consumeEditorHandoff();
+    if (!handoff) return;
+    if (isMobileRef.current) {
+      pendingHandoffRef.current = null;
+      return;
+    }
+    pendingHandoffRef.current = handoff;
+    if (!handoff.replaceConfirmed && useEditorStore.getState().isDirty) {
+      setPendingReplaceHandoff(handoff);
+      return;
+    }
+    activeHandoffRunRef.current = openRunRef.current + 1;
+    void handleOpenFileRef.current(handoff.file);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -564,6 +612,24 @@ export function EditorPage() {
       <ImageResizeDialog open={showImageResize} onClose={() => setShowImageResize(false)} />
       <FillDialog open={fillDialogOpen} onClose={() => setFillDialogOpen(false)} />
       <NewDocumentDialog open={showNewDocument} onClose={() => setShowNewDocument(false)} />
+      {pendingReplaceHandoff && (
+        <ConfirmDialog
+          title={t.editor.ui.replaceUnsaved.title}
+          body={t.editor.ui.replaceUnsaved.body}
+          confirmLabel={t.editor.ui.replaceUnsaved.confirm}
+          onConfirm={() => {
+            const handoff = pendingReplaceHandoff;
+            setPendingReplaceHandoff(null);
+            activeHandoffRunRef.current = openRunRef.current + 1;
+            void handleOpenFileRef.current(handoff.file);
+          }}
+          onCancel={() => {
+            pendingHandoffRef.current = null;
+            activeHandoffRunRef.current = null;
+            setPendingReplaceHandoff(null);
+          }}
+        />
+      )}
     </main>
   );
 }

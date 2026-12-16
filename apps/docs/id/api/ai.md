@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 499cb421aff0
+i18n_output_hash: 1a90c8bc8040
 i18n_hash_version: 2
 ---
 
@@ -105,6 +105,8 @@ done
 Setiap panggilan mengembalikan `202` dengan `jobId` dan flag `queued`: `false` untuk bundel yang mulai segera, `true` untuk sisanya. Bundel yang sudah terpasang mengembalikan `409` dan aman untuk diabaikan, sehingga loop dapat dijalankan ulang. Pantau `GET /api/v1/features` untuk progres; setiap bundel terbaca `installed` saat proses selesai.
 
 Dua hal yang perlu diantisipasi. Bundel `ocr` menjalankan preflight kompatibilitas host dan menolak host di bawah minimum yang ditandatangani, sehingga bundel itu bisa gagal sementara tujuh lainnya berhasil (lihat [Instalasi runtime OCR yang akurat](#accurate-ocr-runtime-installation)). Dan `POST /api/v1/admin/features/reset` mengembalikan `409` selama ada pemasangan yang sedang berlangsung, jadi proses yang sudah berjalan harus diselesaikan atau kontainer harus dimulai ulang sebelum lingkungan dapat dihapus.
+
+`AI_PRELOAD_BUNDLES` pada kontainer aplikasi mengantrekan instalasi yang sama saat boot, dan `snapotter-features preload --bundles all` menjalankannya sekali di kontainer yang berjalan, keduanya tanpa kunci admin (lihat [Alat AI](/id/guide/configuration#ai-tools)).
 
 ### Instalasi runtime OCR yang akurat {#accurate-ocr-runtime-installation}
 

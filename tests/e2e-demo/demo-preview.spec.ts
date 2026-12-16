@@ -46,7 +46,7 @@ test("demo boots straight into the dashboard with no login screen", async ({ pag
   expect(theme.bannerBackground).toBe("rgb(224, 120, 50)");
 
   // The dashboard tool grid renders without any login/change-password gate.
-  const allTab = page.getByRole("button", { name: /^All\s*\d+$/ });
+  const allTab = page.getByRole("tab", { name: /^All\s*\d+$/ });
   await expect(allTab).toBeVisible();
   const allCount = Number((await allTab.textContent())?.match(/\d+$/)?.[0] ?? 0);
   expect(allCount).toBeGreaterThan(100);
@@ -109,19 +109,18 @@ test("admin settings sections render sample data without crashing", async ({ pag
   expect(pageErrors).toEqual([]);
 });
 
-test("mobile bottom nav renders a visible image-editor icon", async ({ page }) => {
-  // The editor icon used to be a CSS mask over /edit-image.png and vanished on
-  // phones when that asset didn't load. It is now an inline SVG. Render the
-  // mobile nav (viewport under the 768px breakpoint) and assert the editor
-  // link's icon is actually drawn with a non-zero box.
+test("mobile bottom nav omits the desktop-only editor link (#6309)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  // Exact name: tool cards whose descriptions mention an editor also match /editor/i.
-  const editorLink = page.getByRole("link", { name: "Editor", exact: true });
-  await expect(editorLink).toBeVisible();
+  // The editor is desktop-only and shows a fallback notice on phones, so the
+  // bottom nav must not offer a dead-end link to it.
+  await expect(page.getByRole("link", { name: "Editor", exact: true })).toHaveCount(0);
 
-  const icon = editorLink.locator("svg");
+  // Remaining mobile nav links still draw inline SVG icons with a real box.
+  const toolsLink = page.locator("nav.fixed").getByRole("link", { name: "Tools", exact: true });
+  await expect(toolsLink).toBeVisible();
+  const icon = toolsLink.locator("svg");
   await expect(icon).toBeVisible();
   const box = await icon.boundingBox();
   expect(box?.width ?? 0).toBeGreaterThan(0);

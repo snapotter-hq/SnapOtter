@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 99b51637020d
+i18n_output_hash: 4f8b675360fd
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `collage` | Ghép ảnh / Lưới | `template`, `gap`, `backgroundColor`, `borderRadius` - đa tệp |
 | `stitch` | Ghép nối / Kết hợp | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - đa tệp |
 | `split` | Chia ảnh | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Tách ảnh | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Viền & Khung | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Làm đẹp ảnh chụp màn hình | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Cắt tròn | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện. Luồng tiến trình báo cùng tác vụ đó là `status: "completed"` với cùng `result` (xem [Theo dõi tiến trình](#progress-tracking)), vì vậy hãy đọc `status` tại đây, không phải từ luồng, khi cần biết lô có bị hủy hay không.
 
+## Chuyển giao chữ ký {#signature-handoff}
+
+Công cụ `sign-pdf` có thể lấy chữ ký từ điện thoại. Tạo phiên chuyển giao cho công việc ký, hiển thị `/sign/<token>` dưới dạng mã QR và thăm dò ý kiến ​​cho đến khi điện thoại tải lên PNG. Các tuyến trên máy tính để bàn cần mã thông báo phiên; hai tuyến công cộng chỉ lấy mã thông báo chuyển giao.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Xác thực | Tạo phiên từ `jobId`. Trả về ID phiên, mã thông báo, đường dẫn di động và thời hạn sử dụng với `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Xác thực | Kiểm tra phiên. Trả về trạng thái `pending` hoặc `ready` kèm theo chữ ký. Chỉ người sáng tạo đang kiểm tra cùng một công việc mới có thể đọc được nó. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Công khai | Điện thoại kiểm tra liên kết. Trả về trạng thái `pending` hoặc `used` và thời hạn sử dụng. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Công khai | Tải lên một chữ ký PNG, tối đa 1 MB. Trả về `{"ok":true}`. |
+
+Mã thông báo là toàn bộ khả năng mà điện thoại có được. Nó có hiệu lực một lần, hết hạn sau năm phút và không tiếp cận được tài liệu, hàng công việc hoặc dữ liệu người dùng. Một liên kết chấp nhận một lần tải lên; cuộc thăm dò đầu tiên tìm thấy chữ ký sẽ sử dụng nó. `404` có nghĩa là liên kết chưa từng tồn tại, `409` có nghĩa là liên kết đã được sử dụng và `410` có nghĩa là liên kết đã hết hạn. Tải lên không phải PNG sẽ nhận được `415`, hình ảnh bị thiếu hoặc không hợp lệ sẽ nhận được `400` và tải lên trên 1 MB sẽ nhận được `413`. Các tuyến này không đặt giới hạn tốc độ trên mỗi tuyến; giới hạn toàn cầu vẫn được áp dụng.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Thư viện tệp {#file-library}
 
 Lưu trữ tệp bền vững kèm lịch sử phiên bản.
@@ -595,6 +625,26 @@ Lưu trữ tệp bền vững kèm lịch sử phiên bản.
 | `GET` | `/api/v1/download/:jobId/:filename` | Tải một tệp đã xử lý từ không gian làm việc |
 
 Để tự động lưu kết quả công cụ vào thư viện, hãy đưa vào `fileId` làm một trường form multipart tham chiếu đến một tệp có sẵn trong thư viện. Kết quả đã xử lý sẽ được lưu thành phiên bản mới.
+
+## Chia sẻ kết quả {#result-sharing}
+
+Kết quả công cụ đã hoàn thiện có thể được chia sẻ bằng một liên kết công khai. Liên kết mở ra trang `/s/<token>`, không có vỏ ứng dụng và không cần tài khoản: mã thông báo trong URL là thông tin xác thực duy nhất. Mã thông báo là các giá trị base64url gồm 43 ký tự, được trả về một lần khi tạo và được lưu trữ dưới dạng thông báo SHA-256, do đó, việc đọc cơ sở dữ liệu không thể phát lại một liên kết.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Xác thực | Tạo liên kết cho một đầu ra đã hoàn thành mà người gọi sở hữu. Cơ thể `{jobId,filename,expiresIn,password?}`; `201` trả về `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Xác thực | Thu hồi một liên kết. Liên kết bị thu hồi sẽ dừng giải quyết ngay lập tức |
+| `GET` | `/api/v1/shares/:token` | Công khai | Giải quyết siêu dữ liệu hoặc `{requiresPassword,expiresAt}` cho đến khi liên kết được mở khóa |
+| `POST` | `/api/v1/shares/:token/unlock` | Công khai | Kiểm tra mật khẩu và đặt cấp trình duyệt hàng giờ |
+| `GET` | `/api/v1/shares/:token/content` | Công khai | Truyền phát byte để xem trước. Hình ảnh raster nội tuyến, các loại khác buộc phải đính kèm |
+| `GET` | `/api/v1/shares/:token/download` | Công khai | Truyền byte dưới dạng tệp đính kèm |
+
+`expiresIn` là `1h`, `24h` hoặc `7d`. Thời hạn hết hạn không bao giờ vượt quá thời hạn lưu giữ kết quả và `clamped: true` cho biết thời hạn đã rút ngắn thời hạn đó. Mật khẩu tùy chọn là 4 đến 128 ký tự. Năm lần thử sai sẽ khóa liên kết trong mười lăm phút và trả lời `429` bằng `Retry-After`; mật khẩu chính xác sẽ đặt ra giới hạn trợ cấp hàng giờ khi hết hạn liên kết.
+
+Tạo phản hồi bằng `404` khi công việc, đầu ra hoặc mức lưu giữ còn lại không còn nữa và `403` khi tính năng chia sẻ bị tắt. Điều đó xảy ra trên một phiên bản mà mọi khách truy cập đều là người dùng ẩn danh bị hạn chế (#778) và trên các phiên bản xác thực tùy chọn cho đến khi có ai đó đăng nhập (#132). Tất cả các liên kết không xác định, bị thu hồi, hết hạn và bị quét đều phản hồi với `404`, không bao giờ có trạng thái khác xác nhận mã thông báo tồn tại. Liên kết được bảo vệ bằng mật khẩu phản hồi với `401` từ nội dung và các tuyến tải xuống cho đến khi `unlock` thành công. `unlock` phản hồi bằng `401` đối với mật khẩu sai, `400` đối với nội dung không đúng định dạng và `404` đối với liên kết chết. Thu hồi phản hồi bằng `404` đối với liên kết bị thiếu hoặc liên kết nước ngoài.
+
+Siêu dữ liệu, nội dung và tuyến tải xuống gửi `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` và `X-Robots-Tag: noindex, nofollow`. Trang `/s/<token>` cũng đặt các thẻ meta `robots` và `referrer`. Không có giới hạn tốc độ trên mỗi tuyến đường được đặt nên giới hạn toàn cầu sẽ được áp dụng.
+
 
 ## Quản lý khóa API {#api-key-management}
 
@@ -633,6 +683,20 @@ Tùy chọn theo từng người dùng tách biệt với cài đặt instance. 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Lấy tùy chọn của người dùng hiện tại dưới dạng `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Chèn/cập nhật một hoặc nhiều khóa tùy chọn cho người dùng hiện tại |
+
+## Cài đặt trước công cụ đã lưu {#saved-tool-presets}
+
+Giá trị đặt trước là một đối tượng cài đặt được đặt tên cho một công cụ, có phạm vi giống như thư viện tệp: người dùng xem và thay đổi các hàng của riêng họ và `files:all` tiếp cận mọi chủ sở hữu. Trang công cụ lưu các cài đặt mà nó có và tải chúng trở lại cùng một biểu mẫu, vì vậy `settings` chính là đối tượng JSON mà yêu cầu công cụ chấp nhận. Nó được giới hạn ở 16 KB.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Xác thực | Liệt kê các cài đặt trước của người dùng cho một công cụ, mới nhất trước tiên |
+| `POST` | `/api/v1/tool-presets` | Xác thực | Lưu `{toolId,name,settings}` và trả về `{preset}` với `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Xác thực | Đổi tên cài đặt trước, thay thế cài đặt của nó hoặc cả hai |
+| `DELETE` | `/api/v1/tool-presets/:id` | Xác thực | Xóa giá trị đặt trước và quay lại `{ok:true}` |
+
+Tên là duy nhất cho mỗi người dùng và công cụ; một câu trả lời trùng lặp `409` với `CONFLICT`. Câu trả lời đặt trước bị thiếu, ngoại lệ hoặc đã bị xóa `404` với `NOT_FOUND`, không bao giờ `403`. Quá trình xác thực sẽ từ chối ID công cụ không xác định, tên trống hoặc tên dài hơn 80 ký tự và tải trọng cài đặt không phải đối tượng hoặc trên 16 KB với `400` và `VALIDATION_ERROR`. Các tuyến này sử dụng bộ giới hạn toàn cầu và không đặt giới hạn cho mỗi tuyến.
+
 
 ## Vai trò {#roles}
 

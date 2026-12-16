@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: d90e209aa1f0
+i18n_output_hash: dbb1f98a89b7
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_CANVAS_PIXELS` | `0` (bez limitu) | Maksymalny rozmiar płótna w pikselach dla obrazów wyjściowych. Ustawienie 0 oznacza brak limitu. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Największy wynik, jaki może wytworzyć narzędzie Resize, jako szerokość razy wysokość w pikselach (domyślnie 8192 x 8192). Większy wynik otrzymuje `400`, który nazywa limit. Ustawienie 0 oznacza brak limitu pikseli; limit 16383 na bok nadal obowiązuje, więc 0 kończy się na około 268 MP. Uruchomienie potoku sprawdza też `MAX_PIPELINE_STEP_PIXELS`, więc podnieś oba, gdy krok żąda więcej. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Największa szerokość razy wysokość w pikselach, jaką zmiana rozmiaru uwzględniająca treść przyjmuje na wejściu lub zwraca na wyjściu (domyślnie 25 MP). Większe wejście lub cel otrzymuje `400` z nazwą skonfigurowanego limitu. Wycinanie szwów jest znacznie droższe niż zwykła zmiana rozmiaru, dlatego ta wartość jest niższa niż `MAX_RESIZE_OUTPUT_PIXELS`. Ustaw 0, aby wyłączyć limit pikseli; limit 16383 na bok i limit powiększenia 2x nadal obowiązują. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Sekundy dodawane do limitu czasu zmiany rozmiaru uwzględniającej treść na każdy megapiksel źródła, z minimum 120 s. Komunikat o przekroczeniu czasu podaje megapiksele obrazu, wynikowy budżet i to ustawienie. Ustaw 0, aby wyłączyć limit czasu na obraz; termin długich zadań (`JOB_TIMEOUT_LONG_S`) nadal obowiązuje. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Sekundy dodawane do limitu czasu zmiany rozmiaru uwzględniającej treść na każdy megapiksel źródła, z minimum 120 s. Komunikat o przekroczeniu czasu podaje megapiksele obrazu, wynikowy budżet i to ustawienie. Ustaw 0, aby wyłączyć limit czasu na obraz; termin długich zadań (`JOB_TIMEOUT_LONG_S`) nadal obowiązuje. |
 | `MAX_SVG_SIZE_MB` | `50` | Największy SVG akceptowany przed sanityzacją, w megabajtach. `0` zachowuje się tu inaczej niż w sąsiednich wierszach. Całkowicie usuwa limit rozmiaru przed parsowaniem, zamiast go podnosić, dlatego tę zmienną należy pozostawić ustawioną. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Największy obraz znaku wodnego akceptowany przez Watermark Image, w kilobajtach. Większy plik otrzymuje `400` ze swoim rozmiarem i limitem. Ustaw 0, aby nie ograniczać. |
 | `MAX_SPLIT_GRID` | `100` | Największa liczba kolumn lub wierszy akceptowana przez Image Split na każdej osi. Większa siatka otrzymuje `400` z limitem. Jedno żądanie nadal jest ograniczone do 400 kafelków niezależnie od tej wartości. Ustaw 0, aby nie ograniczać osi. |
@@ -158,6 +158,7 @@ Te zmienne odczytuje sidecar Pythona. Ustaw je w środowisku kontenera (albo w `
 | `SD15_INPAINT_PROMPT` | (puste) | Tekst opisujący, co domalować w usuniętym obszarze. Puste działa najlepiej przy usuwaniu, bo model wtedy kontynuuje otoczenie. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst opisujący, czego unikać w usuniętym obszarze. Wartość domyślna odwodzi model od malowania nowego obiektu w luce. |
 | `SD15_INPAINT_SEED` | `0` | Ziarno losowe. Stałe ziarno sprawia, że ten sam obraz i ta sama maska są usuwane za każdym razem tak samo. Zmień je, aby uzyskać inny wynik. |
+| `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI przy starcie, bez logowania administratora. Ustaw `all` lub listę identyfikatorów oddzielonych przecinkami z [tabeli pakietów](/pl/api/ai#feature-bundles). Nieznany identyfikator zatrzymuje start, a pakiet już zainstalowany jest pomijany przy następnym starcie. Aby zainstalować jednorazowo na działającym serwerze, uruchom `snapotter-features preload --bundles all` w kontenerze. |
 
 ### Silniki {#engines}
 

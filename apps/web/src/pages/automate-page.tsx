@@ -53,6 +53,7 @@ import { downloadBlob, formatFileSize, triggerDownload } from "@/lib/download";
 import { format, plural } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
+import { restoreJob } from "@/lib/restore-job";
 import { hasResultWarning, resultWarningKey } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
@@ -95,8 +96,10 @@ function previewIcon(kind: string) {
  */
 function AutomatePageUnmountReset({
   libraryImportAbortRef,
+  restoreAbortRef,
 }: {
   libraryImportAbortRef: RefObject<AbortController | null>;
+  restoreAbortRef: RefObject<AbortController | null>;
 }) {
   const probeRef = useRef<HTMLSpanElement | null>(null);
   useEffect(
@@ -104,6 +107,7 @@ function AutomatePageUnmountReset({
       if (probeRef.current?.isConnected) return;
       const teardownError = runEndWrites([
         () => libraryImportAbortRef.current?.abort(),
+        () => restoreAbortRef.current?.abort(),
         () => useFileStore.getState().reset(),
       ]);
       if (teardownError) {
@@ -113,7 +117,7 @@ function AutomatePageUnmountReset({
         );
       }
     },
-    [libraryImportAbortRef],
+    [libraryImportAbortRef, restoreAbortRef],
   );
   return (
     <span
@@ -161,18 +165,27 @@ function chainStepsFromState(state: AutomateArrivalState | null): string[] {
 
 export function AutomatePage() {
   const libraryImportAbortRef = useRef<AbortController | null>(null);
+  const restoreAbortRef = useRef<AbortController | null>(null);
   return (
     <>
-      <AutomatePageContent libraryImportAbortRef={libraryImportAbortRef} />
-      <AutomatePageUnmountReset libraryImportAbortRef={libraryImportAbortRef} />
+      <AutomatePageContent
+        libraryImportAbortRef={libraryImportAbortRef}
+        restoreAbortRef={restoreAbortRef}
+      />
+      <AutomatePageUnmountReset
+        libraryImportAbortRef={libraryImportAbortRef}
+        restoreAbortRef={restoreAbortRef}
+      />
     </>
   );
 }
 
 function AutomatePageContent({
   libraryImportAbortRef,
+  restoreAbortRef,
 }: {
   libraryImportAbortRef: RefObject<AbortController | null>;
+  restoreAbortRef: RefObject<AbortController | null>;
 }) {
   const { t, locale } = useTranslation();
   const templatesRef = useRef<HTMLDivElement>(null);
@@ -233,6 +246,9 @@ function AutomatePageContent({
   const [saving, setSaving] = useState(false);
   const [showAllSaved, setShowAllSaved] = useState(false);
   const [previewCollapsed, setPreviewCollapsed] = useState(false);
+  const [restoringJob, setRestoringJob] = useState(false);
+  const handledJobIdRef = useRef<string | null>(null);
+  const restoreSeqRef = useRef(0);
   const [mobileToolPaletteOpen, setMobileToolPaletteOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [libraryImportFailed, setLibraryImportFailed] = useState<{
@@ -255,10 +271,13 @@ function AutomatePageContent({
   const hasNext = selectedIndex < entries.length - 1;
 
   const firstEntry = entries[0];
-  const uploadedModality = firstEntry
-    ? (modalityForExtension(firstEntry.file.name.slice(firstEntry.file.name.lastIndexOf("."))) ??
-      firstEntry.modality)
-    : null;
+  const restoredWithoutInput = Boolean(currentEntry?.restoredWithoutInput);
+  const canProcess = hasFile && !restoredWithoutInput && steps.length > 0 && !processing;
+  const uploadedModality =
+    firstEntry && !firstEntry.restoredWithoutInput
+      ? (modalityForExtension(firstEntry.file.name.slice(firstEntry.file.name.lastIndexOf("."))) ??
+        firstEntry.modality)
+      : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -381,6 +400,54 @@ function AutomatePageContent({
     loadSteps(chainSteps.map((toolId) => ({ toolId, settings: {} })));
   }, [location.state, location.pathname, navigate, loadSteps]);
 
+  // Reopen a recent pipeline run from the jobs tray or history list (#138).
+  useEffect(() => {
+    const requestedJobId = new URLSearchParams(location.search).get("jobId");
+    if (!requestedJobId) {
+      handledJobIdRef.current = null;
+      return;
+    }
+    if (handledJobIdRef.current === requestedJobId) return;
+    handledJobIdRef.current = requestedJobId;
+    const seq = ++restoreSeqRef.current;
+
+    restoreAbortRef.current?.abort();
+    const controller = new AbortController();
+    restoreAbortRef.current = controller;
+
+    setRestoringJob(true);
+    navigate(location.pathname, { replace: true, state: null });
+
+    void (async () => {
+      try {
+        const outcome = await restoreJob(
+          requestedJobId,
+          new Set(["pipeline", "pipeline-batch"]),
+          controller.signal,
+        );
+        if (controller.signal.aborted || seq !== restoreSeqRef.current) return;
+        if (outcome.status === "aborted") return;
+        if (outcome.status === "mismatch") {
+          toast.error(tRef.current.jobsTray.restoreFailed);
+          return;
+        }
+        if (outcome.pipelineSteps && outcome.pipelineSteps.length > 0) {
+          loadSteps(outcome.pipelineSteps);
+        }
+        if (outcome.swept && !outcome.hasFiles) {
+          toast.error(tRef.current.jobsHistory.resultDeleted);
+        }
+      } catch {
+        if (controller.signal.aborted || seq !== restoreSeqRef.current) return;
+        toast.error(tRef.current.jobsTray.restoreFailed);
+      } finally {
+        if (!controller.signal.aborted && seq === restoreSeqRef.current) {
+          setRestoringJob(false);
+        }
+      }
+    })();
+  }, [location.pathname, location.search, navigate, loadSteps, restoreAbortRef]);
+
   // Arrive with a clean file store, the way tool-page does on every tool change.
   //
   // A tool page can hand this one a run that is already over: use-tool-processor
@@ -394,7 +461,13 @@ function AutomatePageContent({
   // of the visit, and the effect above owns the store from there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: arrival only; a later state change must not wipe the page
   useEffect(() => {
-    if (!(location.state as { libraryFileIds?: string[] } | null)?.libraryFileIds) resetFiles();
+    const hasSearchJob = new URLSearchParams(location.search).has("jobId");
+    if (
+      !(location.state as { libraryFileIds?: string[] } | null)?.libraryFileIds &&
+      !hasSearchJob
+    ) {
+      resetFiles();
+    }
   }, []);
 
   useEffect(() => {
@@ -417,30 +490,47 @@ function AutomatePageContent({
     setLibraryModalOpen(true);
   }, [allowIntake, libraryEnabled]);
 
+  const cancelPendingRestore = useCallback(() => {
+    restoreSeqRef.current += 1;
+    restoreAbortRef.current?.abort();
+    restoreAbortRef.current = null;
+    setRestoringJob(false);
+  }, [restoreAbortRef]);
+
   const handleLibraryImport = useCallback(
     (imported: File[]) => {
       if (!allowIntakeRef.current()) return false;
+      cancelPendingRestore();
       libraryImportAbortRef.current?.abort();
       setLibraryImportFailed(null);
-      if (files.length === 0) {
+      if (files.length === 0 || restoredWithoutInput) {
         resetFiles();
         setFiles(imported);
       } else {
         addFiles(imported);
       }
     },
-    [libraryImportAbortRef, files.length, resetFiles, setFiles, addFiles],
+    [
+      cancelPendingRestore,
+      libraryImportAbortRef,
+      files.length,
+      restoredWithoutInput,
+      resetFiles,
+      setFiles,
+      addFiles,
+    ],
   );
 
   const handleFiles = useCallback(
     (newFiles: File[]) => {
       if (!allowIntakeRef.current()) return;
+      cancelPendingRestore();
       libraryImportAbortRef.current?.abort();
       setLibraryImportFailed(null);
       resetFiles();
       setFiles(newFiles);
     },
-    [libraryImportAbortRef, setFiles, resetFiles],
+    [cancelPendingRestore, libraryImportAbortRef, setFiles, resetFiles],
   );
 
   const handleAddMore = useCallback(() => {
@@ -452,29 +542,44 @@ function AutomatePageContent({
       const picked = Array.from((e.target as HTMLInputElement).files || []);
       if (picked.length > 0) {
         if (!allowIntakeRef.current()) return;
+        cancelPendingRestore();
         libraryImportAbortRef.current?.abort();
         setLibraryImportFailed(null);
-        addFiles(picked);
+        if (restoredWithoutInput) {
+          resetFiles();
+          setFiles(picked);
+        } else {
+          addFiles(picked);
+        }
       }
     };
     openFileInput(input);
-  }, [allowIntake, libraryImportAbortRef, addFiles]);
+  }, [
+    allowIntake,
+    cancelPendingRestore,
+    libraryImportAbortRef,
+    restoredWithoutInput,
+    resetFiles,
+    setFiles,
+    addFiles,
+  ]);
 
   const handleClearFiles = useCallback(() => {
     if (!allowIntake()) return;
+    cancelPendingRestore();
     libraryImportAbortRef.current?.abort();
     setLibraryImportFailed(null);
     resetFiles();
-  }, [allowIntake, libraryImportAbortRef, resetFiles]);
+  }, [allowIntake, cancelPendingRestore, libraryImportAbortRef, resetFiles]);
 
   const handleProcess = useCallback(() => {
-    if (files.length === 0 || steps.length === 0) return;
+    if (files.length === 0 || restoredWithoutInput || steps.length === 0) return;
     if (files.length === 1) {
       processSingle(files[0], steps);
     } else {
       processAll(files, steps);
     }
-  }, [files, steps, processSingle, processAll]);
+  }, [files, restoredWithoutInput, steps, processSingle, processAll]);
 
   const handleSave = useCallback(async () => {
     if (!saveName.trim() || steps.length === 0) return;
@@ -868,7 +973,6 @@ function AutomatePageContent({
   function renderPipelinePreview(mode: "result" | "original") {
     const kind = currentEntry?.previewKind ?? "image";
     const sourceUrl = originalBlobUrl;
-    if (!sourceUrl) return null;
 
     if (mode === "result") {
       // If we skipped extraction to save memory on a huge batch, there's no url to preview.
@@ -894,6 +998,37 @@ function AutomatePageContent({
       }
 
       if (!processedUrl) return null;
+      if (restoredWithoutInput || !sourceUrl) {
+        const fname = currentEntry?.processedFilename ?? selectedFileName ?? files[0]?.name ?? "";
+        const ext = fname.split(".").pop()?.toUpperCase() ?? "";
+        if (
+          currentEntry?.processedPreviewUrl ||
+          ["PNG", "JPG", "JPEG", "GIF", "WEBP", "SVG", "BMP", "AVIF"].includes(ext)
+        ) {
+          return (
+            <ImageViewer
+              src={currentEntry?.processedPreviewUrl ?? processedUrl}
+              filename={fname}
+              fileSize={processedSize}
+            />
+          );
+        }
+        return (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center p-6 max-w-xs">
+              <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center mb-3">
+                <CheckCircle2 className="h-7 w-7 text-success-ink" />
+              </div>
+              <p className="font-medium text-foreground mb-1">{fname}</p>
+              {processedSize != null && (
+                <p className="text-xs text-muted-foreground">
+                  {ext} &middot; {formatFileSize(processedSize)}
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      }
       if (kind === "image") {
         return (
           <BeforeAfterSlider
@@ -946,6 +1081,7 @@ function AutomatePageContent({
     }
 
     // mode === "original"
+    if (!sourceUrl) return null;
     if (kind === "image") {
       return (
         <ImageViewer
@@ -1087,7 +1223,7 @@ function AutomatePageContent({
             )}
 
             {/* Mobile preview / result */}
-            {hasFile && hasProcessed && originalBlobUrl && (
+            {hasFile && hasProcessed && (originalBlobUrl || restoredWithoutInput) && (
               <div className="mb-3 rounded-lg border border-border overflow-hidden">
                 <div className="relative h-48">{renderPipelinePreview("result")}</div>
                 {processedSize != null && (
@@ -1167,7 +1303,7 @@ function AutomatePageContent({
             <button
               type="button"
               onClick={handleProcess}
-              disabled={!hasFile || steps.length === 0 || processing}
+              disabled={!canProcess}
               className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Play className="h-4 w-4" />
@@ -1427,7 +1563,7 @@ function AutomatePageContent({
             </div>
 
             {/* File badge */}
-            {hasFile ? (
+            {hasFile && !restoredWithoutInput ? (
               <div className="flex items-center gap-2 shrink-0">
                 <div className="flex items-center gap-1.5 text-xs bg-muted rounded-full px-3 py-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
@@ -1470,7 +1606,9 @@ function AutomatePageContent({
             ) : (
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-xs text-muted-foreground italic">
-                  {t.automate.noFilesLoaded}
+                  {restoredWithoutInput
+                    ? t.jobsTray.restoredWithoutInput
+                    : t.automate.noFilesLoaded}
                 </span>
                 {libraryEnabled && (
                   <button
@@ -1546,7 +1684,7 @@ function AutomatePageContent({
               <button
                 type="button"
                 onClick={handleProcess}
-                disabled={!hasFile || steps.length === 0 || processing}
+                disabled={!canProcess}
                 className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Play className="h-4 w-4" />
@@ -1718,7 +1856,13 @@ function AutomatePageContent({
                       </div>
                     )}
 
-                    {!hasFile && (
+                    {!hasFile && restoringJob && (
+                      <div className="flex items-center justify-center text-sm text-muted-foreground">
+                        {t.common.loading}
+                      </div>
+                    )}
+
+                    {!hasFile && !restoringJob && (
                       <div className="flex flex-col items-center gap-2 w-full max-w-sm mx-auto py-2 min-h-0 overflow-hidden">
                         <div className="w-full max-h-[120px] overflow-hidden">
                           <Dropzone
@@ -1751,7 +1895,10 @@ function AutomatePageContent({
                       </div>
                     )}
 
-                    {hasFile && hasProcessed && originalBlobUrl && renderPipelinePreview("result")}
+                    {hasFile &&
+                      hasProcessed &&
+                      (originalBlobUrl || restoredWithoutInput) &&
+                      renderPipelinePreview("result")}
 
                     {hasFile &&
                       !hasProcessed &&

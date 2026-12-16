@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Loader2, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -61,6 +62,14 @@ export function WatermarkImageSettings() {
   const [opacity, setOpacity] = useState(50);
   const [scale, setScale] = useState(25);
   const [watermarkFile, setWatermarkFile] = useState<File | null>(null);
+
+  const presetSettings = useMemo(() => ({ position, opacity, scale }), [position, opacity, scale]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.position === "string") setPosition(next.position as Position);
+    if (next.opacity != null) setOpacity(Number(next.opacity));
+    if (next.scale != null) setScale(Number(next.scale));
+  }, []);
+  useToolPresetBridge("watermark-image", presetSettings, applyPreset);
   const [resultsByEntry, setResultsByEntry] = useState<Record<string, WatermarkImageEntryResult>>(
     {},
   );

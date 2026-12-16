@@ -221,6 +221,41 @@ describe.each(NIGHTLY_INTEGRATION_JOBS)("nightly %s lane Python modules", (job) 
   });
 });
 
+// The Schemathesis lane fuzzes the document tools against a dev API server,
+// which finds its Python through the repo-root .venv. Without it fill-pdf-form
+// answered 503 ENGINE_UNAVAILABLE and failed the lane (#6264).
+describe("nightly api-fuzz lane engines", () => {
+  const steps = () => nightlyJobSteps("api-fuzz");
+  const serverStart = () =>
+    steps().findIndex((step) => (step.run ?? "").includes("pnpm --filter @snapotter/api dev"));
+
+  it("installs every gated module into .venv at the production pins before the API starts", () => {
+    const install = steps().findIndex((step) =>
+      /python3? -m venv \.venv(\s|$)/.test(step.run ?? ""),
+    );
+    expect(install, "api-fuzz should build the repo-root .venv").toBeGreaterThanOrEqual(0);
+    expect(serverStart()).toBeGreaterThan(install);
+    const pins = pipPins(steps()[install]?.run ?? "", ".venv/bin/pip");
+    for (const { pkg } of GATED_MODULES) {
+      expect(pins.has(pkg), `api-fuzz should pip install ${pkg} into .venv`).toBe(true);
+    }
+    const production = productionPins();
+    for (const [name, version] of pins) {
+      expect(version, `${name} in nightly.yml vs docker/Dockerfile`).toBe(production.get(name));
+    }
+    const check = (steps()[install]?.run ?? "").match(/\.venv\/bin\/python -c "import ([^"]+)"/);
+    expect(check, "api-fuzz should import-check the venv").not.toBeNull();
+    const imported = (check?.[1] ?? "").split(",").map((name) => name.trim());
+    for (const { module } of GATED_MODULES) expect(imported).toContain(module);
+  });
+
+  it("installs the doc-engine binaries before the API starts", () => {
+    const binaries = steps().findIndex((step) => step.uses === "./.github/actions/doc-binaries");
+    expect(binaries, "api-fuzz should use the doc-binaries action").toBeGreaterThanOrEqual(0);
+    expect(serverStart()).toBeGreaterThan(binaries);
+  });
+});
+
 // Every PR. The shards installed no Python modules before #4444, so every
 // suite gated on one of them skipped in all six shards and the run still
 // reported green.

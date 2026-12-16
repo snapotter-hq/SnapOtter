@@ -4,6 +4,7 @@ import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { MetadataGrid } from "@/components/common/metadata-grid";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
@@ -218,6 +219,7 @@ export function StripMetadataSettings() {
     stripIcc: false,
     stripXmp: false,
   });
+  const { applyKey } = useToolPresetBridge("strip-metadata", stripSettings, setStripSettings);
 
   // Per-file metadata cache
   const metadataCacheRef = useRef<Map<string, MetadataResult>>(new Map());
@@ -436,6 +438,8 @@ export function StripMetadataSettings() {
       {hasFile && (hasAnyMetadata || exifError) && <div className="border-t border-border" />}
 
       <StripMetadataControls
+        key={applyKey}
+        settings={stripSettings}
         onChange={setStripSettings}
         metadata={metadata}
         hasExif={hasExif}

@@ -177,6 +177,11 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
 
 const COLOR_TOOL_IDS = new Set(["adjust-colors"]);
 
+/** Whether a pipeline step for this tool has settings worth saving as a preset. */
+export function hasConfigurablePipelineSettings(toolId: string): boolean {
+  return Boolean(CONTROLS[toolId]) || COLOR_TOOL_IDS.has(toolId);
+}
+
 // ColorControls needs an extra toolId prop so it lives outside the shared map.
 const LazyColorControls = lazy(() =>
   import("./color-settings").then((m) => ({ default: m.ColorControls })),

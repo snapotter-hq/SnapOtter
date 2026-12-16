@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: eb569b0a1fd5
+i18n_output_hash: f97e12206269
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Sebelum perubahan ini, worker yang gagal karena error 4xx hanya menyimpan pesan,
 | `MFA_EXPIRED` | 401 | Tantangan MFA atau pendaftaran sudah kedaluwarsa atau tidak cocok. | Mulai proses masuk lagi. |
 | `MFA_NOT_CONFIGURED` | 401 | Akun tidak memiliki secret TOTP, sehingga kode tidak dapat diperiksa. | Daftarkan MFA sebelum masuk dengan kode. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA sudah aktif pada akun. | Jangan mendaftar lagi. |
+| `NO_PHOTOS_FOUND` | 400 | Tidak ada foto terpisah yang terdeteksi di halaman. | Turunkan ambang latar atau ukuran foto minimum lalu coba lagi. |
 | `NO_PENDING_ENROLLMENT` | 400 | Konfirmasi pendaftaran diterima tanpa pendaftaran yang tertunda. | Panggil endpoint pendaftaran terlebih dahulu. |
 | `MFA_NOT_ENABLED` | 400 | Tindakan ini memerlukan MFA aktif, dan MFA nonaktif untuk pengguna ini. | Lewati tindakan tersebut, atau aktifkan MFA terlebih dahulu. |
 | `MFA_DECRYPTION_FAILED` | 500 | Secret TOTP yang tersimpan tidak dapat didekripsi. | Tindakan operator. Ini biasanya berarti kunci enkripsi berubah. Periksa `DATA_ENCRYPTION_KEY` dan `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files atau memulihkan file yang dihapus akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
 
 ## Penyimpanan {#storage-codes}

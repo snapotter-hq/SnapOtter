@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { en } from "@snapotter/shared";
+import { en, type TranslationKeys } from "@snapotter/shared";
+import { ar } from "@snapotter/shared/i18n/ar.js";
 import { de } from "@snapotter/shared/i18n/de.js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { pl } from "@snapotter/shared/i18n/pl.js";
+import { ru } from "@snapotter/shared/i18n/ru.js";
+import { uk } from "@snapotter/shared/i18n/uk.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Bypass zustand persist middleware
 vi.mock("zustand/middleware", async (importOriginal) => {
@@ -62,6 +66,7 @@ import {
   apiRestoreUserFiles,
   apiUploadUserFiles,
 } from "@/lib/api";
+import { setCurrentTranslations } from "@/lib/current-translations";
 import { useFilesPageStore } from "@/stores/files-page-store";
 
 const mockApiListFiles = vi.mocked(apiListFiles);
@@ -74,6 +79,7 @@ const mockApiRestoreUserFiles = vi.mocked(apiRestoreUserFiles);
 // ==========================================================================
 describe("useFilesPageStore", () => {
   beforeEach(() => {
+    setCurrentTranslations(en);
     mockApiListFiles.mockReset();
     mockApiUploadUserFiles.mockReset();
     mockApiDeleteUserFiles.mockReset();
@@ -93,6 +99,10 @@ describe("useFilesPageStore", () => {
       uploadProgress: null,
       error: null,
     });
+  });
+
+  afterEach(() => {
+    setCurrentTranslations(en);
   });
 
   // -- Initial state -------------------------------------------------------
@@ -763,6 +773,43 @@ describe("useFilesPageStore", () => {
     await useFilesPageStore.getState().deleteChecked();
     expect(toastMock).not.toHaveBeenCalled();
   });
+
+  it.each<[string, number, TranslationKeys, string]>([
+    ["de", 1, de, "1 Datei gelöscht"],
+    ["de", 2, de, "2 Dateien gelöscht"],
+    ["ru", 1, ru, "Удалён 1 файл"],
+    ["ru", 2, ru, "Удалено 2 файла"],
+    ["ru", 5, ru, "Удалено 5 файлов"],
+    ["ru", 12, ru, "Удалено 12 файлов"],
+    ["ru", 21, ru, "Удалён 21 файл"],
+    ["uk", 1, uk, "Видалено 1 файл"],
+    ["uk", 2, uk, "Видалено 2 файли"],
+    ["uk", 5, uk, "Видалено 5 файлів"],
+    ["uk", 21, uk, "Видалено 21 файл"],
+    ["pl", 1, pl, "Usunięto 1 plik"],
+    ["pl", 2, pl, "Usunięto 2 pliki"],
+    ["pl", 5, pl, "Usunięto 5 plików"],
+    ["pl", 21, pl, "Usunięto 21 plików"],
+    ["ar", 1, ar, "تم حذف 1 ملف"],
+    ["ar", 2, ar, "تم حذف ملفين"],
+    ["ar", 3, ar, "تم حذف 3 ملفات"],
+    ["ar", 11, ar, "تم حذف 11 ملفًا"],
+    ["ar", 100, ar, "تم حذف 100 ملف"],
+  ])(
+    "deleteChecked uses CLDR plural forms for %s count %i (#6152)",
+    async (locale, count, translations, expected) => {
+      setCurrentTranslations(translations, locale);
+      const ids = Array.from({ length: count }, (_, i) => `f${i + 1}`);
+      useFilesPageStore.setState({ checkedIds: new Set(ids) });
+      mockApiDeleteUserFiles.mockResolvedValueOnce({ deleted: count });
+      mockApiListFiles.mockResolvedValueOnce({ files: [], total: 0 });
+
+      await useFilesPageStore.getState().deleteChecked();
+
+      expect(toastMock).toHaveBeenCalledTimes(1);
+      expect(toastMock.mock.calls[0]?.[0]).toBe(expected);
+    },
+  );
 
   it("a failed Undo shows an error toast and does not refetch", async () => {
     useFilesPageStore.setState({ checkedIds: new Set(["f1"]) });

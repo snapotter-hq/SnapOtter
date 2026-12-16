@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: e94a0e19b331
+i18n_source_hash: ed3a5cb56414
 i18n_provenance: human
-i18n_output_hash: a19c55c387cc
+i18n_output_hash: 6c6ff50ed8d8
 i18n_hash_version: 2
 ---
 
@@ -124,7 +124,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_CANVAS_PIXELS` | `0` (geen limiet) | Maximale canvasgrootte in pixels voor uitvoerafbeeldingen. Stel in op 0 voor geen limiet. |
 | `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Grootste uitvoer die de Resize-tool mag produceren, als breedte maal hoogte in pixels (standaard 8192 x 8192). Een grotere uitvoer krijgt een `400` die de limiet noemt. Stel in op 0 voor geen pixellimiet; het plafond van 16383 per zijde geldt nog steeds, dus 0 komt uit op ongeveer 268 MP. Een pipelinerun controleert ook `MAX_PIPELINE_STEP_PIXELS`, dus verhoog beide wanneer een stap meer vraagt. |
 | `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Maximale breedte maal hoogte, in pixels, die de inhoudsbewuste formaatwijziging als invoer of uitvoer accepteert (standaard 25 MP). Een grotere invoer of doel krijgt een `400` die de ingestelde limiet noemt. Seam carving is veel duurder dan een gewone formaatwijziging, daarom ligt deze waarde onder `MAX_RESIZE_OUTPUT_PIXELS`. Zet op 0 voor geen pixellimiet; het plafond van 16383 per zijde en de 2x-vergrotingslimiet blijven gelden. |
-| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `10` | Seconden die per bronmegapixel aan de time-out van de inhoudsbewuste formaatwijziging worden toegevoegd, met een ondergrens van 120 s. De time-outmelding noemt de megapixels van de afbeelding, het resulterende budget en deze instelling. Zet op 0 voor geen time-out per afbeelding; de deadline voor lange jobs (`JOB_TIMEOUT_LONG_S`) blijft gelden. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Seconden die per bronmegapixel aan de time-out van de inhoudsbewuste formaatwijziging worden toegevoegd, met een ondergrens van 120 s. De time-outmelding noemt de megapixels van de afbeelding, het resulterende budget en deze instelling. Zet op 0 voor geen time-out per afbeelding; de deadline voor lange jobs (`JOB_TIMEOUT_LONG_S`) blijft gelden. |
 | `MAX_SVG_SIZE_MB` | `50` | Grootste SVG die vóór het opschonen wordt geaccepteerd, in megabytes. `0` gedraagt zich hier anders dan in de rijen eromheen. Het verwijdert de groottelimiet vóór het parsen volledig in plaats van die te verhogen, dus laat deze ingesteld. |
 | `MAX_LOGO_SIZE_KB` | `2048` | Grootste watermerkafbeelding die Watermark Image accepteert, in kilobytes. Een groter bestand krijgt een `400` die de grootte en de limiet noemt. Zet op 0 voor geen limiet. |
 | `MAX_SPLIT_GRID` | `100` | Hoogste aantal kolommen of rijen dat Image Split per as accepteert. Een groter raster krijgt een `400` die de limiet noemt. Eén verzoek blijft hoe dan ook beperkt tot 400 tegels. Zet op 0 voor geen aslimiet. |
@@ -158,6 +158,7 @@ Deze worden gelezen door de Python-sidecar. Stel ze in via de containeromgeving 
 | `SD15_INPAINT_PROMPT` | (leeg) | Tekst die beschrijft wat in het verwijderde gebied moet worden geschilderd. Leeg werkt het best voor verwijderen, omdat het model dan de omgeving voortzet. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst die beschrijft wat uit het verwijderde gebied moet blijven. De standaardwaarde zorgt ervoor dat er geen nieuw object in de opening wordt geschilderd. |
 | `SD15_INPAINT_SEED` | `0` | Willekeurige seed. Met een vaste seed worden dezelfde afbeelding en hetzelfde masker elke keer op dezelfde manier verwijderd. Wijzig hem voor een ander resultaat. |
+| `AI_PRELOAD_BUNDLES` | (leeg) | Installeert deze AI-featurebundels bij het opstarten, zonder beheerdersaanmelding. Stel `all` in, of een door komma's gescheiden lijst met id's uit de [bundeltabel](/nl/api/ai#feature-bundles). Een onbekende id stopt het opstarten, en een bundel die al is geïnstalleerd wordt bij de volgende start overgeslagen. Voor een eenmalige installatie op een draaiende server voert u `snapotter-features preload --bundles all` uit in de container. |
 
 ### Engines {#engines}
 

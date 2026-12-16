@@ -1,8 +1,8 @@
 ---
 description: "Referência completa da API REST. Endpoints de ferramentas, processamento em lote, pipelines, biblioteca de arquivos, autenticação, times e operações administrativas."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 2aa173327c5d
+i18n_output_hash: 743260bd6c84
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `collage` | Colagem / Grade | `template`, `gap`, `backgroundColor`, `borderRadius` - múltiplos arquivos |
 | `stitch` | Costurar / Combinar | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - múltiplos arquivos |
 | `split` | Dividir Imagem | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extrair fotos | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Borda e Moldura | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Embelezar Captura de Tela | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Recorte Circular | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` é um de `queued`, `processing`, `completed`, `failed` ou `canceled`. Um trabalho com falha inclui `error.message` e, quando houver, `error.code`. Um trabalho cancelado ainda pode trazer um `result` parcial, como um ZIP dos arquivos que terminaram, então leia `result` sempre que ele estiver presente. O fluxo de progresso informa esse mesmo trabalho como `status: "completed"` com o mesmo `result` (veja [Acompanhamento de Progresso](#progress-tracking)), então leia `status` aqui, e não no fluxo, quando precisar saber se o lote foi cancelado.
 
+## Transferência de assinatura {#signature-handoff}
+
+A ferramenta `sign-pdf` pode obter uma assinatura de um telefone. Crie uma sessão de transferência para o trabalho de assinatura, renderize `/sign/<token>` como um código QR e faça uma pesquisa até que o telefone carregue um PNG. As rotas da área de trabalho precisam do token de sessão; as duas rotas públicas utilizam apenas o token de transferência.
+
+| Método | Caminho | Acesso | Descrição |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Autenticado | Crie uma sessão a partir de um `jobId`. Retorna o ID da sessão, token, caminho móvel e expiração com `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Autenticado | Verifique a sessão. Retorna um status `pending` ou `ready` com a assinatura. Somente o criador que verifica o mesmo trabalho pode lê-lo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Público | O telefone verifica o link. Retorna o status `pending` ou `used` e a validade. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Público | Carregue uma assinatura PNG, de até 1 MB. Retorna `{"ok":true}`. |
+
+O token é toda a capacidade que o telefone obtém. É válido uma vez, expira após cinco minutos e não atinge nenhum documento, linha de trabalho ou dados do usuário. Um link aceita um upload; a primeira enquete que encontra a assinatura a consome. `404` significa que o link nunca existiu, `409` significa que já foi usado e `410` significa que expirou. Um upload não PNG recebe `415`, uma imagem ausente ou inválida recebe `400` e um upload acima de 1 MB recebe `413`. Essas rotas não estabelecem limite de taxa por rota; o limitador global ainda se aplica.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Biblioteca de Arquivos {#file-library}
 
 Armazenamento persistente de arquivos com histórico de versões.
@@ -595,6 +625,26 @@ Armazenamento persistente de arquivos com histórico de versões.
 | `GET` | `/api/v1/download/:jobId/:filename` | Baixa um arquivo processado de um workspace |
 
 Para salvar automaticamente o resultado de uma ferramenta na biblioteca, inclua `fileId` como um campo de formulário multipart referenciando um arquivo existente da biblioteca. O resultado processado será salvo como uma nova versão.
+
+## Compartilhamento de resultados {#result-sharing}
+
+O resultado final da ferramenta pode ser compartilhado com um link público. O link abre a página `/s/<token>`, que não possui shell de aplicativo e não precisa de conta: o token na URL é a única credencial. Os tokens são valores base64url de 43 caracteres, retornados uma vez na criação e armazenados como resumos SHA-256, portanto, uma leitura de banco de dados não pode reproduzir um link.
+
+| Método | Caminho | Acesso | Descrição |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Autenticado | Crie um link para uma saída finalizada de propriedade do chamador. Corpo `{jobId,filename,expiresIn,password?}`; `201` retorna `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Autenticado | Revogar um link. Um link revogado para de ser resolvido imediatamente |
+| `GET` | `/api/v1/shares/:token` | Público | Resolva os metadados ou `{requiresPassword,expiresAt}` até que o link seja desbloqueado |
+| `POST` | `/api/v1/shares/:token/unlock` | Público | Verifique a senha e defina uma concessão horária do navegador |
+| `GET` | `/api/v1/shares/:token/content` | Público | Stream bytes para a visualização. Imagens raster embutidas, outros tipos forçados a um anexo |
+| `GET` | `/api/v1/shares/:token/download` | Público | Transmitir bytes como um anexo |
+
+`expiresIn` é `1h`, `24h` ou `7d`. O prazo de validade nunca ultrapassa o prazo de retenção do resultado e `clamped: true` diz que o prazo o encurtou. A senha opcional tem de 4 a 128 caracteres. Cinco tentativas erradas travam o link por quinze minutos e respondem `429` com `Retry-After`; uma senha correta define uma concessão por hora limitada pela expiração do link.
+
+Create responde com `404` quando o trabalho, a saída ou a retenção restante desaparece e `403` quando o compartilhamento está desabilitado. Isso acontece em uma instância cujo visitante é o mesmo usuário anônimo restrito (#778) e em instâncias de autenticação opcional até que alguém faça login (#132). Todos os links desconhecidos, revogados, expirados e varridos respondem com `404`, nunca com um status diferente que confirmaria a existência de um token. Um link protegido por senha responde com `401` do conteúdo e das rotas de download até que `unlock` seja bem-sucedido. `unlock` responde com `401` para uma senha errada, `400` para um corpo malformado e `404` para um link inativo. Revoke responde com `404` para um link ausente ou estrangeiro.
+
+Os metadados, conteúdo e rotas de download enviam `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` e `X-Robots-Tag: noindex, nofollow`. A página `/s/<token>` também define metatags `robots` e `referrer`. Nenhum limite de taxa por rota é definido, portanto o limitador global se aplica.
+
 
 ## Gerenciamento de Chaves de API {#api-key-management}
 
@@ -633,6 +683,20 @@ As preferências por usuário são separadas das configurações da instância. 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Obtém as preferências do usuário atual como `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Insere ou atualiza uma ou mais chaves de preferência para o usuário atual |
+
+## Predefinições de ferramentas salvas {#saved-tool-presets}
+
+Uma predefinição é um objeto de configurações nomeado para uma ferramenta, com escopo semelhante ao da biblioteca de arquivos: os usuários veem e alteram suas próprias linhas e `files:all` atinge todos os proprietários. Uma página de ferramenta salva as configurações que possui e as carrega de volta no mesmo formato, então `settings` é o mesmo objeto JSON que a solicitação de ferramenta aceita. É limitado a 16 KB.
+
+| Método | Caminho | Acesso | Descrição |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Autenticado | Liste as predefinições do usuário para uma ferramenta, a mais recente primeiro |
+| `POST` | `/api/v1/tool-presets` | Autenticado | Salve `{toolId,name,settings}` e retorne `{preset}` com `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Autenticado | Renomeie a predefinição, substitua suas configurações ou ambos |
+| `DELETE` | `/api/v1/tool-presets/:id` | Autenticado | Exclua uma predefinição e retorne `{ok:true}` |
+
+Os nomes são exclusivos por usuário e ferramenta; uma duplicata responde `409` com `CONFLICT`. Uma predefinição ausente, externa ou já excluída responde `404` com `NOT_FOUND`, nunca `403`. A validação rejeita um ID de ferramenta desconhecido, um nome em branco ou com mais de 80 caracteres e uma carga útil de configurações que não seja de objeto ou com mais de 16 KB com `400` e `VALIDATION_ERROR`. Essas rotas usam o limitador global e não definem limite por rota.
+
 
 ## Papéis {#roles}
 

@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 4733a9835c04
+i18n_output_hash: 754901f9f3b6
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `collage` | Collage / Raster | `template`, `gap`, `backgroundColor`, `borderRadius` - Mehrfachdatei |
 | `stitch` | Zusammenfügen / Kombinieren | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - Mehrfachdatei |
 | `split` | Bildaufteilung | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Fotos extrahieren | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Rand & Rahmen | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Screenshot verschönern | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Kreis-Zuschnitt | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` ist einer der Werte `queued`, `processing`, `completed`, `failed` oder `canceled`. Ein fehlgeschlagener Job enthält `error.message` und, falls vorhanden, `error.code`. Ein abgebrochener Job kann trotzdem ein teilweises `result` enthalten, etwa ein ZIP der fertigen Dateien, lesen Sie `result` also immer, wenn es vorhanden ist. Der Fortschritts-Stream meldet denselben Job als `status: "completed"` mit demselben `result` (siehe [Fortschrittsverfolgung](#progress-tracking)); lesen Sie `status` daher hier und nicht aus dem Stream, wenn Sie wissen müssen, ob der Stapel abgebrochen wurde.
 
+## Unterschriftenübergabe {#signature-handoff}
+
+Das Tool `sign-pdf` kann eine Signatur von einem Telefon entgegennehmen. Erstellen Sie eine Übergabesitzung für den Signierauftrag, rendern Sie `/sign/<token>` als QR-Code und führen Sie eine Abfrage durch, bis das Telefon ein PNG hochlädt. Die Desktop-Routen benötigen das Sitzungstoken; Die beiden öffentlichen Routen nehmen nur das Handoff-Token entgegen.
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Erstellen Sie eine Sitzung aus einem `jobId`. Gibt die Sitzungs-ID, das Token, den mobilen Pfad und den Ablauf mit `201` zurück. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Überprüfen Sie die Sitzung. Gibt einen `pending`-Status oder `ready` mit der Signatur zurück. Nur der Ersteller, der denselben Job überprüft, kann ihn lesen. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Öffentlich | Das Telefon prüft den Link. Gibt den Status `pending` oder `used` und den Ablauf zurück. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Öffentlich | Laden Sie eine PNG-Signatur hoch, bis zu 1 MB. Gibt `{"ok":true}` zurück. |
+
+Der Token ist die gesamte Fähigkeit, die das Telefon erhält. Es ist einmal gültig, läuft nach fünf Minuten ab und erreicht kein Dokument, keine Auftragszeile oder Benutzerdaten. Ein Link akzeptiert einen Upload; Die erste Abfrage, die die Signatur findet, verbraucht sie. `404` bedeutet, dass der Link nie existiert hat, `409` bedeutet, dass er bereits verwendet wurde und `410` bedeutet, dass er abgelaufen ist. Ein Nicht-PNG-Upload erhält `415`, ein fehlendes oder ungültiges Bild erhält `400` und ein Upload über 1 MB erhält `413`. Für diese Routen gibt es kein Tariflimit pro Route. Der globale Limiter gilt weiterhin.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Dateibibliothek {#file-library}
 
 Dauerhafte Dateispeicherung mit Versionsverlauf.
@@ -595,6 +625,26 @@ Dauerhafte Dateispeicherung mit Versionsverlauf.
 | `GET` | `/api/v1/download/:jobId/:filename` | Eine verarbeitete Datei aus einem Arbeitsbereich herunterladen |
 
 Um ein Tool-Ergebnis automatisch in der Bibliothek zu speichern, fügen Sie `fileId` als multipart-Formularfeld hinzu, das auf eine vorhandene Bibliotheksdatei verweist. Das verarbeitete Ergebnis wird als neue Version gespeichert.
+
+## Ergebnisfreigabe {#result-sharing}
+
+Ein fertiges Tool-Ergebnis kann über einen öffentlichen Link geteilt werden. Der Link öffnet die Seite `/s/<token>`, die keine App-Shell hat und kein Konto benötigt: Das Token in der URL ist die einzige Anmeldeinformation. Token sind 43-stellige Base64-URL-Werte, die einmal bei der Erstellung zurückgegeben und als SHA-256-Digests gespeichert werden, sodass ein Datenbank-Lesevorgang einen Link nicht wiedergeben kann.
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Erstellen Sie einen Link für eine fertige Ausgabe, die dem Aufrufer gehört. Körper `{jobId,filename,expiresIn,password?}`; `201` gibt `{id,token,path,expiresAt,passwordProtected,clamped}` zurück |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Einen Link widerrufen. Ein widerrufener Link wird sofort nicht mehr aufgelöst |
+| `GET` | `/api/v1/shares/:token` | Öffentlich | Metadaten auflösen oder `{requiresPassword,expiresAt}`, bis der Link entsperrt ist |
+| `POST` | `/api/v1/shares/:token/unlock` | Öffentlich | Überprüfen Sie das Passwort und legen Sie eine stündliche Browsergewährung fest |
+| `GET` | `/api/v1/shares/:token/content` | Öffentlich | Stream-Bytes für die Vorschau. Rasterbilder inline, andere Typen erzwungen als Anhang |
+| `GET` | `/api/v1/shares/:token/download` | Öffentlich | Streamen Sie Bytes als Anhang |
+
+`expiresIn` ist `1h`, `24h` oder `7d`. Der Ablauf dauert nie länger als die Aufbewahrungsfrist des Ergebnisses, und `clamped: true` gibt an, dass die Frist sie verkürzt hat. Das optionale Passwort ist 4 bis 128 Zeichen lang. Fünf falsche Versuche sperren den Link für fünfzehn Minuten und antworten auf `429` mit `Retry-After`; Ein korrektes Passwort legt einen stündlichen Zuschuss fest, der durch den Ablauf des Links begrenzt ist.
+
+Create antwortet mit `404`, wenn der Auftrag, die Ausgabe oder die verbleibende Aufbewahrung nicht mehr vorhanden ist, und mit `403`, wenn die Freigabe deaktiviert ist. Dies geschieht bei einer Instanz, bei der jeder Besucher derselbe eingeschränkte anonyme Benutzer ist (#778), und bei optionalen Auth-Instanzen, bis sich jemand anmeldet (#132). Unbekannte, widerrufene, abgelaufene und gelöschte Links antworten alle mit `404`, niemals einem anderen Status, der bestätigen würde, dass ein Token vorhanden ist. Ein passwortgeschützter Link antwortet mit `401` aus dem Inhalt und lädt Routen herunter, bis `unlock` erfolgreich ist. `unlock` antwortet mit `401` für ein falsches Passwort, `400` für einen fehlerhaften Text und `404` für einen toten Link. Revoke antwortet mit `404` für einen fehlenden oder fremden Link.
+
+Die Metadaten-, Inhalts- und Download-Routen senden `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` und `X-Robots-Tag: noindex, nofollow`. Die Seite `/s/<token>` legt auch die Meta-Tags `robots` und `referrer` fest. Es ist kein Ratenlimit pro Route festgelegt, daher gilt der globale Limiter.
+
 
 ## API-Schlüssel-Verwaltung {#api-key-management}
 
@@ -633,6 +683,20 @@ Benutzerspezifische Einstellungen sind von den Instanzeinstellungen getrennt. Je
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Die Einstellungen des aktuellen Benutzers als `{ "preferences": { ... } }` abrufen |
 | `PUT` | `/api/v1/preferences` | Einen oder mehrere Einstellungsschlüssel für den aktuellen Benutzer per Upsert setzen |
+
+## Gespeicherte Werkzeugvoreinstellungen {#saved-tool-presets}
+
+Eine Voreinstellung ist ein benanntes Einstellungsobjekt für ein Tool mit einem Gültigkeitsbereich wie die Dateibibliothek: Benutzer können ihre eigenen Zeilen sehen und ändern, und `files:all` erreicht jeden Besitzer. Eine Tool-Seite speichert die vorhandenen Einstellungen und lädt sie wieder in dasselbe Formular, sodass `settings` dasselbe JSON-Objekt ist, das die Tool-Anfrage akzeptiert. Die Größe ist auf 16 KB begrenzt.
+
+| Methode | Pfad | Zugriff | Beschreibung |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Listen Sie die Voreinstellungen des Benutzers für ein Werkzeug auf, die neuesten zuerst |
+| `POST` | `/api/v1/tool-presets` | Auth | Speichern Sie `{toolId,name,settings}` und geben Sie `{preset}` mit `201` zurück |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Benennen Sie die Voreinstellung um, ersetzen Sie ihre Einstellungen oder beides |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Eine Voreinstellung löschen und `{ok:true}` zurückgeben |
+
+Namen sind pro Benutzer und Tool eindeutig; ein Duplikat antwortet `409` mit `CONFLICT`. Eine fehlende, fremde oder bereits gelöschte Voreinstellung antwortet `404` mit `NOT_FOUND`, niemals `403`. Die Validierung lehnt eine unbekannte Tool-ID, einen leeren oder mehr als 80 Zeichen langen Namen und eine Nicht-Objekt- oder mehr als 16 KB große Einstellungsnutzlast mit `400` und `VALIDATION_ERROR` ab. Diese Routen verwenden den globalen Limiter und legen kein Limit pro Route fest.
+
 
 ## Rollen {#roles}
 

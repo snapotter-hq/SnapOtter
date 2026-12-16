@@ -79,6 +79,12 @@ export const ja: TranslationKeys = {
     pipeline: "パイプライン",
     unknownTool: "ジョブ",
     viewAll: "すべてのジョブを表示",
+    openInTool: "{tool}で開く",
+    openToolAction: "ツールで開く",
+    restoreFailed:
+      "このジョブを再度開けませんでした。ファイルの有効期限が切れている可能性があります。",
+    restoredWithoutInput:
+      "元の入力ファイルは利用できなくなりました。再実行するには新しいファイルをドロップしてください。",
   },
 
   jobsHistory: {
@@ -244,20 +250,20 @@ export const ja: TranslationKeys = {
     utilities: "ユーティリティ",
     optimization: "最適化",
     format: "フォーマットと変換",
-    "video-edit": "編集",
-    "video-convert": "変換",
-    "video-effects": "エフェクト & 合成",
+    "video-edit": "動画編集",
+    "video-convert": "動画変換",
+    "video-effects": "動画エフェクト",
     "video-subtitles": "字幕",
-    "video-metadata": "メタデータ",
-    "audio-edit": "編集",
-    "audio-convert": "変換",
-    "audio-effects": "エフェクト & 合成",
-    "audio-metadata": "メタデータ",
+    "video-metadata": "動画メタデータ",
+    "audio-edit": "オーディオ編集",
+    "audio-convert": "オーディオ変換",
+    "audio-effects": "オーディオエフェクト",
+    "audio-metadata": "オーディオメタデータ",
     "pdf-organize": "整理",
     "pdf-edit": "編集 & 注釈",
     "pdf-security": "セキュリティ",
-    "pdf-optimize": "最適化",
-    "doc-convert": "変換",
+    "pdf-optimize": "PDF 最適化",
+    "doc-convert": "ドキュメント変換",
     data: "ファイル",
     archives: "アーカイブ",
   },
@@ -981,6 +987,11 @@ export const ja: TranslationKeys = {
     split: {
       name: "画像分割",
       description: "グリッドまたはピクセルサイズで画像を分割（ライブプレビュー付き）",
+    },
+    "multi-photo-extract": {
+      name: "写真を抽出",
+      description:
+        "スキャンしたアルバムページ上の個々の写真を検出し、それぞれを別々のファイルに切り出します",
     },
     border: {
       name: "ボーダーとフレーム",
@@ -2883,6 +2894,9 @@ export const ja: TranslationKeys = {
       removeWatermark: "ウォーターマーク除去",
       removeWatermarkHelp: "半透明ウォーターマークを検出して除去",
       requiresEraser: "オブジェクト消去バンドルが必要",
+      cpuTimeWarning: "CPUでの実行は画像1枚あたり10分以上かかる場合があります。",
+      insufficientMemory:
+        "CPUホストでは約 {requiredGb} GB のメモリが必要です（このホストは {limitGb} GB）。",
       advanced: "詳細",
       defringe: "フリンジ除去",
       outputFormat: "出力フォーマット",
@@ -3396,6 +3410,20 @@ export const ja: TranslationKeys = {
       auto: "自動",
       splitFailed: "分割に失敗しました",
       failedToSplit: "{name} の分割に失敗しました：{detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "出力形式",
+      quality: "品質",
+      backgroundTolerance: "背景しきい値",
+      backgroundToleranceHint:
+        "ページの背景からどれだけ離れたピクセルを写真の一部とみなすか。暗いスキャンやノイズの多いスキャンでは上げ、明るい写真が見逃される場合は下げます。",
+      minArea: "写真の最小サイズ（ページの%）",
+      maxPhotos: "写真の最大数",
+      padding: "余白（px）",
+      hint: "明るく均一な背景で余白がはっきりした写真に最も適しています。",
+      extract: "写真を抽出",
+      extractBatch: "{count} ページから抽出",
+      extracting: "写真を検索中...",
     },
     border: {
       blur: "ぼかし",
@@ -5041,6 +5069,19 @@ export const ja: TranslationKeys = {
     files: "ファイル",
     toolCount: "{count} 個のツール",
     heading: "SnapOtter ツール",
+    startFromFileTitle: "ファイルから始める",
+    startFromFilePrompt: "ファイルをここにドロップして対応ツールを表示",
+    startFromFilePrivacy: "ツールを実行するまでファイルはブラウザ内に留まります。",
+    startFromFileBrowse: "ファイルを選択",
+    startFromFileDropActive: "ドロップしてツールを探す",
+    suggestedToolsHeading: "おすすめのツール ({count})",
+    intentShrink: "圧縮・縮小",
+    intentConvert: "変換",
+    intentEdit: "編集",
+    intentExtract: "抽出",
+    noToolsForFile: "このファイル形式に対応したツールはまだありません。",
+    noSingleToolForMixedFiles:
+      "ドロップされたすべてのファイルを同時に受け付けるツールがありません。同じ種類のファイルをドロップするか、ファイルを減らしてください。",
   },
   fullscreenGrid: {
     searchPlaceholder: "ツールを検索...",
@@ -5060,6 +5101,7 @@ export const ja: TranslationKeys = {
         save: "保存",
         exportAs: "書き出し...",
         quickExportPng: "PNGで書き出し",
+        runTool: "この画像でツールを実行",
         close: "閉じる",
       },
       edit: {
@@ -5311,6 +5353,7 @@ export const ja: TranslationKeys = {
       text: {
         systemFonts: "システムフォント",
         appFonts: "アプリのフォント",
+        textContent: "テキスト内容",
         fontSize: "フォントサイズ",
         bold: "太字",
         italic: "斜体",
@@ -5613,6 +5656,11 @@ export const ja: TranslationKeys = {
         saveProject: "プロジェクトを保存",
         loadProject: "プロジェクトを読み込み",
         invalidProject: "このファイルは有効なSnapOtterプロジェクトではありません。",
+      },
+      replaceUnsaved: {
+        title: "保存していない編集を置き換えますか？",
+        body: "エディターに未保存の変更があります。この画像を開くと現在の編集は置き換えられます。",
+        confirm: "置き換えて開く",
       },
       autosaveRecovery: {
         message: "{time} の未保存の作業を復元しました。",
@@ -6461,6 +6509,7 @@ export const ja: TranslationKeys = {
     loadFailed: "ファイルを読み込めませんでした。",
     selectFilePrompt: "ファイルを選択して詳細を表示",
     openFile: "ファイルを開く",
+    openInEditor: "エディターで開く",
     selectFile: "ファイルを選択",
     openInPipeline: "パイプラインで開く",
     dropFilesHere: "ここにファイルをドロップ",
@@ -6475,13 +6524,17 @@ export const ja: TranslationKeys = {
     delete: "削除",
     pipeline: "パイプライン",
     download: "ダウンロード",
-    deletedCount: "{count} ファイルを削除しました",
-    deletedCountSingular: "{count} ファイルを削除しました",
+    deletedCount: {
+      one: "{count} ファイルを削除しました",
+      other: "{count} ファイルを削除しました",
+    },
     restoreFailed: "ファイルを復元できませんでした。すでに削除されている可能性があります。",
     downloadFailed: "選択したファイルをダウンロードできませんでした。",
     details: {
       previewFailedRetry: "プレビューの生成に失敗しました。もう一度お試しください。",
       loadFailed: "このファイルを読み込めませんでした。",
+      openInEditorFailed:
+        "エディターでファイルを開けませんでした。ダウンロードしてから手動で開いてみてください。",
     },
   },
   dropzone: {
@@ -6543,6 +6596,8 @@ export const ja: TranslationKeys = {
     undoButton: "元に戻す",
     downloadButton: "ダウンロード",
     openInEditor: "エディターで開く",
+    openInEditorFailed:
+      "エディターで結果を開けませんでした。ダウンロードしてから手動で開いてみてください。",
     reviewHeading: "レビュー",
     continueEditing: "編集を続行",
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",
@@ -6550,6 +6605,7 @@ export const ja: TranslationKeys = {
     downloadTypeSize: "{type} をダウンロード（{size}）",
     copyImage: "画像をコピー",
     useAsInput: "結果を入力として使用",
+    useAsInputSelected: "この結果を入力として使用",
     useAsInputActive: "入力は前回の結果です",
     nextSteps: "次へ",
     nextStepsHint: "同じファイルで続ける",
@@ -6703,6 +6759,8 @@ export const ja: TranslationKeys = {
         "このファイルはアニメーションGIFではありません。アニメーションGIFを選んで、もう一度試してください。",
       NO_PENDING_ENROLLMENT:
         "進行中の2要素認証の設定はありません。もう一度最初から設定してください。",
+      NO_PHOTOS_FOUND:
+        "このページには個別の写真が見つかりませんでした。背景しきい値か写真の最小サイズを下げて、もう一度お試しください。",
       NO_SIGNATURE_INK:
         "このしきい値では署名のインクが見つかりません。しきい値を上げるか、より濃いスキャンをアップロードしてください。",
       OIDC_DISCOVERY_FAILED: "シングルサインオンのプロバイダーに接続できませんでした。",
@@ -6914,6 +6972,7 @@ export const ja: TranslationKeys = {
     aiStatusQueued: "AI機能はインストール待ちです",
     aiStatusInstalling: "AI機能をインストールしています",
     needsAdmin: "管理者が必要",
+    insufficientMemory: "約 {requiredGb} GB RAM が必要（ホスト: {limitGb} GB）",
   },
   appLayout: {
     mobileNavTools: "ツール",

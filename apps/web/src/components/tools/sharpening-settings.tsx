@@ -1,10 +1,11 @@
 import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -78,8 +79,8 @@ export function SharpeningSettings() {
 
   const clearPreset = () => setActivePreset(null);
 
-  const handleProcess = () => {
-    const settings = {
+  const presetSettings = useMemo(
+    () => ({
       method,
       sigma,
       m1,
@@ -93,7 +94,42 @@ export function SharpeningSettings() {
       strength,
       kernelSize,
       denoise,
-    };
+    }),
+    [method, sigma, m1, m2, x1, y2, y3, amount, radius, threshold, strength, kernelSize, denoise],
+  );
+  const applySavedPreset = useCallback((next: Record<string, unknown>) => {
+    if (
+      next.method === "adaptive" ||
+      next.method === "unsharp-mask" ||
+      next.method === "high-pass"
+    ) {
+      setMethod(next.method);
+    }
+    if (next.sigma != null) setSigma(Number(next.sigma));
+    if (next.m1 != null) setM1(Number(next.m1));
+    if (next.m2 != null) setM2(Number(next.m2));
+    if (next.x1 != null) setX1(Number(next.x1));
+    if (next.y2 != null) setY2(Number(next.y2));
+    if (next.y3 != null) setY3(Number(next.y3));
+    if (next.amount != null) setAmount(Number(next.amount));
+    if (next.radius != null) setRadius(Number(next.radius));
+    if (next.threshold != null) setThreshold(Number(next.threshold));
+    if (next.strength != null) setStrength(Number(next.strength));
+    if (next.kernelSize === 3 || next.kernelSize === 5) setKernelSize(next.kernelSize);
+    if (
+      next.denoise === "off" ||
+      next.denoise === "light" ||
+      next.denoise === "medium" ||
+      next.denoise === "strong"
+    ) {
+      setDenoise(next.denoise);
+    }
+    setActivePreset(null);
+  }, []);
+  useToolPresetBridge("sharpening", presetSettings, applySavedPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

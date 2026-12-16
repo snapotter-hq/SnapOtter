@@ -78,6 +78,10 @@ export const vi: TranslationKeys = {
     pipeline: "Quy trình",
     unknownTool: "Tác vụ",
     viewAll: "Xem tất cả tác vụ",
+    openInTool: "Mở trong {tool}",
+    openToolAction: "Mở trong công cụ",
+    restoreFailed: "Không thể mở lại tác vụ này. Các tệp có thể đã hết hạn.",
+    restoredWithoutInput: "Tệp gốc không còn khả dụng. Thả tệp mới để chạy lại.",
   },
 
   jobsHistory: {
@@ -244,20 +248,20 @@ export const vi: TranslationKeys = {
     utilities: "Tiện ích",
     optimization: "Tối ưu hóa",
     format: "Định dạng & Chuyển đổi",
-    "video-edit": "Chỉnh sửa",
-    "video-convert": "Chuyển đổi",
-    "video-effects": "Hiệu ứng & Ghép",
+    "video-edit": "Chỉnh sửa video",
+    "video-convert": "Chuyển đổi video",
+    "video-effects": "Hiệu ứng video",
     "video-subtitles": "Phụ đề",
-    "video-metadata": "Siêu dữ liệu",
-    "audio-edit": "Chỉnh sửa",
-    "audio-convert": "Chuyển đổi",
-    "audio-effects": "Hiệu ứng & Ghép",
-    "audio-metadata": "Siêu dữ liệu",
+    "video-metadata": "Siêu dữ liệu video",
+    "audio-edit": "Chỉnh sửa âm thanh",
+    "audio-convert": "Chuyển đổi âm thanh",
+    "audio-effects": "Hiệu ứng âm thanh",
+    "audio-metadata": "Siêu dữ liệu âm thanh",
     "pdf-organize": "Sắp xếp",
     "pdf-edit": "Chỉnh sửa & Chú thích",
     "pdf-security": "Bảo mật",
-    "pdf-optimize": "Tối ưu hóa",
-    "doc-convert": "Chuyển đổi",
+    "pdf-optimize": "Tối ưu hóa PDF",
+    "doc-convert": "Chuyển đổi tài liệu",
     data: "Tệp",
     archives: "Lưu trữ",
   },
@@ -1013,6 +1017,11 @@ export const vi: TranslationKeys = {
       name: "Tách ảnh",
       description:
         "Tách hình ảnh thành các ô lưới hoặc theo kích thước pixel với xem trước trực tiếp",
+    },
+    "multi-photo-extract": {
+      name: "Tách ảnh",
+      description:
+        "Phát hiện từng bức ảnh riêng trên trang album đã quét và cắt mỗi ảnh thành một tệp riêng",
     },
     border: {
       name: "Viền & Khung",
@@ -2922,6 +2931,9 @@ export const vi: TranslationKeys = {
       removeWatermark: "Xóa hình mờ",
       removeWatermarkHelp: "Phát hiện và xóa hình mờ bán trong suốt",
       requiresEraser: "Yêu cầu gói Xóa đối tượng",
+      cpuTimeWarning: "Chạy trên CPU có thể mất hơn 10 phút cho mỗi ảnh.",
+      insufficientMemory:
+        "Cần khoảng {requiredGb} GB bộ nhớ trên máy chủ CPU; máy chủ này có {limitGb} GB.",
       advanced: "Nâng cao",
       defringe: "Khử viền",
       outputFormat: "Định dạng đầu ra",
@@ -3433,6 +3445,20 @@ export const vi: TranslationKeys = {
       auto: "Tự động",
       splitFailed: "Tách thất bại",
       failedToSplit: "Không thể tách {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Định dạng đầu ra",
+      quality: "Chất lượng",
+      backgroundTolerance: "Ngưỡng nền",
+      backgroundToleranceHint:
+        "Mức độ khác biệt của một điểm ảnh so với nền trang để được tính là thuộc về một bức ảnh. Tăng lên với bản quét tối hoặc nhiễu, giảm xuống nếu bỏ sót ảnh sáng màu.",
+      minArea: "Kích thước ảnh tối thiểu (% trang)",
+      maxPhotos: "Số ảnh tối đa",
+      padding: "Lề (px)",
+      hint: "Hoạt động tốt nhất với ảnh có lề rõ ràng trên nền sáng và đều.",
+      extract: "Tách ảnh",
+      extractBatch: "Tách từ {count} trang",
+      extracting: "Đang tìm ảnh...",
     },
     border: {
       blur: "Làm mờ",
@@ -5077,6 +5103,19 @@ export const vi: TranslationKeys = {
     files: "Tệp",
     toolCount: "{count} công cụ",
     heading: "Công cụ SnapOtter",
+    startFromFileTitle: "Bắt đầu từ tệp",
+    startFromFilePrompt: "Thả tệp vào đây để xem các công cụ phù hợp",
+    startFromFilePrivacy: "Tệp vẫn ở trong trình duyệt cho đến khi bạn chạy một công cụ.",
+    startFromFileBrowse: "Chọn tệp",
+    startFromFileDropActive: "Thả tệp để tìm công cụ phù hợp",
+    suggestedToolsHeading: "Công cụ gợi ý ({count})",
+    intentShrink: "Thu nhỏ",
+    intentConvert: "Chuyển đổi",
+    intentEdit: "Chỉnh sửa",
+    intentExtract: "Trích xuất",
+    noToolsForFile: "Chưa có công cụ nào hỗ trợ loại tệp này.",
+    noSingleToolForMixedFiles:
+      "Không có công cụ đơn lẻ nào nhận tất cả tệp đã thả cùng lúc. Hãy thả các tệp cùng loại hoặc gỡ bớt tệp.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Tìm kiếm công cụ...",
@@ -5096,6 +5135,7 @@ export const vi: TranslationKeys = {
         save: "Lưu",
         exportAs: "Xuất dưới dạng...",
         quickExportPng: "Xuất nhanh PNG",
+        runTool: "Chạy công cụ trên ảnh này",
         close: "Đóng",
       },
       edit: {
@@ -5346,6 +5386,7 @@ export const vi: TranslationKeys = {
       text: {
         systemFonts: "Phông hệ thống",
         appFonts: "Phông ứng dụng",
+        textContent: "Nội dung văn bản",
         fontSize: "Cỡ chữ",
         bold: "Đậm",
         italic: "Nghiêng",
@@ -5646,6 +5687,11 @@ export const vi: TranslationKeys = {
         saveProject: "Lưu dự án",
         loadProject: "Mở dự án",
         invalidProject: "Tệp này không phải là dự án SnapOtter hợp lệ.",
+      },
+      replaceUnsaved: {
+        title: "Thay thế các chỉnh sửa chưa lưu?",
+        body: "Trình chỉnh sửa hiện có thay đổi chưa được lưu. Mở ảnh này sẽ thay thế chúng.",
+        confirm: "Thay thế và mở",
       },
       autosaveRecovery: {
         message: "Đã khôi phục phần việc chưa lưu từ {time}.",
@@ -6491,6 +6537,7 @@ export const vi: TranslationKeys = {
     loadFailed: "Không thể tải tệp của bạn.",
     selectFilePrompt: "Chọn tệp để xem chi tiết",
     openFile: "Mở tệp",
+    openInEditor: "Mở trong trình chỉnh sửa",
     selectFile: "Chọn tệp",
     openInPipeline: "Mở trong quy trình",
     dropFilesHere: "Thả tệp vào đây",
@@ -6505,13 +6552,17 @@ export const vi: TranslationKeys = {
     delete: "Xóa",
     pipeline: "Pipeline",
     download: "Tải xuống",
-    deletedCount: "Đã xóa {count} tệp",
-    deletedCountSingular: "Đã xóa {count} tệp",
+    deletedCount: {
+      one: "Đã xóa {count} tệp",
+      other: "Đã xóa {count} tệp",
+    },
     restoreFailed: "Không thể khôi phục các tệp. Có thể chúng đã bị xóa.",
     downloadFailed: "Không thể tải xuống các tệp đã chọn.",
     details: {
       previewFailedRetry: "Tạo xem trước thất bại. Hãy thử lại.",
       loadFailed: "Không thể tải tệp này.",
+      openInEditorFailed:
+        "Không thể mở tệp trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
     },
   },
   dropzone: {
@@ -6573,6 +6624,8 @@ export const vi: TranslationKeys = {
     undoButton: "Hoàn tác",
     downloadButton: "Tải xuống",
     openInEditor: "Mở trong trình chỉnh sửa",
+    openInEditorFailed:
+      "Không thể mở kết quả trong trình chỉnh sửa. Hãy thử tải xuống và mở thủ công.",
     reviewHeading: "Xem lại",
     continueEditing: "Tiếp tục chỉnh sửa",
     downloadAllZipSize: "Tải tất cả (ZIP, {size})",
@@ -6580,6 +6633,7 @@ export const vi: TranslationKeys = {
     downloadTypeSize: "Tải xuống {type} ({size})",
     copyImage: "Sao chép ảnh",
     useAsInput: "Dùng kết quả làm đầu vào",
+    useAsInputSelected: "Dùng kết quả này làm đầu vào",
     useAsInputActive: "Đầu vào là kết quả trước đó",
     nextSteps: "Tiếp theo",
     nextStepsHint: "Tiếp tục với tệp này",
@@ -6728,6 +6782,8 @@ export const vi: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Bạn phải đổi mật khẩu trước khi tiếp tục.",
       NOT_ANIMATED: "Tệp này không phải ảnh GIF động. Hãy chọn một ảnh GIF động, rồi thử lại.",
       NO_PENDING_ENROLLMENT: "Không có thiết lập hai lớp nào đang diễn ra. Hãy bắt đầu lại.",
+      NO_PHOTOS_FOUND:
+        "Không tìm thấy ảnh riêng nào trên trang này. Giảm ngưỡng nền hoặc kích thước ảnh tối thiểu rồi thử lại.",
       NO_SIGNATURE_INK:
         "Không tìm thấy mực chữ ký ở ngưỡng này. Tăng ngưỡng hoặc tải lên bản quét đậm hơn.",
       OIDC_DISCOVERY_FAILED: "Không thể kết nối tới nhà cung cấp đăng nhập một lần.",
@@ -6929,6 +6985,7 @@ export const vi: TranslationKeys = {
     aiStatusQueued: "Tính năng AI đang chờ cài đặt",
     aiStatusInstalling: "Đang cài đặt tính năng AI",
     needsAdmin: "Cần quản trị viên",
+    insufficientMemory: "Cần ~{requiredGb} GB RAM (máy chủ có {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Công cụ",

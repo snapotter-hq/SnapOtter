@@ -30,6 +30,11 @@ AUTO_VRAM_FRACTION = 0.4
 AUTO_IDLE_TIMEOUT_S = 600
 _REAPER_POLL_S = 15
 
+# Set by dispatcher.py's main(). A per-request process exits with the request,
+# so a cache there would never serve a second call; skipping the VRAM probe
+# saves a torch or nvidia-smi call on every request.
+DISPATCHER_ENV = "AI_SESSION_CACHE_DISPATCHER"
+
 # Resident cost per byte of .onnx file, calibrated on the #776 report: a 928 MB
 # BiRefNet held ~7.5 GB on CUDA (weights plus a grown arena). Deliberately
 # conservative. CPU sessions hold weights plus activations, no arena.
@@ -141,17 +146,20 @@ def device_vram_bytes():
 _auto_budget_cache = None
 
 
+def _is_dispatcher_process():
+    return (os.environ.get(DISPATCHER_ENV) or "").strip() == "1"
+
+
 def _auto_budget():
     global _auto_budget_cache
+    # A per-request process caches nothing across requests, so don't probe.
+    if not _is_dispatcher_process():
+        return 0
     # A GPU the operator turned off has no VRAM budget to size against.
     if gpu_disabled_by_env():
         return 0
     if _auto_budget_cache is None:
-        budget = int(_total_vram_bytes() * AUTO_VRAM_FRACTION)
-        # A zero may be a probe that timed out on a busy host; keep asking.
-        if budget > 0:
-            _auto_budget_cache = budget
-        return budget
+        _auto_budget_cache = int(_total_vram_bytes() * AUTO_VRAM_FRACTION)
     return _auto_budget_cache
 
 

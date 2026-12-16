@@ -79,6 +79,11 @@ export const id: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tugas",
     viewAll: "Lihat semua tugas",
+    openInTool: "Buka di {tool}",
+    openToolAction: "Buka di alat",
+    restoreFailed: "Tidak dapat membuka kembali tugas ini. File-nya mungkin sudah kedaluwarsa.",
+    restoredWithoutInput:
+      "Input asli tidak lagi tersedia. Letakkan file baru untuk menjalankan lagi.",
   },
 
   jobsHistory: {
@@ -243,20 +248,20 @@ export const id: TranslationKeys = {
     utilities: "Utilitas",
     optimization: "Optimasi",
     format: "Format & Konversi",
-    "video-edit": "Sunting",
-    "video-convert": "Konversi",
-    "video-effects": "Efek & Komposisi",
+    "video-edit": "Penyuntingan Video",
+    "video-convert": "Konversi Video",
+    "video-effects": "Efek Video",
     "video-subtitles": "Subtitle",
-    "video-metadata": "Metadata",
-    "audio-edit": "Sunting",
-    "audio-convert": "Konversi",
-    "audio-effects": "Efek & Komposisi",
-    "audio-metadata": "Metadata",
+    "video-metadata": "Metadata Video",
+    "audio-edit": "Penyuntingan Audio",
+    "audio-convert": "Konversi Audio",
+    "audio-effects": "Efek Audio",
+    "audio-metadata": "Metadata Audio",
     "pdf-organize": "Atur",
     "pdf-edit": "Edit & Anotasi",
     "pdf-security": "Keamanan",
-    "pdf-optimize": "Optimasi",
-    "doc-convert": "Konversi",
+    "pdf-optimize": "Optimasi PDF",
+    "doc-convert": "Konversi Dokumen",
     data: "File",
     archives: "Arsip",
   },
@@ -1012,6 +1017,11 @@ export const id: TranslationKeys = {
       name: "Bagi Gambar",
       description:
         "Bagi gambar menjadi ubin grid atau berdasarkan ukuran piksel dengan pratinjau langsung",
+    },
+    "multi-photo-extract": {
+      name: "Ekstrak foto",
+      description:
+        "Mendeteksi foto terpisah pada halaman album hasil pindai dan memotong setiap foto menjadi berkas sendiri",
     },
     border: {
       name: "Border & Bingkai",
@@ -2933,6 +2943,9 @@ export const id: TranslationKeys = {
       removeWatermark: "Hapus Watermark",
       removeWatermarkHelp: "Deteksi dan hapus watermark semi-transparan",
       requiresEraser: "Memerlukan bundel Penghapus Objek",
+      cpuTimeWarning: "Berjalan di CPU dapat memakan waktu 10+ menit per gambar.",
+      insufficientMemory:
+        "Memerlukan sekitar {requiredGb} GB memori di host CPU; host ini memiliki {limitGb} GB.",
       advanced: "Lanjutan",
       defringe: "Defringe",
       outputFormat: "Format Output",
@@ -3446,6 +3459,20 @@ export const id: TranslationKeys = {
       auto: "Otomatis",
       splitFailed: "Pembagian gagal",
       failedToSplit: "Gagal membagi {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Format keluaran",
+      quality: "Kualitas",
+      backgroundTolerance: "Ambang latar belakang",
+      backgroundToleranceHint:
+        "Seberapa berbeda piksel dari latar halaman agar dihitung sebagai bagian foto. Naikkan untuk pindaian gelap atau berderau, turunkan jika foto terang terlewat.",
+      minArea: "Ukuran foto minimum (% halaman)",
+      maxPhotos: "Maksimum foto",
+      padding: "Margin (px)",
+      hint: "Paling cocok untuk foto dengan margin jelas pada latar terang dan rata.",
+      extract: "Ekstrak foto",
+      extractBatch: "Ekstrak dari {count} halaman",
+      extracting: "Mencari foto...",
     },
     border: {
       blur: "Blur",
@@ -5096,6 +5123,19 @@ export const id: TranslationKeys = {
     files: "File",
     toolCount: "{count} alat",
     heading: "Alat SnapOtter",
+    startFromFileTitle: "Mulai dari file",
+    startFromFilePrompt: "Letakkan file di sini untuk melihat alat yang cocok",
+    startFromFilePrivacy: "File tetap berada di browser Anda sampai Anda menjalankan alat.",
+    startFromFileBrowse: "Pilih file",
+    startFromFileDropActive: "Lepaskan file untuk mencocokkan alat",
+    suggestedToolsHeading: "Alat yang disarankan ({count})",
+    intentShrink: "Perkecil",
+    intentConvert: "Konversi",
+    intentEdit: "Edit",
+    intentExtract: "Ekstrak",
+    noToolsForFile: "Belum ada alat yang mendukung jenis file ini.",
+    noSingleToolForMixedFiles:
+      "Tidak ada satu alat pun yang menerima semua file ini sekaligus. Letakkan file bertipe sama atau hapus beberapa file.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Cari alat...",
@@ -5115,6 +5155,7 @@ export const id: TranslationKeys = {
         save: "Simpan",
         exportAs: "Ekspor Sebagai...",
         quickExportPng: "Ekspor Cepat PNG",
+        runTool: "Jalankan alat pada gambar ini",
         close: "Tutup",
       },
       edit: {
@@ -5366,6 +5407,7 @@ export const id: TranslationKeys = {
       text: {
         systemFonts: "Font Sistem",
         appFonts: "Font Aplikasi",
+        textContent: "Konten teks",
         fontSize: "Ukuran font",
         bold: "Tebal",
         italic: "Miring",
@@ -5667,6 +5709,11 @@ export const id: TranslationKeys = {
         saveProject: "Simpan Proyek",
         loadProject: "Muat Proyek",
         invalidProject: "File ini bukan proyek SnapOtter yang valid.",
+      },
+      replaceUnsaved: {
+        title: "Ganti editan yang belum disimpan?",
+        body: "Editor saat ini memiliki perubahan yang belum disimpan. Membuka gambar ini akan menggantinya.",
+        confirm: "Ganti dan buka",
       },
       autosaveRecovery: {
         message: "Memulihkan pekerjaan yang belum tersimpan dari {time}.",
@@ -6520,6 +6567,7 @@ export const id: TranslationKeys = {
     loadFailed: "Gagal memuat file Anda.",
     selectFilePrompt: "Pilih file untuk melihat detail",
     openFile: "Buka File",
+    openInEditor: "Buka di Editor",
     selectFile: "Pilih File",
     openInPipeline: "Buka di Pipeline",
     dropFilesHere: "Letakkan file di sini",
@@ -6534,13 +6582,16 @@ export const id: TranslationKeys = {
     delete: "Hapus",
     pipeline: "Pipeline",
     download: "Unduh",
-    deletedCount: "{count} file dihapus",
-    deletedCountSingular: "{count} file dihapus",
+    deletedCount: {
+      one: "{count} file dihapus",
+      other: "{count} file dihapus",
+    },
     restoreFailed: "Tidak dapat memulihkan file. File mungkin sudah terhapus permanen.",
     downloadFailed: "Gagal mengunduh file yang dipilih.",
     details: {
       previewFailedRetry: "Pembuatan pratinjau gagal. Coba lagi.",
       loadFailed: "Gagal memuat file ini.",
+      openInEditorFailed: "Tidak dapat membuka file di editor. Coba unduh lalu buka secara manual.",
     },
   },
   dropzone: {
@@ -6604,6 +6655,7 @@ export const id: TranslationKeys = {
     undoButton: "Urungkan",
     downloadButton: "Unduh",
     openInEditor: "Buka di Editor",
+    openInEditorFailed: "Tidak dapat membuka hasil di editor. Coba unduh lalu buka secara manual.",
     reviewHeading: "Tinjau",
     continueEditing: "Lanjutkan mengedit",
     downloadAllZipSize: "Unduh Semua (ZIP, {size})",
@@ -6611,6 +6663,7 @@ export const id: TranslationKeys = {
     downloadTypeSize: "Unduh {type} ({size})",
     copyImage: "Salin gambar",
     useAsInput: "Gunakan hasil sebagai input",
+    useAsInputSelected: "Gunakan hasil ini sebagai input",
     useAsInputActive: "Input adalah hasil sebelumnya",
     nextSteps: "Berikutnya",
     nextStepsHint: "Lanjutkan dengan file yang sama",
@@ -6762,6 +6815,8 @@ export const id: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Anda harus mengubah kata sandi sebelum melanjutkan.",
       NOT_ANIMATED: "File ini bukan GIF animasi. Pilih GIF animasi, lalu coba lagi.",
       NO_PENDING_ENROLLMENT: "Tidak ada penyiapan dua faktor yang sedang berlangsung. Mulai lagi.",
+      NO_PHOTOS_FOUND:
+        "Tidak ada foto terpisah yang ditemukan di halaman ini. Turunkan ambang latar atau ukuran foto minimum lalu coba lagi.",
       NO_SIGNATURE_INK:
         "Tinta tanda tangan tidak ditemukan pada ambang ini. Naikkan ambang atau unggah pindaian yang lebih gelap.",
       OIDC_DISCOVERY_FAILED: "Penyedia single sign-on tidak dapat dihubungi.",
@@ -6964,6 +7019,7 @@ export const id: TranslationKeys = {
     aiStatusQueued: "Fitur AI dalam antrean instalasi",
     aiStatusInstalling: "Fitur AI sedang diinstal",
     needsAdmin: "Butuh admin",
+    insufficientMemory: "Perlu ~{requiredGb} GB RAM (host memiliki {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Alat",

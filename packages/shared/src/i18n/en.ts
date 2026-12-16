@@ -77,6 +77,10 @@ export const en = {
     pipeline: "Pipeline",
     unknownTool: "Job",
     viewAll: "View all jobs",
+    openInTool: "Open in {tool}",
+    openToolAction: "Open in tool",
+    restoreFailed: "Could not reopen this job. Its files may have expired.",
+    restoredWithoutInput: "Original input is no longer available. Drop a new file to run again.",
   },
 
   jobsHistory: {
@@ -241,22 +245,22 @@ export const en = {
     optimization: "Optimization",
     format: "Format & Conversion",
     // Video
-    "video-edit": "Edit",
-    "video-convert": "Convert",
-    "video-effects": "Effects & Compose",
+    "video-edit": "Video Editing",
+    "video-convert": "Video Conversion",
+    "video-effects": "Video Effects",
     "video-subtitles": "Subtitles",
-    "video-metadata": "Metadata",
+    "video-metadata": "Video Metadata",
     // Audio
-    "audio-edit": "Edit",
-    "audio-convert": "Convert",
-    "audio-effects": "Effects & Compose",
-    "audio-metadata": "Metadata",
+    "audio-edit": "Audio Editing",
+    "audio-convert": "Audio Conversion",
+    "audio-effects": "Audio Effects",
+    "audio-metadata": "Audio Metadata",
     // Documents
     "pdf-organize": "Organize",
     "pdf-edit": "Edit & Annotate",
     "pdf-security": "Security",
     "pdf-optimize": "Optimize",
-    "doc-convert": "Convert",
+    "doc-convert": "Document Conversion",
     // Files
     data: "Files",
     archives: "Archives",
@@ -972,6 +976,11 @@ export const en = {
     split: {
       name: "Split Image",
       description: "Split images into grid tiles or by pixel size with live preview",
+    },
+    "multi-photo-extract": {
+      name: "Extract Photos",
+      description:
+        "Detect separate photos on a scanned album page and crop each one into its own file",
     },
     border: {
       name: "Border & Frame",
@@ -2847,6 +2856,9 @@ export const en = {
       removeWatermark: "Remove Watermark",
       removeWatermarkHelp: "Detect and remove semi-transparent watermarks",
       requiresEraser: "Requires Object Eraser bundle",
+      cpuTimeWarning: "Running on CPU can take 10+ minutes per image.",
+      insufficientMemory:
+        "Needs about {requiredGb} GB of memory on a CPU host; this host has {limitGb} GB.",
       advanced: "Advanced",
       defringe: "Defringe",
       outputFormat: "Output Format",
@@ -3379,6 +3391,20 @@ export const en = {
       auto: "Auto",
       splitFailed: "Split failed",
       failedToSplit: "Failed to split {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Output format",
+      quality: "Quality",
+      backgroundTolerance: "Background threshold",
+      backgroundToleranceHint:
+        "How far a pixel must differ from the page background to count as part of a photo. Raise it for dark or noisy scans, lower it if a pale photo is missed.",
+      minArea: "Minimum photo size (% of page)",
+      maxPhotos: "Maximum photos",
+      padding: "Padding (px)",
+      hint: "Works best on photos with clear margins on a light, even background.",
+      extract: "Extract photos",
+      extractBatch: "Extract from {count} pages",
+      extracting: "Finding photos...",
     },
     border: {
       applyBorderBatch: "Apply Border ({count} files)",
@@ -5019,6 +5045,19 @@ export const en = {
     files: "Files",
     toolCount: "{count} tools",
     heading: "SnapOtter Tools",
+    startFromFileTitle: "Start from a file",
+    startFromFilePrompt: "Drop files here to see matching tools",
+    startFromFilePrivacy: "Files stay in your browser until you run a tool.",
+    startFromFileBrowse: "Choose files",
+    startFromFileDropActive: "Drop files to match tools",
+    suggestedToolsHeading: "Suggested tools ({count})",
+    intentShrink: "Shrink",
+    intentConvert: "Convert",
+    intentEdit: "Edit",
+    intentExtract: "Extract",
+    noToolsForFile: "No tools support this file type yet.",
+    noSingleToolForMixedFiles:
+      "No single tool accepts all dropped files together. Drop files of one type, or remove files to narrow the selection.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Search tools...",
@@ -5038,6 +5077,7 @@ export const en = {
         save: "Save",
         exportAs: "Export As...",
         quickExportPng: "Quick Export as PNG",
+        runTool: "Run a tool on this",
         close: "Close",
       },
       edit: {
@@ -5289,6 +5329,7 @@ export const en = {
       text: {
         systemFonts: "System Fonts",
         appFonts: "App Fonts",
+        textContent: "Text content",
         fontSize: "Font size",
         bold: "Bold",
         italic: "Italic",
@@ -5589,6 +5630,11 @@ export const en = {
         saveProject: "Save Project",
         loadProject: "Load Project",
         invalidProject: "This file isn't a valid SnapOtter project.",
+      },
+      replaceUnsaved: {
+        title: "Replace unsaved edits?",
+        body: "The editor currently has unsaved changes. Opening this image replaces them.",
+        confirm: "Replace and open",
       },
       autosaveRecovery: {
         message: "Recovered unsaved work from {time}.",
@@ -6430,6 +6476,7 @@ export const en = {
     loadFailed: "Couldn't load your files.",
     selectFilePrompt: "Select a file to view details",
     openFile: "Open File",
+    openInEditor: "Open in Editor",
     selectFile: "Select File",
     openInPipeline: "Open in Pipeline",
     dropFilesHere: "Drop files here",
@@ -6444,13 +6491,17 @@ export const en = {
     delete: "Delete",
     pipeline: "Pipeline",
     download: "Download",
-    deletedCount: "{count} files deleted",
-    deletedCountSingular: "{count} file deleted",
+    deletedCount: {
+      one: "{count} file deleted",
+      other: "{count} files deleted",
+    },
     restoreFailed: "Couldn't restore the files. They may already be gone.",
     downloadFailed: "Couldn't download the selected files.",
     details: {
       previewFailedRetry: "Preview generation failed. Try again.",
       loadFailed: "Couldn't load this file.",
+      openInEditorFailed:
+        "Couldn't open the file in the editor. Try downloading it and opening it manually.",
     },
   },
   dropzone: {
@@ -6484,6 +6535,8 @@ export const en = {
     undoButton: "Undo",
     downloadButton: "Download",
     openInEditor: "Open in Editor",
+    openInEditorFailed:
+      "Couldn't open the result in the editor. Try downloading it and opening it manually.",
     reviewHeading: "Review",
     continueEditing: "Continue editing",
     downloadAllZipSize: "Download All (ZIP, {size})",
@@ -6491,6 +6544,7 @@ export const en = {
     downloadTypeSize: "Download {type} ({size})",
     copyImage: "Copy image",
     useAsInput: "Use result as input",
+    useAsInputSelected: "Use this result as input",
     useAsInputActive: "Input is the previous result",
     nextSteps: "Next",
     nextStepsHint: "Continue with the same file",
@@ -6667,6 +6721,8 @@ export const en = {
       MUST_CHANGE_PASSWORD: "You must change your password before continuing.",
       NOT_ANIMATED: "This file isn't an animated GIF. Choose an animated GIF and try again.",
       NO_PENDING_ENROLLMENT: "No two-factor setup is in progress. Start it again.",
+      NO_PHOTOS_FOUND:
+        "No separate photos were found on this page. Lower the background threshold or the minimum photo size, and try again.",
       NO_SIGNATURE_INK:
         "No signature ink found at this threshold. Raise the threshold or upload a darker scan.",
       OIDC_DISCOVERY_FAILED: "The single sign-on provider couldn't be reached.",
@@ -6865,6 +6921,7 @@ export const en = {
     aiStatusQueued: "AI feature queued for installation",
     aiStatusInstalling: "AI feature installing",
     needsAdmin: "Needs admin",
+    insufficientMemory: "Needs ~{requiredGb} GB RAM (host has {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",

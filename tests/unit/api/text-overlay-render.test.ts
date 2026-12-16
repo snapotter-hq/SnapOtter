@@ -101,6 +101,51 @@ describe("renderTextOverlays wrapping", () => {
       ),
     ).rejects.toMatchObject({ name: "InputValidationError", statusCode: 400 });
   });
+
+  it("wraps a 10000-char caption at the smallest font and composites it (#6124)", async () => {
+    const canvas = { width: 200, height: 150 };
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10000), fontSize: 8, shadow: true },
+      canvas,
+    );
+    expect(overlays.length).toBeGreaterThan(0);
+    const out = await sharp({ create: { ...canvas, channels: 3, background: "#000000" } })
+      .composite(overlays)
+      .png()
+      .toBuffer();
+    const meta = await sharp(out).metadata();
+    expect(meta.width).toBe(200);
+    expect(meta.height).toBe(150);
+  });
+
+  it("renders every unwrapped length up to Cairo's surface cap and refuses the one past it", async () => {
+    const canvas = { width: 200, height: 150 };
+    const refused = async (chars: number) => {
+      try {
+        await renderTextOverlays(
+          { ...base, text: "B".repeat(chars), fontSize: 8, wrap: false },
+          canvas,
+        );
+        return false;
+      } catch (err) {
+        expect(err).toMatchObject({ name: "InputValidationError", statusCode: 400 });
+        return true;
+      }
+    };
+    // The exact character count depends on the host's sans-serif glyph
+    // advances, so bisect for the cap rather than naming a length.
+    let fits = 1;
+    let overflows = 20000;
+    expect(await refused(fits)).toBe(false);
+    expect(await refused(overflows)).toBe(true);
+    while (fits + 1 < overflows) {
+      const mid = Math.floor((fits + overflows) / 2);
+      if (await refused(mid)) overflows = mid;
+      else fits = mid;
+    }
+    expect(await refused(fits)).toBe(false);
+    expect(await refused(overflows)).toBe(true);
+  }, 60_000);
   it.each(["top", "center", "bottom"] as const)(
     "renders a fractional font size at the %s position",
     async (position) => {
@@ -174,5 +219,26 @@ describe("renderTextOverlays custom position", () => {
     const cy = (b.minY + b.maxY) / 2;
     expect(Math.abs(cx - 100)).toBeLessThan(10);
     expect(Math.abs(cy - 100)).toBeLessThan(10);
+  });
+});
+
+describe("renderTextOverlays pinned font (#6227)", () => {
+  it("renders exact Liberation Sans dimensions regardless of host sans-serif", async () => {
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10), fontSize: 24, wrap: false, position: "center" },
+      { width: 400, height: 100 },
+    );
+    expect(overlays).toHaveLength(1);
+    const meta = await sharp(overlays[0].input as Buffer).metadata();
+    expect(meta.width).toBe(158);
+    expect(meta.height).toBe(17);
+  });
+
+  it("wraps 10000-char caption at fontSize 24 within Cairo's 32767px surface cap", async () => {
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10000), fontSize: 24, wrap: true, maxWidth: 90 },
+      { width: 200, height: 150 },
+    );
+    expect(overlays).toHaveLength(1);
   });
 });

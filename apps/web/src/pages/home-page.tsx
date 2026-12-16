@@ -2,6 +2,7 @@ import type { Tool } from "@snapotter/shared";
 import {
   ANALYTICS_EVENTS,
   CATEGORIES,
+  isCompressPresetId,
   isConversionPresetId,
   isToolDisabled,
   SECTIONS,
@@ -14,6 +15,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { SearchShortcutHint } from "@/components/common/search-shortcut-hint.js";
 import { ToolCard } from "@/components/common/tool-card.js";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog.js";
+import { HomeFileDropzone } from "@/components/home/home-file-dropzone.js";
 import { AppLayout } from "@/components/layout/app-layout.js";
 import { StarterJobs } from "@/components/onboarding/starter-jobs.js";
 import { useTranslation } from "@/contexts/i18n-context";
@@ -136,10 +138,12 @@ export function HomePage() {
     });
   }, [disabledTools, experimentalEnabled, loaded]);
 
-  // Format-pair presets keep their routes and search results, but the browse
-  // grid shows each base converter once instead of every pair (#5434).
+  // Format-pair and target-size presets keep their routes and search results,
+  // but the browse grid shows each base tool once instead of every variant
+  // (#5434, #6067).
   const browseTools = useMemo(
-    () => visibleTools.filter((tool) => !isConversionPresetId(tool.id)),
+    () =>
+      visibleTools.filter((tool) => !isConversionPresetId(tool.id) && !isCompressPresetId(tool.id)),
     [visibleTools],
   );
 
@@ -207,6 +211,8 @@ export function HomePage() {
               count: visibleTools.length,
             })}
           />
+
+          {!search && <HomeFileDropzone />}
 
           {!search && <StarterJobs visibleTools={visibleTools} />}
 
@@ -285,7 +291,7 @@ function HomeSearchBar({
   }, [location.search, navigate]);
 
   return (
-    <div className="relative mb-8">
+    <div className="relative mb-6">
       <Search className="absolute start-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
       <input
         ref={inputRef}
@@ -326,6 +332,22 @@ function HomeSearchBar({
 
 // ── Modality Tabs ────────────────────────────────────────────────
 
+function isRtlElement(element: HTMLElement): boolean {
+  const computed = element.ownerDocument.defaultView
+    ?.getComputedStyle?.(element)
+    ?.direction?.toLowerCase();
+  if (computed === "rtl") return true;
+  if (computed === "ltr") return false;
+
+  // Fallback for DOM environments without computed CSS direction.
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const dir = node.getAttribute("dir")?.toLowerCase();
+    if (dir === "rtl") return true;
+    if (dir === "ltr" || dir === "auto") return false;
+  }
+  return element.ownerDocument.documentElement?.getAttribute("dir")?.toLowerCase() === "rtl";
+}
+
 function ModalityTabs({
   tabs,
   activeTab,
@@ -337,13 +359,53 @@ function ModalityTabs({
   onTabChange: (key: string) => void;
   counts: Record<string, number>;
 }) {
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
+  const activeIndex = tabs.findIndex((tab) => tab.key === activeTab);
+
+  // ARIA tabs pattern: arrows, Home and End select a tab and move focus with it.
+  // Automatic activation, so a keyboard user lands on the grid they chose.
+  // Horizontal arrows mirror in RTL so ArrowLeft advances to the next DOM tab.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (activeIndex === -1) return;
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowLeft": {
+        const forward = (event.key === "ArrowRight") !== isRtlElement(event.currentTarget);
+        nextIndex = (activeIndex + (forward ? 1 : -1) + tabs.length) % tabs.length;
+        break;
+      }
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const next = tabs[nextIndex];
+    onTabChange(next.key);
+    tabRefs.current.get(next.key)?.focus();
+  };
+
   return (
     <div className="mb-8 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div className="flex gap-1.5 min-w-max">
-        {tabs.map((tab) => (
+      <div role="tablist" className="flex gap-1.5 min-w-max" onKeyDown={handleKeyDown}>
+        {tabs.map((tab, index) => (
           <button
             key={tab.key}
+            ref={(node) => {
+              if (node) tabRefs.current.set(tab.key, node);
+              else tabRefs.current.delete(tab.key);
+            }}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            // Roving tabindex: one stop for the whole strip. Falls back to the
+            // first tab if the active key ever drops out of `tabs`.
+            tabIndex={tab.key === activeTab || (activeIndex === -1 && index === 0) ? 0 : -1}
             onClick={() => onTabChange(tab.key)}
             className={cn(
               "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap",

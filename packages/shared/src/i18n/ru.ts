@@ -80,6 +80,11 @@ export const ru: TranslationKeys = {
     pipeline: "Конвейер",
     unknownTool: "Задача",
     viewAll: "Все задачи",
+    openInTool: "Открыть в: {tool}",
+    openToolAction: "Открыть в инструменте",
+    restoreFailed: "Не удалось повторно открыть эту задачу. Срок хранения файлов мог истечь.",
+    restoredWithoutInput:
+      "Исходный файл больше недоступен. Добавьте новый файл, чтобы запустить снова.",
   },
 
   jobsHistory: {
@@ -243,20 +248,20 @@ export const ru: TranslationKeys = {
     utilities: "Утилиты",
     optimization: "Оптимизация",
     format: "Формат и конвертация",
-    "video-edit": "Редактирование",
-    "video-convert": "Конвертация",
-    "video-effects": "Эффекты и компоновка",
+    "video-edit": "Редактирование видео",
+    "video-convert": "Конвертация видео",
+    "video-effects": "Эффекты видео",
     "video-subtitles": "Субтитры",
-    "video-metadata": "Метаданные",
-    "audio-edit": "Редактирование",
-    "audio-convert": "Конвертация",
-    "audio-effects": "Эффекты и компоновка",
-    "audio-metadata": "Метаданные",
+    "video-metadata": "Метаданные видео",
+    "audio-edit": "Редактирование аудио",
+    "audio-convert": "Конвертация аудио",
+    "audio-effects": "Эффекты аудио",
+    "audio-metadata": "Метаданные аудио",
     "pdf-organize": "Организация",
     "pdf-edit": "Редактирование и аннотации",
     "pdf-security": "Безопасность",
-    "pdf-optimize": "Оптимизация",
-    "doc-convert": "Конвертация",
+    "pdf-optimize": "Оптимизация PDF",
+    "doc-convert": "Конвертация документов",
     data: "Файлы",
     archives: "Архивы",
   },
@@ -1016,6 +1021,11 @@ export const ru: TranslationKeys = {
       name: "Разделить изображение",
       description:
         "Разделение изображений на плитки сетки или по размеру в пикселях с предпросмотром",
+    },
+    "multi-photo-extract": {
+      name: "Извлечь фотографии",
+      description:
+        "Находит отдельные фотографии на отсканированной странице альбома и обрезает каждую в отдельный файл",
     },
     border: {
       name: "Рамка и обводка",
@@ -2964,6 +2974,9 @@ export const ru: TranslationKeys = {
       removeWatermark: "Удалить водяной знак",
       removeWatermarkHelp: "Обнаружение и удаление полупрозрачных водяных знаков",
       requiresEraser: "Требуется пакет удаления объектов",
+      cpuTimeWarning: "Обработка на CPU может занять более 10 минут на изображение.",
+      insufficientMemory:
+        "Требуется около {requiredGb} ГБ памяти на CPU-хосте; на этом хосте доступно {limitGb} ГБ.",
       advanced: "Расширенные",
       defringe: "Удаление ореола",
       outputFormat: "Формат вывода",
@@ -3483,6 +3496,20 @@ export const ru: TranslationKeys = {
       auto: "Авто",
       splitFailed: "Ошибка разделения",
       failedToSplit: "Не удалось разделить {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Формат вывода",
+      quality: "Качество",
+      backgroundTolerance: "Порог фона",
+      backgroundToleranceHint:
+        "Насколько пиксель должен отличаться от фона страницы, чтобы считаться частью фотографии. Увеличьте при тёмных или шумных сканах, уменьшите, если светлая фотография пропущена.",
+      minArea: "Минимальный размер фото (% страницы)",
+      maxPhotos: "Максимум фотографий",
+      padding: "Отступ (px)",
+      hint: "Лучше всего работает с фотографиями, у которых есть чёткие поля на светлом ровном фоне.",
+      extract: "Извлечь фотографии",
+      extractBatch: "Извлечь со страниц: {count}",
+      extracting: "Поиск фотографий...",
     },
     border: {
       blur: "Размытие",
@@ -5134,6 +5161,19 @@ export const ru: TranslationKeys = {
     files: "Файлы",
     toolCount: "{count} инструментов",
     heading: "Инструменты SnapOtter",
+    startFromFileTitle: "Начать с файла",
+    startFromFilePrompt: "Перетащите файлы сюда, чтобы увидеть подходящие инструменты",
+    startFromFilePrivacy: "Файлы остаются в браузере, пока вы не запустите инструмент.",
+    startFromFileBrowse: "Выбрать файлы",
+    startFromFileDropActive: "Отпустите файлы для подбора инструментов",
+    suggestedToolsHeading: "Подходящие инструменты ({count})",
+    intentShrink: "Сжать",
+    intentConvert: "Конвертировать",
+    intentEdit: "Редактировать",
+    intentExtract: "Извлечь",
+    noToolsForFile: "Пока ни один инструмент не поддерживает этот тип файла.",
+    noSingleToolForMixedFiles:
+      "Ни один инструмент не принимает все перетащенные файлы одновременно. Выберите файлы одного типа или удалите лишние.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Поиск инструментов...",
@@ -5153,6 +5193,7 @@ export const ru: TranslationKeys = {
         save: "Сохранить",
         exportAs: "Экспортировать как...",
         quickExportPng: "Быстрый экспорт в PNG",
+        runTool: "Применить инструмент",
         close: "Закрыть",
       },
       edit: {
@@ -5405,6 +5446,7 @@ export const ru: TranslationKeys = {
       text: {
         systemFonts: "Системные шрифты",
         appFonts: "Шрифты приложения",
+        textContent: "Содержимое текста",
         fontSize: "Размер шрифта",
         bold: "Полужирный",
         italic: "Курсив",
@@ -5706,6 +5748,11 @@ export const ru: TranslationKeys = {
         saveProject: "Сохранить проект",
         loadProject: "Загрузить проект",
         invalidProject: "Этот файл не является допустимым проектом SnapOtter.",
+      },
+      replaceUnsaved: {
+        title: "Заменить несохранённые изменения?",
+        body: "В редакторе есть несохранённые изменения. Открытие этого изображения заменит их.",
+        confirm: "Заменить и открыть",
       },
       autosaveRecovery: {
         message: "Восстановлена несохранённая работа от {time}.",
@@ -6577,6 +6624,7 @@ export const ru: TranslationKeys = {
     loadFailed: "Не удалось загрузить ваши файлы.",
     selectFilePrompt: "Выберите файл для просмотра информации",
     openFile: "Открыть файл",
+    openInEditor: "Открыть в редакторе",
     selectFile: "Выбрать файл",
     openInPipeline: "Открыть в конвейере",
     dropFilesHere: "Перетащите файлы сюда",
@@ -6591,13 +6639,19 @@ export const ru: TranslationKeys = {
     delete: "Удалить",
     pipeline: "Конвейер",
     download: "Скачать",
-    deletedCount: "Удалено файлов: {count}",
-    deletedCountSingular: "Удалено файлов: {count}",
+    deletedCount: {
+      one: "Удалён {count} файл",
+      few: "Удалено {count} файла",
+      many: "Удалено {count} файлов",
+      other: "Удалено {count} файлов",
+    },
     restoreFailed: "Не удалось восстановить файлы. Возможно, они уже удалены.",
     downloadFailed: "Не удалось скачать выбранные файлы.",
     details: {
       previewFailedRetry: "Не удалось сгенерировать предпросмотр. Попробуйте снова.",
       loadFailed: "Не удалось загрузить этот файл.",
+      openInEditorFailed:
+        "Не удалось открыть файл в редакторе. Попробуйте скачать файл и открыть его вручную.",
     },
   },
   dropzone: {
@@ -6660,6 +6714,8 @@ export const ru: TranslationKeys = {
     undoButton: "Отменить",
     downloadButton: "Скачать",
     openInEditor: "Открыть в редакторе",
+    openInEditorFailed:
+      "Не удалось открыть результат в редакторе. Попробуйте скачать файл и открыть его вручную.",
     reviewHeading: "Обзор",
     continueEditing: "Продолжить редактирование",
     downloadAllZipSize: "Скачать всё (ZIP, {size})",
@@ -6667,6 +6723,7 @@ export const ru: TranslationKeys = {
     downloadTypeSize: "Скачать {type} ({size})",
     copyImage: "Копировать изображение",
     useAsInput: "Использовать результат как входные данные",
+    useAsInputSelected: "Использовать этот результат как входные данные",
     useAsInputActive: "Входные данные: предыдущий результат",
     nextSteps: "Далее",
     nextStepsHint: "Продолжить с тем же файлом",
@@ -6820,6 +6877,8 @@ export const ru: TranslationKeys = {
       NOT_ANIMATED:
         "Этот файл не является анимированным GIF. Выберите анимированный GIF и повторите попытку.",
       NO_PENDING_ENROLLMENT: "Настройка двухфакторного входа не выполняется. Начните её заново.",
+      NO_PHOTOS_FOUND:
+        "На этой странице не найдено отдельных фотографий. Уменьшите порог фона или минимальный размер фото и попробуйте снова.",
       NO_SIGNATURE_INK:
         "При этом пороге чернила подписи не найдены. Поднимите порог или загрузите более тёмный скан.",
       OIDC_DISCOVERY_FAILED: "Не удалось связаться с провайдером единого входа.",
@@ -7027,6 +7086,7 @@ export const ru: TranslationKeys = {
     aiStatusQueued: "AI-функция в очереди на установку",
     aiStatusInstalling: "AI-функция устанавливается",
     needsAdmin: "Нужен администратор",
+    insufficientMemory: "Нужно ~{requiredGb} ГБ ОЗУ (на хосте {limitGb} ГБ)",
   },
   appLayout: {
     mobileNavTools: "Инструменты",

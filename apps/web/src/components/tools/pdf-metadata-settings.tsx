@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -24,10 +25,7 @@ export function PdfMetadataSettings() {
   const [subject, setSubject] = useState("");
   const [keywords, setKeywords] = useState("");
 
-  const hasFile = files.length > 0;
-  const hasMultiple = files.length > 1;
-
-  const handleProcess = () => {
+  const presetSettings = useMemo(() => {
     const settings: Record<string, unknown> = {};
     if (stripAll) settings.stripAll = true;
     if (removeAttachments) settings.removeAttachments = true;
@@ -35,6 +33,23 @@ export function PdfMetadataSettings() {
     if (author) settings.author = author;
     if (subject) settings.subject = subject;
     if (keywords) settings.keywords = keywords;
+    return settings;
+  }, [stripAll, removeAttachments, title, author, subject, keywords]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.stripAll != null) setStripAll(Boolean(next.stripAll));
+    if (next.removeAttachments != null) setRemoveAttachments(Boolean(next.removeAttachments));
+    if (typeof next.title === "string") setTitle(next.title);
+    if (typeof next.author === "string") setAuthor(next.author);
+    if (typeof next.subject === "string") setSubject(next.subject);
+    if (typeof next.keywords === "string") setKeywords(next.keywords);
+  }, []);
+  useToolPresetBridge("pdf-metadata", presetSettings, applyPreset);
+
+  const hasFile = files.length > 0;
+  const hasMultiple = files.length > 1;
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

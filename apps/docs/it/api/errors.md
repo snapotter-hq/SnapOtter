@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: 608785daf7ef
+i18n_source_hash: d379cb4c666c
 i18n_provenance: machine
-i18n_output_hash: 2e4cf865322a
+i18n_output_hash: 5cc37270bf0d
 i18n_hash_version: 2
 ---
 
@@ -93,6 +93,7 @@ Prima di questa modifica, un worker che falliva con un errore 4xx conservava sol
 | `MFA_EXPIRED` | 401 | La sfida MFA o di registrazione è scaduta oppure non corrisponde. | Avvii di nuovo l'accesso. |
 | `MFA_NOT_CONFIGURED` | 401 | L'account non ha un segreto TOTP, quindi non è possibile verificare un codice. | Registri l'MFA prima di accedere con un codice. |
 | `MFA_ALREADY_ENABLED` | 409 | L'MFA è già attiva sull'account. | Non effettui di nuovo la registrazione. |
+| `NO_PHOTOS_FOUND` | 400 | Nessuna foto separata rilevata nella pagina. | Riduci la soglia dello sfondo o la dimensione minima della foto e riprova. |
 | `NO_PENDING_ENROLLMENT` | 400 | È arrivata una conferma di registrazione senza alcuna registrazione in sospeso. | Chiami prima l'endpoint di registrazione. |
 | `MFA_NOT_ENABLED` | 400 | L'azione richiede che l'MFA sia attiva, e per questo utente è disattivata. | Salti l'azione, oppure attivi prima l'MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Il segreto TOTP memorizzato non può essere decifrato. | Intervento dell'operatore. Di solito significa che la chiave di crittografia è cambiata. Controlli `DATA_ENCRYPTION_KEY` e `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -201,7 +202,7 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File o il ripristino di un file eliminato supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
 
 ## Archiviazione {#storage-codes}

@@ -26,6 +26,7 @@ import {
 const PNG_200x150 = readFixture(fixtures.image.base.png200);
 const HEIC = readFixture(fixtures.image.base.heic200);
 const JPG = readFixture(fixtures.image.base.jpg100);
+const PORTRAIT = readFixture(fixtures.image.portrait.jpg);
 
 let testApp: TestApp;
 let app: TestApp["app"];
@@ -160,6 +161,90 @@ describe("Content-Aware Resize", () => {
       const resBody = JSON.parse(res.body);
       expect(resBody.downloadUrl).toBeDefined();
       expect(resBody.width).toBe(150);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
+  it("enlarges one side while the other is 1 px without crashing caire (#6293)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG_200x150 },
+      {
+        name: "settings",
+        content: JSON.stringify({ width: 400, height: 1, protectFaces: false }),
+      },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [200, 503], context);
+    if (res.statusCode === 200) {
+      const resBody = JSON.parse(res.body);
+      expect(resBody.width).toBe(400);
+      expect(resBody.height).toBe(1);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
+  it("resizes to 1 x 1 with Protect faces on instead of crashing caire (#6300)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      {
+        name: "file",
+        filename: "multi-face.webp",
+        contentType: "image/webp",
+        content: readFixture(fixtures.image.multiFace),
+      },
+      {
+        name: "settings",
+        content: JSON.stringify({ width: 1, height: 1, protectFaces: true }),
+      },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [200, 503], context);
+    if (res.statusCode === 200) {
+      const resBody = JSON.parse(res.body);
+      expect(resBody.width).toBe(1);
+      expect(resBody.height).toBe(1);
+    } else {
+      expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
+    }
+  }, 60_000);
+
+  it("answers 400, not 500, when Protect faces cannot honour the size (#6294)", async (context) => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "portrait.jpg", contentType: "image/jpeg", content: PORTRAIT },
+      { name: "settings", content: JSON.stringify({ width: 200, protectFaces: true }) },
+    ]);
+
+    const res = await settle(
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/content-aware-resize",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      }),
+    );
+
+    expectOutcomeOrSkip(res, [400, 503], context);
+    if (res.statusCode === 400) {
+      expect(JSON.parse(res.body).error).toMatch(/Protect faces/);
     } else {
       expect(JSON.parse(res.body).code).toBe("ENGINE_UNAVAILABLE");
     }
@@ -621,11 +706,10 @@ describe("Content-Aware Resize", () => {
 
     // The 12 MP stress fixture is CPU-bound. A width-only request pre-resizes
     // it to 1000x3000, so caire carves 600 of 1000 columns out of 3 MP, and
-    // caire gets max(120 s, megapixels × 10 s) from seam-carving.ts: the 120 s
-    // floor, which is not enough on a 4-vCPU CI runner (#4444). A 90 s settle
-    // window canceled the job before the engine's own limit on a loaded
-    // runner once before (#5489). The CI shard raises
-    // CONTENT_AWARE_TIMEOUT_S_PER_MP to 80, so the engine budget is 240 s here;
+    // caire gets max(120 s, source megapixels × 80 s) from seam-carving.ts
+    // (#6137): the 120 s floor on the pre-resize is no longer the budget, but
+    // this window stays fixed. The CI shard lowers
+    // CONTENT_AWARE_TIMEOUT_S_PER_MP to 20, so the engine budget is 240 s here;
     // this window covers that plus the 30 s sync window and a cancel sweep on
     // a stuck job. A hung carve is still canceled rather than leaked.
     const res = await settle(

@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 023797ee6687
+i18n_output_hash: 9b4d350e72d8
 i18n_hash_version: 2
 ---
 
@@ -96,6 +96,7 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
+
          upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
@@ -105,6 +106,8 @@ done
 每次呼叫都會傳回 `202` 以及 `jobId` 和 `queued` 旗標：立即啟動的那一個為 `false`，其餘為 `true`。已安裝的套件包會傳回 `409`，可以安全忽略，這讓迴圈可以重複執行。使用 `GET /api/v1/features` 輪詢進度；執行完成後，每個套件包都會顯示 `installed`。
 
 有兩件事可以預期。`ocr` 套件包會執行主機相容性預檢，並拒絕低於其簽署最低需求的主機，因此它可能失敗而其餘七個成功（參見[精確 OCR 執行環境安裝](#accurate-ocr-runtime-installation)）。另外，只要有安裝正在進行，`POST /api/v1/admin/features/reset` 就會傳回 `409`，因此執行到一半的安裝必須先完成，或必須重新啟動容器，才能清除環境。
+
+應用程式容器上的 `AI_PRELOAD_BUNDLES` 會在啟動時排入相同的安裝，而 `snapotter-features preload --bundles all` 會在執行中的容器裡執行一次，兩者都不需要管理員金鑰（參見 [AI 工具](/zh-TW/guide/configuration#ai-tools)）。
 
 ### 精確 OCR 執行環境安裝 {#accurate-ocr-runtime-installation}
 

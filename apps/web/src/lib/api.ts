@@ -264,11 +264,12 @@ export async function throwWithMessage(res: Response): Promise<never> {
   );
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+export async function apiGet<T>(path: string, options?: { signal?: AbortSignal }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
       headers: formatHeaders(),
+      ...(options?.signal ? { signal: options.signal } : {}),
     });
   } catch (error) {
     if (error instanceof TypeError) {

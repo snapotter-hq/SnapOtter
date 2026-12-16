@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -14,11 +15,17 @@ export function StabilizeVideoSettings() {
 
   const [smoothing, setSmoothing] = useState(15);
 
+  const presetSettings = useMemo(() => ({ smoothing }), [smoothing]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.smoothing != null) setSmoothing(Number(next.smoothing));
+  }, []);
+  useToolPresetBridge("stabilize-video", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { smoothing };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

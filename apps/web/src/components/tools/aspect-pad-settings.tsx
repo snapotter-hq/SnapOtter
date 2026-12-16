@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -164,11 +165,25 @@ export function AspectPadSettings() {
   const [draft, setDraft] = useState<AspectPadDraft>(DEFAULT_DRAFT);
   const update = (next: Partial<AspectPadDraft>) => setDraft((prev) => ({ ...prev, ...next }));
 
+  const presetSettings = useMemo(() => toSettings(draft), [draft]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setDraft((prev) => ({
+      ...prev,
+      ...(typeof next.target === "string" ? { target: next.target as Target } : {}),
+      ...(next.ratioW != null ? { ratioW: Number(next.ratioW) } : {}),
+      ...(next.ratioH != null ? { ratioH: Number(next.ratioH) } : {}),
+      ...(typeof next.fill === "string" ? { fill: next.fill as Fill } : {}),
+      ...(typeof next.color === "string" ? { color: next.color } : {}),
+      ...(next.blur != null ? { blur: Number(next.blur) } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("aspect-pad", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = toSettings(draft);
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

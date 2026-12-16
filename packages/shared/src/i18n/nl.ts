@@ -80,6 +80,11 @@ export const nl: TranslationKeys = {
     pipeline: "Pijplijn",
     unknownTool: "Taak",
     viewAll: "Alle taken bekijken",
+    openInTool: "Openen in {tool}",
+    openToolAction: "Openen in tool",
+    restoreFailed: "Kan deze taak niet opnieuw openen. De bestanden zijn mogelijk verlopen.",
+    restoredWithoutInput:
+      "Origineel bestand is niet meer beschikbaar. Sleep een nieuw bestand om opnieuw uit te voeren.",
   },
 
   jobsHistory: {
@@ -244,20 +249,20 @@ export const nl: TranslationKeys = {
     utilities: "Hulptools",
     optimization: "Optimalisatie",
     format: "Formaat & Conversie",
-    "video-edit": "Bewerken",
-    "video-convert": "Converteren",
-    "video-effects": "Effecten & samenstellen",
+    "video-edit": "Video bewerken",
+    "video-convert": "Video converteren",
+    "video-effects": "Video-effecten",
     "video-subtitles": "Ondertitels",
-    "video-metadata": "Metadata",
-    "audio-edit": "Bewerken",
-    "audio-convert": "Converteren",
-    "audio-effects": "Effecten & samenstellen",
-    "audio-metadata": "Metadata",
+    "video-metadata": "Videometadata",
+    "audio-edit": "Audio bewerken",
+    "audio-convert": "Audio converteren",
+    "audio-effects": "Audio-effecten",
+    "audio-metadata": "Audiometadata",
     "pdf-organize": "Organiseren",
     "pdf-edit": "Bewerken & annoteren",
     "pdf-security": "Beveiliging",
     "pdf-optimize": "Optimaliseren",
-    "doc-convert": "Converteren",
+    "doc-convert": "Documenten converteren",
     data: "Bestanden",
     archives: "Archieven",
   },
@@ -1014,6 +1019,11 @@ export const nl: TranslationKeys = {
     split: {
       name: "Afbeelding splitsen",
       description: "Afbeeldingen opsplitsen in rastertegels of op pixelgrootte met live preview",
+    },
+    "multi-photo-extract": {
+      name: "Foto's extraheren",
+      description:
+        "Detecteert losse foto's op een gescande albumpagina en snijdt elke foto in een eigen bestand",
     },
     border: {
       name: "Rand & Kader",
@@ -2950,6 +2960,9 @@ export const nl: TranslationKeys = {
       removeWatermark: "Watermerk verwijderen",
       removeWatermarkHelp: "Semi-transparante watermerken detecteren en verwijderen",
       requiresEraser: "Vereist de Object Verwijderen-bundel",
+      cpuTimeWarning: "Uitvoeren op CPU kan 10+ minuten per afbeelding duren.",
+      insufficientMemory:
+        "Heeft ongeveer {requiredGb} GB geheugen nodig op een CPU-host; deze host heeft {limitGb} GB.",
       advanced: "Geavanceerd",
       defringe: "Randcorrectie",
       outputFormat: "Uitvoerformaat",
@@ -3464,6 +3477,20 @@ export const nl: TranslationKeys = {
       auto: "Automatisch",
       splitFailed: "Splitsen mislukt",
       failedToSplit: "Splitsen van {name} mislukt: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Uitvoerformaat",
+      quality: "Kwaliteit",
+      backgroundTolerance: "Achtergronddrempel",
+      backgroundToleranceHint:
+        "Hoeveel een pixel van de pagina-achtergrond moet afwijken om bij een foto te horen. Verhoog bij donkere of ruisige scans, verlaag als een lichte foto wordt gemist.",
+      minArea: "Minimale fotogrootte (% van pagina)",
+      maxPhotos: "Maximaal aantal foto's",
+      padding: "Marge (px)",
+      hint: "Werkt het best bij foto's met duidelijke marges op een lichte, egale achtergrond.",
+      extract: "Foto's extraheren",
+      extractBatch: "Uit {count} pagina's extraheren",
+      extracting: "Foto's zoeken...",
     },
     border: {
       blur: "Vervaging",
@@ -5120,6 +5147,19 @@ export const nl: TranslationKeys = {
     files: "Bestanden",
     toolCount: "{count} tools",
     heading: "SnapOtter-tools",
+    startFromFileTitle: "Start vanaf een bestand",
+    startFromFilePrompt: "Sleep bestanden hierheen om passende tools te zien",
+    startFromFilePrivacy: "Bestanden blijven in je browser totdat je een tool uitvoert.",
+    startFromFileBrowse: "Bestanden kiezen",
+    startFromFileDropActive: "Laat bestanden los om tools te vinden",
+    suggestedToolsHeading: "Aanbevolen tools ({count})",
+    intentShrink: "Verkleinen",
+    intentConvert: "Converteren",
+    intentEdit: "Bewerken",
+    intentExtract: "Uitpakken",
+    noToolsForFile: "Er zijn nog geen tools die dit bestandstype ondersteunen.",
+    noSingleToolForMixedFiles:
+      "Geen enkele tool accepteert alle neergezette bestanden samen. Sleep bestanden van één type of verwijder bestanden om de selectie te beperken.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Gereedschap zoeken...",
@@ -5139,6 +5179,7 @@ export const nl: TranslationKeys = {
         save: "Opslaan",
         exportAs: "Exporteren als...",
         quickExportPng: "Snel exporteren als PNG",
+        runTool: "Een tool uitvoeren",
         close: "Sluiten",
       },
       edit: {
@@ -5391,6 +5432,7 @@ export const nl: TranslationKeys = {
       text: {
         systemFonts: "Systeemlettertypen",
         appFonts: "App-lettertypen",
+        textContent: "Tekstinhoud",
         fontSize: "Lettergrootte",
         bold: "Vet",
         italic: "Cursief",
@@ -5693,6 +5735,11 @@ export const nl: TranslationKeys = {
         saveProject: "Project opslaan",
         loadProject: "Project laden",
         invalidProject: "Dit bestand is geen geldig SnapOtter-project.",
+      },
+      replaceUnsaved: {
+        title: "Niet-opgeslagen bewerkingen vervangen?",
+        body: "De editor bevat niet-opgeslagen wijzigingen. Als je deze afbeelding opent, worden ze vervangen.",
+        confirm: "Vervangen en openen",
       },
       autosaveRecovery: {
         message: "Niet-opgeslagen werk van {time} hersteld.",
@@ -6549,6 +6596,7 @@ export const nl: TranslationKeys = {
     loadFailed: "Je bestanden laden mislukt.",
     selectFilePrompt: "Selecteer een bestand om details te bekijken",
     openFile: "Bestand openen",
+    openInEditor: "Openen in editor",
     selectFile: "Bestand selecteren",
     openInPipeline: "Openen in pipeline",
     dropFilesHere: "Sleep bestanden hierheen",
@@ -6563,13 +6611,17 @@ export const nl: TranslationKeys = {
     delete: "Verwijderen",
     pipeline: "Pipeline",
     download: "Downloaden",
-    deletedCount: "{count} bestanden verwijderd",
-    deletedCountSingular: "{count} bestand verwijderd",
+    deletedCount: {
+      one: "{count} bestand verwijderd",
+      other: "{count} bestanden verwijderd",
+    },
     restoreFailed: "De bestanden konden niet worden hersteld. Mogelijk zijn ze al verwijderd.",
     downloadFailed: "De geselecteerde bestanden downloaden mislukt.",
     details: {
       previewFailedRetry: "Voorbeeld genereren mislukt. Probeer het opnieuw.",
       loadFailed: "Dit bestand kon niet worden geladen.",
+      openInEditorFailed:
+        "Het bestand kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
     },
   },
   dropzone: {
@@ -6633,6 +6685,8 @@ export const nl: TranslationKeys = {
     undoButton: "Ongedaan maken",
     downloadButton: "Downloaden",
     openInEditor: "Openen in editor",
+    openInEditorFailed:
+      "Het resultaat kon niet in de editor worden geopend. Download het bestand en open het handmatig.",
     reviewHeading: "Beoordelen",
     continueEditing: "Verder bewerken",
     downloadAllZipSize: "Alles downloaden (ZIP, {size})",
@@ -6640,6 +6694,7 @@ export const nl: TranslationKeys = {
     downloadTypeSize: "{type} downloaden ({size})",
     copyImage: "Afbeelding kopiëren",
     useAsInput: "Resultaat als invoer gebruiken",
+    useAsInputSelected: "Dit resultaat als invoer gebruiken",
     useAsInputActive: "De invoer is het vorige resultaat",
     nextSteps: "Volgende",
     nextStepsHint: "Doorgaan met hetzelfde bestand",
@@ -6793,6 +6848,8 @@ export const nl: TranslationKeys = {
       NOT_ANIMATED:
         "Dit bestand is geen geanimeerde GIF. Kies een geanimeerde GIF en probeer het opnieuw.",
       NO_PENDING_ENROLLMENT: "Er is geen tweestapsinstelling bezig. Begin opnieuw.",
+      NO_PHOTOS_FOUND:
+        "Er zijn geen losse foto's op deze pagina gevonden. Verlaag de achtergronddrempel of de minimale fotogrootte en probeer het opnieuw.",
       NO_SIGNATURE_INK:
         "Bij deze drempel is geen handtekeninginkt gevonden. Verhoog de drempel of upload een donkerdere scan.",
       OIDC_DISCOVERY_FAILED: "De single sign-on-provider kon niet worden bereikt.",
@@ -7002,6 +7059,7 @@ export const nl: TranslationKeys = {
     aiStatusQueued: "AI-functie in wachtrij voor installatie",
     aiStatusInstalling: "AI-functie wordt geïnstalleerd",
     needsAdmin: "Beheerder nodig",
+    insufficientMemory: "Vereist ~{requiredGb} GB RAM (host heeft {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Tools",

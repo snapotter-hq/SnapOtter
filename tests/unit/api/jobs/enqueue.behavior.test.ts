@@ -437,13 +437,14 @@ describe("job enqueue helpers", () => {
 
     await mod.warmQueueEvents();
 
-    // One consumer per pool, each opted out of autorun and started here.
-    expect(queueEventsCtor).toHaveBeenCalledTimes(5);
+    // One consumer per sync-wait pool (ai never uses waitForJob, #2707), each
+    // opted out of autorun and started here.
+    expect(queueEventsCtor).toHaveBeenCalledTimes(4);
     expect(queueEventsCtor).toHaveBeenCalledWith(
       expect.stringMatching(/-image$/),
       expect.objectContaining({ autorun: false }),
     );
-    expect(queueEventRun).toHaveBeenCalledTimes(5);
+    expect(queueEventRun).toHaveBeenCalledTimes(4);
     expect(queueEventOn).toHaveBeenCalledWith("error", expect.any(Function));
   });
 

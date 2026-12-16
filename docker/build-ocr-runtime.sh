@@ -405,7 +405,12 @@ runtime_root = pathlib.Path(runtime_root_raw).resolve()
 site_packages = pathlib.Path(site_packages_raw).resolve()
 manifest = json.loads(pathlib.Path(manifest_path).read_text(encoding="utf-8"))
 legal_assets = {asset["id"]: asset for asset in manifest.get("legalAssets", [])}
-required_legal_assets = {"snapotter-agpl", "apache-2.0", "antlr-4.9.3-license"}
+required_legal_assets = {
+    "snapotter-agpl",
+    "apache-2.0",
+    "antlr-4.9.3-license",
+    "ofl-1.1",
+}
 if set(legal_assets) != required_legal_assets:
     raise SystemExit("OCR legal asset inventory is incomplete")
 
@@ -501,6 +506,7 @@ for dist_info in sorted(site_packages.glob("*.dist-info")):
 license_path_by_id = {
     "AGPL-3.0": legal_assets["snapotter-agpl"]["path"],
     "Apache-2.0": legal_assets["apache-2.0"]["path"],
+    "OFL-1.1": legal_assets["ofl-1.1"]["path"],
 }
 model_objects = [*manifest.get("models", []), *manifest.get("localAssets", [])]
 models = []

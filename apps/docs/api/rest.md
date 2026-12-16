@@ -258,6 +258,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `collage` | Collage / Grid | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-file |
 | `stitch` | Stitch / Combine | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-file |
 | `split` | Image Splitting | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extract Photos | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Border & Frame | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Beautify Screenshot | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Circle Crop | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -568,6 +569,34 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present. The progress stream reports that same job as `status: "completed"` with the same `result` (see [Progress Tracking](#progress-tracking)), so read `status` here, not from the stream, when you need to know whether the batch was canceled.
 
+## Signature Handoff {#signature-handoff}
+
+The `sign-pdf` tool can take a signature from a phone. Create a handoff session for the signing job, render `/sign/<token>` as a QR code, and poll until the phone uploads a PNG. The desktop routes need the session token; the two public routes take only the handoff token.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Create a session from a `jobId`. Returns the session ID, token, mobile path, and expiry with `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Poll the session. Returns pending, or ready with the signature. Only the creator polling for the same job can read it. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | The phone checks the link. Returns pending or used, with the expiry. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Upload one PNG signature, up to 1 MB. Returns `{"ok":true}`. |
+
+The token is the whole capability the phone gets. It is valid once, expires after five minutes, and reaches no document, job row, or user data. A link accepts one upload; the first poll that finds the signature consumes it. `404` means the link never existed, `409` means it was already used, and `410` means it expired. A non-PNG upload gets `415`, a missing or invalid image gets `400`, and an upload over 1 MB gets `413`. These routes set no per-route rate limit; the global limiter still applies.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 ## File Library {#file-library}
 
 Persistent file storage with version history.
@@ -591,6 +620,25 @@ Persistent file storage with version history.
 | `GET` | `/api/v1/download/:jobId/:filename` | Download a processed file from a workspace |
 
 To auto-save a tool result to the library, include `fileId` as a multipart form field referencing an existing library file. The processed result will be saved as a new version.
+
+## Result Sharing {#result-sharing}
+
+A finished tool result can be shared with a public link. The link opens the `/s/<token>` page, which has no app shell and needs no account: the token in the URL is the only credential. Tokens are 43-character base64url values, returned once at creation and stored as SHA-256 digests, so a database read cannot replay a link.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Create a link for one finished output the caller owns. Body `{jobId,filename,expiresIn,password?}`; `201` returns `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoke a link. A revoked link stops resolving immediately |
+| `GET` | `/api/v1/shares/:token` | Public | Resolve metadata, or `{requiresPassword,expiresAt}` until the link is unlocked |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Check the password and set an hourly browser grant |
+| `GET` | `/api/v1/shares/:token/content` | Public | Stream bytes for the preview. Raster images inline, other types forced to an attachment |
+| `GET` | `/api/v1/shares/:token/download` | Public | Stream bytes as an attachment |
+
+`expiresIn` is `1h`, `24h`, or `7d`. The expiry never outlives the result's retention deadline, and `clamped: true` says the deadline shortened it. The optional password is 4 to 128 characters. Five wrong attempts lock the link for fifteen minutes and answer `429` with `Retry-After`; a correct password sets an hourly grant capped by the link expiry.
+
+Create responds with `404` when the job, output, or remaining retention is gone, and `403` when sharing is disabled. That happens on an instance whose every visitor is the same restricted anonymous user (#778), and on optional-auth instances until someone signs in (#132). Unknown, revoked, expired, and swept links all respond with `404`, never a different status that would confirm a token existed. A password-protected link responds with `401` from the content and download routes until `unlock` succeeds. `unlock` responds with `401` for a wrong password, `400` for a malformed body, and `404` for a dead link. Revoke responds with `404` for a missing or foreign link.
+
+The metadata, content, and download routes send `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and `X-Robots-Tag: noindex, nofollow`. The `/s/<token>` page also sets `robots` and `referrer` meta tags. No per-route rate limit is set, so the global limiter applies.
 
 ## API Key Management {#api-key-management}
 
@@ -629,6 +677,19 @@ Per-user preferences are separate from instance settings. Any authenticated user
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Get the current user's preferences as `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert one or more preference keys for the current user |
+
+## Saved Tool Presets {#saved-tool-presets}
+
+A preset is one named settings object for one tool, scoped like the file library: users see and change their own rows, and `files:all` reaches every owner. A tool page saves the settings it has and loads them back into the same form, so `settings` is the same JSON object the tool request accepts. It is limited to 16 KB.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | List the caller's presets for one tool, newest first |
+| `POST` | `/api/v1/tool-presets` | Auth | Save `{toolId,name,settings}` and return `{preset}` with `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rename the preset, replace its settings, or both |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Delete a preset and return `{ok:true}` |
+
+Names are unique per user and tool; a duplicate answers `409` with `CONFLICT`. A missing, foreign, or already deleted preset answers `404` with `NOT_FOUND`, never `403`. Validation rejects an unknown tool ID, a blank or over-80-character name, and a non-object or over-16 KB settings payload with `400` and `VALIDATION_ERROR`. These routes use the global limiter and set no per-route limit.
 
 ## Roles {#roles}
 

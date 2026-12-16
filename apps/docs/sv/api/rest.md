@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: 121946e1ad0b
+i18n_output_hash: 31dacbf9254b
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `collage` | Kollage / rutnät | `template`, `gap`, `backgroundColor`, `borderRadius` - flerfil |
 | `stitch` | Sy ihop / kombinera | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - flerfil |
 | `split` | Bilddelning | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extrahera foton | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Ram och kant | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Försköna skärmbild | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Cirkelbeskärning | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` är en av `queued`, `processing`, `completed`, `failed` eller `canceled`. Ett misslyckat jobb innehåller `error.message` och, när den finns, `error.code`. Ett avbrutet jobb kan ändå ha ett partiellt `result`, till exempel en ZIP med de filer som blev klara, så läs `result` när det finns. Förloppsströmmen rapporterar samma jobb som `status: "completed"` med samma `result` (se [Förloppsspårning](#progress-tracking)), så läs `status` här, inte från strömmen, när du behöver veta om batchjobbet avbröts.
 
+## Signatur Handoff {#signature-handoff}
+
+Verktyget `sign-pdf` kan ta en signatur från en telefon. Skapa en överlämningssession för signeringsjobbet, återge `/sign/<token>` som en QR-kod och polla tills telefonen laddar upp en PNG. Skrivbordsrutterna behöver sessionstoken; de två allmänna vägarna tar endast handoff-token.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Skapa en session från en `jobId`. Returnerar sessions-ID, token, mobilsökväg och utgång med `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Kontrollera sessionen. Returnerar statusen `pending`, eller `ready` med signaturen. Endast skaparen som kontrollerar samma jobb kan läsa det. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telefonen kollar länken. Returnerar statusen `pending` eller `used` och utgången. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Ladda upp en PNG-signatur, upp till 1 MB. Returnerar `{"ok":true}`. |
+
+Token är hela kapaciteten telefonen får. Den är giltig en gång, löper ut efter fem minuter och når inga dokument, jobbrader eller användardata. En länk accepterar en uppladdning; den första omröstningen som hittar signaturen förbrukar den. `404` betyder att länken aldrig har funnits, `409` betyder att den redan användes och `410` betyder att den har löpt ut. En uppladdning som inte är PNG får `415`, en saknad eller ogiltig bild får `400` och en uppladdning över 1 MB får `413`. Dessa rutter sätter ingen gräns per rutt; den globala begränsningen gäller fortfarande.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Filbibliotek {#file-library}
 
 Persistent fillagring med versionshistorik.
@@ -595,6 +625,26 @@ Persistent fillagring med versionshistorik.
 | `GET` | `/api/v1/download/:jobId/:filename` | Ladda ner en bearbetad fil från en arbetsyta |
 
 För att automatiskt spara ett verktygsresultat till biblioteket, inkludera `fileId` som ett multipart-formulärfält som refererar till en befintlig biblioteksfil. Det bearbetade resultatet sparas som en ny version.
+
+## Resultatdelning {#result-sharing}
+
+Ett färdigt verktygsresultat kan delas med en offentlig länk. Länken öppnar sidan `/s/<token>`, som inte har något app-skal och inte behöver något konto: token i URL:en är den enda referensen. Tokens är 43-tecken base64url-värden, returneras en gång vid skapandet och lagras som SHA-256-sammandrag, så en databasläsning kan inte spela upp en länk igen.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Skapa en länk för en färdig utgång som den som ringer äger. Kropp `{jobId,filename,expiresIn,password?}`; `201` returnerar `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Återkalla en länk. En återkallad länk slutar lösas omedelbart |
+| `GET` | `/api/v1/shares/:token` | Publik | Lös metadata, eller `{requiresPassword,expiresAt}` tills länken är upplåst |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Kontrollera lösenordet och ställ in ett webbläsarbidrag varje timme |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Strömma byte för förhandsgranskningen. Rasterbilder inline, andra typer tvingade till en bilaga |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streama bytes som en bilaga |
+
+`expiresIn` är `1h`, `24h` eller `7d`. Förfallotiden överlever aldrig resultatets bevarandedeadline, och `clamped: true` säger att tidsfristen förkortade den. Det valfria lösenordet är 4 till 128 tecken. Fem felaktiga försök låser länken i femton minuter och svarar `429` med `Retry-After`; ett korrekt lösenord sätter ett timbidrag som begränsas av länkens utgång.
+
+Skapa svarar med `404` när jobbet, utdata eller kvarvarande retention är borta och `403` när delning är inaktiverat. Det händer på en instans vars varje besökare är samma begränsade anonyma användare (#778), och på valfria instanser tills någon loggar in (#132). Okända, återkallade, utgångna och svepande länkar svarar alla med `404`, aldrig en annan status som skulle bekräfta att en token existerade. En lösenordsskyddad länk svarar med `401` från innehållet och nedladdningsvägarna tills `unlock` lyckas. `unlock` svarar med `401` för ett fel lösenord, `400` för en felaktig kropp och `404` för en död länk. Revoke svarar med `404` för en saknad eller främmande länk.
+
+Metadata, innehåll och nedladdningsvägar skickar `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` och `X-Robots-Tag: noindex, nofollow`. Sidan `/s/<token>` ställer också in metataggar för `robots` och `referrer`. Ingen hastighetsgräns per rutt är inställd, så den globala begränsningen gäller.
+
 
 ## Hantering av API-nycklar {#api-key-management}
 
@@ -633,6 +683,20 @@ Per-användarinställningar är separata från instansinställningar. Alla auten
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Hämta den aktuella användarens inställningar som `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Infoga eller uppdatera en eller flera inställningsnycklar för den aktuella användaren |
+
+## Sparade verktygsförinställningar {#saved-tool-presets}
+
+En förinställning är ett namngivet inställningsobjekt för ett verktyg, med omfattning som filbiblioteket: användare ser och ändrar sina egna rader och `files:all` når varje ägare. En verktygssida sparar inställningarna den har och laddar tillbaka dem till samma formulär, så `settings` är samma JSON-objekt som verktygsbegäran accepterar. Den är begränsad till 16 KB.
+
+| Metod | Sökväg | Åtkomst | Beskrivning |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Lista användarens förinställningar för ett verktyg, det senaste först |
+| `POST` | `/api/v1/tool-presets` | Auth | Spara `{toolId,name,settings}` och returnera `{preset}` med `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Byt namn på förinställningen, ersätt dess inställningar eller båda |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Ta bort en förinställning och returnera `{ok:true}` |
+
+Namnen är unika per användare och verktyg; en dubblett svarar `409` med `CONFLICT`. En saknad, främmande eller redan raderad förinställning svarar `404` med `NOT_FOUND`, aldrig `403`. Validering avvisar ett okänt verktygs-ID, ett tomt namn eller namn på över 80 tecken, och en nyttolast av icke-objekt eller över 16 KB med `400` och `VALIDATION_ERROR`. Dessa rutter använder den globala begränsningen och anger ingen gräns per rutt.
+
 
 ## Roller {#roles}
 

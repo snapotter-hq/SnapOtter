@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: de3e09422c6c
+i18n_source_hash: 30391db13196
 i18n_provenance: human
-i18n_output_hash: ea6a084e7bca
+i18n_output_hash: 1d6f6261640d
 i18n_hash_version: 2
 ---
 
@@ -262,6 +262,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `collage` | Kolaż / Siatka | `template`, `gap`, `backgroundColor`, `borderRadius` - wieloplikowe |
 | `stitch` | Zszywanie / Łączenie | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - wieloplikowe |
 | `split` | Dzielenie obrazu | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Wyodrębnij zdjęcia | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Obramowanie i ramka | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Upiększanie zrzutu ekranu | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
 | `circle-crop` | Kadrowanie okrągłe | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
@@ -572,6 +573,35 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 
 `status` przyjmuje jedną z wartości `queued`, `processing`, `completed`, `failed` lub `canceled`. Zadanie zakończone błędem zawiera `error.message` oraz, jeśli istnieje, `error.code`. Anulowane zadanie może mimo to mieć częściowy `result`, na przykład ZIP z ukończonymi plikami, więc odczytuj `result` zawsze, gdy jest obecny. Strumień postępu zgłasza to samo zadanie jako `status: "completed"` z tym samym `result` (zobacz [Śledzenie postępu](#progress-tracking)), więc czytaj `status` tutaj, a nie ze strumienia, gdy musisz wiedzieć, czy partia została anulowana.
 
+## Przekazanie podpisu {#signature-handoff}
+
+Narzędzie `sign-pdf` może pobrać podpis z telefonu. Utwórz sesję przekazania dla zadania podpisywania, wyrenderuj `/sign/<token>` jako kod QR i odpytuj, aż telefon prześle plik PNG. Trasy pulpitu wymagają tokena sesji; obie trasy publiczne przyjmują tylko żeton przekazania.
+
+| Metoda | Ścieżka | Dostęp | Opis |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Uwierzytelniony | Utwórz sesję z `jobId`. Zwraca identyfikator sesji, token, ścieżkę mobilną i wygaśnięcie z `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Uwierzytelniony | Sprawdź sesję. Zwraca status `pending` lub `ready` z podpisem. Tylko twórca sprawdzający to samo zadanie może je przeczytać. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiczny | Telefon sprawdzi łącze. Zwraca status `pending` lub `used` oraz datę wygaśnięcia. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiczny | Prześlij jeden podpis PNG, do 1 MB. Zwraca `{"ok":true}`. |
+
+Token to całość możliwości, jakie otrzymuje telefon. Jest ważny jednorazowo, wygasa po pięciu minutach i nie obejmuje żadnego dokumentu, wiersza zadania ani danych użytkownika. Link umożliwia jedno przesłanie; pierwsza ankieta, która znajdzie podpis, zużywa go. `404` oznacza, że ​​link nigdy nie istniał, `409` oznacza, że ​​był już używany, a `410` oznacza, że ​​wygasł. Przesyłanie w formacie innym niż PNG otrzymuje `415`, brakujący lub nieprawidłowy obraz otrzymuje `400`, a przesyłanie przekraczające 1 MB otrzymuje `413`. Na tych trasach nie ma limitu stawek za trasę; globalny limiter nadal obowiązuje.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
+
 ## Biblioteka plików {#file-library}
 
 Trwałe przechowywanie plików z historią wersji.
@@ -595,6 +625,26 @@ Trwałe przechowywanie plików z historią wersji.
 | `GET` | `/api/v1/download/:jobId/:filename` | Pobierz przetworzony plik z obszaru roboczego |
 
 Aby automatycznie zapisać wynik narzędzia w bibliotece, dołącz `fileId` jako pole formularza multipart odwołujące się do istniejącego pliku w bibliotece. Przetworzony wynik zostanie zapisany jako nowa wersja.
+
+## Udostępnianie wyników {#result-sharing}
+
+Gotowy wynik narzędzia można udostępnić za pomocą publicznego łącza. Link otwiera stronę `/s/<token>`, która nie ma powłoki aplikacji i nie wymaga konta: token w adresie URL to jedyne dane uwierzytelniające. Tokeny to 43-znakowe wartości base64url, zwracane raz podczas tworzenia i przechowywane jako skróty SHA-256, więc odczyt z bazy danych nie może odtworzyć łącza.
+
+| Metoda | Ścieżka | Dostęp | Opis |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Uwierzytelniony | Utwórz łącze do jednego gotowego wyniku, którego właścicielem jest osoba dzwoniąca. Ciało `{jobId,filename,expiresIn,password?}`; `201` zwraca `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Uwierzytelniony | Unieważnij łącze. Unieważnione łącze przestaje być natychmiast rozpoznawane |
+| `GET` | `/api/v1/shares/:token` | Publiczny | Rozwiąż metadane lub `{requiresPassword,expiresAt}` do momentu odblokowania łącza |
+| `POST` | `/api/v1/shares/:token/unlock` | Publiczny | Sprawdź hasło i ustaw godzinny limit przeglądarki |
+| `GET` | `/api/v1/shares/:token/content` | Publiczny | Przesyłaj strumieniowo bajty do podglądu. Obrazy rastrowe wbudowane, inne typy wymuszone jako załącznik |
+| `GET` | `/api/v1/shares/:token/download` | Publiczny | Przesyłaj strumieniowo bajty jako załącznik |
+
+`expiresIn` to `1h`, `24h` lub `7d`. Wygaśnięcie nigdy nie przekracza terminu przechowywania wyniku, a `clamped: true` twierdzi, że termin go skrócił. Opcjonalne hasło ma długość od 4 do 128 znaków. Pięć błędnych prób zablokuje łącze na piętnaście minut i odpowie `429` za pomocą `Retry-After`; poprawne hasło ustala grant godzinowy ograniczony wygaśnięciem łącza.
+
+Create odpowiada za pomocą `404`, gdy zadanie, dane wyjściowe lub pozostały czas przechowywania znikną, oraz `403`, gdy udostępnianie jest wyłączone. Dzieje się tak w przypadku instancji, której każdy odwiedzający jest tym samym anonimowym użytkownikiem z ograniczeniami (#778), oraz w instancjach z opcjonalnym uwierzytelnianiem, dopóki ktoś się nie zaloguje (#132). Nieznane, odwołane, wygasłe i przeszukane linki odpowiadają `404`, nigdy inny status, który potwierdzałby istnienie tokena. Link chroniony hasłem odpowiada `401` z treści i tras pobierania, dopóki `unlock` nie powiedzie się. `unlock` odpowiada `401` w przypadku błędnego hasła, `400` w przypadku zniekształconej treści i `404` w przypadku martwego łącza. Revoke odpowiada `404` w przypadku brakującego lub obcego łącza.
+
+Metadane, zawartość i trasy pobierania wysyłają `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` i `X-Robots-Tag: noindex, nofollow`. Strona `/s/<token>` ustawia także metatagi `robots` i `referrer`. Nie ustawiono żadnego limitu stawek za trasę, dlatego obowiązuje limit globalny.
+
 
 ## Zarządzanie kluczami API {#api-key-management}
 
@@ -633,6 +683,20 @@ Preferencje poszczególnych użytkowników są oddzielone od ustawień instancji
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Pobierz preferencje bieżącego użytkownika jako `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Zapisz lub zaktualizuj jeden lub więcej kluczy preferencji dla bieżącego użytkownika |
+
+## Zapisane ustawienia wstępne narzędzi {#saved-tool-presets}
+
+Ustawienie wstępne to jeden nazwany obiekt ustawień dla jednego narzędzia, o zakresie podobnym do biblioteki plików: użytkownicy widzą i zmieniają swoje własne wiersze, a `files:all` dociera do każdego właściciela. Strona narzędzia zapisuje posiadane ustawienia i ładuje je z powrotem do tej samej formy, więc `settings` jest tym samym obiektem JSON, który akceptuje żądanie narzędzia. Jest on ograniczony do 16 KB.
+
+| Metoda | Ścieżka | Dostęp | Opis |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Uwierzytelniony | Wyświetl listę ustawień użytkownika dla jednego narzędzia, zaczynając od najnowszych |
+| `POST` | `/api/v1/tool-presets` | Uwierzytelniony | Zapisz `{toolId,name,settings}` i zwróć `{preset}` z `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Uwierzytelniony | Zmień nazwę ustawienia wstępnego, zastąp jego ustawienia lub jedno i drugie |
+| `DELETE` | `/api/v1/tool-presets/:id` | Uwierzytelniony | Usuń ustawienie wstępne i wróć `{ok:true}` |
+
+Nazwy są unikalne dla każdego użytkownika i narzędzia; duplikat odpowiada `409` z `CONFLICT`. Brakujący, obcy lub już usunięty preset odpowiada `404` z `NOT_FOUND`, nigdy `403`. Weryfikacja odrzuca nieznany identyfikator narzędzia, pustą nazwę lub nazwę zawierającą ponad 80 znaków oraz ładunek ustawień niebędący obiektem lub ładunek ustawień przekraczający 16 KB z `400` i `VALIDATION_ERROR`. Trasy te korzystają z globalnego limitera i nie ustawiają żadnych limitów na trasę.
+
 
 ## Role {#roles}
 

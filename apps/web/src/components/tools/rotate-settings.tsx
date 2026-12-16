@@ -1,6 +1,7 @@
 import { FlipHorizontal, FlipVertical, Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -286,6 +287,7 @@ export function RotateSettings({ onPreviewTransform }: RotateSettingsProps) {
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [resetSignal, setResetSignal] = useState(0);
+  const { applyKey } = useToolPresetBridge("rotate", settings, setSettings);
 
   // Reset controls after successful processing
   const prevProcessing = useRef(processing);
@@ -320,6 +322,8 @@ export function RotateSettings({ onPreviewTransform }: RotateSettingsProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <RotateControls
+        key={applyKey}
+        settings={settings}
         onChange={setSettings}
         onPreviewTransform={onPreviewTransform}
         resetSignal={resetSignal}

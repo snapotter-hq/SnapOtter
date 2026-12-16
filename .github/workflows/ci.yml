@@ -135,7 +135,7 @@ jobs:
               docs=false
               for f in $changed; do
                 case "$f" in
-                  apps/docs/*|tests/e2e-docs/*|playwright.docs.config.ts) docs=true; break ;;
+                  apps/docs/*|tests/e2e-docs/*|playwright.docs.config.ts|packages/shared/src/sponsors.ts|apps/landing/public/sponsors/*) docs=true; break ;;
                 esac
               done
               aipython=false
@@ -160,11 +160,14 @@ jobs:
               # committed screenshots may be stale (#6011). apps/web and the
               # reference locale are what the home page and tool pages draw;
               # tests/e2e and the config decide what the visual lane renders.
-              # packages/shared is left out because most of it is server-only.
+              # The tool catalog is the exception in packages/shared: the home
+              # page counts and the tool grid read it, so a catalog-only PR can
+              # move a baseline (#6165). The rest stays out because most of
+              # packages/shared is server-only.
               visual=false
               for f in $changed; do
                 case "$f" in
-                  apps/web/*|packages/shared/src/i18n/en.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
+                  apps/web/*|packages/shared/src/i18n/en.ts|packages/shared/src/tools/*|packages/shared/src/constants.ts|packages/shared/src/conversion-presets.ts|tests/e2e/*|playwright.config.ts) visual=true; break ;;
                 esac
               done
             else
@@ -465,64 +468,9 @@ jobs:
             .venv/bin/python -c "import fitz, pikepdf, pdf2docx, weasyprint, markdown, msoffcrypto"
 
       # content-aware resize shells out to caire, which no Ubuntu package ships.
-      # Build it from the same checksummed module graph docker/Dockerfile uses so
-      # the suite runs the binary users get, and cache the result: it is a CGO
-      # build of gioui.org/app and takes minutes cold. The fleet image carries
-      # caire, so only hosted runners take this path (#4444). The graphics
-      # libraries install on every hosted run, not only on a cache miss: the
-      # binary links against libEGL and friends, so a shard that restored it
-      # without them dies with "error while loading shared libraries".
-      - name: Restore the caire build
-        id: caire
-        if: runner.environment == 'github-hosted'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/snapotter/caire
-          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
-
-      - name: Install the caire runtime and build libraries
-        if: runner.environment == 'github-hosted'
-        uses: ./.github/actions/apt-install
-        with:
-          packages: >-
-            libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev
-            libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev
-            libxrandr-dev libxinerama-dev libxi-dev libxxf86vm-dev
-            libvulkan-dev libxfixes-dev pkg-config
-
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        with:
-          go-version: "1.27.3"
-          cache: false
-
-      - name: Build caire from the pinned module graph
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/.cache/snapotter/caire" "$RUNNER_TEMP/caire-build"
-          cp docker/go-tools/caire/go.mod docker/go-tools/caire/go.sum "$RUNNER_TEMP/caire-build/"
-          cd "$RUNNER_TEMP/caire-build"
-          go mod download all
-          go mod verify
-          go build -trimpath -mod=readonly -o "$HOME/.cache/snapotter/caire/caire" github.com/esimov/caire/cmd/caire
-
-      - name: Save the caire build
-        if: runner.environment == 'github-hosted' && steps.caire.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/snapotter/caire
-          key: caire-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/go-tools/caire/go.mod', 'docker/go-tools/caire/go.sum') }}
-
-      - name: Put caire on PATH
-        run: |
-          if command -v caire >/dev/null 2>&1; then
-            echo "caire: $(command -v caire)"
-          elif [ -x "$HOME/.cache/snapotter/caire/caire" ]; then
-            echo "$HOME/.cache/snapotter/caire" >> "$GITHUB_PATH"
-          else
-            echo "::error::caire is missing: this runner carries none and the build produced none"
-            exit 1
-          fi
+      # The action builds it on hosted runners from the checksummed module graph
+      # docker/Dockerfile uses, and finds the fleet's own copy elsewhere (#4444).
+      - uses: ./.github/actions/caire
 
       # A skip is not a pass. Prove every optional engine is here before the
       # shard starts, so a host that lost one fails instead of quoting green
@@ -552,14 +500,15 @@ jobs:
           # A fleet runner is long-lived and shared, so a cancelled run would
           # leak its Postgres and Redis containers without the reaper (#4965).
           TESTCONTAINERS_RYUK_DISABLED: ${{ runner.environment == 'github-hosted' && 'true' || 'false' }}
-          # caire's default budget is max(120s, 10s per megapixel). The 12 MP
-          # stress fixture pre-resizes to a 3 MP width-only carve that takes
-          # ~81s on the fleet host and more than the 120s floor on a 4-vCPU
-          # hosted runner, where the job then retries and never settles inside
-          # the test's window (#4444). 80s per megapixel lifts that budget to
-          # 240s so the carve finishes on slow hardware. Small images stay on
-          # the 120s floor.
-          CONTENT_AWARE_TIMEOUT_S_PER_MP: "80"
+          # caire's budget is max(120s, 20s per source megapixel). The 12 MP
+          # stress fixture is a width-only carve that takes ~81s on the fleet
+          # host and more than the 120s floor on a 4-vCPU hosted runner, where
+          # the job then retries and never settles inside the test's window
+          # (#4444). 20s per *source* megapixel lifts that budget to 240s, the
+          # same ceiling the old 80s-per-carved-megapixel value produced, so
+          # the carve finishes on slow hardware inside the test's 270s window
+          # (#6137). Small images stay on the 120s floor.
+          CONTENT_AWARE_TIMEOUT_S_PER_MP: "20"
 
   test-integration-result:
     # Single gate job for branch protection so changing the shard count (or

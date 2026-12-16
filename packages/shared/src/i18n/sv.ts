@@ -78,6 +78,11 @@ export const sv: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Jobb",
     viewAll: "Visa alla jobb",
+    openInTool: "Öppna i {tool}",
+    openToolAction: "Öppna i verktyget",
+    restoreFailed: "Det gick inte att öppna jobbet igen. Filerna kan ha löpt ut.",
+    restoredWithoutInput:
+      "Originalfilen är inte längre tillgänglig. Släpp en ny fil för att köra igen.",
   },
 
   jobsHistory: {
@@ -243,20 +248,20 @@ export const sv: TranslationKeys = {
     utilities: "Verktyg",
     optimization: "Optimering",
     format: "Format & Konvertering",
-    "video-edit": "Redigera",
-    "video-convert": "Konvertera",
-    "video-effects": "Effekter & Komposition",
+    "video-edit": "Videoredigering",
+    "video-convert": "Videokonvertering",
+    "video-effects": "Videoeffekter",
     "video-subtitles": "Undertexter",
-    "video-metadata": "Metadata",
-    "audio-edit": "Redigera",
-    "audio-convert": "Konvertera",
-    "audio-effects": "Effekter & Komposition",
-    "audio-metadata": "Metadata",
+    "video-metadata": "Videometadata",
+    "audio-edit": "Ljudredigering",
+    "audio-convert": "Ljudkonvertering",
+    "audio-effects": "Ljudeffekter",
+    "audio-metadata": "Ljudmetadata",
     "pdf-organize": "Organisera",
     "pdf-edit": "Redigera & Annotera",
     "pdf-security": "Säkerhet",
     "pdf-optimize": "Optimera",
-    "doc-convert": "Konvertera",
+    "doc-convert": "Dokumentkonvertering",
     data: "Filer",
     archives: "Arkiv",
   },
@@ -1012,6 +1017,11 @@ export const sv: TranslationKeys = {
     split: {
       name: "Dela bild",
       description: "Dela bilder i rutnätsplattor eller efter pixelstorlek med förhandsvisning",
+    },
+    "multi-photo-extract": {
+      name: "Extrahera foton",
+      description:
+        "Hittar separata foton på en skannad albumsida och beskär varje foto till en egen fil",
     },
     border: {
       name: "Ram & Kant",
@@ -2928,6 +2938,9 @@ export const sv: TranslationKeys = {
       removeWatermark: "Ta bort vattenstämpel",
       removeWatermarkHelp: "Detektera och ta bort halvtransparenta vattenstämplar",
       requiresEraser: "Kräver Objektraderarens paket",
+      cpuTimeWarning: "Körning på CPU kan ta 10+ minuter per bild.",
+      insufficientMemory:
+        "Kräver cirka {requiredGb} GB minne på en CPU-värd; denna värd har {limitGb} GB.",
       advanced: "Avancerat",
       defringe: "Kantkorrigering",
       outputFormat: "Utdataformat",
@@ -3440,6 +3453,20 @@ export const sv: TranslationKeys = {
       auto: "Automatisk",
       splitFailed: "Delningen misslyckades",
       failedToSplit: "Kunde inte dela {name}: {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Utdataformat",
+      quality: "Kvalitet",
+      backgroundTolerance: "Bakgrundströskel",
+      backgroundToleranceHint:
+        "Hur mycket en pixel måste skilja sig från sidans bakgrund för att räknas till ett foto. Höj vid mörka eller brusiga skanningar, sänk om ett ljust foto missas.",
+      minArea: "Minsta fotostorlek (% av sidan)",
+      maxPhotos: "Max antal foton",
+      padding: "Marginal (px)",
+      hint: "Fungerar bäst för foton med tydliga marginaler på en ljus, jämn bakgrund.",
+      extract: "Extrahera foton",
+      extractBatch: "Extrahera från {count} sidor",
+      extracting: "Söker efter foton...",
     },
     border: {
       blur: "Oskärpa",
@@ -5090,6 +5117,19 @@ export const sv: TranslationKeys = {
     files: "Filer",
     toolCount: "{count} verktyg",
     heading: "SnapOtter-verktyg",
+    startFromFileTitle: "Börja med en fil",
+    startFromFilePrompt: "Släpp filer här för att se passande verktyg",
+    startFromFilePrivacy: "Filer stannar i webbläsaren tills du kör ett verktyg.",
+    startFromFileBrowse: "Välj filer",
+    startFromFileDropActive: "Släpp filerna för att matcha verktyg",
+    suggestedToolsHeading: "Föreslagna verktyg ({count})",
+    intentShrink: "Krymp",
+    intentConvert: "Konvertera",
+    intentEdit: "Redigera",
+    intentExtract: "Extrahera",
+    noToolsForFile: "Inga verktyg stöder den här filtypen ännu.",
+    noSingleToolForMixedFiles:
+      "Inget enskilt verktyg tar emot alla släppta filer tillsammans. Släpp filer av samma typ eller ta bort filer för att avgränsa urvalet.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Sök verktyg...",
@@ -5109,6 +5149,7 @@ export const sv: TranslationKeys = {
         save: "Spara",
         exportAs: "Exportera som...",
         quickExportPng: "Snabbexport som PNG",
+        runTool: "Kör ett verktyg på detta",
         close: "Stäng",
       },
       edit: {
@@ -5360,6 +5401,7 @@ export const sv: TranslationKeys = {
       text: {
         systemFonts: "Systemtypsnitt",
         appFonts: "Apptypsnitt",
+        textContent: "Textinnehåll",
         fontSize: "Teckenstorlek",
         bold: "Fet",
         italic: "Kursiv",
@@ -5662,6 +5704,11 @@ export const sv: TranslationKeys = {
         saveProject: "Spara projekt",
         loadProject: "Öppna projekt",
         invalidProject: "Den här filen är inte ett giltigt SnapOtter-projekt.",
+      },
+      replaceUnsaved: {
+        title: "Ersätt osparade ändringar?",
+        body: "Redigeraren har osparade ändringar. Om du öppnar den här bilden ersätts de.",
+        confirm: "Ersätt och öppna",
       },
       autosaveRecovery: {
         message: "Återställde osparat arbete från {time}.",
@@ -6514,6 +6561,7 @@ export const sv: TranslationKeys = {
     loadFailed: "Kunde inte läsa in dina filer.",
     selectFilePrompt: "Välj en fil för att visa detaljer",
     openFile: "Öppna fil",
+    openInEditor: "Öppna i redigerare",
     selectFile: "Välj fil",
     openInPipeline: "Öppna i pipeline",
     dropFilesHere: "Släpp filer här",
@@ -6528,13 +6576,17 @@ export const sv: TranslationKeys = {
     delete: "Ta bort",
     pipeline: "Pipeline",
     download: "Ladda ner",
-    deletedCount: "{count} filer raderade",
-    deletedCountSingular: "{count} fil raderad",
+    deletedCount: {
+      one: "{count} fil raderad",
+      other: "{count} filer raderade",
+    },
     restoreFailed: "Det gick inte att återställa filerna. De kan redan vara borttagna.",
     downloadFailed: "Kunde inte ladda ned de valda filerna.",
     details: {
       previewFailedRetry: "Förhandsvisningen kunde inte skapas. Försök igen.",
       loadFailed: "Kunde inte läsa in den här filen.",
+      openInEditorFailed:
+        "Det gick inte att öppna filen i redigeraren. Försök att ladda ner den och öppna den manuellt.",
     },
   },
   dropzone: {
@@ -6596,6 +6648,8 @@ export const sv: TranslationKeys = {
     undoButton: "Ångra",
     downloadButton: "Ladda ner",
     openInEditor: "Öppna i redigerare",
+    openInEditorFailed:
+      "Det gick inte att öppna resultatet i redigeraren. Försök att ladda ner det och öppna det manuellt.",
     reviewHeading: "Granska",
     continueEditing: "Fortsätt redigera",
     downloadAllZipSize: "Ladda ner alla (ZIP, {size})",
@@ -6603,6 +6657,7 @@ export const sv: TranslationKeys = {
     downloadTypeSize: "Ladda ner {type} ({size})",
     copyImage: "Kopiera bild",
     useAsInput: "Använd resultatet som indata",
+    useAsInputSelected: "Använd det här resultatet som indata",
     useAsInputActive: "Indata är föregående resultat",
     nextSteps: "Nästa",
     nextStepsHint: "Fortsätt med samma fil",
@@ -6754,6 +6809,8 @@ export const sv: TranslationKeys = {
       MUST_CHANGE_PASSWORD: "Du måste byta lösenord innan du fortsätter.",
       NOT_ANIMATED: "Den här filen är inte en animerad GIF. Välj en animerad GIF och försök igen.",
       NO_PENDING_ENROLLMENT: "Ingen konfiguration av tvåfaktorsinloggning pågår. Starta den igen.",
+      NO_PHOTOS_FOUND:
+        "Inga separata foton hittades på den här sidan. Sänk bakgrundströskeln eller minsta fotostorlek och försök igen.",
       NO_SIGNATURE_INK:
         "Inget signaturbläck hittades vid denna tröskel. Höj tröskeln eller ladda upp en mörkare skanning.",
       OIDC_DISCOVERY_FAILED: "Det gick inte att nå leverantören för enkel inloggning.",
@@ -6959,6 +7016,7 @@ export const sv: TranslationKeys = {
     aiStatusQueued: "AI-funktionen väntar på installation",
     aiStatusInstalling: "AI-funktionen installeras",
     needsAdmin: "Admin krävs",
+    insufficientMemory: "Kräver ~{requiredGb} GB RAM (värden har {limitGb} GB)",
   },
   appLayout: {
     mobileNavTools: "Verktyg",

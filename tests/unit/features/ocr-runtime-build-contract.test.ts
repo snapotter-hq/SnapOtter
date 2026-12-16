@@ -16,17 +16,18 @@ const pdfOcrGuide = readFileSync(join(root, "apps/docs/tools/pdf/ocr-pdf.md"), "
 const openApi = readFileSync(join(root, "apps/api/src/openapi.yaml"), "utf8");
 const featureRoutes = readFileSync(join(root, "apps/api/src/routes/features.ts"), "utf8");
 const adapterSource = readFileSync(join(root, "packages/ai/python/ocr_runtime.py"), "utf8");
+const layerSource = readFileSync(join(root, "packages/ai/python/ocr_pdf_layer.py"), "utf8");
 const tesseractSource = readFileSync(join(root, "packages/ai/src/tesseract.ts"), "utf8");
 
 const TARGETS = ["linux-amd64-cpu-py312", "linux-arm64-cpu-py312"] as const;
 const MEASURED_RUNTIME_SIZES = {
   "linux-amd64-cpu-py312": {
-    compressed: 252_146_577,
-    expanded: 519_457_701,
+    compressed: 252_308_000,
+    expanded: 519_789_205,
   },
   "linux-arm64-cpu-py312": {
-    compressed: 225_588_891,
-    expanded: 435_069_449,
+    compressed: 225_750_314,
+    expanded: 435_400_953,
   },
 } as const;
 const MODEL_IDS = [
@@ -41,9 +42,10 @@ const MODEL_IDS = [
   "korean-pp-ocrv5-dictionary",
   "arabic-pp-ocrv5-mobile-rec",
   "arabic-pp-ocrv5-dictionary",
+  "arabic-text-layer-font",
   "best-v1-calibration",
 ];
-const LEGAL_ASSET_IDS = ["snapotter-agpl", "apache-2.0", "antlr-4.9.3-license"];
+const LEGAL_ASSET_IDS = ["snapotter-agpl", "apache-2.0", "antlr-4.9.3-license", "ofl-1.1"];
 
 function requirementsFor(target: (typeof TARGETS)[number]): string {
   const suffix = target.includes("amd64") ? "amd64" : "arm64";
@@ -288,12 +290,19 @@ describe("OCR v3 runtime artifact contract", () => {
       const source = join(root, asset.source);
       const contents = readFileSync(source);
       expect(asset.url).toBeUndefined();
-      expect(asset.path).toBe("models/best-v1-calibration.json");
+      expect(asset.path).toMatch(/^models\/[A-Za-z0-9._-]+$/);
       expect(asset.sha256).toMatch(/^[a-f0-9]{64}$/);
       expect(asset.sha256).toBe(createHash("sha256").update(contents).digest("hex"));
       expect(asset.size).toBe(contents.byteLength);
-      expect(adapterSource).toContain(asset.path.replace(/^models\//, ""));
+      // A local asset is only useful if a runtime module actually loads it.
+      expect(`${adapterSource}\n${layerSource}`).toContain(asset.path.replace(/^models\//, ""));
     }
+
+    const textLayerFont = models.localAssets.find(
+      (asset: { id: string }) => asset.id === "arabic-text-layer-font",
+    );
+    expect(textLayerFont?.license).toBe("OFL-1.1");
+    expect(textLayerFont?.path).toBe("models/ScheherazadeNew-Regular.ttf");
   });
 
   it("ships hash-bound license texts and a complete machine-readable attribution inventory", () => {
@@ -305,7 +314,7 @@ describe("OCR v3 runtime artifact contract", () => {
       expect(asset.path).toMatch(/^(LICENSES|THIRD_PARTY_LICENSES)\/[A-Za-z0-9._/-]+$/);
       expect(asset.sha256).toMatch(/^[a-f0-9]{64}$/);
       expect(asset.size).toBeGreaterThan(0);
-      expect(asset.license).toMatch(/^(AGPL-3\.0|Apache-2\.0|BSD-3-Clause)$/);
+      expect(asset.license).toMatch(/^(AGPL-3\.0|Apache-2\.0|BSD-3-Clause|OFL-1\.1)$/);
       if (asset.source) {
         const source = join(root, asset.source);
         const contents = readFileSync(source);
@@ -323,6 +332,10 @@ describe("OCR v3 runtime artifact contract", () => {
     expect(buildScript).toContain('"legalMaterials": sorted(legal_objects');
     expect(buildScript).toContain('"sourceUrl"');
     expect(buildScript).toContain('"licenseFiles"');
+    // The release verifier fails an artifact without the Arabic text-layer
+    // font, so a manifest change cannot silently drop it from the bundle.
+    expect(verifierScript).toContain("models/ScheherazadeNew-Regular.ttf");
+    expect(verifierScript).toContain("Arabic text-layer font");
   });
 
   it("builds a native complete venv and emits installer-compatible exact metadata", () => {

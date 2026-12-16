@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: 8113907cbbdf
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 42b8a622088e
+i18n_output_hash: 45ecf0c5faa6
 i18n_hash_version: 2
 ---
 
@@ -96,6 +96,7 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
+
          upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
@@ -105,6 +106,8 @@ done
 各呼び出しは `202` を、`jobId` と `queued` フラグを伴って返します。即座に開始される 1 つは `false`、残りは `true` です。インストール済みのバンドルは `409` を返しますが、無視して問題ありません。そのためこのループは何度でも再実行できます。進捗は `GET /api/v1/features` をポーリングしてください。実行が完了すると、すべてのバンドルが `installed` と表示されます。
 
 想定しておくべき点が 2 つあります。`ocr` バンドルはホスト互換性の事前チェックを実行し、署名された最小要件を下回るホストを拒否するため、他の 7 つが成功してもこれだけが失敗することがあります（[正確な OCR ランタイム インストール](#accurate-ocr-runtime-installation) を参照）。また、`POST /api/v1/admin/features/reset` はインストールの進行中は `409` を返すため、途中の実行を完了させるか、コンテナを再起動するまで環境を消去できません。
+
+アプリコンテナの `AI_PRELOAD_BUNDLES` は起動時に同じインストールをキューに入れ、`snapotter-features preload --bundles all` は稼働中のコンテナで一度だけ実行します。どちらも管理者キーは不要です（[AI ツール](/ja/guide/configuration#ai-tools)を参照）。
 
 ### 正確な OCR ランタイム インストール {#accurate-ocr-runtime-installation}
 

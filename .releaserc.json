@@ -41,6 +41,8 @@
           "CHANGELOG.md",
           ".release-notes.md",
           ".release-notes/*.md",
+          "DOCKERHUB.md",
+          ".dockerhub-banner.md",
           "apps/web/package.json",
           "apps/api/package.json",
           "apps/demo/package.json",

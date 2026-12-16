@@ -81,6 +81,11 @@ export const fr: TranslationKeys = {
     pipeline: "Pipeline",
     unknownTool: "Tâche",
     viewAll: "Voir toutes les tâches",
+    openInTool: "Ouvrir dans {tool}",
+    openToolAction: "Ouvrir dans l'outil",
+    restoreFailed: "Impossible de rouvrir cette tâche. Ses fichiers ont peut-être expiré.",
+    restoredWithoutInput:
+      "Le fichier d'origine n'est plus disponible. Déposez un autre fichier pour relancer.",
   },
 
   jobsHistory: {
@@ -246,20 +251,20 @@ export const fr: TranslationKeys = {
     utilities: "Utilitaires",
     optimization: "Optimisation",
     format: "Format et conversion",
-    "video-edit": "Éditer",
-    "video-convert": "Convertir",
-    "video-effects": "Effets & composition",
+    "video-edit": "Édition vidéo",
+    "video-convert": "Conversion vidéo",
+    "video-effects": "Effets vidéo",
     "video-subtitles": "Sous-titres",
-    "video-metadata": "Métadonnées",
-    "audio-edit": "Éditer",
-    "audio-convert": "Convertir",
-    "audio-effects": "Effets & composition",
-    "audio-metadata": "Métadonnées",
+    "video-metadata": "Métadonnées vidéo",
+    "audio-edit": "Édition audio",
+    "audio-convert": "Conversion audio",
+    "audio-effects": "Effets audio",
+    "audio-metadata": "Métadonnées audio",
     "pdf-organize": "Organiser",
     "pdf-edit": "Éditer & annoter",
     "pdf-security": "Sécurité",
     "pdf-optimize": "Optimiser",
-    "doc-convert": "Convertir",
+    "doc-convert": "Conversion de documents",
     data: "Fichiers",
     archives: "Archives",
   },
@@ -1015,6 +1020,11 @@ export const fr: TranslationKeys = {
     split: {
       name: "Découper une image",
       description: "Découpez des images en grille ou par taille en pixels avec aperçu en direct",
+    },
+    "multi-photo-extract": {
+      name: "Extraire les photos",
+      description:
+        "Détecte les photos séparées sur une page d'album numérisée et recadre chacune dans son propre fichier",
     },
     border: {
       name: "Bordure et cadre",
@@ -2955,6 +2965,9 @@ export const fr: TranslationKeys = {
       removeWatermark: "Supprimer le filigrane",
       removeWatermarkHelp: "Détecte et supprime les filigranes semi-transparents",
       requiresEraser: "Nécessite le pack Effaceur d'objets",
+      cpuTimeWarning: "L’exécution sur CPU peut prendre plus de 10 minutes par image.",
+      insufficientMemory:
+        "Nécessite environ {requiredGb} Go de mémoire sur un hôte CPU ; cet hôte dispose de {limitGb} Go.",
       advanced: "Avancé",
       defringe: "Supprimer les franges",
       outputFormat: "Format de sortie",
@@ -3469,6 +3482,20 @@ export const fr: TranslationKeys = {
       auto: "Automatique",
       splitFailed: "Échec du découpage",
       failedToSplit: "Impossible de découper {name} : {detail}",
+    },
+    "multi-photo-extract": {
+      outputFormat: "Format de sortie",
+      quality: "Qualité",
+      backgroundTolerance: "Seuil du fond",
+      backgroundToleranceHint:
+        "Écart minimal entre un pixel et le fond de la page pour compter comme faisant partie d'une photo. Augmentez-le pour les scans sombres ou bruités, baissez-le si une photo claire est manquée.",
+      minArea: "Taille minimale d'une photo (% de la page)",
+      maxPhotos: "Nombre maximal de photos",
+      padding: "Marge (px)",
+      hint: "Fonctionne mieux avec des photos aux marges nettes sur un fond clair et uniforme.",
+      extract: "Extraire les photos",
+      extractBatch: "Extraire de {count} pages",
+      extracting: "Recherche des photos...",
     },
     border: {
       blur: "Flou",
@@ -5125,6 +5152,20 @@ export const fr: TranslationKeys = {
     files: "Fichiers",
     toolCount: "{count} outils",
     heading: "Outils SnapOtter",
+    startFromFileTitle: "Partir d'un fichier",
+    startFromFilePrompt: "Déposez des fichiers ici pour voir les outils compatibles",
+    startFromFilePrivacy:
+      "Les fichiers restent dans votre navigateur jusqu'à l'exécution d'un outil.",
+    startFromFileBrowse: "Choisir des fichiers",
+    startFromFileDropActive: "Déposez les fichiers pour trouver des outils",
+    suggestedToolsHeading: "Outils suggérés ({count})",
+    intentShrink: "Réduire",
+    intentConvert: "Convertir",
+    intentEdit: "Modifier",
+    intentExtract: "Extraire",
+    noToolsForFile: "Aucun outil ne prend encore en charge ce type de fichier.",
+    noSingleToolForMixedFiles:
+      "Aucun outil unique n'accepte tous les fichiers déposés ensemble. Déposez des fichiers d'un même type ou retirez-en pour affiner la sélection.",
   },
   fullscreenGrid: {
     searchPlaceholder: "Rechercher des outils...",
@@ -5144,6 +5185,7 @@ export const fr: TranslationKeys = {
         save: "Enregistrer",
         exportAs: "Exporter sous...",
         quickExportPng: "Export rapide en PNG",
+        runTool: "Appliquer un outil",
         close: "Fermer",
       },
       edit: {
@@ -5396,6 +5438,7 @@ export const fr: TranslationKeys = {
       text: {
         systemFonts: "Polices système",
         appFonts: "Polices de l'application",
+        textContent: "Contenu du texte",
         fontSize: "Taille de police",
         bold: "Gras",
         italic: "Italique",
@@ -5698,6 +5741,11 @@ export const fr: TranslationKeys = {
         saveProject: "Enregistrer le projet",
         loadProject: "Charger le projet",
         invalidProject: "Ce fichier n'est pas un projet SnapOtter valide.",
+      },
+      replaceUnsaved: {
+        title: "Remplacer les modifications non enregistrées ?",
+        body: "L'éditeur contient des modifications non enregistrées. L'ouverture de cette image les remplacera.",
+        confirm: "Remplacer et ouvrir",
       },
       autosaveRecovery: {
         message: "Travail non enregistré récupéré ({time}).",
@@ -6564,6 +6612,7 @@ export const fr: TranslationKeys = {
     loadFailed: "Impossible de charger vos fichiers.",
     selectFilePrompt: "Sélectionnez un fichier pour voir les détails",
     openFile: "Ouvrir le fichier",
+    openInEditor: "Ouvrir dans l'éditeur",
     selectFile: "Sélectionner le fichier",
     openInPipeline: "Ouvrir dans le pipeline",
     dropFilesHere: "Déposez les fichiers ici",
@@ -6578,14 +6627,18 @@ export const fr: TranslationKeys = {
     delete: "Supprimer",
     pipeline: "Pipeline",
     download: "Télécharger",
-    deletedCount: "{count} fichiers supprimés",
-    deletedCountSingular: "{count} fichier supprimé",
+    deletedCount: {
+      one: "{count} fichier supprimé",
+      other: "{count} fichiers supprimés",
+    },
     restoreFailed:
       "Impossible de restaurer les fichiers. Ils ont peut-être déjà été supprimés définitivement.",
     downloadFailed: "Impossible de télécharger les fichiers sélectionnés.",
     details: {
       previewFailedRetry: "Échec de la génération de l'aperçu. Réessayez.",
       loadFailed: "Impossible de charger ce fichier.",
+      openInEditorFailed:
+        "Impossible d'ouvrir le fichier dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
     },
   },
   dropzone: {
@@ -6650,6 +6703,8 @@ export const fr: TranslationKeys = {
     undoButton: "Annuler",
     downloadButton: "Télécharger",
     openInEditor: "Ouvrir dans l'éditeur",
+    openInEditorFailed:
+      "Impossible d'ouvrir le résultat dans l'éditeur. Essayez de le télécharger puis de l'ouvrir manuellement.",
     reviewHeading: "Vérification",
     continueEditing: "Continuer l'édition",
     downloadAllZipSize: "Tout télécharger (ZIP, {size})",
@@ -6657,6 +6712,7 @@ export const fr: TranslationKeys = {
     downloadTypeSize: "Télécharger {type} ({size})",
     copyImage: "Copier l'image",
     useAsInput: "Utiliser le résultat comme entrée",
+    useAsInputSelected: "Utiliser ce résultat comme entrée",
     useAsInputActive: "L'entrée est le résultat précédent",
     nextSteps: "Suivant",
     nextStepsHint: "Continuer avec le même fichier",
@@ -6811,6 +6867,8 @@ export const fr: TranslationKeys = {
       NOT_ANIMATED: "Ce fichier n'est pas un GIF animé. Choisissez un GIF animé, puis réessayez.",
       NO_PENDING_ENROLLMENT:
         "Aucune configuration de l'authentification en deux étapes n'est en cours. Recommencez.",
+      NO_PHOTOS_FOUND:
+        "Aucune photo séparée n'a été trouvée sur cette page. Baissez le seuil du fond ou la taille minimale d'une photo, puis réessayez.",
       NO_SIGNATURE_INK:
         "Aucune encre de signature n'a été trouvée à ce seuil. Augmentez le seuil ou importez un scan plus sombre.",
       OIDC_DISCOVERY_FAILED: "Le fournisseur d'authentification unique est injoignable.",
@@ -7023,6 +7081,7 @@ export const fr: TranslationKeys = {
     aiStatusQueued: "Fonctionnalité AI en attente d'installation",
     aiStatusInstalling: "Installation de la fonctionnalité AI",
     needsAdmin: "Admin requis",
+    insufficientMemory: "Nécessite ~{requiredGb} Go de RAM (hôte : {limitGb} Go)",
   },
   appLayout: {
     mobileNavTools: "Outils",

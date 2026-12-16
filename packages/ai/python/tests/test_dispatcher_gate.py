@@ -338,12 +338,27 @@ def test_main_starts_the_idle_reaper(monkeypatch):
     import gpu
     import session_cache
 
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
     monkeypatch.setattr(gpu, "gpu_available", lambda: False)
     started = []
     monkeypatch.setattr(session_cache, "start_idle_reaper", lambda: started.append(True))
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     dispatcher.main()
     assert started == [True]
+
+
+def test_main_marks_the_process_as_the_dispatcher(monkeypatch):
+    import io
+    import gpu
+    import session_cache
+
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
+    monkeypatch.setattr(gpu, "gpu_available", lambda: False)
+    monkeypatch.setattr(gpu, "gpu_frameworks_available", lambda: {})
+    monkeypatch.setattr(session_cache, "start_idle_reaper", lambda: None)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    dispatcher.main()
+    assert os.environ.get(session_cache.DISPATCHER_ENV) == "1"
 
 
 

@@ -25,6 +25,8 @@ def fresh_cache(monkeypatch):
     session_cache._entries.clear()
     session_cache._used_this_request.clear()
     session_cache._busy = False
+    monkeypatch.setattr(session_cache, "_auto_budget_cache", None)
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
     monkeypatch.setenv("AI_SESSION_CACHE_BYTES", str(100 * MB))
     monkeypatch.delenv("AI_SESSION_IDLE_TIMEOUT", raising=False)
     yield
@@ -105,14 +107,33 @@ def test_evict_all_reports_whether_it_freed_anything():
     assert session_cache.evict_all("full") is True
 
 
-def test_a_failed_vram_probe_is_not_remembered(monkeypatch):
-    monkeypatch.setattr(session_cache, "_auto_budget_cache", None)
+def test_no_gpu_probe_result_is_memoized(monkeypatch):
+    monkeypatch.setenv(session_cache.DISPATCHER_ENV, "1")
     monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
-    answers = iter([0, 10_000 * MB, 99_999 * MB])
-    monkeypatch.setattr(session_cache, "_total_vram_bytes", lambda: next(answers))
+    calls = []
+    monkeypatch.setattr(session_cache, "_total_vram_bytes", lambda: calls.append(1) or 0)
     assert session_cache._auto_budget() == 0
-    assert session_cache._auto_budget() == 4_000 * MB
-    assert session_cache._auto_budget() == 4_000 * MB
+    assert session_cache._auto_budget() == 0
+    assert len(calls) == 1
+
+
+def test_per_request_process_skips_the_vram_probe(monkeypatch):
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
+    monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
+    monkeypatch.delenv("AI_SESSION_CACHE_BYTES")
+    calls = []
+    monkeypatch.setattr(session_cache, "_total_vram_bytes", lambda: calls.append(1) or 10_000 * MB)
+    assert session_cache._auto_budget() == 0
+    assert session_cache.budget_bytes(CUDA) == 0
+    assert calls == []
+
+
+def test_per_request_process_still_honors_explicit_budget(monkeypatch):
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
+    calls = []
+    monkeypatch.setattr(session_cache, "_total_vram_bytes", lambda: calls.append(1) or 10_000 * MB)
+    assert session_cache.budget_bytes(CUDA) == 100 * MB
+    assert calls == []
 
 
 def test_unpinned_gpu_uses_the_smallest_card(monkeypatch):
@@ -141,6 +162,7 @@ def test_no_gpu_and_no_env_budget_means_no_caching(monkeypatch):
 
 
 def test_forced_cpu_override_zeroes_the_auto_budget(monkeypatch):
+    monkeypatch.setenv(session_cache.DISPATCHER_ENV, "1")
     monkeypatch.setenv("SNAPOTTER_GPU", "0")
     assert session_cache._auto_budget() == 0
 
@@ -323,6 +345,7 @@ def test_missing_nvidia_smi_means_no_vram(monkeypatch):
 
 def test_auto_budget_is_forty_percent_of_vram_and_memoized(monkeypatch):
     calls = []
+    monkeypatch.setenv(session_cache.DISPATCHER_ENV, "1")
     monkeypatch.setattr(session_cache, "_auto_budget_cache", None)
     monkeypatch.setattr(
         session_cache, "_total_vram_bytes", lambda: calls.append(1) or 10_000 * MB

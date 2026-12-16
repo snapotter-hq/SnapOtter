@@ -46,8 +46,6 @@ describe("ai_bundle_action telemetry docs", () => {
   });
 
   it("TELEMETRY.md lists every allow-listed property, action and error_kind", () => {
-    // TELEMETRY.md is stripped from the shipped container image (.dockerignore).
-    if (existsSync("/.dockerenv")) return;
     const row = readFileSync(path.join(ROOT, "TELEMETRY.md"), "utf8")
       .split("\n")
       .find((l) => l.startsWith("| `ai_bundle_action` |"));

@@ -6,8 +6,8 @@
  * `auth.mfaEnrollmentHeading` shipped in English in all 20 non-en locales,
  * and short labels such as `a11y.comparisonScroller` and
  * `tools.multi-tool-pdf.name` stayed English because the old length cutoff
- * skipped them. A separate check below keeps `categories.video-edit` from
- * reusing the modality word instead of "Edit".
+ * skipped them. A separate check below keeps the video, audio and document
+ * category labels from collapsing onto the same word (#6066).
  *
  * Longer human sentences are checked everywhere (MIN_LENGTH). Short values
  * are checked only in namespaces that hold user-facing labels, so technical
@@ -123,13 +123,29 @@ function getStringLeaves(obj: Record<string, unknown>, prefix = ""): [string, st
 describe("i18n untranslated values", () => {
   const enLeaves = new Map(getStringLeaves(en as unknown as Record<string, unknown>));
 
-  it("uses the same word for the video and audio edit categories", async () => {
-    for (const locale of SUPPORTED_LOCALES.filter((l) => l.code !== "en")) {
+  // #6066: the Video and Audio tabs both headed groups "Edit", "Convert",
+  // "Effects & Compose" and "Metadata", and the PDF tab reused "Convert". A
+  // heading has to mean one thing across tabs, so each modality names itself.
+  // #6242: "optimization" (Image) and "pdf-optimize" (PDF) also collapsed onto
+  // the same label in nine locales.
+  it("keeps video, audio, image and document category labels distinct in every locale", async () => {
+    const groups = [
+      ["video-edit", "audio-edit"],
+      ["video-effects", "audio-effects"],
+      ["video-metadata", "audio-metadata"],
+      ["video-convert", "audio-convert", "doc-convert"],
+      ["optimization", "pdf-optimize"],
+    ] as const;
+
+    for (const locale of SUPPORTED_LOCALES) {
       const translations = await loadTranslations(locale.code);
-      expect(
-        translations.categories["video-edit"],
-        `locale "${locale.code}" labels video-edit differently from audio-edit`,
-      ).toBe(translations.categories["audio-edit"]);
+      for (const ids of groups) {
+        const labels = ids.map((id) => translations.categories[id]);
+        expect(
+          new Set(labels).size,
+          `locale "${locale.code}" repeats a category label across ${ids.join(", ")}: ${labels.join(" / ")}`,
+        ).toBe(ids.length);
+      }
     }
   });
 
