@@ -253,7 +253,7 @@ describe("WebDAV browse and download", () => {
     "Photos/otter.png%00.txt",
   ])("rejects the traversal attempt %j with 400 before reaching the server", async (bad) => {
     const res = await get(
-      `/api/v1/remote-sources/webdav/download?path=${encodeURIComponent(bad).replace("%2500", "%00")}`,
+      `/api/v1/remote-sources/webdav/download?path=${encodeURIComponent(bad).split("%2500").join("%00")}`,
     );
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe("INVALID_REMOTE_PATH");

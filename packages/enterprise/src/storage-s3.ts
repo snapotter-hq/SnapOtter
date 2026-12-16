@@ -620,6 +620,14 @@ export interface S3SourceBrowser {
   destroy(): void;
 }
 
+function trimSlashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "/") start++;
+  while (end > start && value[end - 1] === "/") end--;
+  return value.slice(start, end);
+}
+
 /**
  * Isolated read-only S3 browser for remote tool inputs (#170). Holds its own
  * S3Client so an instance running STORAGE_MODE=s3 on one bucket can expose a
@@ -629,12 +637,12 @@ export interface S3SourceBrowser {
 export function createS3SourceBrowser(opts: S3Config): S3SourceBrowser {
   const sourceClient = buildS3Client(opts);
   const socketTimeout = opts.socketTimeout ?? S3_SOCKET_TIMEOUT_MS;
-  const cleanPrefix = opts.prefix.trim().replace(/^\/+|\/+$/g, "");
+  const cleanPrefix = trimSlashes(opts.prefix.trim());
   const baseDir = cleanPrefix ? `${cleanPrefix}/` : "";
 
   return {
     async browse(subPath, browseOpts = {}) {
-      const cleanSubPath = subPath.replace(/^\/+|\/+$/g, "");
+      const cleanSubPath = trimSlashes(subPath);
       const targetPrefix = cleanSubPath ? `${baseDir}${cleanSubPath}/` : baseDir;
       const maxKeys = Math.max(1, Math.min(500, browseOpts.limit ?? 200));
       const command = new ListObjectsV2Command({
@@ -691,7 +699,7 @@ export function createS3SourceBrowser(opts: S3Config): S3SourceBrowser {
     },
 
     async openDownload(filePath, downloadOpts = {}) {
-      const cleanFile = filePath.replace(/^\/+|\/+$/g, "");
+      const cleanFile = trimSlashes(filePath);
       const fullKey = `${baseDir}${cleanFile}`;
       const command = new GetObjectCommand({
         Bucket: opts.bucket,
