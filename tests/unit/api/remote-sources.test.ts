@@ -293,6 +293,36 @@ describe("WebDAV HTTP browse and download client", () => {
       },
     );
   });
+
+  it("lets a download keep streaming past the connect timeout once headers arrive", async () => {
+    await withHttpServer(
+      (_req, res) => {
+        res.writeHead(200, { "Content-Type": "application/octet-stream" });
+        res.write(Buffer.alloc(100, 0x61));
+        const later = setTimeout(() => res.end(Buffer.alloc(100, 0x62)), 300);
+        res.on("close", () => clearTimeout(later));
+      },
+      async (origin) => {
+        const cfg = { baseUrl: `${origin}/dav`, username: "", password: "" };
+        const download = await openWebDavDownload(cfg, "slow.bin", { connectTimeoutMs: 100 });
+        const chunks: Buffer[] = [];
+        for await (const chunk of download.stream) chunks.push(Buffer.from(chunk));
+        expect(Buffer.concat(chunks).length).toBe(200);
+      },
+    );
+  });
+
+  it("still times out when the server never sends headers", async () => {
+    await withHttpServer(
+      () => {},
+      async (origin) => {
+        const cfg = { baseUrl: `${origin}/dav`, username: "", password: "" };
+        await expect(
+          openWebDavDownload(cfg, "hang.bin", { connectTimeoutMs: 100 }),
+        ).rejects.toMatchObject({ statusCode: 504, code: "REMOTE_UPSTREAM_TIMEOUT" });
+      },
+    );
+  });
 });
 
 describe("enterprise createS3SourceBrowser isolation", () => {

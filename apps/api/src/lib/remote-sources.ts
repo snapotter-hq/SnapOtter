@@ -628,15 +628,28 @@ export function createByteLimitStream(source: Readable, maxBytes: number): Reada
 export async function openWebDavDownload(
   cfg: WebDavSourceConfig,
   rawFilePath: string,
-  opts: { maxBytes?: number; signal?: AbortSignal } = {},
+  opts: { maxBytes?: number; signal?: AbortSignal; connectTimeoutMs?: number } = {},
 ): Promise<RemoteDownloadStream> {
   const { path: cleanPath } = normalizeRemoteFilePath(rawFilePath);
   const { targetUrl, origin, basePathname } = buildWebDavTargetUrl(cfg.baseUrl, cleanPath, false);
-  const response = await fetchWebDav(targetUrl, origin, basePathname, {
-    method: "GET",
-    headers: buildWebDavHeaders(cfg, {}),
-    signal: composeSignal(WEBDAV_DOWNLOAD_CONNECT_TIMEOUT_MS, opts.signal),
-  });
+  // The timeout only covers reaching the server and getting headers back. An
+  // AbortSignal.timeout would also abort the body, cutting off any large file
+  // that takes longer than the timeout to stream.
+  const connect = new AbortController();
+  const timer = setTimeout(
+    () => connect.abort(new DOMException("Remote storage timed out", "TimeoutError")),
+    opts.connectTimeoutMs ?? WEBDAV_DOWNLOAD_CONNECT_TIMEOUT_MS,
+  );
+  let response: Response;
+  try {
+    response = await fetchWebDav(targetUrl, origin, basePathname, {
+      method: "GET",
+      headers: buildWebDavHeaders(cfg, {}),
+      signal: opts.signal ? AbortSignal.any([opts.signal, connect.signal]) : connect.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (response.status === 404) {
     void response.body?.cancel().catch(() => {});
