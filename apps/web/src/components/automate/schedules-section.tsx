@@ -1,10 +1,12 @@
 import { CalendarClock, Loader2, Pause, Pencil, Play, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { apiDelete, apiErrorMessage, apiGet, apiPatch, apiPost } from "@/lib/api";
+import { apiDelete, apiErrorMessage, apiGet, apiPatch, apiPost, formatHeaders } from "@/lib/api";
+import { appUrl } from "@/lib/app-url";
 import { format } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { type SavedPipeline, usePipelineStore } from "@/stores/pipeline-store";
@@ -107,30 +109,64 @@ function formFor(s: Schedule): FormState {
   };
 }
 
-/** The row in the left pane that opens the schedules dialog. */
+/**
+ * The row in the left pane that opens the schedules dialog.
+ *
+ * It only appears once there is something to show: the server has watch
+ * folders on, or this user already has schedules. On a server with the feature
+ * off the page looks exactly as it did before, and an administrator who wants
+ * the setup hint opens `/automate?schedules=open`.
+ */
 export function SchedulesSection() {
   const { t } = useTranslation();
   const { hasPermission } = useAuth();
-  const [open, setOpen] = useState(false);
+  const { search } = useLocation();
+  const [open, setOpen] = useState(() => new URLSearchParams(search).get("schedules") === "open");
+  const [visible, setVisible] = useState(false);
 
   const allowed =
     hasPermission("tools:use") &&
     (hasPermission("pipelines:own") || hasPermission("pipelines:all"));
+
+  useEffect(() => {
+    if (!allowed) return;
+    const ac = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(appUrl("/api/v1/schedules"), {
+          headers: formatHeaders(),
+          signal: ac.signal,
+        });
+        if (!res.ok) return;
+        const body = (await res.json()) as Partial<ScheduleList> | null;
+        if (ac.signal.aborted) return;
+        setVisible(body?.watchFoldersEnabled === true || (body?.schedules?.length ?? 0) > 0);
+      } catch {
+        // Offline or not allowed: the row simply stays hidden.
+      }
+    })();
+    return () => ac.abort();
+  }, [allowed]);
+
   if (!allowed) return null;
 
   return (
-    <div className="px-3 py-2 border-t border-border shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        data-testid="schedules-open"
-        className="w-full flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider hover:text-primary-ink transition-colors"
-      >
-        <CalendarClock className="h-3.5 w-3.5" />
-        {t.schedules.title}
-      </button>
+    <>
+      {visible && (
+        <div className="px-3 py-2 border-t border-border shrink-0">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            data-testid="schedules-open"
+            className="w-full flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider hover:text-primary-ink transition-colors"
+          >
+            <CalendarClock className="h-3.5 w-3.5" />
+            {t.schedules.title}
+          </button>
+        </div>
+      )}
       {open && <SchedulesDialog onClose={() => setOpen(false)} />}
-    </div>
+    </>
   );
 }
 

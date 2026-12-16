@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
@@ -54,20 +55,30 @@ function schedule(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const fetchMock = vi.fn();
+
+/** Requests the section itself made; the i18n provider fetches its own. */
+const scheduleFetches = () =>
+  fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/v1/schedules"));
+
 function listing(schedules: unknown[], watchFoldersEnabled = true) {
-  api.apiGet.mockResolvedValue({ watchFoldersEnabled, schedules });
+  const body = { watchFoldersEnabled, schedules };
+  api.apiGet.mockResolvedValue(body);
+  fetchMock.mockResolvedValue({ ok: true, json: async () => body });
 }
 
-function renderSection() {
+function renderSection(entry = "/automate") {
   return render(
     <I18nProvider>
-      <SchedulesSection />
+      <MemoryRouter initialEntries={[entry]}>
+        <SchedulesSection />
+      </MemoryRouter>
     </I18nProvider>,
   );
 }
 
 async function openDialog() {
-  fireEvent.click(screen.getByTestId("schedules-open"));
+  fireEvent.click(await screen.findByTestId("schedules-open"));
   return screen.findByTestId("schedules-dialog");
 }
 
@@ -80,10 +91,13 @@ beforeEach(() => {
     ],
   });
   for (const fn of Object.values(api)) fn.mockReset();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe("schedules section on /automate (#180)", () => {
@@ -94,16 +108,46 @@ describe("schedules section on /automate (#180)", () => {
     auth.permissions = permissions;
     renderSection();
     expect(screen.queryByTestId("schedules-open")).toBeNull();
+    expect(scheduleFetches()).toHaveLength(0);
   });
 
-  it("does not call the API until the dialog is opened", () => {
+  it("shows the row only after the server says watch folders are on, and loads the list only when opened", async () => {
+    listing([], true);
     renderSection();
-    expect(screen.getByTestId("schedules-open")).toBeInTheDocument();
+    expect(await screen.findByTestId("schedules-open")).toBeInTheDocument();
     expect(api.apiGet).not.toHaveBeenCalled();
   });
 
-  it("shows the root hint to an admin and hides creation when watch folders are off", async () => {
+  it("leaves the page as it was when watch folders are off and nothing is scheduled", async () => {
     listing([], false);
+    renderSection();
+    await waitFor(() => expect(scheduleFetches()).toHaveLength(1));
+    expect(screen.queryByTestId("schedules-open")).toBeNull();
+  });
+
+  it("stays hidden when the availability request fails", async () => {
+    fetchMock.mockRejectedValue(new TypeError("offline"));
+    renderSection();
+    await waitFor(() => expect(scheduleFetches()).toHaveLength(1));
+    expect(screen.queryByTestId("schedules-open")).toBeNull();
+  });
+
+  it("keeps the row for existing schedules after the root is unset", async () => {
+    listing([schedule()], false);
+    renderSection();
+    expect(await screen.findByTestId("schedules-open")).toBeInTheDocument();
+  });
+
+  it("opens straight to the setup hint from ?schedules=open even with the row hidden", async () => {
+    listing([], false);
+    renderSection("/automate?schedules=open");
+    expect(await screen.findByTestId("schedules-dialog")).toBeInTheDocument();
+    expect(await screen.findByTestId("schedules-disabled-hint")).toHaveTextContent(t.disabledAdmin);
+    expect(screen.queryByTestId("schedules-open")).toBeNull();
+  });
+
+  it("shows the root hint to an admin and hides creation when watch folders are off", async () => {
+    listing([schedule()], false);
     renderSection();
     await openDialog();
     expect(await screen.findByTestId("schedules-disabled-hint")).toHaveTextContent(t.disabledAdmin);
@@ -112,7 +156,7 @@ describe("schedules section on /automate (#180)", () => {
 
   it("tells a non-admin to ask an administrator instead", async () => {
     auth.role = "user";
-    listing([], false);
+    listing([schedule()], false);
     renderSection();
     await openDialog();
     expect(await screen.findByTestId("schedules-disabled-hint")).toHaveTextContent(t.disabledUser);
