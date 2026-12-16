@@ -32,7 +32,8 @@ function hasControlChars(value: string): boolean {
  * segments, and hidden dot-segments (such as `.processed` or `.git`).
  */
 export function normalizeWatchSubpath(raw: string, fieldLabel = "folder"): string {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  let trimmed = raw.trim();
+  while (trimmed.endsWith("/")) trimmed = trimmed.slice(0, -1);
   if (!trimmed) {
     throw watchError(`${fieldLabel} is required`, "INVALID_WATCH_FOLDER");
   }
@@ -144,7 +145,13 @@ async function resolveContainedSubdir(
   create: boolean,
 ): Promise<string> {
   let current = rootReal;
-  for (const segment of normalizedSubpath.split("/")) {
+  for (const rawSegment of normalizedSubpath.split("/")) {
+    // normalizeWatchSubpath already refused separators and dots; basename keeps
+    // the join below to a single path component whatever reaches it.
+    const segment = basename(rawSegment);
+    if (segment !== rawSegment || !segment || segment === "." || segment === "..") {
+      throw watchError(`${fieldLabel} is not a clean relative folder`, "INVALID_WATCH_FOLDER");
+    }
     const nextPath = join(current, segment);
     const st = await lstat(nextPath).catch((err: NodeJS.ErrnoException) => {
       if (err.code === "ENOENT") return null;
