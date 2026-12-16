@@ -127,6 +127,8 @@
 /tools/border /tools/image/border/ 301
 /tools/beautify/ /tools/image/beautify/ 301
 /tools/beautify /tools/image/beautify/ 301
+/tools/mockup-generator/ /tools/image/mockup-generator/ 301
+/tools/mockup-generator /tools/image/mockup-generator/ 301
 /tools/circle-crop/ /tools/image/circle-crop/ 301
 /tools/circle-crop /tools/image/circle-crop/ 301
 /tools/rounded-crop/ /tools/image/rounded-crop/ 301

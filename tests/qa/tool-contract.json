@@ -7490,6 +7490,199 @@
     ]
   },
   {
+    "id": "mockup-generator",
+    "name": "Mockup Generator",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
+    "maxInputs": 2,
+    "axes": [
+      {
+        "key": "template",
+        "values": [
+          "iphone",
+          "iphone-dark",
+          "ipad",
+          "ipad-dark",
+          "macbook",
+          "macbook-dark",
+          "phone-tilted",
+          "monitor",
+          "poster-frame",
+          "poster-angled",
+          "mug",
+          "tshirt",
+          "custom",
+          null
+        ]
+      },
+      {
+        "key": "fit",
+        "values": ["cover", "contain", "stretch", null]
+      },
+      {
+        "key": "backgroundType",
+        "values": ["transparent", "solid", "linear-gradient", "radial-gradient", null]
+      },
+      {
+        "key": "gradientAngle",
+        "values": [0, 180, 360, null]
+      },
+      {
+        "key": "padding",
+        "values": [0, 128, 256, null]
+      },
+      {
+        "key": "shadowPreset",
+        "values": ["none", "subtle", "medium", "dramatic", null]
+      },
+      {
+        "key": "outputFormat",
+        "values": ["png", "jpeg", "webp", null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "template",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "template",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "fit",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "fit",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "backgroundType",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "backgroundType",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "gradientAngle",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "gradientAngle",
+        "value": 361,
+        "why": "above declared max"
+      },
+      {
+        "key": "gradientAngle",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "padding",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "padding",
+        "value": 257,
+        "why": "above declared max"
+      },
+      {
+        "key": "padding",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "shadowPreset",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "shadowPreset",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "circle-crop",
     "name": "Circle Crop",
     "modality": "image",

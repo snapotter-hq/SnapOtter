@@ -2453,6 +2453,63 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     },
     include422: false,
   },
+  "mockup-generator": {
+    summary: "Mockup generator",
+    description:
+      'Place a design onto a product template with a perspective warp. Built-in\ntemplates (phones, tablets, laptops, a monitor, posters, a mug, a t-shirt)\ntake one design image. With `template: "custom"` send two images, the design\nfirst and your own template image second, and give the four corners of the\nprint area. Returns the composited image plus the output size and where the\ndesign\'s corners landed.\n',
+    fileDescription: "The design image, plus a template image as the second file in custom mode",
+    settingsDescription:
+      'JSON string with options:\n- `template` (string, default "iphone") - A built-in template id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) or "custom"\n- `customCorners` (array of 4 `{x, y}` objects, each 0-1) - Print area corners as fractions of the template image, clockwise from the top-left. Custom mode only\n- `fit` (string, default "cover") - How the design fills the print area: cover, contain, or stretch\n- `backgroundType` (string, default "transparent") - One of: transparent, solid, linear-gradient, radial-gradient\n- `backgroundColor` (string, default "#f3f4f6") - Hex color for the solid background\n- `gradientStops` (array) - Two or more `{color, position}` stops for gradient backgrounds\n- `gradientAngle` (number 0-360, default 135) - Angle of the linear gradient\n- `padding` (integer 0-256, default 0) - Space around the mockup in pixels\n- `shadowPreset` (string, default "none") - One of: none, subtle, medium, dramatic\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp\n',
+    requestExample: {
+      file: ["design.png"],
+      settings: '{"template":"phone-tilted"}',
+    },
+    response200: {
+      description: "Mockup image with output size and design corner positions",
+      content: {
+        "application/json": {
+          schema: {
+            allOf: [
+              {
+                $ref: "#/components/schemas/ToolResponse",
+              },
+              {
+                type: "object",
+                properties: {
+                  template: {
+                    type: "string",
+                  },
+                  width: {
+                    type: "integer",
+                  },
+                  height: {
+                    type: "integer",
+                  },
+                  designCorners: {
+                    type: "array",
+                    description:
+                      "Output pixel position of the design's corners: top-left, top-right, bottom-right, bottom-left",
+                    items: {
+                      type: "object",
+                      properties: {
+                        x: {
+                          type: "number",
+                        },
+                        y: {
+                          type: "number",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+    include422: false,
+  },
   "sprite-sheet": {
     summary: "Sprite sheet",
     description:

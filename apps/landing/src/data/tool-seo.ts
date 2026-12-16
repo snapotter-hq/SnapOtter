@@ -6379,6 +6379,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "mockup-generator": {
+    searchTitle: "Product Mockup Generator With Perspective",
+    longDescription:
+      "Place a design onto a phone, tablet, laptop, monitor, framed poster, mug, or t-shirt template with a true perspective warp. Or upload your own template image and mark where the design goes. Compositing runs on your self-hosted server, so your artwork never leaves it.",
+    useCases: [
+      "Showing a logo or poster design on a mug and t-shirt before ordering prints",
+      "Dropping an app screenshot onto an angled phone for a launch post",
+      "Previewing artwork on a framed wall poster for a client proposal",
+      "Fitting a design onto your own product photo by giving the four corners of the print area",
+    ],
+    features: [
+      "Twelve built-in templates drawn in-repo, with no stock photo licences",
+      "Perspective warp onto the template's screen or print area",
+      "Custom mode with your own template image and four corner points",
+      "Optional shadow, gradient or solid background, and padding",
+      "PNG, JPEG, or WebP output",
+    ],
+    faqs: [
+      {
+        q: "Can I use my own product photo as the template?",
+        a: "Yes. Choose custom mode, add your photo as the second file, and enter the four corners of the print area as percentages, clockwise from the top left. The design is warped onto that shape.",
+      },
+      {
+        q: "Does the design wrap around a mug?",
+        a: "Not yet. The mug and t-shirt templates place the design on a flat print area with a little shading. A true cylindrical wrap is not part of this first version.",
+      },
+      {
+        q: "How is this different from Beautify Screenshot?",
+        a: "Beautify puts a flat screenshot in a device frame. The mockup generator warps a design into a tilted or angled print area, and it also covers posters, mugs, and apparel.",
+      },
+    ],
+  },
   "sprite-sheet": {
     searchTitle: "Combine Images Into Sprite Sheet Grid",
     longDescription:

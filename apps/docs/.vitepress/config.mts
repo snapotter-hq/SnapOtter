@@ -505,6 +505,7 @@ function buildBaseTheme() {
                   { text: "Split Image", link: "/tools/image/split" },
                   { text: "Border & Frame", link: "/tools/image/border" },
                   { text: "Beautify Screenshot", link: "/tools/image/beautify" },
+                  { text: "Mockup Generator", link: "/tools/image/mockup-generator" },
                   { text: "Circle Crop", link: "/tools/image/circle-crop" },
                   { text: "Image Pad", link: "/tools/image/image-pad" },
                   { text: "Sprite Sheet", link: "/tools/image/sprite-sheet" },

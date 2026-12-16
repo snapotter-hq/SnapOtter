@@ -13,7 +13,7 @@ interface DeviceFrameData {
 
 const frameCache = new Map<string, DeviceFrameData>();
 
-function loadDeviceFrame(frameId: string): DeviceFrameData {
+export function loadDeviceFrame(frameId: string): DeviceFrameData {
   const cached = frameCache.get(frameId);
   if (cached) return cached;
 

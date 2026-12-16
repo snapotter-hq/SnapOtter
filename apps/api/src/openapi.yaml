@@ -1754,6 +1754,97 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Mockup generator
+      description: |
+        Place a design onto a product template with a perspective warp. Built-in
+        templates (phones, tablets, laptops, a monitor, posters, a mug, a t-shirt)
+        take one design image. With `template: "custom"` send two images, the design
+        first and your own template image second, and give the four corners of the
+        print area. Returns the composited image plus the output size and where the
+        design's corners landed.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: The design image, plus a template image as the second file in custom mode
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `template` (string, default "iphone") - A built-in template id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) or "custom"
+                    - `customCorners` (array of 4 `{x, y}` objects, each 0-1) - Print area corners as fractions of the template image, clockwise from the top-left. Custom mode only
+                    - `fit` (string, default "cover") - How the design fills the print area: cover, contain, or stretch
+                    - `backgroundType` (string, default "transparent") - One of: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, default "#f3f4f6") - Hex color for the solid background
+                    - `gradientStops` (array) - Two or more `{color, position}` stops for gradient backgrounds
+                    - `gradientAngle` (number 0-360, default 135) - Angle of the linear gradient
+                    - `padding` (integer 0-256, default 0) - Space around the mockup in pixels
+                    - `shadowPreset` (string, default "none") - One of: none, subtle, medium, dramatic
+                    - `outputFormat` (string, default "png") - One of: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Mockup image with output size and design corner positions
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Output pixel position of the design''s corners: top-left, top-right, bottom-right, bottom-left'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
