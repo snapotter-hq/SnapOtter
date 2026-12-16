@@ -3,6 +3,7 @@ import {
   type AppVersionMask,
   expect,
   expectNoPinnedSection,
+  getTestImagePath,
   hideJobsTrayBadge,
   hideServerRecentTools,
   maskAppVersion,
@@ -260,11 +261,14 @@ test.describe("Visual Desktop (1280x720)", () => {
     await takeThemedScreenshots(page, "home-empty");
   });
 
-  // ---- Home page (catalog loaded) ----
+  // ---- Home page (dropzone with a file selected) ----
   test("home page with file uploaded - light and dark", async ({ loggedInPage: page }) => {
-    // 2.0 home is a tool catalog with no dropzone or "Quick Actions" panel.
-    // Capture the loaded catalog state.
+    // The start-from-a-file dropzone above the catalog shows the selected file
+    // and its suggested tool actions (#5432).
     await expect(page.locator("[data-search-input]")).toBeVisible();
+    await page.getByTestId("home-dropzone-input").setInputFiles(getTestImagePath());
+    await expect(page.getByTestId("home-file-suggestions")).toBeVisible();
+    await expect(page.getByTestId("home-suggestion-compress")).toBeVisible();
     await page.waitForTimeout(500);
     await expectNoPinnedSection(page);
 
