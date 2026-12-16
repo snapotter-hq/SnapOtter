@@ -7021,7 +7021,6 @@ export const sv: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Verktyg",
     mobileNavAutomate: "Automatisera",
-    mobileNavEditor: "Redigerare",
     mobileNavFiles: "Filer",
     mobileNavSettings: "Inställningar",
     topNav: {

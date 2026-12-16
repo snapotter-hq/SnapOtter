@@ -7028,7 +7028,6 @@ export const tr: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Araçlar",
     mobileNavAutomate: "Otomatik",
-    mobileNavEditor: "Düzenle",
     mobileNavFiles: "Dosyalar",
     mobileNavSettings: "Ayarlar",
     topNav: {

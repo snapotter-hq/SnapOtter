@@ -7052,7 +7052,6 @@ export const ptBR: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Ferramentas",
     mobileNavAutomate: "Automatizar",
-    mobileNavEditor: "Editor",
     mobileNavFiles: "Arquivos",
     mobileNavSettings: "Configurações",
     topNav: {

@@ -7033,7 +7033,6 @@ export const ar: TranslationKeys = {
   appLayout: {
     mobileNavTools: "الأدوات",
     mobileNavAutomate: "أتمتة",
-    mobileNavEditor: "المحرر",
     mobileNavFiles: "الملفات",
     mobileNavSettings: "الإعدادات",
     topNav: {

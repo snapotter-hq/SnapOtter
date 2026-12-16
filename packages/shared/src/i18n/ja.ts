@@ -6977,7 +6977,6 @@ export const ja: TranslationKeys = {
   appLayout: {
     mobileNavTools: "ツール",
     mobileNavAutomate: "自動化",
-    mobileNavEditor: "エディター",
     mobileNavFiles: "ファイル",
     mobileNavSettings: "設定",
     topNav: {

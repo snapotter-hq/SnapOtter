@@ -6990,7 +6990,6 @@ export const vi: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Công cụ",
     mobileNavAutomate: "Tự động hóa",
-    mobileNavEditor: "Chỉnh sửa",
     mobileNavFiles: "Tệp",
     mobileNavSettings: "Cài đặt",
     topNav: {

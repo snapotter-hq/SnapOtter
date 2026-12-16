@@ -7086,7 +7086,6 @@ export const fr: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Outils",
     mobileNavAutomate: "Automatiser",
-    mobileNavEditor: "Éditeur",
     mobileNavFiles: "Fichiers",
     mobileNavSettings: "Paramètres",
     topNav: {

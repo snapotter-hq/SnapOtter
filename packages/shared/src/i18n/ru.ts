@@ -7091,7 +7091,6 @@ export const ru: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Инструменты",
     mobileNavAutomate: "Автоматизация",
-    mobileNavEditor: "Редактор",
     mobileNavFiles: "Файлы",
     mobileNavSettings: "Настройки",
     topNav: {

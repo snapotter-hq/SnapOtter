@@ -7087,7 +7087,6 @@ export const uk: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Інструменти",
     mobileNavAutomate: "Автоматизація",
-    mobileNavEditor: "Редактор",
     mobileNavFiles: "Файли",
     mobileNavSettings: "Налаштування",
     topNav: {

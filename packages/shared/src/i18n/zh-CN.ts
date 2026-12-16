@@ -6559,7 +6559,6 @@ export const zhCN: TranslationKeys = {
   appLayout: {
     mobileNavTools: "工具",
     mobileNavAutomate: "自动化",
-    mobileNavEditor: "编辑器",
     mobileNavFiles: "文件",
     mobileNavSettings: "设置",
     topNav: {

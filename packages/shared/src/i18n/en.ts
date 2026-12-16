@@ -6926,7 +6926,6 @@ export const en = {
   appLayout: {
     mobileNavTools: "Tools",
     mobileNavAutomate: "Automate",
-    mobileNavEditor: "Editor",
     mobileNavFiles: "Files",
     mobileNavSettings: "Settings",
     topNav: {

@@ -7064,7 +7064,6 @@ export const nl: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Tools",
     mobileNavAutomate: "Automatiseren",
-    mobileNavEditor: "Editor",
     mobileNavFiles: "Bestanden",
     mobileNavSettings: "Instellingen",
     topNav: {

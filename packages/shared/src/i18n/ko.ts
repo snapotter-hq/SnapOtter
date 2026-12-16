@@ -6916,7 +6916,6 @@ export const ko: TranslationKeys = {
   appLayout: {
     mobileNavTools: "도구",
     mobileNavAutomate: "자동화",
-    mobileNavEditor: "에디터",
     mobileNavFiles: "파일",
     mobileNavSettings: "설정",
     topNav: {
