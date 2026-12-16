@@ -235,6 +235,39 @@ describe("Mockup generator", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("rejects counter-clockwise corners instead of rendering a mirror image", async () => {
+    const png = await solid(80, 80, "#00ff00");
+    const res = await run(
+      [
+        { filename: "a.png", content: png },
+        { filename: "t.png", content: png },
+      ],
+      {
+        template: "custom",
+        customCorners: [
+          { x: 0.1, y: 0.1 },
+          { x: 0.1, y: 0.9 },
+          { x: 0.9, y: 0.9 },
+          { x: 0.9, y: 0.1 },
+        ],
+      },
+    );
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("answers a corrupt template image with a client error, not a 500", async () => {
+    const good = await solid(120, 120, "#0000ff");
+    const truncated = good.subarray(0, Math.floor(good.length / 2));
+    const res = await run(
+      [
+        { filename: "a.png", content: await solid(50, 50, "#00ff00") },
+        { filename: "t.png", content: truncated },
+      ],
+      { template: "custom" },
+    );
+    expect(res.statusCode).toBeLessThan(500);
+  });
+
   it("rejects an unknown template and out-of-range corners", async () => {
     const png = await solid(50, 50, "#00ff00");
     const unknown = await run([{ filename: "a.png", content: png }], { template: "nope" });

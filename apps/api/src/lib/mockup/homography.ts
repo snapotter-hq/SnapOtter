@@ -173,7 +173,8 @@ export function warpToQuad(
           const w = inverse[6] * dx + inverse[7] * dy + 1;
           const u = (inverse[0] * dx + inverse[1] * dy + inverse[2]) / w;
           const v = (inverse[3] * dx + inverse[4] * dy + inverse[5]) / w;
-          if (!(u >= 0 && u <= sw && v >= 0 && v <= sh)) continue;
+          // Beyond the horizon line w flips sign and the map folds back into the source.
+          if (!(w > 0) || !(u >= 0 && u <= sw && v >= 0 && v <= sh)) continue;
 
           const fx = Math.min(Math.max(u - 0.5, 0), sw - 1);
           const fy = Math.min(Math.max(v - 0.5, 0), sh - 1);

@@ -1,3 +1,4 @@
+import { ToolInputError } from "@snapotter/shared";
 import sharp, { type OverlayOptions } from "sharp";
 import { generateBackground } from "../beautify/backgrounds.js";
 import { loadDeviceFrame } from "../beautify/frames.js";
@@ -51,6 +52,14 @@ export interface MockupRender {
   designCorners: Quad;
 }
 
+/** Which input a decode failure came from, so the route can probe the right file. */
+export class MockupTemplateDecodeError extends Error {
+  constructor(readonly cause: unknown) {
+    super("Template image could not be decoded");
+    this.name = "MockupTemplateDecodeError";
+  }
+}
+
 /** Thrown for a quad or template the caller supplied that cannot carry a design. */
 export class MockupQuadError extends Error {
   constructor(message: string) {
@@ -88,7 +97,7 @@ export function assertMockupFits(
 
 function customQuad(corners: Quad, width: number, height: number): Quad {
   const px = corners.map((p) => ({ x: p.x * width, y: p.y * height })) as unknown as Quad;
-  if (!isConvexQuad(px) || Math.abs(quadArea(px)) < MIN_QUAD_AREA) {
+  if (!isConvexQuad(px) || quadArea(px) < MIN_QUAD_AREA) {
     throw new MockupQuadError(
       "The four corners must form a convex shape, in order: top-left, top-right, bottom-right, bottom-left",
     );
@@ -125,20 +134,35 @@ async function frameWithScreenCut(frameId: string): Promise<Buffer> {
   return cut;
 }
 
-async function resolveCanvas(source: MockupSource): Promise<Canvas> {
+async function resolveCanvas(
+  source: MockupSource,
+  padding: number,
+  shadow: MockupShadow,
+): Promise<Canvas> {
   if (source.kind === "custom") {
-    const { data, info } = await sharp(source.image)
-      .rotate()
-      .ensureAlpha()
-      .png()
-      .toBuffer({ resolveWithObject: true });
-    return {
-      width: info.width,
-      height: info.height,
-      quad: customQuad(source.corners, info.width, info.height),
-      under: data,
-      over: null,
-    };
+    try {
+      // Refuse an oversized template from its header before decoding and re-encoding it.
+      const header = await sharp(source.image).metadata();
+      const swap = (header.orientation ?? 1) >= 5;
+      const headerW = (swap ? header.height : header.width) ?? 0;
+      const headerH = (swap ? header.width : header.height) ?? 0;
+      assertMockupFits(headerW, headerH, padding, shadow);
+      const { data, info } = await sharp(source.image)
+        .rotate()
+        .ensureAlpha()
+        .png()
+        .toBuffer({ resolveWithObject: true });
+      return {
+        width: info.width,
+        height: info.height,
+        quad: customQuad(source.corners, info.width, info.height),
+        under: data,
+        over: null,
+      };
+    } catch (err) {
+      if (err instanceof MockupQuadError || err instanceof ToolInputError) throw err;
+      throw new MockupTemplateDecodeError(err);
+    }
   }
 
   const template = getMockupTemplate(source.id);
@@ -181,7 +205,7 @@ async function prepareDesign(design: Buffer, quad: Quad, fit: MockupFit) {
 }
 
 export async function renderMockup(opts: MockupRenderOptions): Promise<MockupRender> {
-  const canvas = await resolveCanvas(opts.source);
+  const canvas = await resolveCanvas(opts.source, opts.padding, opts.shadow);
   assertMockupFits(canvas.width, canvas.height, opts.padding, opts.shadow);
 
   const design = await prepareDesign(opts.design, canvas.quad, opts.fit);
@@ -197,7 +221,7 @@ export async function renderMockup(opts: MockupRenderOptions): Promise<MockupRen
   if (canvas.under) layers.push({ input: canvas.under, left: 0, top: 0 });
   if (warped) {
     layers.push({
-      input: Buffer.from(warped.data),
+      input: Buffer.from(warped.data.buffer, warped.data.byteOffset, warped.data.byteLength),
       raw: { width: warped.width, height: warped.height, channels: 4 },
       left: warped.left,
       top: warped.top,

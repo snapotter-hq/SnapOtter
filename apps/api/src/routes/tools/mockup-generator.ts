@@ -7,7 +7,11 @@ import { gradientStopSchema, SHADOW_PRESETS } from "../../lib/beautify/constants
 import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContextV2 } from "../../lib/image-error.js";
 import type { Quad } from "../../lib/mockup/homography.js";
-import { MockupQuadError, renderMockup } from "../../lib/mockup/render.js";
+import {
+  MockupQuadError,
+  MockupTemplateDecodeError,
+  renderMockup,
+} from "../../lib/mockup/render.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -110,6 +114,9 @@ export function registerMockupGenerator(app: FastifyInstance) {
           });
         } catch (err) {
           if (err instanceof MockupQuadError) throw new InputValidationError(err.message);
+          if (err instanceof MockupTemplateDecodeError) {
+            throw await asInputErrorIfUndecodable(templateInput.buffer, err.cause);
+          }
           throw await asInputErrorIfUndecodable(designInput.buffer, err);
         }
 
