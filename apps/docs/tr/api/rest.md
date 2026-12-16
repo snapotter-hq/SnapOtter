@@ -367,7 +367,8 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `pdf-page-numbers` | PDF Sayfa Numaraları | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF'yi Düzleştir | - (formları ve ek açıklamaları sabitler) |
 | `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF Notları | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
 | `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |

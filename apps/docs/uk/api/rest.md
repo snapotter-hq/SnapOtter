@@ -367,7 +367,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | Номери сторінок PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Зведення PDF | - (запікає форми й анотації) |
 | `fill-pdf-form` | Заповнити PDF-форму | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Редагування PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Редагування PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Анотації PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |
 | `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

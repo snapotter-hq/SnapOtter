@@ -638,6 +638,7 @@ function buildBaseTheme() {
               { text: "Fill PDF Form", link: "/tools/pdf/fill-pdf-form" },
               { text: "Flatten PDF", link: "/tools/pdf/flatten-pdf" },
               { text: "Redact PDF", link: "/tools/pdf/redact-pdf" },
+              { text: "Annotate PDF", link: "/tools/pdf/annotate-pdf" },
               { text: "Sign PDF", link: "/tools/pdf/sign-pdf" },
               { text: "PDF to Text", link: "/tools/pdf/pdf-to-text" },
               { text: "PDF to Excel", link: "/tools/pdf/pdf-to-excel" },

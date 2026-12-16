@@ -1,0 +1,80 @@
+"""PyMuPDF probe for PDF tests. argv[1] is a JSON op, stdout one JSON line.
+  build   {"out", "pages": [{"words": [{"text","x","y"}], "rotation", "cropbox",
+          "image": {"rect": [x0,y0,x1,y1], "rgb": [r,g,b]}, "rect": ...}]}
+          Content is placed in unrotated mediabox space BEFORE the cropbox and
+          rotation are applied, like a scanner or a producer would.
+  ink     {"pdf","page","color": "dark"|"red"|"blue"} -> bbox of that colour in
+          the page as displayed at 72 dpi, plus the displayed size.
+  text    {"pdf"} -> text per page.
+  pixel   {"pdf","page","x","y"} -> rgb of one pixel of the page as displayed at 72 dpi.
+  image   {"pdf","page","index","x","y"} -> rgb of one pixel of one page image.
+"""
+import json
+import sys
+
+import fitz
+
+
+def build(op):
+    doc = fitz.open()
+    for spec in op["pages"]:
+        page = doc.new_page(width=spec.get("width", 595), height=spec.get("height", 842))
+        for w in spec.get("words", []):
+            page.insert_text((w["x"], w["y"]), w["text"], fontsize=w.get("size", 24))
+        img = spec.get("image")
+        if img:
+            pm = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 100, 100), False)
+            pm.set_rect(pm.irect, tuple(img["rgb"]))
+            page.insert_image(fitz.Rect(*img["rect"]), pixmap=pm)
+        if spec.get("cropbox"):
+            page.set_cropbox(fitz.Rect(*spec["cropbox"]))
+        if spec.get("rotation"):
+            page.set_rotation(spec["rotation"])
+    doc.save(op["out"])
+    return {"ok": True}
+
+
+def ink(op):
+    doc = fitz.open(op["pdf"])
+    page = doc[op["page"]]
+    pix = page.get_pixmap(dpi=72, alpha=False)
+    n, s = pix.n, pix.samples
+    pred = {
+        "dark": lambda r, g, b: r < 100 and g < 100 and b < 100,
+        "red": lambda r, g, b: r > 200 and g < 60 and b < 60,
+        "blue": lambda r, g, b: b > 200 and r < 60 and g < 60,
+    }[op["color"]]
+    xs, ys = [], []
+    for y in range(pix.height):
+        base = y * pix.stride
+        for x in range(pix.width):
+            i = base + x * n
+            if pred(s[i], s[i + 1], s[i + 2]):
+                xs.append(x)
+                ys.append(y)
+    box = [min(xs), min(ys), max(xs) + 1, max(ys) + 1] if xs else None
+    return {"box": box, "width": pix.width, "height": pix.height}
+
+
+def text(op):
+    doc = fitz.open(op["pdf"])
+    return {"pages": [p.get_text() for p in doc]}
+
+
+def pixel(op):
+    pix = fitz.open(op["pdf"])[op["page"]].get_pixmap(dpi=72, alpha=False)
+    return {"rgb": list(pix.pixel(op["x"], op["y"]))}
+
+
+def image(op):
+    doc = fitz.open(op["pdf"])
+    xref = doc[op["page"]].get_images(full=True)[op["index"]][0]
+    pm = fitz.Pixmap(doc, xref)
+    if pm.n > 3:
+        pm = fitz.Pixmap(fitz.csRGB, pm)
+    return {"rgb": list(pm.pixel(op["x"], op["y"])), "count": len(doc[op["page"]].get_images())}
+
+
+if __name__ == "__main__":
+    op = json.loads(sys.argv[1])
+    print(json.dumps({"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel}[op["op"]](op)))

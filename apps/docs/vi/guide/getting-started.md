@@ -147,7 +147,7 @@ pnpm dev
 | **Ảnh** | 121 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, Chú thích ảnh |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Âm thanh** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF và tài liệu** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
+| **PDF và tài liệu** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
 | **Tệp khác** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel sang SQL, Word to PDF, Excel to PDF, format presets |
 
 ### Pipeline {#pipelines}

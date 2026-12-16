@@ -13686,11 +13686,25 @@
     "registered": true,
     "axes": [
       {
+        "key": "fill",
+        "values": ["black", "white", null]
+      },
+      {
         "key": "caseSensitive",
         "values": [true, false, null]
       }
     ],
     "invalidProbes": [
+      {
+        "key": "fill",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "fill",
+        "value": 12345,
+        "why": "wrong type"
+      },
       {
         "key": "caseSensitive",
         "value": "yes-please",
@@ -13707,6 +13721,18 @@
     "executionHint": "fast",
     "isAI": false,
     "registered": false,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
+    "id": "annotate-pdf",
+    "name": "Annotate PDF",
+    "modality": "document",
+    "section": "pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false,
+    "registered": true,
     "axes": [],
     "invalidProbes": []
   },

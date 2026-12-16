@@ -367,7 +367,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | PDF ページ番号 | `position`（bl/bc/br/tl/tc/tr）, `fontSize` |
 | `flatten-pdf` | PDF のフラット化 | -（フォームと注釈を焼き込む） |
 | `fill-pdf-form` | PDFフォームに入力 | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | PDF の墨消し | `terms`（string[]）, `caseSensitive`（bool） |
+| `redact-pdf` | PDF の墨消し | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF 注釈 | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |
 | `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

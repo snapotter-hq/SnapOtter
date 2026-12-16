@@ -367,7 +367,8 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `pdf-page-numbers` | Numery stron PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Spłaszczanie PDF | - (utrwala formularze i adnotacje) |
 | `fill-pdf-form` | Wypełnij formularz PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Redakcja PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Redakcja PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Dodaj adnotacje do PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Podpisywanie PDF | Niestandardowa trasa multipart z plikiem PDF `file`, plikami podpisu `sig0`, `sig1` oraz tablicą JSON `placements` |
 | `pdf-to-text` | PDF do tekstu | - |
 | `pdf-to-excel` | PDF na Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

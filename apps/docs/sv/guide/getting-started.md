@@ -147,7 +147,7 @@ pnpm dev
 | **Bild** | 121 | Extrahera foton, Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar, Annotera bild |
 | **Video** | 64 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
 | **Ljud** | 58 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
-| **PDF och dokument** | 40 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Rotera, Skydda, Reparera |
+| **PDF och dokument** | 41 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Rotera, Skydda, Reparera |
 | **Övriga filer** | 35 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, Word till PDF, Excel till PDF, formatförinställningar |
 
 ### Pipelines {#pipelines}

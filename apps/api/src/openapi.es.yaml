@@ -18411,7 +18411,7 @@ paths:
       tags:
         - PDF
       summary: Redactar PDF
-      description: Elimina permanentemente las apariciones de texto (redacción real verificada).
+      description: Elimina de forma permanente texto, o cualquier área que marques, de un PDF (redacción verdadera verificada).
       security:
         - bearerAuth: []
       requestBody:
@@ -18430,12 +18430,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Cadena JSON con opciones:
-                    - `terms` (string[], obligatorio) - Cadenas de texto a censurar (de 1 a 50 términos, de hasta 200 caracteres cada uno)
-                    - `caseSensitive` (booleano, por defecto false) - Si la coincidencia distingue mayúsculas y minúsculas
+                    Cadena JSON con opciones (se requiere al menos uno de `terms` o `areas`):
+                    - `terms` (string[]) - Cadenas de texto a redactar (hasta 50 términos, cada uno de hasta 200 caracteres)
+                    - `areas` (object[]) - Regiones a redactar, hasta 200, cada una con `{page, x, y, w, h}`: `page` empieza en 0, el resto son fracciones de la página tal como se muestra (origen en la esquina superior izquierda)
+                    - `fill` (string, predeterminado black) - Color del recuadro que queda: black o white
+                    - `caseSensitive` (boolean, predeterminado false) - Si la coincidencia de términos distingue mayúsculas y minúsculas
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: PDF procesado
@@ -18449,6 +18451,9 @@ paths:
                       found:
                         type: integer
                         description: Número de apariciones censuradas encontradas
+                      areas:
+                        type: integer
+                        description: Número de áreas redactadas
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18457,6 +18462,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: Entrada no válida
           content:
@@ -21621,6 +21627,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Anotar PDF
+      description: Añade cuadros de texto, rectángulos y líneas a las páginas de un PDF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Archivo PDF a procesar (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    Cadena JSON con opciones:
+                    - `items` (object[], obligatorio) - De 1 a 200 elementos. Cada uno tiene `kind` (text, rect o line) y una ubicación `{page, x, y, w, h}`: `page` empieza en 0, el resto son fracciones de la página tal como se muestra (origen en la esquina superior izquierda). Los elementos de texto aceptan `text`, `fontSize`, `font` (helv, tiro, cour), `bold` y `color`; los elementos rect aceptan `color`, `fill` y `strokeWidth`; los elementos line aceptan `color`, `strokeWidth` y `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: PDF procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Entrada no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Se requiere autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -37099,9 +37165,9 @@ x-i18n:
       provenance: machine
       outputHash: 1be05ee3fccb
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: 79cf6083d8fb
+      outputHash: 704eca471b32
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -37422,6 +37488,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: b99368071913
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: ca26dc0bfb64
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 1437a5d580d1
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -45019,9 +45093,9 @@ x-i18n:
       provenance: machine
       outputHash: 914008626afd
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: 7e01e52cd02e
+      outputHash: f88d9e6687af
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -45030,6 +45104,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: df3df1d9e0bd
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: cf105d00adba
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -46170,6 +46248,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 4a167514916e
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 914008626afd
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: 08307278d301
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: 4bd14613653b
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 2a1311c973c9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7b0d20b62bc4
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine

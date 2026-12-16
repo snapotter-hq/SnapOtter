@@ -1449,7 +1449,12 @@ export const it: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Oscura PDF",
-      description: "Rimuove permanentemente le occorrenze di testo (redazione verificata)",
+      description:
+        "Rimuovi in modo permanente il testo, o qualsiasi area disegnata, da un PDF (redazione reale verificata)",
+    },
+    "annotate-pdf": {
+      name: "Annota PDF",
+      description: "Aggiungi caselle di testo, rettangoli e linee ovunque in un PDF",
     },
     "pdf-to-text": {
       name: "PDF in Testo",
@@ -4826,6 +4831,54 @@ export const it: TranslationKeys = {
       submit: "Oscura",
       submitBatch: "Oscura ({count} file)",
       progressLabel: "Oscuramento",
+      areas: "Aree da oscurare",
+      areasHint:
+        "Disegna riquadri su testo, immagini o firme. Ciò che si trova sotto ogni riquadro viene rimosso dal file, non solo coperto.",
+      areasOneFile: "Il disegno delle aree funziona su un file alla volta.",
+      drawAreas: "Disegna aree",
+      areaCount: "Aree: {count}",
+      clearAreas: "Cancella",
+      fill: "Colore riquadro",
+      fillBlack: "Nero",
+      fillWhite: "Bianco",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Aggiunge solo nuovo testo e nuove forme. La modifica del testo già presente nel PDF non è supportata.",
+      oneFileOnly: "L'annotazione funziona su un file alla volta.",
+      openEditor: "Aggiungi testo e forme",
+      itemCount: "Elementi: {count}",
+      clearItems: "Cancella",
+      submit: "Aggiungi al PDF",
+      progressLabel: "Aggiunta al PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Segna le aree da oscurare",
+      annotateTitle: "Aggiungi testo e forme",
+      hintRedact:
+        "Trascina sulla pagina per disegnare un riquadro. Trascina un riquadro per spostarlo, o il suo angolo per ridimensionarlo.",
+      hintAnnotate:
+        "Scegli uno strumento, poi trascina sulla pagina. Seleziona un elemento per modificarlo.",
+      cancel: "Annulla",
+      done: "Fine",
+      deleteSelected: "Elimina selezionati",
+      areaCount: "Aree: {count}",
+      toolText: "Testo",
+      toolRect: "Riquadro",
+      toolLine: "Linea",
+      textLabel: "Testo",
+      latinOnly: "Il testo supporta solo lettere latine, cifre e punteggiatura comune.",
+      fontSize: "Dimensione (pt)",
+      font: "Carattere",
+      fontSans: "Sans-serif",
+      fontSerif: "Serif",
+      fontMono: "Monospazio",
+      bold: "Grassetto",
+      color: "Colore",
+      fillBox: "Riempi riquadro",
+      strokeWidth: "Spessore linea (pt)",
+      flipLine: "Inverti direzione",
+      loadFailed: "Impossibile mostrare questo PDF. Chiudi questa finestra e prova un altro file.",
     },
     "pdf-to-text": {
       submit: "Estrai testo",

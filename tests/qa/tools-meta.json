@@ -6122,6 +6122,15 @@
     "isAI": false
   },
   {
+    "id": "annotate-pdf",
+    "name": "Annotate PDF",
+    "modality": "document",
+    "route": "/pdf/annotate-pdf",
+    "acceptedInputs": [".pdf"],
+    "executionHint": "fast",
+    "isAI": false
+  },
+  {
     "id": "fill-pdf-form",
     "name": "Fill PDF Form",
     "modality": "document",

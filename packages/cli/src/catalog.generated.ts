@@ -1096,6 +1096,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "annotate-pdf",
+    name: "Annotate PDF",
+    section: "pdf",
+    modality: "document",
+    executionHint: "fast",
+  },
+  {
     id: "fill-pdf-form",
     name: "Fill PDF Form",
     section: "pdf",

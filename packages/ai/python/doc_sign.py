@@ -2,7 +2,8 @@
 Args: {"input": in, "output": out, "signatures": [paths], "placements": [
   {"sig": idx, "page": 0-based, "x": 0..1, "y": 0..1, "w": 0..1, "h": 0..1}
 ]}. Coordinates are page fractions, top-left origin. Each signature PNG is
-already rotated; insert_image is always axis-aligned. Prints {"ok": true,
+already rotated; insert_image is always axis-aligned. Page rotation and a
+CropBox offset are handled by doc_place. Prints {"ok": true,
 "placed": N}. insert_image draws into page content, so output is flattened."""
 import json
 import sys
@@ -33,6 +34,7 @@ def main():
         print(f"[doc_sign] pymupdf message redirect unavailable: {exc}", file=sys.stderr)
     try:
         import fitz
+        from doc_place import placement_rect, upright
     except ImportError:
         print(json.dumps({"error": "PyMuPDF not installed"}))
         sys.exit(1)
@@ -50,14 +52,18 @@ def main():
                     print(json.dumps({"error": f"signature index {sig_idx} out of range"}))
                     sys.exit(1)
                 page = doc[page_no]
-                r = page.rect  # rotation-aware; x0/y0 carry the CropBox origin
-                x0, y0, w, h = r.x0, r.y0, r.width, r.height
-                fx, fy, fw, fh = (float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
-                rect = fitz.Rect(
-                    x0 + fx * w, y0 + fy * h, x0 + (fx + fw) * w, y0 + (fy + fh) * h
-                )
-                with open(signatures[sig_idx], "rb") as f:
-                    page.insert_image(rect, stream=f.read(), keep_proportion=False)
+                # Fractions of the page as displayed; PyMuPDF wants the unrotated
+                # page's coordinates, so rotated pages are mapped by doc_place.
+                with upright(page) as rotation:
+                    rect = placement_rect(
+                        fitz, page, rotation, float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"])
+                    )
+                    with open(signatures[sig_idx], "rb") as f:
+                        # The signature PNG is upright; on a rotated page the
+                        # stamp must turn the other way so it reads upright.
+                        page.insert_image(
+                            rect, stream=f.read(), keep_proportion=False, rotate=rotation
+                        )
             doc.save(out, garbage=4, deflate=True)
         finally:
             doc.close()

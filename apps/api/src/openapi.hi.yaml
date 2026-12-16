@@ -18408,7 +18408,7 @@ paths:
       tags:
         - PDF
       summary: Redact PDF
-      description: टेक्स्ट घटनाओं को स्थायी रूप से हटाएं (सत्यापित सच्चा redaction)।
+      description: किसी PDF से टेक्स्ट, या आपके चिह्नित किसी भी क्षेत्र को स्थायी रूप से हटाएं (सत्यापित सच्ची रिडैक्शन)।
       security:
         - bearerAuth: []
       requestBody:
@@ -18427,12 +18427,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    विकल्पों वाली JSON स्ट्रिंग:
-                    - `terms` (string[], required) - रेडैक्ट करने के लिए टेक्स्ट स्ट्रिंग (1-50 शब्द, हर एक 200 अक्षर तक)
-                    - `caseSensitive` (boolean, default false) - क्या मिलान केस-सेंसिटिव हो
+                    विकल्पों के साथ JSON स्ट्रिंग (`terms` या `areas` में से कम से कम एक आवश्यक है):
+                    - `terms` (string[]) - रिडैक्ट करने के लिए टेक्स्ट स्ट्रिंग (अधिकतम 50 शब्द, प्रत्येक 200 अक्षरों तक)
+                    - `areas` (object[]) - रिडैक्ट करने के क्षेत्र, अधिकतम 200, प्रत्येक में `{page, x, y, w, h}`: `page` 0 से शुरू होता है, बाकी मान पृष्ठ के प्रदर्शित रूप के भिन्न हैं (मूल बिंदु ऊपर-बाएं)
+                    - `fill` (string, डिफ़ॉल्ट black) - पीछे छूटने वाले बॉक्स का रंग: black या white
+                    - `caseSensitive` (boolean, डिफ़ॉल्ट false) - शब्द मिलान अक्षर-संवेदी (case-sensitive) है या नहीं
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: प्रोसेस की गई PDF
@@ -18446,6 +18448,9 @@ paths:
                       found:
                         type: integer
                         description: मिली रेडैक्ट की गई घटनाओं की संख्या
+                      areas:
+                        type: integer
+                        description: रिडैक्ट किए गए क्षेत्रों की संख्या
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18454,6 +18459,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: अमान्य इनपुट
           content:
@@ -21615,6 +21621,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: PDF पर एनोटेशन जोड़ें
+      description: PDF पृष्ठों में टेक्स्ट बॉक्स, आयत और रेखाएं जोड़ें।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: प्रोसेस करने के लिए PDF फ़ाइल (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `items` (object[], आवश्यक) - 1-200 आइटम। प्रत्येक में `kind` (text, rect या line) और एक प्लेसमेंट `{page, x, y, w, h}` होता है: `page` 0 से शुरू होता है, बाकी मान पृष्ठ के प्रदर्शित रूप के भिन्न हैं (मूल बिंदु ऊपर-बाएं)। text आइटम `text`, `fontSize`, `font` (helv, tiro, cour), `bold` और `color` लेते हैं; rect आइटम `color`, `fill` और `strokeWidth` लेते हैं; line आइटम `color`, `strokeWidth` और `flip` लेते हैं
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: प्रोसेस की गई PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -37093,9 +37159,9 @@ x-i18n:
       provenance: machine
       outputHash: 1437d196213c
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: 4e3663d0bc8c
+      outputHash: 283a203de4f4
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -37416,6 +37482,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 60ad52945d30
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: 9cca02f7ad4d
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 5e22e34f0cf4
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -45013,9 +45087,9 @@ x-i18n:
       provenance: machine
       outputHash: 048c486cbf3c
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: d868408d97bc
+      outputHash: d325f1041bc4
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -45024,6 +45098,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: 54bdb4251d2f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: 8d438746c157
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -46164,6 +46242,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: c00ddf368708
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 048c486cbf3c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: 742922f93f85
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: aad1065991eb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine

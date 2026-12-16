@@ -367,7 +367,8 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Appiattisci PDF | - (integra moduli e annotazioni) |
 | `fill-pdf-form` | Compila modulo PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Oscura PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Oscura PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Annota PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Firma PDF | Route multipart personalizzata con PDF `file`, file di firma `sig0`, `sig1` e array JSON `placements` |
 | `pdf-to-text` | PDF in testo | - |
 | `pdf-to-excel` | PDF in Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

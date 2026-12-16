@@ -1431,7 +1431,12 @@ export const es: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Censurar PDF",
-      description: "Elimina permanentemente apariciones de texto (censura verificada)",
+      description:
+        "Elimina permanentemente texto, o cualquier área que dibujes, de un PDF (censura verificada)",
+    },
+    "annotate-pdf": {
+      name: "Anotar PDF",
+      description: "Añade cuadros de texto, rectángulos y líneas en cualquier lugar de un PDF",
     },
     "pdf-to-text": {
       name: "PDF a texto",
@@ -4813,6 +4818,54 @@ export const es: TranslationKeys = {
       submit: "Censurar",
       submitBatch: "Censurar ({count} archivos)",
       progressLabel: "Censurando",
+      areas: "Áreas a censurar",
+      areasHint:
+        "Dibuja recuadros sobre texto, imágenes o firmas. Lo que hay bajo cada recuadro se elimina del archivo, no solo se tapa.",
+      areasOneFile: "Dibujar áreas funciona con un archivo a la vez.",
+      drawAreas: "Dibujar áreas",
+      areaCount: "Áreas: {count}",
+      clearAreas: "Borrar",
+      fill: "Color del recuadro",
+      fillBlack: "Negro",
+      fillWhite: "Blanco",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Solo añade texto y formas nuevos. No se admite editar el texto que ya está en el PDF.",
+      oneFileOnly: "Anotar funciona con un archivo a la vez.",
+      openEditor: "Añadir texto y formas",
+      itemCount: "Elementos: {count}",
+      clearItems: "Borrar",
+      submit: "Añadir al PDF",
+      progressLabel: "Añadiendo al PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Marcar áreas a censurar",
+      annotateTitle: "Añadir texto y formas",
+      hintRedact:
+        "Arrastra sobre la página para dibujar un recuadro. Arrastra un recuadro para moverlo, o su esquina para cambiar el tamaño.",
+      hintAnnotate:
+        "Elige una herramienta y arrastra sobre la página. Selecciona un elemento para editarlo.",
+      cancel: "Cancelar",
+      done: "Listo",
+      deleteSelected: "Eliminar selección",
+      areaCount: "Áreas: {count}",
+      toolText: "Texto",
+      toolRect: "Recuadro",
+      toolLine: "Línea",
+      textLabel: "Texto",
+      latinOnly: "El texto solo admite letras latinas, dígitos y signos de puntuación comunes.",
+      fontSize: "Tamaño (pt)",
+      font: "Fuente",
+      fontSans: "Sin serifa",
+      fontSerif: "Serif",
+      fontMono: "Monoespaciada",
+      bold: "Negrita",
+      color: "Color",
+      fillBox: "Rellenar recuadro",
+      strokeWidth: "Grosor de línea (pt)",
+      flipLine: "Invertir dirección",
+      loadFailed: "No se pudo mostrar este PDF. Cierra esta ventana y prueba con otro archivo.",
     },
     "pdf-to-text": {
       submit: "Extraer texto",

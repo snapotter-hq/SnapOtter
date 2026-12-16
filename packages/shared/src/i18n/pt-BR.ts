@@ -1445,7 +1445,12 @@ export const ptBR: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Tarjar PDF",
-      description: "Remova permanentemente ocorrências de texto (redação verificada)",
+      description:
+        "Remova permanentemente texto, ou qualquer área desenhada, de um PDF (redação verificada)",
+    },
+    "annotate-pdf": {
+      name: "Anotar PDF",
+      description: "Adicione caixas de texto, retângulos e linhas em qualquer lugar de um PDF",
     },
     "pdf-to-text": {
       name: "PDF para Texto",
@@ -4822,6 +4827,54 @@ export const ptBR: TranslationKeys = {
       submit: "Censurar",
       submitBatch: "Censurar ({count} arquivos)",
       progressLabel: "Censurando",
+      areas: "Áreas para censurar",
+      areasHint:
+        "Desenhe caixas sobre texto, imagens ou assinaturas. O que estiver sob cada caixa é removido do arquivo, não apenas coberto.",
+      areasOneFile: "Desenhar áreas funciona com um arquivo por vez.",
+      drawAreas: "Desenhar áreas",
+      areaCount: "Áreas: {count}",
+      clearAreas: "Limpar",
+      fill: "Cor da caixa",
+      fillBlack: "Preto",
+      fillWhite: "Branco",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Adiciona apenas novos textos e formas. Não é possível editar o texto que já está no PDF.",
+      oneFileOnly: "Anotar funciona com um arquivo por vez.",
+      openEditor: "Adicionar texto e formas",
+      itemCount: "Itens: {count}",
+      clearItems: "Limpar",
+      submit: "Adicionar ao PDF",
+      progressLabel: "Adicionando ao PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Marcar áreas para censurar",
+      annotateTitle: "Adicionar texto e formas",
+      hintRedact:
+        "Arraste sobre a página para desenhar uma caixa. Arraste uma caixa para movê-la, ou o canto dela para redimensioná-la.",
+      hintAnnotate:
+        "Escolha uma ferramenta e arraste sobre a página. Selecione um item para editá-lo.",
+      cancel: "Cancelar",
+      done: "Concluir",
+      deleteSelected: "Excluir selecionados",
+      areaCount: "Áreas: {count}",
+      toolText: "Texto",
+      toolRect: "Caixa",
+      toolLine: "Linha",
+      textLabel: "Texto",
+      latinOnly: "O texto aceita apenas letras latinas, dígitos e pontuação comum.",
+      fontSize: "Tamanho (pt)",
+      font: "Fonte",
+      fontSans: "Sem serifa",
+      fontSerif: "Com serifa",
+      fontMono: "Monoespaçada",
+      bold: "Negrito",
+      color: "Cor",
+      fillBox: "Preencher caixa",
+      strokeWidth: "Espessura da linha (pt)",
+      flipLine: "Inverter direção",
+      loadFailed: "Não foi possível exibir este PDF. Feche esta janela e tente outro arquivo.",
     },
     "pdf-to-text": {
       submit: "Extrair Texto",

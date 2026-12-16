@@ -367,7 +367,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | أرقام صفحات PDF | `position` (bl/bc/br/tl/tc/tr)، `fontSize` |
 | `flatten-pdf` | تسطيح PDF | - (يدمج النماذج والتعليقات التوضيحية) |
 | `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | تنقيح PDF | `terms` (string[])، `caseSensitive` (منطقي) |
+| `redact-pdf` | تنقيح PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | التعليق على PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |
 | `pdf-to-excel` | PDF إلى Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

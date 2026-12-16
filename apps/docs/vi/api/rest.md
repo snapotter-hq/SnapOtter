@@ -367,7 +367,8 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `pdf-page-numbers` | Đánh số trang PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Làm phẳng PDF | - (nướng biểu mẫu và chú thích) |
 | `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Che thông tin PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Che thông tin PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Chú thích PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
 | `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

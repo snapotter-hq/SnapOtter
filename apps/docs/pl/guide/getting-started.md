@@ -147,7 +147,7 @@ pnpm dev
 | **Obraz** | 121 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów, Adnotacje |
 | **Wideo** | 64 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
 | **Audio** | 58 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
-| **PDF i dokumenty** | 40 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Obracanie, Zabezpieczanie, Naprawa |
+| **PDF i dokumenty** | 41 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Obracanie, Zabezpieczanie, Naprawa |
 | **Inne pliki** | 35 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, Word do PDF, Excel do PDF, presety formatów |
 
 ### Potoki {#pipelines}

@@ -1453,7 +1453,13 @@ export const fr: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Caviarder un PDF",
-      description: "Supprimez définitivement des occurrences de texte (caviardage vérifié)",
+      description:
+        "Supprimez définitivement du texte, ou toute zone que vous dessinez, d'un PDF (caviardage vérifié)",
+    },
+    "annotate-pdf": {
+      name: "Annoter un PDF",
+      description:
+        "Ajoutez des zones de texte, des rectangles et des lignes n'importe où dans un PDF",
     },
     "pdf-to-text": {
       name: "PDF vers texte",
@@ -4843,6 +4849,56 @@ export const fr: TranslationKeys = {
       submit: "Masquer",
       submitBatch: "Masquer ({count} fichiers)",
       progressLabel: "Masquage",
+      areas: "Zones à caviarder",
+      areasHint:
+        "Dessinez des cadres sur du texte, des images ou des signatures. Ce qui se trouve sous chaque cadre est supprimé du fichier, pas seulement masqué.",
+      areasOneFile: "Le dessin de zones fonctionne sur un fichier à la fois.",
+      drawAreas: "Dessiner des zones",
+      areaCount: "Zones : {count}",
+      clearAreas: "Effacer",
+      fill: "Couleur du cadre",
+      fillBlack: "Noir",
+      fillWhite: "Blanc",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Ajoute uniquement du nouveau texte et de nouvelles formes. La modification du texte déjà présent dans le PDF n'est pas prise en charge.",
+      oneFileOnly: "L'annotation fonctionne sur un fichier à la fois.",
+      openEditor: "Ajouter du texte et des formes",
+      itemCount: "Éléments : {count}",
+      clearItems: "Effacer",
+      submit: "Ajouter au PDF",
+      progressLabel: "Ajout au PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Marquer les zones à caviarder",
+      annotateTitle: "Ajouter du texte et des formes",
+      hintRedact:
+        "Faites glisser sur la page pour dessiner un cadre. Faites glisser un cadre pour le déplacer, ou son coin pour le redimensionner.",
+      hintAnnotate:
+        "Choisissez un outil, puis faites glisser sur la page. Sélectionnez un élément pour le modifier.",
+      cancel: "Annuler",
+      done: "Terminé",
+      deleteSelected: "Supprimer la sélection",
+      areaCount: "Zones : {count}",
+      toolText: "Texte",
+      toolRect: "Cadre",
+      toolLine: "Ligne",
+      textLabel: "Texte",
+      latinOnly:
+        "Le texte ne prend en charge que les lettres latines, les chiffres et la ponctuation courante.",
+      fontSize: "Taille (pt)",
+      font: "Police",
+      fontSans: "Sans empattement",
+      fontSerif: "Avec empattement",
+      fontMono: "Monospace",
+      bold: "Gras",
+      color: "Couleur",
+      fillBox: "Remplir le cadre",
+      strokeWidth: "Épaisseur de ligne (pt)",
+      flipLine: "Inverser la direction",
+      loadFailed:
+        "Ce PDF n'a pas pu être affiché. Fermez cette fenêtre et essayez un autre fichier.",
     },
     "pdf-to-text": {
       submit: "Extraire le texte",

@@ -205,6 +205,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "flatten-pdf": "document",
   "fill-pdf-form": "document",
   "redact-pdf": "document",
+  "annotate-pdf": "document",
   "sign-pdf": "interactive-sign",
   "pdf-to-excel": "no-comparison",
   "pdf-to-text": "no-comparison",

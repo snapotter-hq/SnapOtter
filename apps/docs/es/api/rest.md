@@ -367,7 +367,8 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `pdf-page-numbers` | Números de página de PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Aplanar PDF | - (fija formularios y anotaciones) |
 | `fill-pdf-form` | Rellenar formulario PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Redactar PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Redactar PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Anotar PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Firmar PDF | Ruta multipart personalizada con PDF `file`, archivos de firma `sig0`, `sig1` y el array JSON `placements` |
 | `pdf-to-text` | PDF a texto | - |
 | `pdf-to-excel` | PDF a Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
