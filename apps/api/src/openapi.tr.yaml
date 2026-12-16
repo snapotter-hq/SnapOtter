@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -31318,6 +31371,397 @@ paths:
           description: Kimlik doğrulama gerekli
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: Zamanlanmış Pipeline'ları listele
+      description: Çağıranın zamanlanmış Pipeline'larını veya `pipelines:all` ile tüm kullanıcılarınkini listeler. Operatör `WATCH_FOLDERS_ROOT` değerini ayarlamadıysa `watchFoldersEnabled` false olur; bu durumda zamanlamalar oluşturulamaz veya çalıştırılamaz. `pipelines:own` veya `pipelines:all` ile birlikte `tools:use` gerekir.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Zamanlamalar ve izleme klasörlerinin etkin olup olmadığı
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Pipeline veya araç izni eksik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: Zamanlanmış Pipeline oluştur
+      description: Kayıtlı bir Pipeline'ı, bir izleme klasöründeki her yeni dosya için 5 alanlı cron zamanlamasıyla çalıştırın. `inputDir` ve `outputDir`, `WATCH_FOLDERS_ROOT` içinde kalması gereken göreli yollardır; mutlak yollar, `..`, kökten çıkan sembolik bağlantılar ile aynı veya iç içe girdi ve çıktı klasörleri reddedilir. Girdi klasöründeki nokta ile başlayan dosyalar, alt klasörler ve sembolik bağlantılar atlanır.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: 'Beş alan: dakika saat ayın-günü ay haftanın-günü'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: Cron ifadesinin okunduğu IANA saat dilimi
+                inputDir:
+                  type: string
+                  description: İzlenecek klasör, izleme klasörleri köküne göre
+                outputDir:
+                  type: string
+                  description: Sonuçlar için klasör, izleme klasörleri köküne göre
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip` işlenen her dosyayı hatırlar; `move` orijinalleri `<inputDir>/.processed` klasörüne taşır'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: Zamanlama oluşturuldu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Geçersiz cron ifadesi, saat dilimi, klasör veya Pipeline (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: İzin eksik veya çağıranın kullanamayacağı bir Pipeline adımı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipeline bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: İzleme klasörleri devre dışı (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: Zamanlanmış Pipeline'ı güncelle
+      description: '`enabled` dahil bir zamanlamanın herhangi bir alanını değiştirin. Bir zamanlamayı kapatmak her zaman çalışır; diğer değişiklikler için izleme klasörlerinin etkin olması gerekir. Klasör değiştirmek, işlenmiş dosyaların kaydını temizler. Sahibi veya `pipelines:all` yetkisine sahip bir kullanıcı güncelleyebilir.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Zamanlama UUID'si
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: Zamanlama güncellendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Geçersiz alan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Sahibi değil ve `pipelines:all` yetkisi yok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Zamanlama veya Pipeline bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: İzleme klasörleri devre dışı (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: Zamanlanmış Pipeline'ı sil
+      description: Bir zamanlamayı kaldırır ve cron işini durdurur. Çıktı klasörüne yazılmış dosyalar olduğu gibi kalır.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Zamanlama UUID'si
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Zamanlama silindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Sahibi değil ve `pipelines:all` yetkisi yok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Zamanlama bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: Zamanlanmış Pipeline'ı şimdi çalıştır
+      description: Devre dışı olsa bile zamanlamanın bir çalıştırmasını sistem worker'ında kuyruğa alır. `lastRunStatus` için zamanlamayı sorgulayın. Bir zamanlama aynı anda iki kez çalışmaz.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Zamanlama UUID'si
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Çalıştırma kuyruğa alındı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Kimlik doğrulama gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Sahibi değil ve `pipelines:all` yetkisi yok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Zamanlama bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: İzleme klasörleri devre dışı (`WATCH_FOLDERS_DISABLED`) veya zamanlama zaten çalışıyor (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -38010,6 +38454,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: afe7b808e6e5
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: 40e067470d6c
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 2e5c26eade75
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: 1be0a6feb51e
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 09d90b4e28f2
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: 0b00252cb473
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: 574c50ef0aeb
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: b9e4d652def0
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 6ea75611cf38
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: 11d81d84117b
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: 48c290afc180
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -49306,6 +49790,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: c6566e1cfa33
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: eedb2e609a18
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: 1d16b7ce87aa
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: 5d7d8bf1f513
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 62a53d26764c
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: fe96c7d0c2ef
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 46dbbb38583f
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 2875b3738b88
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: 63a436ef198a
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: 41b05494f937
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: 0d2583f76451
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: a8bc0834185a
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: e111d9af53fb
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: 67457e45d0b0
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: a8347712e29c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 84d8468cb66d
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: 914b3d10db80
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: a8bc0834185a
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: e111d9af53fb
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 2aa4b35862ff
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 84d8468cb66d
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 0e052e9c59a7
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: e111d9af53fb
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: ea149272ca60
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 71487691d646
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 84d8468cb66d
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 0e052e9c59a7
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: aa1e2e65c815
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

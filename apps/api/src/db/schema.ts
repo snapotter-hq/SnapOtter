@@ -341,3 +341,44 @@ export const toolPresets = pgTable(
     uniqueIndex("tool_presets_user_tool_name_idx").on(table.userId, table.toolId, table.name),
   ],
 );
+
+export const scheduledPipelines = pgTable(
+  "scheduled_pipelines",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    pipelineId: text("pipeline_id")
+      .notNull()
+      .references(() => pipelines.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    cronExpression: text("cron_expression").notNull(),
+    timezone: text("timezone").notNull().default("UTC"),
+    inputDir: text("input_dir").notNull(),
+    outputDir: text("output_dir").notNull(),
+    processedAction: text("processed_action").$type<"skip" | "move">().notNull().default("skip"),
+    processedFiles: jsonb("processed_files").$type<Record<string, string>>().notNull().default({}),
+    enabled: boolean("enabled").notNull().default(true),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    lastRunStatus: text("last_run_status")
+      .$type<"idle" | "running" | "completed" | "failed">()
+      .notNull()
+      .default("idle"),
+    lastRunProcessedCount: integer("last_run_processed_count").notNull().default(0),
+    lastRunError: text("last_run_error"),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("scheduled_pipelines_user_id_idx").on(table.userId),
+    index("scheduled_pipelines_pipeline_id_idx").on(table.pipelineId),
+    index("scheduled_pipelines_enabled_idx").on(table.enabled),
+  ],
+);

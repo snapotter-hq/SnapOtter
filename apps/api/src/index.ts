@@ -36,6 +36,7 @@ import {
   reconcileStrandedJobs,
 } from "./jobs/job-reconciliation.js";
 import { closeQueues, perPoolHealth, queueCounts } from "./jobs/queues.js";
+import { syncAllScheduledPipelines } from "./jobs/scheduled-pipelines.js";
 import { enqueueSystemJob, SYSTEM_JOBS, scheduleSystemJobs } from "./jobs/system-jobs.js";
 import { closeWorkers, startWorkers } from "./jobs/worker.js";
 import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
@@ -123,6 +124,7 @@ import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerRemoteSourcesRoutes } from "./routes/remote-sources.js";
 import { rolesRoutes } from "./routes/roles.js";
+import { scheduleRoutes } from "./routes/schedules.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { registerShareRoutes } from "./routes/shares.js";
 import { registerSignPdfHandoff } from "./routes/sign-pdf-handoff.js";
@@ -599,6 +601,9 @@ await registerRemoteSourcesRoutes(app);
 // Pipeline routes (must be after tool routes so the registry is populated)
 await registerPipelineRoutes(app);
 
+// Scheduled pipelines over watch folders (#180)
+await scheduleRoutes(app);
+
 // Progress SSE routes
 await registerProgressRoutes(app);
 
@@ -794,6 +799,11 @@ await scheduleSystemJobs();
 if (await shouldRunStartupCleanup()) {
   await enqueueSystemJob(SYSTEM_JOBS.storageTtl);
 }
+// One BullMQ scheduler per enabled scheduled pipeline, rebuilt from the table.
+// A failure here must not stop boot: the routes re-sync each row they touch.
+await syncAllScheduledPipelines().catch((err) =>
+  app.log.warn({ err }, "Failed to sync scheduled pipelines"),
+);
 
 // Start BullMQ worker pools (after route registration so the tool registry is full)
 startWorkers();

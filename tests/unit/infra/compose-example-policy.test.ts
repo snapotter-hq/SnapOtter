@@ -64,6 +64,7 @@ const IMAGE_DEPENDENT_MARKERS: Record<string, string> = {
   WEBDAV_SOURCE_PASSWORD: "2.5.0",
   WEBDAV_SOURCE_URL: "2.5.0",
   WEBDAV_SOURCE_USERNAME: "2.5.0",
+  WATCH_FOLDERS_ROOT: "2.5.0",
   "snapotter-features": "2.5.0",
 };
 

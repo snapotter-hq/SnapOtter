@@ -306,6 +306,7 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["S3_SOURCE_FORCE_PATH_STYLE", "remote input S3 path-style toggle; documented in .env.example"],
   ["S3_SOURCE_PREFIX", "remote input S3 key prefix; documented in .env.example"],
   ["S3_SOURCE_NAME", "remote input S3 display label; documented in .env.example"],
+  ["WATCH_FOLDERS_ROOT", "watch-folder root for scheduled pipelines; documented in .env.example"],
 ]);
 
 describe("schema coverage", () => {

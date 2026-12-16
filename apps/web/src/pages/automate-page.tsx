@@ -31,6 +31,7 @@ import {
 import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
+import { SchedulesSection } from "@/components/automate/schedules-section";
 import { TemplatesSection } from "@/components/automate/templates-section";
 import { BeforeAfterSlider } from "@/components/common/before-after-slider";
 import { Dropzone } from "@/components/common/dropzone";
@@ -1542,6 +1543,8 @@ function AutomatePageContent({
               </div>
             )}
           </div>
+
+          <SchedulesSection />
         </div>
 
         {/* RIGHT PANE: Pipeline Canvas + Preview */}

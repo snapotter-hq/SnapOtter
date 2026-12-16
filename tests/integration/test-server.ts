@@ -89,6 +89,7 @@ import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
 import { registerRemoteSourcesRoutes } from "../../apps/api/src/routes/remote-sources.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
+import { scheduleRoutes } from "../../apps/api/src/routes/schedules.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
 import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
 import { registerSignPdfHandoff } from "../../apps/api/src/routes/sign-pdf-handoff.js";
@@ -307,6 +308,8 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
 
   // Pipeline routes
   await registerPipelineRoutes(app);
+
+  await scheduleRoutes(app);
 
   // Progress SSE routes
   await registerProgressRoutes(app);
