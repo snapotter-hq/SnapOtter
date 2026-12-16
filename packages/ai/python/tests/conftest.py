@@ -52,9 +52,12 @@ def isolate_session_cache(monkeypatch):
     own budget.
     """
     monkeypatch.setenv("AI_SESSION_CACHE_BYTES", "1")
+    monkeypatch.delenv(session_cache.DISPATCHER_ENV, raising=False)
     session_cache._entries.clear()
     session_cache._used_this_request.clear()
     session_cache._busy = False
+    session_cache._auto_budget_cache = None
     yield
     session_cache._entries.clear()
     session_cache._busy = False
+    session_cache._auto_budget_cache = None

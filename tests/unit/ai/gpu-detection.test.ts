@@ -618,6 +618,8 @@ import gpu, session_cache
 
 # Make the enabled case unambiguous without depending on a real GPU.
 session_cache._total_vram_bytes = lambda: 8 * 1024**3
+# Stand in for the dispatcher process, the only place auto-budget probes.
+os.environ[session_cache.DISPATCHER_ENV] = "1"
 
 def check(disabled, gpu_val=None, visible=None):
     for key in ("SNAPOTTER_GPU", "CUDA_VISIBLE_DEVICES"):
