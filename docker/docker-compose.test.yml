@@ -32,6 +32,8 @@ services:
     # three containers so the suite stops growing linearly in one serial run.
     # `pnpm test:docker` leaves it unset, and vitest treats 1/1 as the single
     # shard holding every file, so the local stack stays one serial container.
+    # VITEST_COST_PROFILE=docker makes vitest.config.ts's CostAwareSequencer
+    # partition with the container-measured weights instead of host CI weights.
     command:
       [
         "pnpm",
@@ -117,6 +119,9 @@ services:
       # One vitest fork bounds peak memory on a 7GB CI runner; the 90-minute
       # job budget absorbs the slower serial run.
       - VITEST_MAX_FORKS=1
+      # Selects the container-measured weights in CostAwareSequencer so the
+      # shards balance by time, not just by file count. Host CI keeps host costs.
+      - VITEST_COST_PROFILE=docker
       # Dockerfile.test bakes PyMuPDF, pikepdf, pdf2docx, WeasyPrint and the
       # markdown module into /app/.venv, and installs pandoc. Each REQUIRE_*
       # turns a suite that can't find its module into a failure, not a lane of
