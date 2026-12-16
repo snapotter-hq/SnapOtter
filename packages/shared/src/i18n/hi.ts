@@ -6271,6 +6271,7 @@ export const hi: TranslationKeys = {
     loadFailed: "आपकी फ़ाइलें लोड नहीं हो सकीं।",
     selectFilePrompt: "विवरण देखने के लिए फ़ाइल चुनें",
     openFile: "फ़ाइल खोलें",
+    openInEditor: "एडिटर में खोलें",
     selectFile: "फ़ाइल चुनें",
     openInPipeline: "पाइपलाइन में खोलें",
     dropFilesHere: "फ़ाइलें यहां छोड़ें",
@@ -6292,6 +6293,7 @@ export const hi: TranslationKeys = {
     details: {
       previewFailedRetry: "प्रीव्यू बनाना विफल रहा। पुनः प्रयास करें।",
       loadFailed: "यह फ़ाइल लोड नहीं हो सकी।",
+      openInEditorFailed: "फ़ाइल एडिटर में नहीं खुल सकी। इसे डाउनलोड करके मैन्युअल रूप से खोलने का प्रयास करें।",
     },
   },
   dropzone: {

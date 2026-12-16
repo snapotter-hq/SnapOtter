@@ -6620,6 +6620,7 @@ export const uk: TranslationKeys = {
     loadFailed: "Не вдалося завантажити ваші файли.",
     selectFilePrompt: "Виберіть файл для перегляду деталей",
     openFile: "Відкрити файл",
+    openInEditor: "Відкрити у редакторі",
     selectFile: "Вибрати файл",
     openInPipeline: "Відкрити в конвеєрі",
     dropFilesHere: "Перетягніть файли сюди",
@@ -6641,6 +6642,8 @@ export const uk: TranslationKeys = {
     details: {
       previewFailedRetry: "Не вдалося створити попередній перегляд. Спробуйте ще раз.",
       loadFailed: "Не вдалося завантажити цей файл.",
+      openInEditorFailed:
+        "Не вдалося відкрити файл у редакторі. Спробуйте завантажити файл і відкрити його вручну.",
     },
   },
   dropzone: {

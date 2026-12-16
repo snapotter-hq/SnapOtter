@@ -6561,6 +6561,7 @@ export const sv: TranslationKeys = {
     loadFailed: "Kunde inte läsa in dina filer.",
     selectFilePrompt: "Välj en fil för att visa detaljer",
     openFile: "Öppna fil",
+    openInEditor: "Öppna i redigerare",
     selectFile: "Välj fil",
     openInPipeline: "Öppna i pipeline",
     dropFilesHere: "Släpp filer här",
@@ -6582,6 +6583,8 @@ export const sv: TranslationKeys = {
     details: {
       previewFailedRetry: "Förhandsvisningen kunde inte skapas. Försök igen.",
       loadFailed: "Kunde inte läsa in den här filen.",
+      openInEditorFailed:
+        "Det gick inte att öppna filen i redigeraren. Försök att ladda ner den och öppna den manuellt.",
     },
   },
   dropzone: {

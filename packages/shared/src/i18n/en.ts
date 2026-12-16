@@ -6476,6 +6476,7 @@ export const en = {
     loadFailed: "Couldn't load your files.",
     selectFilePrompt: "Select a file to view details",
     openFile: "Open File",
+    openInEditor: "Open in Editor",
     selectFile: "Select File",
     openInPipeline: "Open in Pipeline",
     dropFilesHere: "Drop files here",
@@ -6497,6 +6498,8 @@ export const en = {
     details: {
       previewFailedRetry: "Preview generation failed. Try again.",
       loadFailed: "Couldn't load this file.",
+      openInEditorFailed:
+        "Couldn't open the file in the editor. Try downloading it and opening it manually.",
     },
   },
   dropzone: {

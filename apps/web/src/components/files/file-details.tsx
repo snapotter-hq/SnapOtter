@@ -2,7 +2,10 @@ import { TOOLS } from "@snapotter/shared";
 import { FileImage, FileText, ImageIcon, Music, Play, RefreshCw, Video } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { toast } from "sonner";
+import { ImageEditIcon } from "@/components/common/image-edit-icon";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useMobile } from "@/hooks/use-mobile";
 import {
   apiGetFileDetails,
   formatHeaders,
@@ -12,6 +15,7 @@ import {
   type UserFile,
   type UserFileDetail,
 } from "@/lib/api";
+import { isEditorOpenableImage, setEditorHandoff } from "@/lib/editor-handoff";
 import { fileFormatLabel } from "@/lib/file-format-label";
 import { format } from "@/lib/format";
 import {
@@ -19,6 +23,7 @@ import {
   previewFailureMessage,
   previewFailureReason,
 } from "@/lib/preview-error";
+import { extensionFromName, normalizeExtension } from "@/lib/suggested-tool-handoff";
 import { cn } from "@/lib/utils";
 import { useFileStore } from "@/stores/file-store";
 import { useFilesPageStore } from "@/stores/files-page-store";
@@ -525,6 +530,7 @@ interface FileDetailsProps {
 
 export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsProps) {
   const { t } = useTranslation();
+  const isMobile = useMobile();
   const { files, knownFiles, selectedFileId, checkedIds } = useFilesPageStore();
   const setFiles = useFileStore((s) => s.setFiles);
   const addFiles = useFileStore((s) => s.addFiles);
@@ -537,8 +543,10 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
   const [detailError, setDetailError] = useState(false);
   const [detailRetry, setDetailRetry] = useState(0);
   const [opening, setOpening] = useState(false);
+  const [openingInEditor, setOpeningInEditor] = useState(false);
   const [openFailed, setOpenFailed] = useState<{ failed: number; total: number } | null>(null);
   const latestOpenRef = useRef(0);
+  const latestEditorOpenRef = useRef(0);
   const partialFailedIdsRef = useRef<Set<string> | null>(null);
 
   const selectedFile =
@@ -558,8 +566,10 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
   // biome-ignore lint/correctness/useExhaustiveDependencies: detailRetry triggers a fresh detail fetch attempt
   useEffect(() => {
     latestOpenRef.current += 1;
+    latestEditorOpenRef.current += 1;
     partialFailedIdsRef.current = null;
     setOpening(false);
+    setOpeningInEditor(false);
     setOpenFailed(null);
 
     if (!selectedFileId || !selectedFileIsCompatible) {
@@ -588,11 +598,39 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
     return () => {
       cancelled = true;
       latestOpenRef.current += 1;
+      latestEditorOpenRef.current += 1;
     };
   }, [selectedFileId, selectedFileIsCompatible, detailRetry]);
 
+  async function handleOpenInEditor() {
+    if (!details || openingInEditor || opening) return;
+    const openRun = ++latestEditorOpenRef.current;
+    const isLatestOpen = () => openRun === latestEditorOpenRef.current;
+    setOpeningInEditor(true);
+    try {
+      const res = await fetch(getFileDownloadUrl(details.id), {
+        headers: formatHeaders(),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      if (!isLatestOpen()) return;
+      const file = new File([blob], details.originalName, { type: details.mimeType });
+      // Leave replaceConfirmed unset so EditorPage asks before replacing unsaved edits.
+      setEditorHandoff(file);
+      navigate("/editor");
+    } catch (err) {
+      if (!isLatestOpen()) return;
+      console.error(`[file-details] failed to open file ${details.id} in editor`, err);
+      toast.error(t.files.details.openInEditorFailed);
+    } finally {
+      if (isLatestOpen()) setOpeningInEditor(false);
+    }
+  }
+
   async function handleOpenFile() {
-    if (!details || opening) return;
+    if (!details || opening || openingInEditor) return;
 
     const {
       checkedIds: currentCheckedIds,
@@ -772,6 +810,10 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
 
   if (!details) return null;
 
+  const editorExtension =
+    extensionFromName(details.originalName) ?? normalizeExtension(details.mimeType);
+  const canOpenInEditor = !isMobile && isEditorOpenableImage(editorExtension);
+
   return (
     <div
       className={cn(
@@ -826,11 +868,28 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
         <button
           type="button"
           onClick={handleOpenFile}
-          disabled={opening}
+          disabled={opening || openingInEditor}
           className="w-full px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {selectForTool ? t.files.selectFile : t.files.openFile}
         </button>
+        {canOpenInEditor && (
+          <button
+            type="button"
+            data-testid="open-in-editor"
+            onClick={handleOpenInEditor}
+            disabled={opening || openingInEditor}
+            aria-busy={openingInEditor}
+            className="w-full px-4 py-2 rounded-lg border border-border text-foreground hover:bg-muted text-sm font-medium flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {openingInEditor ? (
+              <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <ImageEditIcon className="h-3.5 w-3.5 shrink-0" />
+            )}
+            {t.files.openInEditor}
+          </button>
+        )}
       </div>
     </div>
   );

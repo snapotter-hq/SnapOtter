@@ -6159,6 +6159,7 @@ export const zhTW: TranslationKeys = {
     loadFailed: "無法載入您的檔案。",
     selectFilePrompt: "選取檔案以檢視詳細資訊",
     openFile: "開啟檔案",
+    openInEditor: "在編輯器中開啟",
     selectFile: "選取檔案",
     openInPipeline: "在管線中開啟",
     dropFilesHere: "將檔案拖放至此",
@@ -6180,6 +6181,7 @@ export const zhTW: TranslationKeys = {
     details: {
       previewFailedRetry: "預覽產生失敗。請重試。",
       loadFailed: "無法載入此檔案。",
+      openInEditorFailed: "無法在編輯器中開啟檔案。請嘗試下載後手動開啟。",
     },
   },
   dropzone: {

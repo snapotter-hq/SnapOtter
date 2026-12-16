@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers";
@@ -10,6 +11,24 @@ const FIXTURE_PNG = path.join(
   "valid",
   "test-200x150.png",
 );
+
+async function seedLibraryImage(page: Page, name: string): Promise<void> {
+  const token = await page
+    .evaluate(() => localStorage.getItem("snapotter-token"))
+    .catch(() => null);
+  const res = await page.request.post("/api/v1/files/upload", {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    multipart: {
+      file: { name, mimeType: "image/png", buffer: fs.readFileSync(FIXTURE_PNG) },
+    },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+}
+
+async function selectLibraryFile(page: Page, name: string): Promise<void> {
+  await page.getByPlaceholder("Search files...").fill(name.replace(/\.png$/, ""));
+  await page.getByText(name, { exact: true }).first().click();
+}
 
 function watchForPageErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -162,6 +181,80 @@ test.describe("Editor and tool handoffs", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test.describe("File Library to Editor handoff", () => {
+    test("opens a library image in /editor from File Details on desktop (#6308)", async ({
+      editorPage: page,
+    }) => {
+      test.slow();
+      const pageErrors = watchForPageErrors(page);
+      const filename = `lib-open-${Date.now()}.png`;
+      await seedLibraryImage(page, filename);
+
+      await page.goto("/files");
+      await selectLibraryFile(page, filename);
+      const openInEditorBtn = page.getByTestId("open-in-editor");
+      await expect(openInEditorBtn).toBeVisible({ timeout: 10_000 });
+      await openInEditorBtn.click();
+
+      await expect(page).toHaveURL(/\/editor$/);
+      await expect(page.getByTestId("status-dimensions")).toContainText("200 x 150 px");
+      await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
+      expect(pageErrors).toEqual([]);
+    });
+
+    test("asks before replacing unsaved editor edits when opening a library image (#6308)", async ({
+      editorPage: page,
+    }) => {
+      test.slow();
+      const pageErrors = watchForPageErrors(page);
+      const filename = `lib-dirty-${Date.now()}.png`;
+      await seedLibraryImage(page, filename);
+
+      await createCanvasDocument(page);
+      await drawDirtyBrushStroke(page);
+
+      // Leave /editor in-app so the dirty document survives in the editor store.
+      await page.getByRole("button", { name: "Back to SnapOtter" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /leave anyway/i })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+      await page.getByRole("banner").getByRole("link", { name: "Files", exact: true }).click();
+      await expect(page).toHaveURL(/\/files$/);
+
+      await selectLibraryFile(page, filename);
+      await page.getByTestId("open-in-editor").click();
+
+      const dialog = page.getByTestId("confirm-dialog");
+      await expect(dialog).toBeVisible();
+      await expect(page).toHaveURL(/\/editor$/);
+      await dialog.getByRole("button", { name: /^cancel$/i }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByTestId("status-dimensions")).toContainText("1920 x 1080 px");
+
+      // Confirming replaces the dirty document with the library image.
+      await page.getByRole("button", { name: "Back to SnapOtter" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /leave anyway/i })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+      await page.getByRole("banner").getByRole("link", { name: "Files", exact: true }).click();
+      await expect(page).toHaveURL(/\/files$/);
+      await selectLibraryFile(page, filename);
+      await page.getByTestId("open-in-editor").click();
+
+      const replaceDialog = page.getByTestId("confirm-dialog");
+      await expect(replaceDialog).toBeVisible();
+      await replaceDialog.getByRole("button", { name: /replace and open/i }).click();
+      await expect(replaceDialog).toHaveCount(0);
+      await expect(page).toHaveURL(/\/editor$/);
+      await expect(page.getByTestId("status-dimensions")).toContainText("200 x 150 px");
+      expect(pageErrors).toEqual([]);
+    });
+  });
+
   test.describe("Mobile viewport hiding", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
@@ -188,6 +281,26 @@ test.describe("Editor and tool handoffs", () => {
         .click();
 
       await expect(page.getByTestId("resize-download")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("open-in-editor")).toHaveCount(0);
+    });
+
+    test("hides Open in Editor in mobile File Library details (#6308)", async ({ page }) => {
+      test.slow();
+
+      await page.goto("/login");
+      await page.getByLabel("Username").fill("admin");
+      await page.getByLabel("Password").fill("admin");
+      await page.getByRole("button", { name: /login/i }).click();
+      await page.waitForURL("/", { timeout: 15_000 });
+
+      const filename = `lib-mobile-${Date.now()}.png`;
+      await seedLibraryImage(page, filename);
+      await page.goto("/files");
+      await selectLibraryFile(page, filename);
+
+      const sheet = page.getByRole("dialog", { name: "File Details" });
+      await expect(sheet).toBeVisible({ timeout: 10_000 });
+      await expect(sheet.getByRole("button", { name: "Open File" })).toBeVisible();
       await expect(page.getByTestId("open-in-editor")).toHaveCount(0);
     });
   });
