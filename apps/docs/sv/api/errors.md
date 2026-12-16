@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: b6fdf8bb8d2b
+i18n_output_hash: ec8d80d30946
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Dubbletter av team- eller rollnamn returnerar den generella `CONFLICT`, och ett 
 | `SELF_DELETE` | 400 | En administratör försökte radera sitt eget konto. | Låt en annan administratör radera det. |
 | `LAST_ADMIN` | 400 på användarrouter, 409 på GDPR-rensningsrouter | Ändringen skulle lämna ingen administratör kvar, eller rensa ett team som innehåller alla administratörer. | Gör först en annan användare till administratör. |
 | `USER_LIMIT_REACHED` | 403 | Instansen har nått sin gräns `MAX_USERS`. | Ta bort en användare eller höj `MAX_USERS`. |
+
+## Schemalagda pipelines {#schedule-codes}
+
+Rutterna under `/api/v1/schedules` använder dessa koder. Mappsökvägar är relativa till operatörens `WATCH_FOLDERS_ROOT`.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Servern saknar `WATCH_FOLDERS_ROOT`, så scheman kan inte skapas, redigeras eller köras. Listning och paus fungerar fortfarande. | Be en administratör ange `WATCH_FOLDERS_ROOT` och starta om. |
+| `INVALID_CRON` | 400 | Cron-uttrycket har inte fem giltiga fält, eller anger ett datum som aldrig inträffar. | Använd `minute hour day-of-month month day-of-week`, till exempel `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Tidszonen är inte ett IANA-namn. | Använd ett namn som `Europe/Berlin`, eller `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | En mapp är tom, absolut, dold, innehåller `..` eller är inte en katalog. | Skicka en enkel relativ sökväg som `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Indata- och utdatamappen är samma, eller så ligger den ena inuti den andra. | Välj två separata mappar. |
+| `WATCH_FOLDER_ESCAPE` | 400 | En mapp pekar utanför `WATCH_FOLDERS_ROOT`. | Håll mapparna inom roten. |
+| `WATCH_FOLDER_SYMLINK` | 400 | En mapp, eller `.processed`, är en symbolisk länk. | Använd en riktig katalog. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | En mapp finns inte och kunde inte skapas. | Kontrollera sökvägen och behörigheterna på roten. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` kan inte skapas, finns inte eller är inte en katalog. | Be en administratör åtgärda rotens sökväg och behörigheter. |
+| `SCHEDULE_RUNNING` | 409 | En körning av detta schema pågår redan. | Vänta tills den är klar och kör sedan igen. |
+| `LIMIT_REACHED` | 400 | Användaren har redan maximalt antal scheman. | Ta bort ett som du inte längre använder. |
 
 ## Funktioner och AI-paket {#feature-codes}
 

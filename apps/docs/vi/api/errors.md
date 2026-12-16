@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 08748138146c
+i18n_output_hash: b84f5d4df09f
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Tên nhóm hoặc vai trò trùng lặp trả về `CONFLICT` chung, và nhóm h
 | `SELF_DELETE` | 400 | Một quản trị viên cố xóa tài khoản của chính mình. | Nhờ quản trị viên khác xóa. |
 | `LAST_ADMIN` | 400 trên các route người dùng, 409 trên các route xóa vĩnh viễn GDPR | Thay đổi sẽ khiến không còn quản trị viên nào, hoặc xóa vĩnh viễn một nhóm chứa tất cả quản trị viên. | Hãy đặt một người dùng khác làm quản trị viên trước. |
 | `USER_LIMIT_REACHED` | 403 | Phiên bản đã đạt giới hạn `MAX_USERS`. | Xóa một người dùng, hoặc tăng `MAX_USERS`. |
+
+## Pipeline theo lịch {#schedule-codes}
+
+Các route `/api/v1/schedules` dùng những mã này. Đường dẫn thư mục tính tương đối theo `WATCH_FOLDERS_ROOT` của người vận hành.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Máy chủ không có `WATCH_FOLDERS_ROOT`, nên không thể tạo, sửa hoặc chạy lịch. Việc liệt kê và tạm dừng vẫn hoạt động. | Nhờ quản trị viên đặt `WATCH_FOLDERS_ROOT` rồi khởi động lại. |
+| `INVALID_CRON` | 400 | Biểu thức cron không đủ năm trường hợp lệ, hoặc chỉ ra một ngày không bao giờ xảy ra. | Dùng `minute hour day-of-month month day-of-week`, ví dụ `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Múi giờ không phải tên IANA. | Dùng tên như `Europe/Berlin` hoặc `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Một thư mục trống, là đường dẫn tuyệt đối, bị ẩn, chứa `..` hoặc không phải thư mục. | Gửi đường dẫn tương đối đơn giản như `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Thư mục đầu vào và đầu ra trùng nhau, hoặc một thư mục nằm trong thư mục kia. | Chọn hai thư mục riêng biệt. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Một thư mục trỏ ra ngoài `WATCH_FOLDERS_ROOT`. | Giữ các thư mục bên trong thư mục gốc. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Một thư mục, hoặc `.processed`, là liên kết tượng trưng. | Dùng thư mục thật. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Một thư mục không tồn tại và không thể tạo. | Kiểm tra đường dẫn và quyền trên thư mục gốc. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | Không thể tạo `WATCH_FOLDERS_ROOT`, nó không tồn tại hoặc không phải thư mục. | Nhờ quản trị viên sửa đường dẫn và quyền của thư mục gốc. |
+| `SCHEDULE_RUNNING` | 409 | Một lượt chạy của lịch này đang diễn ra. | Chờ nó hoàn tất rồi chạy lại. |
+| `LIMIT_REACHED` | 400 | Người dùng đã đạt số lượng lịch tối đa. | Xóa một lịch bạn không còn dùng. |
 
 ## Tính năng và gói AI {#feature-codes}
 

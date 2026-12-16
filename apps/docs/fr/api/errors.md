@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 35e6def71313
+i18n_output_hash: 4b46919dd0ac
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Les noms d'équipe ou de rôle en double renvoient le `CONFLICT` générique, et
 | `SELF_DELETE` | 400 | Un administrateur a tenté de supprimer son propre compte. | Demandez à un autre administrateur de le supprimer. |
 | `LAST_ADMIN` | 400 sur les routes utilisateur, 409 sur les routes de purge RGPD | La modification ne laisserait aucun administrateur, ou purgerait une équipe qui contient tous les administrateurs. | Faites d'abord d'un autre utilisateur un administrateur. |
 | `USER_LIMIT_REACHED` | 403 | L'instance a atteint sa limite `MAX_USERS`. | Supprimez un utilisateur, ou augmentez `MAX_USERS`. |
+
+## Pipelines planifiés {#schedule-codes}
+
+Les routes `/api/v1/schedules` utilisent ces codes. Les chemins de dossier sont relatifs au `WATCH_FOLDERS_ROOT` de l'opérateur.
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Le serveur n'a pas de `WATCH_FOLDERS_ROOT`, donc les planifications ne peuvent être ni créées, ni modifiées, ni exécutées. La liste et la mise en pause fonctionnent toujours. | Demandez à un administrateur de définir `WATCH_FOLDERS_ROOT` puis de redémarrer. |
+| `INVALID_CRON` | 400 | L'expression cron n'a pas cinq champs valides ou désigne une date qui n'existe jamais. | Utilisez `minute hour day-of-month month day-of-week`, par exemple `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Le fuseau horaire n'est pas un nom IANA. | Utilisez un nom comme `Europe/Berlin`, ou `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Un dossier est vide, absolu, masqué, contient `..` ou n'est pas un répertoire. | Envoyez un simple chemin relatif comme `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Les dossiers d'entrée et de sortie sont identiques, ou l'un se trouve dans l'autre. | Choisissez deux dossiers distincts. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Un dossier se résout en dehors de `WATCH_FOLDERS_ROOT`. | Gardez les dossiers à l'intérieur de la racine. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Un dossier, ou `.processed`, est un lien symbolique. | Utilisez un vrai répertoire. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Un dossier n'existe pas et n'a pas pu être créé. | Vérifiez le chemin et les permissions de la racine. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` ne peut pas être créé, n'existe pas ou n'est pas un répertoire. | Demandez à un administrateur de corriger le chemin et les permissions de la racine. |
+| `SCHEDULE_RUNNING` | 409 | Une exécution de cette planification est déjà en cours. | Attendez qu'elle se termine, puis relancez. |
+| `LIMIT_REACHED` | 400 | L'utilisateur a déjà atteint le nombre maximal de planifications. | Supprimez-en une que vous n'utilisez plus. |
 
 ## Fonctionnalités et bundles d'IA {#feature-codes}
 
