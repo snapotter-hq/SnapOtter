@@ -52,6 +52,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "image-dpi",
   "signature-for-forms",
   "annotate",
+  "mockup-generator",
 ] as const;
 
 // Non-preset image tools in TOOLS that are NOT in FACTORY_SINGLE_IMAGE_TOOLS:
