@@ -116,6 +116,7 @@ import { registerFetchUrlsRoute } from "./routes/fetch-urls.js";
 import { filePreviewRoutes } from "./routes/file-preview.js";
 import { fileRoutes } from "./routes/files.js";
 import { registerJobRoutes } from "./routes/jobs.js";
+import { registerMcpRoutes } from "./routes/mcp.js";
 import { registerMemeTemplates } from "./routes/meme-templates.js";
 import { registerPipelineRoutes } from "./routes/pipeline.js";
 import { preferencesRoutes } from "./routes/preferences.js";
@@ -776,6 +777,7 @@ app.get("/api/v1/readyz", async (_request, reply) => {
 // Cancel a job (authenticated; owner or files:all only)
 registerJobRoutes(app);
 registerShareRoutes(app);
+await registerMcpRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {

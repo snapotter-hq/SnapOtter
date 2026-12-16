@@ -95,6 +95,11 @@ export async function bundleApi({ apiDir = defaultApiDir, outDir = join(apiDir, 
       entryPoints: [join(srcDir, "db/sqlite-import.ts")],
       outfile: join(outDir, "db/sqlite-import.js"),
     }),
+    esbuild.build({
+      ...sharedOptions,
+      entryPoints: [join(srcDir, "mcp/cli.ts")],
+      outfile: join(outDir, "mcp/cli.js"),
+    }),
   ]);
 
   // Runtime non-TS assets read relative to API_CODE_ROOT (dist/ in production).

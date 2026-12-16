@@ -16,7 +16,8 @@
     "recover:mfa": "tsx src/scripts/admin-recovery.ts",
     "features:preload": "tsx src/scripts/preload-features.ts preload",
     "openapi:generate": "tsx ../../scripts/openapi/generate-tool-routes.ts",
-    "openapi:check": "tsx ../../scripts/openapi/generate-tool-routes.ts --check"
+    "openapi:check": "tsx ../../scripts/openapi/generate-tool-routes.ts --check",
+    "mcp": "tsx src/mcp/cli.ts"
   },
   "dependencies": {
     "@fastify/busboy": "^3.2.4",

@@ -82,6 +82,7 @@ import { registerFetchUrlsRoute } from "../../apps/api/src/routes/fetch-urls.js"
 import { filePreviewRoutes } from "../../apps/api/src/routes/file-preview.js";
 import { fileRoutes } from "../../apps/api/src/routes/files.js";
 import { registerJobRoutes } from "../../apps/api/src/routes/jobs.js";
+import { registerMcpRoutes } from "../../apps/api/src/routes/mcp.js";
 import { registerMemeTemplates } from "../../apps/api/src/routes/meme-templates.js";
 import { registerPipelineRoutes } from "../../apps/api/src/routes/pipeline.js";
 import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
@@ -310,6 +311,7 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   // ownership check is exercised by integration tests, not a divergent copy.
   registerJobRoutes(app);
   registerShareRoutes(app);
+  await registerMcpRoutes(app);
 
   // API key management routes
   await apiKeyRoutes(app);
