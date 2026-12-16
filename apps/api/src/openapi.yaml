@@ -12015,8 +12015,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number >= 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after startS)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number >= 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after startS). Used when mode is "range"
+                    - `cutStartS` (number >= 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number >= 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
                     - `precise` (boolean, default false) - Re-encode the whole range for exact start and end frames instead of copying from the next keyframe
             example:
               file: photo.png
@@ -14115,8 +14118,11 @@ paths:
                   type: string
                   description: |
                     JSON string with options:
-                    - `startS` (number, min 0, default 0) - Start time in seconds
-                    - `endS` (number, required) - End time in seconds (must be after start)
+                    - `mode` (string, default "range") - One of: range, ends. "range" keeps startS to endS; "ends" removes cutStartS from the start and cutEndS from the end, resolved against the probed duration
+                    - `startS` (number, min 0, default 0) - Start time in seconds. Used when mode is "range"
+                    - `endS` (number, required when mode is "range") - End time in seconds (must be after start). Used when mode is "range"
+                    - `cutStartS` (number, min 0, default 0) - Seconds to cut from the start. Used when mode is "ends"
+                    - `cutEndS` (number, min 0, default 0) - Seconds to cut from the end. Used when mode is "ends"; at least one of cutStartS or cutEndS must be above 0
             example:
               file: photo.png
               settings: '{"mode":"range","endS":10}'
@@ -18552,6 +18558,7 @@ paths:
                     - `subject` (string, optional, max 500) - Document subject
                     - `keywords` (string, optional, max 500) - Document keywords
                     - `stripAll` (boolean, optional) - Remove the whole Info dictionary (dates, Creator, Producer, custom keys) and the XMP stream before writing the fields above. Stripping XMP breaks PDF/A conformance.
+                    - `removeAttachments` (boolean, optional) - Also remove embedded files from the PDF. Requires stripAll to be true.
             example:
               file: photo.png
               settings: '{}'
@@ -18888,6 +18895,7 @@ paths:
                   description: |
                     JSON string with options:
                     - `pretty` (boolean, default true) - Pretty-print JSON output with indentation
+                    - `typed` (boolean, default false) - Coerce numeric, boolean, and empty CSV cells to JSON numbers, booleans, and null when converting CSV to JSON. Leading-zero numbers, exponent forms, and integers outside the safe range stay text.
             example:
               file: photo.png
               settings: '{}'
@@ -30278,7 +30286,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to MP3 input file (.aiff)
+                  description: AIFF to MP3 input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30353,7 +30361,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to WAV input file (.aiff)
+                  description: AIFF to WAV input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30428,7 +30436,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to FLAC input file (.aiff)
+                  description: AIFF to FLAC input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30503,7 +30511,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to OGG input file (.aiff)
+                  description: AIFF to OGG input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |
@@ -30578,7 +30586,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: AIFF to M4A input file (.aiff)
+                  description: AIFF to M4A input file (.aiff, .aif)
                 settings:
                   type: string
                   description: |

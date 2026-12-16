@@ -281,7 +281,6 @@ describe("openapi.yaml contract", () => {
     // Pre-existing route schemas whose HTTP surface splits across sub-routes or
     // predates #4387; every new or edited schema key must appear in OpenAPI.
     const allowedUndocumentedKeys: Record<string, readonly string[]> = {
-      "csv-json": ["typed"],
       "passport-photo": [
         "countryCode",
         "documentType",
@@ -290,7 +289,6 @@ describe("openapi.yaml contract", () => {
         "adjustX",
         "adjustY",
       ],
-      "pdf-metadata": ["removeAttachments"],
       "remove-background": [
         "backgroundType",
         "backgroundColor",
@@ -303,8 +301,6 @@ describe("openapi.yaml contract", () => {
         "shadowOpacity",
         "outputFormat",
       ],
-      "trim-audio": ["mode", "cutStartS", "cutEndS"],
-      "trim-video": ["mode", "cutStartS", "cutEndS"],
     };
 
     const drift: string[] = [];
@@ -345,5 +341,37 @@ describe("openapi.yaml contract", () => {
       }
     }
     expect(drift).toEqual([]);
+  });
+
+  it("documents every conversion preset source extension in its file description (#6332)", () => {
+    const missing: string[] = [];
+    for (const tool of TOOLS) {
+      const preset = CONVERSION_PRESET_BY_ID[tool.id];
+      if (!preset) continue;
+      const op = spec.paths[apiToolPath(tool)]?.post as
+        | {
+            requestBody?: {
+              content?: {
+                "multipart/form-data"?: {
+                  schema?: {
+                    properties?: {
+                      file?: { description?: string; items?: { description?: string } };
+                    };
+                  };
+                };
+              };
+            };
+          }
+        | undefined;
+      const file = op?.requestBody?.content?.["multipart/form-data"]?.schema?.properties?.file;
+      const description = file?.description ?? file?.items?.description ?? "";
+      for (const ext of preset.sourceInputs) {
+        const escaped = ext.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (!new RegExp(`${escaped}(?![A-Za-z0-9])`).test(description)) {
+          missing.push(`${tool.id}: extension \`${ext}\` missing from OpenAPI file description`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });
