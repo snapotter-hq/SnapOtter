@@ -10354,7 +10354,7 @@ paths:
       description: |
         返回作业的已存储状态，不保持连接。收到 202 响应后轮询此接口，或在进度流中断时作为备用方式使用。
 
-        `status` 为 `queued`、`processing`、`completed`、`failed` 或 `canceled` 之一。`completed`、`failed` 和 `canceled` 为终态。已取消的作业仍可能带有部分 `result`（例如已完成文件的 ZIP），因此只要存在 `result`，就应读取它。
+        `status` 为 `queued`、`processing`、`completed`、`failed` 或 `canceled` 之一。`completed`、`failed` 和 `canceled` 为终态。已取消的作业仍可能带有部分 `result`（例如已完成文件的 ZIP），因此只要存在 `result`，就应读取它。对于已打包已完成文件的已取消批处理作业，进度流会以携带该部分 ZIP（作为 `result`）的终止 `completed` 帧关闭，因此需要区分取消与完成时，请在此处读取 `status`，而不是从流中读取。
 
         访问权限与进度流一致：作业所有者、拥有 `files:all` 的用户，或针对功能包安装作业拥有 `features:manage` 的用户。其他调用方将收到 404。
       parameters:
@@ -10403,7 +10403,8 @@ paths:
       tags:
         - System
       summary: 作业进度（SSE）
-      description: 用于跟踪长时间运行作业的 Server-Sent Events 流。它会发送单文件、批处理和 heartbeat 帧，并在作业的最终事件后立即关闭。
+      description: |
+        用于跟踪长时间运行作业的 Server-Sent Events 流。它会发送单文件、批处理和 heartbeat 帧，并在作业的最终事件后立即关闭。已打包已完成文件的已取消批处理作业会以携带部分 ZIP（作为 `result`）的终止 `completed` 帧关闭流；请信任 `result` 中的下载 URL，并通过 `GET /api/v1/jobs/{jobId}` 检查状态，而不是从流的 `status` 判断是否已取消。
       parameters:
         - name: jobId
           in: path
@@ -35200,17 +35201,17 @@ x-i18n:
       provenance: machine
       outputHash: 8ff7458ccd8e
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: dcbb7ab75848
+      outputHash: dc1d9fba3abf
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: c520dd692adb
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 291f3b2d7af7
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 76f5769c9b8b
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

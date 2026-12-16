@@ -10388,7 +10388,7 @@ paths:
       description: |
         Restituisce lo stato salvato di un job senza tenere aperta una connessione. Interrogalo dopo una risposta 202, oppure usalo come alternativa quando il flusso di avanzamento si interrompe.
 
-        `status` è uno tra `queued`, `processing`, `completed`, `failed` o `canceled`. `completed`, `failed` e `canceled` sono stati terminali. Un job annullato può comunque contenere un `result` parziale (per esempio uno ZIP dei file completati), quindi leggi `result` ogni volta che è presente.
+        `status` è uno tra `queued`, `processing`, `completed`, `failed` o `canceled`. `completed`, `failed` e `canceled` sono stati terminali. Un job annullato può comunque contenere un `result` parziale (per esempio uno ZIP dei file completati), quindi leggi `result` ogni volta che è presente. Per un batch annullato che ha impacchettato i file completati, il flusso di avanzamento si chiude con un frame terminale `completed` che porta quello ZIP parziale come `result`, quindi leggi `status` qui anziché dallo stream quando devi distinguere l'annullamento dal completamento.
 
         L'accesso segue il flusso di avanzamento: il proprietario del job, un utente con `files:all`, oppure un utente con `features:manage` per un job di installazione di un bundle di funzionalità. Qualsiasi altro chiamante riceve 404.
       parameters:
@@ -10437,7 +10437,8 @@ paths:
       tags:
         - System
       summary: Avanzamento job (SSE)
-      description: Flusso Server-Sent Events per monitorare i lavori a lunga esecuzione. Invia frame per file singolo, batch e heartbeat e si chiude immediatamente dopo un evento terminale del lavoro.
+      description: |
+        Flusso Server-Sent Events per monitorare i lavori a lunga esecuzione. Invia frame per file singolo, batch e heartbeat e si chiude immediatamente dopo un evento terminale del lavoro. Un batch annullato che ha impacchettato i file completati chiude lo stream con un frame terminale `completed` che porta lo ZIP parziale come `result`; fai affidamento sull'URL di download in `result` e controlla `GET /api/v1/jobs/{jobId}` anziché dedurre l'annullamento dallo `status` dello stream.
       parameters:
         - name: jobId
           in: path
@@ -35275,17 +35276,17 @@ x-i18n:
       provenance: machine
       outputHash: 460306e2a350
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: eb47e5043933
+      outputHash: 7c5f7c79e853
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 1f9fe7198034
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 166dd6aee74c
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: e8fae66115e5
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

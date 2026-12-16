@@ -10354,7 +10354,7 @@ paths:
       description: |
         คืนสถานะที่บันทึกไว้ของงานโดยไม่เปิดการเชื่อมต่อค้างไว้ ให้ส่งคำขอซ้ำหลังได้รับการตอบกลับ 202 หรือใช้เป็นทางสำรองเมื่อสตรีมความคืบหน้าขาดหาย
 
-        `status` คือหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` `completed`, `failed` และ `canceled` เป็นสถานะสิ้นสุด งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน (เช่น ZIP ของไฟล์ที่ประมวลผลเสร็จแล้ว) ดังนั้นให้อ่าน `result` ทุกครั้งที่มีค่านี้
+        `status` คือหนึ่งใน `queued`, `processing`, `completed`, `failed` หรือ `canceled` `completed`, `failed` และ `canceled` เป็นสถานะสิ้นสุด งานที่ถูกยกเลิกยังอาจมี `result` บางส่วน (เช่น ZIP ของไฟล์ที่ประมวลผลเสร็จแล้ว) ดังนั้นให้อ่าน `result` ทุกครั้งที่มีค่านี้ สำหรับงานแบตช์ที่ถูกยกเลิกซึ่งแพ็กไฟล์ที่เสร็จแล้ว สตรีมความคืบหน้าจะปิดด้วยเฟรมสุดท้าย `completed` ที่แนบ ZIP บางส่วนนั้นไว้ใน `result` ดังนั้นให้อ่าน `status` ที่นี่แทนการอ่านจากสตรีมเมื่อคุณต้องแยกการยกเลิกออกจากการทำงานเสร็จสมบูรณ์
 
         การเข้าถึงเป็นไปตามสตรีมความคืบหน้า คือเจ้าของงาน ผู้ใช้ที่มี `files:all` หรือผู้ใช้ที่มี `features:manage` สำหรับงานติดตั้งชุดฟีเจอร์ ผู้เรียกรายอื่นจะได้รับ 404
       parameters:
@@ -10403,7 +10403,8 @@ paths:
       tags:
         - System
       summary: ความคืบหน้าของงาน (SSE)
-      description: สตรีม Server-Sent Events สำหรับติดตามงานที่ใช้เวลานาน โดยส่งเฟรมไฟล์เดี่ยว แบบแบตช์ และ heartbeat แล้วปิดทันทีหลังเหตุการณ์สุดท้ายของงาน
+      description: |
+        สตรีม Server-Sent Events สำหรับติดตามงานที่ใช้เวลานาน โดยส่งเฟรมไฟล์เดี่ยว แบบแบตช์ และ heartbeat แล้วปิดทันทีหลังเหตุการณ์สุดท้ายของงาน งานแบตช์ที่ถูกยกเลิกซึ่งแพ็กไฟล์ที่เสร็จแล้วจะปิดสตรีมด้วยเฟรมสุดท้าย `completed` ที่แนบ ZIP บางส่วนไว้ใน `result` ให้เชื่อถือ URL สำหรับดาวน์โหลดใน `result` และตรวจสอบ `GET /api/v1/jobs/{jobId}` แทนการดูการยกเลิกจาก `status` ของสตรีม
       parameters:
         - name: jobId
           in: path
@@ -35204,17 +35205,17 @@ x-i18n:
       provenance: machine
       outputHash: 12b256dab360
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 8db206b5c162
+      outputHash: 3822ef7aeabb
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 50428281b858
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: e3ed8c21684b
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: ed6bdb416bf2
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

@@ -10388,7 +10388,7 @@ paths:
       description: |
         Повертає збережений статус завдання без відкритого з'єднання. Опитуйте його після відповіді 202 або використовуйте як резервний варіант, коли потік прогресу обривається.
 
-        `status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. `completed`, `failed` і `canceled` є кінцевими станами. Скасоване завдання може містити частковий `result` (наприклад, ZIP з файлами, які встигли завершитися), тому завжди читайте `result`, якщо він є.
+        `status` має одне зі значень `queued`, `processing`, `completed`, `failed` або `canceled`. `completed`, `failed` і `canceled` є кінцевими станами. Скасоване завдання може містити частковий `result` (наприклад, ZIP з файлами, які встигли завершитися), тому завжди читайте `result`, якщо він є. Для скасованого пакетного завдання, яке запакувало готові файли, потік прогресу закривається термінальним кадром `completed` із цим частковим ZIP у `result`, тому читайте `status` тут, а не з потоку, коли потрібно відрізнити скасування від повного завершення.
 
         Доступ визначається так само, як для потоку прогресу: власник завдання, користувач із `files:all` або користувач із `features:manage` для завдання встановлення пакета функцій. Будь-хто інший отримає 404.
       parameters:
@@ -10437,7 +10437,8 @@ paths:
       tags:
         - System
       summary: Прогрес завдання (SSE)
-      description: Потік Server-Sent Events для відстеження тривалих завдань. Він надсилає кадри окремих файлів, пакетів і heartbeat та закривається одразу після кінцевої події завдання.
+      description: |
+        Потік Server-Sent Events для відстеження тривалих завдань. Він надсилає кадри окремих файлів, пакетів і heartbeat та закривається одразу після кінцевої події завдання. Скасоване пакетне завдання, яке запакувало готові файли, закриває потік термінальним кадром `completed` із частковим ZIP у `result`; довіряйте URL завантаження в `result` і перевіряйте `GET /api/v1/jobs/{jobId}`, замість того щоб визначати скасування за полем `status` у потоці.
       parameters:
         - name: jobId
           in: path
@@ -35275,17 +35276,17 @@ x-i18n:
       provenance: machine
       outputHash: 43ec3e1d29e4
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 6eeac6bc8228
+      outputHash: fcb2dee31535
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: ac39c064ebdc
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: db1a20faf44a
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 4362667a8833
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

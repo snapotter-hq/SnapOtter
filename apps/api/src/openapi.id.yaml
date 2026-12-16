@@ -10388,7 +10388,7 @@ paths:
       description: |
         Mengembalikan status job yang tersimpan tanpa menahan koneksi tetap terbuka. Lakukan polling setelah respons 202, atau gunakan sebagai cadangan saat aliran progres terputus.
 
-        `status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. `completed`, `failed`, dan `canceled` bersifat terminal. Job yang dibatalkan tetap bisa membawa `result` sebagian (misalnya ZIP berisi file yang sudah selesai), jadi baca `result` setiap kali ada.
+        `status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. `completed`, `failed`, dan `canceled` bersifat terminal. Job yang dibatalkan tetap bisa membawa `result` sebagian (misalnya ZIP berisi file yang sudah selesai), jadi baca `result` setiap kali ada. Untuk batch yang dibatalkan yang telah mengemas file yang selesai, aliran progres ditutup dengan frame terminal `completed` yang membawa ZIP parsial tersebut sebagai `result`, jadi baca `status` di sini alih-alih dari aliran saat Anda perlu membedakan pembatalan dari penyelesaian.
 
         Aksesnya mengikuti aliran progres: pemilik job, pengguna dengan `files:all`, atau pengguna dengan `features:manage` untuk job instalasi feature bundle. Pemanggil lain mendapat 404.
       parameters:
@@ -10437,7 +10437,8 @@ paths:
       tags:
         - System
       summary: Progres job (SSE)
-      description: Aliran Server-Sent Events untuk melacak pekerjaan yang berjalan lama. Aliran ini mengirim frame file tunggal, batch, dan heartbeat, lalu langsung ditutup setelah peristiwa terminal pekerjaan.
+      description: |
+        Aliran Server-Sent Events untuk melacak pekerjaan yang berjalan lama. Aliran ini mengirim frame file tunggal, batch, dan heartbeat, lalu langsung ditutup setelah peristiwa terminal pekerjaan. Batch yang dibatalkan yang telah mengemas file yang selesai menutup aliran dengan frame terminal `completed` yang membawa ZIP parsial sebagai `result`; percayai URL unduhan di `result` dan periksa `GET /api/v1/jobs/{jobId}` alih-alih membaca pembatalan dari `status` aliran.
       parameters:
         - name: jobId
           in: path
@@ -35275,17 +35276,17 @@ x-i18n:
       provenance: machine
       outputHash: a5fa46669dbb
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 4ecb09c17ed6
+      outputHash: fec1c3644aaf
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: 4d883d0cdf55
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: b9b73fa097fb
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 636ca5762581
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

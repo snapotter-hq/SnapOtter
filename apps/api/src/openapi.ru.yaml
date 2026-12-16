@@ -10390,7 +10390,7 @@ paths:
       description: |
         Возвращает сохранённый статус задачи без удержания открытого соединения. Опрашивайте его после ответа 202 или используйте как запасной вариант, когда поток прогресса обрывается.
 
-        `status` принимает одно из значений: `queued`, `processing`, `completed`, `failed` или `canceled`. `completed`, `failed` и `canceled` являются конечными. Отменённая задача может всё ещё содержать частичный `result` (например, ZIP с файлами, которые успели завершиться), поэтому читайте `result` всякий раз, когда он присутствует.
+        `status` принимает одно из значений: `queued`, `processing`, `completed`, `failed` или `canceled`. `completed`, `failed` и `canceled` являются конечными. Отменённая задача может всё ещё содержать частичный `result` (например, ZIP с файлами, которые успели завершиться), поэтому читайте `result` всякий раз, когда он присутствует. Для отменённого пакетного задания, упаковавшего готовые файлы, поток прогресса закрывается терминальным кадром `completed` с этим частичным ZIP в `result`, поэтому читайте `status` здесь, а не из потока, когда нужно отличить отмену от полного завершения.
 
         Доступ определяется так же, как для потока прогресса: владелец задачи, пользователь с `files:all` или пользователь с `features:manage` для задачи установки набора функций. Любой другой вызывающий получает 404.
       parameters:
@@ -10439,7 +10439,8 @@ paths:
       tags:
         - System
       summary: Прогресс задачи (SSE)
-      description: Поток Server-Sent Events для отслеживания длительных заданий. Он отправляет кадры одиночных файлов, пакетов и heartbeat и закрывается сразу после конечного события задания.
+      description: |
+        Поток Server-Sent Events для отслеживания длительных заданий. Он отправляет кадры одиночных файлов, пакетов и heartbeat и закрывается сразу после конечного события задания. Отменённое пакетное задание, упаковавшее готовые файлы, закрывает поток терминальным кадром `completed` с частичным ZIP в `result`; ориентируйтесь на URL загрузки в `result` и проверяйте `GET /api/v1/jobs/{jobId}`, а не определяйте отмену по полю `status` из потока.
       parameters:
         - name: jobId
           in: path
@@ -35277,17 +35278,17 @@ x-i18n:
       provenance: machine
       outputHash: 1a0a9625d0d2
     paths./api/v1/jobs/{jobId}.get.description:
-      sourceHash: 3b539e2cd6b0
+      sourceHash: 820ad539fd92
       provenance: machine
-      outputHash: 8976cd0c593c
+      outputHash: 806783ca844c
     paths./api/v1/jobs/{jobId}/progress.get.summary:
       sourceHash: bcf19846aa43
       provenance: machine
       outputHash: bc22ee48ca3f
     paths./api/v1/jobs/{jobId}/progress.get.description:
-      sourceHash: 2df913c75d85
-      provenance: human
-      outputHash: 58704fa8f50b
+      sourceHash: 9024e26b2a3b
+      provenance: machine
+      outputHash: 342438006d16
     paths./api/v1/admin/health.get.summary:
       sourceHash: 92f8575c9c94
       provenance: machine

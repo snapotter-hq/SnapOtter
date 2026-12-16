@@ -10380,7 +10380,7 @@ paths:
       description: |
         Returns the stored status of a job without holding a connection open. Poll it after a 202 response, or use it as a fallback when the progress stream drops.
 
-        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present.
+        `status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. `completed`, `failed`, and `canceled` are terminal. A canceled job can still carry a partial `result` (for example a ZIP of the files that finished), so read `result` whenever it is present. For a canceled batch that packaged finished files, the progress stream closes with a terminal `completed` frame carrying that partial ZIP as `result`, so read `status` here rather than from the stream when you need to tell cancellation from completion.
 
         Access follows the progress stream: the job's owner, a user with `files:all`, or a user with `features:manage` for a feature-install job. Any other caller gets 404.
       parameters:
@@ -10432,6 +10432,10 @@ paths:
       description: >
         Server-Sent Events stream for tracking long-running jobs. Sends single-file,
         batch, and heartbeat frames, and closes immediately after a terminal job event.
+        A canceled batch that packaged finished files closes the stream with a terminal
+        `completed` frame carrying the partial ZIP as `result`; trust the download URL in
+        `result` and check `GET /api/v1/jobs/{jobId}` rather than reading cancellation from
+        the stream `status`.
       parameters:
         - name: jobId
           in: path
