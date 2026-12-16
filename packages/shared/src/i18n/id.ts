@@ -7024,7 +7024,6 @@ export const id: TranslationKeys = {
   appLayout: {
     mobileNavTools: "Alat",
     mobileNavAutomate: "Otomasi",
-    mobileNavEditor: "Editor",
     mobileNavFiles: "File",
     mobileNavSettings: "Pengaturan",
     topNav: {

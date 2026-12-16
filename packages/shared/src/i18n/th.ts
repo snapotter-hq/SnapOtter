@@ -6835,7 +6835,6 @@ export const th: TranslationKeys = {
   appLayout: {
     mobileNavTools: "เครื่องมือ",
     mobileNavAutomate: "อัตโนมัติ",
-    mobileNavEditor: "แก้ไข",
     mobileNavFiles: "ไฟล์",
     mobileNavSettings: "ตั้งค่า",
     topNav: {

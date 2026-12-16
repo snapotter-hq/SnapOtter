@@ -6709,7 +6709,6 @@ export const hi: TranslationKeys = {
   appLayout: {
     mobileNavTools: "टूल्स",
     mobileNavAutomate: "ऑटोमेट",
-    mobileNavEditor: "एडिटर",
     mobileNavFiles: "फाइलें",
     mobileNavSettings: "सेटिंग्स",
     topNav: {

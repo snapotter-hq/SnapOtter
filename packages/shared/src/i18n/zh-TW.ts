@@ -6563,7 +6563,6 @@ export const zhTW: TranslationKeys = {
   appLayout: {
     mobileNavTools: "工具",
     mobileNavAutomate: "自動化",
-    mobileNavEditor: "編輯器",
     mobileNavFiles: "檔案",
     mobileNavSettings: "設定",
     topNav: {
