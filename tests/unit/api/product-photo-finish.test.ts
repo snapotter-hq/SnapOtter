@@ -158,9 +158,16 @@ describe("product-photo-finish process", () => {
   it("flattens onto a colour when asked, and keeps the subject", async () => {
     const input = await photo("#e6e6e6", "#606060");
     const cutout = await sharp(await cutoutOf(input)).toBuffer();
-    // A hard-edged cutout: the halo drops out so the corner is pure backdrop colour.
+    // A hard-edged cutout whose own RGB is wrong (black): rembg hands back colour
+    // that went through a 2048 px round trip, so the subject must come from the
+    // original and only the mask from the cutout.
     const { data: raw } = await sharp(cutout).raw().toBuffer({ resolveWithObject: true });
-    for (let i = 3; i < raw.length; i += 4) if (raw[i] < 255) raw[i] = 0;
+    for (let i = 0; i < raw.length; i += 4) {
+      raw[i + 3] = raw[i + 3] < 255 ? 0 : 255;
+      raw[i] = 0;
+      raw[i + 1] = 0;
+      raw[i + 2] = 0;
+    }
     mocks.removeBackground.mockResolvedValue(
       await sharp(raw, { raw: { width: W, height: H, channels: 4 } })
         .png()

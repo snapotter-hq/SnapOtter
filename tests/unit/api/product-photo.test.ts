@@ -14,6 +14,7 @@ import {
   finishPixels,
   lumaOfRaw,
   measureLuminance,
+  withAlpha,
 } from "../../../apps/api/src/lib/product-photo.js";
 
 function alphaPlane(width: number, height: number, fill: (x: number, y: number) => number) {
@@ -248,5 +249,22 @@ describe("finishPixels", () => {
     const [v] = await pixelAt(kept, 0, 0);
     expect(v).toBeLessThanOrEqual(14);
     expect(v).toBeGreaterThanOrEqual(9);
+  });
+});
+
+describe("withAlpha", () => {
+  it("keeps the image's colour and takes only the alpha plane", async () => {
+    const image = await sharp({
+      create: { width: 4, height: 2, channels: 3, background: "#336699" },
+    })
+      .png()
+      .toBuffer();
+    const alpha = Buffer.from([0, 10, 20, 30, 255, 200, 100, 50]);
+    const out = await withAlpha(image, alpha);
+    const { data, info } = await sharp(out).raw().toBuffer({ resolveWithObject: true });
+    expect(info.channels).toBe(4);
+    expect([...data.subarray(0, 4)]).toEqual([0x33, 0x66, 0x99, 0]);
+    expect([...data.subarray(16, 20)]).toEqual([0x33, 0x66, 0x99, 255]);
+    expect(data[4 * 7 + 3]).toBe(50);
   });
 });

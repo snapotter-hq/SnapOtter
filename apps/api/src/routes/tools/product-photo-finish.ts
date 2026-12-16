@@ -18,6 +18,7 @@ import {
   chooseFinish,
   finishPixels,
   measureLuminance,
+  withAlpha,
 } from "../../lib/product-photo.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -95,7 +96,8 @@ export async function finishProductPhoto(
 
   let finished: Buffer;
   if (settings.backdrop === "color") {
-    const subject = await sharp(cutout).extract(region).png().toBuffer();
+    const mask = await readAlpha(await sharp(cutout).extract(region).png().toBuffer());
+    const subject = await withAlpha(crop, mask.alpha);
     finished = await applyEffects(await finishPixels(subject, finish), crop, {
       backgroundType: "color",
       backgroundColor: settings.backgroundColor,

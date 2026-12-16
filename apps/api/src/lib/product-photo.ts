@@ -178,3 +178,28 @@ export async function finishPixels(image: Buffer, finish: Finish): Promise<Buffe
     .png()
     .toBuffer();
 }
+
+/**
+ * `image` with `alpha` as its only alpha channel. The cutout from background
+ * removal carries RGB that went down to 2048 px for inference and back up, so a
+ * large photo's subject comes out soft; this takes the colour from the original
+ * crop and only the mask from the cutout. `alpha` is one byte per pixel at the
+ * size of `image`.
+ */
+export async function withAlpha(image: Buffer, alpha: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .toColourspace("srgb")
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const rgba = Buffer.alloc(info.width * info.height * 4);
+  for (let p = 0; p < info.width * info.height; p++) {
+    rgba[p * 4] = data[p * 3];
+    rgba[p * 4 + 1] = data[p * 3 + 1];
+    rgba[p * 4 + 2] = data[p * 3 + 2];
+    rgba[p * 4 + 3] = alpha[p];
+  }
+  return sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .png()
+    .toBuffer();
+}
