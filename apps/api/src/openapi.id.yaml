@@ -8415,6 +8415,283 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources:
+    get:
+      operationId: listRemoteSources
+      tags:
+        - Files
+      summary: Daftar sumber input jarak jauh yang dikonfigurasi
+      description: Mengembalikan sumber penyimpanan jarak jauh yang dikonfigurasi operator untuk dijelajahi sebagai input alat. Sumber WebDAV disertakan saat dikonfigurasi; sumber S3 memerlukan fitur enterprise s3_storage. Memerlukan izin tools:use.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Sumber input jarak jauh yang dikonfigurasi
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sources
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - type
+                        - name
+                      properties:
+                        id:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        type:
+                          type: string
+                          enum:
+                            - webdav
+                            - s3
+                        name:
+                          type: string
+              example:
+                sources:
+                  - id: webdav
+                    type: webdav
+                    name: Nextcloud / WebDAV
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Izin tools:use tidak ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+  /api/v1/remote-sources/{sourceId}/browse:
+    get:
+      operationId: browseRemoteSource
+      tags:
+        - Files
+      summary: Jelajahi folder sumber input jarak jauh
+      description: Menampilkan subfolder dan file langsung pada sub-jalur relatif yang dinormalisasi di bawah root sumber jarak jauh. Sumber S3 memerlukan fitur enterprise s3_storage. Memerlukan izin tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Pengidentifikasi sumber jarak jauh yang dikonfigurasi
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          description: Jalur folder relatif di bawah root sumber yang dikonfigurasi
+          schema:
+            type: string
+            default: ''
+          example: Photos/2026
+        - name: limit
+          in: query
+          description: Entri maksimum per halaman (1 hingga 500, bawaan 200)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+          example: 200
+        - name: cursor
+          in: query
+          description: Kursor paginasi dari panggilan penjelajahan sebelumnya
+          schema:
+            type: string
+          example: '200'
+      responses:
+        '200':
+          description: Isi folder
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sourceId
+                  - path
+                  - entries
+                  - nextCursor
+                properties:
+                  sourceId:
+                    type: string
+                    enum:
+                      - webdav
+                      - s3
+                  path:
+                    type: string
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - path
+                        - type
+                        - size
+                        - lastModified
+                        - contentType
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - directory
+                            - file
+                        size:
+                          type: integer
+                        lastModified:
+                          type:
+                            - string
+                            - 'null'
+                        contentType:
+                          type:
+                            - string
+                            - 'null'
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+              example:
+                sourceId: webdav
+                path: Photos/2026
+                entries:
+                  - name: Raw
+                    path: Photos/2026/Raw
+                    type: directory
+                    size: 0
+                    lastModified: '2026-10-15T09:00:00.000Z'
+                    contentType: null
+                  - name: holiday.jpg
+                    path: Photos/2026/holiday.jpg
+                    type: file
+                    size: 184320
+                    lastModified: '2026-10-15T10:30:00.000Z'
+                    contentType: image/jpeg
+                nextCursor: null
+        '400':
+          description: Jalur atau parameter kueri tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Izin tools:use atau fitur enterprise s3_storage tidak ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Sumber jarak jauh atau folder tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Permintaan ke penyimpanan jarak jauh gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/remote-sources/{sourceId}/download:
+    get:
+      operationId: downloadRemoteSourceFile
+      tags:
+        - Files
+      summary: Alirkan file dari sumber input jarak jauh
+      description: Mengalirkan satu file dari sumber jarak jauh yang dikonfigurasi sebagai lampiran, dibatasi oleh MAX_UPLOAD_SIZE_MB jika diatur. Sumber S3 memerlukan fitur enterprise s3_storage. Memerlukan izin tools:use.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          description: Pengidentifikasi sumber jarak jauh yang dikonfigurasi
+          schema:
+            type: string
+            enum:
+              - webdav
+              - s3
+          example: webdav
+        - name: path
+          in: query
+          required: true
+          description: Jalur file relatif di bawah root sumber yang dikonfigurasi
+          schema:
+            type: string
+          example: Photos/2026/holiday.jpg
+      responses:
+        '200':
+          description: Byte file jarak jauh
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: (binary data)
+        '400':
+          description: Jalur file jarak jauh tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Izin tools:use atau fitur enterprise s3_storage tidak ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Sumber jarak jauh atau file tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: File jarak jauh melebihi MAX_UPLOAD_SIZE_MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: Permintaan ke penyimpanan jarak jauh gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/files:
     get:
       operationId: listFiles
@@ -35023,6 +35300,30 @@ x-i18n:
       sourceHash: 6ecb5b2cd703
       provenance: machine
       outputHash: d3fb4160f2da
+    paths./api/v1/remote-sources.get.summary:
+      sourceHash: 6917400db2c3
+      provenance: machine
+      outputHash: c6d0e9d05add
+    paths./api/v1/remote-sources.get.description:
+      sourceHash: 741308c26a63
+      provenance: machine
+      outputHash: 7cee359d837b
+    paths./api/v1/remote-sources/{sourceId}/browse.get.summary:
+      sourceHash: 3c93ac62b1eb
+      provenance: machine
+      outputHash: 02901cd195bb
+    paths./api/v1/remote-sources/{sourceId}/browse.get.description:
+      sourceHash: '115492398772'
+      provenance: machine
+      outputHash: f60b559dea25
+    paths./api/v1/remote-sources/{sourceId}/download.get.summary:
+      sourceHash: 5aa23a4d20b4
+      provenance: machine
+      outputHash: d9f18366fac9
+    paths./api/v1/remote-sources/{sourceId}/download.get.description:
+      sourceHash: c4e289476053
+      provenance: machine
+      outputHash: 9c2b041b96ea
     paths./api/v1/files.get.summary:
       sourceHash: aefb51ff8aaa
       provenance: machine
@@ -40831,6 +41132,94 @@ x-i18n:
       sourceHash: 6ca1b618a9b9
       provenance: machine
       outputHash: 784a939837a1
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/200/description:
+      sourceHash: 21531fd5a181
+      provenance: machine
+      outputHash: 0dc1e4d6c7c2
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1remote-sources/get/responses/403/description:
+      sourceHash: 645b7b301e44
+      provenance: machine
+      outputHash: a57d285283f6
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: e3887ddfeea8
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/1/description:
+      sourceHash: 6d9546d5215f
+      provenance: machine
+      outputHash: 916f2c37525d
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/2/description:
+      sourceHash: 394489beeee6
+      provenance: machine
+      outputHash: e83f2b2bc7fa
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/parameters/3/description:
+      sourceHash: a73e89ec27d5
+      provenance: machine
+      outputHash: f278fc8e84c8
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/200/description:
+      sourceHash: 62884cd84200
+      provenance: machine
+      outputHash: 35d93a3a17ce
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/400/description:
+      sourceHash: 03fcbc439c6e
+      provenance: machine
+      outputHash: 89529efc3866
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 0530eab24226
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/404/description:
+      sourceHash: 3f8798951bff
+      provenance: machine
+      outputHash: 101a97ed4025
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1browse/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 10f6b0857117
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/0/description:
+      sourceHash: 52dbf0c4ad08
+      provenance: machine
+      outputHash: e3887ddfeea8
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/parameters/1/description:
+      sourceHash: 2c58499742ef
+      provenance: machine
+      outputHash: 7336a1cfef24
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/200/description:
+      sourceHash: c9d34f64b3a9
+      provenance: machine
+      outputHash: d102ca897944
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/400/description:
+      sourceHash: 75ee241418db
+      provenance: machine
+      outputHash: 85ab61fdb6ee
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/403/description:
+      sourceHash: db1a4cc4c813
+      provenance: machine
+      outputHash: 0530eab24226
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/404/description:
+      sourceHash: 3de69518fbfa
+      provenance: machine
+      outputHash: cba8f2c4b16f
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/413/description:
+      sourceHash: bd6d37490028
+      provenance: machine
+      outputHash: b1e38c4b2e7e
+    ptr:/paths/~1api~1v1~1remote-sources~1{sourceId}~1download/get/responses/502/description:
+      sourceHash: 00e4138875a0
+      provenance: machine
+      outputHash: 10f6b0857117
     ptr:/paths/~1api~1v1~1files/get/parameters/0/description:
       sourceHash: 2dda28d7ddb7
       provenance: machine

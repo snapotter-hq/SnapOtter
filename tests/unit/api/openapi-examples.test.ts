@@ -128,6 +128,7 @@ const NO_REQUEST_INPUT = new Set([
   "GET /api/v1/openapi.yaml",
   "GET /api/v1/openapi.json",
   "GET /api/v1/tools/popular",
+  "GET /api/v1/remote-sources",
 ]);
 
 /**

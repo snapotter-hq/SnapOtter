@@ -43,34 +43,41 @@ function cfg(): S3Config {
   return config;
 }
 
+function buildS3Client(c: S3Config): S3Client {
+  const connectionTimeout = c.connectionTimeout ?? S3_CONNECTION_TIMEOUT_MS;
+  const socketTimeout = c.socketTimeout ?? S3_SOCKET_TIMEOUT_MS;
+  const requestTimeout = c.requestTimeout ?? 0;
+  const instance = new S3Client({
+    region: c.region,
+    endpoint: c.endpoint || undefined,
+    forcePathStyle: c.forcePathStyle,
+    credentials: {
+      accessKeyId: c.accessKeyId,
+      secretAccessKey: c.secretAccessKey,
+    },
+    requestHandler: {
+      connectionTimeout,
+      socketTimeout,
+      ...(requestTimeout > 0 ? { requestTimeout, throwOnRequestTimeout: true } : {}),
+    },
+  });
+  instance.middlewareStack?.add(
+    (next) => async (args) => {
+      const result = await next(args);
+      armResponseBodyTimeoutFor(
+        (result.response as { body?: unknown } | undefined)?.body,
+        socketTimeout,
+      );
+      return result;
+    },
+    { step: "deserialize", priority: "low", name: "armResponseBodyTimeoutMiddleware" },
+  );
+  return instance;
+}
+
 function getClient(): S3Client {
   if (!client) {
-    const c = cfg();
-    const connectionTimeout = c.connectionTimeout ?? S3_CONNECTION_TIMEOUT_MS;
-    const socketTimeout = c.socketTimeout ?? S3_SOCKET_TIMEOUT_MS;
-    const requestTimeout = c.requestTimeout ?? 0;
-    client = new S3Client({
-      region: c.region,
-      endpoint: c.endpoint || undefined,
-      forcePathStyle: c.forcePathStyle,
-      credentials: {
-        accessKeyId: c.accessKeyId,
-        secretAccessKey: c.secretAccessKey,
-      },
-      requestHandler: {
-        connectionTimeout,
-        socketTimeout,
-        ...(requestTimeout > 0 ? { requestTimeout, throwOnRequestTimeout: true } : {}),
-      },
-    });
-    client.middlewareStack?.add(
-      (next) => async (args) => {
-        const result = await next(args);
-        armResponseBodyTimeout((result.response as { body?: unknown } | undefined)?.body);
-        return result;
-      },
-      { step: "deserialize", priority: "low", name: "armResponseBodyTimeoutMiddleware" },
-    );
+    client = buildS3Client(cfg());
   }
   return client;
 }
@@ -87,11 +94,10 @@ function thumbKey(storedName: string): string {
 
 const armedResponseBodies = new WeakSet<object>();
 
-function armResponseBodyTimeout<T>(body: T): T {
+function armResponseBodyTimeoutFor<T>(body: T, socketTimeout: number): T {
   if (typeof body !== "object" || body === null || armedResponseBodies.has(body)) {
     return body;
   }
-  const socketTimeout = cfg().socketTimeout ?? S3_SOCKET_TIMEOUT_MS;
   const readable = body as {
     setTimeout?: (msecs: number, callback: () => void) => unknown;
     destroy?: (err?: Error) => void;
@@ -117,6 +123,10 @@ function armResponseBodyTimeout<T>(body: T): T {
     });
   }
   return body;
+}
+
+function armResponseBodyTimeout<T>(body: T): T {
+  return armResponseBodyTimeoutFor(body, cfg().socketTimeout ?? S3_SOCKET_TIMEOUT_MS);
 }
 
 function requireObjectBody(response: GetObjectCommandOutput, key: string) {
@@ -575,4 +585,150 @@ export async function listGenericJobDirs(
     continuationToken = list.IsTruncated ? list.NextContinuationToken : undefined;
   } while (continuationToken);
   return out;
+}
+
+export interface S3BrowseEntry {
+  name: string;
+  path: string;
+  type: "directory" | "file";
+  size: number;
+  lastModified: string | null;
+  contentType: string | null;
+}
+
+export interface S3BrowseResult {
+  path: string;
+  entries: S3BrowseEntry[];
+  nextCursor: string | null;
+}
+
+export interface S3SourceDownload {
+  stream: Readable;
+  size: number | null;
+  contentType: string | null;
+}
+
+export interface S3SourceBrowser {
+  browse(
+    subPath: string,
+    opts?: { limit?: number; cursor?: string; signal?: AbortSignal },
+  ): Promise<S3BrowseResult>;
+  openDownload(
+    filePath: string,
+    opts?: { maxBytes?: number; signal?: AbortSignal },
+  ): Promise<S3SourceDownload>;
+  destroy(): void;
+}
+
+/**
+ * Isolated read-only S3 browser for remote tool inputs (#170). Holds its own
+ * S3Client so an instance running STORAGE_MODE=s3 on one bucket can expose a
+ * separate bucket or prefix as a user-browsable input source without touching
+ * the backing-store singleton configured by configureS3().
+ */
+export function createS3SourceBrowser(opts: S3Config): S3SourceBrowser {
+  const sourceClient = buildS3Client(opts);
+  const socketTimeout = opts.socketTimeout ?? S3_SOCKET_TIMEOUT_MS;
+  const cleanPrefix = opts.prefix.trim().replace(/^\/+|\/+$/g, "");
+  const baseDir = cleanPrefix ? `${cleanPrefix}/` : "";
+
+  return {
+    async browse(subPath, browseOpts = {}) {
+      const cleanSubPath = subPath.replace(/^\/+|\/+$/g, "");
+      const targetPrefix = cleanSubPath ? `${baseDir}${cleanSubPath}/` : baseDir;
+      const maxKeys = Math.max(1, Math.min(500, browseOpts.limit ?? 200));
+      const command = new ListObjectsV2Command({
+        Bucket: opts.bucket,
+        Prefix: targetPrefix,
+        Delimiter: "/",
+        MaxKeys: maxKeys,
+        ...(browseOpts.cursor ? { ContinuationToken: browseOpts.cursor } : {}),
+      });
+      const list = await (browseOpts.signal
+        ? sourceClient.send(command, { abortSignal: browseOpts.signal })
+        : sourceClient.send(command));
+
+      const directories: S3BrowseEntry[] = [];
+      for (const cp of list.CommonPrefixes ?? []) {
+        if (!cp.Prefix || !cp.Prefix.startsWith(targetPrefix)) continue;
+        const name = cp.Prefix.slice(targetPrefix.length).replace(/\/+$/, "");
+        if (!name || name.includes("/") || name === "." || name === "..") continue;
+        directories.push({
+          name,
+          path: cleanSubPath ? `${cleanSubPath}/${name}` : name,
+          type: "directory",
+          size: 0,
+          lastModified: null,
+          contentType: null,
+        });
+      }
+
+      const files: S3BrowseEntry[] = [];
+      for (const obj of list.Contents ?? []) {
+        if (!obj.Key || obj.Key === targetPrefix || !obj.Key.startsWith(targetPrefix)) continue;
+        const name = obj.Key.slice(targetPrefix.length);
+        if (!name || name.includes("/") || name === "." || name === "..") continue;
+        files.push({
+          name,
+          path: cleanSubPath ? `${cleanSubPath}/${name}` : name,
+          type: "file",
+          size: obj.Size ?? 0,
+          lastModified: obj.LastModified ? obj.LastModified.toISOString() : null,
+          contentType: null,
+        });
+      }
+
+      const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+      directories.sort((a, b) => collator.compare(a.name, b.name));
+      files.sort((a, b) => collator.compare(a.name, b.name));
+
+      return {
+        path: cleanSubPath,
+        entries: [...directories, ...files],
+        nextCursor:
+          list.IsTruncated && list.NextContinuationToken ? list.NextContinuationToken : null,
+      };
+    },
+
+    async openDownload(filePath, downloadOpts = {}) {
+      const cleanFile = filePath.replace(/^\/+|\/+$/g, "");
+      const fullKey = `${baseDir}${cleanFile}`;
+      const command = new GetObjectCommand({
+        Bucket: opts.bucket,
+        Key: fullKey,
+      });
+      const response = await (downloadOpts.signal
+        ? sourceClient.send(command, { abortSignal: downloadOpts.signal })
+        : sourceClient.send(command));
+      const size = typeof response.ContentLength === "number" ? response.ContentLength : null;
+      if (
+        downloadOpts.maxBytes !== undefined &&
+        downloadOpts.maxBytes > 0 &&
+        size !== null &&
+        size > downloadOpts.maxBytes
+      ) {
+        (response.Body as { destroy?: () => void } | undefined)?.destroy?.();
+        throw Object.assign(
+          new Error(`Object exceeds the maximum allowed size (${downloadOpts.maxBytes} bytes)`),
+          {
+            statusCode: 413 as const,
+            code: "PAYLOAD_TOO_LARGE" as const,
+            limitBytes: downloadOpts.maxBytes,
+          },
+        );
+      }
+      if (!response.Body) {
+        throw new Error(`S3 object response for ${fullKey} did not include a body`);
+      }
+      return {
+        stream: armResponseBodyTimeoutFor(response.Body, socketTimeout) as Readable,
+        size,
+        contentType: response.ContentType?.split(";")[0]?.trim() || null,
+      };
+    },
+
+    destroy() {
+      sourceClient.destroy();
+    },
+  };
 }

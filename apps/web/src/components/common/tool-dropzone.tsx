@@ -1,15 +1,17 @@
 import type { Tool } from "@snapotter/shared";
-import { FileImage, FolderOpen } from "lucide-react";
-import { useMemo } from "react";
+import { Cloud, FileImage, FolderOpen } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
+import { apiListRemoteSources, type RemoteSource } from "@/lib/api";
 import { toolAcceptsCameraPhotos } from "@/lib/camera-capture";
 import { format } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
 import { MULTI_FILE_TOOLS } from "@/lib/tool-display-modes";
 import { getToolDescription, getToolName } from "@/lib/tool-i18n";
 import { Dropzone } from "./dropzone";
+import { RemoteSourceModal } from "./remote-source-modal";
 
 interface ToolDropzoneProps {
   tool: Tool;
@@ -46,6 +48,44 @@ export function formatToolAcceptedInputsFull(inputs: readonly string[] | undefin
   return inputs.map((ext) => ext.replace(/^\./, "").toUpperCase()).join(", ");
 }
 
+/** Remote sources are operator config, fixed for the server's lifetime, so one
+ * successful answer serves every tool page in the session. */
+let cachedRemoteSources: RemoteSource[] | null = null;
+
+export function resetRemoteSourcesCache(): void {
+  cachedRemoteSources = null;
+}
+
+function useRemoteSources(): RemoteSource[] {
+  const [sources, setSources] = useState<RemoteSource[]>(cachedRemoteSources ?? []);
+  useEffect(() => {
+    if (cachedRemoteSources) return;
+    let cancelled = false;
+    void apiListRemoteSources().then((list) => {
+      if (list.length > 0) cachedRemoteSources = list;
+      if (!cancelled) setSources(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return sources;
+}
+
+/** Whether a remote file name passes the tool's accept rules, by extension. */
+export function remoteNameFilter(
+  acceptedInputs: readonly string[] | undefined,
+  fileFilter?: (file: File) => boolean,
+): (name: string) => boolean {
+  if (fileFilter) return (name) => fileFilter(new File([], name));
+  if (!acceptedInputs || acceptedInputs.length === 0) return () => true;
+  const exts = new Set(acceptedInputs.map((ext) => ext.replace(/^\./, "").toLowerCase()));
+  return (name) => {
+    const dot = name.lastIndexOf(".");
+    return dot > 0 && exts.has(name.slice(dot + 1).toLowerCase());
+  };
+}
+
 export function ToolDropzone({
   tool,
   accept,
@@ -60,6 +100,9 @@ export function ToolDropzone({
 }: ToolDropzoneProps) {
   const { t } = useTranslation();
   const { libraryEnabled } = useAuth();
+  const remoteSources = useRemoteSources();
+  const [remoteOpen, setRemoteOpen] = useState(false);
+  const closeRemote = useCallback(() => setRemoteOpen(false), []);
 
   const IconComponent =
     (ICON_MAP[tool.icon] as React.ComponentType<{ className?: string }>) ?? FileImage;
@@ -81,6 +124,10 @@ export function ToolDropzone({
         ? format(t.toolPage.andMore, { count: tool.acceptedInputs.length - FORMATS_LIMIT })
         : undefined,
     [tool.acceptedInputs, t.toolPage.andMore],
+  );
+  const acceptsRemoteName = useMemo(
+    () => remoteNameFilter(tool.acceptedInputs, fileFilter),
+    [tool.acceptedInputs, fileFilter],
   );
 
   return (
@@ -124,17 +171,39 @@ export function ToolDropzone({
         onBulkModalOpenChange={onBulkModalOpenChange}
       />
 
-      {/* Import from library */}
-      {libraryEnabled && (
-        <Link
-          to="/files"
-          state={{ selectForTool: tool.id, filterModality: tool.modality }}
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <FolderOpen className="h-4 w-4" />
-          {t.toolPage.importFromFiles}
-        </Link>
+      {/* Import from library or a configured remote store */}
+      {(libraryEnabled || remoteSources.length > 0) && (
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          {libraryEnabled && (
+            <Link
+              to="/files"
+              state={{ selectForTool: tool.id, filterModality: tool.modality }}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <FolderOpen className="h-4 w-4" />
+              {t.toolPage.importFromFiles}
+            </Link>
+          )}
+          {remoteSources.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setRemoteOpen(true)}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Cloud className="h-4 w-4" />
+              {t.toolPage.importFromRemote}
+            </button>
+          )}
+        </div>
       )}
+      <RemoteSourceModal
+        open={remoteOpen}
+        sources={remoteSources}
+        multiple={resolvedMultiple}
+        acceptsName={acceptsRemoteName}
+        onClose={closeRemote}
+        onImport={onFiles}
+      />
     </div>
   );
 }
