@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -31314,6 +31367,397 @@ paths:
           description: 인증 필요
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: 예약된 Pipeline 목록 조회
+      description: 호출자의 예약된 Pipeline 목록을 조회하며, `pipelines:all`을 사용하면 모든 사용자의 목록을 조회합니다. 운영자가 `WATCH_FOLDERS_ROOT`을(를) 설정하지 않으면 `watchFoldersEnabled`이(가) false이며, 이 경우 스케줄을 만들거나 실행할 수 없습니다. `pipelines:own` 또는 `pipelines:all`과(와) `tools:use`이(가) 필요합니다.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 스케줄 목록과 감시 폴더 사용 여부
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Pipeline 또는 도구 권한이 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: 예약된 Pipeline 만들기
+      description: 저장된 Pipeline을 5필드 cron 일정에 따라 감시 폴더의 새 파일마다 실행합니다. `inputDir`과(와) `outputDir`은(는) `WATCH_FOLDERS_ROOT` 안에 있어야 하는 상대 경로입니다. 절대 경로, `..`, 루트 밖으로 나가는 심볼릭 링크, 같거나 서로 중첩된 입력 및 출력 폴더는 거부됩니다. 입력 폴더의 점 파일, 하위 디렉터리, 심볼릭 링크는 건너뜁니다.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: '필드 5개: 분 시 일 월 요일'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: cron 표현식을 해석할 IANA 시간대
+                inputDir:
+                  type: string
+                  description: 감시할 폴더, 감시 폴더 루트 기준 상대 경로
+                outputDir:
+                  type: string
+                  description: 결과를 저장할 폴더, 감시 폴더 루트 기준 상대 경로
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip`은(는) 처리한 각 파일을 기억하고, `move`은(는) 원본을 `<inputDir>/.processed`(으)로 이동합니다'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: 스케줄을 만들었습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: 올바르지 않은 cron 표현식, 시간대, 폴더 또는 Pipeline (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 권한이 없거나 호출자가 사용할 수 없는 Pipeline 단계가 있습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipeline을 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 감시 폴더가 비활성화되어 있습니다(`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: 예약된 Pipeline 수정
+      description: '`enabled`을(를) 포함해 스케줄의 모든 필드를 변경합니다. 스케줄을 끄는 것은 항상 가능하며, 그 밖의 변경에는 감시 폴더가 켜져 있어야 합니다. 폴더를 바꾸면 이미 처리한 파일의 기록이 지워집니다. 소유자 또는 `pipelines:all` 권한이 있는 사용자가 수정할 수 있습니다.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 스케줄 UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: 스케줄을 수정했습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: 올바르지 않은 필드
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 소유자가 아니며 `pipelines:all` 권한도 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 스케줄 또는 Pipeline을 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 감시 폴더가 비활성화되어 있습니다(`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: 예약된 Pipeline 삭제
+      description: 스케줄을 제거하고 해당 cron 작업을 중지합니다. 출력 폴더에 이미 기록된 파일은 그대로 유지됩니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 스케줄 UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 스케줄을 삭제했습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 소유자가 아니며 `pipelines:all` 권한도 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 스케줄을 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: 예약된 Pipeline 지금 실행
+      description: 스케줄이 비활성화되어 있어도 시스템 워커에서 스케줄을 한 번 실행하도록 대기열에 추가합니다. `lastRunStatus`을(를) 확인하려면 스케줄을 폴링하세요. 스케줄은 동시에 두 번 실행되지 않습니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 스케줄 UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 실행이 대기열에 추가되었습니다
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: 인증이 필요합니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 소유자가 아니며 `pipelines:all` 권한도 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: 스케줄을 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 감시 폴더가 비활성화되어 있거나(`WATCH_FOLDERS_DISABLED`) 스케줄이 이미 실행 중입니다(`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -38006,6 +38450,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 822f39fb3277
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: cc5bbbefa16a
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 5677dde71b4c
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: c5ce81d6f934
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 221b7759062e
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: 3f656204c111
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: 3244bd9e7236
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: e675fa307b1a
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 55584e855fbb
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: c16d5c243d7b
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: 9c7ee3f55d0f
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -49302,6 +49786,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 3f38a45f6f11
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: c7f7fcb96c92
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: 063822c421c2
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: 0d03e899b896
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: a9ccd2c2a3cd
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 60c57a415589
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: 06f4c36f520e
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 44bf1bdd4fb7
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 2cc8e949b125
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: f423a0b0390d
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: 6590b4572f28
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: 2e8439ed4038
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: d11e4bc1291c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: ea0d31d22b7c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: e370a1276fbf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: b110e0d4fa24
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 6dfb14cf10a7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: 0012adb6a1f7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: d11e4bc1291c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: ea0d31d22b7c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 2865e33151da
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 6dfb14cf10a7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: a123f401953a
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: ea0d31d22b7c
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: 3d05920b270b
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 416974a2b8ff
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 6dfb14cf10a7
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: a123f401953a
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: c100e3b1c487
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

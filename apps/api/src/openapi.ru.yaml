@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -31326,6 +31379,397 @@ paths:
           description: Требуется аутентификация
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: Список запланированных Pipeline
+      description: 'Список запланированных Pipeline вызывающего пользователя или всех пользователей с `pipelines:all`. `watchFoldersEnabled` равно false, если оператор не задал `WATCH_FOLDERS_ROOT`: в этом случае расписания нельзя создавать или запускать. Требуется `pipelines:own` или `pipelines:all`, а также `tools:use`.'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Расписания и признак включения папок наблюдения
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Нет разрешения на Pipeline или инструмент
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: Создать запланированный Pipeline
+      description: Запускайте сохранённый Pipeline для каждого нового файла в папке наблюдения по расписанию cron из 5 полей. `inputDir` и `outputDir` задаются относительными путями, которые должны оставаться внутри `WATCH_FOLDERS_ROOT`; абсолютные пути, `..`, символические ссылки за пределы корня, а также совпадающие или вложенные входная и выходная папки отклоняются. Скрытые файлы, подпапки и символические ссылки во входной папке пропускаются.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: 'Пять полей: минута час день-месяца месяц день-недели'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: Часовой пояс IANA, в котором читается выражение cron
+                inputDir:
+                  type: string
+                  description: Отслеживаемая папка относительно корня папок наблюдения
+                outputDir:
+                  type: string
+                  description: Папка для результатов относительно корня папок наблюдения
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip` запоминает каждый обработанный файл; `move` перемещает оригиналы в `<inputDir>/.processed`'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: Расписание создано
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Недопустимое выражение cron, часовой пояс, папка или Pipeline (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Нет разрешения или шага Pipeline, который вызывающему нельзя использовать
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipeline не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Папки наблюдения отключены (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: Обновить запланированный Pipeline
+      description: Измените любое поле расписания, включая `enabled`. Отключить расписание можно всегда; любые другие изменения требуют включённых папок наблюдения. Смена папки очищает запись об уже обработанных файлах. Обновить расписание может владелец или пользователь с `pipelines:all`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID расписания
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: Расписание обновлено
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Недопустимое поле
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Не владелец и нет `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Расписание или Pipeline не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Папки наблюдения отключены (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: Удалить запланированный Pipeline
+      description: Удаляет расписание и останавливает его задачу cron. Файлы, уже записанные в выходную папку, остаются на месте.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID расписания
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Расписание удалено
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Не владелец и нет `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Расписание не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: Запустить запланированный Pipeline сейчас
+      description: Ставит в очередь один запуск расписания в системном обработчике, даже если оно отключено. Опрашивайте расписание для получения `lastRunStatus`. Расписание никогда не выполняется дважды одновременно.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID расписания
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Запуск поставлен в очередь
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Требуется аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Не владелец и нет `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Расписание не найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Папки наблюдения отключены (`WATCH_FOLDERS_DISABLED`) или расписание уже выполняется (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -38018,6 +38462,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 0d5241b62709
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: 919a6c46bca1
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 8a9f2dc81b8f
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: ca2258004627
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 67a5051baf28
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: a473b76b1808
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: 319eb5f3a43a
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: 1a165dfbf4a9
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 7a04afd88674
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: bc8a363e7e1e
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: 17df0c44b26c
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -49314,6 +49798,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: ff04aed4c4c5
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: 98cbf13eba9b
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: 8fb007e4033d
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: ea506f43ce01
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: e987506b3993
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: d547f90d8caf
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 2ce12a0da7fa
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: ca49905b774c
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: 09ba220c499a
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: eee0e696de47
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: fe371d2c7ed1
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: 4a7892e9959b
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 08a6af846b1c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: a434eb262e28
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: 18c90678f0ab
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: becdd1b64158
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: 03b4d5e5e062
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: 4a7892e9959b
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 08a6af846b1c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 1d15d928dbbf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: becdd1b64158
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: d8f9c94c311e
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 08a6af846b1c
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: 7e62cef5ca5a
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 5541b9519f82
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: becdd1b64158
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: d8f9c94c311e
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: bcf159f365c5
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

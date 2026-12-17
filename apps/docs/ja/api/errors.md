@@ -1,9 +1,9 @@
 ---
 title: "エラーコード"
 description: "エラーボディの形式、安定したコード、そして各コードへの対処方法です。"
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 977f0957092c
+i18n_output_hash: 53140c9daaae
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ SCIM ルートは RFC 7644 のエラーエンベロープ（`schemas`、`detail`
 | `SELF_DELETE` | 400 | 管理者が自分自身のアカウントを削除しようとしました。 | 別の管理者に削除してもらってください。 |
 | `LAST_ADMIN` | ユーザールートでは 400、GDPR パージルートでは 409 | この変更により管理者がいなくなるか、すべての管理者を含むチームがパージされることになります。 | 先に別のユーザーを管理者にしてください。 |
 | `USER_LIMIT_REACHED` | 403 | インスタンスが `MAX_USERS` の上限に達しています。 | ユーザーを削除するか、`MAX_USERS` を引き上げてください。 |
+
+## スケジュール実行されるパイプライン {#schedule-codes}
+
+`/api/v1/schedules` のルートは次のコードを使用します。フォルダーのパスは、運用者の `WATCH_FOLDERS_ROOT` からの相対パスです。
+
+| `code` | ステータス | 意味 | 対処 |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | サーバーに `WATCH_FOLDERS_ROOT` が設定されていないため、スケジュールの作成、編集、実行はできません。一覧表示と一時停止は引き続き使えます。 | 管理者に `WATCH_FOLDERS_ROOT` の設定と再起動を依頼してください。 |
+| `INVALID_CRON` | 400 | cron 式が有効な 5 つのフィールドになっていないか、存在しない日付を指定しています。 | `minute hour day-of-month month day-of-week` の形式で指定します。例: `0 2 * * *`。 |
+| `INVALID_TIMEZONE` | 400 | タイムゾーンが IANA 名ではありません。 | `Europe/Berlin` や `UTC` などの名前を使用してください。 |
+| `INVALID_WATCH_FOLDER` | 400 | フォルダーが空、絶対パス、非表示、`..` を含む、またはディレクトリではありません。 | `incoming` のような単純な相対パスを送信してください。 |
+| `WATCH_FOLDERS_OVERLAP` | 400 | 入力フォルダーと出力フォルダーが同じか、一方がもう一方の内側にあります。 | 互いに独立した 2 つのフォルダーを選んでください。 |
+| `WATCH_FOLDER_ESCAPE` | 400 | フォルダーの解決先が `WATCH_FOLDERS_ROOT` の外にあります。 | フォルダーをルートの内側に置いてください。 |
+| `WATCH_FOLDER_SYMLINK` | 400 | フォルダー、または `.processed` がシンボリックリンクです。 | 実際のディレクトリを使用してください。 |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | フォルダーが存在せず、作成もできませんでした。 | パスと、ルートに対する権限を確認してください。 |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` を作成できない、存在しない、またはディレクトリではありません。 | 管理者にルートのパスと権限の修正を依頼してください。 |
+| `SCHEDULE_RUNNING` | 409 | このスケジュールの実行がすでに進行中です。 | 完了を待ってから、もう一度実行してください。 |
+| `LIMIT_REACHED` | 400 | ユーザーのスケジュール数がすでに上限に達しています。 | 使わなくなったものを削除してください。 |
 
 ## 機能と AI バンドル {#feature-codes}
 

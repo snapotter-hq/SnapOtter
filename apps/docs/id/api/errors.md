@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: a8a326cecef9
+i18n_output_hash: e7f0bacda7fe
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Nama tim atau peran yang duplikat mengembalikan `CONFLICT` yang umum, dan tim at
 | `SELF_DELETE` | 400 | Admin mencoba menghapus akunnya sendiri. | Minta admin lain menghapusnya. |
 | `LAST_ADMIN` | 400 pada rute pengguna, 409 pada rute purge GDPR | Perubahan ini akan menyisakan nol admin, atau membersihkan tim yang berisi semua admin. | Jadikan pengguna lain sebagai admin terlebih dahulu. |
 | `USER_LIMIT_REACHED` | 403 | Instans telah mencapai batas `MAX_USERS`. | Hapus pengguna, atau naikkan `MAX_USERS`. |
+
+## Pipeline terjadwal {#schedule-codes}
+
+Rute `/api/v1/schedules` menggunakan kode berikut. Path folder bersifat relatif terhadap `WATCH_FOLDERS_ROOT` milik operator.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Server tidak memiliki `WATCH_FOLDERS_ROOT`, sehingga jadwal tidak dapat dibuat, diubah, atau dijalankan. Menampilkan daftar dan menjeda tetap berfungsi. | Minta administrator untuk mengatur `WATCH_FOLDERS_ROOT` lalu memulai ulang. |
+| `INVALID_CRON` | 400 | Ekspresi cron tidak terdiri dari lima kolom yang valid, atau menyebut tanggal yang tidak pernah ada. | Gunakan `minute hour day-of-month month day-of-week`, misalnya `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Zona waktu bukan nama IANA. | Gunakan nama seperti `Europe/Berlin`, atau `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Sebuah folder kosong, absolut, tersembunyi, mengandung `..`, atau bukan direktori. | Kirim path relatif biasa seperti `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Folder input dan output sama, atau salah satunya berada di dalam yang lain. | Pilih dua folder yang terpisah. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Sebuah folder mengarah ke luar `WATCH_FOLDERS_ROOT`. | Simpan folder di dalam root. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Sebuah folder, atau `.processed`, adalah symlink. | Gunakan direktori asli. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Sebuah folder tidak ada dan tidak dapat dibuat. | Periksa path dan izin pada root. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` tidak dapat dibuat, tidak ada, atau bukan direktori. | Minta administrator memperbaiki path dan izin root. |
+| `SCHEDULE_RUNNING` | 409 | Satu proses dari jadwal ini sedang berjalan. | Tunggu hingga selesai, lalu jalankan lagi. |
+| `LIMIT_REACHED` | 400 | Pengguna sudah mencapai jumlah jadwal maksimum. | Hapus satu jadwal yang tidak lagi digunakan. |
 
 ## Fitur dan bundel AI {#feature-codes}
 

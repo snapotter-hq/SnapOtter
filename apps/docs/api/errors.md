@@ -133,6 +133,24 @@ Duplicate team or role names return the generic `CONFLICT`, and a missing team o
 | `LAST_ADMIN` | 400 on user routes, 409 on GDPR purge routes | The change would leave no admin, or purge a team that holds every admin. | Make another user an admin first. |
 | `USER_LIMIT_REACHED` | 403 | The instance is at its `MAX_USERS` limit. | Remove a user, or raise `MAX_USERS`. |
 
+## Scheduled pipelines {#schedule-codes}
+
+The `/api/v1/schedules` routes use these codes. Folder paths are relative to the operator's `WATCH_FOLDERS_ROOT`.
+
+| `code` | Status | Meaning | What to do |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | The server has no `WATCH_FOLDERS_ROOT`, so schedules can't be created, edited, or run. Listing and pausing still work. | Ask an administrator to set `WATCH_FOLDERS_ROOT` and restart. |
+| `INVALID_CRON` | 400 | The cron expression isn't five valid fields, or it names a date that never occurs. | Use `minute hour day-of-month month day-of-week`, for example `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | The timezone isn't an IANA name. | Use a name such as `Europe/Berlin`, or `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | A folder is empty, absolute, hidden, contains `..`, or isn't a directory. | Send a plain relative path such as `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | The input and output folders are the same, or one sits inside the other. | Pick two separate folders. |
+| `WATCH_FOLDER_ESCAPE` | 400 | A folder resolves outside `WATCH_FOLDERS_ROOT`. | Keep folders inside the root. |
+| `WATCH_FOLDER_SYMLINK` | 400 | A folder, or `.processed`, is a symlink. | Use a real directory. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | A folder doesn't exist and couldn't be created. | Check the path and the permissions on the root. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` can't be created, doesn't exist, or isn't a directory. | Ask an administrator to fix the root's path and permissions. |
+| `SCHEDULE_RUNNING` | 409 | A run of this schedule is already in progress. | Wait for it to finish, then run again. |
+| `LIMIT_REACHED` | 400 | The user already has the maximum number of schedules. | Delete one you no longer use. |
+
 ## Features and AI bundles {#feature-codes}
 
 Tools, batch runs, and pipelines that need an optional AI bundle use these codes.

@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 6605f4b6979e
+i18n_output_hash: d04992f511c8
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Los nombres de equipo o de rol duplicados devuelven el `CONFLICT` genérico, y u
 | `SELF_DELETE` | 400 | Un administrador intentó eliminar su propia cuenta. | Pida a otro administrador que la elimine. |
 | `LAST_ADMIN` | 400 en rutas de usuarios, 409 en rutas de purga GDPR | El cambio dejaría sin administradores, o purgaría un equipo que contiene a todos los administradores. | Convierta primero a otro usuario en administrador. |
 | `USER_LIMIT_REACHED` | 403 | La instancia alcanzó su límite de `MAX_USERS`. | Elimine un usuario o aumente `MAX_USERS`. |
+
+## Pipelines programados {#schedule-codes}
+
+Las rutas `/api/v1/schedules` usan estos códigos. Las rutas de carpeta son relativas al `WATCH_FOLDERS_ROOT` del operador.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | El servidor no tiene `WATCH_FOLDERS_ROOT`, así que no se pueden crear, editar ni ejecutar programaciones. Listar y pausar siguen funcionando. | Pide a un administrador que defina `WATCH_FOLDERS_ROOT` y reinicie. |
+| `INVALID_CRON` | 400 | La expresión cron no tiene cinco campos válidos o indica una fecha que nunca ocurre. | Usa `minute hour day-of-month month day-of-week`, por ejemplo `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | La zona horaria no es un nombre IANA. | Usa un nombre como `Europe/Berlin` o `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Una carpeta está vacía, es absoluta, está oculta, contiene `..` o no es un directorio. | Envía una ruta relativa simple como `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Las carpetas de entrada y salida son la misma, o una está dentro de la otra. | Elige dos carpetas distintas. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Una carpeta se resuelve fuera de `WATCH_FOLDERS_ROOT`. | Mantén las carpetas dentro de la raíz. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Una carpeta, o `.processed`, es un enlace simbólico. | Usa un directorio real. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Una carpeta no existe y no se pudo crear. | Revisa la ruta y los permisos de la raíz. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` no se puede crear, no existe o no es un directorio. | Pide a un administrador que corrija la ruta y los permisos de la raíz. |
+| `SCHEDULE_RUNNING` | 409 | Ya hay una ejecución de esta programación en curso. | Espera a que termine y vuelve a ejecutarla. |
+| `LIMIT_REACHED` | 400 | El usuario ya tiene el número máximo de programaciones. | Elimina una que ya no uses. |
 
 ## Funciones y paquetes de IA {#feature-codes}
 

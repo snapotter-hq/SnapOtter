@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 3e276db2bf54
+i18n_output_hash: 36691099338f
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ I nomi duplicati di team o ruoli restituiscono il generico `CONFLICT`, e un team
 | `SELF_DELETE` | 400 | Un amministratore ha tentato di eliminare il proprio account. | Lo faccia eliminare a un altro amministratore. |
 | `LAST_ADMIN` | 400 sulle route utente, 409 sulle route di eliminazione GDPR | La modifica non lascerebbe alcun amministratore, oppure eliminerebbe un team che contiene tutti gli amministratori. | Nomini prima amministratore un altro utente. |
 | `USER_LIMIT_REACHED` | 403 | L'istanza ha raggiunto il limite `MAX_USERS`. | Rimuova un utente, oppure aumenti `MAX_USERS`. |
+
+## Pipeline pianificate {#schedule-codes}
+
+Le route `/api/v1/schedules` usano questi codici. I percorsi delle cartelle sono relativi al `WATCH_FOLDERS_ROOT` dell'operatore.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Il server non ha `WATCH_FOLDERS_ROOT`, quindi le pianificazioni non possono essere create, modificate o eseguite. Elenco e pausa continuano a funzionare. | Chiedi a un amministratore di impostare `WATCH_FOLDERS_ROOT` e di riavviare. |
+| `INVALID_CRON` | 400 | L'espressione cron non ha cinque campi validi oppure indica una data che non esiste mai. | Usa `minute hour day-of-month month day-of-week`, per esempio `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Il fuso orario non è un nome IANA. | Usa un nome come `Europe/Berlin` oppure `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Una cartella è vuota, assoluta, nascosta, contiene `..` o non è una directory. | Invia un semplice percorso relativo come `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Le cartelle di input e di output sono la stessa, oppure una si trova dentro l'altra. | Scegli due cartelle separate. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Una cartella viene risolta fuori da `WATCH_FOLDERS_ROOT`. | Mantieni le cartelle dentro la radice. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Una cartella, o `.processed`, è un collegamento simbolico. | Usa una directory reale. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Una cartella non esiste e non è stato possibile crearla. | Controlla il percorso e i permessi sulla radice. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` non può essere creato, non esiste o non è una directory. | Chiedi a un amministratore di correggere il percorso e i permessi della radice. |
+| `SCHEDULE_RUNNING` | 409 | Un'esecuzione di questa pianificazione è già in corso. | Attendi che finisca, poi esegui di nuovo. |
+| `LIMIT_REACHED` | 400 | L'utente ha già il numero massimo di pianificazioni. | Elimina quella che non usi più. |
 
 ## Funzionalità e bundle AI {#feature-codes}
 

@@ -141,6 +141,7 @@ services:
       - JOB_TIMEOUT_LONG_S=${JOB_TIMEOUT_LONG_S:-7200}
       - GDPR_EXPORT_TIMEOUT_MS=${GDPR_EXPORT_TIMEOUT_MS:-900000}
       - SCRATCH_PATH=${SCRATCH_PATH:-}
+      - WATCH_FOLDERS_ROOT=${WATCH_FOLDERS_ROOT:-}
       # 1.x upgrade: set SQLITE_MIGRATE_PATH in `.env` to import the old SQLite
       # database on first boot; unset it again after the migration succeeds.
       - SQLITE_MIGRATE_PATH=${SQLITE_MIGRATE_PATH:-}

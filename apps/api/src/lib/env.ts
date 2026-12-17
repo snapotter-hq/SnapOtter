@@ -327,6 +327,10 @@ const validatedEnvSchema = z
     DATA_DIR: z.string().default("./data"),
     FILES_STORAGE_PATH: z.string().default("./data/files"),
     WORKSPACE_PATH: z.string().default("./tmp/workspace"),
+    // Operator-configured root directory for scheduled pipeline watch folders.
+    // Empty (default) disables watch-folder schedules so API callers cannot point
+    // a schedule at arbitrary host or container paths.
+    WATCH_FOLDERS_ROOT: z.string().trim().default(""),
     DEFAULT_THEME: z.enum(["light", "dark", "system"]).default("light"),
     DEFAULT_LOCALE: z
       .string()

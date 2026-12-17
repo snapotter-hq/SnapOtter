@@ -319,6 +319,24 @@ export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
   return res.json();
 }
 
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method: "PATCH",
+      headers: formatHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      useConnectionStore.getState().setDisconnected();
+    }
+    throw error;
+  }
+  if (!res.ok) await throwWithMessage(res);
+  return res.json();
+}
+
 export async function apiDelete<T>(path: string): Promise<T> {
   let res: Response;
   try {

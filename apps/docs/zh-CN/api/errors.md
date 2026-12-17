@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: ebb7f3d81fb5
+i18n_output_hash: ee4ebd6a0855
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `SELF_DELETE` | 400 | 管理员试图删除自己的账户。 | 请另一位管理员删除。 |
 | `LAST_ADMIN` | 用户路由为 400，GDPR 清除路由为 409 | 该更改会导致没有任何管理员，或清除了包含所有管理员的团队。 | 请先将另一位用户设为管理员。 |
 | `USER_LIMIT_REACHED` | 403 | 实例已达到其 `MAX_USERS` 上限。 | 移除一位用户，或调高 `MAX_USERS`。 |
+
+## 计划管道 {#schedule-codes}
+
+`/api/v1/schedules` 路由使用以下代码。文件夹路径相对于运维人员设置的 `WATCH_FOLDERS_ROOT`。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | 服务器未设置 `WATCH_FOLDERS_ROOT`，因此无法创建、编辑或运行计划。列出和暂停仍可使用。 | 请管理员设置 `WATCH_FOLDERS_ROOT` 并重启。 |
+| `INVALID_CRON` | 400 | cron 表达式不是五个有效字段，或指定了一个永远不会出现的日期。 | 使用 `minute hour day-of-month month day-of-week`，例如 `0 2 * * *`。 |
+| `INVALID_TIMEZONE` | 400 | 时区不是 IANA 名称。 | 使用 `Europe/Berlin` 这样的名称，或 `UTC`。 |
+| `INVALID_WATCH_FOLDER` | 400 | 文件夹为空、是绝对路径、是隐藏文件夹、包含 `..`，或不是目录。 | 发送普通的相对路径，例如 `incoming`。 |
+| `WATCH_FOLDERS_OVERLAP` | 400 | 输入和输出文件夹相同，或其中一个位于另一个内部。 | 选择两个相互独立的文件夹。 |
+| `WATCH_FOLDER_ESCAPE` | 400 | 文件夹解析到了 `WATCH_FOLDERS_ROOT` 之外。 | 请把文件夹放在根目录之内。 |
+| `WATCH_FOLDER_SYMLINK` | 400 | 文件夹或 `.processed` 是符号链接。 | 请使用真实目录。 |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | 文件夹不存在，且无法创建。 | 请检查路径和根目录的权限。 |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` 无法创建、不存在，或不是目录。 | 请管理员修正根目录的路径和权限。 |
+| `SCHEDULE_RUNNING` | 409 | 此计划已有一次运行正在进行。 | 等待其完成后再运行。 |
+| `LIMIT_REACHED` | 400 | 该用户的计划数量已达上限。 | 删除一个不再使用的计划。 |
 
 ## 功能与 AI 功能包 {#feature-codes}
 

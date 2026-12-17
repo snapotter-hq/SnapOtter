@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 9bf4495776b6
+i18n_output_hash: 0029b95df636
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Nomes duplicados de equipe ou função retornam o genérico `CONFLICT`, e uma eq
 | `SELF_DELETE` | 400 | Um administrador tentou excluir a própria conta. | Peça a outro administrador que a exclua. |
 | `LAST_ADMIN` | 400 nas rotas de usuário, 409 nas rotas de limpeza GDPR | A alteração deixaria a instância sem administrador, ou limparia uma equipe que contém todos os administradores. | Torne outro usuário administrador primeiro. |
 | `USER_LIMIT_REACHED` | 403 | A instância atingiu o limite de `MAX_USERS`. | Remova um usuário ou aumente `MAX_USERS`. |
+
+## Pipelines agendados {#schedule-codes}
+
+As rotas `/api/v1/schedules` usam estes códigos. Os caminhos de pasta são relativos ao `WATCH_FOLDERS_ROOT` do operador.
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | O servidor não tem `WATCH_FOLDERS_ROOT`, então os agendamentos não podem ser criados, editados nem executados. Listar e pausar continuam funcionando. | Peça a um administrador que defina `WATCH_FOLDERS_ROOT` e reinicie. |
+| `INVALID_CRON` | 400 | A expressão cron não tem cinco campos válidos ou indica uma data que nunca ocorre. | Use `minute hour day-of-month month day-of-week`, por exemplo `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | O fuso horário não é um nome IANA. | Use um nome como `Europe/Berlin` ou `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Uma pasta está vazia, é absoluta, oculta, contém `..` ou não é um diretório. | Envie um caminho relativo simples, como `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | As pastas de entrada e de saída são a mesma, ou uma fica dentro da outra. | Escolha duas pastas separadas. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Uma pasta resolve para fora de `WATCH_FOLDERS_ROOT`. | Mantenha as pastas dentro da raiz. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Uma pasta, ou `.processed`, é um link simbólico. | Use um diretório real. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Uma pasta não existe e não pôde ser criada. | Verifique o caminho e as permissões da raiz. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` não pode ser criado, não existe ou não é um diretório. | Peça a um administrador que corrija o caminho e as permissões da raiz. |
+| `SCHEDULE_RUNNING` | 409 | Já há uma execução deste agendamento em andamento. | Aguarde o término e execute novamente. |
+| `LIMIT_REACHED` | 400 | O usuário já tem o número máximo de agendamentos. | Exclua um que você não usa mais. |
 
 ## Recursos e pacotes de IA {#feature-codes}
 

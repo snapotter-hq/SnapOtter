@@ -42,6 +42,7 @@ export const SYSTEM_JOBS = {
   jobReconciliation: "system:job-reconciliation",
   gdprExport: "system:gdpr-export",
   alertEvaluator: "system:alert-evaluator",
+  scheduledPipeline: "system:scheduled-pipeline",
 } as const;
 
 // -- Scheduling ---------------------------------------------------------------
@@ -371,6 +372,13 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.alertEvaluator: {
       const { evaluateAlerts } = await import("./alert-evaluator.js");
       return evaluateAlerts();
+    }
+    case SYSTEM_JOBS.scheduledPipeline: {
+      const { runScheduledPipeline } = await import("./scheduled-pipeline-run.js");
+      const data = job.data as unknown as { scheduleId?: unknown; manual?: unknown };
+      if (typeof data?.scheduleId !== "string")
+        throw new Error("Scheduled pipeline job without a scheduleId");
+      return runScheduledPipeline(data.scheduleId, { manual: data.manual === true });
     }
     default:
       if (isForeignSchedulerTick(job)) return skipForeignSchedulerTick(job.name);
