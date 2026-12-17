@@ -1,5 +1,6 @@
 """Tests for the remote AI worker's DB-free bundle preload (issue #6352)."""
 
+import contextlib
 import fcntl
 import json
 import os
@@ -19,6 +20,13 @@ def _write_installed(directory, bundle_ids):
     os.makedirs(directory, exist_ok=True)
     with open(os.path.join(directory, "installed.json"), "w", encoding="utf-8") as f:
         json.dump({"bundles": {bundle_id: {"version": "1"} for bundle_id in bundle_ids}}, f)
+
+
+def _write_manifest(monkeypatch, tmp_path, bundles):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"bundles": bundles}), encoding="utf-8")
+    monkeypatch.setenv("FEATURE_MANIFEST_PATH", str(manifest))
+    return str(manifest)
 
 
 class FakeRunner:
@@ -60,9 +68,10 @@ class TestParseBundleSpec:
 
 
 class TestPreload:
-    def test_installs_missing_bundles_under_the_install_lock(self, tmp_path):
+    def test_installs_missing_bundles_under_the_install_lock(self, tmp_path, monkeypatch):
         directory = str(tmp_path / "ai")
         _write_installed(directory, ["background-removal"])
+        _write_manifest(monkeypatch, tmp_path, {"background-removal": {"models": []}})
         runner = FakeRunner(directory=directory)
 
         code = worker_preload.preload(
@@ -124,6 +133,315 @@ class TestPreload:
 
         assert worker_preload.preload(["transcription"], directory=directory, runner=runner) == 0
         assert runner.calls == ["transcription"]
+
+
+class TestModelVerification:
+    def test_missing_model_file_reinstalls_a_listed_bundle(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [
+                        {
+                            "id": "realesrgan-x4plus",
+                            "path": "realesrgan/RealESRGAN_x4plus.pth",
+                            "minSize": 10,
+                        }
+                    ]
+                }
+            },
+        )
+        runner = FakeRunner(directory=directory)
+
+        code = worker_preload.preload(["upscale-enhance"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == ["upscale-enhance"]
+        assert runner.lock_held == [True]
+        err = capsys.readouterr().err
+        assert "Missing model file: realesrgan/RealESRGAN_x4plus.pth" in err
+        assert "already installed" not in err
+
+    def test_undersized_model_file_reinstalls_a_listed_bundle(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [
+                        {
+                            "id": "realesrgan-x4plus",
+                            "path": "realesrgan/RealESRGAN_x4plus.pth",
+                            "minSize": 10,
+                        }
+                    ]
+                }
+            },
+        )
+        model_path = tmp_path / "ai" / "models" / "realesrgan" / "RealESRGAN_x4plus.pth"
+        model_path.parent.mkdir(parents=True)
+        model_path.write_bytes(b"123")
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["upscale-enhance"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == ["upscale-enhance"]
+        assert "undersized" in capsys.readouterr().err
+
+    def test_healthy_model_file_skips_a_listed_bundle(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [
+                        {
+                            "id": "realesrgan-x4plus",
+                            "path": "realesrgan/RealESRGAN_x4plus.pth",
+                            "minSize": 10,
+                        }
+                    ]
+                }
+            },
+        )
+        model_path = tmp_path / "ai" / "models" / "realesrgan" / "RealESRGAN_x4plus.pth"
+        model_path.parent.mkdir(parents=True)
+        model_path.write_bytes(b"x" * 10)
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["upscale-enhance"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == []
+        assert "already installed" in capsys.readouterr().err
+
+    def test_missing_rembg_model_reinstalls_a_listed_bundle(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["background-removal"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "background-removal": {
+                    "models": [
+                        {
+                            "id": "rembg-u2net",
+                            "downloadFn": "rembg_session",
+                            "args": ["u2net"],
+                        }
+                    ]
+                }
+            },
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["background-removal"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == ["background-removal"]
+        assert "Missing rembg model: u2net" in capsys.readouterr().err
+
+    def test_present_rembg_model_skips_a_listed_bundle(self, tmp_path, monkeypatch):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["background-removal"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "background-removal": {
+                    "models": [
+                        {
+                            "id": "rembg-u2net",
+                            "downloadFn": "rembg_session",
+                            "args": ["u2net"],
+                        }
+                    ]
+                }
+            },
+        )
+        model_path = tmp_path / "ai" / "models" / "rembg" / "u2net.onnx"
+        model_path.parent.mkdir(parents=True)
+        model_path.write_bytes(b"model")
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["background-removal"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == []
+
+    def test_missing_hf_snapshot_directory_reinstalls_a_listed_bundle(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["transcription"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "transcription": {
+                    "models": [
+                        {
+                            "id": "faster-whisper-small",
+                            "downloadFn": "hf_snapshot",
+                            "args": ["Systran/faster-whisper-small", "faster-whisper-small"],
+                        }
+                    ]
+                }
+            },
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["transcription"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == ["transcription"]
+        assert "Missing model directory: faster-whisper-small" in capsys.readouterr().err
+
+    def test_present_hf_snapshot_directory_skips_a_listed_bundle(self, tmp_path, monkeypatch):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["transcription"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "transcription": {
+                    "models": [
+                        {
+                            "id": "faster-whisper-small",
+                            "downloadFn": "hf_snapshot",
+                            "args": ["Systran/faster-whisper-small", "faster-whisper-small"],
+                        }
+                    ]
+                }
+            },
+        )
+        (tmp_path / "ai" / "models" / "faster-whisper-small").mkdir(parents=True)
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["transcription"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == []
+
+    def test_model_entries_without_a_path_or_download_are_skipped(self, tmp_path, monkeypatch):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["transcription"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {"transcription": {"models": [{"id": "metadata-only"}]}},
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["transcription"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == []
+
+    def test_absolute_model_path_is_checked_under_models_dir(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        outside = tmp_path / "outside.onnx"
+        outside.write_bytes(b"x" * 10)
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [{"id": "absolute", "path": str(outside), "minSize": 10}]
+                }
+            },
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["upscale-enhance"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == ["upscale-enhance"]
+        assert f"Missing model file: {outside}" in capsys.readouterr().err
+
+    def test_healthy_model_found_before_lock_skips_the_install(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [
+                        {
+                            "id": "realesrgan-x4plus",
+                            "path": "realesrgan/RealESRGAN_x4plus.pth",
+                            "minSize": 10,
+                        }
+                    ]
+                }
+            },
+        )
+        model_path = tmp_path / "ai" / "models" / "realesrgan" / "RealESRGAN_x4plus.pth"
+        real_lock = worker_preload.install_lock
+
+        @contextlib.contextmanager
+        def lock_after_another_installer_heals_models(ai_directory):
+            with real_lock(ai_directory):
+                model_path.parent.mkdir(parents=True, exist_ok=True)
+                model_path.write_bytes(b"x" * 10)
+                yield
+
+        monkeypatch.setattr(
+            worker_preload, "install_lock", lock_after_another_installer_heals_models
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(["upscale-enhance"], directory=directory, runner=runner)
+
+        assert code == 0
+        assert runner.calls == []
+        err = capsys.readouterr().err
+        assert "Missing model file: realesrgan/RealESRGAN_x4plus.pth" in err
+        assert "already installed" in err
+        assert err.count("reinstalling") == 1
+
+    def test_dry_run_reports_a_listed_bundle_with_missing_models(self, tmp_path, monkeypatch, capsys):
+        directory = str(tmp_path / "ai")
+        _write_installed(directory, ["upscale-enhance"])
+        _write_manifest(
+            monkeypatch,
+            tmp_path,
+            {
+                "upscale-enhance": {
+                    "models": [
+                        {
+                            "id": "realesrgan-x4plus",
+                            "path": "realesrgan/RealESRGAN_x4plus.pth",
+                            "minSize": 10,
+                        }
+                    ]
+                }
+            },
+        )
+        runner = FakeRunner()
+
+        code = worker_preload.preload(
+            ["upscale-enhance"], directory=directory, dry_run=True, runner=runner
+        )
+
+        assert code == 0
+        assert runner.calls == []
+        assert not os.path.exists(os.path.join(directory, "install.flock"))
+        err = capsys.readouterr().err
+        assert "Missing model file: realesrgan/RealESRGAN_x4plus.pth" in err
+        assert "would install" in err
 
 
 class TestInstallerEnv:
