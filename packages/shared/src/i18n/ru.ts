@@ -6482,6 +6482,14 @@ export const ru: TranslationKeys = {
       installed: "Установлено",
       notInstalled: "Не установлено",
       notPublished: "Ещё не опубликовано",
+      remoteOcrVersionMismatch:
+        "Среда выполнения точного OCR на AI-воркере собрана для другой версии SnapOtter. Переустановите точный OCR на воркере.",
+      remoteOcrNotInstalled: "На AI-воркере не установлен точный OCR. Установите его на воркере.",
+      remoteOcrInvalidRuntime:
+        "Среда выполнения точного OCR на AI-воркере повреждена. Переустановите точный OCR на воркере.",
+      remoteOcrUnsupportedHost: "Для точного OCR нужен поддерживаемый хост Linux.",
+      remoteOcrProbeFailed:
+        "AI-воркер не смог проверить среду выполнения точного OCR. Проверьте воркер и повторите попытку.",
       queued: "В очереди",
       install: "Установить",
       repair: "Восстановить",

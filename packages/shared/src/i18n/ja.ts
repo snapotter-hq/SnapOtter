@@ -6373,6 +6373,15 @@ export const ja: TranslationKeys = {
       installed: "インストール済み",
       notInstalled: "未インストール",
       notPublished: "まだ公開されていません",
+      remoteOcrVersionMismatch:
+        "AI ワーカーの高精度OCRランタイムは別の SnapOtter バージョン用にビルドされています。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrNotInstalled:
+        "AI ワーカーには高精度OCRがインストールされていません。ワーカーにインストールしてください。",
+      remoteOcrInvalidRuntime:
+        "AI ワーカーの高精度OCRランタイムは無効です。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrUnsupportedHost: "高精度OCRには対応した Linux ホストが必要です。",
+      remoteOcrProbeFailed:
+        "AI ワーカーは高精度OCRランタイムを検査できませんでした。ワーカーを確認して、もう一度お試しください。",
       queued: "待機中",
       install: "インストール",
       repair: "修復",

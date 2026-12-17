@@ -6402,6 +6402,15 @@ export const vi: TranslationKeys = {
       installed: "Đã cài đặt",
       notInstalled: "Chưa cài đặt",
       notPublished: "Chưa được phát hành",
+      remoteOcrVersionMismatch:
+        "Runtime OCR chính xác của worker AI được tạo cho một phiên bản SnapOtter khác. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrNotInstalled:
+        "Worker AI chưa có OCR chính xác được cài đặt. Hãy cài đặt nó trên worker.",
+      remoteOcrInvalidRuntime:
+        "Runtime OCR chính xác của worker AI không hợp lệ. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrUnsupportedHost: "OCR chính xác cần một máy chủ Linux được hỗ trợ.",
+      remoteOcrProbeFailed:
+        "Worker AI không thể kiểm tra runtime OCR chính xác của nó. Kiểm tra worker và thử lại.",
       queued: "Đang chờ",
       install: "Cài đặt",
       repair: "Sửa chữa",

@@ -6328,6 +6328,15 @@ export const en = {
       installed: "Installed",
       notInstalled: "Not installed",
       notPublished: "Not published yet",
+      remoteOcrVersionMismatch:
+        "The AI worker's Accurate OCR runtime was built for a different SnapOtter version. Reinstall Accurate OCR on the worker.",
+      remoteOcrNotInstalled:
+        "The AI worker doesn't have Accurate OCR installed. Install it on the worker.",
+      remoteOcrInvalidRuntime:
+        "The AI worker's Accurate OCR runtime is invalid. Reinstall Accurate OCR on the worker.",
+      remoteOcrUnsupportedHost: "Accurate OCR needs a supported Linux host.",
+      remoteOcrProbeFailed:
+        "The AI worker couldn't inspect its Accurate OCR runtime. Check the worker and try again.",
       queued: "Queued",
       install: "Install",
       repair: "Repair",

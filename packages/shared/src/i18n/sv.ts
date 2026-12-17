@@ -6427,6 +6427,15 @@ export const sv: TranslationKeys = {
       installed: "Installerad",
       notInstalled: "Inte installerad",
       notPublished: "Inte publicerad än",
+      remoteOcrVersionMismatch:
+        "AI-workerns Exakt OCR-körtid byggdes för en annan SnapOtter-version. Installera om Exakt OCR på workern.",
+      remoteOcrNotInstalled:
+        "AI-workern har inte Exakt OCR installerat. Installera det på workern.",
+      remoteOcrInvalidRuntime:
+        "AI-workerns Exakt OCR-körtid är ogiltig. Installera om Exakt OCR på workern.",
+      remoteOcrUnsupportedHost: "Exakt OCR kräver en Linux-värd som stöds.",
+      remoteOcrProbeFailed:
+        "AI-workern kunde inte inspektera sin Exakt OCR-körtid. Kontrollera workern och försök igen.",
       queued: "I kö",
       install: "Installera",
       repair: "Reparera",

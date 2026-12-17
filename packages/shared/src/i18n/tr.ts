@@ -6442,6 +6442,14 @@ export const tr: TranslationKeys = {
       installed: "Kurulu",
       notInstalled: "Kurulu değil",
       notPublished: "Henüz yayımlanmadı",
+      remoteOcrVersionMismatch:
+        "AI çalışanının Hassas OCR çalışma zamanı farklı bir SnapOtter sürümü için oluşturuldu. Hassas OCR'ı çalışanda yeniden yükleyin.",
+      remoteOcrNotInstalled: "AI çalışanında Hassas OCR yüklü değil. Çalışana yükleyin.",
+      remoteOcrInvalidRuntime:
+        "AI çalışanının Hassas OCR çalışma zamanı geçersiz. Hassas OCR'ı çalışanda yeniden yükleyin.",
+      remoteOcrUnsupportedHost: "Hassas OCR desteklenen bir Linux ana makinesi gerektirir.",
+      remoteOcrProbeFailed:
+        "AI çalışanı Hassas OCR çalışma zamanını inceleyemedi. Çalışanı kontrol edip tekrar deneyin.",
       queued: "Sırada",
       install: "Kur",
       repair: "Onar",

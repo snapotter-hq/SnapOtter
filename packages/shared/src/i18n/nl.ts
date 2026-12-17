@@ -6462,6 +6462,15 @@ export const nl: TranslationKeys = {
       installed: "Geïnstalleerd",
       notInstalled: "Niet geïnstalleerd",
       notPublished: "Nog niet gepubliceerd",
+      remoteOcrVersionMismatch:
+        "De Accurate OCR-runtime van de AI-worker is gebouwd voor een andere SnapOtter-versie. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrNotInstalled:
+        "De AI-worker heeft Accurate OCR niet geïnstalleerd. Installeer het op de worker.",
+      remoteOcrInvalidRuntime:
+        "De Accurate OCR-runtime van de AI-worker is ongeldig. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrUnsupportedHost: "Accurate OCR vereist een ondersteunde Linux-host.",
+      remoteOcrProbeFailed:
+        "De AI-worker kon de Accurate OCR-runtime niet inspecteren. Controleer de worker en probeer het opnieuw.",
       queued: "In wachtrij",
       install: "Installeren",
       repair: "Herstellen",

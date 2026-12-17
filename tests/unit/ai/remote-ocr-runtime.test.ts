@@ -229,26 +229,44 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
         searchablePdf: true,
       });
       expect(getRemoteOcrRuntime()).toEqual(caps?.ocrRuntime);
+      expect(caps?.ocrRuntimeUnavailable).toBeUndefined();
     });
 
     it.each([
-      ["has no runtime", { available: false, reason: "not-installed" }],
+      ["has no runtime", { available: false, reason: "not-installed" }, "not-installed"],
       [
         "was built for another SnapOtter version",
         ocrRuntimeBlock({ snapotterVersion: "0.0.1-other" }),
+        "remote-ocr-version-mismatch",
       ],
-      ["speaks another runtime protocol", ocrRuntimeBlock({ protocolVersion: 2 })],
-      ["offers no known quality", ocrRuntimeBlock({ qualities: ["turbo"] })],
-      ["sends a malformed block", ocrRuntimeBlock({ models: "all" })],
-    ])("offers no remote runtime when the worker %s", async (_name, block) => {
+      [
+        "speaks another runtime protocol",
+        ocrRuntimeBlock({ protocolVersion: 2 }),
+        "remote-ocr-version-mismatch",
+      ],
+      ["offers no known quality", ocrRuntimeBlock({ qualities: ["turbo"] }), "invalid-runtime"],
+      ["sends a malformed block", ocrRuntimeBlock({ models: "all" }), "invalid-runtime"],
+    ])("reports why the worker's runtime is unusable when it %s", async (_name, block, reason) => {
       await fakeWorker(block);
 
       const caps = await refreshRemoteAiCapabilities({ force: true });
 
       expect(caps?.reachable).toBe(true);
       expect(caps?.ocrRuntime).toBeUndefined();
+      expect(caps?.ocrRuntimeUnavailable).toEqual({ usable: false, reason });
       expect(getRemoteOcrRuntime()).toBeUndefined();
     });
+
+    it.each(["not-installed", "invalid-runtime", "unsupported-host", "probe-failed"])(
+      "keeps the worker's own reason %s",
+      async (reason) => {
+        await fakeWorker({ available: false, reason });
+
+        const caps = await refreshRemoteAiCapabilities({ force: true });
+
+        expect(caps?.ocrRuntimeUnavailable).toEqual({ usable: false, reason });
+      },
+    );
 
     it("warns once about a mismatch, and again when a fixed worker drifts back", async () => {
       const warnings = captureWarnings();
