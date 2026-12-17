@@ -11392,6 +11392,9 @@ paths:
                             - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: تُعرض القيمة true عندما تُعرّف الحزمة قبل أرشيفها المنشور الأول. تُرفض طلبات التثبيت بالرمز 409 إلى أن تُنشر.
                         downloadBytes:
                           type:
                             - integer
@@ -11840,7 +11843,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: الحزمة مثبتة بالفعل، أو بيئة تشغيل OCR غير مدعومة على هذا المضيف، أو تحتاج الحزمة إلى AVX ولا يدعمه هذا المعالج (الرمز FEATURE_CPU_UNSUPPORTED، يُرفض قبل أي تنزيل)
+          description: الحزمة مثبتة بالفعل، أو الحزمة لم تُنشر بعد، أو بيئة تشغيل OCR غير مدعومة على هذا المضيف، أو تحتاج الحزمة إلى AVX ولا يدعمه هذا المعالج (الرمز FEATURE_CPU_UNSUPPORTED). تُرفض عمليات التثبيت غير المنشورة وغير المدعومة بـ AVX قبل أي تنزيل
           content:
             application/json:
               schema:
@@ -42897,6 +42900,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 4371c193abfc
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 4adb26a4faa6
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -43050,9 +43057,9 @@ x-i18n:
       provenance: machine
       outputHash: 7ac2edaaf370
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 0866e437bc2a
+      outputHash: 0f7cb076c4f5
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

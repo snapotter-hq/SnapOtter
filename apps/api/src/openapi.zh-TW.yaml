@@ -11347,6 +11347,9 @@ paths:
                             - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: 當功能套件在其首個已發佈的封存之前就已定義時為 true。在發佈之前，安裝請求會以 409 拒絕。
                         downloadBytes:
                           type:
                             - integer
@@ -11780,7 +11783,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 功能套件已安裝、此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED，在任何下載前即拒絕）
+          description: 功能套件已安裝、功能套件尚未發佈、此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。未發佈和不支援 AVX 的安裝會在任何下載前即被拒絕
           content:
             application/json:
               schema:
@@ -42803,6 +42806,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 918c36aed05a
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: e7d5456ac83a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42956,9 +42963,9 @@ x-i18n:
       provenance: machine
       outputHash: 71fe03644399
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 4172253d4d3e
+      outputHash: 14e550ef0489
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

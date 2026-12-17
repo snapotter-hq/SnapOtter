@@ -11351,6 +11351,9 @@ paths:
                             - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: เป็น true เมื่อบันเดิลถูกกำหนดไว้ก่อนไฟล์บีบอัดแรกที่เผยแพร่ คำขอติดตั้งจะถูกปฏิเสธด้วย 409 จนกว่าจะเผยแพร่
                         downloadBytes:
                           type:
                             - integer
@@ -11799,7 +11802,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ติดตั้งบันเดิลแล้ว ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED ถูกปฏิเสธก่อนการดาวน์โหลดใดๆ)
+          description: ติดตั้งบันเดิลแล้ว บันเดิลยังไม่ได้เผยแพร่ ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) การติดตั้งที่ยังไม่ได้เผยแพร่และที่ไม่รองรับ AVX จะถูกปฏิเสธก่อนการดาวน์โหลดใดๆ
           content:
             application/json:
               schema:
@@ -42824,6 +42827,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: eb4fe25bb086
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 8f3c7099f894
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42977,9 +42984,9 @@ x-i18n:
       provenance: machine
       outputHash: 4a4812643df7
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 14232c673767
+      outputHash: d091ec2a35a3
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

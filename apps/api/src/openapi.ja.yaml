@@ -11348,6 +11348,9 @@ paths:
                             - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: バンドルが最初の公開アーカイブより前に定義されている場合に true になります。公開されるまで、インストール要求は 409 で拒否されます。
                         downloadBytes:
                           type:
                             - integer
@@ -11796,7 +11799,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: バンドルがすでにインストール済み、このホストで OCR ランタイムがサポートされていない、またはバンドルが AVX を必要とし、この CPU に AVX がない（コード FEATURE_CPU_UNSUPPORTED、ダウンロード前に拒否）
+          description: バンドルがすでにインストール済み、バンドルがまだ公開されていない、このホストで OCR ランタイムがサポートされていない、またはバンドルが AVX を必要とし、この CPU に AVX がない（コード FEATURE_CPU_UNSUPPORTED）。未公開のインストールと AVX 非対応のインストールは、ダウンロード前に拒否されます
           content:
             application/json:
               schema:
@@ -42822,6 +42825,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: d6c46d3daa58
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: c7c148a25ab4
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42975,9 +42982,9 @@ x-i18n:
       provenance: machine
       outputHash: cf1a2ced6408
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 67acb3a494ad
+      outputHash: 5c2b70958050
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine
