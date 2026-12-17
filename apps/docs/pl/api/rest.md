@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: 3e6e937b32ac
+i18n_source_hash: 20218fa82f72
 i18n_provenance: human
-i18n_output_hash: c682c636e593
+i18n_output_hash: 61fdf3dbf542
 i18n_hash_version: 2
 ---
 

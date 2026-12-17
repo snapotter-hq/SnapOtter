@@ -1,6 +1,6 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_source_hash: 83904ca2a31e
+i18n_source_hash: d21479c8962e
 i18n_provenance: human
 i18n_output_hash: 8fd36a4f6677
 i18n_hash_version: 2
