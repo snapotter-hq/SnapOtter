@@ -12,6 +12,7 @@ import hashlib
 import http.client
 import json
 import os
+import resource
 import shlex
 import socket
 import struct
@@ -814,7 +815,6 @@ def test_a_runtime_that_cannot_be_inspected_leaves_the_rest_of_capabilities(
 def test_a_live_client_on_a_high_descriptor_is_not_taken_for_gone():
     # select() cannot watch a descriptor numbered 1024 or above, and a worker
     # with many connections open gets there without any help.
-    resource = pytest.importorskip("resource")
     high = 1500
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     if hard != resource.RLIM_INFINITY and hard <= high:
