@@ -1,10 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   API_KEYS_DISABLED_CODE,
-  isRestrictedNoLoginInstance,
+  isRestrictedAnonymousUser,
   JOB_CONTROL_DISABLED_CODE,
   PIPELINES_DISABLED_CODE,
 } from "../lib/shared-surfaces.js";
+import { getAuthUser } from "./auth.js";
 
 export type RestrictedSurface = {
   code: string;
@@ -100,15 +101,17 @@ export function sendRestrictedSurface(
 }
 
 /**
- * Refuse the shared-owner surfaces on a restricted no-login instance before
- * any handler or resource lookup runs. Registered after auth so it sees the
- * matched route, and before routes so every stored-pipeline, API-key, schedule,
- * and job-history/control endpoint is covered without each handler opting in
- * (#6115).
+ * Refuse the shared-owner surfaces for a restricted anonymous request before
+ * body parsing or any handler or resource lookup runs. Registered after auth so
+ * it sees the resolved user and the matched route, and as a preParsing hook so
+ * it runs ahead of route-level preParsing auth checks such as job cancel
+ * (#4632). Before routes, so every stored-pipeline, API-key, schedule, and
+ * job-history/control endpoint is covered without each handler opting in
+ * (#6115, #6416).
  */
 export async function sharedSurfaceAccessMiddleware(app: FastifyInstance): Promise<void> {
-  app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
-    if (!isRestrictedNoLoginInstance()) return;
+  app.addHook("preParsing", async (request: FastifyRequest, reply: FastifyReply) => {
+    if (!isRestrictedAnonymousUser(getAuthUser(request))) return;
     const surface = restrictedSurfaceForRoute(
       request.method,
       request.routeOptions?.url,
