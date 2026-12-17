@@ -33,6 +33,7 @@ async function loadSystemJobs() {
   vi.doMock("../../../../apps/api/src/lib/object-storage.js", () => ({
     deletePrefix: vi.fn(),
     listJobDirs: vi.fn(),
+    setWorkspaceReclaimer: vi.fn(),
   }));
   vi.doMock("../../../../apps/api/src/lib/settings-helpers.js", () => ({
     getSettingStrict: vi.fn(),

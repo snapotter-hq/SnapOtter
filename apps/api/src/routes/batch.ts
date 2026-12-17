@@ -183,11 +183,12 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
       // whole body is buffered below, so without this a batch that could
       // never fit was accepted in full and then failed at its first store,
       // and every request after it failed the same way until the TTL sweep
-      // freed the space (#1161). Absent Content-Length (chunked upload)
-      // leaves it to the per-write check.
+      // freed the space (#1161). Passing the size lets expired results be
+      // swept before the refusal (#5926). Absent Content-Length (chunked
+      // upload) leaves it to the per-write check.
       const contentLength = Number(request.headers["content-length"]);
       if (Number.isFinite(contentLength) && contentLength > 0) {
-        const headroom = await workspaceHeadroomBytes();
+        const headroom = await workspaceHeadroomBytes(contentLength);
         if (headroom !== null && contentLength > headroom) {
           return reply.status(503).send({
             error: "This batch does not fit in the remaining workspace storage",
