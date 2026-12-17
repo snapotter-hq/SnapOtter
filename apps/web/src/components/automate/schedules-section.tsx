@@ -119,12 +119,13 @@ function formFor(s: Schedule): FormState {
  */
 export function SchedulesSection() {
   const { t } = useTranslation();
-  const { hasPermission } = useAuth();
+  const { hasPermission, pipelinesEnabled } = useAuth();
   const { search } = useLocation();
   const [open, setOpen] = useState(() => new URLSearchParams(search).get("schedules") === "open");
   const [visible, setVisible] = useState(false);
 
   const allowed =
+    pipelinesEnabled !== false &&
     hasPermission("tools:use") &&
     (hasPermission("pipelines:own") || hasPermission("pipelines:all"));
 

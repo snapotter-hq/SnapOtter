@@ -13,7 +13,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiGetMock = vi.hoisted(() => vi.fn());
 const apiPostMock = vi.hoisted(() => vi.fn());
-const authMock = vi.hoisted(() => ({ authEnabled: true, isAuthenticated: true }));
+const authMock = vi.hoisted(() => ({
+  authEnabled: true,
+  isAuthenticated: true,
+  jobHistoryEnabled: true,
+}));
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual: Record<string, unknown> = await importOriginal();
@@ -27,6 +31,7 @@ vi.mock("@/hooks/use-auth", () => ({
     isAuthenticated: authMock.isAuthenticated,
     mustChangePassword: false,
     libraryEnabled: true,
+    jobHistoryEnabled: authMock.jobHistoryEnabled,
     hasPermission: () => true,
   }),
 }));
@@ -86,6 +91,7 @@ beforeEach(() => {
   apiPostMock.mockReset();
   authMock.authEnabled = true;
   authMock.isAuthenticated = true;
+  authMock.jobHistoryEnabled = true;
   apiGetMock.mockResolvedValue(listResponse([FINISHED, SWEPT]));
   apiPostMock.mockResolvedValue({ canceled: true });
 });
@@ -227,6 +233,14 @@ describe("JobsPage", () => {
     await screen.findAllByText("Resize Image");
 
     expect(screen.queryByText(/Sign-in is off on this instance/)).not.toBeInTheDocument();
+  });
+
+  it("skips the job list when job history is withheld", async () => {
+    authMock.jobHistoryEnabled = false;
+    renderJobsPage();
+
+    expect(await screen.findByTestId("jobs-history-empty")).toBeInTheDocument();
+    expect(apiGetMock).not.toHaveBeenCalled();
   });
 
   it("formats pipeline and pipeline-batch rows in the list and filter", async () => {

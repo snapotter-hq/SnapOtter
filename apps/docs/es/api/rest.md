@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: 302ee43c2dca
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 46cf9451deae
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Las claves llevan el prefijo `si_` y se almacenan como hashes scrypt; la clave e
 
 Cuando MFA está habilitado para un usuario, `POST /api/auth/login` devuelve `{"requiresMfa":true,"mfaToken":"..."}` en lugar de un token de sesión. Envía ese `mfaToken` junto con un código TOTP o de recuperación a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. En el modo solo SSO, `authMode` es `sso` y `breakGlassActive` indica si la ventana local de recuperación con tiempo limitado está abierta.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permisos {#permissions}
 
@@ -369,7 +369,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `flatten-pdf` | Aplanar PDF | - (fija formularios y anotaciones) |
 | `fill-pdf-form` | Rellenar formulario PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redactar PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Anotar PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Anotar PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Firmar PDF | Ruta multipart personalizada con PDF `file`, archivos de firma `sig0`, `sig1` y el array JSON `placements` |
 | `pdf-to-text` | PDF a texto | - |
 | `pdf-to-excel` | PDF a Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Puedes solicitar la cancelación de un trabajo en cola o en ejecución con `POST
 
 `GET /api/v1/jobs/:jobId` devuelve el estado guardado de un trabajo sin mantener una conexión abierta. Consúltalo tras una respuesta `202` o úsalo como alternativa cuando se corte el flujo. Sigue las mismas reglas de acceso que el flujo de progreso.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ La herramienta `sign-pdf` puede tomar una firma desde un teléfono. Cree una ses
 | Método | Ruta | Acceso | Descripción |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Crea una sesión desde un `jobId`. Devuelve el ID de sesión, el token, la ruta móvil y el vencimiento con `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Consulta la sesión. Devuelve un estado `pending`, o `ready` con la firma. Sólo el creador que verifica el mismo trabajo puede leerlo. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Público | El teléfono comprueba el enlace. Devuelve el estado `pending` o `used` y el vencimiento. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Consulta la sesión. Devuelve un estado pending, o ready con la firma. Sólo el creador que verifica el mismo trabajo puede leerlo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Público | El teléfono comprueba el enlace. Devuelve el estado pending o used y el vencimiento. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Público | Cargue una firma PNG, hasta 1 MB. Devuelve `{"ok":true}`. |
 
 El token es toda la capacidad que obtiene el teléfono. Es válido una vez, caduca después de cinco minutos y no llega a ningún documento, fila de trabajo o datos de usuario. Un enlace acepta una carga; la primera encuesta que encuentra la firma la consume. `404` significa que el vínculo nunca existió, `409` significa que ya se usó y `410` significa que expiró. Una carga que no sea PNG obtiene `415`, una imagen faltante o no válida obtiene `400` y una carga de más de 1 MB obtiene `413`. Estas rutas no establecen ningún límite de tarifa por ruta; el limitador global todavía se aplica.

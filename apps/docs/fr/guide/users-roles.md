@@ -1,8 +1,8 @@
 ---
 description: "Gérez les utilisateurs, les rôles intégrés et personnalisés, les permissions, les clés API, les équipes, les sessions et le journal d'audit dans SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 9f2d94c66770
+i18n_output_hash: 450af6ebbbf5
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Les utilisateurs peuvent s'authentifier par plusieurs méthodes :
 
 ### Désactiver l'authentification {#disabling-authentication}
 
-Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, chaque requête s'exécute en tant qu'utilisateur anonyme synthétique dont le rôle vient de `ANONYMOUS_ROLE` (`admin` par défaut). Pour une instance publique, utilisez un rôle restreint comme `user` : les visiteurs peuvent exécuter des outils, mais la bibliothèque de fichiers partagée est désactivée et les paramètres de l'instance suivent les permissions du rôle. Aucune connexion n'est requise dans les deux cas.
+Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, chaque requête s'exécute en tant qu'utilisateur anonyme synthétique dont le rôle vient de `ANONYMOUS_ROLE` (`admin` par défaut). Une instance sans connexion est un utilisateur unique et partagé : il n'est pas possible de distinguer les visiteurs. Pour une instance publique, utilisez un rôle restreint comme `user` : les visiteurs peuvent exécuter des outils et suivre leur propre exécution dans l'onglet courant, mais la bibliothèque de fichiers partagée, les pipelines enregistrés, les planifications, les clés API, l'historique des tâches et l'annulation des tâches sont retenus, et les paramètres de l'instance suivent les permissions du rôle. Toute personne ayant besoin de pipelines enregistrés, de planifications, de clés API, de l'historique des tâches ou de l'annulation des tâches doit activer l'authentification. Aucune connexion n'est requise dans les deux cas.
 
 ::: warning 
-Laisser `ANONYMOUS_ROLE` sur `admin` accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que sur un réseau de confiance. Un rôle restreint partage toujours une seule identité et ne peut donc pas distinguer les visiteurs ; c'est pourquoi la bibliothèque reste désactivée.
+Laisser `ANONYMOUS_ROLE` sur `admin` accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que sur un réseau de confiance. Un rôle restreint partage toujours une seule identité et ne peut donc pas distinguer les visiteurs ; c'est pourquoi ces surfaces restent désactivées.
 :::
 
 ## Rôles intégrés {#built-in-roles}

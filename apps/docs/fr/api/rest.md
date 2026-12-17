@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: ffa83e22176e
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 8b9fa26d7e23
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Les clés sont préfixées par `si_` et stockées sous forme de hachages scrypt 
 
 Lorsque l'authentification multifacteur est activée pour un utilisateur, `POST /api/auth/login` renvoie `{"requiresMfa":true,"mfaToken":"..."}` au lieu d'un jeton de session. Envoyez ce `mfaToken` accompagné d'un code TOTP ou d'un code de récupération à `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. En mode SSO uniquement, `authMode` vaut `sso` et `breakGlassActive` indique si la fenêtre locale de récupération limitée dans le temps est ouverte.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Autorisations {#permissions}
 
@@ -369,7 +369,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `flatten-pdf` | Aplatir un PDF | - (intègre les formulaires et les annotations) |
 | `fill-pdf-form` | Remplir un formulaire PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Caviarder un PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Annoter un PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Annoter un PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Signer un PDF | Route multipart personnalisée avec le PDF `file`, les fichiers de signature `sig0`, `sig1`, et le tableau JSON `placements` |
 | `pdf-to-text` | PDF vers texte | - |
 | `pdf-to-excel` | PDF vers Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Vous pouvez demander l'annulation d'une tâche en file d'attente ou en cours d'e
 
 `GET /api/v1/jobs/:jobId` renvoie l'état enregistré d'une tâche sans garder de connexion ouverte. Interrogez-le après une réponse `202`, ou rabattez-vous dessus quand le flux se coupe. Il suit les mêmes règles d'accès que le flux de progression.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ L'outil `sign-pdf` peut prendre une signature à partir d'un téléphone. Créez
 | Méthode | Chemin | Accès | Description |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Créez une session à partir d'un `jobId`. Renvoie l'ID de session, le jeton, le chemin mobile et l'expiration avec `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Vérifiez la séance. Renvoie un statut `pending`, ou `ready` avec la signature. Seul le créateur vérifiant le même travail peut le lire. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | Le téléphone vérifie le lien. Renvoie le statut `pending` ou `used` et l'expiration. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Vérifiez la séance. Renvoie un statut pending, ou ready avec la signature. Seul le créateur vérifiant le même travail peut le lire. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | Le téléphone vérifie le lien. Renvoie le statut pending ou used et l'expiration. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Téléchargez une signature PNG, jusqu'à 1 Mo. Renvoie `{"ok":true}`. |
 
 Le jeton représente l’ensemble des capacités dont dispose le téléphone. Il est valide une fois, expire au bout de cinq minutes et n'atteint aucun document, ligne de tâche ou donnée utilisateur. Un lien accepte un téléchargement ; le premier sondage qui trouve la signature la consomme. `404` signifie que le lien n'a jamais existé, `409` signifie qu'il a déjà été utilisé et `410` signifie qu'il a expiré. Un téléchargement non PNG obtient `415`, une image manquante ou invalide obtient `400` et un téléchargement de plus de 1 Mo obtient `413`. Ces itinéraires ne fixent aucune limite de tarif par itinéraire ; le limiteur global s'applique toujours.

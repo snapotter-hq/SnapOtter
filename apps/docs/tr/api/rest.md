@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: a6c72c76dfc5
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: ccf5fdde7bba
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Anahtarlar `si_` ön ekiyle işaretlenir ve scrypt karma değerleri olarak sakla
 
 Bir kullanıcı için MFA etkinleştirildiğinde, `POST /api/auth/login` bir oturum belirteci yerine `{"requiresMfa":true,"mfaToken":"..."}` döndürür. Bu `mfaToken` değerini bir TOTP veya kurtarma kodu ile birlikte `/api/auth/mfa/complete` adresine gönderin.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. Yalnızca SSO modunda `authMode` değeri `sso` olur ve `breakGlassActive` süre sınırlı yerel kurtarma penceresinin açık olup olmadığını gösterir.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### İzinler {#permissions}
 
@@ -369,7 +369,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `flatten-pdf` | PDF'yi Düzleştir | - (formları ve ek açıklamaları sabitler) |
 | `fill-pdf-form` | PDF Formu Doldur | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF'yi Redakte Et | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | PDF Notları | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | PDF Notları | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | PDF İmzala | PDF `file`, imza dosyaları `sig0`, `sig1` ve `placements` JSON dizisi içeren özel multipart yol |
 | `pdf-to-text` | PDF'den Metne | - |
 | `pdf-to-excel` | PDF'den Excel'e | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Kuyruğa alınan veya çalışan bir iş için `POST /api/v1/jobs/:jobId/cancel`
 
 `GET /api/v1/jobs/:jobId`, bir bağlantıyı açık tutmadan işin kayıtlı durumunu döndürür. Bir `202` yanıtından sonra sorgulayın veya akış koptuğunda buna başvurun. İlerleme akışıyla aynı erişim kurallarına tabidir.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | Yöntem | Yol | Erişim | Açıklama |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Kimlik doğrulamalı | `jobId`'dan bir oturum oluşturun. `201` ile oturum kimliğini, belirteci, mobil yolu ve sona erme tarihini döndürür. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Kimlik doğrulamalı | Oturumu kontrol edin. İmzayla birlikte `pending` durumunu veya `ready` değerini döndürür. Yalnızca aynı işi kontrol eden yaratıcı bunu okuyabilir. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Herkese açık | Telefon bağlantıyı kontrol eder. `pending` veya `used` durumunu ve sona erme tarihini döndürür. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Kimlik doğrulamalı | Oturumu kontrol edin. İmzayla birlikte pending durumunu veya ready değerini döndürür. Yalnızca aynı işi kontrol eden yaratıcı bunu okuyabilir. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Herkese açık | Telefon bağlantıyı kontrol eder. pending veya used durumunu ve sona erme tarihini döndürür. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Herkese açık | 1 MB'a kadar bir PNG imzası yükleyin. `{"ok":true}` değerini döndürür. |
 
 Belirteç, telefonun sahip olduğu tüm yetenektir. Bir kez geçerlidir, beş dakika sonra sona erer ve hiçbir belgeye, iş satırına veya kullanıcı verisine ulaşmaz. Bir bağlantı bir yüklemeyi kabul eder; imzayı bulan ilk anket onu tüketir. `404` bağlantının hiç var olmadığı, `409` zaten kullanıldığı ve `410` süresinin dolduğu anlamına gelir. PNG olmayan bir yükleme `415`, eksik veya geçersiz bir resim `400` ve 1 MB'ın üzerindeki yükleme `413` alır. Bu rotalar, rota başına hız sınırı belirlemez; küresel sınırlayıcı hala geçerlidir.

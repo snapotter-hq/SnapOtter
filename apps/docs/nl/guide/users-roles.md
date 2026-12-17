@@ -1,8 +1,8 @@
 ---
 description: "Beheer gebruikers, ingebouwde en aangepaste rollen, permissies, API-sleutels, teams, sessies en het auditlogboek in SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: b01e9c86a05d
+i18n_output_hash: af3874e838b1
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Gebruikers kunnen zich authenticeren via verschillende methoden:
 
 ### Authenticatie uitschakelen {#disabling-authentication}
 
-Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus draait elk verzoek als een synthetische anonieme gebruiker wiens rol uit `ANONYMOUS_ROLE` komt (standaard `admin`). Gebruik voor een openbare instantie een beperkte rol zoals `user`: bezoekers kunnen tools uitvoeren, maar de gedeelde bestandsbibliotheek staat uit en de instantie-instellingen volgen de rechten van de rol. Aanmelden is in beide gevallen niet nodig.
+Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus draait elk verzoek als een synthetische anonieme gebruiker wiens rol uit `ANONYMOUS_ROLE` komt (standaard `admin`). Een no-login-instantie is één gedeelde gebruiker, dus bezoekers zijn niet van elkaar te onderscheiden. Gebruik voor een openbare instantie een beperkte rol zoals `user`: bezoekers kunnen tools uitvoeren en hun eigen run in het huidige tabblad volgen, maar de gedeelde bestandsbibliotheek, opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis en taakannulering worden achtergehouden, en de instantie-instellingen volgen de rechten van de rol. Wie opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis of taakannulering nodig heeft, moet authenticatie inschakelen. Aanmelden is in beide gevallen niet nodig.
 
 ::: warning 
-Als `ANONYMOUS_ROLE` op `admin` blijft, krijgt iedereen die de instantie kan bereiken volledige beheerderstoegang. Gebruik dat alleen op een vertrouwd netwerk. Een beperkte rol deelt nog steeds één identiteit en kan bezoekers dus niet onderscheiden; daarom blijft de bibliotheek uit.
+Als `ANONYMOUS_ROLE` op `admin` blijft, krijgt iedereen die de instantie kan bereiken volledige beheerderstoegang. Gebruik dat alleen op een vertrouwd netwerk. Een beperkte rol deelt nog steeds één identiteit en kan bezoekers dus niet onderscheiden; daarom blijven die oppervlakken uit.
 :::
 
 ## Ingebouwde rollen {#built-in-roles}

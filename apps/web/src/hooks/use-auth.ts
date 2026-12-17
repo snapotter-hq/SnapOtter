@@ -2,6 +2,7 @@ import type { Permission } from "@snapotter/shared";
 import { useEffect, useState } from "react";
 import { clearToken, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import { setJobHistoryEnabled } from "@/lib/instance-capabilities";
 import { useConnectionStore } from "@/stores/connection-store";
 
 interface AuthState {
@@ -22,6 +23,12 @@ interface AuthState {
   permissions: string[];
   /** False on a no-login instance whose anonymous role has no shared library. */
   libraryEnabled: boolean;
+  /** False when a restricted no-login instance withholds saved pipelines (#6115). */
+  pipelinesEnabled: boolean;
+  /** False when a restricted no-login instance withholds API keys (#6115). */
+  apiKeysEnabled: boolean;
+  /** False when a restricted no-login instance withholds job history and control (#6115). */
+  jobHistoryEnabled: boolean;
   oidcEnabled: boolean;
   oidcProviderName: string | null;
   oidcLoginUrl: string | null;
@@ -69,6 +76,12 @@ interface AuthConfig {
   anonymousPermissions?: string[];
   /** False when a restricted no-login role has no shared file library. */
   libraryEnabled?: boolean;
+  /** False when a restricted no-login instance withholds saved pipelines. */
+  pipelinesEnabled?: boolean;
+  /** False when a restricted no-login instance withholds API keys. */
+  apiKeysEnabled?: boolean;
+  /** False when a restricted no-login instance withholds job history and control. */
+  jobHistoryEnabled?: boolean;
   oidcEnabled?: boolean;
   oidcProviderName?: string | null;
   oidcLoginUrl?: string | null;
@@ -139,6 +152,9 @@ export function useAuth() {
     role: null,
     permissions: [],
     libraryEnabled: true,
+    pipelinesEnabled: true,
+    apiKeysEnabled: true,
+    jobHistoryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
     oidcLoginUrl: null,
@@ -165,6 +181,7 @@ export function useAuth() {
       clearTimeout(retryTimer); // a reconnect re-check replaces a pending retry
       try {
         const config = await fetchAuthConfig();
+        setJobHistoryEnabled(config.jobHistoryEnabled !== false);
 
         if (!config.authEnabled) {
           if (!cancelled)
@@ -184,6 +201,9 @@ export function useAuth() {
               role: config.anonymousRole ?? "admin",
               permissions: config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS],
               libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: false,
               oidcProviderName: null,
               oidcLoginUrl: null,
@@ -223,6 +243,9 @@ export function useAuth() {
               role: session.user?.role ?? null,
               permissions: session.user?.permissions ?? [],
               libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               oidcLoginUrl: config.oidcLoginUrl ?? null,
@@ -266,6 +289,9 @@ export function useAuth() {
                 ? (config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS])
                 : [],
               libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               oidcLoginUrl: config.oidcLoginUrl ?? null,

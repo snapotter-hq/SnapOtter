@@ -44,10 +44,10 @@ Users can authenticate through several methods:
 
 ### Disabling authentication {#disabling-authentication}
 
-Set `AUTH_ENABLED=false` to disable authentication entirely. In this mode every request runs as a synthetic anonymous user whose role comes from `ANONYMOUS_ROLE` (default `admin`). Set a restricted role such as `user` for a public instance: visitors can run tools, but the shared file library is switched off and instance settings follow the role's permissions. No login is required either way.
+Set `AUTH_ENABLED=false` to disable authentication entirely. In this mode every request runs as a synthetic anonymous user whose role comes from `ANONYMOUS_ROLE` (default `admin`). A no-login instance is one shared user, so there is no way to tell visitors apart. Set a restricted role such as `user` for a public instance: visitors can run tools and follow their own run in the current tab, but the shared file library, stored pipelines, schedules, API keys, job history, and job cancellation are withheld, and instance settings follow the role's permissions. Anyone who needs stored pipelines, schedules, API keys, job history, or job cancellation should enable authentication. No login is required either way.
 
 ::: warning
-Leaving `ANONYMOUS_ROLE` at `admin` grants full admin access to anyone who can reach the instance. Only use that on a trusted network. A restricted role still shares one identity, so it cannot tell visitors apart; the library stays off for that reason.
+Leaving `ANONYMOUS_ROLE` at `admin` grants full admin access to anyone who can reach the instance. Only use that on a trusted network. A restricted role still shares one identity, so it cannot tell visitors apart; the shared surfaces stay off for that reason.
 :::
 
 ## Built-in roles {#built-in-roles}

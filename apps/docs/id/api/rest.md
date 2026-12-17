@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: 2dd3b30d8110
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 75ab17d1c631
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 
 Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalikan `{"requiresMfa":true,"mfaToken":"..."}` alih-alih token sesi. Kirim `mfaToken` tersebut ditambah kode TOTP atau kode pemulihan ke `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. Dalam mode khusus SSO, `authMode` bernilai `sso`, dan `breakGlassActive` menunjukkan apakah jendela pemulihan lokal berbatas waktu sedang terbuka.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Izin {#permissions}
 
@@ -369,7 +369,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `flatten-pdf` | Flatten PDF | - (memanggang formulir dan anotasi) |
 | `fill-pdf-form` | Isi Formulir PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Anotasi PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Anotasi PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Sign PDF | Rute multipart kustom dengan PDF `file`, file tanda tangan `sig0`, `sig1`, dan array JSON `placements` |
 | `pdf-to-text` | PDF to Text | - |
 | `pdf-to-excel` | PDF ke Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan den
 
 `GET /api/v1/jobs/:jobId` mengembalikan status job yang tersimpan tanpa membiarkan koneksi tetap terbuka. Poll setelah respons `202`, atau gunakan sebagai cadangan saat aliran terputus. Aturan aksesnya sama dengan aliran progres.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ Alat `sign-pdf` dapat mengambil tanda tangan dari telepon. Buat sesi handoff unt
 | Method | Path | Akses | Deskripsi |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Buat sesi dari `jobId`. Mengembalikan ID sesi, token, jalur seluler, dan kedaluwarsa dengan `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Periksa sesinya. Mengembalikan status `pending`, atau `ready` dengan tanda tangan. Hanya pencipta yang memeriksa pekerjaan yang sama yang dapat membacanya. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telepon memeriksa tautannya. Mengembalikan status `pending` atau `used` dan masa berlakunya. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Periksa sesinya. Mengembalikan status pending, atau ready dengan tanda tangan. Hanya pencipta yang memeriksa pekerjaan yang sama yang dapat membacanya. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telepon memeriksa tautannya. Mengembalikan status pending atau used dan masa berlakunya. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Unggah satu tanda tangan PNG, maksimal 1 MB. Mengembalikan `{"ok":true}`. |
 
 Tokennya adalah keseluruhan kemampuan yang didapat ponsel. Ini berlaku sekali, habis masa berlakunya setelah lima menit, dan tidak mencapai dokumen, baris pekerjaan, atau data pengguna. Sebuah tautan menerima satu unggahan; jajak pendapat pertama yang menemukan tanda tangan akan mengkonsumsinya. `404` berarti tautan tidak pernah ada, `409` berarti sudah digunakan, dan `410` berarti kedaluwarsa. Unggahan non-PNG mendapat `415`, gambar yang hilang atau tidak valid mendapat `400`, dan unggahan lebih dari 1 MB mendapat `413`. Rute-rute ini tidak menetapkan batasan tarif per rute; pembatas global masih berlaku.

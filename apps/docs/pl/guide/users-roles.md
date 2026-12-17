@@ -1,8 +1,8 @@
 ---
 description: "Zarządzaj użytkownikami, wbudowanymi i niestandardowymi rolami, uprawnieniami, kluczami API, zespołami, sesjami i dziennikiem audytu w SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 7e1e6656d7ba
+i18n_output_hash: 30f8a5b83e8f
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Użytkownicy mogą uwierzytelniać się kilkoma metodami:
 
 ### Wyłączanie uwierzytelniania {#disabling-authentication}
 
-Ustaw `AUTH_ENABLED=false`, aby całkowicie wyłączyć uwierzytelnianie. W tym trybie każde żądanie działa jako syntetyczny anonimowy użytkownik, którego rola pochodzi z `ANONYMOUS_ROLE` (domyślnie `admin`). Dla publicznej instancji użyj ograniczonej roli, takiej jak `user`: goście mogą uruchamiać narzędzia, ale współdzielona biblioteka plików jest wyłączona, a ustawienia instancji podlegają uprawnieniom roli. W obu przypadkach logowanie nie jest wymagane.
+Ustaw `AUTH_ENABLED=false`, aby całkowicie wyłączyć uwierzytelnianie. W tym trybie każde żądanie działa jako syntetyczny anonimowy użytkownik, którego rola pochodzi z `ANONYMOUS_ROLE` (domyślnie `admin`). Instancja bez logowania to jeden współdzielony użytkownik, więc gości nie da się odróżnić. Dla publicznej instancji użyj ograniczonej roli, takiej jak `user`: goście mogą uruchamiać narzędzia i śledzić własne uruchomienie w bieżącej karcie, ale współdzielona biblioteka plików, zapisane potoki, harmonogramy, klucze API, historia zadań i anulowanie zadań są ukryte, a ustawienia instancji podlegają uprawnieniom roli. Osoby potrzebujące zapisanych potoków, harmonogramów, kluczy API, historii zadań lub anulowania zadań powinny włączyć uwierzytelnianie. W obu przypadkach logowanie nie jest wymagane.
 
 ::: warning 
-Pozostawienie `ANONYMOUS_ROLE` na `admin` przyznaje pełny dostęp administratora każdemu, kto może dotrzeć do instancji. Używaj tego tylko w zaufanej sieci. Ograniczona rola nadal dzieli jedną tożsamość, więc nie potrafi rozróżnić gości; dlatego biblioteka pozostaje wyłączona.
+Pozostawienie `ANONYMOUS_ROLE` na `admin` przyznaje pełny dostęp administratora każdemu, kto może dotrzeć do instancji. Używaj tego tylko w zaufanej sieci. Ograniczona rola nadal dzieli jedną tożsamość, więc nie potrafi rozróżnić gości; dlatego te powierzchnie pozostają wyłączone.
 :::
 
 ## Wbudowane role {#built-in-roles}

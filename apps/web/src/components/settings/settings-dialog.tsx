@@ -213,7 +213,7 @@ function useNavItems() {
 
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [section, setSection] = useState<Section>("general");
-  const { hasPermission, authEnabled, isAnonymous } = useAuth();
+  const { hasPermission, authEnabled, isAnonymous, apiKeysEnabled } = useAuth();
   const { t } = useTranslation();
   const isMobile = useMobile();
   const NAV_ITEMS = useNavItems();
@@ -229,7 +229,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       (!item.requiredAnyPermission || item.requiredAnyPermission.some((p) => hasPermission(p)));
     // Account-owned sections need a real session, so an optional-auth visitor
     // running as the anonymous user does not see Security, People, or Teams.
-    return permitted && (!item.authRequired || (authEnabled && !isAnonymous));
+    // A restricted no-login instance withholds API keys server-side (#6115).
+    const surfaceAvailable = item.id !== "api-keys" || apiKeysEnabled !== false;
+    return permitted && surfaceAvailable && (!item.authRequired || (authEnabled && !isAnonymous));
   });
 
   const activeSection: Section = visibleNavItems.some((item) => item.id === section)

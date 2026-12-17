@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 0fe78216ad97
-i18n_provenance: human
-i18n_output_hash: 272317ba1202
+i18n_source_hash: 55a91478e3ca
+i18n_provenance: machine
+i18n_output_hash: 72478c5f18c9
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Alle configuratie verloopt via omgevingsvariabelen. Elke variabele heeft een zin
 
 ### Authenticatie {#authentication}
 
-De booleans hieronder accepteren alleen `true` en `false`, behalve `AUTH_ENABLED`, dat ook `optional` accepteert. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
+De booleans hieronder accepteren alleen `true` en `false`, behalve `AUTH_ENABLED`, dat ook `optional`, `sso` accepteert. Al het andere, `1` of `yes` of `on`, mislukt bij de validatie en de server stopt voordat hij gaat luisteren.
 
 | Variabele | Standaard | Beschrijving |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Vereis een login. Stel in op `false` om zonder accounts te draaien. De bezoeker draait dan als de geconfigureerde anonieme rol, standaard admin, dus beperk die standaard tot een vertrouwd netwerk. Stel in op `optional` om de app zonder login open te houden terwijl een login-item in de bovenbalk een beheerder nog laat in- en uitloggen. Combineer het met een beperkte `ANONYMOUS_ROLE`, zoals user, zodat anonieme bezoekers geen instantie-instellingen kunnen wijzigen.  Zet op `sso` om lokale wachtwoordaanmelding uit te schakelen en de aanmeldpagina direct naar de geconfigureerde OIDC- of SAML-provider te sturen; hiervoor moet `OIDC_ENABLED` of `SAML_ENABLED` true zijn, en de tijdelijke noodtoegangsvariabele hieronder is de enige weg terug als de provider uitvalt. |
 | `SSO_BREAK_GLASS_UNTIL` | (leeg) | Herstelvenster voor `AUTH_ENABLED=sso`. Zet het op een toekomstige ISO 8601-tijdstempel met tijdzone, zoals `2026-12-31T18:00:00Z`, zodat beheerdersaccounts tot dat moment met een lokaal wachtwoord kunnen aanmelden op `/login?local=1`. Accounts zonder beheerdersrol blijven geblokkeerd. Het venster verloopt vanzelf, vereist een herstart om te wijzigen en logt een waarschuwing bij het opstarten en bij elk gebruik, zodat het geen stille permanente omzeiling kan worden. Laat het leeg zodra de provider werkt. |
-| `ANONYMOUS_ROLE` | `admin` | Rol die de synthetische anonieme gebruiker krijgt terwijl authenticatie uit staat. De standaard `admin` behoudt volledige toegang voor elk verzoek, het historische gedrag. Een beperkte rol zoals `user` kan tools uitvoeren, maar kan geen instantie-instellingen wijzigen of gebruikers beheren, en de gedeelde bestandsbibliotheek staat uit zodat bezoekers nooit elkaars bestanden zien. De rol moet bestaan en `tools:use` en `files:own` behouden, anders kunnen bezoekers niets uitvoeren. |
+| `ANONYMOUS_ROLE` | `admin` | Rol die de synthetische anonieme gebruiker krijgt terwijl authenticatie uit staat. De standaard `admin` behoudt volledige toegang voor elk verzoek, het historische gedrag. Een beperkte rol zoals `user` kan tools uitvoeren, maar kan geen instantie-instellingen wijzigen of gebruikers beheren. Een no-login-instantie is één gedeelde gebruiker, dus de gedeelde bestandsbibliotheek, opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis en taakannulering worden achtergehouden. Voorkeuren blijven één gedeelde rij. Wie opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis of taakannulering nodig heeft, moet authenticatie inschakelen. De rol moet bestaan en `tools:use` en `files:own` behouden, anders kunnen bezoekers niets uitvoeren. |
 | `DEFAULT_USERNAME` | `admin` | Gebruikersnaam voor het eerste beheerdersaccount. Wordt alleen bij de eerste start gebruikt. |
 | `DEFAULT_PASSWORD` | `admin` | Wachtwoord voor het eerste beheerdersaccount. Wijzig dit na de eerste login. |
 | `MAX_USERS` | `0` (onbeperkt) | Maximaal aantal geregistreerde gebruikersaccounts. Stel in op 0 voor onbeperkt. |

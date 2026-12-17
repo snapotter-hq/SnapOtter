@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: b430d25081e0
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 251b635d0459
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Когда для пользователя включён MFA, `POST /api/auth/login` возвращает `{"requiresMfa":true,"mfaToken":"..."}` вместо токена сессии. Отправьте этот `mfaToken` вместе с кодом TOTP или кодом восстановления на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. В режиме только SSO `authMode` равен `sso`, а `breakGlassActive` показывает, открыто ли ограниченное по времени локальное окно восстановления.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Разрешения {#permissions}
 
@@ -369,7 +369,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `flatten-pdf` | Сведение PDF | - (запекает формы и аннотации) |
 | `fill-pdf-form` | Заполнить PDF-форму | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Редактирование (редакция) PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Аннотации в PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Аннотации в PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Подписание PDF | Пользовательский multipart-маршрут с PDF `file`, файлами подписи `sig0`, `sig1` и JSON-массивом `placements` |
 | `pdf-to-text` | PDF в текст | - |
 | `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` возвращает сохранённое состояние задания, не удерживая соединение открытым. Опрашивайте его после ответа `202` или используйте как запасной вариант, когда поток обрывается. Правила доступа те же, что и у потока прогресса.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | Метод | Путь | Доступ | Описание |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Создайте сеанс из `jobId`. Возвращает идентификатор сеанса, токен, мобильный путь и срок действия с помощью `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Проверьте сессию. Возвращает статус `pending` или `ready` с подписью. Только создатель, проверяющий ту же работу, может ее прочитать. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публичный | Телефон проверяет ссылку. Возвращает статус `pending` или `used` и срок действия. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Проверьте сессию. Возвращает статус pending или ready с подписью. Только создатель, проверяющий ту же работу, может ее прочитать. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публичный | Телефон проверяет ссылку. Возвращает статус pending или used и срок действия. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Публичный | Загрузите одну подпись в формате PNG размером до 1 МБ. Возвращает `{"ok":true}`. |
 
 Токен это все возможности, которые получает телефон. Он действителен один раз, истекает через пять минут и не достигает ни одного документа, строки задания или пользовательских данных. Ссылка принимает одну загрузку; первый опрос, обнаруживший подпись, потребляет ее. `404` означает, что ссылка никогда не существовала, `409` означает, что она уже использовалась, а `410` означает, что срок ее действия истек. Загрузка в формате, отличном от PNG, получает `415`, отсутствующее или недопустимое изображение получает `400`, а загрузка размером более 1 МБ получает `413`. Эти маршруты не устанавливают ограничения скорости для каждого маршрута; глобальный ограничитель по-прежнему применяется.

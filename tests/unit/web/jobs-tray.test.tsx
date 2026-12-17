@@ -6,11 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiGetMock = vi.hoisted(() => vi.fn());
 const apiPostMock = vi.hoisted(() => vi.fn());
+const authMock = vi.hoisted(() => ({ jobHistoryEnabled: true }));
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual: Record<string, unknown> = await importOriginal();
   return { ...actual, apiGet: apiGetMock, apiPost: apiPostMock };
 });
+
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    jobHistoryEnabled: authMock.jobHistoryEnabled,
+  }),
+}));
 
 import { MemoryRouter } from "react-router";
 import { JobsTray } from "@/components/layout/jobs-tray";
@@ -66,6 +73,7 @@ function listResponse(jobs: unknown[], total = jobs.length) {
 beforeEach(() => {
   apiGetMock.mockReset();
   apiPostMock.mockReset();
+  authMock.jobHistoryEnabled = true;
   FakeEventSource.instances = [];
   vi.stubGlobal("EventSource", FakeEventSource);
   apiGetMock.mockResolvedValue(listResponse([RUNNING, FINISHED], 2));
@@ -176,5 +184,14 @@ describe("JobsTray", () => {
     expect(screen.queryByTestId("jobs-tray-badge")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("jobs-tray-button"));
     expect(screen.getByText(/Nothing running right now/)).toBeInTheDocument();
+  });
+
+  it("hides the tray and skips the job list when job history is withheld", () => {
+    authMock.jobHistoryEnabled = false;
+    renderTray();
+
+    expect(screen.queryByTestId("jobs-tray-button")).not.toBeInTheDocument();
+    expect(apiGetMock).not.toHaveBeenCalled();
+    expect(FakeEventSource.instances).toHaveLength(0);
   });
 });

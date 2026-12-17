@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: b40baf842fd3
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 38e1a5427886
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Nycklar har prefixet `si_` och lagras som scrypt-hashar - den råa nyckeln visas
 
 När MFA är aktiverat för en användare returnerar `POST /api/auth/login` `{"requiresMfa":true,"mfaToken":"..."}` istället för en sessionstoken. Skicka den `mfaToken` plus en TOTP- eller återställningskod till `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. I SSO-läget är `authMode` lika med `sso`, och `breakGlassActive` anger om det tidsbegränsade lokala återställningsfönstret är öppet.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Behörigheter {#permissions}
 
@@ -369,7 +369,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `flatten-pdf` | Platta ut PDF | - (fixerar formulär och kommentarer) |
 | `fill-pdf-form` | Fyll i PDF-formulär | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redigera bort i PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Kommentera PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Kommentera PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Signera PDF | Anpassad multipart-rutt med PDF `file`, signaturfiler `sig0`, `sig1` och `placements` JSON-array |
 | `pdf-to-text` | PDF till text | - |
 | `pdf-to-excel` | PDF till Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Du kan begära avbrytning av ett köat eller körande jobb med `POST /api/v1/job
 
 `GET /api/v1/jobs/:jobId` returnerar ett jobbs sparade tillstånd utan att hålla en anslutning öppen. Fråga efter det efter ett `202`-svar, eller fall tillbaka på det när strömmen bryts. Samma åtkomstregler som för förloppsströmmen gäller.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ Verktyget `sign-pdf` kan ta en signatur från en telefon. Skapa en överlämning
 | Metod | Sökväg | Åtkomst | Beskrivning |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Skapa en session från en `jobId`. Returnerar sessions-ID, token, mobilsökväg och utgång med `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Kontrollera sessionen. Returnerar statusen `pending`, eller `ready` med signaturen. Endast skaparen som kontrollerar samma jobb kan läsa det. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telefonen kollar länken. Returnerar statusen `pending` eller `used` och utgången. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Kontrollera sessionen. Returnerar statusen pending, eller ready med signaturen. Endast skaparen som kontrollerar samma jobb kan läsa det. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telefonen kollar länken. Returnerar statusen pending eller used och utgången. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Ladda upp en PNG-signatur, upp till 1 MB. Returnerar `{"ok":true}`. |
 
 Token är hela kapaciteten telefonen får. Den är giltig en gång, löper ut efter fem minuter och når inga dokument, jobbrader eller användardata. En länk accepterar en uppladdning; den första omröstningen som hittar signaturen förbrukar den. `404` betyder att länken aldrig har funnits, `409` betyder att den redan användes och `410` betyder att den har löpt ut. En uppladdning som inte är PNG får `415`, en saknad eller ogiltig bild får `400` och en uppladdning över 1 MB får `413`. Dessa rutter sätter ingen gräns per rutt; den globala begränsningen gäller fortfarande.

@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 20218fa82f72
-i18n_provenance: human
-i18n_output_hash: d656f1c05267
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 8d05ef0705d8
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. Ở chế độ chỉ SSO, `authMode` là `sso`, và `breakGlassActive` cho biết cửa sổ khôi phục cục bộ có giới hạn thời gian có đang mở không.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Quyền hạn {#permissions}
 
@@ -369,7 +369,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `flatten-pdf` | Làm phẳng PDF | - (nướng biểu mẫu và chú thích) |
 | `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Che thông tin PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | Chú thích PDF | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | Chú thích PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
 | `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Bạn có thể yêu cầu hủy một tác vụ đang xếp hàng hoặc đang 
 
 `GET /api/v1/jobs/:jobId` trả về trạng thái đã lưu của một tác vụ mà không giữ kết nối mở. Hãy thăm dò nó sau phản hồi `202`, hoặc dùng nó làm phương án dự phòng khi luồng bị ngắt. Quy tắc truy cập giống như luồng tiến trình.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ Công cụ `sign-pdf` có thể lấy chữ ký từ điện thoại. Tạo phi�
 | Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Xác thực | Tạo phiên từ `jobId`. Trả về ID phiên, mã thông báo, đường dẫn di động và thời hạn sử dụng với `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Xác thực | Kiểm tra phiên. Trả về trạng thái `pending` hoặc `ready` kèm theo chữ ký. Chỉ người sáng tạo đang kiểm tra cùng một công việc mới có thể đọc được nó. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Công khai | Điện thoại kiểm tra liên kết. Trả về trạng thái `pending` hoặc `used` và thời hạn sử dụng. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Xác thực | Kiểm tra phiên. Trả về trạng thái pending hoặc ready kèm theo chữ ký. Chỉ người sáng tạo đang kiểm tra cùng một công việc mới có thể đọc được nó. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Công khai | Điện thoại kiểm tra liên kết. Trả về trạng thái pending hoặc used và thời hạn sử dụng. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Công khai | Tải lên một chữ ký PNG, tối đa 1 MB. Trả về `{"ok":true}`. |
 
 Mã thông báo là toàn bộ khả năng mà điện thoại có được. Nó có hiệu lực một lần, hết hạn sau năm phút và không tiếp cận được tài liệu, hàng công việc hoặc dữ liệu người dùng. Một liên kết chấp nhận một lần tải lên; cuộc thăm dò đầu tiên tìm thấy chữ ký sẽ sử dụng nó. `404` có nghĩa là liên kết chưa từng tồn tại, `409` có nghĩa là liên kết đã được sử dụng và `410` có nghĩa là liên kết đã hết hạn. Tải lên không phải PNG sẽ nhận được `415`, hình ảnh bị thiếu hoặc không hợp lệ sẽ nhận được `400` và tải lên trên 1 MB sẽ nhận được `413`. Các tuyến này không đặt giới hạn tốc độ trên mỗi tuyến; giới hạn toàn cầu vẫn được áp dụng.

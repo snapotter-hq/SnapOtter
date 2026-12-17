@@ -64,6 +64,9 @@ describe("optional mode is visible to the web app", () => {
       anonymousRole: string;
       anonymousPermissions: string[];
       libraryEnabled: boolean;
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
     };
     expect(config.authEnabled).toBe(true);
     expect(config.authOptional).toBe(true);
@@ -71,6 +74,11 @@ describe("optional mode is visible to the web app", () => {
     expect(config.anonymousPermissions).toContain("tools:use");
     expect(config.anonymousPermissions).not.toContain("settings:write");
     expect(config.libraryEnabled).toBe(false);
+    // Optional auth is still an auth-enabled instance: #6115 only withholds
+    // shared surfaces on AUTH_ENABLED=false.
+    expect(config.pipelinesEnabled).toBe(true);
+    expect(config.apiKeysEnabled).toBe(true);
+    expect(config.jobHistoryEnabled).toBe(true);
   });
 
   it("keeps the anonymous-admin library behavior when ANONYMOUS_ROLE is admin", async () => {

@@ -1,8 +1,8 @@
 ---
 description: "Verwalte Benutzer, integrierte und benutzerdefinierte Rollen, Berechtigungen, API-Schlüssel, Teams, Sitzungen und das Audit-Log in SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: aedbafd67501
+i18n_output_hash: 64989dad4e66
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Benutzer können sich über mehrere Methoden authentifizieren:
 
 ### Authentifizierung deaktivieren {#disabling-authentication}
 
-Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus läuft jede Anfrage als synthetischer anonymer Benutzer, dessen Rolle aus `ANONYMOUS_ROLE` kommt (Standard `admin`). Setze für eine öffentliche Instanz eine eingeschränkte Rolle wie `user`: Besucher können Werkzeuge ausführen, aber die gemeinsame Dateibibliothek ist ausgeschaltet und die Instanzeinstellungen folgen den Berechtigungen der Rolle. Ein Login ist in beiden Fällen nicht erforderlich.
+Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus läuft jede Anfrage als synthetischer anonymer Benutzer, dessen Rolle aus `ANONYMOUS_ROLE` kommt (Standard `admin`). Eine No-Login-Instanz ist ein gemeinsamer Benutzer, Besucher lassen sich also nicht unterscheiden. Setze für eine öffentliche Instanz eine eingeschränkte Rolle wie `user`: Besucher können Werkzeuge ausführen und ihren eigenen Lauf im aktuellen Tab verfolgen, aber die gemeinsame Dateibibliothek, gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf und Auftragsabbruch werden zurückgehalten, und die Instanzeinstellungen folgen den Berechtigungen der Rolle. Wer gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf oder Auftragsabbruch benötigt, sollte die Authentifizierung aktivieren. Ein Login ist in beiden Fällen nicht erforderlich.
 
 ::: warning 
-Wenn `ANONYMOUS_ROLE` auf `admin` bleibt, erhält jeder, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende das nur in einem vertrauenswürdigen Netzwerk. Eine eingeschränkte Rolle teilt weiterhin eine Identität und kann Besucher daher nicht unterscheiden; deshalb bleibt die Bibliothek aus.
+Wenn `ANONYMOUS_ROLE` auf `admin` bleibt, erhält jeder, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende das nur in einem vertrauenswürdigen Netzwerk. Eine eingeschränkte Rolle teilt weiterhin eine Identität und kann Besucher daher nicht unterscheiden; deshalb bleiben diese Oberflächen aus.
 :::
 
 ## Integrierte Rollen {#built-in-roles}
