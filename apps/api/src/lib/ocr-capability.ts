@@ -78,13 +78,12 @@ function remoteOcrUnavailable(reason: RemoteOcrUnavailableReason): RemoteOcrUnav
 
 /**
  * The runtime an Accurate OCR job would run on, decided the way runOcrRuntime
- * decides it so ingress never admits a job the dispatcher then refuses (#6425).
- * The AI_REMOTE_URL worker's runtime comes first because the job goes there
- * first. A worker that answers without one hands the job to this host only when
- * AI_REMOTE_FALLBACK allows it. A worker that does not answer leaves the job to
- * this host's runtime, and without one the outage is the reason, not a missing
- * pack. Reads the cached remote capabilities only, so the caller refreshes them
- * before a decision that matters.
+ * decides it (#6425). The AI_REMOTE_URL worker's runtime comes first because
+ * the job goes there first. A worker that answers without one hands the job to
+ * this host only when AI_REMOTE_FALLBACK allows it. A worker that does not
+ * answer leaves the job to this host's runtime, and without one the outage is
+ * the reason, not a missing pack. Reads the cached remote capabilities only,
+ * so the caller refreshes them before a decision that matters.
  */
 export function readOcrCapability(): OcrCapabilityView {
   const remote = safeGetRemoteOcrRuntime();
@@ -300,7 +299,7 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
   "remote-runtime-missing":
     "The remote AI worker has no Accurate OCR runtime, and AI_REMOTE_FALLBACK=none keeps the job off this server. Install Accurate OCR on the worker, or set AI_REMOTE_FALLBACK=local.",
   "remote-unreachable":
-    "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker and AI_REMOTE_URL, then run it again.",
+    "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.",
 };
 
 /**

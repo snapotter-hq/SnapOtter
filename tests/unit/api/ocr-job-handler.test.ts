@@ -1842,7 +1842,7 @@ describe("OCR worker: the runtime vanished after the upload", () => {
       code: "ai-remote-unreachable",
       message: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
       details:
-        "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker and AI_REMOTE_URL, then run it again.",
+        "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.",
     };
 
     it("answers an image OCR with the worker outage, not a missing pack", async () => {

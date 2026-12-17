@@ -167,12 +167,14 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     ocrRuntime = { available: false, reason: "not-installed" };
     const { capability } = await load();
 
-    await expect(capability.refreshOcrCapability()).resolves.toMatchObject({ available: false });
+    const view = await capability.refreshOcrCapability();
+    expect(view).toMatchObject({ available: false });
+    // Fallback is on, so the refusal is this host's own and not the worker's.
+    expect(view).not.toMatchObject({ reason: expect.stringMatching(/^remote-/) });
     expect(probes).toBe(1);
-    expect(capability.resolveOcrIngressSettings("ocr", { quality: "balanced" })).toMatchObject({
-      ok: false,
-      requestedQuality: "balanced",
-    });
+    const refusal = capability.resolveOcrIngressSettings("ocr", { quality: "balanced" });
+    expect(refusal).toMatchObject({ ok: false, requestedQuality: "balanced" });
+    expect(refusal).not.toHaveProperty("guidance");
   });
 
   it("refuses up front when the worker has no runtime and local fallback is off (#6425)", async () => {
@@ -223,36 +225,56 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     });
   });
 
-  it("names the worker, not a missing pack, when it stops answering (#6425)", async () => {
-    const { bridge, capability } = await load();
-    await expect(capability.refreshOcrCapability()).resolves.toMatchObject({ available: true });
-
-    for (const close of closers.splice(0)) await close();
-    await bridge.refreshRemoteAiCapabilities({ force: true });
-
-    const view = await capability.refreshOcrCapability();
-    expect(view).toEqual({
-      available: false,
-      status: "missing",
-      reason: "remote-unreachable",
-      qualities: [],
-      providers: [],
+  it("reads a missing fallback resolver as the default, under a partial module mock", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    ocrRuntime = { available: false, reason: "not-installed" };
+    vi.doMock("@snapotter/ai", async (importOriginal) => {
+      const { resolveRemoteAiConfig: _omitted, ...rest } =
+        await importOriginal<typeof import("@snapotter/ai")>();
+      return { ...rest, getOcrRuntimeCapability: () => LOCAL_RUNTIME };
     });
+    const { capability } = await load();
 
-    const err = capability.ocrRuntimeUnavailable("best", view);
-    expect(err).toMatchObject({ statusCode: 503, code: "ai-remote-unreachable" });
-    expect(err.message).toMatch(/remote AI worker is unreachable/i);
-    expect(err.message).not.toMatch(/descriptor-missing|unsupported-host/);
-    expect(err.details).toBeTruthy();
-
-    expect(capability.resolveOcrIngressSettings("ocr", { quality: "best" })).toEqual({
-      ok: false,
-      code: "FEATURE_NOT_INSTALLED",
-      reason: "remote-unreachable",
-      requestedQuality: "best",
-      guidance: expect.stringMatching(/unreachable/i),
+    await expect(capability.refreshOcrCapability()).resolves.toMatchObject({
+      available: true,
+      providers: ["CPUExecutionProvider"],
     });
   });
+
+  it.each(["local", "none"])(
+    "names the worker, not a missing pack, when it stops answering (#6425, fallback %s)",
+    async (fallback) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      const { bridge, capability } = await load();
+      await expect(capability.refreshOcrCapability()).resolves.toMatchObject({ available: true });
+
+      for (const close of closers.splice(0)) await close();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      const view = await capability.refreshOcrCapability();
+      expect(view).toEqual({
+        available: false,
+        status: "missing",
+        reason: "remote-unreachable",
+        qualities: [],
+        providers: [],
+      });
+
+      const err = capability.ocrRuntimeUnavailable("best", view);
+      expect(err).toMatchObject({ statusCode: 503, code: "ai-remote-unreachable" });
+      expect(err.message).toMatch(/remote AI worker is unreachable/i);
+      expect(err.message).not.toMatch(/descriptor-missing|unsupported-host/);
+      expect(err.details).toMatch(/AI_REMOTE_URL and AI_REMOTE_TOKEN/);
+
+      expect(capability.resolveOcrIngressSettings("ocr", { quality: "best" })).toEqual({
+        ok: false,
+        code: "FEATURE_NOT_INSTALLED",
+        reason: "remote-unreachable",
+        requestedQuality: "best",
+        guidance: expect.stringMatching(/unreachable/i),
+      });
+    },
+  );
 
   it.each(["local", "none"])(
     "leaves an unreachable worker to the dispatcher when this host has a runtime (fallback %s)",
