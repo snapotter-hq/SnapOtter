@@ -3,8 +3,9 @@
 The API decodes the clip to numbered PNG frames and encodes the results, with
 the original audio copied across. This script is the middle step. It loads the
 model once and runs every frame through it, so a 900-frame clip pays the load
-cost once instead of 900 times (#1097). The loaded model also goes through
-session_cache, so the next clip on a warm sidecar skips the load too (#776).
+cost once instead of 900 times (#1097). The model goes through session_cache
+for the length of the clip, then is evicted: a warm video model would sit in
+VRAM next to the image upscaler's own copy (#776).
 
 Real-ESRGAN on a CPU runs minutes per frame, so this refuses to start without a
 CUDA device rather than begin a job that cannot finish.
@@ -131,6 +132,16 @@ def load_upsampler():
     )
 
 
+def release_upsampler():
+    """Drop the cached video model so its VRAM is free once the clip is done."""
+    try:
+        from session_cache import forget
+
+        forget(MODEL_KEY, CUDA_PROVIDERS, "video upscale finished")
+    except Exception:
+        pass
+
+
 def main():
     frames_dir = sys.argv[1]
     out_dir = sys.argv[2]
@@ -184,6 +195,7 @@ def main():
 
         result = {"success": False, "error": describe_exception(e)}
     finally:
+        release_upsampler()
         if stdout_fd is not None:
             os.dup2(stdout_fd, 1)
             os.close(stdout_fd)

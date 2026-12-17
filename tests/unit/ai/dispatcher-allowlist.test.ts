@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LOCAL_ONLY_SCRIPTS } from "../../../packages/ai/src/bridge.js";
 
 const pythonDir = resolve(__dirname, "../../../packages/ai/python");
 
@@ -27,5 +28,20 @@ describe("sidecar ALLOWED_SCRIPTS (#4307)", () => {
     for (const name of allowedScripts()) {
       expect(existsSync(resolve(pythonDir, `${name}.py`)), `${name}.py is missing`).toBe(true);
     }
+  });
+});
+
+describe("local-only scripts (#1097)", () => {
+  it("lists the same scripts in bridge.ts and dispatcher.py", () => {
+    const source = readFileSync(resolve(pythonDir, "dispatcher.py"), "utf-8");
+    const body = /^AI_LOCAL_ONLY_SCRIPTS = frozenset\(\{([^}]*)\}\)/m.exec(source)?.[1];
+    if (body === undefined) throw new Error("AI_LOCAL_ONLY_SCRIPTS literal not found");
+    const python = [...body.matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]).sort();
+    expect(python.length).toBeGreaterThan(0);
+    expect([...LOCAL_ONLY_SCRIPTS].sort()).toEqual(python);
+  });
+
+  it("only names scripts the dispatcher allows", () => {
+    for (const name of LOCAL_ONLY_SCRIPTS) expect(allowedScripts()).toContain(name);
   });
 });

@@ -57,10 +57,7 @@ export async function upscaleFrames(
   );
   const result = parseStdoutJson(stdout);
   if (!result.success) {
-    if (
-      typeof result.error === "string" &&
-      result.error.startsWith("Video upscaling needs a GPU")
-    ) {
+    if (result.gpuRequired === true && typeof result.error === "string") {
       throw new ToolInputError(result.error, { code: "UPSCALE_VIDEO_GPU_REQUIRED" });
     }
     throw toSidecarError(result.error, "Video upscaling failed");

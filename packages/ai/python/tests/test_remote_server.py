@@ -110,6 +110,12 @@ def test_canonical_ai_scripts_matches_dispatcher_allowlist():
     )
 
 
+def test_remote_server_never_advertises_a_local_only_script():
+    assert dispatcher.AI_LOCAL_ONLY_SCRIPTS
+    assert not (remote_server._REMOTE_ALLOWED_SCRIPTS & dispatcher.AI_LOCAL_ONLY_SCRIPTS)
+    assert dispatcher.AI_LOCAL_ONLY_SCRIPTS <= dispatcher.AI_ALLOWED_SCRIPTS
+
+
 def test_refuses_non_loopback_bind_without_token():
     with pytest.raises(ValueError, match="AI_REMOTE_TOKEN"):
         remote_server.create_remote_server(host="0.0.0.0", port=0, token="")
@@ -167,6 +173,7 @@ def test_capabilities_reports_installed_ai_bundles_gpu_and_memory(running_remote
     assert "install_feature" not in payload["allowedScripts"]
     assert "doc_text" not in payload["allowedScripts"]
     assert "remove_bg" in payload["allowedScripts"]
+    assert "upscale_video" not in payload["allowedScripts"]
     assert isinstance(payload["memory"]["totalBytes"], int)
 
 
@@ -174,6 +181,7 @@ def test_capabilities_reports_installed_ai_bundles_gpu_and_memory(running_remote
     ("bad_script", "expected_error"),
     [
         ("install_feature", "script_not_allowed"),
+        ("upscale_video", "script_local_only"),
         ("doc_text", "script_not_allowed"),
         ("doc_html_pdf", "script_not_allowed"),
         ("not_a_script", "script_not_allowed"),

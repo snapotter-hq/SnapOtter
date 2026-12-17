@@ -66,10 +66,32 @@ describe("upscaleFrames", () => {
     vi.mocked(parseStdoutJson).mockReturnValue({
       success: false,
       error: "Video upscaling needs a GPU and none is available to the AI sidecar.",
+      gpuRequired: true,
     });
     const err = await upscaleFrames("/s/in", "/s/out", { scale: 2, frames: 10 }).catch((e) => e);
     expect(isToolInputError(err)).toBe(true);
     expect(err.message).toMatch(/needs a GPU/);
+  });
+
+  it("keys the GPU refusal off the sidecar's gpuRequired flag, not its wording", async () => {
+    vi.mocked(parseStdoutJson).mockReturnValue({
+      success: false,
+      error: "Pick a host with CUDA before upscaling video.",
+      gpuRequired: true,
+    });
+    const flagged = await upscaleFrames("/s/in", "/s/out", { scale: 2, frames: 10 }).catch(
+      (e) => e,
+    );
+    expect(isToolInputError(flagged)).toBe(true);
+
+    vi.mocked(parseStdoutJson).mockReturnValue({
+      success: false,
+      error: "Video upscaling needs a GPU in a message that is not the refusal.",
+    });
+    const unflagged = await upscaleFrames("/s/in", "/s/out", { scale: 2, frames: 10 }).catch(
+      (e) => e,
+    );
+    expect(isToolInputError(unflagged)).toBe(false);
   });
 
   it("surfaces any other sidecar failure as a sidecar error", async () => {
@@ -138,5 +160,33 @@ describe("remote AI worker routing", () => {
       }),
     ).rejects.toThrow();
     expect(hits).toBeGreaterThan(0);
+  });
+});
+
+describe("probeLocalGpu", () => {
+  it("waits for the sidecar's own probe before answering, then answers from it", async () => {
+    const bridge = await vi.importActual<typeof import("../../../packages/ai/src/bridge.js")>(
+      "../../../packages/ai/src/bridge.js",
+    );
+    const dispatcher = new bridge.PythonDispatcher({ profile: "ai" });
+    const state = dispatcher as unknown as {
+      gpuProbed: boolean;
+      gpuAvail: boolean;
+      gpuFrameworks: Record<string, boolean>;
+      waitForReady: () => Promise<unknown>;
+    };
+    const wait = vi.spyOn(state, "waitForReady").mockImplementation(async () => {
+      // A device node was present, but CUDA is not usable for torch.
+      state.gpuProbed = true;
+      state.gpuAvail = true;
+      state.gpuFrameworks = { torch: false };
+    });
+
+    expect(await dispatcher.probeLocalGpu("torch")).toBe(false);
+    expect(wait).toHaveBeenCalledTimes(1);
+
+    // Already probed: no second start.
+    expect(await dispatcher.probeLocalGpu("torch")).toBe(false);
+    expect(wait).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,6 @@
 import { ToolInputError } from "@snapotter/shared";
 import { env } from "../config.js";
+import { getFirstMissingBundleForTool } from "./feature-status.js";
 
 export interface VideoUpscaleProbe {
   width?: number | null;
@@ -13,6 +14,21 @@ const DURATION_SLACK_S = 0.5;
 
 export const VIDEO_UPSCALE_GPU_MESSAGE =
   "Video upscaling needs a GPU, and this server has none available. A CPU run would not finish in any useful time. Use a host with an NVIDIA GPU, or upscale single frames with the Upscale tool.";
+
+/**
+ * Refuses when this host lacks a bundle the video sidecar needs. The sidecar
+ * always runs here, so a bundle installed only on a remote AI worker does not
+ * count; the HTTP route answers the same case with a 409 before it gets here.
+ */
+export function assertVideoUpscaleBundleInstalled(): void {
+  const missing = getFirstMissingBundleForTool("upscale-video", { includeRemote: false });
+  if (missing) {
+    throw new ToolInputError(
+      `Video upscaling runs on this server, not on a remote AI worker, and the "${missing}" feature is not installed here. Install it on this server first.`,
+      { code: "FEATURE_NOT_INSTALLED" },
+    );
+  }
+}
 
 /** Frames the decoder may emit: one past the cap, so an overrun is detectable. 0 = no cap. */
 export function decodeFrameBudget(): number {
@@ -59,7 +75,11 @@ export function assertVideoUpscaleAllowed(
   }
 
   if (durationS != null && fps != null && Number.isFinite(durationS) && Number.isFinite(fps)) {
-    assertVideoUpscaleFrameCount(Math.ceil(durationS * fps));
+    // The duration check above forgives DURATION_SLACK_S, so the estimate stops
+    // at the cap: a clip cut to the limit must not trip the frame count on the
+    // same padding.
+    const effectiveS = maxDurationS > 0 ? Math.min(durationS, maxDurationS) : durationS;
+    assertVideoUpscaleFrameCount(Math.ceil(effectiveS * fps));
   }
 
   const maxPixels = env.VIDEO_UPSCALE_MAX_OUTPUT_PIXELS;

@@ -137,3 +137,38 @@ def test_main_reports_the_gpu_refusal_as_a_failed_json_result(tmp_path, monkeypa
     assert "Video upscaling needs a GPU" in out
     # The refused run must not have consumed the frames.
     assert len(os.listdir(frames_dir)) == 1
+
+
+def test_the_model_is_evicted_from_the_session_cache_when_the_clip_is_done(tmp_path, monkeypatch, capfd):
+    mod = load_module()
+    install_fake_gpu(monkeypatch, True)
+    weights = tmp_path / "RealESRGAN_x4plus.pth"
+    weights.write_bytes(b"x" * 1024)
+    monkeypatch.setattr(mod.upscale, "REALESRGAN_MODEL_PATH", str(weights))
+    monkeypatch.setenv("AI_SESSION_CACHE_BYTES", str(10 * 1024 * 1024))
+    session_cache.evict_all("test setup")
+
+    built = []
+
+    class FakeUpsampler:
+        tile_size = 0
+
+        def enhance(self, array, outscale):
+            return array, None
+
+    monkeypatch.setattr(
+        mod.upscale, "build_upsampler", lambda use_gpu: built.append(use_gpu) or FakeUpsampler()
+    )
+    frames_dir = str(tmp_path / "in")
+    write_frames(frames_dir, 2)
+    monkeypatch.setattr(sys, "argv", ["upscale_video.py", frames_dir, str(tmp_path / "out"), '{"scale": 1}'])
+
+    mod.main()
+    capfd.readouterr()
+
+    # Nothing cached once the clip is done, so the next load builds afresh
+    # instead of a second warm copy sitting beside the image upscaler's.
+    assert session_cache.evict_all("probe") is False
+    mod.load_upsampler()
+    assert built == [True, True]
+    session_cache.evict_all("test teardown")

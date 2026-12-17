@@ -1,17 +1,19 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { localGpuMayBeAvailable, upscaleFrames } from "@snapotter/ai";
+import { localGpuMayBeAvailable, probeLocalGpu, upscaleFrames } from "@snapotter/ai";
 import { probeMedia, runFfmpeg, withVaapiEncodeArgs } from "@snapotter/media-engine";
 import { ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
+  audioEncodeArgsForContainer,
   stageMediaInputs,
   videoContentType,
   videoEncodeArgsForContainer,
 } from "../../lib/media-tool.js";
 import {
   assertVideoUpscaleAllowed,
+  assertVideoUpscaleBundleInstalled,
   assertVideoUpscaleFrameCount,
   decodeFrameBudget,
 } from "../../lib/video-upscale-limit.js";
@@ -61,9 +63,60 @@ export function decodeFramesArgs(
   ];
 }
 
+const MP4_AUDIO = ["aac", "mp3", "mp2", "ac3", "eac3", "alac", "opus", "flac"];
+
 /**
- * Encode the upscaled frames back into the source's container and copy every
- * audio stream across untouched, so the soundtrack keeps its codec and sync.
+ * Audio codecs a restricted output container can hold untouched. A container
+ * not listed here (Matroska, MPEG-TS and the like) takes any codec.
+ */
+const COPYABLE_AUDIO: Record<string, (codec: string) => boolean> = {
+  ".mp4": (c) => MP4_AUDIO.includes(c),
+  ".m4v": (c) => MP4_AUDIO.includes(c),
+  ".mov": (c) => MP4_AUDIO.includes(c) || c.startsWith("pcm_"),
+  ".webm": (c) => c === "opus" || c === "vorbis",
+  ".ogv": (c) => c === "vorbis" || c === "opus" || c === "flac",
+  ".ogg": (c) => c === "vorbis" || c === "opus" || c === "flac",
+  ".mpg": (c) => c === "mp2" || c === "mp3" || c === "ac3",
+  ".mpeg": (c) => c === "mp2" || c === "mp3" || c === "ac3",
+  ".avi": (c) => c === "mp3" || c === "mp2" || c === "ac3" || c === "aac" || c.startsWith("pcm_"),
+};
+
+export interface AudioPlan {
+  /** Output-side ffmpeg arguments: one -map and codec choice per audio stream. */
+  args: string[];
+  /** One line per stream that is re-encoded rather than copied, for the job's stage text. */
+  notes: string[];
+}
+
+/**
+ * Per audio stream: copy it when the output container can hold its codec, else
+ * re-encode it to the container's own audio codec. Nothing is dropped, and no
+ * codec is forced into a container that would refuse it at the muxer.
+ */
+export function planAudio(codecs: string[], ext: string): AudioPlan {
+  const lower = ext.toLowerCase();
+  const canCopy = COPYABLE_AUDIO[lower];
+  const args: string[] = [];
+  const notes: string[] = [];
+  codecs.forEach((codec, i) => {
+    args.push("-map", `1:a:${i}`);
+    if (!canCopy || canCopy(codec.toLowerCase())) {
+      args.push(`-c:a:${i}`, "copy");
+      return;
+    }
+    const encode = audioEncodeArgsForContainer(lower);
+    for (let j = 0; j < encode.length; j += 2) {
+      args.push(encode[j].replace("-c:a", `-c:a:${i}`).replace("-b:a", `-b:a:${i}`), encode[j + 1]);
+    }
+    notes.push(`Audio track ${i + 1} (${codec || "unknown"}) is re-encoded for ${lower}`);
+  });
+  return { args, notes };
+}
+
+/**
+ * Encode the upscaled frames back into the source's container. Audio streams
+ * the container can hold are copied across untouched, so the soundtrack keeps
+ * its codec and sync; the rest are re-encoded (see planAudio).
  */
 export function encodeFramesArgs(opts: {
   framesDir: string;
@@ -73,6 +126,8 @@ export function encodeFramesArgs(opts: {
   ext: string;
   /** Source is 720 lines or taller, so players expect BT.709 rather than BT.601. */
   hd: boolean;
+  /** Codec names of the source's audio streams, in stream order. */
+  audioCodecs: string[];
 }): string[] {
   const matrix = opts.hd ? "bt709" : "smpte170m";
   const lower = opts.ext.toLowerCase();
@@ -86,8 +141,7 @@ export function encodeFramesArgs(opts: {
     opts.inPath,
     "-map",
     "0:v:0",
-    "-map",
-    "1:a?",
+    ...planAudio(opts.audioCodecs, opts.ext).args,
     // The PNG frames are RGB, so the YUV matrix is chosen here. Left to ffmpeg
     // it is BT.601 with no tag, which shifts the colours of every HD source.
     "-vf",
@@ -99,8 +153,6 @@ export function encodeFramesArgs(opts: {
     "-color_trc",
     matrix,
     ...videoEncodeArgsForContainer(opts.ext),
-    "-c:a",
-    "copy",
     ...(faststart ? ["-movflags", "+faststart"] : []),
     opts.outPath,
   ];
@@ -119,6 +171,7 @@ function bandPercent(from: number, to: number, fraction: number): number {
 export function registerUpscaleVideo(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "upscale-video",
+    localBundleOnly: true,
     settingsSchema,
     // Refuse before a job exists: a CPU-only host or an oversize clip would
     // otherwise queue, then fail minutes later behind other AI work.
@@ -139,6 +192,14 @@ export function registerUpscaleVideo(app: FastifyInstance) {
       const outName = `${base}_upscaled${origExt}`;
       const contentType = videoContentType(origExt);
 
+      // Batch and pipeline runs skip the route's bundle guard and preValidate,
+      // so both gates run here, and before anything is staged or decoded. The
+      // GPU answer comes from the sidecar's own probe, not a device node.
+      assertVideoUpscaleBundleInstalled();
+      const gpuAvailable = await probeLocalGpu("torch", ctx.signal);
+      // Nothing is known about the clip yet, so this only refuses a missing GPU.
+      assertVideoUpscaleAllowed({}, settings.scale, gpuAvailable);
+
       const [inPath] = await stageMediaInputs(ctx);
       const info = await probeMedia(inPath, { signal: ctx.signal });
       const video = info.streams.find((s) => s.type === "video" && !s.attachedPic);
@@ -149,8 +210,9 @@ export function registerUpscaleVideo(app: FastifyInstance) {
         );
       }
       const fps = roundFps(video.fps);
+      const audioCodecs = info.streams.filter((s) => s.type === "audio").map((s) => s.codec);
+      const encodeStage = ["Encoding video", ...planAudio(audioCodecs, origExt).notes].join(". ");
 
-      // Batch and pipeline runs skip preValidate, so the same gate runs here.
       assertVideoUpscaleAllowed(
         {
           width: video.width,
@@ -159,7 +221,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
           fps,
         },
         settings.scale,
-        localGpuMayBeAvailable("torch"),
+        gpuAvailable,
       );
 
       const framesDir = join(ctx.scratchDir, "frames-in");
@@ -198,7 +260,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
             ctx.report(bandPercent(DECODE_END, UPSCALE_END, (percent - 5) / 90), stage),
         );
 
-        ctx.report(UPSCALE_END, "Encoding video");
+        ctx.report(UPSCALE_END, encodeStage);
         await runFfmpeg(
           withVaapiEncodeArgs(
             encodeFramesArgs({
@@ -208,6 +270,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
               fps,
               ext: origExt,
               hd: (video.height ?? 0) >= 720,
+              audioCodecs,
             }),
           ),
           {
@@ -217,7 +280,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
               if (p.outTimeMs !== null) {
                 ctx.report(
                   bandPercent(UPSCALE_END, ENCODE_END, p.outTimeMs / ((frames / fps) * 1000)),
-                  "Encoding video",
+                  encodeStage,
                 );
               }
             },

@@ -311,10 +311,10 @@ export function isFeatureInstalled(
   return isRemoteFeatureInstalled(bundleId);
 }
 
-export function isToolInstalled(toolId: string): boolean {
+export function isToolInstalled(toolId: string, options?: { includeRemote?: boolean }): boolean {
   const required = getRequiredBundlesForTool(toolId);
   if (required.length === 0) return true;
-  return required.every((bundleId) => isFeatureInstalled(bundleId));
+  return required.every((bundleId) => isFeatureInstalled(bundleId, options));
 }
 
 /**
@@ -323,9 +323,12 @@ export function isToolInstalled(toolId: string): boolean {
  * more than one bundle (see TOOL_EXTRA_BUNDLES), so this is what tells the user
  * exactly which feature to install next.
  */
-export function getFirstMissingBundleForTool(toolId: string): string | null {
+export function getFirstMissingBundleForTool(
+  toolId: string,
+  options?: { includeRemote?: boolean },
+): string | null {
   for (const bundleId of getRequiredBundlesForTool(toolId)) {
-    if (!isFeatureInstalled(bundleId)) return bundleId;
+    if (!isFeatureInstalled(bundleId, options)) return bundleId;
   }
   return null;
 }

@@ -7,7 +7,15 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ffmpegAvailable } from "@snapotter/media-engine";
@@ -24,11 +32,20 @@ import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import {
   decodeFramesArgs,
   encodeFramesArgs,
+  planAudio,
   registerUpscaleVideo,
 } from "../../../apps/api/src/routes/tools/upscale-video.js";
 
 const ai = vi.hoisted(() => ({
+  /** The cheap device-node guess the intake check uses. */
   gpu: true,
+  /** The sidecar's own CUDA probe, asked before any decode. */
+  probedGpu: true,
+  probeLocalGpu: vi.fn(),
+  /** First required bundle missing on this host, or null. */
+  missingBundle: null as string | null,
+  /** Runs in place of ffmpeg when it returns a promise. */
+  ffmpegHook: null as null | ((args: string[], opts: { signal?: AbortSignal }) => unknown),
   upscaleFrames: vi.fn(),
   /** When set, probeMedia answers this instead of reading the file. */
   probe: null as null | Record<string, unknown>,
@@ -38,14 +55,23 @@ vi.mock("@snapotter/media-engine", async (importOriginal) => {
   const real = await importOriginal<typeof import("@snapotter/media-engine")>();
   return {
     ...real,
+    runFfmpeg: (...args: Parameters<typeof real.runFfmpeg>) =>
+      (ai.ffmpegHook?.(args[0], args[1] ?? {}) as ReturnType<typeof real.runFfmpeg> | undefined) ??
+      real.runFfmpeg(...args),
     probeMedia: (...args: Parameters<typeof real.probeMedia>) =>
       ai.probe ? Promise.resolve(ai.probe as never) : real.probeMedia(...args),
   };
 });
 
+vi.mock("../../../apps/api/src/lib/feature-status.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../apps/api/src/lib/feature-status.js")>()),
+  getFirstMissingBundleForTool: () => ai.missingBundle,
+}));
+
 vi.mock("@snapotter/ai", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@snapotter/ai")>()),
   localGpuMayBeAvailable: () => ai.gpu,
+  probeLocalGpu: ai.probeLocalGpu,
   upscaleFrames: ai.upscaleFrames,
 }));
 
@@ -67,6 +93,11 @@ const original = {
 
 beforeEach(() => {
   ai.gpu = true;
+  ai.probedGpu = true;
+  ai.missingBundle = null;
+  ai.ffmpegHook = null;
+  ai.probeLocalGpu.mockReset();
+  ai.probeLocalGpu.mockImplementation(async () => ai.probedGpu);
   ai.probe = null;
   ai.upscaleFrames.mockReset();
 });
@@ -111,6 +142,18 @@ describe("assertVideoUpscaleAllowed", () => {
     expect(() =>
       assertVideoUpscaleAllowed({ ...hd, durationS: 30.03, fps: 1 }, 2, true),
     ).not.toThrow();
+  });
+
+  it("does not let the frame estimate cancel the duration slack", () => {
+    // A container-probed 30.5 s clip at 30 fps is inside the 0.5 s slack; its
+    // estimate must stop at the 30 s cap (900 frames), not run on to 915.
+    expect(() =>
+      assertVideoUpscaleAllowed({ ...hd, durationS: 30.5, fps: 30 }, 2, true),
+    ).not.toThrow();
+    // Past the slack the duration check still refuses.
+    expect(() => assertVideoUpscaleAllowed({ ...hd, durationS: 30.6, fps: 30 }, 2, true)).toThrow(
+      /30s/,
+    );
   });
 
   it("refuses a clip over the duration cap and names the variable", () => {
@@ -227,12 +270,20 @@ describe("ffmpeg arguments", () => {
       fps: 30,
       ext: ".mp4",
       hd: true,
+      audioCodecs: ["aac", "mp3"],
     });
     expect(args.slice(0, 4)).toEqual(["-framerate", "30", "-i", join("/tmp/out", "f%06d.png")]);
     expect(args).toContain("/in/clip.mp4");
     const maps = args.flatMap((a, i) => (a === "-map" ? [args[i + 1]] : []));
-    expect(maps).toEqual(["0:v:0", "1:a?"]);
-    expect(args.slice(args.indexOf("-c:a"), args.indexOf("-c:a") + 2)).toEqual(["-c:a", "copy"]);
+    expect(maps).toEqual(["0:v:0", "1:a:0", "1:a:1"]);
+    expect(args.slice(args.indexOf("-c:a:0"), args.indexOf("-c:a:0") + 2)).toEqual([
+      "-c:a:0",
+      "copy",
+    ]);
+    expect(args.slice(args.indexOf("-c:a:1"), args.indexOf("-c:a:1") + 2)).toEqual([
+      "-c:a:1",
+      "copy",
+    ]);
     expect(args).toContain("+faststart");
     expect(args).toContain("scale=out_color_matrix=bt709:out_range=tv");
     expect(args.at(-1)).toBe("/tmp/clip_upscaled.mp4");
@@ -246,10 +297,38 @@ describe("ffmpeg arguments", () => {
       fps: 24,
       ext: ".webm",
       hd: false,
+      audioCodecs: ["opus"],
     });
     expect(args).not.toContain("+faststart");
     expect(args).not.toContain("libx264");
     expect(args).toContain("scale=out_color_matrix=smpte170m:out_range=tv");
+  });
+});
+
+describe("audio planning", () => {
+  it("copies a codec the container holds and re-encodes one it cannot, keeping every track", () => {
+    const plan = planAudio(["opus", "aac", "vorbis"], ".webm");
+    expect(plan.args).toEqual([
+      "-map",
+      "1:a:0",
+      "-c:a:0",
+      "copy",
+      "-map",
+      "1:a:1",
+      "-c:a:1",
+      expect.stringMatching(/opus/),
+      "-map",
+      "1:a:2",
+      "-c:a:2",
+      "copy",
+    ]);
+    expect(plan.notes).toEqual(["Audio track 2 (aac) is re-encoded for .webm"]);
+  });
+
+  it("re-encodes raw PCM in mp4, and copies anything into Matroska", () => {
+    expect(planAudio(["pcm_s16le"], ".mp4").notes).toHaveLength(1);
+    expect(planAudio(["pcm_s16le", "dts"], ".mkv").notes).toEqual([]);
+    expect(planAudio([], ".mp4").args).toEqual([]);
   });
 });
 
@@ -397,12 +476,95 @@ describe.skipIf(!ffmpegAvailable())("processV2 with a stand-in sidecar (requires
     const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
     dirs.push(dir);
     const { ctx, scratchDir } = ctxFor(makeClip(dir));
-    ai.gpu = false;
+    // The device node is there (the intake guess passes) but the sidecar's
+    // own probe finds no CUDA: refused from the probe, with nothing decoded.
+    ai.gpu = true;
+    ai.probedGpu = false;
 
     await expect(config.processV2?.(ctx)).rejects.toThrow(/needs a GPU/);
+    expect(ai.probeLocalGpu).toHaveBeenCalledWith("torch", ctx.signal);
     expect(ai.upscaleFrames).not.toHaveBeenCalled();
     expect(existsSync(join(scratchDir, "frames-in"))).toBe(false);
+    expect(existsSync(join(scratchDir, "media"))).toBe(false);
   });
+
+  it("refuses a missing local bundle before staging or decoding, whatever a remote worker holds", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
+    dirs.push(dir);
+    const { ctx, scratchDir } = ctxFor(makeClip(dir));
+    ai.missingBundle = "upscale-enhance";
+
+    const err = await config.processV2?.(ctx).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as Error).message).toMatch(/upscale-enhance/);
+    expect(ai.probeLocalGpu).not.toHaveBeenCalled();
+    expect(existsSync(join(scratchDir, "media"))).toBe(false);
+  });
+
+  it("removes both frame directories when the sidecar throws", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
+    dirs.push(dir);
+    const { ctx, scratchDir } = ctxFor(makeClip(dir));
+    ai.upscaleFrames.mockImplementation(async (framesDir: string, outDir: string) => {
+      // Half the work is on disk when it dies.
+      mkdirSync(outDir, { recursive: true });
+      const [first] = readdirSync(framesDir).sort();
+      writeFileSync(join(outDir, first), "partial");
+      throw new Error("sidecar crashed");
+    });
+
+    await expect(config.processV2?.(ctx)).rejects.toThrow(/sidecar crashed/);
+    expect(existsSync(join(scratchDir, "frames-in"))).toBe(false);
+    expect(existsSync(join(scratchDir, "frames-out"))).toBe(false);
+  }, 60_000);
+
+  it("stops and cleans up when the job is cancelled during the upscale", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
+    dirs.push(dir);
+    const { ctx, scratchDir } = ctxFor(makeClip(dir));
+    const controller = new AbortController();
+    ctx.signal = controller.signal;
+    const encodes: string[][] = [];
+    ai.ffmpegHook = (args) => {
+      if (args.includes("-framerate")) encodes.push(args);
+      return undefined;
+    };
+    ai.upscaleFrames.mockImplementation(
+      async (_in: string, _out: string, opts: { signal?: AbortSignal }) => {
+        controller.abort();
+        if (opts.signal?.aborted) throw new Error("aborted");
+        return { frames: 10, width: 128, height: 96 };
+      },
+    );
+
+    await expect(config.processV2?.(ctx)).rejects.toThrow();
+    expect(encodes).toHaveLength(0);
+    expect(existsSync(join(scratchDir, "frames-in"))).toBe(false);
+    expect(existsSync(join(scratchDir, "frames-out"))).toBe(false);
+  }, 60_000);
+
+  it("removes both frame directories when the job is cancelled during the encode", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
+    dirs.push(dir);
+    const { ctx, scratchDir } = ctxFor(makeClip(dir));
+    const controller = new AbortController();
+    ctx.signal = controller.signal;
+    ai.upscaleFrames.mockImplementation(
+      async (framesDir: string, outDir: string, options: { scale: number }) => {
+        const frames = fakeSidecar(framesDir, outDir, options);
+        return { frames, width: 128, height: 96 };
+      },
+    );
+    // Cancel as the encode starts; the real runFfmpeg sees an aborted signal.
+    ai.ffmpegHook = (args) => {
+      if (args.includes("-framerate")) controller.abort();
+      return undefined;
+    };
+
+    await expect(config.processV2?.(ctx)).rejects.toThrow();
+    expect(existsSync(join(scratchDir, "frames-in"))).toBe(false);
+    expect(existsSync(join(scratchDir, "frames-out"))).toBe(false);
+  }, 60_000);
 
   it("stops the decoder at the frame cap and refuses before the sidecar runs", async () => {
     const dir = mkdtempSync(join(tmpdir(), "upscale-video-src-"));
