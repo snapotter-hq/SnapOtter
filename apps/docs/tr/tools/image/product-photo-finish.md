@@ -1,8 +1,8 @@
 ---
 description: "Stüdyo ürün fotoğraflarını nesnenin çevresinden kırpın ve her görüntü için pozlamayı yükseltin; kırpma için yapay zeka ile arka plan kaldırma kullanılır."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: add2d9097bec
+i18n_output_hash: 00ae5db7733f
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - **background-removal** özellik paketini gerektirir. Kurulu değilse `FEATURE_NOT_INSTALLED` koduyla `409` döndürür.
 - Görüntüde nesne bulunamazsa iş bir girdi hatasıyla başarısız olur.
-- Animasyonlu ve çok sayfalı girdiler ilk kare veya sayfadan tamamlanır.
+- Animasyonlu GIF, WebP ve APNG dosyaları ile çok sayfalı TIFF'ler, araç aynı anda tek bir görüntüyü tamamladığı için `400` ve `MULTI_FRAME_UNSUPPORTED` koduyla reddedilir. Önce dosyayı ayrı görüntülere bölün.
+- 16 bit bir PNG veya TIFF, çıktı biçimi PNG ve `backdrop` değeri `keep` olduğunda 16 bit kalır. Renkli bir arka planla ya da JPEG, WebP veya AVIF çıktısıyla sonuç 8 bit olur.
 - Kenar boşluğu, yükseltme gücü, arka plan ve çıktı biçimi dışındaki her şey görüntü başına türetilir. Varsayılanlar elle düzenlenmiş tek bir stüdyo fotoğrafı kümesine göre kalibre edildi, bu yüzden `liftStrength` değerini zevkinize göre ayarlayın.

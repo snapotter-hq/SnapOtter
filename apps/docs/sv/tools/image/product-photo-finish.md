@@ -1,8 +1,8 @@
 ---
 description: "Beskär studiofoton av produkter runt objektet och höj exponeringen per bild, med AI-baserad bakgrundsborttagning för beskärningen."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: ca9f06030708
+i18n_output_hash: 02c16e1354fc
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Kräver funktionspaketet **background-removal**. Returnerar `409` med koden `FEATURE_NOT_INSTALLED` om det inte är installerat.
 - Jobbet misslyckas med ett indatafel när inget objekt hittas i bilden.
-- Animerade och flersidiga indata färdigställs utifrån första bildrutan eller sidan.
+- Animerade GIF-, WebP- och APNG-filer samt flersidiga TIFF-filer avvisas med `400` och koden `MULTI_FRAME_UNSUPPORTED`, eftersom verktyget färdigställer en bild i taget. Dela först upp filen i separata bilder.
+- En 16-bitars PNG eller TIFF förblir 16-bitars när utdataformatet är PNG och `backdrop` är `keep`. Med en färgad bakgrund, eller med JPEG-, WebP- eller AVIF-utdata, blir resultatet 8-bitars.
 - Allt utom marginal, höjningsstyrka, bakgrund och utdataformat härleds per bild. Standardvärdena kalibrerades mot en uppsättning handredigerade studiofoton, så justera `liftStrength` efter smak.

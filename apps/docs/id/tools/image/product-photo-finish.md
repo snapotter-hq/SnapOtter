@@ -1,8 +1,8 @@
 ---
 description: "Memotong foto produk studio di sekitar objek dan menaikkan eksposur per gambar, memakai penghapusan latar belakang AI untuk pemotongan."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 10e8ed0ba34f
+i18n_output_hash: 053834cd2216
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Memerlukan bundel fitur **background-removal**. Mengembalikan `409` dengan kode `FEATURE_NOT_INSTALLED` jika belum terpasang.
 - Pekerjaan gagal dengan kesalahan input ketika tidak ada objek yang ditemukan pada gambar.
-- Input animasi dan multi-halaman diproses dari frame atau halaman pertamanya.
+- File GIF, WebP, dan APNG beranimasi serta TIFF multi-halaman ditolak dengan `400` dan kode `MULTI_FRAME_UNSUPPORTED`, karena alat ini memproses satu gambar dalam satu waktu. Pisahkan file menjadi gambar-gambar terpisah terlebih dahulu.
+- PNG atau TIFF 16-bit tetap 16-bit jika format keluarannya PNG dan `backdrop` bernilai `keep`. Dengan latar berwarna, atau dengan keluaran JPEG, WebP, atau AVIF, hasilnya 8-bit.
 - Semua selain margin, kekuatan peningkatan, latar, dan format keluaran diturunkan per gambar. Nilai default dikalibrasi pada satu set foto studio yang diedit manual, jadi gunakan `liftStrength` sesuai selera.

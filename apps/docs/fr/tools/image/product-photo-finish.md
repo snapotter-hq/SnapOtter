@@ -1,8 +1,8 @@
 ---
 description: "Recadre des photos produit de studio autour de l'objet et relève l'exposition image par image, avec une suppression d'arrière-plan par IA pour le recadrage."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 0317507c018a
+i18n_output_hash: 9aa22c367106
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Nécessite le bundle de fonctionnalités **background-removal**. Renvoie `409` avec le code `FEATURE_NOT_INSTALLED` s'il n'est pas installé.
 - La tâche échoue avec une erreur d'entrée lorsqu'aucun objet n'est trouvé dans l'image.
-- Les entrées animées et multipages sont finalisées à partir de leur première image ou page.
+- Les fichiers GIF, WebP et APNG animés et les TIFF multipages sont refusés avec un `400` et le code `MULTI_FRAME_UNSUPPORTED`, car l'outil traite une image à la fois. Divisez d'abord le fichier en images séparées.
+- Un PNG ou TIFF 16 bits reste en 16 bits lorsque le format de sortie est PNG et que `backdrop` vaut `keep`. Avec un arrière-plan de couleur, ou avec une sortie JPEG, WebP ou AVIF, le résultat est en 8 bits.
 - Tout, sauf la marge, l'intensité du relèvement, l'arrière-plan et le format de sortie, est déduit image par image. Les valeurs par défaut ont été calibrées sur un seul lot de photos de studio retouchées à la main, ajustez donc `liftStrength` à votre goût.

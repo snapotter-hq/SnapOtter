@@ -1,8 +1,8 @@
 ---
 description: "スタジオ撮影の商品写真を被写体の周囲でトリミングし、画像ごとに露出を補正します。トリミングには AI の背景除去を使用します。"
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 28730b2423a6
+i18n_output_hash: 562e26439023
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - **background-removal** 機能バンドルが必要です。インストールされていない場合は、コード `FEATURE_NOT_INSTALLED` とともに `409` を返します。
 - 画像内に被写体が見つからない場合、ジョブは入力エラーで失敗します。
-- アニメーション画像や複数ページの入力は、最初のフレームまたはページから仕上げられます。
+- アニメーション GIF・WebP・APNG と複数ページの TIFF は、このツールが 1 枚ずつ仕上げるため、`400` とコード `MULTI_FRAME_UNSUPPORTED` で拒否されます。先にファイルを個別の画像に分割してください。
+- 16 ビットの PNG または TIFF は、出力形式が PNG で `backdrop` が `keep` のとき 16 ビットのまま保たれます。背景色を指定した場合や、JPEG・WebP・AVIF で出力する場合は 8 ビットになります。
 - マージン、補正強度、背景、出力形式以外は画像ごとに自動で決まります。デフォルト値は手作業で編集した 1 組のスタジオ写真に合わせて調整したものなので、`liftStrength` はお好みで調整してください。

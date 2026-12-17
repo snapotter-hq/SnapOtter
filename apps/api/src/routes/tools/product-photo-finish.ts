@@ -7,6 +7,7 @@ import { ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { assertSingleFrameFor } from "../../lib/animated-image.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { applyEffects } from "../../lib/bg-effects.js";
 import { growBoxByPercent } from "../../lib/crop-box.js";
@@ -54,6 +55,12 @@ export async function finishProductPhoto(
   filename: string,
   ctx?: { scratchDir?: string; signal?: AbortSignal; report?: (p: number, s?: string) => void },
 ) {
+  // One background-removal call covers the whole file, so a GIF, animated
+  // WebP, APNG or multi-page TIFF would be finished from its first frame and
+  // the rest silently dropped. Refuse it instead (#6381). assertSingleFrameFor
+  // only fires for the output container that keeps frames, hence one call each.
+  for (const container of ["webp", "png", "tiff"])
+    await assertSingleFrameFor(inputBuffer, container);
   const oriented = await autoOrient(inputBuffer);
   const scratchDir = ctx?.scratchDir ?? join(tmpdir(), "snapotter-scratch", randomUUID());
   const needsCleanup = !ctx?.scratchDir;
@@ -91,7 +98,11 @@ export async function finishProductPhoto(
   ctx?.report?.(70, "Finishing");
   // Cut from the original, not the cutout, so the backdrop pixels are the
   // photographer's and the margin is real image content.
-  const crop = await sharp(oriented).extract(region).png().toBuffer();
+  // extract().png() alone writes 8-bit, so a 16-bit source is carried through in rgb16.
+  const sixteenBit = original.depth === "ushort";
+  let cropper = sharp(oriented).extract(region);
+  if (sixteenBit) cropper = cropper.toColourspace("rgb16");
+  const crop = await cropper.png().toBuffer();
   const finish = chooseFinish(await measureLuminance(crop), settings.liftStrength);
 
   let finished: Buffer;
@@ -110,6 +121,10 @@ export async function finishProductPhoto(
   const format = outputFormatFor(settings.outputFormat, settings.quality ?? DEFAULT_QUALITY);
   let encoder = sharp(finished);
   if (format.format === "jpeg") encoder = encoder.flatten({ background: "#ffffff" });
+  // A colour backdrop is composited in 8 bits, so only the kept-backdrop path has 16-bit data to write.
+  if (sixteenBit && settings.backdrop === "keep" && format.format === "png") {
+    encoder = encoder.toColourspace("rgb16");
+  }
   const buffer = await encoder.toFormat(format.format, format.encoderOptions).toBuffer();
 
   const stem = filename.replace(/\.[^.]+$/, "");

@@ -1,8 +1,8 @@
 ---
 description: "Recorta fotos de producto de estudio alrededor del objeto y sube la exposición de cada imagen, usando eliminación de fondo con IA para el recorte."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: f09598abf991
+i18n_output_hash: 812d431e4656
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Requiere el paquete de funciones **background-removal**. Devuelve `409` con el código `FEATURE_NOT_INSTALLED` si no está instalado.
 - El trabajo falla con un error de entrada cuando no se encuentra ningún objeto en la imagen.
-- Las entradas animadas y de varias páginas se procesan a partir de su primer fotograma o página.
+- Los archivos GIF, WebP y APNG animados y los TIFF de varias páginas se rechazan con un `400` y el código `MULTI_FRAME_UNSUPPORTED`, porque la herramienta procesa una imagen cada vez. Divide primero el archivo en imágenes separadas.
+- Un PNG o TIFF de 16 bits sigue siendo de 16 bits cuando el formato de salida es PNG y `backdrop` es `keep`. Con un fondo de color, o con salida JPEG, WebP o AVIF, el resultado es de 8 bits.
 - Todo salvo el margen, la fuerza de subida, el fondo y el formato de salida se deriva para cada imagen. Los valores por defecto se calibraron con un conjunto de fotos de estudio retocadas a mano, así que use `liftStrength` a su gusto.

@@ -1,8 +1,8 @@
 ---
 description: "스튜디오 제품 사진을 피사체 주위로 자르고 이미지별로 노출을 보정합니다. 자르기에는 AI 배경 제거를 사용합니다."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 871f026c40a0
+i18n_output_hash: 1787140b80c5
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - **background-removal** 기능 번들이 필요합니다. 설치되어 있지 않으면 코드 `FEATURE_NOT_INSTALLED`와 함께 `409`을 반환합니다.
 - 이미지에서 피사체를 찾지 못하면 작업이 입력 오류로 실패합니다.
-- 애니메이션 및 여러 페이지 입력은 첫 프레임 또는 첫 페이지를 기준으로 마무리됩니다.
+- 애니메이션 GIF, WebP, APNG 파일과 여러 페이지 TIFF는 이 도구가 이미지를 한 장씩 처리하므로 `400` 및 코드 `MULTI_FRAME_UNSUPPORTED`로 거부됩니다. 먼저 파일을 개별 이미지로 나누세요.
+- 16비트 PNG 또는 TIFF는 출력 형식이 PNG이고 `backdrop`이 `keep`일 때 16비트로 유지됩니다. 배경색을 지정하거나 JPEG, WebP, AVIF로 출력하면 결과는 8비트입니다.
 - 여백, 보정 강도, 배경, 출력 형식을 제외한 모든 값은 이미지별로 자동 계산됩니다. 기본값은 수작업으로 보정한 스튜디오 사진 한 세트에 맞춰 조정되었으므로, `liftStrength`은 취향에 맞게 사용하세요.

@@ -1,8 +1,8 @@
 ---
 description: "Snijdt studioproductfoto's bij rond het object en verhoogt de belichting per afbeelding, met AI-achtergrondverwijdering voor de uitsnede."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: b8f9ce75c510
+i18n_output_hash: 799dc50c8423
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Vereist de functiebundel **background-removal**. Geeft `409` terug met code `FEATURE_NOT_INSTALLED` als die niet is geïnstalleerd.
 - De taak mislukt met een invoerfout wanneer er geen object in de afbeelding wordt gevonden.
-- Geanimeerde en meerpagina-invoer wordt afgewerkt vanaf het eerste frame of de eerste pagina.
+- Geanimeerde GIF-, WebP- en APNG-bestanden en meerpagina-TIFF's worden geweigerd met een `400` en de code `MULTI_FRAME_UNSUPPORTED`, omdat de tool één afbeelding tegelijk afwerkt. Splits het bestand eerst op in losse afbeeldingen.
+- Een 16-bits PNG of TIFF blijft 16-bits als het uitvoerformaat PNG is en `backdrop` op `keep` staat. Met een gekleurde achtergrond, of met JPEG-, WebP- of AVIF-uitvoer, is het resultaat 8-bits.
 - Alles behalve marge, verhogingssterkte, achtergrond en uitvoerformaat wordt per afbeelding afgeleid. De standaardwaarden zijn gekalibreerd op één set met de hand bewerkte studiofoto's, dus gebruik `liftStrength` naar smaak.

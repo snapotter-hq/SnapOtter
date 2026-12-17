@@ -232,3 +232,63 @@ describe("product-photo-finish gating", () => {
     expect(getOptionalBundleForTool("smart-crop")?.id).toBe("face-detection");
   });
 });
+
+describe("product-photo-finish multi-frame input", () => {
+  async function twoFrameGif() {
+    const frames = await Promise.all(
+      [0, 200].map((r) =>
+        sharp({
+          create: { width: W, height: H, channels: 4, background: { r, g: 50, b: 0, alpha: 1 } },
+        })
+          .png()
+          .toBuffer(),
+      ),
+    );
+    return sharp(frames, { join: { across: 1, animated: true } })
+      .gif({ delay: [100, 100], loop: 0 })
+      .toBuffer();
+  }
+
+  it("refuses an animated GIF instead of finishing frame 1 alone", async () => {
+    await expect(run(await twoFrameGif(), {})).rejects.toMatchObject({
+      code: "MULTI_FRAME_UNSUPPORTED",
+    });
+    expect(mocks.removeBackground).not.toHaveBeenCalled();
+  });
+});
+
+describe("product-photo-finish 16-bit input", () => {
+  async function photo16() {
+    const pixels = new Uint16Array(W * H * 3).fill(60000);
+    for (let y = SUBJECT.top; y < SUBJECT.top + SUBJECT.height; y++) {
+      for (let x = SUBJECT.left; x < SUBJECT.left + SUBJECT.width; x++) {
+        pixels.fill(9000, (y * W + x) * 3, (y * W + x) * 3 + 3);
+      }
+    }
+    return sharp(pixels, { raw: { width: W, height: H, channels: 3 } })
+      .toColourspace("rgb16")
+      .png()
+      .toBuffer();
+  }
+
+  it("writes a 16-bit PNG when the source is 16-bit and the backdrop is kept", async () => {
+    const input = await photo16();
+    mocks.removeBackground.mockResolvedValue(await cutoutOf(await photo("#ffffff", "#303030")));
+    const { out } = await run(input, { backdrop: "keep", outputFormat: "png" });
+    expect((await sharp(out.buffer).metadata()).depth).toBe("ushort");
+    // Real 16-bit values, not 8-bit ones scaled up: those are all multiples of 257.
+    const { data } = await sharp(out.buffer)
+      .toColourspace("rgb16")
+      .raw({ depth: "ushort" })
+      .toBuffer({ resolveWithObject: true });
+    const lifted = new Uint16Array(data.buffer, data.byteOffset, data.byteLength / 2);
+    expect(lifted.some((v) => v % 257 !== 0)).toBe(true);
+  });
+
+  it("still produces an 8-bit PNG for a colour backdrop, which is composited in 8 bits", async () => {
+    const input = await photo16();
+    mocks.removeBackground.mockResolvedValue(await cutoutOf(await photo("#ffffff", "#303030")));
+    const { out } = await run(input, { backdrop: "color", outputFormat: "png" });
+    expect((await sharp(out.buffer).metadata()).depth).toBe("uchar");
+  });
+});

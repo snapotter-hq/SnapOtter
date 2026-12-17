@@ -143,21 +143,28 @@ export function chooseFinish(lum: Luminance, strength: number): Finish {
   return { kind: "lift", gamma };
 }
 
-/** 256-entry lookup table for a finish. */
-export function buildLut(finish: Finish): Uint8Array {
-  const lut = new Uint8Array(256);
-  for (let v = 0; v < 256; v++) {
+/** Lookup table for a finish: 256 entries at 8 bits, 65536 at 16. */
+export function buildLut(finish: Finish, bits: 8 | 16 = 8): Uint8Array | Uint16Array {
+  const max = bits === 16 ? 65535 : 255;
+  const lut = bits === 16 ? new Uint16Array(max + 1) : new Uint8Array(max + 1);
+  for (let v = 0; v <= max; v++) {
     if (finish.kind === "lift") {
-      lut[v] = Math.round(255 * (v / 255) ** finish.gamma);
+      lut[v] = Math.round(max * (v / max) ** finish.gamma);
     } else {
-      lut[v] = Math.max(0, Math.round(((v - finish.blackPoint) / (255 - finish.blackPoint)) * 255));
+      // The black point is an 8-bit level, so it scales with the depth.
+      const black = (finish.blackPoint / 255) * max;
+      lut[v] = Math.max(0, Math.round(((v - black) / (max - black)) * max));
     }
   }
   return lut;
 }
 
 /** Map the colour channels of raw pixel data through `lut`, leaving alpha alone. */
-export function applyLut(data: Uint8Array, channels: number, lut: Uint8Array): void {
+export function applyLut(
+  data: Uint8Array | Uint16Array,
+  channels: number,
+  lut: Uint8Array | Uint16Array,
+): void {
   const colour = channels === 2 || channels === 4 ? channels - 1 : channels;
   for (let i = 0; i < data.length; i += channels) {
     for (let c = 0; c < colour; c++) data[i + c] = lut[data[i + c]];
@@ -165,10 +172,29 @@ export function applyLut(data: Uint8Array, channels: number, lut: Uint8Array): v
 }
 
 /**
- * Apply the finish at full resolution. The image is read as 8-bit sRGB(A) so a
- * 16-bit or CMYK source goes through the same table.
+ * Apply the finish at full resolution. A 16-bit source is read and written at
+ * 16 bits so its extra tonal range survives into a PNG; everything else is read
+ * as 8-bit sRGB(A), so a CMYK source goes through the same table.
  */
 export async function finishPixels(image: Buffer, finish: Finish): Promise<Buffer> {
+  const sixteen = (await sharp(image).metadata()).depth === "ushort";
+  if (sixteen) {
+    const { data, info } = await sharp(image)
+      .toColourspace("rgb16")
+      .raw({ depth: "ushort" })
+      .toBuffer({ resolveWithObject: true });
+    // Copy into a fresh array: a Buffer's offset into the pool need not be 2-aligned.
+    const pixels = new Uint16Array(data.byteLength / 2);
+    Buffer.from(pixels.buffer).set(data);
+    applyLut(pixels, info.channels, buildLut(finish, 16));
+    // A Uint16Array is how sharp is told the raw input is 16-bit.
+    return sharp(pixels, {
+      raw: { width: info.width, height: info.height, channels: info.channels },
+    })
+      .toColourspace("rgb16")
+      .png()
+      .toBuffer();
+  }
   const { data, info } = await sharp(image)
     .toColourspace("srgb")
     .raw()

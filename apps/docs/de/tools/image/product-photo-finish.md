@@ -1,8 +1,8 @@
 ---
 description: "Beschneidet Studio-Produktfotos um das Objekt und hebt die Belichtung pro Bild an, mit KI-Hintergrundentfernung für den Zuschnitt."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 879680d0863b
+i18n_output_hash: bee4433e4016
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Erfordert das Feature-Bundle **background-removal**. Gibt `409` mit dem Code `FEATURE_NOT_INSTALLED` zurück, wenn es nicht installiert ist.
 - Der Job schlägt mit einem Eingabefehler fehl, wenn im Bild kein Objekt gefunden wird.
-- Animierte und mehrseitige Eingaben werden anhand ihres ersten Frames bzw. ihrer ersten Seite bearbeitet.
+- Animierte GIF-, WebP- und APNG-Dateien sowie mehrseitige TIFFs werden mit `400` und dem Code `MULTI_FRAME_UNSUPPORTED` abgelehnt, weil das Werkzeug jeweils ein Bild bearbeitet. Teile die Datei zuerst in einzelne Bilder auf.
+- Ein 16-Bit-PNG oder -TIFF bleibt 16-Bit, wenn das Ausgabeformat PNG ist und `backdrop` auf `keep` steht. Bei einem farbigen Hintergrund oder bei JPEG-, WebP- oder AVIF-Ausgabe ist das Ergebnis 8-Bit.
 - Alles außer Rand, Anhebungsstärke, Hintergrund und Ausgabeformat wird pro Bild abgeleitet. Die Standardwerte wurden an einer Reihe von handbearbeiteten Studiofotos kalibriert, daher `liftStrength` nach Geschmack einstellen.
