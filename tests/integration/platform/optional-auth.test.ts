@@ -205,6 +205,46 @@ describe("shared surfaces on an optional-auth instance", () => {
     }
   });
 
+  it("keeps the file library for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const { token } = await createUserAndLogin(
+      app,
+      `optional-library-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const headers = { authorization: `Bearer ${token}` };
+
+    const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
+    expect(configRes.statusCode).toBe(200);
+    expect((JSON.parse(configRes.body) as { libraryEnabled: boolean }).libraryEnabled).toBe(true);
+
+    const listRes = await app.inject({ method: "GET", url: "/api/v1/files", headers });
+    expect(listRes.statusCode).toBe(200);
+
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "optional-library.png", contentType: "image/png", content: PNG },
+    ]);
+    const uploadRes = await app.inject({
+      method: "POST",
+      url: "/api/v1/files/upload",
+      headers: { ...headers, "content-type": contentType },
+      body,
+    });
+    expect(uploadRes.statusCode).toBe(201);
+    const uploaded = JSON.parse(uploadRes.body) as { files: Array<{ id: string }> };
+    const fileId = uploaded.files[0]?.id;
+    expect(fileId).toBeTruthy();
+
+    const previewRes = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${fileId}/preview`,
+      headers,
+    });
+    // PNG has no preview encoder; the point is the library gate let the request
+    // through to the type check instead of answering FILE_LIBRARY_DISABLED.
+    expect(previewRes.statusCode).toBe(400);
+  });
+
   it("treats an expired or unknown token as the restricted anonymous visitor", async () => {
     await becomeOptional("user");
     const headers = { authorization: "Bearer not-a-session" };
@@ -247,6 +287,13 @@ describe("anonymous access without a session", () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(res.statusCode).toBe(403);
     expect(JSON.parse(res.body).code).toBe("FILE_LIBRARY_DISABLED");
+
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${randomUUID()}/preview`,
+    });
+    expect(preview.statusCode).toBe(403);
+    expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
   });
 
   it("runs a tool and records it against the anonymous row", async () => {
