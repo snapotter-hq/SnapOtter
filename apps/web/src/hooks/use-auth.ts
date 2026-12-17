@@ -108,7 +108,11 @@ const AUTH_RETRY_MAX_MS = 30_000;
 let authConfigPromise: Promise<AuthConfig> | null = null;
 function fetchAuthConfig(): Promise<AuthConfig> {
   if (!authConfigPromise) {
-    authConfigPromise = fetch(appUrl("/api/v1/config/auth"))
+    // The shared-surface flags depend on the caller's identity, so this must
+    // use the same bearer token the session check sends (#6416).
+    authConfigPromise = fetch(appUrl("/api/v1/config/auth"), {
+      headers: formatHeaders(),
+    })
       .then((res) => {
         if (!res.ok) throw new Error(`Auth config request failed with ${res.status}`);
         return res.json().then((config: AuthConfig) => {

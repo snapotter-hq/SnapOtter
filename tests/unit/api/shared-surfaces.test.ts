@@ -22,6 +22,7 @@ describe("isRestrictedAnonymousUser", () => {
     env.AUTH_MODE = "disabled";
     env.ANONYMOUS_ROLE = "user";
     expect(isRestrictedAnonymousUser(anonymousUser)).toBe(true);
+    expect(isRestrictedAnonymousUser(null)).toBe(true);
   });
 
   it("keeps surfaces for the admin anonymous role", () => {
@@ -29,6 +30,7 @@ describe("isRestrictedAnonymousUser", () => {
     env.AUTH_MODE = "disabled";
     env.ANONYMOUS_ROLE = "admin";
     expect(isRestrictedAnonymousUser({ id: "anonymous", role: "admin" })).toBe(false);
+    expect(isRestrictedAnonymousUser(null)).toBe(false);
   });
 
   it("withholds surfaces for a restricted anonymous request on an optional-auth instance", () => {

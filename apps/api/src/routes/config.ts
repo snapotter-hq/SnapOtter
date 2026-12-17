@@ -92,9 +92,14 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
   }));
 
   // Public config endpoint (for frontend to know if auth is required)
-  app.get("/api/v1/config/auth", async (request) => {
+  app.get("/api/v1/config/auth", async (request, reply) => {
     const optional = isAuthOptional(env);
     const restrictedAnonymous = isRestrictedAnonymousUser(getAuthUser(request));
+    // The surface flags depend on the caller's session, so a shared cache must
+    // never reuse an anonymous response for a signed-in user or the reverse
+    // (#6416).
+    reply.header("Cache-Control", "private, no-store");
+    reply.header("Vary", "Authorization, Cookie");
     const config: Record<string, unknown> = {
       authEnabled: env.AUTH_ENABLED,
       // The web app keeps the app open for an anonymous visitor but shows a

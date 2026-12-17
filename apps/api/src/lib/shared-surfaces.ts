@@ -13,12 +13,13 @@ export interface SurfaceIdentity {
  * #6115, #6416). The admin anonymous role keeps the historical shared behavior,
  * and a signed-in session on the same optional-auth instance is untouched.
  *
- * Public routes in optional mode leave `request.user` unset for a visitor with
- * no session, so an absent user there is still the anonymous visitor.
+ * A public route can leave `request.user` unset: in optional mode there is no
+ * session, and in auth-off mode the hook may not have attached the synthetic
+ * user yet. Both still mean the anonymous visitor.
  */
 export function isRestrictedAnonymousUser(user: SurfaceIdentity | null | undefined): boolean {
   if (user) return user.id === ANONYMOUS_USER_ID && user.role !== "admin";
-  return isAuthOptional(env) && env.ANONYMOUS_ROLE !== "admin";
+  return (env.AUTH_ENABLED === false || isAuthOptional(env)) && env.ANONYMOUS_ROLE !== "admin";
 }
 
 export const PIPELINES_DISABLED_CODE = "PIPELINES_DISABLED";

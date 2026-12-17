@@ -8,6 +8,7 @@ import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
   buildTestApp,
   createMultipartPayload,
+  createUserAndLogin,
   loginAsAdmin,
   type TestApp,
 } from "../test-server.js";
@@ -132,6 +133,10 @@ describe("shared surfaces on an optional-auth instance", () => {
       },
       { method: "DELETE" as const, url: `/api/v1/pipeline/${pipelineId}` },
       { method: "GET" as const, url: "/api/v1/schedules" },
+      { method: "POST" as const, url: "/api/v1/schedules", payload: { name: "shared" } },
+      { method: "PATCH" as const, url: `/api/v1/schedules/${randomUUID()}`, payload: {} },
+      { method: "DELETE" as const, url: `/api/v1/schedules/${randomUUID()}` },
+      { method: "POST" as const, url: `/api/v1/schedules/${randomUUID()}/run` },
       { method: "GET" as const, url: "/api/v1/api-keys" },
       { method: "POST" as const, url: "/api/v1/api-keys", payload: { name: "shared" } },
       { method: "DELETE" as const, url: `/api/v1/api-keys/${randomUUID()}` },
@@ -159,6 +164,8 @@ describe("shared surfaces on an optional-auth instance", () => {
 
     const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
     expect(configRes.statusCode).toBe(200);
+    expect(configRes.headers["cache-control"]).toBe("private, no-store");
+    expect(configRes.headers.vary).toContain("Authorization");
     const config = JSON.parse(configRes.body) as {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
@@ -172,6 +179,50 @@ describe("shared surfaces on an optional-auth instance", () => {
       const res = await app.inject({ method: "GET", url, headers });
       expect(res.statusCode, url).toBe(200);
     }
+
+    const { token: userToken } = await createUserAndLogin(
+      app,
+      `optional-user-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const userHeaders = { authorization: `Bearer ${userToken}` };
+    const userConfigRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/config/auth",
+      headers: userHeaders,
+    });
+    const userConfig = JSON.parse(userConfigRes.body) as {
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+    };
+    expect(userConfig.pipelinesEnabled).toBe(true);
+    expect(userConfig.apiKeysEnabled).toBe(true);
+    expect(userConfig.jobHistoryEnabled).toBe(true);
+    for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
+      const res = await app.inject({ method: "GET", url, headers: userHeaders });
+      expect(res.statusCode, `${url} as signed-in user`).toBe(200);
+    }
+  });
+
+  it("treats an expired or unknown token as the restricted anonymous visitor", async () => {
+    await becomeOptional("user");
+    const headers = { authorization: "Bearer not-a-session" };
+
+    const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
+    expect(configRes.statusCode).toBe(200);
+    const config = JSON.parse(configRes.body) as {
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+    };
+    expect(config.pipelinesEnabled).toBe(false);
+    expect(config.apiKeysEnabled).toBe(false);
+    expect(config.jobHistoryEnabled).toBe(false);
+
+    const listRes = await app.inject({ method: "GET", url: "/api/v1/pipeline/list", headers });
+    expect(listRes.statusCode).toBe(403);
+    expect(JSON.parse(listRes.body).code).toBe("PIPELINES_DISABLED");
   });
 });
 
