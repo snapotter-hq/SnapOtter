@@ -50,6 +50,7 @@ vi.mock("@snapotter/doc-engine", () => ({
   gsGrayscalePdf: vi.fn(),
   gsPdfaConvert: vi.fn(),
   htmlToPdfPy: vi.fn(async () => ({ warnings: [] as string[] })),
+  pdfAnnotatePy: vi.fn(async () => ({ placed: 1 })),
   pdfcpuBooklet: vi.fn(),
   pdfcpuCrop: vi.fn(),
   pdfcpuNup: vi.fn(),
@@ -110,6 +111,7 @@ import {
   gsGrayscalePdf,
   gsPdfaConvert,
   htmlToPdfPy,
+  pdfAnnotatePy,
   pdfcpuBooklet,
   pdfcpuCrop,
   pdfcpuNup,
@@ -147,6 +149,7 @@ import type { ToolJobData } from "../../../apps/api/src/jobs/types.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { getObjectBuffer } from "../../../apps/api/src/lib/object-storage.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
+import { registerAnnotatePdf } from "../../../apps/api/src/routes/tools/annotate-pdf.js";
 import { registerBookletPdf } from "../../../apps/api/src/routes/tools/booklet-pdf.js";
 import { registerCompressPdf } from "../../../apps/api/src/routes/tools/compress-pdf.js";
 import { registerConvertDocument } from "../../../apps/api/src/routes/tools/convert-document.js";
@@ -1198,6 +1201,83 @@ describe("sign-pdf AI job handler", () => {
         (e: unknown) => e,
       );
       expect(localErr).toBe(localEio);
+    });
+  });
+});
+
+describe("annotate-pdf route processor (no PyMuPDF)", () => {
+  function createAnnotateCtx(scratchDir: string, settings: Record<string, unknown>) {
+    return {
+      inputs: [{ buffer: Buffer.from("pdf bytes"), filename: "doc.pdf", ref: "uploads/job/input" }],
+      settings,
+      scratchDir,
+      signal: new AbortController().signal,
+      report: vi.fn(),
+    };
+  }
+
+  it("draws an item with a positive text box and returns the placed count", async () => {
+    registerAnnotatePdf(createMockApp());
+    const config = getToolConfig("annotate-pdf");
+    const items = [
+      {
+        kind: "text",
+        page: 0,
+        x: 0.1,
+        y: 0.1,
+        w: 0.2,
+        h: 0.1,
+        text: "Hello",
+        color: "#ff0000",
+      },
+    ];
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createAnnotateCtx(scratchDir, { items });
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfAnnotatePy).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        join(scratchDir, "doc_annotated.pdf"),
+        [
+          {
+            ...items[0],
+            fontSize: 12,
+            font: "helv",
+            bold: false,
+          },
+        ],
+        { signal: ctx.signal },
+      );
+      expect(result?.resultPayload).toEqual({ placed: 1 });
+    });
+  });
+
+  it.each([
+    ["width", { w: 0 }],
+    ["height", { h: 0 }],
+  ])("rejects a text item with zero %s before the sidecar runs", async (_axis, zero) => {
+    registerAnnotatePdf(createMockApp());
+    const config = getToolConfig("annotate-pdf");
+    vi.mocked(pdfAnnotatePy).mockClear();
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createAnnotateCtx(scratchDir, {
+        items: [
+          {
+            kind: "text",
+            page: 0,
+            x: 0.1,
+            y: 0.1,
+            w: 0.2,
+            h: 0.1,
+            ...zero,
+            text: "Hello",
+          },
+        ],
+      });
+      await expect(config?.processV2?.(ctx)).rejects.toThrow();
+      expect(pdfAnnotatePy).not.toHaveBeenCalled();
     });
   });
 });

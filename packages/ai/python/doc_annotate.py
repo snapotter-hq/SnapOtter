@@ -26,6 +26,14 @@ FONTS = {
 MIN_FONT_SIZE = 4.0
 
 
+class InputError(ValueError):
+    """A caller-fixable value problem, reported with a machine-readable code."""
+
+    def __init__(self, message, code):
+        super().__init__(message)
+        self.code = code
+
+
 def parse_color(value, default=(0, 0, 0)):
     """'#rrggbb' to a 0..1 RGB tuple; None when value is None."""
     if value is None:
@@ -69,7 +77,7 @@ def draw_item(fitz, page, rotation, item):
                 return
             size -= 0.5
             if size < MIN_FONT_SIZE:
-                raise ValueError("text does not fit in its box; make the box larger")
+                raise InputError("text does not fit in its box; make the box larger", "INVALID_SETTINGS")
     if kind == "rect":
         rect = placement_rect(fitz, page, rotation, fx, fy, fw, fh)
         fill = parse_color(item.get("fill"))
@@ -117,8 +125,18 @@ def main():
             for item in items:
                 page_no = item.get("page")
                 if not isinstance(page_no, int) or page_no < 0 or page_no >= doc.page_count:
-                    print(json.dumps({"error": f"page index {page_no} out of range (0..{doc.page_count - 1})"}))
-                    sys.exit(1)
+                    print(
+                        json.dumps(
+                            {
+                                "error": f"page index {page_no} out of range (0..{doc.page_count - 1})",
+                                "code": "PAGE_OUT_OF_RANGE",
+                            }
+                        )
+                    )
+                    # A coded answer, not a crash: exit 0 so the caller reads
+                    # the code instead of the bridge losing it to a generic
+                    # nonzero-exit failure.
+                    sys.exit(0)
                 if item.get("kind") not in KINDS:
                     print(json.dumps({"error": f"unknown item kind {item.get('kind')!r}"}))
                     sys.exit(1)
@@ -131,6 +149,9 @@ def main():
         print(json.dumps({"ok": True, "placed": len(items)}))
     except SystemExit:
         raise
+    except InputError as exc:
+        print(json.dumps({"error": str(exc), "code": exc.code}))
+        sys.exit(0)
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"error": str(exc).strip() or type(exc).__name__}))
         sys.exit(1)

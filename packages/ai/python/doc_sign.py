@@ -46,11 +46,25 @@ def main():
                 page_no = p.get("page")
                 sig_idx = p.get("sig")
                 if not isinstance(page_no, int) or page_no < 0 or page_no >= page_count:
-                    print(json.dumps({"error": f"page index {page_no} out of range (0..{page_count - 1})"}))
-                    sys.exit(1)
+                    print(
+                        json.dumps(
+                            {
+                                "error": f"page index {page_no} out of range (0..{page_count - 1})",
+                                "code": "PAGE_OUT_OF_RANGE",
+                            }
+                        )
+                    )
+                    # A coded answer, not a crash: exit 0 so the caller reads
+                    # the code instead of the bridge losing it to a generic
+                    # nonzero-exit failure.
+                    sys.exit(0)
                 if not isinstance(sig_idx, int) or sig_idx < 0 or sig_idx >= len(signatures):
-                    print(json.dumps({"error": f"signature index {sig_idx} out of range"}))
-                    sys.exit(1)
+                    print(
+                        json.dumps(
+                            {"error": f"signature index {sig_idx} out of range", "code": "INVALID_SETTINGS"}
+                        )
+                    )
+                    sys.exit(0)
                 page = doc[page_no]
                 # Fractions of the page as displayed; PyMuPDF wants the unrotated
                 # page's coordinates, so rotated pages are mapped by doc_place.

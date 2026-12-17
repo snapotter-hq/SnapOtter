@@ -60,8 +60,18 @@ def main():
             for area in areas:
                 page_no = area.get("page")
                 if not isinstance(page_no, int) or page_no < 0 or page_no >= doc.page_count:
-                    print(json.dumps({"error": f"page index {page_no} out of range (0..{doc.page_count - 1})"}))
-                    sys.exit(1)
+                    print(
+                        json.dumps(
+                            {
+                                "error": f"page index {page_no} out of range (0..{doc.page_count - 1})",
+                                "code": "PAGE_OUT_OF_RANGE",
+                            }
+                        )
+                    )
+                    # A coded answer, not a crash: exit 0 so the caller reads
+                    # the code instead of the bridge losing it to a generic
+                    # nonzero-exit failure.
+                    sys.exit(0)
             flags = fitz.TEXT_DEHYPHENATE
             found = 0
             # (page, rect) of each area in unrotated page space, for the verify pass.

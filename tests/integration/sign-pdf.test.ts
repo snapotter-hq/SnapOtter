@@ -68,6 +68,17 @@ describe("sign-pdf", () => {
     60_000,
   );
 
+  it.skipIf(!hasFitz)(
+    "rejects a placement on a page the PDF does not have as a 400",
+    async () => {
+      const res = await runTool([{ sig: 0, page: 7, x: 0.5, y: 0.5, w: 0.25, h: 0.05 }]);
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body)).toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
+      expect(res.body).toMatch(/page index 7 out of range/);
+    },
+    60_000,
+  );
+
   it("rejects when no placements are provided", async () => {
     const res = await runTool([]);
     expect(res.statusCode).toBe(400);

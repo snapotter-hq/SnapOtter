@@ -15,6 +15,9 @@ const COLOR = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 const textItem = pagePlacementSchema.extend({
   kind: z.literal("text"),
+  // PyMuPDF's insert_textbox refuses an empty rect, so a text box needs area.
+  w: z.number().gt(0).max(4),
+  h: z.number().gt(0).max(4),
   text: z
     .string()
     .min(1)
