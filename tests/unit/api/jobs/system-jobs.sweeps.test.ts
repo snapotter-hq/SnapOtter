@@ -226,6 +226,7 @@ async function loadSystemJobs(
   vi.doMock("../../../../apps/api/src/lib/object-storage.js", () => ({
     deletePrefix: deletePrefixMock,
     listJobDirs: listJobDirsMock,
+    setWorkspaceReclaimer: vi.fn(),
   }));
 
   const actualSettingsHelpers = await vi.importActual<

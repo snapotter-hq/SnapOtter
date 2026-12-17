@@ -19,6 +19,20 @@ import {
 
 const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
 
+// Lets a test hold a workspace walk at one file, to interleave it with a delete.
+const statGate = vi.hoisted(() => ({
+  before: null as ((path: string) => Promise<void>) | null,
+}));
+
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  const stat = (async (...args: Parameters<typeof actual.stat>) => {
+    await statGate.before?.(String(args[0]));
+    return actual.stat(...args);
+  }) as typeof actual.stat;
+  return { ...actual, stat, default: { ...actual, stat } };
+});
+
 describe("isOverWorkspaceCap", () => {
   it("is disabled (never over) when maxGb is 0", () => {
     expect(isOverWorkspaceCap(999 * 1024 ** 3, 0)).toBe(false);
@@ -540,6 +554,7 @@ describe("on-demand reclaim when the cap trips (#5926)", () => {
 
   afterEach(async () => {
     setWorkspaceReclaimer(null);
+    statGate.before = null;
     vi.restoreAllMocks();
     (env as { WORKSPACE_PATH: string }).WORKSPACE_PATH = originalWorkspace;
     (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = originalMaxGb;
@@ -595,13 +610,107 @@ describe("on-demand reclaim when the cap trips (#5926)", () => {
     expect(reclaimer).toHaveBeenCalledTimes(2);
   });
 
-  it("runs one sweep for concurrent writers that trip together", async () => {
-    await fillWorkspace();
+  it("lets the write through when the sweep frees the space and then fails", async () => {
+    const jobDir = await fillWorkspace();
+    const reclaimer = vi.fn(async () => {
+      await rm(jobDir, { recursive: true, force: true });
+      throw new Error("db down");
+    });
+    setWorkspaceReclaimer(reclaimer);
+
+    await expect(assertLocalCapacity()).resolves.toBeUndefined();
+    expect(reclaimer).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not let a walk that began before the sweep finished put its stale total back", async () => {
+    root = await mkdtemp(join(tmpdir(), "snapotter-cap-reclaim-"));
+    const expired = join(root, "uploads", "expired");
+    await mkdir(expired, { recursive: true });
+    await writeFile(join(expired, "big.bin"), Buffer.alloc(2 * 1024 * 1024));
+    await mkdir(join(root, "outputs", "keep"), { recursive: true });
+    await writeFile(join(root, "outputs", "keep", "small.bin"), Buffer.alloc(1024));
+    (env as { WORKSPACE_PATH: string }).WORKSPACE_PATH = root;
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = 0.001;
+    vi.spyOn(Date, "now").mockReturnValue(nowBase);
+
+    let late: Promise<void> = Promise.resolve();
+    let releaseLateWalk: () => void = () => {};
+    setWorkspaceReclaimer(async () => {
+      // The sweep's first delete drops the cached total, so a write that
+      // arrives now measures the workspace itself instead of joining in.
+      await deletePrefix("outputs/already-gone");
+      const pausedAtLastFile = new Promise<void>((reached) => {
+        statGate.before = async (path) => {
+          if (!path.endsWith("small.bin")) return;
+          statGate.before = null;
+          reached();
+          await new Promise<void>((resolve) => {
+            releaseLateWalk = resolve;
+          });
+        };
+      });
+      late = assertLocalCapacity();
+      late.catch(() => {});
+      // uploads/ is walked first, so the expired file is already counted.
+      await pausedAtLastFile;
+      await rm(expired, { recursive: true, force: true });
+    });
+
+    await expect(assertLocalCapacity()).resolves.toBeUndefined();
+    releaseLateWalk();
+    await expect(late).resolves.toBeUndefined();
+    await expect(assertLocalCapacity()).resolves.toBeUndefined();
+  });
+
+  it("keeps writers waiting on the current sweep when a replaced one finishes late", async () => {
+    const jobDir = await fillWorkspace();
+    let finishOld: () => void = () => {};
+    const old = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishOld = resolve;
+        }),
+    );
+    setWorkspaceReclaimer(old);
+    const first = assertLocalCapacity();
+    first.catch(() => {});
+    await vi.waitFor(() => expect(old).toHaveBeenCalledTimes(1));
+
+    let finishCurrent: () => void = () => {};
+    const current = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCurrent = resolve;
+        }),
+    );
+    setWorkspaceReclaimer(current);
+    const second = assertLocalCapacity();
+    await vi.waitFor(() => expect(current).toHaveBeenCalledTimes(1));
+
+    finishOld();
+    await expect(first).rejects.toMatchObject({ code: "workspace-cap" });
+
+    const third = assertLocalCapacity();
+    await rm(jobDir, { recursive: true, force: true });
+    finishCurrent();
+    await expect(second).resolves.toBeUndefined();
+    await expect(third).resolves.toBeUndefined();
+    expect(current).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes concurrent writers wait for the one sweep, and lets them all through once it frees space", async () => {
+    const jobDir = await fillWorkspace();
+    // With the total already cached, all three reach the sweep before the
+    // first one's reclaimer call is observed below.
+    await workspaceHeadroomBytes();
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const reclaimer = vi.fn(() => gate);
+    const reclaimer = vi.fn(async () => {
+      await gate;
+      await rm(jobDir, { recursive: true, force: true });
+    });
     setWorkspaceReclaimer(reclaimer);
 
     const writers = Promise.allSettled([
@@ -609,12 +718,65 @@ describe("on-demand reclaim when the cap trips (#5926)", () => {
       assertLocalCapacity(),
       assertLocalCapacity(),
     ]);
-    // Let all three reach the in-flight sweep before it finishes.
     await vi.waitFor(() => expect(reclaimer).toHaveBeenCalled());
     release();
     const results = await writers;
 
+    // A writer that skipped the in-flight sweep instead of joining it would
+    // re-measure a still-full workspace and be refused.
     expect(reclaimer).toHaveBeenCalledTimes(1);
-    expect(results.every((r) => r.status === "rejected")).toBe(true);
+    expect(results.map((r) => r.status)).toEqual(["fulfilled", "fulfilled", "fulfilled"]);
+  });
+
+  describe("workspaceHeadroomBytes with the size a caller needs", () => {
+    it("sweeps before answering when the bytes would not fit", async () => {
+      const jobDir = await fillWorkspace();
+      const reclaimer = vi.fn(async () => {
+        await rm(jobDir, { recursive: true, force: true });
+      });
+      setWorkspaceReclaimer(reclaimer);
+
+      expect(await workspaceHeadroomBytes(4096)).toBe(0.001 * 1024 ** 3);
+      expect(reclaimer).toHaveBeenCalledTimes(1);
+    });
+
+    it("answers zero when the sweep frees nothing", async () => {
+      await fillWorkspace();
+      const reclaimer = vi.fn(async () => {});
+      setWorkspaceReclaimer(reclaimer);
+
+      expect(await workspaceHeadroomBytes(4096)).toBe(0);
+      expect(reclaimer).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not sweep when the bytes fit", async () => {
+      await fillWorkspace();
+      (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = 1;
+      const reclaimer = vi.fn(async () => {});
+      setWorkspaceReclaimer(reclaimer);
+
+      expect(await workspaceHeadroomBytes(4096)).toBe(1024 ** 3 - 2 * 1024 * 1024);
+      expect(reclaimer).not.toHaveBeenCalled();
+    });
+
+    it("does not sweep when the bytes fit exactly", async () => {
+      await fillWorkspace();
+      (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB =
+        (2 * 1024 * 1024 + 4096) / 1024 ** 3;
+      const reclaimer = vi.fn(async () => {});
+      setWorkspaceReclaimer(reclaimer);
+
+      expect(await workspaceHeadroomBytes(4096)).toBe(4096);
+      expect(reclaimer).not.toHaveBeenCalled();
+    });
+
+    it("does not sweep for a caller that only asks how much room is left", async () => {
+      await fillWorkspace();
+      const reclaimer = vi.fn(async () => {});
+      setWorkspaceReclaimer(reclaimer);
+
+      expect(await workspaceHeadroomBytes()).toBe(0);
+      expect(reclaimer).not.toHaveBeenCalled();
+    });
   });
 });
