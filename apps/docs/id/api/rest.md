@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: 75ab17d1c631
+i18n_output_hash: 9257b8bdb200
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `waveform-to-audio` | Gelombang ke Audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audio Metadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcribe Audio (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Pemisahan stem (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Tool Dokumen {#document-tools}
 

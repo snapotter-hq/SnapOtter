@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: fddbfc69dd8b
+i18n_output_hash: 1299b3b9bf2b
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `MAX_PDF_PAGES` | `0` (sınırsız) | PDF'den görsele dönüştürmede en fazla PDF sayfa sayısı. Sınırsız için 0 yapın. |
 | `MAX_VIDEO_DURATION_S` | `0` (sınırsız) | Video araçlarının kabul ettiği en uzun video, saniye cinsinden. Daha uzun dosyalar işlenmeden önce reddedilir; hatada süre ve sınır belirtilir. Sınırsız için 0 yapın. |
 | `MAX_AUDIO_DURATION_S` | `0` (sınırsız) | Aynısı, ses araçları için. |
+| `STEM_MAX_DURATION_S` | `1200` | Stem Separation'ın kabul ettiği en uzun parça, saniye cinsinden (varsayılan 20 dakika). Demucs tüm parçayı bellekte birkaç kez tuttuğundan bellek kullanımı uzunlukla artar. Daha uzun bir parça, sınırı belirten bir `400` alır. Sınırsız için 0 yapın ve kapsayıcıda bunun için yeterli bellek olduğundan emin olun. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (sınırsız) | Video araçlarının kabul ettiği en yüksek toplam bit hızı, saniyedeki kilobit cinsinden. Sınırsız için 0 yapın. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Videoyu Ters Çevir aracının kabul ettiği en uzun klip, saniye cinsinden. Ters çevirme filtresi kareleri yazmadan önce tüm klibi tamponlar, bu yüzden uzun bir yükleme boyutunun çok üzerinde bellek kullanır. Daha uzun bir klip, klip süresini ve yapılandırılmış sınırı belirten bir `400` alır. Ters çevirmeye özel sınır olmaması için 0 yapın; `MAX_VIDEO_DURATION_S` ve işin son tarihi geçerli olmaya devam eder. |
 | `PREVIEW_TIMEOUT_S` | `300` | Bir video veya ses dosyasının tarayıcı içi önizleme klibini kodlamak için zaman sınırı, saniye cinsinden. Belge önizlemeleri bunun yerine `LIBREOFFICE_TIMEOUT_S` kullanır. Sınır olmaması için 0 yapın. |

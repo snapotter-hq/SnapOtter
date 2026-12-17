@@ -1,8 +1,8 @@
 ---
 description: "Podziel utwór na wokal, perkusję, bas i pozostałe stemy za pomocą Demucs, jako osobne pliki w archiwum ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 0abf45b99729
+i18n_output_hash: f7070aba05fa
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Postęp śledzisz przez SSE pod adresem `GET /api/v1/jobs/{jobId}/progress`. Po 
 
 - Wymaga zainstalowanego pakietu funkcji **stem-separation**. Jeśli pakiet jest niedostępny, zwraca `409` z kodem `FEATURE_NOT_INSTALLED`, brakującym `feature`, `featureName` i `estimatedSize`. Pakiet ma około 2-3 GB i zawiera wagi obu modeli, więc nic nie jest pobierane w trakcie żądania.
 - Na CPU rozdzielanie jest wolne: spodziewaj się czasu kilkukrotnie dłuższego niż utwór, a z `htdemucs_ft` około cztery razy dłuższego. Karta NVIDIA GPU znacznie je przyspiesza.
-- Działa każde wejście, które serwer potrafi zdekodować. Jest ono najpierw konwertowane do stereo 44.1 kHz, więc źródło mono daje dwa identyczne kanały w każdym stemie.
+- Działa każde wejście, które serwer potrafi zdekodować. Samo rozdzielanie odbywa się w stereo przy 44,1 kHz, więc źródło mono daje dwa identyczne kanały w każdej ścieżce. Następnie każda ścieżka jest ponownie próbkowana do częstotliwości próbkowania źródła (ścieżki MP3 mają maksymalnie 48 kHz).
+- Utwory dłuższe niż `STEM_MAX_DURATION_S` (domyślnie 20 minut) dostają odpowiedź `400`, ponieważ model trzyma cały utwór w pamięci kilka razy. Zwiększ tę wartość albo ustaw 0, aby znieść limit, tylko jeśli kontener ma wystarczająco dużo pamięci.
 - Stem może zawierać słabe ślady innych instrumentów. Tak działa model, to nie jest błąd pliku.
 - Rozdzielanie stemów zawsze działa na lokalnym module pomocniczym AI i nie jest przekazywane do zdalnego workera AI.

@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: 8ccc32ce7d86
+i18n_output_hash: 68db6e75b7ab
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_PDF_PAGES` | `0` (bez limitu) | Maksymalna liczba stron PDF przy konwersji PDF na obraz. Ustawienie 0 oznacza brak limitu. |
 | `MAX_VIDEO_DURATION_S` | `0` (bez limitu) | Najdłuższy film, jaki przyjmują narzędzia wideo, w sekundach. Dłuższe pliki są odrzucane przed przetwarzaniem, a błąd zawiera czas trwania i limit. Ustawienie 0 oznacza brak limitu. |
 | `MAX_AUDIO_DURATION_S` | `0` (bez limitu) | To samo, dla narzędzi audio. |
+| `STEM_MAX_DURATION_S` | `1200` | Najdłuższy utwór, jaki przyjmuje rozdzielanie ścieżek, w sekundach (domyślnie 20 minut). Demucs trzyma cały utwór w pamięci kilka razy, więc zużycie pamięci rośnie wraz z długością. Dłuższy utwór dostaje odpowiedź `400` z podanym limitem. Ustaw 0, aby nie było limitu, i upewnij się, że kontener ma na to dość pamięci. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (bez limitu) | Najwyższa łączna przepływność, jaką przyjmują narzędzia wideo, w kilobitach na sekundę. Ustawienie 0 oznacza brak limitu. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Najdłuższy klip, jaki przyjmuje Odwracanie wideo, w sekundach. Filtr odwracania buforuje cały klip przed zapisaniem klatek, więc długie wgranie zużywa pamięć nieproporcjonalnie do rozmiaru pliku. Dłuższy klip otrzymuje `400`, który podaje długość klipu i skonfigurowany limit. Ustawienie 0 oznacza brak limitu specyficznego dla odwracania; `MAX_VIDEO_DURATION_S` i termin zadania nadal obowiązują. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limit czasu kodowania jednego klipu podglądu pliku wideo lub audio w przeglądarce, w sekundach. Podglądy dokumentów używają zamiast tego `LIBREOFFICE_TIMEOUT_S`. Ustawienie 0 oznacza brak limitu. |

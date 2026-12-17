@@ -3,15 +3,17 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   STEM_CHANNELS,
+  STEM_COUNTS,
   STEM_MODELS,
   STEM_MODES,
   STEM_SAMPLE_RATE,
   separateStems,
 } from "@snapotter/ai";
-import { resolveEncoder, runFfmpeg } from "@snapotter/media-engine";
+import { probeMedia, resolveEncoder, runFfmpeg } from "@snapotter/media-engine";
 import { getBundleForTool, TOOL_BUNDLE_MAP } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { registerAiJobHandler } from "../../jobs/ai-handlers.js";
 import { enqueueToolJob, insertToolJobAlias } from "../../jobs/enqueue.js";
 import {
@@ -29,6 +31,7 @@ import {
   STEM_OUTPUT_FORMATS,
   stemEncodeArgs,
   stemFilename,
+  stemOutputRate,
   zipStems,
 } from "../../lib/stem-output.js";
 import {
@@ -59,9 +62,15 @@ registerAiJobHandler("stem-separation", async (input, data, ctx) => {
   const audioPath = join(audioDir, data.filename);
   await writeFile(audioPath, input);
 
+  // The probe is best effort: it sizes the deadline and gives the rate to write
+  // the stems at. The decode below is what fails on a file ffmpeg cannot read.
+  const probed = await probeMedia(audioPath, { signal: ctx.signal }).catch(() => null);
+  const sourceRate = probed?.streams.find((stream) => stream.type === "audio")?.sampleRate;
+  const outputRate = stemOutputRate(sourceRate, STEM_SAMPLE_RATE);
+
   // Demucs only ever sees raw 44.1 kHz stereo float32 that ffmpeg wrote, so any
   // container or sample rate the upload has is ffmpeg's problem, and the stems
-  // go back out through ffmpeg too. The raw files sit outside audioDir so an
+  // go back out through ffmpeg too, resampled to the source's own rate. The raw files sit outside audioDir so an
   // upload can't be named over one of them.
   const rawDir = join(ctx.scratchDir, "raw");
   await mkdir(rawDir, { recursive: true });
@@ -88,7 +97,13 @@ registerAiJobHandler("stem-separation", async (input, data, ctx) => {
   const separation = await separateStems(
     mixPath,
     stemsDir,
-    { mode: settings.mode, model: settings.model, signal: ctx.signal, toolId: "stem-separation" },
+    {
+      mode: settings.mode,
+      model: settings.model,
+      durationS: probed?.durationS ?? null,
+      signal: ctx.signal,
+      toolId: "stem-separation",
+    },
     // The sidecar reports 0 to 95; leave the top of the bar for encoding.
     (percent, stage) => ctx.report(Math.min(85, 8 + Math.round(percent * 0.8)), stage),
   );
@@ -110,6 +125,7 @@ registerAiJobHandler("stem-separation", async (input, data, ctx) => {
         outPath,
         sampleRate: STEM_SAMPLE_RATE,
         channels: STEM_CHANNELS,
+        outputSampleRate: outputRate,
         mp3Encoder,
       }),
       { timeoutMs: FFMPEG_TIMEOUT_MS, signal: ctx.signal },
@@ -118,7 +134,7 @@ registerAiJobHandler("stem-separation", async (input, data, ctx) => {
   }
 
   ctx.report(97, "Creating archive");
-  const buffer = await zipStems(entries);
+  const buffer = await zipStems(entries, STEM_COUNTS[settings.mode]);
 
   return {
     buffer,
@@ -147,6 +163,7 @@ export function registerStemSeparation(app: FastifyInstance) {
       let fileId: string | null = null;
       let saveModeRaw: string | null = null;
       let inputKey: string | null = null;
+      let durationS: number | null = null;
 
       try {
         const parts = request.parts();
@@ -233,8 +250,20 @@ export function registerStemSeparation(app: FastifyInstance) {
           toolId,
           jobId,
           log: request.log,
+          onPrepared: (prepared) => {
+            durationS = prepared.durationS ?? null;
+          },
         });
         if (rejection) return reply.status(rejection.status).send(rejection.body);
+
+        // Memory grows with the track, and MAX_AUDIO_DURATION_S defaults to
+        // unlimited, so this tool has a cap of its own.
+        const cap = env.STEM_MAX_DURATION_S;
+        if (cap > 0 && durationS !== null && durationS > cap) {
+          return reply.status(400).send({
+            error: `Track is ${Math.round(durationS)}s, over the ${cap}s limit for stem separation (STEM_MAX_DURATION_S)`,
+          });
+        }
 
         enqueued = true;
         const jobData: ToolJobData = {

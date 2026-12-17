@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: 46cf9451deae
+i18n_output_hash: a747b43d403e
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `waveform-to-audio` | Forma de onda a audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadatos de audio | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcribir audio (IA) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Separación de stems (IA) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Herramientas de documentos {#document-tools}
 

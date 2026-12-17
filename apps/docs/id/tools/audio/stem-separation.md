@@ -1,8 +1,8 @@
 ---
 description: "Pisahkan lagu menjadi stem vokal, drum, bass, dan lainnya dengan Demucs, sebagai file terpisah dalam ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 83c72808c3b0
+i18n_output_hash: 0780829968b8
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Pantau progres lewat SSE di `GET /api/v1/jobs/{jobId}/progress`. Saat job selesa
 
 - Memerlukan bundel fitur **stem-separation** terpasang. Jika bundel tidak tersedia, mengembalikan `409` dengan kode `FEATURE_NOT_INSTALLED`, `feature` yang hilang, `featureName`, dan `estimatedSize`. Bundel berukuran sekitar 2-3 GB dan menyertakan kedua bobot model, jadi tidak ada yang diunduh saat permintaan dikirim.
 - Pemisahan lambat di CPU: perkirakan beberapa kali durasi lagu, dan sekitar empat kali lipatnya dengan `htdemucs_ft`. GPU NVIDIA mempercepatnya secara signifikan.
-- Input apa pun yang bisa didekode server dapat digunakan. Input dikonversi dulu ke stereo 44.1 kHz, sehingga sumber mono menghasilkan dua kanal identik per stem.
+- Input apa pun yang bisa didekode server dapat dipakai. Proses pemisahannya sendiri berjalan pada 44,1 kHz stereo, jadi sumber mono menghasilkan dua kanal identik per stem. Setiap stem lalu di-resample kembali ke sample rate sumber (stem MP3 maksimal 48 kHz).
+- Lagu yang lebih panjang dari `STEM_MAX_DURATION_S` (20 menit secara default) mendapat `400`, karena model menyimpan seluruh lagu di memori beberapa kali lipat. Naikkan batas ini, atau setel ke 0 untuk tanpa batas, hanya jika kontainer punya memori yang cukup.
 - Sebuah stem bisa membawa jejak samar instrumen lain. Begitulah cara kerja model, bukan bug pada file.
 - Pemisahan stem selalu berjalan di sidecar AI lokal dan tidak dialihkan ke worker AI jarak jauh.

@@ -1,8 +1,8 @@
 ---
 description: "使用 Demucs 將歌曲分離為人聲、鼓、貝斯與其他音軌，以獨立檔案的形式打包在 ZIP 中。"
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: c9ddeb4e190e
+i18n_output_hash: 34487c77c9e2
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
 
 - 需要安裝 **stem-separation** 功能套件包。若套件包無法使用，會回傳 `409` 並帶有代碼 `FEATURE_NOT_INSTALLED`、缺少的 `feature`、`featureName` 以及 `estimatedSize`。該套件包約 2-3 GB，包含兩個模型的權重，因此請求時不會下載任何內容。
 - 在 CPU 上分離較慢：預計耗時為歌曲長度的數倍，使用 `htdemucs_ft` 時約為其四倍。NVIDIA GPU 可大幅加速。
-- 伺服器能解碼的任何輸入都可以使用。輸入會先轉換為 44.1 kHz 立體聲，因此單聲道來源會為每個音軌產生兩個相同的聲道。
+- 伺服器能解碼的輸入都可以使用。分離本身以 44.1 kHz 立體聲執行，因此單聲道來源會在每個分軌中得到兩個相同的聲道。接著每個分軌會重新取樣回來源檔案的取樣率（MP3 分軌最高為 48 kHz）。
+- 超過 `STEM_MAX_DURATION_S`（預設 20 分鐘）的曲目會回傳 `400`，因為模型會在記憶體中多次保存整首曲目。只有在容器記憶體充足時，才應調高此值，或設為 0 以取消限制。
 - 音軌中可能帶有其他樂器的微弱痕跡。這是模型的運作方式，不是檔案的錯誤。
 - 音軌分離一律在本機 AI 輔助程序中執行，不會轉交給遠端 AI 工作程序。

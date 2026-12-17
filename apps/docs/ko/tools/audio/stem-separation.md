@@ -1,8 +1,8 @@
 ---
 description: "Demucs로 곡을 보컬, 드럼, 베이스, 기타 스템으로 분리하여 ZIP 안의 개별 파일로 제공합니다."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 5ad4e1e13d07
+i18n_output_hash: 2edff4acb889
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/stem-separation \
 
 - **stem-separation** 기능 번들이 설치되어 있어야 합니다. 번들을 사용할 수 없으면 코드 `FEATURE_NOT_INSTALLED`와 함께 `409`를 반환하며, 누락된 `feature`, `featureName`, `estimatedSize`도 함께 반환합니다. 번들은 약 2-3 GB이고 두 모델의 가중치를 모두 포함하므로 요청 시에는 아무것도 다운로드하지 않습니다.
 - CPU에서는 분리가 느립니다. 곡 길이의 몇 배가 걸리며, `htdemucs_ft`에서는 그 약 네 배가 걸립니다. NVIDIA GPU를 쓰면 크게 빨라집니다.
-- 서버가 디코딩할 수 있는 입력이면 무엇이든 사용할 수 있습니다. 먼저 44.1 kHz 스테레오로 변환되므로 모노 소스는 스템마다 동일한 두 채널이 됩니다.
+- 서버가 디코딩할 수 있는 입력이면 무엇이든 사용할 수 있습니다. 분리 작업 자체는 44.1 kHz 스테레오로 실행되므로, 모노 소스는 스템마다 동일한 두 채널이 됩니다. 이후 각 스템은 소스의 샘플 레이트로 다시 리샘플링됩니다(MP3 스템은 최대 48 kHz).
+- `STEM_MAX_DURATION_S`(기본값 20분)보다 긴 트랙은 `400`을 반환합니다. 모델이 트랙 전체를 메모리에 여러 배로 올려 두기 때문입니다. 컨테이너에 메모리가 충분할 때만 이 값을 올리거나, 0으로 설정해 제한을 없애세요.
 - 스템에는 다른 악기의 희미한 흔적이 남을 수 있습니다. 이는 모델의 동작 방식이며 파일의 버그가 아닙니다.
 - 스템 분리는 항상 로컬 AI 사이드카에서 실행되며 원격 AI 워커로 넘기지 않습니다.

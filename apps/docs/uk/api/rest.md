@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: 9b7ea95e8cb1
+i18n_output_hash: deb5e4f29f38
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | Хвильова форма в аудіо | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Метадані аудіо | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Транскрибування аудіо (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Розділення на стеми (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Інструменти для документів {#document-tools}
 

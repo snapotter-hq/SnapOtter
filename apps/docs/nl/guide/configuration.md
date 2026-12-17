@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: 72478c5f18c9
+i18n_output_hash: 3e5da92fb514
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ Opmerking over telemetrie: de embedded-modus erft de analytics-standaard van de 
 | `MAX_PDF_PAGES` | `0` (onbeperkt) | Maximaal aantal PDF-pagina's voor PDF-naar-afbeelding-conversie. Stel in op 0 voor onbeperkt. |
 | `MAX_VIDEO_DURATION_S` | `0` (onbeperkt) | Langste video die de videotools accepteren, in seconden. Langere bestanden worden vóór verwerking geweigerd, met de duur en de limiet in de foutmelding. Stel in op 0 voor onbeperkt. |
 | `MAX_AUDIO_DURATION_S` | `0` (onbeperkt) | Hetzelfde, voor de audiotools. |
+| `STEM_MAX_DURATION_S` | `1200` | Langste nummer dat Stem Separation accepteert, in seconden (standaard 20 minuten). Demucs houdt het hele nummer meerdere keren in het geheugen, dus het geheugengebruik groeit met de lengte. Een langer nummer krijgt een `400` waarin de limiet staat. Zet op 0 voor onbeperkt en zorg dat de container daarvoor genoeg geheugen heeft. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (onbeperkt) | Hoogste totale bitrate die de videotools accepteren, in kilobits per seconde. Stel in op 0 voor onbeperkt. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Langste clip die Video omkeren accepteert, in seconden. Het omkeerfilter buffert de hele clip voordat het frames schrijft, dus een lange upload kost geheugen dat buiten verhouding staat tot de bestandsgrootte. Een langere clip krijgt een `400` die de cliplengte en de ingestelde limiet noemt. Stel in op 0 voor geen omkeerspecifieke limiet; `MAX_VIDEO_DURATION_S` en de jobdeadline blijven gelden. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tijdslimiet voor het coderen van één voorbeeldclip in de browser van een video- of audiobestand, in seconden. Documentvoorbeelden gebruiken in plaats daarvan `LIBREOFFICE_TIMEOUT_S`. Stel in op 0 voor geen limiet. |

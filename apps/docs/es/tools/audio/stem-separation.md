@@ -1,8 +1,8 @@
 ---
 description: "Divide una canción en voces, batería, bajo y otros stems con Demucs, como archivos separados en un ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 6b7c756da8a7
+i18n_output_hash: ca71105cf541
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el
 
 - Requiere que el paquete de funciones **stem-separation** esté instalado. Si el paquete no está disponible, devuelve `409` con el código `FEATURE_NOT_INSTALLED`, el `feature` que falta, `featureName` y `estimatedSize`. El paquete pesa unos 2-3 GB e incluye los pesos de ambos modelos, así que no se descarga nada al hacer la solicitud.
 - La separación es lenta en una CPU: espera varias veces la duración de la canción, y unas cuatro veces más con `htdemucs_ft`. Una GPU NVIDIA la acelera mucho.
-- Funciona cualquier entrada que el servidor pueda decodificar. Se convierte primero a estéreo de 44.1 kHz, así que una fuente mono da dos canales idénticos por stem.
+- Funciona cualquier entrada que el servidor pueda decodificar. La separación en sí se ejecuta a 44,1 kHz en estéreo, así que una fuente mono produce dos canales idénticos por stem. Después, cada stem se remuestrea a la frecuencia de muestreo de la fuente (los stems MP3 llegan como máximo a 48 kHz).
+- Las pistas más largas que `STEM_MAX_DURATION_S` (20 minutos por defecto) reciben un `400`, porque el modelo mantiene la pista completa en memoria varias veces. Súbelo, o ponlo en 0 para quitar el límite, solo si el contenedor tiene la memoria necesaria.
 - Un stem puede conservar rastros leves de otros instrumentos. Así funciona el modelo, no es un fallo del archivo.
 - La separación de stems siempre se ejecuta en el sidecar de IA local y no se delega a un worker de IA remoto.

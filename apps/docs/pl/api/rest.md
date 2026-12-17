@@ -1,8 +1,8 @@
 ---
 description: "Kompletna dokumentacja API REST. Punkty końcowe narzędzi, przetwarzanie wsadowe, potoki, biblioteka plików, uwierzytelnianie, zespoły i operacje administracyjne."
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: 574b56df0bdb
+i18n_output_hash: 6fe62bc8cb0d
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `waveform-to-audio` | Fala dźwiękowa na audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadane dźwięku | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transkrypcja dźwięku (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Rozdzielanie stemów (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Narzędzia do dokumentów {#document-tools}
 

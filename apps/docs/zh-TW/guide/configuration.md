@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: b0d13d8be967
+i18n_output_hash: 7eb6fffd28d5
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ i18n_hash_version: 2
 | `MAX_PDF_PAGES` | `0`（無限制） | PDF 轉圖片時允許的 PDF 頁數上限。設為 0 表示無限制。 |
 | `MAX_VIDEO_DURATION_S` | `0`（無限制） | 影片工具接受的最長影片，單位為秒。更長的檔案會在處理前被拒絕，錯誤訊息中會包含時長與上限。設為 0 表示無限制。 |
 | `MAX_AUDIO_DURATION_S` | `0`（無限制） | 同上，針對音訊工具。 |
+| `STEM_MAX_DURATION_S` | `1200` | 分軌分離接受的最長曲目長度，單位為秒（預設 20 分鐘）。Demucs 會在記憶體中多次保存整首曲目，因此記憶體用量隨長度增加。更長的曲目會收到註明該限制的 `400`。設為 0 表示不限制，請確保容器有足夠的記憶體。 |
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（無限制） | 影片工具接受的最高整體位元率，單位為千位元每秒。設為 0 表示無限制。 |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 倒轉影片接受的最長片段，單位為秒。倒轉濾鏡會在寫出影格之前緩衝整個片段，因此較長的上傳佔用的記憶體遠超其檔案大小。更長的片段會收到 `400`，其中包含片段時長與所設定的上限。設為 0 表示不設倒轉專用上限；`MAX_VIDEO_DURATION_S` 與工作期限仍然有效。 |
 | `PREVIEW_TIMEOUT_S` | `300` | 為影片或音訊檔編碼一個瀏覽器內預覽片段的時間上限，單位為秒。文件預覽改用 `LIBREOFFICE_TIMEOUT_S`。設為 0 表示不設上限。 |

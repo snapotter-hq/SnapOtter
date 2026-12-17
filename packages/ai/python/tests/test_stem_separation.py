@@ -133,6 +133,58 @@ def test_a_missing_model_reports_a_readable_error_instead_of_a_traceback(tmp_pat
     assert payload["error"]
 
 
+# ── memory: the track is held once ───────────────────────────────────
+
+
+def _numpy():
+    if importlib.util.find_spec("numpy") is None:
+        pytest.skip("numpy is not installed in this environment")
+    import numpy as np
+
+    return np
+
+
+def test_normalising_a_mix_works_in_place_without_a_full_copy():
+    import tracemalloc
+
+    np = _numpy()
+    mix = (np.random.default_rng(0).standard_normal((2, 400_000)) * 0.3 + 0.1).astype("float32")
+    original = mix.copy()
+    tracemalloc.start()
+    try:
+        mean, std = stem_separation.normalise_in_place(mix)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+    # The old path built (mix - mean) / std: two full-size copies. In place, the
+    # only extra buffer is the mono reference, half the size of a stereo mix.
+    assert peak < 0.75 * mix.nbytes
+    assert abs(float(mix.mean(0).mean())) < 1e-3
+    assert abs(float(mix.mean(0).std()) - 1.0) < 1e-3
+    assert mean == pytest.approx(float(original.mean(0).mean()), abs=1e-4)
+
+
+def test_denormalising_restores_the_levels_in_the_same_buffer():
+    np = _numpy()
+    mix = (np.random.default_rng(1).standard_normal((2, 50_000)) * 0.2 + 0.05).astype("float32")
+    original = mix.copy()
+    mean, std = stem_separation.normalise_in_place(mix)
+    sources = mix[None].copy()
+    out = stem_separation.denormalise_in_place(sources, mean, std)
+    assert out is sources
+    assert np.allclose(sources[0], original, atol=1e-4)
+
+
+def test_a_float32_view_stays_float32_through_normalising():
+    np = _numpy()
+    raw = np.linspace(-0.5, 0.5, 40_000, dtype="<f4")
+    mix = raw.reshape(-1, 2).T
+    stem_separation.normalise_in_place(mix)
+    assert mix.dtype == np.float32
+    assert np.shares_memory(mix, raw)
+
+
 # ── real separation (only where the bundle is installed) ─────────────
 
 

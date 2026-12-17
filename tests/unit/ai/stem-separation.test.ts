@@ -9,7 +9,15 @@ vi.mock("../../../packages/ai/src/bridge.js", async (importOriginal) => ({
 
 import { parseStdoutJson, runPythonWithProgress } from "../../../packages/ai/src/bridge.js";
 import { LOCAL_ONLY_AI_SCRIPTS } from "../../../packages/ai/src/remote-client.js";
-import { separateStems } from "../../../packages/ai/src/stem-separation.js";
+import {
+  separateStems,
+  stemSeparationTimeoutMs,
+} from "../../../packages/ai/src/stem-separation.js";
+
+const TWO_STEMS = ["vocals", "accompaniment"].map((name) => ({
+  name,
+  path: `/scratch/stems/${name}.f32le`,
+}));
 
 const FOUR_STEMS = ["drums", "bass", "other", "vocals"].map((name) => ({
   name,
@@ -28,6 +36,7 @@ describe("separateStems", () => {
       model: "htdemucs_ft",
       mode: "four-stem",
       toolId: "stem-separation",
+      durationS: 200,
     });
 
     expect(runPythonWithProgress).toHaveBeenCalledWith(
@@ -36,7 +45,10 @@ describe("separateStems", () => {
         "/scratch/mix.f32le",
         JSON.stringify({ model: "htdemucs_ft", mode: "four-stem", outputDir: "/scratch/stems" }),
       ],
-      expect.objectContaining({ toolId: "stem-separation", timeout: 60 * 60_000 }),
+      expect.objectContaining({
+        toolId: "stem-separation",
+        timeout: stemSeparationTimeoutMs(200, "htdemucs_ft"),
+      }),
     );
   });
 
@@ -52,6 +64,7 @@ describe("separateStems", () => {
   });
 
   it("forwards the abort signal and the progress callback", async () => {
+    vi.mocked(parseStdoutJson).mockReturnValue({ success: true, stems: TWO_STEMS });
     const controller = new AbortController();
     const onProgress = vi.fn();
 
@@ -91,21 +104,51 @@ describe("separateStems", () => {
         model: "htdemucs",
         mode: "two-stem",
       }),
-    ).rejects.toThrow(/no stems/);
+    ).rejects.toThrow(/returned 0 stems, expected 2/);
   });
 
-  it("drops malformed stem rows instead of passing them on", async () => {
+  it("fails on a malformed stem row instead of dropping it", async () => {
     vi.mocked(parseStdoutJson).mockReturnValue({
       success: true,
-      stems: [{ name: "vocals", path: "/scratch/stems/vocals.f32le" }, { name: 3 }, null],
+      stems: [{ name: "vocals", path: "/scratch/stems/vocals.f32le" }, { name: 3 }],
     });
 
-    const result = await separateStems("/scratch/mix.f32le", "/scratch/stems", {
-      model: "htdemucs",
-      mode: "two-stem",
-    });
+    await expect(
+      separateStems("/scratch/mix.f32le", "/scratch/stems", {
+        model: "htdemucs",
+        mode: "two-stem",
+      }),
+    ).rejects.toThrow(/malformed stem/);
+  });
 
-    expect(result.stems).toEqual([{ name: "vocals", path: "/scratch/stems/vocals.f32le" }]);
+  it("fails when the stem count does not match the mode", async () => {
+    vi.mocked(parseStdoutJson).mockReturnValue({ success: true, stems: TWO_STEMS });
+
+    await expect(
+      separateStems("/scratch/mix.f32le", "/scratch/stems", {
+        model: "htdemucs",
+        mode: "four-stem",
+      }),
+    ).rejects.toThrow(/returned 2 stems, expected 4/);
+  });
+});
+
+describe("stemSeparationTimeoutMs", () => {
+  it("grows with the track length", () => {
+    expect(stemSeparationTimeoutMs(1200, "htdemucs")).toBeGreaterThan(
+      stemSeparationTimeoutMs(300, "htdemucs"),
+    );
+  });
+
+  it("gives htdemucs_ft a longer budget than htdemucs", () => {
+    expect(stemSeparationTimeoutMs(600, "htdemucs_ft")).toBeGreaterThan(
+      stemSeparationTimeoutMs(600, "htdemucs"),
+    );
+  });
+
+  it("keeps a floor for short clips and an hour when the duration is unknown", () => {
+    expect(stemSeparationTimeoutMs(5, "htdemucs")).toBe(10 * 60_000);
+    expect(stemSeparationTimeoutMs(null, "htdemucs")).toBe(60 * 60_000);
   });
 });
 

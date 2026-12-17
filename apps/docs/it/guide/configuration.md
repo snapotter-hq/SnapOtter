@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: e6e84bfd0c91
+i18n_output_hash: 968cb7b697fd
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_PDF_PAGES` | `0` (illimitato) | Numero massimo di pagine PDF per la conversione da PDF a immagine. Imposti 0 per nessun limite. |
 | `MAX_VIDEO_DURATION_S` | `0` (illimitato) | Video più lungo che gli strumenti video accettano, in secondi. I file più lunghi vengono rifiutati prima dell'elaborazione, con la durata e il limite nell'errore. Imposti 0 per nessun limite. |
 | `MAX_AUDIO_DURATION_S` | `0` (illimitato) | Lo stesso, per gli strumenti audio. |
+| `STEM_MAX_DURATION_S` | `1200` | Brano più lungo accettato dalla separazione degli stem, in secondi (20 minuti per impostazione predefinita). Demucs tiene l'intero brano in memoria più volte, quindi l'uso di memoria cresce con la durata. Un brano più lungo riceve un `400` che indica il limite. Imposta 0 per nessun limite e assicurati che il container abbia abbastanza memoria. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (illimitato) | Bitrate complessivo più alto che gli strumenti video accettano, in kilobit al secondo. Imposti 0 per nessun limite. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip più lungo che Inverti video accetta, in secondi. Il filtro di inversione memorizza l'intero clip prima di scrivere i fotogrammi, quindi un caricamento lungo consuma memoria molto superiore alla sua dimensione. Un clip più lungo riceve un `400` che indica la durata del clip e il limite configurato. Imposti 0 per nessun limite specifico dell'inversione; `MAX_VIDEO_DURATION_S` e la scadenza del job restano validi. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limite di tempo per la codifica di una clip di anteprima nel browser di un file video o audio, in secondi. Le anteprime dei documenti usano invece `LIBREOFFICE_TIMEOUT_S`. Imposti 0 per nessun limite. |

@@ -1,8 +1,8 @@
 ---
 description: "Tách một bài hát thành các stem giọng hát, trống, bass và phần còn lại bằng Demucs, dưới dạng các tệp riêng trong một ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 41581dc402ec
+i18n_output_hash: f54a21ccbd3d
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Theo dõi tiến trình qua SSE tại `GET /api/v1/jobs/{jobId}/progress`. Khi t
 
 - Yêu cầu cài đặt gói tính năng **stem-separation**. Trả về `409` với mã `FEATURE_NOT_INSTALLED`, cùng `feature`, `featureName` và `estimatedSize` còn thiếu nếu gói không khả dụng. Gói nặng khoảng 2-3 GB và gồm cả hai bộ trọng số mô hình, nên không có gì được tải xuống tại thời điểm yêu cầu.
 - Việc tách chậm trên CPU: hãy dự kiến lâu gấp vài lần độ dài bài hát, và khoảng gấp bốn lần con số đó với `htdemucs_ft`. GPU NVIDIA giúp tăng tốc đáng kể.
-- Mọi đầu vào mà máy chủ giải mã được đều dùng được. Đầu vào được chuyển sang âm thanh nổi 44.1 kHz trước, nên nguồn mono sẽ cho hai kênh giống hệt nhau trong mỗi stem.
+- Máy chủ giải mã được định dạng nào thì dùng được định dạng đó làm đầu vào. Bản thân quá trình tách chạy ở 44,1 kHz stereo, nên nguồn mono sẽ cho hai kênh giống hệt nhau trong mỗi stem. Sau đó mỗi stem được lấy mẫu lại về tần số lấy mẫu của nguồn (stem MP3 tối đa 48 kHz).
+- Bản nhạc dài hơn `STEM_MAX_DURATION_S` (mặc định 20 phút) sẽ nhận mã `400`, vì mô hình giữ toàn bộ bản nhạc trong bộ nhớ nhiều lần. Chỉ tăng giá trị này, hoặc đặt 0 để không giới hạn, khi container có đủ bộ nhớ.
 - Một stem có thể mang dấu vết mờ của các nhạc cụ khác. Đó là cách mô hình hoạt động, không phải lỗi của tệp.
 - Việc tách stem luôn chạy trên sidecar AI cục bộ và không được chuyển sang worker AI từ xa.

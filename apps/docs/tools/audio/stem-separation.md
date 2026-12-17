@@ -46,6 +46,7 @@ Track progress via SSE at `GET /api/v1/jobs/{jobId}/progress`. When the job comp
 
 - Requires the **stem-separation** feature bundle to be installed. Returns `409` with code `FEATURE_NOT_INSTALLED`, the missing `feature`, `featureName`, and `estimatedSize` if the bundle is not available. The bundle is about 2-3 GB and includes both model weights, so nothing is downloaded at request time.
 - Separation is slow on a CPU: expect several times the length of the song, and about four times that with `htdemucs_ft`. An NVIDIA GPU speeds it up a lot.
-- Any input the server can decode works. It is converted to 44.1 kHz stereo first, so a mono source gives two identical channels per stem.
+- Any input the server can decode works. The separation itself runs at 44.1 kHz stereo, so a mono source gives two identical channels per stem. Each stem is then resampled back to the source's sample rate (MP3 stems top out at 48 kHz).
+- Tracks longer than `STEM_MAX_DURATION_S` (20 minutes by default) get a `400`, because the model holds the whole track in memory several times over. Raise it, or set it to 0 for no limit, only if the container has the memory.
 - A stem can carry faint traces of other instruments. That is how the model works, not a bug in the file.
 - Stem separation always runs on the local AI sidecar and is not offloaded to a remote AI worker.

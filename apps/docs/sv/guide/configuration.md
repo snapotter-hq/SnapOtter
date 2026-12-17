@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 497a54c0fea6
 i18n_provenance: machine
-i18n_output_hash: 9f91db8dcce8
+i18n_output_hash: 8b7c25ce2b0e
 i18n_hash_version: 2
 ---
 
@@ -131,6 +131,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `MAX_PDF_PAGES` | `0` (obegränsat) | Högsta antal PDF-sidor för konvertering från PDF till bild. Ange 0 för obegränsat. |
 | `MAX_VIDEO_DURATION_S` | `0` (obegränsat) | Längsta video som videoverktygen tar emot, i sekunder. Längre filer nekas före bearbetning, med längden och gränsen i felet. Ange 0 för obegränsat. |
 | `MAX_AUDIO_DURATION_S` | `0` (obegränsat) | Samma, för ljudverktygen. |
+| `STEM_MAX_DURATION_S` | `1200` | Längsta spår som Stem Separation accepterar, i sekunder (20 minuter som standard). Demucs håller hela spåret i minnet flera gånger om, så minnesanvändningen växer med längden. Ett längre spår får ett `400` som anger gränsen. Sätt 0 för obegränsat, och se till att containern har minne för det. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (obegränsat) | Högsta totala bitrate som videoverktygen tar emot, i kilobit per sekund. Ange 0 för obegränsat. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Längsta klipp som Baklänges video tar emot, i sekunder. Omvändningsfiltret buffrar hela klippet innan det skriver bildrutor, så en lång uppladdning tar minne långt utöver sin storlek. Ett längre klipp får en `400` som anger klippets längd och den konfigurerade gränsen. Ange 0 för ingen gräns specifik för omvändning; `MAX_VIDEO_DURATION_S` och jobbets tidsgräns gäller fortfarande. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tidsgräns för att koda ett förhandsvisningsklipp i webbläsaren av en video- eller ljudfil, i sekunder. Dokumentförhandsvisningar använder `LIBREOFFICE_TIMEOUT_S` i stället. Ange 0 för ingen gräns. |

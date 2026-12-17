@@ -15,9 +15,37 @@ export type StemMode = (typeof STEM_MODES)[number];
 export const STEM_SAMPLE_RATE = 44100;
 export const STEM_CHANNELS = 2;
 
+/**
+ * Stems each mode returns, which the caller checks the sidecar against so a
+ * short result fails instead of shipping fewer files than promised.
+ */
+export const STEM_COUNTS: Record<StemMode, number> = { "two-stem": 2, "four-stem": 4 };
+
+const MIN_TIMEOUT_MS = 10 * 60_000;
+const UNKNOWN_DURATION_TIMEOUT_MS = 60 * 60_000;
+/** Wall-clock budget per second of audio, as a CPU worst case. htdemucs_ft runs four models. */
+const TIMEOUT_FACTOR: Record<StemModel, number> = { htdemucs: 3, htdemucs_ft: 12 };
+
+/**
+ * Deadline for one separation: scales with the track length and the model
+ * instead of a constant, with a floor for model load. A track with no known
+ * duration gets the old one-hour budget.
+ */
+export function stemSeparationTimeoutMs(durationS: number | null | undefined, model: StemModel) {
+  if (typeof durationS !== "number" || !Number.isFinite(durationS) || durationS <= 0) {
+    return UNKNOWN_DURATION_TIMEOUT_MS;
+  }
+  return Math.max(
+    MIN_TIMEOUT_MS,
+    MIN_TIMEOUT_MS / 2 + Math.ceil(durationS * 1000 * TIMEOUT_FACTOR[model]),
+  );
+}
+
 export interface StemSeparationOptions {
   model: StemModel;
   mode: StemMode;
+  /** Probed length of the input, used to size the deadline. */
+  durationS?: number | null;
   signal?: AbortSignal;
   toolId?: string;
 }
@@ -51,7 +79,7 @@ export async function separateStems(
   const optionsJson = JSON.stringify({ model: opts.model, mode: opts.mode, outputDir });
 
   const { stdout } = await runPythonWithProgress("stem_separation.py", [inputPath, optionsJson], {
-    timeout: 60 * 60_000,
+    timeout: stemSeparationTimeoutMs(opts.durationS, opts.model),
     onProgress,
     signal: opts.signal,
     ...(opts.toolId ? { toolId: opts.toolId } : {}),
@@ -62,16 +90,19 @@ export async function separateStems(
     throw toSidecarError(result.error, "Stem separation failed");
   }
 
-  const rawStems: Array<{ name?: unknown; path?: unknown } | null> = Array.isArray(result.stems)
-    ? result.stems
-    : [];
-  const stems: SeparatedStem[] = rawStems.flatMap((stem) =>
-    typeof stem?.name === "string" && typeof stem.path === "string"
-      ? [{ name: stem.name, path: stem.path }]
-      : [],
-  );
-  if (stems.length === 0) {
-    throw toSidecarError(undefined, "Stem separation produced no stems");
+  const rawStems: unknown[] = Array.isArray(result.stems) ? result.stems : [];
+  const stems: SeparatedStem[] = rawStems.map((stem) => {
+    const row = stem as { name?: unknown; path?: unknown } | null;
+    if (typeof row?.name !== "string" || typeof row.path !== "string") {
+      throw toSidecarError(undefined, "Stem separation returned a malformed stem");
+    }
+    return { name: row.name, path: row.path };
+  });
+  if (stems.length !== STEM_COUNTS[opts.mode]) {
+    throw toSidecarError(
+      undefined,
+      `Stem separation returned ${stems.length} stems, expected ${STEM_COUNTS[opts.mode]}`,
+    );
   }
 
   return { model: opts.model, mode: opts.mode, stems };

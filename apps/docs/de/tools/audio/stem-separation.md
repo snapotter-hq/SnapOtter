@@ -1,8 +1,8 @@
 ---
 description: "Teilt einen Song mit Demucs in Gesang, Schlagzeug, Bass und weitere Stems auf, als einzelne Dateien in einem ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: a046b90f469e
+i18n_output_hash: 54632a0d05dc
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Verfolge den Fortschritt per SSE unter `GET /api/v1/jobs/{jobId}/progress`. Soba
 
 - Erfordert, dass das Feature-Bundle **stem-separation** installiert ist. Ist das Bundle nicht verfügbar, wird `409` mit dem Code `FEATURE_NOT_INSTALLED`, dem fehlenden `feature`, `featureName` und `estimatedSize` zurückgegeben. Das Bundle ist etwa 2-3 GB groß und enthält beide Modellgewichte, daher wird zur Anfragezeit nichts heruntergeladen.
 - Die Trennung ist auf einer CPU langsam: Rechne mit dem Mehrfachen der Songlänge, mit `htdemucs_ft` mit etwa dem Vierfachen davon. Eine NVIDIA GPU beschleunigt sie deutlich.
-- Jede Eingabe, die der Server dekodieren kann, funktioniert. Sie wird zuerst in 44.1 kHz Stereo umgewandelt, eine Mono-Quelle ergibt also zwei identische Kanäle pro Stem.
+- Jede Eingabe, die der Server dekodieren kann, funktioniert. Die Trennung selbst läuft mit 44,1 kHz Stereo, daher ergibt eine Mono-Quelle pro Stem zwei identische Kanäle. Anschließend wird jeder Stem wieder auf die Abtastrate der Quelle umgerechnet (MP3-Stems erreichen höchstens 48 kHz).
+- Titel, die länger als `STEM_MAX_DURATION_S` sind (standardmäßig 20 Minuten), erhalten ein `400`, weil das Modell den gesamten Titel mehrfach im Speicher hält. Erhöhe den Wert oder setze ihn auf 0 für kein Limit, aber nur, wenn der Container genug Speicher hat.
 - Ein Stem kann schwache Spuren anderer Instrumente enthalten. Das liegt an der Funktionsweise des Modells und ist kein Fehler in der Datei.
 - Die Stem-Trennung läuft immer auf dem lokalen KI-Sidecar und wird nicht an einen entfernten KI-Worker ausgelagert.

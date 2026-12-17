@@ -1,8 +1,8 @@
 ---
 description: "Dela upp en låt i sång, trummor, bas och övriga stems med Demucs, som separata filer i en ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 9dee28c1e460
+i18n_output_hash: c22c7f52cc11
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Följ förloppet via SSE på `GET /api/v1/jobs/{jobId}/progress`. När jobbet ä
 
 - Kräver att funktionspaketet **stem-separation** är installerat. Returnerar `409` med koden `FEATURE_NOT_INSTALLED`, det saknade `feature`, `featureName` och `estimatedSize` om paketet inte är tillgängligt. Paketet är cirka 2-3 GB och innehåller båda modellernas vikter, så inget laddas ned vid förfrågan.
 - Separeringen är långsam på en CPU: räkna med flera gånger låtens längd, och ungefär fyra gånger det med `htdemucs_ft`. Ett NVIDIA GPU-kort gör den mycket snabbare.
-- All indata som servern kan avkoda fungerar. Den konverteras först till 44.1 kHz stereo, så en monokälla ger två identiska kanaler per stem.
+- All indata som servern kan avkoda fungerar. Själva separeringen körs i stereo vid 44,1 kHz, så en monokälla ger två identiska kanaler per stam. Varje stam omsamplas sedan tillbaka till källans samplingsfrekvens (MP3-stammar når högst 48 kHz).
+- Spår som är längre än `STEM_MAX_DURATION_S` (20 minuter som standard) får ett `400`, eftersom modellen håller hela spåret i minnet flera gånger om. Höj värdet, eller sätt det till 0 för ingen gräns, bara om containern har minnet för det.
 - Ett stem kan innehålla svaga spår av andra instrument. Så fungerar modellen, det är inget fel i filen.
 - Stemseparering körs alltid på den lokala AI-sidecaren och avlastas inte till en fjärransluten AI-worker.

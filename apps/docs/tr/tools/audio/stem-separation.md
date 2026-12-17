@@ -1,8 +1,8 @@
 ---
 description: "Demucs ile bir şarkıyı vokal, davul, bas ve diğer stem'lere ayırın; ayrı dosyalar olarak ZIP içinde."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: d4cd98ce560c
+i18n_output_hash: 0750ffff3b38
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Bu asenkron bir araçtır. API hemen `202 Accepted` döndürür:
 
 - **stem-separation** özellik paketinin kurulu olmasını gerektirir. Paket kullanılabilir değilse `409` koduyla `FEATURE_NOT_INSTALLED`, eksik `feature`, `featureName` ve `estimatedSize` döndürür. Paket yaklaşık 2-3 GB'tır ve iki model ağırlığını da içerir, bu yüzden istek sırasında hiçbir şey indirilmez.
 - Ayırma CPU'da yavaştır: şarkı süresinin birkaç katını bekleyin, `htdemucs_ft` ile bunun yaklaşık dört katını. NVIDIA GPU işlemi büyük ölçüde hızlandırır.
-- Sunucunun çözebildiği her girdi çalışır. Girdi önce 44.1 kHz stereoya dönüştürülür, bu yüzden mono bir kaynak her stem için iki özdeş kanal verir.
+- Sunucunun çözebildiği her girdi çalışır. Ayrıştırmanın kendisi 44,1 kHz stereo olarak çalışır, bu yüzden mono bir kaynak her stem için iki özdeş kanal verir. Ardından her stem, kaynağın örnekleme hızına geri yeniden örneklenir (MP3 stem'leri en fazla 48 kHz olur).
+- `STEM_MAX_DURATION_S` değerinden (varsayılan 20 dakika) uzun parçalar `400` alır, çünkü model tüm parçayı bellekte birkaç kez tutar. Bu değeri yalnızca kapsayıcıda yeterli bellek varsa yükseltin ya da sınırı kaldırmak için 0 yapın.
 - Bir stem diğer enstrümanlardan hafif izler taşıyabilir. Bu modelin çalışma biçimidir, dosyadaki bir hata değildir.
 - Stem ayırma her zaman yerel yapay zeka yardımcı sürecinde çalışır ve uzak bir yapay zeka çalışanına devredilmez.

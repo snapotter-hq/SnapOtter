@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: ccf5fdde7bba
+i18n_output_hash: 092ae85e7cee
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `waveform-to-audio` | Dalga Formundan Sese | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Ses Meta Verileri | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Sesi Metne Dök (Yapay Zeka) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Stem Ayırma (Yapay Zeka) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Belge Araçları {#document-tools}
 

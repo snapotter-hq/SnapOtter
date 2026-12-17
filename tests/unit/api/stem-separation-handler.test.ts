@@ -10,6 +10,8 @@ import {
   STEM_OUTPUT_FORMATS,
   stemEncodeArgs,
   stemFilename,
+  stemOutputRate,
+  zipStems,
 } from "../../../apps/api/src/lib/stem-output.js";
 import type { ToolProcessCtx } from "../../../apps/api/src/routes/tool-factory.js";
 
@@ -17,6 +19,7 @@ const aiMocks = vi.hoisted(() => ({
   separateStems: vi.fn(),
   STEM_CHANNELS: 2,
   STEM_SAMPLE_RATE: 44100,
+  STEM_COUNTS: { "two-stem": 2, "four-stem": 4 },
   STEM_MODELS: ["htdemucs", "htdemucs_ft"],
   STEM_MODES: ["two-stem", "four-stem"],
 }));
@@ -27,6 +30,7 @@ vi.mock("@snapotter/media-engine", async (importOriginal) => {
   return {
     ...actual,
     runFfmpeg: vi.fn(actual.runFfmpeg),
+    probeMedia: vi.fn(actual.probeMedia),
     resolveEncoder: vi.fn(() => "libmp3lame"),
   };
 });
@@ -66,6 +70,12 @@ describe("stem-separation job handler", () => {
       await writeFile(args.at(-1) as string, Buffer.from(`encoded:${args.join(" ")}`));
       return "";
     });
+    vi.mocked(probeMedia).mockResolvedValue({
+      container: "mp3",
+      durationS: 180,
+      bitrateKbps: 320,
+      streams: [{ type: "audio", codec: "mp3", sampleRate: 48000, channels: 2 }],
+    });
     vi.mocked(separateStems).mockResolvedValue({
       model: "htdemucs",
       mode: "two-stem",
@@ -96,7 +106,13 @@ describe("stem-separation job handler", () => {
     expect(separateStems).toHaveBeenCalledWith(
       mixPath,
       join(scratchDir, "raw", "stems"),
-      { mode: "two-stem", model: "htdemucs", signal: ctx.signal, toolId: "stem-separation" },
+      {
+        mode: "two-stem",
+        model: "htdemucs",
+        durationS: 180,
+        signal: ctx.signal,
+        toolId: "stem-separation",
+      },
       expect.any(Function),
     );
   });
@@ -188,6 +204,46 @@ describe("stem-separation job handler", () => {
     expect(percents).toEqual([...percents].sort((a, b) => a - b));
   });
 
+  it("writes each stem at the source's sample rate, not a fixed 44.1 kHz", async () => {
+    await runAiToolJob(job("song.mp3", { outputFormat: "wav" }), Buffer.from("mp3"), ctx);
+
+    const encode = vi.mocked(runFfmpeg).mock.calls[1]?.[0] as string[];
+    // The raw input is read at the separation rate, the output written at the source's.
+    expect(encode.slice(0, 4)).toEqual(["-f", "f32le", "-ar", "44100"]);
+    expect(encode.slice(encode.indexOf("-i") + 2, encode.indexOf("-i") + 4)).toEqual([
+      "-ar",
+      "48000",
+    ]);
+  });
+
+  it("falls back to 44.1 kHz and an unknown duration when the probe fails", async () => {
+    vi.mocked(probeMedia).mockRejectedValue(new Error("no probe"));
+
+    await runAiToolJob(job("song.mp3", { outputFormat: "wav" }), Buffer.from("mp3"), ctx);
+
+    const encode = vi.mocked(runFfmpeg).mock.calls[1]?.[0] as string[];
+    expect(encode).toContain("44100");
+    expect(encode).not.toContain("48000");
+    expect(separateStems).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      expect.objectContaining({ durationS: null }),
+      expect.any(Function),
+    );
+  });
+
+  it("fails the job when a stem comes back missing instead of zipping fewer files", async () => {
+    vi.mocked(separateStems).mockResolvedValue({
+      model: "htdemucs",
+      mode: "four-stem",
+      stems: stems(["drums", "bass"]),
+    });
+
+    await expect(
+      runAiToolJob(job("song.mp3", { mode: "four-stem" }), Buffer.from("mp3"), ctx),
+    ).rejects.toThrow(/Expected 4 stems/);
+  });
+
   it("does not separate when the ffmpeg decode fails", async () => {
     const failure = new Error("ffmpeg exited with code 1");
     vi.mocked(runFfmpeg).mockRejectedValueOnce(failure);
@@ -203,6 +259,64 @@ describe("stem-separation job handler", () => {
       runAiToolJob(job("song.mp3", { model: "mdx_extra_q" }), Buffer.from("mp3"), ctx),
     ).rejects.toThrow();
     expect(separateStems).not.toHaveBeenCalled();
+  });
+});
+
+describe("zipStems", () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "snapotter-zip-"));
+  });
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("zips every entry when all files exist", async () => {
+    const a = join(dir, "a.wav");
+    const b = join(dir, "b.wav");
+    await writeFile(a, "a");
+    await writeFile(b, "b");
+    const zip = await zipStems(
+      [
+        { name: "a.wav", path: a },
+        { name: "b.wav", path: b },
+      ],
+      2,
+    );
+    expect(
+      new AdmZip(zip)
+        .getEntries()
+        .map((e) => e.entryName)
+        .sort(),
+    ).toEqual(["a.wav", "b.wav"]);
+  });
+
+  it("rejects when a stem file is missing instead of shipping a short ZIP", async () => {
+    const a = join(dir, "a.wav");
+    await writeFile(a, "a");
+    await expect(
+      zipStems(
+        [
+          { name: "a.wav", path: a },
+          { name: "gone.wav", path: join(dir, "gone.wav") },
+        ],
+        2,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("rejects when the stem count does not match the mode", async () => {
+    const a = join(dir, "a.wav");
+    await writeFile(a, "a");
+    await expect(zipStems([{ name: "a.wav", path: a }], 2)).rejects.toThrow(/Expected 2 stems/);
+  });
+});
+
+describe("stemOutputRate", () => {
+  it("keeps a usable probed rate and falls back otherwise", () => {
+    expect(stemOutputRate(48000, 44100)).toBe(48000);
+    expect(stemOutputRate(undefined, 44100)).toBe(44100);
+    expect(stemOutputRate(0, 44100)).toBe(44100);
   });
 });
 
@@ -238,6 +352,23 @@ describe("stem encoding", () => {
     expect(mp3).toEqual(expect.arrayContaining(["libmp3lame", "-b:a", "320k"]));
   });
 
+  it("caps MP3 at 48 kHz and writes other formats at the requested rate", () => {
+    const mp3 = stemEncodeArgs({
+      ...base,
+      format: "mp3",
+      mp3Encoder: "libmp3lame",
+      outputSampleRate: 96000,
+    });
+    expect(mp3.slice(mp3.indexOf("-i") + 2, mp3.indexOf("-i") + 4)).toEqual(["-ar", "48000"]);
+    const flac = stemEncodeArgs({
+      ...base,
+      format: "flac",
+      mp3Encoder: "libmp3lame",
+      outputSampleRate: 96000,
+    });
+    expect(flac.slice(flac.indexOf("-i") + 2, flac.indexOf("-i") + 4)).toEqual(["-ar", "96000"]);
+  });
+
   it("names stems after the source file", () => {
     expect(stemFilename("song", "vocals", "flac")).toBe("song_vocals.flac");
   });
@@ -267,6 +398,10 @@ describe("stem encoding", () => {
       await writeFile(rawPath, raw);
       const outPath = join(dir, `stem.${format}`);
 
+      vi.mocked(probeMedia).mockImplementation(
+        (await vi.importActual<typeof import("@snapotter/media-engine")>("@snapotter/media-engine"))
+          .probeMedia,
+      );
       await runFfmpeg(
         stemEncodeArgs({
           format,

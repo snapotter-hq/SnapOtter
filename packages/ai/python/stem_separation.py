@@ -130,14 +130,33 @@ def load_bag(directory, name):
     return loaded
 
 
+def normalise_in_place(mix):
+    """Normalise a (channels, samples) mix like the demucs CLI, without a copy.
+
+    Returns (mean, std) of the mono reference so the sources can be scaled back.
+    The track is held once; a long mix is the biggest allocation in this script,
+    so every step here works on the same buffer.
+    """
+    reference = mix.mean(0)
+    mean = float(reference.mean())
+    std = float(reference.std()) + 1e-8
+    del reference
+    mix -= mean
+    mix /= std
+    return mean, std
+
+
+def denormalise_in_place(sources, mean, std):
+    """Undo normalise_in_place on the model output, in the output's own buffer."""
+    sources *= std
+    sources += mean
+    return sources
+
+
 def separate(bag, mix, device, on_segment):
-    """Run the bag over a (channels, samples) float tensor and return the sources."""
+    """Run the bag over a normalised (channels, samples) float tensor, return the sources."""
     import torch
     from demucs.apply import apply_model
-
-    # Normalise the way the demucs CLI does, so quiet and loud mixes behave alike.
-    reference = mix.mean(0)
-    mix = (mix - reference.mean()) / (reference.std() + 1e-8)
 
     # apply_model draws its time shifts from the stdlib RNG; seeding it makes the
     # same input produce the same stems.
@@ -154,8 +173,19 @@ def separate(bag, mix, device, on_segment):
         progress=False,
         callback=on_segment,
     )[0]
-    sources = sources * (reference.std() + 1e-8) + reference.mean()
     return sources.cpu()
+
+
+def write_stem(tensor, path):
+    """Write one (channels, samples) float stem as interleaved little-endian float32.
+
+    One stem at a time, so only a single extra copy of one stem is alive.
+    """
+    tensor.clamp_(-1.0, 1.0)
+    interleaved = tensor.T.contiguous().numpy()
+    if interleaved.dtype != "<f4":
+        interleaved = interleaved.astype("<f4")
+    interleaved.tofile(path)
 
 
 def run(input_path, options):
@@ -178,8 +208,10 @@ def run(input_path, options):
     if raw.size < 2 * CHANNELS:
         raise ValueError("The audio has no samples to separate")
     # A float source can carry NaN or Inf; the model asserts on them.
-    raw = np.nan_to_num(raw, nan=0.0, posinf=1.0, neginf=-1.0)
-    mix = torch.from_numpy(raw.reshape(-1, CHANNELS).T.copy())
+    # In place, and the (channels, samples) tensor is a strided view of the same
+    # buffer: the whole track is held once, not once per step.
+    np.nan_to_num(raw, copy=False, nan=0.0, posinf=1.0, neginf=-1.0)
+    mix = torch.from_numpy(raw.reshape(-1, CHANNELS)).T
     length = mix.shape[-1]
     segment = float(bag.segment) if getattr(bag, "segment", None) else 7.8
     stride = int(0.75 * SAMPLE_RATE * segment)
@@ -201,6 +233,7 @@ def run(input_path, options):
     from gpu import torch_gpu_available
 
     device = "cuda" if torch_gpu_available() else "cpu"
+    mean, std = normalise_in_place(mix)
     emit_progress(PROGRESS_LOADED, "Separating stems")
     try:
         bag.to(device)
@@ -218,12 +251,16 @@ def run(input_path, options):
         bag.to("cpu")
         sources = separate(bag, mix, "cpu", on_segment)
 
+    # The mix is no longer needed; free it before the stems are written.
+    del mix, raw
+    denormalise_in_place(sources, mean, std)
+
     emit_progress(PROGRESS_SEPARATED, "Writing stems")
     os.makedirs(output_dir, exist_ok=True)
     stems = []
     for name, tensor in split_stems(list(sources), list(bag.sources), mode):
         path = os.path.join(output_dir, f"{name}.f32le")
-        tensor.clamp(-1.0, 1.0).numpy().T.astype("<f4").tofile(path)
+        write_stem(tensor, path)
         stems.append({"name": name, "path": path})
     return {
         "success": True,

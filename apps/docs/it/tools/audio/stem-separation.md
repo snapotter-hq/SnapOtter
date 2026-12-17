@@ -1,8 +1,8 @@
 ---
 description: "Separa un brano in stem di voce, batteria, basso e altro con Demucs, come file distinti in uno ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: 2f9ed130a426
+i18n_output_hash: 0f3de908a080
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Segui l'avanzamento tramite SSE su `GET /api/v1/jobs/{jobId}/progress`. Quando i
 
 - Richiede l'installazione del bundle di funzionalità **stem-separation**. Se il bundle non è disponibile, restituisce `409` con il codice `FEATURE_NOT_INSTALLED`, `feature` mancante, `featureName` e `estimatedSize`. Il bundle pesa circa 2-3 GB e include i pesi di entrambi i modelli, quindi non viene scaricato nulla al momento della richiesta.
 - La separazione è lenta su CPU: aspettati un tempo pari a diverse volte la durata del brano, e circa quattro volte tanto con `htdemucs_ft`. Una GPU NVIDIA la accelera molto.
-- Funziona con qualsiasi input che il server riesca a decodificare. Viene prima convertito in stereo a 44.1 kHz, quindi una sorgente mono produce due canali identici per ogni stem.
+- Funziona qualsiasi input che il server riesca a decodificare. La separazione vera e propria gira a 44,1 kHz stereo, quindi una sorgente mono produce due canali identici per ogni stem. Ogni stem viene poi ricampionato alla frequenza di campionamento della sorgente (gli stem MP3 arrivano al massimo a 48 kHz).
+- I brani più lunghi di `STEM_MAX_DURATION_S` (20 minuti per impostazione predefinita) ricevono un `400`, perché il modello tiene l'intero brano in memoria più volte. Aumenta il valore, o impostalo a 0 per nessun limite, solo se il container ha la memoria necessaria.
 - Uno stem può contenere deboli tracce di altri strumenti. È il modo in cui funziona il modello, non un difetto del file.
 - La separazione degli stem viene sempre eseguita sul sidecar AI locale e non viene delegata a un worker AI remoto.

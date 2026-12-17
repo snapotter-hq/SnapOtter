@@ -1,8 +1,8 @@
 ---
 description: "Splits een nummer met Demucs in stems voor zang, drums, bas en overig, als losse bestanden in een ZIP."
-i18n_source_hash: 11a2747236fc
+i18n_source_hash: 8b70b6e6b39f
 i18n_provenance: machine
-i18n_output_hash: a024ba93f551
+i18n_output_hash: e685a555a917
 i18n_hash_version: 2
 ---
 
@@ -50,6 +50,7 @@ Volg de voortgang via SSE op `GET /api/v1/jobs/{jobId}/progress`. Zodra de job k
 
 - Vereist dat de functiebundel **stem-separation** is geïnstalleerd. Als de bundel niet beschikbaar is, retourneert de API `409` met code `FEATURE_NOT_INSTALLED`, de ontbrekende `feature`, `featureName` en `estimatedSize`. De bundel is ongeveer 2-3 GB groot en bevat de gewichten van beide modellen, dus er wordt niets gedownload op het moment van het verzoek.
 - Scheiden is langzaam op een CPU: reken op meerdere keren de lengte van het nummer, en ongeveer vier keer dat met `htdemucs_ft`. Een NVIDIA GPU maakt het een stuk sneller.
-- Elke invoer die de server kan decoderen werkt. Die wordt eerst omgezet naar 44.1 kHz stereo, dus een monobron levert twee identieke kanalen per stem op.
+- Elke invoer die de server kan decoderen werkt. De scheiding zelf draait op 44,1 kHz stereo, dus een monobron levert per stem twee identieke kanalen op. Daarna wordt elke stem teruggebracht naar de samplefrequentie van de bron (MP3-stems komen niet hoger dan 48 kHz).
+- Nummers die langer zijn dan `STEM_MAX_DURATION_S` (standaard 20 minuten) krijgen een `400`, omdat het model het hele nummer meerdere keren in het geheugen houdt. Verhoog de waarde, of zet hem op 0 voor geen limiet, alleen als de container genoeg geheugen heeft.
 - Een stem kan zwakke sporen van andere instrumenten bevatten. Zo werkt het model, het is geen fout in het bestand.
 - Stemscheiding draait altijd op de lokale AI-sidecar en wordt niet uitbesteed aan een externe AI-worker.

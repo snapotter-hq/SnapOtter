@@ -163,6 +163,7 @@ export { seamCarve } from "./seam-carving.js";
 export {
   type SeparatedStem,
   STEM_CHANNELS,
+  STEM_COUNTS,
   STEM_MODELS,
   STEM_MODES,
   STEM_SAMPLE_RATE,
@@ -171,6 +172,7 @@ export {
   type StemSeparationOptions,
   type StemSeparationResult,
   separateStems,
+  stemSeparationTimeoutMs,
 } from "./stem-separation.js";
 export type {
   RunTesseractOptions,

@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: bafc3d0e7a64
+i18n_source_hash: 918f8f3dd290
 i18n_provenance: machine
-i18n_output_hash: 47b022bc416b
+i18n_output_hash: 41d887c0df18
 i18n_hash_version: 2
 ---
 
@@ -341,6 +341,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | 波形转音频 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音频元数据 | `strip`（bool）、`title`、`artist`、`album` |
 | `transcribe-audio` | 音频转写（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）、`outputFormat`（txt/srt/vtt） |
+| `stem-separation` | 音轨分离（AI） | `mode`（two-stem/four-stem）、 `model`（htdemucs/htdemucs_ft）、 `outputFormat`（mp3/wav/flac） |
 
 ### 文档工具 {#document-tools}
 
