@@ -1,7 +1,11 @@
 """Tests for the remote AI sidecar HTTP server (issue #189)."""
 
+import contextlib
+import errno
+import http.client
 import json
 import os
+import socket
 import struct
 import sys
 import tempfile
@@ -39,8 +43,13 @@ def _unpack_frame(raw):
     return header, outputs
 
 
-@pytest.fixture
-def running_remote_server(tmp_path, monkeypatch):
+# Long enough that a client which sends at once is never cut off on a busy
+# runner, short enough that the stalled-client tests stay quick.
+STALL_TIMEOUT_S = 1.0
+
+
+@contextlib.contextmanager
+def _serving(tmp_path, monkeypatch, **server_kwargs):
     installed_file = tmp_path / "installed.json"
     installed_file.write_text(
         json.dumps(
@@ -80,6 +89,7 @@ def running_remote_server(tmp_path, monkeypatch):
         token="secret-remote-token",
         max_request_bytes=2 * 1024 * 1024,
         installed_path=str(installed_file),
+        **server_kwargs,
     )
     thread = threading.Thread(
         target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True
@@ -95,6 +105,72 @@ def running_remote_server(tmp_path, monkeypatch):
         thread.join(timeout=5)
 
 
+@pytest.fixture
+def running_remote_server(tmp_path, monkeypatch):
+    with _serving(tmp_path, monkeypatch) as served:
+        yield served
+
+
+@pytest.fixture
+def impatient_remote_server(tmp_path, monkeypatch):
+    with _serving(tmp_path, monkeypatch, read_timeout_s=STALL_TIMEOUT_S) as served:
+        yield served
+
+
+def _read_until_closed(client):
+    chunks = []
+    while True:
+        piece = client.recv(65536)
+        if not piece:
+            return b"".join(chunks)
+        chunks.append(piece)
+
+
+def _send_and_read_until_closed(server, payload):
+    """Everything the worker sends before it closes the connection."""
+    address = ("127.0.0.1", server.server_address[1])
+    # The client's own timeout only bounds a failing run: a worker that never
+    # hangs up fails here instead of blocking the suite.
+    with socket.create_connection(address, timeout=10 * STALL_TIMEOUT_S) as client:
+        if payload:
+            client.sendall(payload)
+        return _read_until_closed(client)
+
+
+def _split_response(raw):
+    assert raw, "the worker closed the connection without answering"
+    head, _, body = raw.partition(b"\r\n\r\n")
+    return int(head.split(b" ", 2)[1]), body
+
+
+def _response_headers(raw):
+    head = raw.partition(b"\r\n\r\n")[0].decode("latin-1")
+    return dict(line.split(": ", 1) for line in head.split("\r\n")[1:])
+
+
+def _run_request_head(content_length, *, token="secret-remote-token"):
+    return (
+        b"POST /v1/run HTTP/1.1\r\nHost: worker\r\n"
+        + f"Authorization: Bearer {token}\r\n".encode()
+        + f"Content-Type: {remote_server.BINARY_FRAME_CONTENT_TYPE}\r\n".encode()
+        + f"Content-Length: {content_length}\r\n\r\n".encode()
+    )
+
+
+def _remove_bg_frame(input_bytes=b"abc123"):
+    return _pack_frame(
+        {
+            "script": "remove_bg",
+            "args": [
+                {"kind": "input", "slot": "in_0", "filename": "in.png"},
+                {"kind": "output", "slot": "out_0", "filename": "out.png"},
+            ],
+            "files": [{"slot": "in_0", "filename": "in.png", "size": len(input_bytes)}],
+        },
+        blobs=(input_bytes,),
+    )
+
+
 def _http_request(url, method="GET", body=None, headers=None):
     req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
@@ -102,6 +178,16 @@ def _http_request(url, method="GET", body=None, headers=None):
             return resp.status, dict(resp.headers.items()), resp.read()
     except urllib.error.HTTPError as err:
         return err.code, dict(err.headers.items()), err.read()
+
+
+RUN_HEADERS = {
+    "Authorization": "Bearer secret-remote-token",
+    "Content-Type": remote_server.BINARY_FRAME_CONTENT_TYPE,
+}
+
+
+def _post_run(base_url, frame):
+    return _http_request(f"{base_url}/v1/run", method="POST", body=frame, headers=RUN_HEADERS)
 
 
 def test_canonical_ai_scripts_matches_dispatcher_allowlist():
@@ -415,3 +501,185 @@ def test_run_cleans_up_temp_directory_when_handler_raises(running_remote_server,
     assert outputs == []
     assert len(created_temp_dirs) == 1
     assert not os.path.exists(created_temp_dirs[0])
+
+
+def test_the_read_timeout_is_on_by_default(running_remote_server):
+    server, _ = running_remote_server
+    assert server.read_timeout_s == remote_server.DEFAULT_READ_TIMEOUT_S
+    # Node's default agent drops an idle socket after 5 seconds, and the worker
+    # has to be the slower of the two.
+    assert remote_server.DEFAULT_READ_TIMEOUT_S > 5
+
+
+def test_hangs_up_on_a_client_that_never_sends_a_request(impatient_remote_server):
+    server, _ = impatient_remote_server
+    assert _send_and_read_until_closed(server, b"") == b""
+
+
+def test_hangs_up_on_a_client_that_stalls_inside_its_headers(impatient_remote_server):
+    server, _ = impatient_remote_server
+    half_a_request = b"GET /v1/capabilities HTTP/1.1\r\nHost: wor"
+    assert _send_and_read_until_closed(server, half_a_request) == b""
+
+
+def test_a_refused_request_does_not_wait_forever_for_its_body(impatient_remote_server):
+    # A refused request still has its body drained, and a client that promises
+    # one and never sends it must not hold the thread.
+    server, _ = impatient_remote_server
+    raw = _send_and_read_until_closed(server, _run_request_head(64, token="wrong-token"))
+    status, body = _split_response(raw)
+    assert status == 401
+    assert json.loads(body)["error"] == "unauthorized"
+
+
+def test_a_body_that_stalls_is_a_408(impatient_remote_server):
+    server, _ = impatient_remote_server
+    frame = _remove_bg_frame()
+    raw = _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame[:-3])
+    status, body = _split_response(raw)
+    assert status == 408
+    assert json.loads(body)["error"] == "request_timeout"
+    assert _response_headers(raw)["Connection"] == "close"
+
+
+def test_a_kept_alive_connection_is_timed_again_after_a_run(
+    impatient_remote_server, monkeypatch
+):
+    # The run turned the timeout off. A connection the client then leaves
+    # open and idle has to be closed all the same.
+    server, _ = impatient_remote_server
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+    frame = _remove_bg_frame()
+    raw = _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame)
+    status, body = _split_response(raw)
+    assert status == 200
+    assert _unpack_frame(body)[0]["exitCode"] == 0
+
+
+def test_the_read_timeout_is_off_by_the_time_a_result_is_sent(running_remote_server, monkeypatch):
+    # sendall() counts a timeout against the whole response, so one left armed
+    # would cut a large result off partway to a slow reader.
+    server, base_url = running_remote_server
+    assert server.read_timeout_s > 0
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+    timeouts_at_send = []
+    send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
+
+    def recording_send(handler, header_obj, blobs):
+        timeouts_at_send.append(handler.connection.gettimeout())
+        send_frame(handler, header_obj, blobs)
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send)
+
+    status, _, _ = _post_run(base_url, _remove_bg_frame())
+    assert status == 200
+    assert timeouts_at_send == [None]
+
+
+def test_run_answers_an_unforeseen_failure_with_a_500(running_remote_server, monkeypatch, capsys):
+    _, base_url = running_remote_server
+
+    def full_disk(_self, _dest_path, _size):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", full_disk)
+        status, _, raw = _post_run(base_url, _remove_bg_frame())
+    assert status == 500
+    body = json.loads(raw)
+    assert body["error"] == "run_internal"
+    assert "No space left on device" not in body["message"]
+    logged = capsys.readouterr().err.splitlines()
+    assert len(logged) == 1
+    assert "No space left on device" in logged[0]
+
+    # The worker is still there for the next request.
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+    status, _, _ = _post_run(base_url, _remove_bg_frame())
+    assert status == 200
+
+
+def test_a_failure_early_in_a_large_upload_still_reaches_the_client(
+    running_remote_server, monkeypatch
+):
+    # Closing a socket with megabytes of upload unread resets the connection
+    # before the client reads any status, so the worker reads the rest first.
+    server, _ = running_remote_server
+    monkeypatch.setattr(server, "max_request_bytes", 16 * 1024 * 1024)
+
+    def full_disk(_self, _dest_path, _size):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    try:
+        with monkeypatch.context() as patched:
+            patched.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", full_disk)
+            connection.request(
+                "POST",
+                "/v1/run",
+                body=_remove_bg_frame(b"x" * (6 * 1024 * 1024)),
+                headers=RUN_HEADERS,
+            )
+            response = connection.getresponse()
+            assert response.status == 500
+            assert json.loads(response.read())["error"] == "run_internal"
+        # Read to its end, the upload leaves the connection ready for the next request.
+        kept = connection.sock
+        assert kept is not None
+        connection.request("GET", "/livez")
+        assert connection.getresponse().status == 200
+        assert connection.sock is kept
+    finally:
+        connection.close()
+
+
+def test_a_client_that_leaves_mid_response_is_not_an_internal_error(
+    running_remote_server, monkeypatch, capsys
+):
+    server, _ = running_remote_server
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+
+    def client_left(_self, _header_obj, _blobs):
+        raise BrokenPipeError(errno.EPIPE, "Broken pipe")
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", client_left)
+
+    frame = _remove_bg_frame()
+    assert _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame) == b""
+    assert capsys.readouterr().err == ""
+
+
+def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
+    running_remote_server, monkeypatch, capsys
+):
+    server, _ = running_remote_server
+
+    def client_reset(_self, _dest_path, _size):
+        raise ConnectionResetError(errno.ECONNRESET, "Connection reset by peer")
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", client_reset)
+
+    frame = _remove_bg_frame()
+    assert _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame) == b""
+    assert capsys.readouterr().err == ""
+
+
+def test_a_failure_after_the_response_started_is_not_answered_twice(
+    running_remote_server, monkeypatch
+):
+    server, _ = running_remote_server
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+    send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
+
+    def send_then_fail(handler, header_obj, blobs):
+        send_frame(handler, header_obj, blobs)
+        raise RuntimeError("failed after the frame went out")
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", send_then_fail)
+    # socketserver prints the traceback of what the handler re-raises.
+    monkeypatch.setattr(server, "handle_error", lambda _request, _address: None)
+
+    frame = _remove_bg_frame()
+    raw = _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame)
+    assert raw.count(b"HTTP/1.1 ") == 1
+    assert b"run_internal" not in raw
