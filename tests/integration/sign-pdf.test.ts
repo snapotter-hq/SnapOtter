@@ -258,4 +258,114 @@ describe("sign-pdf", () => {
     },
     60_000,
   );
+
+  // #6460: `sig` in a placement is the number in an image's field name. The
+  // worker receives the images by position, so numbering that does not start at
+  // 0 or has gaps used to stamp a different image, or fail as out of range.
+  function solidPng(background: string): Promise<Buffer> {
+    return sharp({ create: { width: 40, height: 40, channels: 3, background } })
+      .png()
+      .toBuffer();
+  }
+
+  async function signBlankPage(
+    sigs: Array<{ field: string; content: Buffer }>,
+    placements: Array<{ sig: number; x: number; y: number }>,
+  ): Promise<Buffer> {
+    const res = await postFields([
+      {
+        name: "file",
+        filename: "in.pdf",
+        contentType: "application/pdf",
+        content: buildPdf([{ words: [] }]),
+      },
+      ...sigs.map((s) => ({
+        name: s.field,
+        filename: `${s.field}.png`,
+        contentType: "image/png",
+        content: s.content,
+      })),
+      {
+        name: "placements",
+        content: JSON.stringify(placements.map((p) => ({ page: 0, w: 0.2, h: 0.1, ...p }))),
+      },
+    ]);
+    expect(res.statusCode, res.body).toBe(200);
+    const dl = await testApp.app.inject({ method: "GET", url: JSON.parse(res.body).downloadUrl });
+    return dl.rawPayload;
+  }
+
+  function expectInkAt(pdf: Buffer, color: "red" | "blue", x: number, y: number) {
+    const { box, width, height } = inkBox(pdf, 0, color);
+    expect(box, `${color} ink`).not.toBeNull();
+    const [x0, y0, x1, y1] = box as [number, number, number, number];
+    expect(Math.abs(x0 - x * width)).toBeLessThanOrEqual(3);
+    expect(Math.abs(y0 - y * height)).toBeLessThanOrEqual(3);
+    expect(Math.abs(x1 - (x + 0.2) * width)).toBeLessThanOrEqual(3);
+    expect(Math.abs(y1 - (y + 0.1) * height)).toBeLessThanOrEqual(3);
+  }
+
+  it.skipIf(!hasFitz)(
+    "stamps a lone signature sent as sig1",
+    async () => {
+      const pdf = await signBlankPage(
+        [{ field: "sig1", content: await solidPng("#ff0000") }],
+        [{ sig: 1, x: 0.1, y: 0.2 }],
+      );
+      expectInkAt(pdf, "red", 0.1, 0.2);
+    },
+    60_000,
+  );
+
+  it.skipIf(!hasFitz)(
+    "stamps the image named by a 1-based placement, not its neighbour",
+    async () => {
+      const pdf = await signBlankPage(
+        [
+          { field: "sig1", content: await solidPng("#ff0000") },
+          { field: "sig2", content: await solidPng("#0000ff") },
+        ],
+        [{ sig: 1, x: 0.1, y: 0.2 }],
+      );
+      expectInkAt(pdf, "red", 0.1, 0.2);
+      expect(inkBox(pdf, 0, "blue").box).toBeNull();
+    },
+    60_000,
+  );
+
+  it.skipIf(!hasFitz)(
+    "stamps sparse signature fields sent out of order",
+    async () => {
+      const pdf = await signBlankPage(
+        [
+          { field: "sig5", content: await solidPng("#0000ff") },
+          { field: "sig2", content: await solidPng("#ff0000") },
+        ],
+        [
+          { sig: 5, x: 0.1, y: 0.2 },
+          { sig: 2, x: 0.6, y: 0.7 },
+        ],
+      );
+      expectInkAt(pdf, "blue", 0.1, 0.2);
+      expectInkAt(pdf, "red", 0.6, 0.7);
+    },
+    60_000,
+  );
+
+  it("rejects a placement whose number falls in a gap between sparse fields", async () => {
+    const res = await postFields([
+      { name: "file", filename: "in.pdf", contentType: "application/pdf", content: PDF },
+      { name: "sig2", filename: "sig2.png", contentType: "image/png", content: SIG },
+      { name: "sig5", filename: "sig5.png", contentType: "image/png", content: SIG },
+      {
+        name: "placements",
+        content: JSON.stringify([{ sig: 3, page: 0, x: 0, y: 0, w: 0.25, h: 0.1 }]),
+      },
+    ]);
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({
+      error: "Missing signature image for placement (sig 3)",
+    });
+  });
 });
