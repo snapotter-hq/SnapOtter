@@ -1,5 +1,5 @@
 import { logger } from "../lib/logger.js";
-import type { Pool } from "./types.js";
+import type { Pool, SCHEDULED_RUNS_QUEUE } from "./types.js";
 
 /**
  * How long one pool's "Worker error" lines hold back repeats of themselves.
@@ -22,7 +22,7 @@ const MAX_DISTINCT_PER_WINDOW = 10;
  * reports the count, so the log shows when a flood ended.
  */
 export function createWorkerErrorLogger(
-  pool: Pool,
+  pool: Pool | typeof SCHEDULED_RUNS_QUEUE,
   windowMs = WORKER_ERROR_LOG_WINDOW_MS,
 ): (err: Error) => void {
   let window: ReturnType<typeof setTimeout> | undefined;

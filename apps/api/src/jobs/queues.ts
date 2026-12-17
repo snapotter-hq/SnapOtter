@@ -8,7 +8,14 @@ import { Queue } from "bullmq";
 import type Redis from "ioredis";
 import { logger } from "../lib/logger.js";
 import { createRedisConnection } from "./connection.js";
-import { POOLS, type Pool, queueName, type ToolJobData, type ToolJobResult } from "./types.js";
+import {
+  POOLS,
+  type Pool,
+  queueName,
+  scheduledRunsQueueName,
+  type ToolJobData,
+  type ToolJobResult,
+} from "./types.js";
 
 const queues = new Map<Pool, Queue<ToolJobData, ToolJobResult>>();
 let queueConnection: Redis | null = null;
@@ -43,10 +50,36 @@ export function getQueue(pool: Pool): Queue<ToolJobData, ToolJobResult> {
   return q;
 }
 
+let scheduledRunsQueue: Queue | null = null;
+
+/** Get (or lazily create) the queue that carries scheduled pipeline runs. */
+export function getScheduledRunsQueue(): Queue {
+  if (!scheduledRunsQueue) {
+    scheduledRunsQueue = new Queue(scheduledRunsQueueName(), {
+      connection: getQueueConnection(),
+      // The runner records its own outcome on the schedule row, so a retry
+      // would only re-scan the folder.
+      defaultJobOptions: {
+        attempts: 1,
+        removeOnComplete: { age: 3600, count: 1000 },
+        removeOnFail: { age: 24 * 3600, count: 1000 },
+      },
+    });
+    scheduledRunsQueue.on("error", (err) => {
+      logger.error({ err }, `[queue] ${scheduledRunsQueueName()} error`);
+    });
+  }
+  return scheduledRunsQueue;
+}
+
 /** Close all queue connections. */
 export async function closeQueues(): Promise<void> {
-  const entries = [...queues.values()];
+  const entries: Queue[] = [...queues.values()];
   queues.clear();
+  if (scheduledRunsQueue) {
+    entries.push(scheduledRunsQueue);
+    scheduledRunsQueue = null;
+  }
   await Promise.all(entries.map((q) => q.close()));
   if (queueConnection) {
     const conn = queueConnection;
