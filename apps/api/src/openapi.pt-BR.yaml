@@ -1770,6 +1770,113 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Gerador de mockups
+      description: |
+        Posiciona um design sobre um modelo de produto com distorção de perspectiva. Os
+        modelos integrados (celulares, tablets, notebooks, um monitor, pôsteres, uma
+        caneca, uma camiseta) aceitam uma imagem de design. Com `template: "custom"`, envie
+        duas imagens, primeiro o design e depois sua própria imagem de modelo, e informe
+        os quatro cantos da área de impressão. Retorna a imagem composta, o tamanho de
+        saída e a posição final dos cantos do design.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: A imagem do design, mais uma imagem de modelo como segundo arquivo no modo custom
+                settings:
+                  type: string
+                  description: |
+                    String JSON com opções:
+                    - `template` (string, padrão "iphone") - Um id de modelo integrado (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) ou "custom"
+                    - `customCorners` (array de 4 objetos `{x, y}`, cada valor de 0 a 1) - Cantos da área de impressão como frações da imagem do modelo, no sentido horário a partir do canto superior esquerdo. Somente no modo custom
+                    - `fit` (string, padrão "cover") - Como o design preenche a área de impressão: cover, contain ou stretch
+                    - `backgroundType` (string, padrão "transparent") - Um de: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, padrão "#f3f4f6") - Cor hexadecimal para o fundo sólido
+                    - `gradientStops` (array) - Duas ou mais paradas `{color, position}` para fundos em gradiente
+                    - `gradientAngle` (number 0-360, padrão 135) - Ângulo do gradiente linear
+                    - `padding` (integer 0-256, padrão 0) - Espaço ao redor do mockup em pixels
+                    - `shadowPreset` (string, padrão "none") - Um de: none, subtle, medium, dramatic
+                    - `outputFormat` (string, padrão "png") - Um de: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Imagem do mockup com tamanho de saída e posições dos cantos do design
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Posição em pixels de saída dos cantos do design: superior esquerdo, superior direito, inferior direito, inferior esquerdo'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Entrada inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autenticação necessária
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34725,6 +34832,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 8eade1c32211
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: d693ef4b55bc
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: e0a5c4869e6f
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38966,6 +39081,30 @@ x-i18n:
       provenance: machine
       outputHash: 9b7b2f558bde
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6e87ce8a1e5f
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 944392e40da0
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: d6c45fecafc1
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 3636029ddce1
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 2117f695d923
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 9b7b2f558bde
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6e87ce8a1e5f

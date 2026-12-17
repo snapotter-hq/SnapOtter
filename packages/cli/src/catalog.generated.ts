@@ -452,6 +452,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "mockup-generator",
+    name: "Mockup Generator",
+    section: "image",
+    modality: "image",
+    executionHint: "fast",
+  },
+  {
     id: "circle-crop",
     name: "Circle Crop",
     section: "image",

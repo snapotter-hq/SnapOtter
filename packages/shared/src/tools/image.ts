@@ -834,6 +834,27 @@ export const IMAGE_TOOLS: Tool[] = [
     executionHint: "fast",
   },
   {
+    id: "mockup-generator",
+    name: "Mockup Generator",
+    description:
+      "Place a design onto a phone, laptop, poster, mug, or t-shirt template with realistic perspective",
+    category: "layout",
+    icon: "Frame",
+    route: "/mockup-generator",
+    modality: "image",
+    acceptedInputs: IMAGE_INPUTS,
+    executionHint: "fast",
+    keywords: [
+      "mockup",
+      "device mockup",
+      "product mockup",
+      "t-shirt",
+      "mug",
+      "poster",
+      "perspective",
+    ],
+  },
+  {
     id: "circle-crop",
     name: "Circle Crop",
     description: "Crop image to a centered circle with transparent corners",

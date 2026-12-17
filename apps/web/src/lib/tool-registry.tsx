@@ -1040,6 +1040,11 @@ const PixelateSettings = lazy(() =>
     default: m.PixelateSettings,
   })),
 );
+const MockupGeneratorSettings = lazy(() =>
+  import("@/components/tools/mockup-generator-settings").then((m) => ({
+    default: m.MockupGeneratorSettings,
+  })),
+);
 const SpriteSheetSettings = lazy(() =>
   import("@/components/tools/sprite-sheet-settings").then((m) => ({
     default: m.SpriteSheetSettings,
@@ -1150,6 +1155,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["image-pad", { livePreview: true, Settings: ImagePadSettings }],
   ["pixelate", { livePreview: true, Settings: PixelateSettings }],
   ["sprite-sheet", { Settings: SpriteSheetSettings }],
+  ["mockup-generator", { Settings: MockupGeneratorSettings }],
   ["vignette", { livePreview: true, Settings: VignetteSettings }],
 
   // Image utilities (wave 5a)

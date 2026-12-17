@@ -1,9 +1,10 @@
 ---
 description: "SnapOtter को Docker के साथ एक ही कमांड में इंस्टॉल करें, साइन इन करें और अपना पहला tool खोलें। इसमें GPU acceleration, छोटी मशीनें, Docker Compose और source से build शामिल हैं।"
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 45341d096bc7
+i18n_source_hash: 0b8bf693152d
+i18n_provenance: human
+i18n_output_hash: 2df1a9777d7f
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # शुरू करें {#getting-started}
@@ -143,7 +144,7 @@ pnpm dev
 
 | Modality | संख्या | उदाहरण Tools |
 |----------|-------|---------------|
-| **Image** | 120 | फ़ोटो निकालें, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, एनोटेट करें |
+| **Image** | 121 | फ़ोटो निकालें, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, एनोटेट करें |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF और दस्तावेज़** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |

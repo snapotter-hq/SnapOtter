@@ -1766,6 +1766,112 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: ตัวสร้างม็อกอัป
+      description: |
+        วางดีไซน์ลงบนเทมเพลตผลิตภัณฑ์ด้วยการบิดมุมมอง เทมเพลตในตัว
+        (โทรศัพท์ แท็บเล็ต แล็ปท็อป จอมอนิเตอร์ โปสเตอร์ แก้วมัค เสื้อยืด)
+        รับภาพดีไซน์หนึ่งภาพ เมื่อใช้ `template: "custom"` ให้ส่งสองภาพ โดยดีไซน์มาก่อน
+        แล้วตามด้วยภาพเทมเพลตของคุณเอง พร้อมระบุมุมทั้งสี่ของพื้นที่พิมพ์
+        ส่งคืนภาพที่ประกอบแล้ว ขนาดเอาต์พุต และตำแหน่งมุมของดีไซน์
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: ภาพดีไซน์ และภาพเทมเพลตเป็นไฟล์ที่สองในโหมด custom
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `template` (string, ค่าเริ่มต้น "iphone") - id ของเทมเพลตในตัว (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) หรือ "custom"
+                    - `customCorners` (อาร์เรย์ของอ็อบเจ็กต์ `{x, y}` 4 รายการ แต่ละค่า 0-1) - มุมของพื้นที่พิมพ์เป็นสัดส่วนของภาพเทมเพลต ตามเข็มนาฬิกาจากมุมซ้ายบน ใช้ได้เฉพาะโหมด custom
+                    - `fit` (string, ค่าเริ่มต้น "cover") - วิธีที่ดีไซน์เติมพื้นที่พิมพ์: cover, contain หรือ stretch
+                    - `backgroundType` (string, ค่าเริ่มต้น "transparent") - หนึ่งใน: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, ค่าเริ่มต้น "#f3f4f6") - สีฐานสิบหกสำหรับพื้นหลังสีทึบ
+                    - `gradientStops` (array) - จุดหยุด `{color, position}` ตั้งแต่สองจุดขึ้นไปสำหรับพื้นหลังแบบไล่ระดับสี
+                    - `gradientAngle` (number 0-360, ค่าเริ่มต้น 135) - มุมของการไล่ระดับสีแบบเส้นตรง
+                    - `padding` (integer 0-256, ค่าเริ่มต้น 0) - ระยะห่างรอบม็อกอัปเป็นพิกเซล
+                    - `shadowPreset` (string, ค่าเริ่มต้น "none") - หนึ่งใน: none, subtle, medium, dramatic
+                    - `outputFormat` (string, ค่าเริ่มต้น "png") - หนึ่งใน: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: ภาพม็อกอัปพร้อมขนาดเอาต์พุตและตำแหน่งมุมของดีไซน์
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'ตำแหน่งพิกเซลเอาต์พุตของมุมดีไซน์: ซ้ายบน ขวาบน ขวาล่าง ซ้ายล่าง'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: ข้อมูลนำเข้าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34654,6 +34760,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: ae81d0af9bf3
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: e8b089a508b5
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: b55ef1b242f0
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38895,6 +39009,30 @@ x-i18n:
       provenance: machine
       outputHash: 5b68926d4897
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: c3f28a3e76be
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 1d045c7a081e
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 151fe47ba56a
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 832b02bb45f0
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: e71c2360cabd
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: bcf955e0b1c9

@@ -201,6 +201,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   stitch: "edit",
   split: "edit",
   "sprite-sheet": "edit",
+  "mockup-generator": "edit",
   "gif-tools": "edit",
   "edit-metadata": "edit",
   "image-dpi": "edit",

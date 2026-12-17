@@ -80,6 +80,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   histogram: "no-comparison",
   "lqip-placeholder": "no-comparison",
   "sprite-sheet": "no-comparison",
+  "mockup-generator": "no-comparison",
 
   // Format & conversion
   "svg-to-raster": "before-after",
@@ -283,6 +284,7 @@ const multiFileTools = new Set<string>([
   "embed-subtitles",
   "images-to-video",
   "sprite-sheet",
+  "mockup-generator",
   "image-to-pdf",
 ]);
 for (const preset of CONVERSION_PRESETS) {

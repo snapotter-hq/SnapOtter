@@ -1766,6 +1766,109 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: モックアップジェネレーター
+      description: |
+        パースペクティブ変形でデザインを製品テンプレートに配置します。組み込み
+        テンプレート(スマートフォン、タブレット、ノートパソコン、モニター、ポスター、マグカップ、Tシャツ)は、デザイン画像を 1 枚受け取ります。`template: "custom"` では画像を 2 枚送信します。最初にデザイン、2 枚目に独自のテンプレート画像を送り、印刷領域の 4 つの角を指定します。合成した画像に加えて、出力サイズとデザインの角が配置された位置を返します。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: デザイン画像。custom モードでは 2 番目のファイルとしてテンプレート画像も送信します
+                settings:
+                  type: string
+                  description: |
+                    オプションを含む JSON 文字列:
+                    - `template` (string、デフォルト "iphone") - 組み込みテンプレート id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) または "custom"
+                    - `customCorners` (`{x, y}` オブジェクト 4 個の array、各 0-1) - テンプレート画像に対する比率で表した印刷領域の角。左上から時計回り。custom モードのみ
+                    - `fit` (string、デフォルト "cover") - デザインが印刷領域を埋める方法: cover、contain、stretch
+                    - `backgroundType` (string、デフォルト "transparent") - 次のいずれか: transparent、solid、linear-gradient、radial-gradient
+                    - `backgroundColor` (string、デフォルト "#f3f4f6") - 単色背景の 16 進カラー
+                    - `gradientStops` (array) - グラデーション背景用の `{color, position}` ストップ (2 つ以上)
+                    - `gradientAngle` (数値 0-360、デフォルト 135) - 線形グラデーションの角度
+                    - `padding` (integer 0-256、デフォルト 0) - モックアップの周囲の余白 (ピクセル)
+                    - `shadowPreset` (string、デフォルト "none") - 次のいずれか: none、subtle、medium、dramatic
+                    - `outputFormat` (string、デフォルト "png") - 次のいずれか: png、jpeg、webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: 出力サイズとデザインの角の位置を含むモックアップ画像
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: '出力上のデザインの角のピクセル位置: 左上、右上、右下、左下'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34656,6 +34759,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 80ecfb56c6dd
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: d039bdf7970d
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: d35231552b7e
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38897,6 +39008,30 @@ x-i18n:
       provenance: machine
       outputHash: 80d946358d20
     ptr:/paths/~1api~1v1~1tools~1image~1beautify/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: b9cee52e6c96
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 85eda6412f2b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: a0d63c421828
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 72bb89607176
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 687cdf386c50

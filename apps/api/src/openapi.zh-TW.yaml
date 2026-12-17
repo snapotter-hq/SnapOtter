@@ -1766,6 +1766,108 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: 樣機產生器
+      description: |
+        透過透視變形將設計圖放置到產品範本上。內建範本（手機、平板、筆記型電腦、顯示器、海報、馬克杯、T 恤）接受一張設計圖。使用 `template: "custom"` 時，請傳送兩張圖片，先是設計圖，再是您自己的範本圖片，並提供列印區域的四個角。傳回合成後的圖片、輸出尺寸以及設計圖各角的落點。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: 設計圖；在自訂模式下，第二個檔案為範本圖片
+                settings:
+                  type: string
+                  description: |
+                    包含選項的 JSON 字串：
+                    - `template` （string，預設 "iphone"）- 內建範本 id（iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt）或 "custom"
+                    - `customCorners` （由 4 個 `{x, y}` 物件組成的 array，每個值為 0-1）- 列印區域的角點，以範本圖片的比例表示，從左上角起依順時針排列。僅限自訂模式
+                    - `fit` （string，預設 "cover"）- 設計圖如何填滿列印區域：cover、contain 或 stretch
+                    - `backgroundType` （string，預設 "transparent"）- 可選值：transparent、solid、linear-gradient、radial-gradient
+                    - `backgroundColor` （string，預設 "#f3f4f6"）- 純色背景的十六進位顏色
+                    - `gradientStops` （array）- 漸層背景的兩個或更多 `{color, position}` 色標
+                    - `gradientAngle` （number 0-360，預設 135）- 線性漸層的角度
+                    - `padding` （integer 0-256，預設 0）- 樣機四周的間距，單位為像素
+                    - `shadowPreset` （string，預設 "none"）- 可選值：none、subtle、medium、dramatic
+                    - `outputFormat` （string，預設 "png"）- 可選值：png、jpeg、webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: 樣機圖片，含輸出尺寸和設計圖各角的位置
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 設計圖各角在輸出中的像素位置：左上、右上、右下、左下
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身分驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/adjust-colors:
     post:
       operationId: adjustColors
@@ -34637,6 +34739,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: bc6681d4a4a9
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 7f233996d7b0
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 1ae353a52023
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -38881,6 +38991,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 754f8246e70d
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 37f781d9f2e3
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 9adabaffdf85
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 2795cf9a3188
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 93c121c94500
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
