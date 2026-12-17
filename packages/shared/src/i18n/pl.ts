@@ -7174,6 +7174,8 @@ export const pl: TranslationKeys = {
       MFA_EXPIRED: "Weryfikacja wygasła. Zacznij od nowa.",
       ENGINE_UNAVAILABLE:
         "Ten silnik przetwarzania jest teraz niedostępny. Spróbuj ponownie za chwilę lub wybierz inne narzędzie.",
+      "ai-remote-ocr-busy":
+        "Kolejka Accurate OCR zdalnego workera AI jest pełna. Spróbuj ponownie za chwilę lub zwiększ AI_REMOTE_MAX_OCR_QUEUE na workerze.",
       "ai-remote-ocr-input-too-large":
         "Dane wejściowe Accurate OCR przekroczyły limit pikseli zdalnego workera AI. Zwiększ MAX_OCR_INPUT_PIXELS na workerze.",
       "ai-remote-ocr-too-many-pages":

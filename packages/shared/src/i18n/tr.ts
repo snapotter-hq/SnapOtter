@@ -7111,6 +7111,8 @@ export const tr: TranslationKeys = {
       MFA_EXPIRED: "Doğrulamanızın süresi doldu. Baştan başlayın.",
       ENGINE_UNAVAILABLE:
         "Bu işleme motoru şu anda kullanılamıyor. Birazdan tekrar deneyin veya başka bir araç seçin.",
+      "ai-remote-ocr-busy":
+        "Uzak AI worker'ının Accurate OCR kuyruğu dolu. Biraz sonra yeniden deneyin veya worker üzerinde AI_REMOTE_MAX_OCR_QUEUE değerini artırın.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR girdisi uzak AI worker'ının piksel sınırını aştı. Worker üzerinde MAX_OCR_INPUT_PIXELS değerini artırın.",
       "ai-remote-ocr-too-many-pages":

@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: c06c81027b5b
+i18n_output_hash: e79eaf1c7eea
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Définissez ces variables sur le worker :
 | `AI_REMOTE_PORT` | `13590` | Port sur lequel le worker écoute. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Adresse sur laquelle le worker écoute dans le conteneur. Définissez `127.0.0.1` pour n'accepter que les connexions de la même machine, ce qui lève aussi l'obligation du jeton. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Taille maximale, en octets, d'une requête acceptée par le worker, fichiers d'entrée compris. Les requêtes plus grandes reçoivent une erreur 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Nombre de requêtes Accurate OCR autorisées à attendre derrière celle en cours sur le worker. Au-delà, le worker répond `503` avant de stocker l'envoi et le serveur bascule sur son propre runtime quand `AI_REMOTE_FALLBACK` l'autorise. Mettez 0 pour ne pas limiter la file. |
 | `AI_PRELOAD_BUNDLES` | (vide) | Installe ces bundles de fonctionnalités IA sur le worker avant qu'il n'accepte des requêtes, sans base de données ni connexion administrateur. Indiquez `all` ou une liste d'identifiants séparés par des virgules, tirés du [tableau des bundles](/fr/api/ai#feature-bundles). Les bundles déjà installés sont ignorés. Le worker ignore `ocr`, car le runtime OCR précis a son propre programme d'installation, que ce réglage ne lance pas. |
 
 Pour démarrer un worker sur une machine équipée d'un GPU NVIDIA, téléchargez `docker/docker-compose-ai-worker.yml` depuis la version que vous utilisez, placez `AI_REMOTE_TOKEN` et `AI_PRELOAD_BUNDLES` dans un fichier `.env` à côté, puis démarrez-le avec `docker compose -f docker-compose-ai-worker.yml up -d`. Définissez ensuite `AI_REMOTE_URL` et le même `AI_REMOTE_TOKEN` sur votre serveur SnapOtter et redémarrez-le. Le worker répond à `GET /livez` sans jeton, ce qu'utilise son contrôle de santé.

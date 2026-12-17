@@ -6657,6 +6657,8 @@ export const zhTW: TranslationKeys = {
       USER_DISABLED: "此帳號已停用。請伺服器管理員重新啟用該帳號。",
       MFA_EXPIRED: "你的驗證已過期。請重新開始。",
       ENGINE_UNAVAILABLE: "此處理引擎目前無法使用。請稍後重試，或改用其他工具。",
+      "ai-remote-ocr-busy":
+        "遠端 AI 工作程序的 Accurate OCR 佇列已滿。請稍後重試，或提高工作程序上的 AI_REMOTE_MAX_OCR_QUEUE。",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR 輸入超過了遠端 AI 工作程序的像素上限。請提高工作程序上的 MAX_OCR_INPUT_PIXELS。",
       "ai-remote-ocr-too-many-pages":

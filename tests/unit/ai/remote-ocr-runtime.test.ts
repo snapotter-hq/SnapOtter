@@ -17,6 +17,7 @@ import { APP_VERSION, en } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  getRemoteAiCapabilities,
   getRemoteOcrRuntime,
   refreshRemoteAiCapabilities,
   resetRemoteAiStateForTests,
@@ -539,6 +540,91 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       await expect(
         runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
       ).rejects.toMatchObject({ code: "ai-remote-http-413", statusCode: 413 });
+    });
+
+    it("reports ocr_busy without marking the worker unreachable", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        status: 503,
+        json: { error: "ocr_busy", message: "worker detail that may not be constant" },
+      }));
+      const input = await writePng("scan.png");
+
+      const failure = await runOcrRuntime(
+        "ocr",
+        [input.path, JSON.stringify({ quality: "best" })],
+        { aiDataDir },
+      ).catch((err: unknown) => err);
+
+      expect(failure).toMatchObject({ code: "ai-remote-ocr-busy", statusCode: 503 });
+      expect((failure as Error).message).toContain("AI_REMOTE_MAX_OCR_QUEUE");
+      expect((failure as Error).message).not.toContain("worker detail that may not be constant");
+      expect(en.errors.codes["ai-remote-ocr-busy"]).toBe((failure as Error).message);
+      expect(getRemoteAiCapabilities()?.reachable).toBe(true);
+    });
+
+    it("keeps an unrecognised worker 503 as the worker being unreachable", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        status: 503,
+        json: { error: "something_else", message: "proxy refusal" },
+      }));
+      const input = await writePng("scan.png");
+
+      await expect(
+        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+      ).rejects.toMatchObject({ code: "ai-remote-unreachable", statusCode: 503 });
+      expect(getRemoteAiCapabilities()?.reachable).toBe(false);
+    });
+
+    it("handles an early ocr_busy answer while a large frame is still uploading", async () => {
+      const runtime = {
+        generation: "gen-busy",
+        artifactVersion: "1.0.0",
+        target: TARGET,
+        providers: ["CPUExecutionProvider"],
+        models: { "pp-ocrv5-server-det": "a".repeat(64) },
+      };
+      let posts = 0;
+      const url = await listen((req, res) => {
+        if (req.url === "/v1/capabilities") {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              protocolVersion: 1,
+              profile: "ai",
+              bundles: {},
+              installedBundles: [],
+              gpu: false,
+              ocrRuntime: ocrRuntimeBlock({
+                generation: runtime.generation,
+                artifactVersion: runtime.artifactVersion,
+                providers: runtime.providers,
+                models: Object.keys(runtime.models),
+              }),
+            }),
+          );
+          return;
+        }
+        if (req.url === "/v1/ocr" && req.method === "POST") {
+          posts += 1;
+          req.on("error", () => {});
+          res.writeHead(503, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: "ocr_busy", message: "queue full" }));
+          req.resume();
+          return;
+        }
+        res.writeHead(404).end();
+      });
+      vi.stubEnv("AI_REMOTE_URL", url);
+      const inputPath = join(tempDir, "large-input.bin");
+      writeFileSync(inputPath, Buffer.alloc(6 * 1024 * 1024, 0x61));
+
+      const failure = await runOcrRuntime("ocr", [inputPath, JSON.stringify({ quality: "best" })], {
+        aiDataDir,
+      }).catch((err: unknown) => err);
+
+      expect(failure).toMatchObject({ code: "ai-remote-ocr-busy", statusCode: 503 });
+      expect(posts).toBe(1);
+      expect(getRemoteAiCapabilities()?.reachable).toBe(true);
     });
 
     it.each([

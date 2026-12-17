@@ -7067,6 +7067,8 @@ export const vi: TranslationKeys = {
       MFA_EXPIRED: "Phiên xác minh của bạn đã hết hạn. Hãy bắt đầu lại.",
       ENGINE_UNAVAILABLE:
         "Bộ xử lý này hiện không khả dụng. Hãy thử lại sau giây lát hoặc chọn công cụ khác.",
+      "ai-remote-ocr-busy":
+        "Hàng đợi Accurate OCR của worker AI từ xa đã đầy. Hãy thử lại sau giây lát hoặc tăng AI_REMOTE_MAX_OCR_QUEUE trên worker.",
       "ai-remote-ocr-input-too-large":
         "Đầu vào Accurate OCR đã vượt quá giới hạn pixel của worker AI từ xa. Hãy tăng MAX_OCR_INPUT_PIXELS trên worker.",
       "ai-remote-ocr-too-many-pages":

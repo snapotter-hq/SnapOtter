@@ -7107,6 +7107,8 @@ export const ar: TranslationKeys = {
       MFA_EXPIRED: "انتهت صلاحية التحقق. ابدأ من جديد.",
       ENGINE_UNAVAILABLE:
         "محرك المعالجة هذا غير متاح حاليًا. أعد المحاولة بعد قليل، أو اختر أداة أخرى.",
+      "ai-remote-ocr-busy":
+        "قائمة انتظار Accurate OCR في عامل الذكاء الاصطناعي البعيد ممتلئة. أعد المحاولة بعد قليل أو ارفع AI_REMOTE_MAX_OCR_QUEUE على العامل.",
       "ai-remote-ocr-input-too-large":
         "تجاوز إدخال OCR Accurate حد البكسل لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_INPUT_PIXELS على العامل.",
       "ai-remote-ocr-too-many-pages":

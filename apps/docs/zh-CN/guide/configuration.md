@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: 5d85f4534338
+i18n_output_hash: 85396820224e
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ i18n_hash_version: 2
 | `AI_REMOTE_PORT` | `13590` | 工作节点监听的端口。 |
 | `AI_REMOTE_HOST` | `0.0.0.0` | 工作节点在容器内监听的地址。设为 `127.0.0.1` 时只接受同一台机器的连接，此时也不再要求令牌。 |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 工作节点接受的最大请求大小（字节），包括输入文件。更大的请求会收到 413 错误。 |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | 允许在 worker 上正在运行的请求之后等待的 Accurate OCR 请求数。超过此数时，worker 会在暂存上传前返回 `503`，并且当 `AI_REMOTE_FALLBACK` 允许时，服务器会回退到自己的运行时。设为 0 表示不限制队列。 |
 | `AI_PRELOAD_BUNDLES` | (空) | 在工作节点开始接受请求之前安装这些 AI 功能包，无需数据库或管理员登录。设为 `all`，或从[功能包表](/zh-CN/api/ai#feature-bundles)中选取 ID，以逗号分隔。已安装的功能包会被跳过。工作节点会跳过 `ocr`，因为高精度 OCR 运行时有自己的安装程序，此设置不会运行它。 |
 
 要在带 NVIDIA GPU 的机器上启动工作节点，请从你所运行的版本中下载 `docker/docker-compose-ai-worker.yml`，在它旁边的 `.env` 文件中写入 `AI_REMOTE_TOKEN` 和 `AI_PRELOAD_BUNDLES`，然后用 `docker compose -f docker-compose-ai-worker.yml up -d` 启动。接着在 SnapOtter 服务器上设置 `AI_REMOTE_URL` 和相同的 `AI_REMOTE_TOKEN`，并重启服务器。工作节点无需令牌即可响应 `GET /livez`，其健康检查就使用这个接口。

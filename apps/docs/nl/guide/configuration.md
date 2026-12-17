@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: c3e94939ffa4
+i18n_output_hash: 23c0dd67b91d
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Stel deze in op de worker:
 | `AI_REMOTE_PORT` | `13590` | Poort waarop de worker luistert. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Adres waarop de worker binnen de container luistert. Zet op `127.0.0.1` om alleen verbindingen van dezelfde machine te accepteren; dan vervalt ook de tokenplicht. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Grootste verzoek in bytes dat de worker accepteert, invoerbestanden inbegrepen. Grotere verzoeken krijgen een 413-fout. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Accurate OCR-verzoeken die mogen wachten achter het lopende verzoek op de worker. Daarboven antwoordt de worker met `503` voordat de upload wordt gestaged en valt de server terug op zijn eigen runtime als `AI_REMOTE_FALLBACK` dat toestaat. Stel in op 0 voor geen wachtrijlimiet. |
 | `AI_PRELOAD_BUNDLES` | (leeg) | Installeert deze AI-featurebundles op de worker voordat hij verzoeken accepteert, zonder database of beheerdersaanmelding. Stel `all` in, of een door komma's gescheiden lijst met id's uit de [bundletabel](/nl/api/ai#feature-bundles). Bundles die al zijn geïnstalleerd, worden overgeslagen. De worker slaat `ocr` over, omdat de nauwkeurige OCR-runtime een eigen installatieprogramma heeft dat deze instelling niet uitvoert. |
 
 Om een worker te starten op een machine met een NVIDIA-GPU, download je `docker/docker-compose-ai-worker.yml` uit de release die je draait, zet je `AI_REMOTE_TOKEN` en `AI_PRELOAD_BUNDLES` in een `.env`-bestand ernaast en start je hem met `docker compose -f docker-compose-ai-worker.yml up -d`. Stel daarna `AI_REMOTE_URL` en dezelfde `AI_REMOTE_TOKEN` in op je SnapOtter-server en herstart die. De worker beantwoordt `GET /livez` zonder token; daar gebruikt zijn healthcheck het voor.

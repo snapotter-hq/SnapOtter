@@ -7104,6 +7104,8 @@ export const id: TranslationKeys = {
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
       ENGINE_UNAVAILABLE:
         "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
+      "ai-remote-ocr-busy":
+        "Antrean Accurate OCR worker AI jarak jauh sudah penuh. Coba lagi sebentar lagi atau naikkan AI_REMOTE_MAX_OCR_QUEUE di worker.",
       "ai-remote-ocr-input-too-large":
         "Input Accurate OCR melampaui batas piksel worker AI jarak jauh. Naikkan MAX_OCR_INPUT_PIXELS di worker.",
       "ai-remote-ocr-too-many-pages":

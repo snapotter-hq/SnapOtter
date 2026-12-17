@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: 6f5868e17646
+i18n_output_hash: f681aec9da24
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ NAS やミニ PC のような小型サーバーは、AI 推論を GPU を搭載�
 | `AI_REMOTE_PORT` | `13590` | ワーカーが待ち受けるポートです。 |
 | `AI_REMOTE_HOST` | `0.0.0.0` | コンテナ内でワーカーが待ち受けるアドレスです。`127.0.0.1` に設定すると同じマシンからの接続だけを受け付け、トークンも不要になります。 |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | ワーカーが受け付ける最大リクエストサイズ (バイト) で、入力ファイルを含みます。これを超えるリクエストには 413 エラーを返します。 |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | worker 上で実行中の 1 件の後ろに待機できる Accurate OCR リクエストの数です。これを超えると worker はアップロードをステージする前に `503` を返し、`AI_REMOTE_FALLBACK` が許可していればサーバーは自身のランタイムにフォールバックします。0 にするとキューに上限を設けません。 |
 | `AI_PRELOAD_BUNDLES` | (空) | ワーカーがリクエストを受け付ける前に、これらの AI 機能バンドルをインストールします。データベースや管理者ログインは不要です。`all`、または[バンドル一覧](/ja/api/ai#feature-bundles)の ID をカンマ区切りで指定します。インストール済みのバンドルはスキップします。高精度 OCR ランタイムには専用のインストーラーがあり、この設定では実行されないため、ワーカーは `ocr` をスキップします。 |
 
 NVIDIA GPU 搭載マシンでワーカーを起動するには、使用しているリリースから `docker/docker-compose-ai-worker.yml` をダウンロードし、同じ場所の `.env` ファイルに `AI_REMOTE_TOKEN` と `AI_PRELOAD_BUNDLES` を書き、`docker compose -f docker-compose-ai-worker.yml up -d` で起動します。次に SnapOtter サーバーで `AI_REMOTE_URL` と同じ `AI_REMOTE_TOKEN` を設定して再起動します。ワーカーは `GET /livez` にトークンなしで応答し、ヘルスチェックはこれを使います。

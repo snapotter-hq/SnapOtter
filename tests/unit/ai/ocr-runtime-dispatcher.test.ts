@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { PassThrough, Writable } from "node:stream";
-import { APP_VERSION } from "@snapotter/shared";
+import { APP_VERSION, en } from "@snapotter/shared";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { ActiveRuntimeDescriptor } from "../../../packages/ai/src/runtime-state.js";
 
@@ -1087,6 +1087,7 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
   /** Serves /v1/capabilities for a worker whose Accurate OCR endpoint answers a status. */
   async function listenWorkerWithOcrError(
     errorCode: string,
+    status = 413,
   ): Promise<{ url: string; posts: string[] }> {
     const posts: string[] = [];
     const server = createServer((req, res) => {
@@ -1119,7 +1120,7 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
       }
       req.resume();
       req.on("end", () => {
-        res.writeHead(413, { "Content-Type": "application/json" });
+        res.writeHead(status, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: errorCode, message: "worker's own detail" }));
       });
     });
@@ -1247,6 +1248,56 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
       expect(parsedRequests(child)).toHaveLength(1);
     },
   );
+
+  it("runs locally when the worker refuses the ocr_busy queue limit", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("ocr_busy", 503);
+    stubRemote(worker.url, "local");
+
+    await expectLocalRun(child, [inputPath, "{}"], "ocr");
+    expect(worker.posts).toEqual(["/v1/ocr"]);
+  });
+
+  it("names the busy OCR queue when fallback is disabled", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("ocr_busy", 503);
+    stubRemote(worker.url, "none");
+
+    const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
+      (err: unknown) => err,
+    );
+    expect(failure).toMatchObject({ code: "ai-remote-ocr-busy", statusCode: 503 });
+    expect((failure as Error).message).toContain("AI_REMOTE_MAX_OCR_QUEUE");
+    expect((failure as Error).message).not.toContain("worker's own detail");
+    expect((en.errors.codes as Record<string, string>)["ai-remote-ocr-busy"]).toBe(
+      (failure as Error).message,
+    );
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
+
+  it("keeps an unrecognised worker 503 as the worker being unreachable", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("proxy_busy", 503);
+    stubRemote(worker.url, "none");
+
+    await expect(runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir })).rejects.toMatchObject({
+      code: "ai-remote-unreachable",
+      statusCode: 503,
+    });
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
 
   it("runs on the local runtime when the worker is unreachable", async () => {
     const child = createMockChild();

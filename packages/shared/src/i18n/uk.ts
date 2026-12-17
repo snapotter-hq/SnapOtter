@@ -7164,6 +7164,8 @@ export const uk: TranslationKeys = {
       MFA_EXPIRED: "Термін дії підтвердження минув. Почніть спочатку.",
       ENGINE_UNAVAILABLE:
         "Цей рушій обробки зараз недоступний. Спробуйте ще раз за мить або виберіть інший інструмент.",
+      "ai-remote-ocr-busy":
+        "Черга Accurate OCR віддаленого AI-воркера заповнена. Повторіть спробу за мить або збільште AI_REMOTE_MAX_OCR_QUEUE на воркері.",
       "ai-remote-ocr-input-too-large":
         "Вхідні дані Accurate OCR перевищили ліміт пікселів віддаленого AI-воркера. Збільште MAX_OCR_INPUT_PIXELS на воркері.",
       "ai-remote-ocr-too-many-pages":

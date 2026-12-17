@@ -6791,6 +6791,8 @@ export const hi: TranslationKeys = {
       MFA_EXPIRED: "आपका सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
       ENGINE_UNAVAILABLE:
         "यह प्रोसेसिंग इंजन अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर से कोशिश करें, या कोई दूसरा टूल चुनें।",
+      "ai-remote-ocr-busy":
+        "रिमोट AI वर्कर की Accurate OCR कतार भरी हुई है। थोड़ी देर बाद पुनः प्रयास करें या वर्कर पर AI_REMOTE_MAX_OCR_QUEUE बढ़ाएं।",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR इनपुट ने रिमोट AI वर्कर की पिक्सेल सीमा पार कर ली। वर्कर पर MAX_OCR_INPUT_PIXELS बढ़ाएं।",
       "ai-remote-ocr-too-many-pages":

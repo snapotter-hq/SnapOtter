@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: e2b10ba0c19d
+i18n_output_hash: 94f324ae4095
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Một máy chủ nhỏ, như NAS hoặc mini PC, có thể giao việc suy luậ
 | `AI_REMOTE_PORT` | `13590` | Cổng mà worker lắng nghe. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Địa chỉ mà worker lắng nghe bên trong container. Đặt `127.0.0.1` để chỉ chấp nhận kết nối từ cùng máy, khi đó cũng không cần token. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Kích thước yêu cầu lớn nhất, tính bằng byte, mà worker chấp nhận, bao gồm cả tệp đầu vào. Yêu cầu lớn hơn sẽ nhận lỗi 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Số yêu cầu Accurate OCR được phép chờ sau yêu cầu đang chạy trên worker. Vượt quá mức này, worker trả `503` trước khi lưu trữ bản tải lên và máy chủ quay về runtime của riêng nó khi `AI_REMOTE_FALLBACK` cho phép. Đặt thành 0 để không giới hạn hàng đợi. |
 | `AI_PRELOAD_BUNDLES` | (trống) | Cài các bundle tính năng AI này trên worker trước khi nó nhận yêu cầu, không cần cơ sở dữ liệu hay đăng nhập quản trị. Đặt `all`, hoặc danh sách ID phân tách bằng dấu phẩy từ [bảng bundle](/vi/api/ai#feature-bundles). Các bundle đã cài sẽ được bỏ qua. Worker bỏ qua `ocr`, vì runtime OCR chính xác có trình cài đặt riêng mà thiết lập này không chạy. |
 
 Để khởi động worker trên máy có GPU NVIDIA, hãy tải `docker/docker-compose-ai-worker.yml` từ bản phát hành bạn đang chạy, đặt `AI_REMOTE_TOKEN` và `AI_PRELOAD_BUNDLES` vào tệp `.env` bên cạnh nó, rồi khởi động bằng `docker compose -f docker-compose-ai-worker.yml up -d`. Sau đó đặt `AI_REMOTE_URL` và cùng `AI_REMOTE_TOKEN` trên máy chủ SnapOtter và khởi động lại máy chủ. Worker trả lời `GET /livez` mà không cần token, và kiểm tra tình trạng của nó dùng chính điểm này.

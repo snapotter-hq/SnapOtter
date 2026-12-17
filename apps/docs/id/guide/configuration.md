@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: b14728965caf
+i18n_output_hash: 4e95cd586049
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Atur variabel ini di worker:
 | `AI_REMOTE_PORT` | `13590` | Port tempat worker mendengarkan. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Alamat tempat worker mendengarkan di dalam container. Atur `127.0.0.1` agar hanya menerima koneksi dari mesin yang sama, yang juga menghapus kewajiban token. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Ukuran permintaan terbesar, dalam byte, yang diterima worker, termasuk file masukan. Permintaan yang lebih besar mendapat galat 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Jumlah permintaan Accurate OCR yang boleh menunggu di belakang permintaan yang sedang berjalan di worker. Melebihi ini, worker menjawab `503` sebelum menyimpan unggahan dan server beralih ke runtime sendiri saat `AI_REMOTE_FALLBACK` mengizinkan. Atur ke 0 agar antrean tanpa batas. |
 | `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena runtime OCR akurat memiliki penginstal sendiri yang tidak dijalankan oleh pengaturan ini. |
 
 Untuk memulai worker di mesin dengan GPU NVIDIA, unduh `docker/docker-compose-ai-worker.yml` dari rilis yang Anda jalankan, isi `AI_REMOTE_TOKEN` dan `AI_PRELOAD_BUNDLES` di file `.env` di sebelahnya, lalu mulai dengan `docker compose -f docker-compose-ai-worker.yml up -d`. Setelah itu atur `AI_REMOTE_URL` dan `AI_REMOTE_TOKEN` yang sama di server SnapOtter Anda, lalu mulai ulang server tersebut. Worker menjawab `GET /livez` tanpa token, dan itulah yang dipakai pemeriksaan kesehatannya.

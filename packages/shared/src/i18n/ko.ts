@@ -6996,6 +6996,8 @@ export const ko: TranslationKeys = {
       MFA_EXPIRED: "인증이 만료되었습니다. 처음부터 다시 시작하세요.",
       ENGINE_UNAVAILABLE:
         "이 처리 엔진은 지금 사용할 수 없습니다. 잠시 후 다시 시도하거나 다른 도구를 선택하세요.",
+      "ai-remote-ocr-busy":
+        "원격 AI 워커의 Accurate OCR 대기열이 가득 찼습니다. 잠시 후 다시 시도하거나 워커에서 AI_REMOTE_MAX_OCR_QUEUE를 높이세요.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR 입력이 원격 AI 워커의 픽셀 한도를 초과했습니다. 워커에서 MAX_OCR_INPUT_PIXELS를 높이세요.",
       "ai-remote-ocr-too-many-pages":
