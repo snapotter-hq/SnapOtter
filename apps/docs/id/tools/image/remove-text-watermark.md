@@ -1,8 +1,8 @@
 ---
 description: "Hapus watermark teks dari gambar secara otomatis, dari area tetap yang disimpan sebagai preset atau dengan mendeteksi teks memakai OCR, lalu isi celahnya dengan inpainting LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 216507deed55
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: cc80a95f3ff3
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Di halaman alat, **Preset** menyimpan area dan setiap pengaturan lain dengan seb
 
 - Memerlukan feature bundle **object-eraser-colorize**. Mengembalikan `409` dengan kode `FEATURE_NOT_INSTALLED` jika belum terpasang. `balanced` dan `best` mengembalikan `503` jika paket OCR tidak ada.
 - Jika deteksi tidak menemukan teks, gambar dikembalikan tanpa perubahan dengan `warning` pada hasilnya.
-- Kotak yang terdeteksi dianggap berada di dalam area jika titik tengahnya berada di dalam. Kata yang melintasi tepi area ditentukan oleh posisi titik tengahnya.
+- Kotak yang terdeteksi dianggap berada di dalam wilayah jika setidaknya separuh luasnya berada di dalamnya. Kata yang melintasi tepi wilayah tetap diikutkan jika sebagian besar berada di dalam.
 - Deteksi membaca seluruh gambar sekali lalu menyaring berdasarkan area setelahnya. Watermark yang sangat samar atau bergaya rumit bisa terlewat oleh OCR, jadi turunkan ambang sensitivitas (naikkan `sensitivity`) atau gunakan area tetap untuk kasus itu.
 - File GIF, WebP, dan APNG beranimasi serta TIFF multi-halaman ditolak dengan `400` dan kode `MULTI_FRAME_UNSUPPORTED`. Pisahkan file menjadi gambar terpisah terlebih dahulu.
 - Memakai inpainting LaMa yang cepat. Mode difusi High-Quality di Penghapus Objek tidak tersedia di sini.

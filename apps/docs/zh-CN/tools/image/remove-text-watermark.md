@@ -1,8 +1,8 @@
 ---
 description: "自动擦除图片中的文字水印，可使用保存为预设的固定区域，或通过 OCR 检测文字，再用 LaMa 图像修复填补空白。"
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: df808ca8c4db
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: aaeb7203345c
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 
 - 需要 **object-eraser-colorize** 功能包。未安装时返回 `409`，代码为 `FEATURE_NOT_INSTALLED`。缺少 OCR 包时，`balanced` 和 `best` 会返回 `503`。
 - 检测不到任何文字时，图片原样返回，结果中带有 `warning`。
-- 检测到的文字框，其中心位于区域内时即视为在区域内。横跨区域边缘的词，按其中心所在位置判定。
+- 检测到的文本框只要至少一半面积位于区域内，就算在该区域内。跨越区域边缘的单词，大部分落在区域内时会被保留。
 - 检测会先读取整张图片一次，之后再按区域过滤。非常淡或风格化严重的水印可能被 OCR 漏掉，对这类水印请降低灵敏度阈值（调高 `sensitivity`）或使用固定区域。
 - 动画 GIF、WebP、APNG 文件以及多页 TIFF 会被拒绝，返回 `400`，代码为 `MULTI_FRAME_UNSUPPORTED`。请先把文件拆分为单独的图片。
 - 使用快速的 LaMa 图像修复。对象擦除中的高质量扩散模式在此不提供。

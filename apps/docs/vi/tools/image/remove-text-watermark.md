@@ -1,8 +1,8 @@
 ---
 description: "Tự động xóa hình mờ văn bản khỏi ảnh, từ các vùng cố định được lưu thành preset hoặc bằng cách phát hiện văn bản qua OCR, rồi lấp khoảng trống bằng LaMa inpainting."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: d7e00b9c3c03
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 98d2fc635d05
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Trên trang công cụ, **Presets** lưu các vùng và mọi cài đặt khác 
 
 - Yêu cầu gói tính năng **object-eraser-colorize**. Trả về `409` với mã `FEATURE_NOT_INSTALLED` nếu chưa được cài đặt. `balanced` và `best` trả về `503` khi thiếu gói OCR.
 - Khi quá trình phát hiện không tìm thấy văn bản, ảnh được trả về nguyên vẹn kèm một `warning` trong kết quả.
-- Một khung được phát hiện được tính là nằm trong vùng khi tâm của nó nằm trong vùng. Một từ vắt qua mép vùng được quyết định theo vị trí tâm của nó.
+- Một khung được phát hiện được tính là nằm trong vùng khi có ít nhất một nửa diện tích của nó nằm trong vùng đó. Một từ nằm vắt qua mép vùng vẫn được giữ lại nếu phần lớn của nó nằm bên trong.
 - Quá trình phát hiện đọc toàn bộ ảnh một lần rồi mới lọc theo vùng. OCR có thể bỏ sót các hình mờ rất mờ hoặc cách điệu mạnh, nên với chúng hãy hạ ngưỡng độ nhạy (tăng `sensitivity`) hoặc dùng vùng cố định.
 - Tệp GIF, WebP và APNG động cùng TIFF nhiều trang bị từ chối với `400` và mã `MULTI_FRAME_UNSUPPORTED`. Hãy tách tệp thành các ảnh riêng trước.
 - Dùng LaMa inpainting nhanh. Chế độ khuếch tán Chất lượng cao của Xóa đối tượng không được cung cấp ở đây.

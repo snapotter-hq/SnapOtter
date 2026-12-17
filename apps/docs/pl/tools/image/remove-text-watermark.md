@@ -1,8 +1,8 @@
 ---
 description: "Usuwaj tekstowe znaki wodne z obrazów automatycznie, ze stałych obszarów zapisanych jako preset lub przez wykrywanie tekstu za pomocą OCR, a następnie wypełniaj lukę inpaintingiem LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: a37e07c22e37
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 52e3c111d951
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Na stronie narzędzia **Presety** zapisują obszary i wszystkie pozostałe ustaw
 
 - Wymaga pakietu funkcji **object-eraser-colorize**. Jeśli nie jest zainstalowany, zwraca `409` z kodem `FEATURE_NOT_INSTALLED`. `balanced` i `best` zwracają `503`, gdy brakuje pakietu OCR.
 - Gdy wykrywanie nie znajdzie tekstu, obraz wraca bez zmian, a w wyniku pojawia się `warning`.
-- Wykryte pole liczy się jako leżące w obszarze, gdy jego środek w nim leży. O słowie przecinającym krawędź obszaru decyduje położenie jego środka.
+- Wykryte pole liczy się jako leżące w regionie, gdy co najmniej połowa jego powierzchni znajduje się wewnątrz. Słowo przecinające krawędź regionu jest uwzględniane, jeśli większa jego część leży w środku.
 - Wykrywanie czyta cały obraz raz, a dopiero potem filtruje według obszarów. Bardzo blade lub mocno stylizowane znaki wodne mogą umknąć OCR, więc w ich przypadku obniż próg czułości (zwiększ `sensitivity`) lub użyj stałych obszarów.
 - Animowane pliki GIF, WebP i APNG oraz wielostronicowe TIFF są odrzucane z `400` i kodem `MULTI_FRAME_UNSUPPORTED`. Najpierw podziel plik na osobne obrazy.
 - Używa szybkiego inpaintingu LaMa. Tryb dyfuzyjny wysokiej jakości z Wymazywania obiektów nie jest tu dostępny.

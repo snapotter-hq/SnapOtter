@@ -52,7 +52,16 @@ export function parseTesseractWordBoxes(tsv: string): TextBox[] {
   return boxes;
 }
 
-/** Bounding boxes of the accurate runtime's line polygons, skipping any it can't read. */
+/**
+ * Bounding boxes of the accurate runtime's line polygons, skipping any it can't read.
+ *
+ * Polygons are already in pixels of the image that was sent, so they are used
+ * as is. The runtime never rescales its input: it tiles anything over
+ * MAX_DETECTOR_TILE_SIDE and shifts each tile's polygons back by the tile
+ * offset (`_translate_line`, packages/ai/python/ocr_runtime.py), its variants
+ * only rotate or enhance, and `_line_geometry` maps a rotated variant back onto
+ * the original raster before reporting `width`, `height` and the polygons.
+ */
 export function parseRuntimeLineBoxes(lines: unknown): TextBox[] {
   if (!Array.isArray(lines)) return [];
   const boxes: TextBox[] = [];

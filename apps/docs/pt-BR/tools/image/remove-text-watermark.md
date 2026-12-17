@@ -1,8 +1,8 @@
 ---
 description: "Apague marcas d'água de texto de imagens automaticamente, a partir de regiões fixas salvas como predefinição ou detectando o texto com OCR, e depois preencha a lacuna com inpainting LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 23231cb54f3f
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: f02b579d608c
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Na página da ferramenta, **Predefinições** salva as regiões e todas as outra
 
 - Requer o pacote de recursos **object-eraser-colorize**. Retorna `409` com o código `FEATURE_NOT_INSTALLED` se ele não estiver instalado. `balanced` e `best` retornam `503` quando o pacote de OCR está ausente.
 - Quando a detecção não encontra texto, a imagem volta inalterada, com um `warning` no resultado.
-- Uma caixa detectada conta como dentro de uma região quando seu centro está dentro. Uma palavra que atravessa a borda da região é decidida pela posição do seu centro.
+- Uma caixa detectada conta como dentro de uma região quando pelo menos metade da sua área está dentro. Uma palavra que cruza a borda da região é mantida quando a maior parte fica dentro.
 - A detecção lê a imagem inteira uma vez e filtra por região depois. Marcas d'água muito tênues ou muito estilizadas podem passar despercebidas pelo OCR, então reduza o limite de sensibilidade (aumente `sensitivity`) ou use regiões fixas nesses casos.
 - Arquivos GIF, WebP e APNG animados e TIFFs de várias páginas são recusados com um `400` e o código `MULTI_FRAME_UNSUPPORTED`. Divida o arquivo em imagens separadas primeiro.
 - Usa o inpainting rápido do LaMa. O modo de difusão de Alta Qualidade do Apagador de Objetos não é oferecido aqui.

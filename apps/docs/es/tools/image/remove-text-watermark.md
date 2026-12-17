@@ -1,8 +1,8 @@
 ---
 description: "Elimina marcas de agua de texto de las imágenes automáticamente, desde regiones fijas guardadas como ajuste preestablecido o detectando el texto con OCR, y rellena el hueco con inpainting de LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: a0e0ffdc0194
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 208324d8fbf6
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ En la página de la herramienta, **Ajustes preestablecidos** guarda las regiones
 
 - Requiere el paquete de funciones **object-eraser-colorize**. Devuelve `409` con el código `FEATURE_NOT_INSTALLED` si no está instalado. `balanced` y `best` devuelven `503` cuando falta el paquete de OCR.
 - Cuando la detección no encuentra texto, la imagen se devuelve sin cambios con un `warning` en el resultado.
-- Un cuadro detectado cuenta como dentro de una región cuando su centro lo está. Una palabra que cruza el borde de la región se decide según dónde caiga su centro.
+- Un cuadro detectado cuenta como dentro de una región cuando al menos la mitad de su área está dentro. Una palabra que cruza el borde de la región se conserva si la mayor parte queda dentro.
 - La detección lee la imagen completa una vez y filtra por región después. Las marcas de agua muy tenues o muy estilizadas pueden pasar desapercibidas para el OCR, así que baja el umbral de sensibilidad (sube `sensitivity`) o usa regiones fijas en esos casos.
 - Los archivos GIF, WebP y APNG animados y los TIFF de varias páginas se rechazan con un `400` y el código `MULTI_FRAME_UNSUPPORTED`. Divide primero el archivo en imágenes separadas.
 - Usa el inpainting rápido de LaMa. El modo de difusión de alta calidad del Borrador de objetos no se ofrece aquí.

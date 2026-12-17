@@ -1,8 +1,8 @@
 ---
 description: "Supprimez automatiquement les filigranes texte des images, à partir de zones fixes enregistrées dans un préréglage ou en détectant le texte par OCR, puis comblez le vide avec l'inpainting LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 945f34ed98f1
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: efc27f4579b4
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Sur la page de l'outil, **Préréglages** enregistre les zones et tous les autre
 
 - Nécessite le bundle de fonctionnalités **object-eraser-colorize**. Renvoie `409` avec le code `FEATURE_NOT_INSTALLED` s'il n'est pas installé. `balanced` et `best` renvoient `503` lorsque le pack OCR est absent.
 - Quand la détection ne trouve aucun texte, l'image est renvoyée inchangée avec un `warning` dans le résultat.
-- Une zone détectée compte comme étant dans une région quand son centre l'est. Un mot à cheval sur le bord de la région est départagé par la position de son centre.
+- Un cadre détecté compte comme étant dans une zone lorsqu'au moins la moitié de sa surface s'y trouve. Un mot à cheval sur le bord de la zone est retenu si la plus grande partie est à l'intérieur.
 - La détection lit l'image entière une fois, puis filtre par région. Les filigranes très pâles ou très stylisés peuvent échapper à l'OCR : abaissez le seuil de sensibilité (augmentez `sensitivity`) ou utilisez des zones fixes pour ceux-là.
 - Les GIF, WebP et APNG animés ainsi que les TIFF multipages sont refusés avec un `400` et le code `MULTI_FRAME_UNSUPPORTED`. Divisez d'abord le fichier en images distinctes.
 - Utilise l'inpainting LaMa rapide. Le mode diffusion haute qualité de la Gomme d'objets n'est pas proposé ici.

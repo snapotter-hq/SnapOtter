@@ -1,8 +1,8 @@
 ---
 description: "画像内のテキストウォーターマークを自動で消去します。プリセットとして保存した固定領域、または OCR によるテキスト検出で範囲を決め、LaMa インペインティングで穴を埋めます。"
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: aad83cbc19a5
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: a46fa92e4fb9
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 
 - **object-eraser-colorize** 機能バンドルが必要です。未インストールの場合は、コード `FEATURE_NOT_INSTALLED` とともに `409` を返します。OCR パックがない場合、`balanced` と `best` は `503` を返します。
 - 検出でテキストが見つからない場合、画像は変更されないまま返され、結果に `warning` が含まれます。
-- 検出されたボックスは、その中心が領域の内側にあるときに領域内とみなされます。領域の境界をまたぐ単語は、中心がどちらにあるかで判定されます。
+- 検出されたボックスは、面積の半分以上が領域の内側にあるときに領域内とみなされます。領域の境界をまたぐ単語は、大部分が内側にあれば対象になります。
 - 検出は画像全体を 1 回読み取り、その後で領域によって絞り込みます。非常に薄いウォーターマークや強く装飾されたウォーターマークは OCR で見逃されることがあるため、その場合は感度のしきい値を下げる (`sensitivity` を上げる) か、固定領域を使用してください。
 - アニメーション GIF、WebP、APNG、およびマルチページ TIFF は、`400` とコード `MULTI_FRAME_UNSUPPORTED` で拒否されます。先にファイルを個別の画像に分割してください。
 - 高速な LaMa インペインティングを使用します。オブジェクト消去の高品質拡散モードはここでは提供されていません。

@@ -14,6 +14,8 @@ import {
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { env } from "../../../apps/api/src/config.js";
+import { pickBatchFileNotes } from "../../../apps/api/src/lib/batch-file-notes.js";
 import { resolveToolPool } from "../../../apps/api/src/lib/pool.js";
 import type { ToolProcessCtx } from "../../../apps/api/src/routes/tool-factory.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
@@ -219,6 +221,53 @@ describe("remove-text-watermark with detection", () => {
     expect(out.resultPayload).toMatchObject({ warning: expect.stringContaining("No text") });
     const meta = await sharp(out.buffer).metadata();
     expect(meta.width).toBe(W);
+  });
+
+  it("returns an unchanged JPEG as a JPEG, not an inflated PNG", async () => {
+    mocks.detectTextBoxes.mockResolvedValue({ boxes: [], width: W, height: H });
+    const jpeg = await sharp({
+      create: { width: W, height: H, channels: 3, background: "#808080" },
+    })
+      .jpeg()
+      .toBuffer();
+    const out = await run(jpeg, { detect: true }, "shoe.jpg");
+    expect((await sharp(out.buffer).metadata()).format).toBe("jpeg");
+    expect(out.filename).toBe("shoe_erased.jpg");
+    expect(out.contentType).toBe("image/jpeg");
+  });
+
+  it("puts the warning where batch and pipeline notes read it", async () => {
+    mocks.detectTextBoxes.mockResolvedValue({ boxes: [], width: W, height: H });
+    const out = await run(await photo(), { detect: true });
+    // worker-shared merges resultPayload into the stored result the notes are picked from.
+    const notes = pickBatchFileNotes(out.resultPayload);
+    expect(notes?.warnings).toEqual([expect.stringContaining("No text")]);
+  });
+});
+
+describe("remove-text-watermark pixel cap", () => {
+  it("refuses a region-only run on an image over the pixel cap before allocating a mask", async () => {
+    const original = env.MAX_OCR_INPUT_PIXELS;
+    env.MAX_OCR_INPUT_PIXELS = W * H - 1;
+    try {
+      await expect(
+        run(await photo(), { regions: [{ x: 0, y: 0, width: 0.5, height: 0.5 }] }),
+      ).rejects.toMatchObject({ isToolInputError: true, code: "IMAGE_TOO_LARGE" });
+      expect(mocks.inpaint).not.toHaveBeenCalled();
+    } finally {
+      env.MAX_OCR_INPUT_PIXELS = original;
+    }
+  });
+
+  it("allows an image at the cap", async () => {
+    const original = env.MAX_OCR_INPUT_PIXELS;
+    env.MAX_OCR_INPUT_PIXELS = W * H;
+    try {
+      await run(await photo(), { regions: [{ x: 0, y: 0, width: 0.5, height: 0.5 }] });
+      expect(mocks.inpaint).toHaveBeenCalledTimes(1);
+    } finally {
+      env.MAX_OCR_INPUT_PIXELS = original;
+    }
   });
 });
 

@@ -53,16 +53,32 @@ describe("selectTextBoxes", () => {
     expect(selectTextBoxes(boxes, [], 400, 200, 100)).toHaveLength(3);
   });
 
-  it("limits detection to the regions by box center", () => {
+  it("still finds ordinary text at the lowest sensitivity", () => {
+    // Tesseract scores clean text 80-95, never 100.
+    const normal = [box(10, 10, 50, 20, 85), box(10, 50, 50, 20, 60)];
+    expect(selectTextBoxes(normal, [], 400, 200, 0)).toEqual([normal[0]]);
+  });
+
+  it("limits detection to the regions", () => {
     const bottom = { x: 0, y: 0.5, width: 1, height: 0.5 };
     const kept = selectTextBoxes(boxes, [bottom], 400, 200, 100);
     expect(kept).toEqual([boxes[1], boxes[2]]);
   });
 
-  it("treats a box straddling the region edge by where its center falls", () => {
+  it("keeps a box straddling the region edge when most of it is inside", () => {
+    const region = { x: 0, y: 0, width: 1, height: 0.5 }; // y 0-100 of 200
+    // Rows 70-100 of 70-110 sit inside: 75 percent of the area.
+    const mostlyInside = box(0, 70, 40, 40);
+    expect(selectTextBoxes([mostlyInside], [region], 400, 200, 100)).toEqual([mostlyInside]);
+    // Center sits on the edge (outside), but half the area is inside.
+    const centerOutside = box(0, 80, 40, 40 * 0.5 + 20);
+    expect(selectTextBoxes([centerOutside], [region], 400, 200, 100)).toEqual([centerOutside]);
+  });
+
+  it("skips a box with under half its area inside the region", () => {
     const region = { x: 0, y: 0, width: 1, height: 0.5 };
-    const straddling = box(0, 90, 40, 30); // center y 105 of 200: outside
-    expect(selectTextBoxes([straddling], [region], 400, 200, 100)).toEqual([]);
+    const mostlyOutside = box(0, 90, 40, 30); // 10 of 30 rows inside
+    expect(selectTextBoxes([mostlyOutside], [region], 400, 200, 100)).toEqual([]);
   });
 });
 

@@ -105,6 +105,38 @@ describe("RemoveTextWatermarkSettings", () => {
     expect(region.width).toBeGreaterThan(0);
   });
 
+  it("clamps width and height against the region's origin", () => {
+    render(<RemoveTextWatermarkSettings />);
+    fireEvent.click(screen.getByTestId("rtw-template-bottomRight")); // x 0.6, y 0.85
+    fireEvent.change(screen.getByTestId("rtw-region-0-width"), { target: { value: "100" } });
+    fireEvent.change(screen.getByTestId("rtw-region-0-height"), { target: { value: "100" } });
+    const [region] = mocks.bridge.settings.regions as Array<{
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }>;
+    expect(region.x + region.width).toBeLessThanOrEqual(1 + 1e-9);
+    expect(region.y + region.height).toBeLessThanOrEqual(1 + 1e-9);
+    expect(region.width).toBeCloseTo(0.4);
+    expect(region.height).toBeCloseTo(0.15);
+  });
+
+  it("pulls the size back in when the origin moves past it", () => {
+    render(<RemoveTextWatermarkSettings />);
+    fireEvent.click(screen.getByTestId("rtw-template-centerBand")); // full width, y 0.4
+    fireEvent.change(screen.getByTestId("rtw-region-0-x"), { target: { value: "50" } });
+    fireEvent.change(screen.getByTestId("rtw-region-0-y"), { target: { value: "90" } });
+    const [region] = mocks.bridge.settings.regions as Array<{
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }>;
+    expect(region.x + region.width).toBeLessThanOrEqual(1 + 1e-9);
+    expect(region.y + region.height).toBeLessThanOrEqual(1 + 1e-9);
+  });
+
   it("caps the region list and removes by row", () => {
     render(<RemoveTextWatermarkSettings />);
     for (let i = 0; i < 12; i++) fireEvent.click(screen.getByTestId("rtw-add-region"));

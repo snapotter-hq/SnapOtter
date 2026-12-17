@@ -1,8 +1,8 @@
 ---
 description: "고정 영역(프리셋으로 저장 가능) 또는 OCR 텍스트 감지로 이미지의 텍스트 워터마크를 자동으로 지우고, LaMa 인페인팅으로 빈 자리를 채웁니다."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 35867d4f3648
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 3a53025191cc
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 
 - **object-eraser-colorize** 기능 번들이 필요합니다. 설치되어 있지 않으면 코드 `FEATURE_NOT_INSTALLED`와 함께 `409`를 반환합니다. OCR 팩이 없으면 `balanced` 및 `best`는 `503`를 반환합니다.
 - 감지에서 텍스트를 찾지 못하면 이미지는 변경 없이 반환되며, 결과에 `warning`가 포함됩니다.
-- 감지된 상자는 그 중심이 영역 안에 있을 때 영역 안에 있는 것으로 간주합니다. 영역 가장자리에 걸친 단어는 중심이 어디에 놓이는지로 결정됩니다.
+- 감지된 상자는 면적의 절반 이상이 영역 안에 있을 때 영역 안에 있는 것으로 간주됩니다. 영역 경계에 걸친 단어는 대부분이 안쪽에 있으면 포함됩니다.
 - 감지는 이미지 전체를 한 번 읽은 뒤 영역으로 걸러냅니다. 매우 흐리거나 심하게 꾸민 워터마크는 OCR이 놓칠 수 있으므로, 그런 경우에는 민감도 임계값을 낮추거나(`sensitivity`를 높임) 고정 영역을 사용하세요.
 - 애니메이션 GIF, WebP, APNG 파일과 여러 페이지의 TIFF는 `400`와 코드 `MULTI_FRAME_UNSUPPORTED`로 거부됩니다. 먼저 파일을 개별 이미지로 나누세요.
 - 빠른 LaMa 인페인팅을 사용합니다. 물체 지우개의 고품질 확산 모드는 여기서 제공되지 않습니다.

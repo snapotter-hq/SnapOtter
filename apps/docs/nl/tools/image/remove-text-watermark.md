@@ -1,8 +1,8 @@
 ---
 description: "Wis tekstwatermerken automatisch uit afbeeldingen, uit vaste gebieden die als voorinstelling zijn opgeslagen of door de tekst met OCR te detecteren, en vul daarna de ruimte op met LaMa-inpainting."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 86805d1c09eb
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: b371833c2d1f
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Op de toolpagina slaat **Voorinstellingen** de gebieden en alle andere instellin
 
 - Vereist de functiebundel **object-eraser-colorize**. Geeft `409` terug met code `FEATURE_NOT_INSTALLED` als die niet is geïnstalleerd. `balanced` en `best` geven `503` terug als het OCR-pakket ontbreekt.
 - Als detectie geen tekst vindt, komt de afbeelding ongewijzigd terug met een `warning` in het resultaat.
-- Een gedetecteerd vak telt als binnen een gebied wanneer het midden erbinnen valt. Een woord dat over de rand van het gebied loopt, wordt bepaald door waar het midden ligt.
+- Een gedetecteerd vak telt als binnen een regio wanneer minstens de helft van het oppervlak erbinnen valt. Een woord dat over de rand van de regio loopt, blijft behouden als het grootste deel binnen valt.
 - Detectie leest de hele afbeelding één keer en filtert daarna op gebied. Zeer vage of sterk gestileerde watermerken kunnen door OCR worden gemist, dus verlaag voor die gevallen de gevoeligheidsdrempel (verhoog `sensitivity`) of gebruik vaste gebieden.
 - Geanimeerde GIF-, WebP- en APNG-bestanden en TIFF-bestanden met meerdere pagina's worden geweigerd met een `400` en de code `MULTI_FRAME_UNSUPPORTED`. Splits het bestand eerst in afzonderlijke afbeeldingen.
 - Gebruikt snelle LaMa-inpainting. De diffusiemodus High-Quality van Objectgum wordt hier niet aangeboden.

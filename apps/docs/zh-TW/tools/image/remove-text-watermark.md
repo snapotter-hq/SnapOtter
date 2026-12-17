@@ -1,8 +1,8 @@
 ---
 description: "自動從圖片中擦除文字浮水印，可使用儲存為預設集的固定區域，或以 OCR 偵測文字，再以 LaMa 修補填補空缺。"
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 4d84aaded0e1
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 8066e9959b21
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/remove-text-watermark \
 
 - 需要 **object-eraser-colorize** 功能套件。若未安裝，會回傳 `409` 與代碼 `FEATURE_NOT_INSTALLED`。缺少 OCR 套件時，`balanced` 與 `best` 會回傳 `503`。
 - 偵測不到任何文字時，圖片會原樣回傳，並在結果中附上 `warning`。
-- 偵測到的文字框，其中心位於區域內時即視為在區域內。橫跨區域邊緣的字詞，則依其中心所在位置判定。
+- 偵測到的文字方塊只要至少有一半面積位於區域內，就算在該區域內。跨越區域邊緣的字詞，大部分落在區域內時會被保留。
 - 偵測會先讀取整張圖片一次，之後再依區域篩選。非常淡或高度風格化的浮水印可能被 OCR 漏掉，這類情況請降低敏感度門檻（調高 `sensitivity`）或改用固定區域。
 - 動態 GIF、WebP、APNG 檔案與多頁 TIFF 會被拒絕，並回傳 `400` 與代碼 `MULTI_FRAME_UNSUPPORTED`。請先將檔案拆成個別圖片。
 - 使用快速 LaMa 修補。物件擦除中的高品質擴散模式在此不提供。

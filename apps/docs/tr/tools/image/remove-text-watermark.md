@@ -1,8 +1,8 @@
 ---
 description: "Metin filigranlarını görüntülerden otomatik olarak silin; ön ayar olarak kaydedilen sabit bölgeleri kullanın veya metni OCR ile algılayın, ardından boşluğu LaMa inpainting ile doldurun."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 05c7d5cc11a5
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 639d78e27cb4
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Araç sayfasında **Ön ayarlar**, bölgeleri ve diğer tüm ayarları bir adla 
 
 - **object-eraser-colorize** özellik paketini gerektirir. Kurulu değilse `409` durumunu ve `FEATURE_NOT_INSTALLED` kodunu döndürür. `balanced` ve `best` için OCR paketi eksikse `503` döndürülür.
 - Algılama hiç metin bulmazsa görüntü değişmeden döner ve sonuçta bir `warning` bulunur.
-- Algılanan bir kutu, merkezi bir bölgenin içindeyse o bölgenin içinde sayılır. Bölge kenarına taşan bir kelimede merkezin nereye düştüğüne bakılır.
+- Algılanan kutu, alanının en az yarısı bir bölgenin içindeyse o bölgede sayılır. Bölge kenarını aşan bir sözcük, büyük kısmı içerideyse korunur.
 - Algılama tüm görüntüyü bir kez okur ve ardından bölgeye göre süzer. Çok soluk veya aşırı stilize filigranlar OCR tarafından kaçırılabilir; bunlar için hassasiyet eşiğini düşürün (`sensitivity` değerini yükseltin) veya sabit bölgeler kullanın.
 - Animasyonlu GIF, WebP ve APNG dosyaları ile çok sayfalı TIFF'ler `400` ve `MULTI_FRAME_UNSUPPORTED` koduyla reddedilir. Önce dosyayı ayrı görüntülere bölün.
 - Hızlı LaMa inpainting kullanır. Nesne silici'deki Yüksek Kalite difüzyon modu burada sunulmaz.

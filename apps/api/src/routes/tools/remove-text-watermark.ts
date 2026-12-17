@@ -30,6 +30,9 @@ import { createToolRoute } from "../tool-factory.js";
 
 const DEFAULT_QUALITY = 95;
 const NO_TEXT_FOUND_WARNING = "No text was found to erase, so the image is unchanged.";
+const IMAGE_TOO_LARGE_MESSAGE = "This image is too large to erase text from";
+// Input containers whose encoder the tool offers, so an unchanged image can go back as it came.
+const KEEPABLE_FORMATS = new Set(["jpeg", "png", "webp", "avif"]);
 // A region's fractions can round up past the edge by float error, nothing more.
 const EDGE_TOLERANCE = 1e-6;
 
@@ -156,16 +159,30 @@ export async function removeTextWatermark(
         settings.sensitivity,
       ).map((box) => growRect(box, settings.padding, width, height));
     } else {
+      // Detection is capped by detectTextBoxes; without it nothing else bounds
+      // the width * height mask buildMaskPng allocates, so use the same limit.
+      const maxPixels = env.MAX_OCR_INPUT_PIXELS;
+      if (maxPixels > 0 && width * height > maxPixels) {
+        throw new ToolInputError(IMAGE_TOO_LARGE_MESSAGE, { code: "IMAGE_TOO_LARGE" });
+      }
       rects = settings.regions.map((region) => regionToPixels(region, width, height));
     }
 
     if (rects.length === 0) {
-      const unchanged = await encode(oriented, settings);
+      // Nothing was erased, so hand the image back in the format it came in
+      // rather than inflating a JPEG into a PNG.
+      const keep = KEEPABLE_FORMATS.has(meta.format ?? "") ? (meta.format as string) : null;
+      const unchanged = await encode(
+        oriented,
+        keep ? { ...settings, outputFormat: keep as Settings["outputFormat"] } : settings,
+      );
       return {
         buffer: unchanged.buffer,
         filename: `${stem}_erased.${unchanged.extension}`,
         contentType: unchanged.contentType,
-        resultPayload: { warning: NO_TEXT_FOUND_WARNING },
+        // `warnings` is what batch notes and pipeline steps read from a stored
+        // result; `warning` is what a single run's result payload carries.
+        resultPayload: { warning: NO_TEXT_FOUND_WARNING, warnings: [NO_TEXT_FOUND_WARNING] },
       };
     }
 

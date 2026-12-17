@@ -72,3 +72,44 @@ describe("parseRuntimeLineBoxes", () => {
     expect(parseRuntimeLineBoxes(undefined)).toEqual([]);
   });
 });
+
+describe("parseRuntimeLineBoxes coordinate frame", () => {
+  // ocr_runtime.py reports polygons in the pixels of the image it was handed
+  // (tile offsets and rotation already undone), so no scaling is applied. A
+  // change that starts scaling here must change the runtime's contract first.
+  it("passes polygons through unscaled", () => {
+    const lines = [
+      {
+        text: "SAMPLE",
+        polygon: [
+          [100, 40],
+          [300, 40],
+          [300, 90],
+          [100, 90],
+        ],
+      },
+    ];
+    expect(parseRuntimeLineBoxes(lines)).toEqual([
+      { left: 100, top: 40, width: 200, height: 50, confidence: 100 },
+    ]);
+  });
+
+  it("keeps a polygon from a tile past the first at its full-image position", () => {
+    // A 3000 px wide image is tiled; the runtime has already added the tile's
+    // 1500 px offset, so the box sits at 1700, not 200.
+    const lines = [
+      {
+        text: "SAMPLE",
+        polygon: [
+          [1700.4, 10],
+          [1900.2, 10],
+          [1900.2, 60],
+          [1700.4, 60],
+        ],
+      },
+    ];
+    expect(parseRuntimeLineBoxes(lines)).toEqual([
+      { left: 1700, top: 10, width: 201, height: 50, confidence: 100 },
+    ]);
+  });
+});

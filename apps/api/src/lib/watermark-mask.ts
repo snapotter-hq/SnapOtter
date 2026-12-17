@@ -31,10 +31,28 @@ export function regionToPixels(region: NormalizedRegion, width: number, height: 
 }
 
 /**
+ * The highest OCR confidence a box may be required to meet. Tesseract rarely
+ * scores a word 100, so sensitivity 0 must not ask for it: clean, ordinary text
+ * reads about 80 to 95, and this keeps the lowest setting finding that.
+ */
+export const MAX_MIN_CONFIDENCE = 70;
+
+/** Share of a box's area a region must cover for the box to count as inside it. */
+export const MIN_REGION_OVERLAP = 0.5;
+
+function overlapFraction(box: TextBox, rect: PixelRect): number {
+  const w = Math.min(box.left + box.width, rect.left + rect.width) - Math.max(box.left, rect.left);
+  const h = Math.min(box.top + box.height, rect.top + rect.height) - Math.max(box.top, rect.top);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / (box.width * box.height);
+}
+
+/**
  * Detected text worth erasing. Sensitivity 0-100 sets the lowest OCR confidence
- * kept (100 keeps everything, 0 only near-certain words). With regions, a box
- * counts when its center lies inside one, so detection stays where the caller
- * said the watermark is.
+ * kept: 100 keeps everything, 0 keeps text scoring at least MAX_MIN_CONFIDENCE.
+ * With regions, a box counts when at least half its area lies inside one, so a
+ * watermark straddling a region's edge is still found and detection stays where
+ * the caller said the watermark is.
  */
 export function selectTextBoxes(
   boxes: readonly TextBox[],
@@ -43,16 +61,12 @@ export function selectTextBoxes(
   height: number,
   sensitivity: number,
 ): TextBox[] {
-  const minConfidence = 100 - sensitivity;
+  const minConfidence = Math.min(MAX_MIN_CONFIDENCE, 100 - sensitivity);
   const rects = regions.map((region) => regionToPixels(region, width, height));
   return boxes.filter((box) => {
     if (box.confidence < minConfidence) return false;
     if (rects.length === 0) return true;
-    const cx = box.left + box.width / 2;
-    const cy = box.top + box.height / 2;
-    return rects.some(
-      (r) => cx >= r.left && cx < r.left + r.width && cy >= r.top && cy < r.top + r.height,
-    );
+    return rects.some((r) => overlapFraction(box, r) >= MIN_REGION_OVERLAP);
   });
 }
 

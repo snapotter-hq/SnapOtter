@@ -85,7 +85,7 @@ On the tool page, **Presets** saves the regions and every other setting under a 
 
 - Requires the **object-eraser-colorize** feature bundle. Returns `409` with code `FEATURE_NOT_INSTALLED` if it is not installed. `balanced` and `best` return `503` when the OCR pack is missing.
 - When detection finds no text, the image comes back unchanged with a `warning` in the result.
-- A detected box counts as inside a region when its center is. A word that straddles the region edge is decided by where its center falls.
+- A detected box counts as inside a region when at least half its area is. A word that straddles the region edge is kept when most of it falls inside.
 - Detection reads the whole image once and filters by region afterwards. Very faint or heavily stylized watermarks can be missed by OCR, so lower the sensitivity threshold (raise `sensitivity`) or use fixed regions for those.
 - Animated GIF, WebP, and APNG files and multi-page TIFFs are refused with a `400` and the code `MULTI_FRAME_UNSUPPORTED`. Split the file into separate images first.
 - Uses fast LaMa inpainting. The High-Quality diffusion mode in Object Eraser is not offered here.

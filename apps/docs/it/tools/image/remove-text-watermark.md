@@ -1,8 +1,8 @@
 ---
 description: "Cancella automaticamente le filigrane di testo dalle immagini, da aree fisse salvate come preset o rilevando il testo con OCR, poi riempie il vuoto con l'inpainting LaMa."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 77f40c0de9be
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 9f47dac5f8aa
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Nella pagina dello strumento, **Preset** salva le aree e ogni altra impostazione
 
 - Richiede il bundle di funzionalità **object-eraser-colorize**. Restituisce `409` con il codice `FEATURE_NOT_INSTALLED` se non è installato. `balanced` e `best` restituiscono `503` quando manca il pacchetto OCR.
 - Quando il rilevamento non trova testo, l'immagine torna invariata con un `warning` nel risultato.
-- Un riquadro rilevato conta come interno a un'area quando il suo centro lo è. Una parola a cavallo del bordo dell'area viene decisa dalla posizione del suo centro.
+- Un riquadro rilevato conta come interno a una regione quando almeno metà della sua area vi rientra. Una parola a cavallo del bordo della regione viene mantenuta se la maggior parte cade all'interno.
 - Il rilevamento legge l'intera immagine una volta e filtra per area in seguito. Filigrane molto tenui o molto stilizzate possono sfuggire all'OCR, quindi abbassa la soglia di sensibilità (alza `sensitivity`) oppure usa le aree fisse in questi casi.
 - I file GIF, WebP e APNG animati e i TIFF multipagina vengono rifiutati con un `400` e il codice `MULTI_FRAME_UNSUPPORTED`. Dividi prima il file in immagini separate.
 - Usa l'inpainting LaMa veloce. La modalità diffusion ad alta qualità di Cancella oggetto non è disponibile qui.

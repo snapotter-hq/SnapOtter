@@ -1,8 +1,8 @@
 ---
 description: "Entfernt Textwasserzeichen automatisch aus Bildern, über feste Bereiche, die als Voreinstellung gespeichert sind, oder durch Texterkennung per OCR, und füllt die Lücke anschließend per LaMa-Inpainting."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: 3c6f75f4f9c7
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: 037538a84b02
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ Auf der Werkzeugseite speichert **Voreinstellungen** die Bereiche und alle ander
 
 - Erfordert das Funktionspaket **object-eraser-colorize**. Gibt `409` mit dem Code `FEATURE_NOT_INSTALLED` zurück, wenn es nicht installiert ist. `balanced` und `best` geben `503` zurück, wenn das OCR-Paket fehlt.
 - Findet die Erkennung keinen Text, kommt das Bild unverändert zurück, mit einer `warning` im Ergebnis.
-- Ein erkanntes Feld gilt als innerhalb eines Bereichs, wenn sein Mittelpunkt darin liegt. Bei einem Wort, das die Bereichsgrenze überschreitet, entscheidet die Lage seines Mittelpunkts.
+- Ein erkanntes Feld gilt als innerhalb eines Bereichs, wenn mindestens die Hälfte seiner Fläche darin liegt. Ein Wort, das die Bereichsgrenze überschreitet, wird berücksichtigt, wenn der größere Teil innerhalb liegt.
 - Die Erkennung liest das ganze Bild einmal und filtert danach nach Bereich. Sehr blasse oder stark stilisierte Wasserzeichen kann OCR übersehen. Senken Sie dafür die Empfindlichkeitsschwelle (erhöhen Sie `sensitivity`) oder verwenden Sie feste Bereiche.
 - Animierte GIF-, WebP- und APNG-Dateien sowie mehrseitige TIFFs werden mit einem `400` und dem Code `MULTI_FRAME_UNSUPPORTED` abgelehnt. Teilen Sie die Datei zuvor in einzelne Bilder auf.
 - Verwendet schnelles LaMa-Inpainting. Der Diffusionsmodus für hohe Qualität des Objektradierers wird hier nicht angeboten.

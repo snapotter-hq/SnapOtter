@@ -1,8 +1,8 @@
 ---
 description: "Ta bort textvattenstämplar från bilder automatiskt, från fasta områden som sparats som förinställning eller genom att hitta texten med OCR, och fyll sedan luckan med LaMa-inpainting."
-i18n_source_hash: 481b5a690b63
-i18n_provenance: machine
-i18n_output_hash: c3cfbc0d5295
+i18n_source_hash: 3d32ce063caa
+i18n_provenance: human
+i18n_output_hash: b305323a075a
 i18n_hash_version: 2
 ---
 
@@ -89,7 +89,7 @@ På verktygssidan sparar **Förinställningar** områdena och alla andra instäl
 
 - Kräver funktionspaketet **object-eraser-colorize**. Returnerar `409` med koden `FEATURE_NOT_INSTALLED` om det inte är installerat. `balanced` och `best` returnerar `503` när OCR-paketet saknas.
 - När identifieringen inte hittar någon text kommer bilden tillbaka oförändrad med en `warning` i resultatet.
-- En identifierad ruta räknas som inne i ett område när dess mittpunkt är det. Ett ord som korsar områdets kant avgörs av var dess mittpunkt hamnar.
+- En identifierad ruta räknas som inom en region när minst hälften av dess yta ligger där. Ett ord som korsar regionens kant behålls om största delen ligger innanför.
 - Identifieringen läser hela bilden en gång och filtrerar därefter per område. Mycket svaga eller kraftigt stiliserade vattenstämplar kan missas av OCR, så sänk känslighetströskeln (höj `sensitivity`) eller använd fasta områden för dem.
 - Animerade GIF-, WebP- och APNG-filer samt flersidiga TIFF-filer avvisas med `400` och koden `MULTI_FRAME_UNSUPPORTED`. Dela först upp filen i separata bilder.
 - Använder snabb LaMa-inpainting. Diffusionsläget High-Quality i Objektradering erbjuds inte här.
