@@ -66,4 +66,18 @@ describe("docker/docker-compose-ai-worker.yml", () => {
     const server = readFileSync(resolve(root, "packages/ai/python/remote_server.py"), "utf8");
     expect(server).toMatch(/^DEFAULT_PORT = 13590$/m);
   });
+
+  it("forwards MAX_OCR limits with defaults matching remote_ocr.py", () => {
+    const remoteOcr = readFileSync(resolve(root, "packages/ai/python/remote_ocr.py"), "utf8");
+    const pixelsMatch = remoteOcr.match(/^DEFAULT_MAX_INPUT_PIXELS\s*=\s*([0-9_]+)$/m);
+    const pagesMatch = remoteOcr.match(/^DEFAULT_MAX_PDF_PAGES\s*=\s*([0-9_]+)$/m);
+    expect(pixelsMatch).not.toBeNull();
+    expect(pagesMatch).not.toBeNull();
+
+    const expectedPixels = pixelsMatch?.[1]?.replaceAll("_", "");
+    const expectedPages = pagesMatch?.[1]?.replaceAll("_", "");
+
+    expect(env().get("MAX_OCR_INPUT_PIXELS")).toBe(`\${MAX_OCR_INPUT_PIXELS:-${expectedPixels}}`);
+    expect(env().get("MAX_OCR_PDF_PAGES")).toBe(`\${MAX_OCR_PDF_PAGES:-${expectedPages}}`);
+  });
 });
