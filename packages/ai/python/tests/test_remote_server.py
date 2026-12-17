@@ -10,6 +10,7 @@ import struct
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -597,6 +598,136 @@ def test_run_answers_an_unforeseen_failure_with_a_500(running_remote_server, mon
     monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
     status, _, _ = _post_run(base_url, _remove_bg_frame())
     assert status == 200
+
+
+def _post_large_body(server, path, body, headers):
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    try:
+        connection.request("POST", path, body=body, headers=headers)
+        response = connection.getresponse()
+        return response.status, dict(response.getheaders()), json.loads(response.read())
+    finally:
+        connection.close()
+
+
+def test_a_wrong_token_large_upload_reaches_the_client(running_remote_server):
+    # Closing with megabytes unread resets the connection before the client
+    # can read the 401, which then looks like the worker had gone away.
+    server, _ = running_remote_server
+    status, headers, body = _post_large_body(
+        server,
+        "/v1/run",
+        b"x" * (6 * 1024 * 1024),
+        {
+            "Authorization": "Bearer wrong-token",
+            "Content-Type": remote_server.BINARY_FRAME_CONTENT_TYPE,
+        },
+    )
+    assert status == 401
+    assert body["error"] == "unauthorized"
+    assert headers["Connection"] == "close"
+
+
+def test_an_oversized_large_upload_reaches_the_client(running_remote_server):
+    server, _ = running_remote_server
+    status, headers, body = _post_large_body(
+        server,
+        "/v1/run",
+        b"x" * (6 * 1024 * 1024),
+        RUN_HEADERS,
+    )
+    assert status == 413
+    assert body["error"] == "payload_too_large"
+    assert headers["Connection"] == "close"
+
+
+def test_a_wrong_content_type_large_upload_reaches_the_client(
+    running_remote_server, monkeypatch
+):
+    server, _ = running_remote_server
+    monkeypatch.setattr(server, "max_request_bytes", 16 * 1024 * 1024)
+    status, headers, body = _post_large_body(
+        server,
+        "/v1/run",
+        b"x" * (6 * 1024 * 1024),
+        {
+            "Authorization": "Bearer secret-remote-token",
+            "Content-Type": "application/octet-stream",
+        },
+    )
+    assert status == 415
+    assert body["error"] == "unsupported_media_type"
+    assert headers["Connection"] == "close"
+
+
+def test_a_malformed_frame_in_a_large_upload_reaches_the_client(
+    running_remote_server, monkeypatch
+):
+    server, _ = running_remote_server
+    monkeypatch.setattr(server, "max_request_bytes", 16 * 1024 * 1024)
+    malformed = struct.pack(">I", 4) + b"nope" + b"x" * (6 * 1024 * 1024 - 8)
+    status, headers, body = _post_large_body(server, "/v1/run", malformed, RUN_HEADERS)
+    assert status == 400
+    assert body["error"] == "malformed_frame"
+    assert headers["Connection"] == "close"
+
+
+def _record_linger_completion(monkeypatch):
+    completed = threading.Event()
+    original = remote_server.RemoteAiRequestHandler._linger_close
+
+    def recording(handler, remaining):
+        try:
+            original(handler, remaining)
+        finally:
+            completed.set()
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_linger_close", recording)
+    return completed
+
+
+def test_a_refused_large_upload_stops_lingering_without_progress(
+    running_remote_server, monkeypatch
+):
+    monkeypatch.setattr(remote_server, "LINGER_TOTAL_S", 30.0)
+    monkeypatch.setattr(remote_server, "LINGER_IDLE_S", 0.2)
+    completed = _record_linger_completion(monkeypatch)
+    server, _ = running_remote_server
+    started = time.monotonic()
+    raw = _send_and_read_until_closed(
+        server, _run_request_head(8 * 1024 * 1024, token="wrong-token")
+    )
+    status, body = _split_response(raw)
+    assert status == 401
+    assert json.loads(body)["error"] == "unauthorized"
+    assert completed.wait(5.0)
+    assert time.monotonic() - started < 5.0
+
+
+def test_a_refused_large_upload_linger_has_a_total_cap(running_remote_server, monkeypatch):
+    monkeypatch.setattr(remote_server, "LINGER_TOTAL_S", 0.5)
+    monkeypatch.setattr(remote_server, "LINGER_IDLE_S", 30.0)
+    completed = _record_linger_completion(monkeypatch)
+    server, _ = running_remote_server
+    connection = socket.create_connection(("127.0.0.1", server.server_address[1]), timeout=10)
+    try:
+        connection.sendall(_run_request_head(8 * 1024 * 1024, token="wrong-token"))
+        raw = b""
+        while b"\r\n\r\n" not in raw:
+            piece = connection.recv(4096)
+            assert piece
+            raw += piece
+        assert raw.split(b"\r\n", 1)[0].split(b" ")[1] == b"401"
+        started = time.monotonic()
+        while not completed.is_set() and time.monotonic() - started < 2.0:
+            try:
+                connection.send(b"x" * 1024)
+            except OSError:
+                break
+        assert completed.wait(3.0)
+        assert time.monotonic() - started < 3.0
+    finally:
+        connection.close()
 
 
 def test_a_failure_early_in_a_large_upload_still_reaches_the_client(

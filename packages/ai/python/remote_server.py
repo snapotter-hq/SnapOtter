@@ -26,6 +26,7 @@ import struct
 import sys
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -48,6 +49,15 @@ MAX_HEADER_BYTES = 1024 * 1024
 # the client must be the one to drop a connection first, or a request could go
 # out on one the worker closed.
 DEFAULT_READ_TIMEOUT_S = 30.0
+# Bodies up to this size are read before a refusal goes out, so the connection
+# can be kept alive. Larger ones get a lingering close after the refusal: the
+# worker half-closes its write side, then discards arriving bytes until the
+# client has read the answer or these caps run out. Reading a large upload in
+# full would hand a refused sender the work the refusal avoids, while closing
+# with it unread resets the connection before the client sees the status.
+UNREAD_BODY_DRAIN_LIMIT_BYTES = 4 * 1024 * 1024
+LINGER_TOTAL_S = 30.0
+LINGER_IDLE_S = 5.0
 
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
@@ -390,14 +400,15 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.ocr_worker.close()
 
 
-def _socket_readable(sock: socket.socket) -> bool:
+def _socket_readable(sock: socket.socket, timeout_s: float = 0.0) -> bool:
     # select() refuses any descriptor numbered 1024 or above, which a worker
     # holding many connections reaches on its own; poll() has no such limit.
     if hasattr(select, "poll"):
         poller = select.poll()
         poller.register(sock, select.POLLIN)
-        return bool(poller.poll(0))
-    readable, _, _ = select.select([sock], [], [], 0)
+        timeout_ms = max(1, int(timeout_s * 1000)) if timeout_s > 0 else 0
+        return bool(poller.poll(timeout_ms))
+    readable, _, _ = select.select([sock], [], [], timeout_s)
     return bool(readable)
 
 
@@ -450,11 +461,45 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # connection needs it back. The base class hangs up when the request
         # line or the headers time out; _read_body answers for a body.
         self.connection.settimeout(self._ai_server.read_timeout_s)
+        self._linger_remaining = 0
         try:
             super().handle_one_request()
         except ConnectionError:
             # The client hung up partway through. Nobody is left to answer.
             self.close_connection = True
+            return
+        pending = self._linger_remaining
+        self._linger_remaining = 0
+        if pending:
+            self._linger_close(pending)
+
+    def _linger_close(self, remaining: int) -> None:
+        try:
+            self.wfile.flush()
+        except OSError:
+            return
+        try:
+            # Half-close so the client can read the refusal and sees EOF after
+            # it instead of a reset while it is still writing the body.
+            self.connection.shutdown(socket.SHUT_WR)
+        except OSError:
+            return
+        total_deadline = time.monotonic() + LINGER_TOTAL_S
+        idle_deadline = time.monotonic() + LINGER_IDLE_S
+        while remaining > 0:
+            wait_s = min(total_deadline, idle_deadline) - time.monotonic()
+            if wait_s <= 0:
+                break
+            if not _socket_readable(self.connection, wait_s):
+                break
+            try:
+                piece = self.connection.recv(min(remaining, 65536))
+            except OSError:
+                break
+            if not piece:
+                break
+            remaining -= len(piece)
+            idle_deadline = time.monotonic() + LINGER_IDLE_S
 
     def _stop_read_timeout(self) -> None:
         # The work holds the socket silent for minutes, and a timeout on
@@ -486,23 +531,26 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         for blob in blobs:
             self.wfile.write(blob)
 
-    def _require_auth(self) -> bool:
+    def _require_auth(self, *, unread_body: int = 0) -> bool:
         expected = self._ai_server.expected_token
         if not expected:
             return True
         auth_header = self.headers.get("Authorization", "")
         scheme, _, presented = auth_header.partition(" ")
-        if scheme != "Bearer" or not presented:
-            self._send_json(
-                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
-            )
-            return False
-        if not hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8")):
-            self._send_json(
-                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
-            )
-            return False
-        return True
+        if (
+            scheme == "Bearer"
+            and presented
+            and hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8"))
+        ):
+            return True
+        if unread_body > UNREAD_BODY_DRAIN_LIMIT_BYTES:
+            # The answer closes this connection; saying so up front keeps the
+            # client from writing on into a socket that is about to close.
+            self.close_connection = True
+        self._send_json(
+            401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
+        )
+        return False
 
     def _drain_unread_body(self, remaining: int, *, whole: bool = False) -> None:
         # Drain small unread payloads so HTTP clients on Windows/macOS always
@@ -510,10 +558,13 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # A failure on the worker's own side reads the upload to its end
         # whatever its size: that client passed the token and the size limit,
         # and a reset would look to it like the worker had gone away.
+        # A refusal leaves a large upload to the bounded lingering close after
+        # the answer is written.
         if remaining <= 0:
             return
-        if not whole and remaining > 4 * 1024 * 1024:
+        if not whole and remaining > UNREAD_BODY_DRAIN_LIMIT_BYTES:
             self.close_connection = True
+            self._linger_remaining = remaining
             return
         try:
             while remaining > 0:
@@ -648,7 +699,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             except ValueError:
                 content_length = -1
 
-        if not self._require_auth():
+        if not self._require_auth(unread_body=max(0, content_length)):
             self._drain_unread_body(max(0, content_length))
             return
 
