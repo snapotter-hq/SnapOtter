@@ -194,8 +194,7 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
  * Throws RemoteAiUnreachableError when the worker cannot be reached,
  * RemoteAiBundleMissingError("ocr") when it has no usable runtime, and
  * RemoteOcrLimitExceededError when one of the worker's own OCR limits refused
- * the request. All three are signals the feature-bundle path uses to decide on
- * local fallback.
+ * the request. All three are signals callers use to decide on local fallback.
  */
 export async function executeRemoteOcr(
   config: RemoteAiConfig,

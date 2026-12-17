@@ -1190,8 +1190,9 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
   async function expectLocalRun(
     child: MockChild,
     args: string[] = ["/tmp/first.png", "{}"],
+    script: "ocr" | "ocr_pdf" = "ocr",
   ): Promise<void> {
-    const run = runOcrRuntime("ocr", args, { aiDataDir });
+    const run = runOcrRuntime(script, args, { aiDataDir });
     await vi.waitFor(() => expect(parsedRequests(child)).toHaveLength(2));
     respondLine(child, 1, { text: "local" });
     await expect(run).resolves.toMatchObject({
@@ -1204,7 +1205,7 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
     ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
     ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
     ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
-  ])("runs locally when the worker refuses the %s limit", async (workerCode, _variable) => {
+  ])("runs locally when the worker refuses the %s limit", async (workerCode) => {
     const child = createMockChild();
     mockSpawn.mockReturnValue(child.process);
     await publishRuntime(child, aiDataDir);
@@ -1212,32 +1213,40 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
     writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
     const worker = await listenWorkerWithOcrError(workerCode);
     stubRemote(worker.url, "local");
+    const script = workerCode === "ocr_too_many_pages" ? "ocr_pdf" : "ocr";
+    const args =
+      script === "ocr_pdf"
+        ? [JSON.stringify([{ page: 1, path: inputPath }]), "{}"]
+        : [inputPath, "{}"];
 
-    await expectLocalRun(child, [inputPath, "{}"]);
+    await expectLocalRun(child, args, script);
     expect(worker.posts).toEqual(["/v1/ocr"]);
   });
 
   it.each([
-    ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
-    ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
-    ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
-  ])("names the %s worker limit when fallback is disabled", async (workerCode, variable) => {
-    const child = createMockChild();
-    mockSpawn.mockReturnValue(child.process);
-    await publishRuntime(child, aiDataDir);
-    const inputPath = join(aiDataDir, "input.png");
-    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
-    const worker = await listenWorkerWithOcrError(workerCode);
-    stubRemote(worker.url, "none");
+    ["ocr_too_many_pages", "ai-remote-ocr-too-many-pages", "MAX_OCR_PDF_PAGES"],
+    ["ocr_input_too_large", "ai-remote-ocr-input-too-large", "MAX_OCR_INPUT_PIXELS"],
+    ["payload_too_large", "ai-remote-payload-too-large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+  ])(
+    "names the %s worker limit when fallback is disabled",
+    async (workerCode, errorCode, variable) => {
+      const child = createMockChild();
+      mockSpawn.mockReturnValue(child.process);
+      await publishRuntime(child, aiDataDir);
+      const inputPath = join(aiDataDir, "input.png");
+      writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+      const worker = await listenWorkerWithOcrError(workerCode);
+      stubRemote(worker.url, "none");
 
-    const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
-      (err: unknown) => err,
-    );
-    expect(failure).toMatchObject({ code: "ai-remote-ocr-limit", statusCode: 413 });
-    expect((failure as Error).message).toContain(variable);
-    expect((failure as Error).message).not.toContain("worker's own detail");
-    expect(parsedRequests(child)).toHaveLength(1);
-  });
+      const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
+        (err: unknown) => err,
+      );
+      expect(failure).toMatchObject({ code: errorCode, statusCode: 413 });
+      expect((failure as Error).message).toContain(variable);
+      expect((failure as Error).message).not.toContain("worker's own detail");
+      expect(parsedRequests(child)).toHaveLength(1);
+    },
+  );
 
   it("runs on the local runtime when the worker is unreachable", async () => {
     const child = createMockChild();

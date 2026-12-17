@@ -7130,6 +7130,12 @@ export const it: TranslationKeys = {
       MFA_EXPIRED: "La verifica è scaduta. Ricomincia.",
       ENGINE_UNAVAILABLE:
         "Questo motore di elaborazione non è disponibile al momento. Riprova tra poco oppure scegli un altro strumento.",
+      "ai-remote-ocr-input-too-large":
+        "L'input di Accurate OCR ha superato il limite di pixel del worker AI remoto. Aumenta MAX_OCR_INPUT_PIXELS sul worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR ha superato il limite di pagine del worker AI remoto. Aumenta MAX_OCR_PDF_PAGES sul worker.",
+      "ai-remote-payload-too-large":
+        "La richiesta di Accurate OCR ha superato il limite di payload del worker AI remoto. Aumenta AI_REMOTE_MAX_REQUEST_BYTES sul worker.",
       OCR_RUNTIME_UNAVAILABLE:
         "Il runtime OCR non è disponibile. Installa o aggiorna il pacchetto OCR Accurate in Impostazioni > Funzioni IA. Se questo server usa un worker AI remoto, chiedi all'amministratore del tuo server di controllarlo, poi riprova.",
       "ai-remote-unreachable":

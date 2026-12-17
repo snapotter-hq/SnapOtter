@@ -7092,6 +7092,12 @@ export const sv: TranslationKeys = {
       MFA_EXPIRED: "Din verifiering har gått ut. Börja om.",
       ENGINE_UNAVAILABLE:
         "Den här bearbetningsmotorn är inte tillgänglig just nu. Försök igen om en stund, eller välj ett annat verktyg.",
+      "ai-remote-ocr-input-too-large":
+        "Indata för Accurate OCR överskred pixelgränsen för den fjärranslutna AI-arbetaren. Höj MAX_OCR_INPUT_PIXELS på arbetaren.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR överskred sidgränsen för den fjärranslutna AI-arbetaren. Höj MAX_OCR_PDF_PAGES på arbetaren.",
+      "ai-remote-payload-too-large":
+        "Förfrågan för Accurate OCR överskred nyttolastgränsen för den fjärranslutna AI-arbetaren. Höj AI_REMOTE_MAX_REQUEST_BYTES på arbetaren.",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner. Om servern använder en fjärransluten AI-worker ber du serveradministratören att kontrollera den och försöker sedan igen.",
       "ai-remote-unreachable":

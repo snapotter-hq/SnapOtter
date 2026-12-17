@@ -6645,6 +6645,12 @@ export const zhCN: TranslationKeys = {
       USER_DISABLED: "此账户已被停用。请让服务器管理员重新启用该账户。",
       MFA_EXPIRED: "你的验证已过期。请重新开始。",
       ENGINE_UNAVAILABLE: "此处理引擎当前不可用。请稍后重试，或换一个工具。",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR 输入超过了远程 AI 工作进程的像素上限。请提高工作进程上的 MAX_OCR_INPUT_PIXELS。",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR 超过了远程 AI 工作进程的页数上限。请提高工作进程上的 MAX_OCR_PDF_PAGES。",
+      "ai-remote-payload-too-large":
+        "Accurate OCR 请求超过了远程 AI 工作进程的负载大小上限。请提高工作进程上的 AI_REMOTE_MAX_REQUEST_BYTES。",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR 运行时不可用。请在“设置”>“AI 功能”中安装或更新 Accurate OCR 包。如果此服务器使用远程 AI 工作进程，请服务器管理员检查后再试。",
       "ai-remote-unreachable": "AI 工作进程没有响应。请稍后重试，或请服务器管理员检查。",

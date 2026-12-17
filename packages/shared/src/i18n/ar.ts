@@ -7099,6 +7099,12 @@ export const ar: TranslationKeys = {
       MFA_EXPIRED: "انتهت صلاحية التحقق. ابدأ من جديد.",
       ENGINE_UNAVAILABLE:
         "محرك المعالجة هذا غير متاح حاليًا. أعد المحاولة بعد قليل، أو اختر أداة أخرى.",
+      "ai-remote-ocr-input-too-large":
+        "تجاوز إدخال OCR Accurate حد البكسل لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_INPUT_PIXELS على العامل.",
+      "ai-remote-ocr-too-many-pages":
+        "تجاوز OCR Accurate حد الصفحات لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_PDF_PAGES على العامل.",
+      "ai-remote-payload-too-large":
+        "تجاوز طلب OCR Accurate حد الحمولة لدى عامل الذكاء الاصطناعي البعيد. ارفع AI_REMOTE_MAX_REQUEST_BYTES على العامل.",
       OCR_RUNTIME_UNAVAILABLE:
         "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي. إذا كان هذا الخادم يستخدم عامل ذكاء اصطناعي بعيدًا، فاطلب من مسؤول الخادم التحقق منه، ثم أعد المحاولة.",
       "ai-remote-unreachable":

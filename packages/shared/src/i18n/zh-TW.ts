@@ -6650,6 +6650,12 @@ export const zhTW: TranslationKeys = {
       USER_DISABLED: "此帳號已停用。請伺服器管理員重新啟用該帳號。",
       MFA_EXPIRED: "你的驗證已過期。請重新開始。",
       ENGINE_UNAVAILABLE: "此處理引擎目前無法使用。請稍後重試，或改用其他工具。",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR 輸入超過了遠端 AI 工作程序的像素上限。請提高工作程序上的 MAX_OCR_INPUT_PIXELS。",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR 超過了遠端 AI 工作程序的頁數上限。請提高工作程序上的 MAX_OCR_PDF_PAGES。",
+      "ai-remote-payload-too-large":
+        "Accurate OCR 請求超過了遠端 AI 工作程序的酬載大小上限。請提高工作程序上的 AI_REMOTE_MAX_REQUEST_BYTES。",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件。如果此伺服器使用遠端 AI 工作程序，請伺服器管理員檢查後再試一次。",
       "ai-remote-unreachable": "AI 工作程序沒有回應。請稍後再試，或請伺服器管理員檢查。",

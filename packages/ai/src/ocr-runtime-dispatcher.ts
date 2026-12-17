@@ -1309,13 +1309,22 @@ export async function probeOcrDispatcher(
   return result;
 }
 
-const REMOTE_OCR_LIMIT_MESSAGES: Readonly<Record<RemoteOcrLimitCode, string>> = {
-  ocr_too_many_pages:
-    "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
-  ocr_input_too_large:
-    "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
-  payload_too_large:
-    "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
+const REMOTE_OCR_LIMITS: Readonly<Record<RemoteOcrLimitCode, { code: string; message: string }>> = {
+  ocr_too_many_pages: {
+    code: "ai-remote-ocr-too-many-pages",
+    message:
+      "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
+  },
+  ocr_input_too_large: {
+    code: "ai-remote-ocr-input-too-large",
+    message:
+      "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
+  },
+  payload_too_large: {
+    code: "ai-remote-payload-too-large",
+    message:
+      "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
+  },
 };
 
 /**
@@ -1374,9 +1383,10 @@ async function runOnRemoteWorker(
         );
         return null;
       }
-      throw new SafeError(REMOTE_OCR_LIMIT_MESSAGES[err.workerCode], {
+      const limit = REMOTE_OCR_LIMITS[err.workerCode];
+      throw new SafeError(limit.message, {
         kind: "operational",
-        code: "ai-remote-ocr-limit",
+        code: limit.code,
         statusCode: 413,
         cause: err,
       });

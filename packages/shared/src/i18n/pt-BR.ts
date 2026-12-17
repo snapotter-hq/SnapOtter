@@ -7123,6 +7123,12 @@ export const ptBR: TranslationKeys = {
       MFA_EXPIRED: "Sua verificação expirou. Comece de novo.",
       ENGINE_UNAVAILABLE:
         "Este mecanismo de processamento não está disponível no momento. Tente de novo em instantes ou escolha outra ferramenta.",
+      "ai-remote-ocr-input-too-large":
+        "A entrada do Accurate OCR excedeu o limite de pixels do worker remoto de IA. Aumente MAX_OCR_INPUT_PIXELS no worker.",
+      "ai-remote-ocr-too-many-pages":
+        "O Accurate OCR excedeu o limite de páginas do worker remoto de IA. Aumente MAX_OCR_PDF_PAGES no worker.",
+      "ai-remote-payload-too-large":
+        "A solicitação do Accurate OCR excedeu o limite de payload do worker remoto de IA. Aumente AI_REMOTE_MAX_REQUEST_BYTES no worker.",
       OCR_RUNTIME_UNAVAILABLE:
         "O runtime de OCR não está disponível. Instale ou atualize o pacote OCR Accurate em Configurações > Recursos de IA. Se este servidor usa um worker de IA remoto, peça ao administrador do servidor para verificá-lo e tente novamente.",
       "ai-remote-unreachable":

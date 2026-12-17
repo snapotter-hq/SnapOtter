@@ -7095,6 +7095,12 @@ export const id: TranslationKeys = {
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
       ENGINE_UNAVAILABLE:
         "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
+      "ai-remote-ocr-input-too-large":
+        "Input Accurate OCR melampaui batas piksel worker AI jarak jauh. Naikkan MAX_OCR_INPUT_PIXELS di worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR melampaui batas halaman worker AI jarak jauh. Naikkan MAX_OCR_PDF_PAGES di worker.",
+      "ai-remote-payload-too-large":
+        "Permintaan Accurate OCR melampaui batas payload worker AI jarak jauh. Naikkan AI_REMOTE_MAX_REQUEST_BYTES di worker.",
       OCR_RUNTIME_UNAVAILABLE:
         "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI. Jika server ini menggunakan worker AI jarak jauh, minta admin server memeriksanya, lalu coba lagi.",
       "ai-remote-unreachable":
