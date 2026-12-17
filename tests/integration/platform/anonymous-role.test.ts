@@ -138,6 +138,18 @@ describe("anonymous role from config", () => {
     expect(preview.statusCode).toBe(403);
     expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
   });
+
+  it("refuses result sharing for a restricted anonymous role when auth is off", async () => {
+    await becomeAnonymous("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
+  });
 });
 
 describe("settings API follows the anonymous role's permission", () => {
