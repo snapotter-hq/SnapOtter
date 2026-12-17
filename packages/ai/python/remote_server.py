@@ -39,6 +39,12 @@ BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
 DEFAULT_PORT = 13590
 DEFAULT_MAX_REQUEST_BYTES = 512 * 1024 * 1024
 MAX_HEADER_BYTES = 1024 * 1024
+# How long one read of a request may wait for the client. It also closes a
+# kept-alive connection that sits idle, so it has to stay above the 5 seconds
+# Node's default HTTP agent, which the API calls through, keeps an idle socket:
+# the client must be the one to drop a connection first, or a request could go
+# out on one the worker closed.
+DEFAULT_READ_TIMEOUT_S = 30.0
 
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
@@ -227,6 +233,14 @@ def _probe_host_memory() -> dict[str, int | None]:
     return {"totalBytes": total_bytes, "availableBytes": avail_bytes}
 
 
+def _warn(message: str) -> None:
+    print(
+        json.dumps({"warning": f"[remote_server] {message}"}),
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
     gpu_avail = False
     frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
@@ -240,11 +254,7 @@ def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
                 "ctranslate2": bool(probed.get("ctranslate2")),
             }
     except Exception as exc:
-        print(
-            json.dumps({"warning": f"[remote_server] GPU detection failed: {exc}"}),
-            file=sys.stderr,
-            flush=True,
-        )
+        _warn(f"GPU detection failed: {exc}")
     return gpu_avail, frameworks
 
 
@@ -356,6 +366,7 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         expected_token: str,
         max_request_bytes: int,
         installed_path: str,
+        read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
     ) -> None:
         host = server_address[0]
         if ":" in host and not host.startswith("["):
@@ -363,6 +374,7 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.expected_token = expected_token
         self.max_request_bytes = max_request_bytes
         self.installed_path = installed_path
+        self.read_timeout_s = read_timeout_s
         # installed.json sits at the top of the AI data dir, beside v3/.
         self.ocr_worker = remote_ocr.OcrWorker(os.path.dirname(os.path.abspath(installed_path)))
         super().__init__(server_address, handler_cls)
@@ -426,11 +438,33 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
     def _ai_server(self) -> RemoteAiHTTPServer:
         return self.server  # type: ignore[return-value]
 
+    def handle_one_request(self) -> None:
+        # Armed here and not once per connection, because a request that
+        # reaches its work phase turns the timeout off and a kept-alive
+        # connection needs it back. The base class hangs up when the request
+        # line or the headers time out; _read_body answers for a body.
+        self.connection.settimeout(self._ai_server.read_timeout_s)
+        try:
+            super().handle_one_request()
+        except ConnectionError:
+            # The client hung up partway through. Nobody is left to answer.
+            self.close_connection = True
+
+    def _stop_read_timeout(self) -> None:
+        # The work holds the socket silent for minutes, and a timeout on
+        # sendall() counts against the whole response, so a large result
+        # going to a slow reader would be cut off partway.
+        self.connection.settimeout(None)
+
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
+        if self.close_connection:
+            # Told up front, the client's connection pool drops the socket
+            # instead of sending its next request into one being closed.
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(raw)
 
@@ -464,19 +498,38 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def _drain_unread_body(self, remaining: int) -> None:
+    def _drain_unread_body(self, remaining: int, *, whole: bool = False) -> None:
         # Drain small unread payloads so HTTP clients on Windows/macOS always
         # read our 4xx JSON response instead of seeing a TCP reset on write.
-        if 0 < remaining <= 4 * 1024 * 1024:
-            try:
-                _read_exact(self.rfile, remaining)
-            except Exception:
-                self.close_connection = True
-        elif remaining > 0:
+        # A failure on the worker's own side reads the upload to its end
+        # whatever its size: that client passed the token and the size limit,
+        # and a reset would look to it like the worker had gone away.
+        if remaining <= 0:
+            return
+        if not whole and remaining > 4 * 1024 * 1024:
+            self.close_connection = True
+            return
+        try:
+            while remaining > 0:
+                piece = self.rfile.read(min(remaining, 65536))
+                if not piece:
+                    break
+                remaining -= len(piece)
+        except Exception:
+            pass
+        if remaining > 0:
             self.close_connection = True
 
     def _read_body(self, count: int) -> bytes:
-        data = _read_exact(self.rfile, count)
+        try:
+            data = _read_exact(self.rfile, count)
+        except TimeoutError as exc:
+            # The stream refuses every read after one that timed out, so the
+            # connection cannot carry another request.
+            self.close_connection = True
+            raise RemoteProtocolError(
+                408, "request_timeout", "Timed out waiting for the request body"
+            ) from exc
         self._body_bytes_read += len(data)
         return data
 
@@ -628,6 +681,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             self._handle_ocr(content_length)
             return
 
+        responding = False
         try:
             header, header_len = self._read_frame_header(content_length)
 
@@ -734,6 +788,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 if self.headers.get("tracestate"):
                     otel_headers["tracestate"] = self.headers["tracestate"]
 
+                self._stop_read_timeout()
                 stdout_str, stderr_str, exit_code = _run_ai_script_capturing_stderr(
                     script_name,
                     script_args,
@@ -765,6 +820,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     output_blobs.append(blob)
 
             # Temp directory is already cleaned up before response bytes leave the server.
+            responding = True
             self._send_binary_frame(
                 {
                     "stdout": stdout_str,
@@ -779,6 +835,18 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             self._send_json(
                 err.status,
                 {"error": err.code, "message": err.message, **err.extra},
+            )
+        except Exception as err:
+            if responding or isinstance(err, ConnectionError):
+                raise
+            # A full disk while staging, or a bug, would otherwise drop the
+            # connection with no status, and the API reads that as the whole
+            # worker being unreachable.
+            _warn(f"/v1/run failed: {type(err).__name__}: {err}")
+            self._drain_unread_body(content_length - self._body_bytes_read, whole=True)
+            self._send_json(
+                500,
+                {"error": "run_internal", "message": "The request failed on the worker"},
             )
 
     def _handle_ocr(self, content_length: int) -> None:
@@ -820,6 +888,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 for dest_path in staged_inputs.values():
                     remote_ocr.check_staged_png(dest_path, max_pixels=max_pixels)
 
+                self._stop_read_timeout()
                 run = worker.run(
                     plan.script,
                     remote_ocr.child_args(plan, staged_inputs, out_root),
@@ -880,13 +949,13 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         except remote_ocr.OcrRuntimeCanceled:
             self.close_connection = True
         except Exception as err:
-            if responding:
+            if responding or isinstance(err, ConnectionError):
                 raise
             # A full disk while staging, or a bug, would otherwise drop the
             # connection with no status, and the API reads that as the whole
             # worker being unreachable.
             remote_ocr._warn(f"Accurate OCR request failed: {type(err).__name__}: {err}")
-            self._drain_unread_body(max(0, content_length - self._body_bytes_read))
+            self._drain_unread_body(content_length - self._body_bytes_read, whole=True)
             self._send_json(
                 500,
                 {"error": "ocr_internal", "message": "Accurate OCR request failed on the worker"},
@@ -899,6 +968,7 @@ def create_remote_server(
     token: str | None = None,
     max_request_bytes: int | None = None,
     installed_path: str | None = None,
+    read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
 ) -> RemoteAiHTTPServer:
     cleaned_token = (token if token is not None else os.environ.get("AI_REMOTE_TOKEN", "")).strip()
     if not is_loopback_host(host) and not cleaned_token:
@@ -926,6 +996,7 @@ def create_remote_server(
         expected_token=cleaned_token,
         max_request_bytes=max_bytes,
         installed_path=resolved_installed,
+        read_timeout_s=read_timeout_s,
     )
 
 

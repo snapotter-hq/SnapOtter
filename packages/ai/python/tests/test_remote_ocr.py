@@ -288,6 +288,22 @@ def _request(instance, method, path, body=None, *, token=TOKEN):
         connection.close()
 
 
+OCR_HEADERS = {
+    "Authorization": f"Bearer {TOKEN}",
+    "Content-Type": remote_server.BINARY_FRAME_CONTENT_TYPE,
+}
+
+
+def _ocr_body(png):
+    header = {
+        "script": "ocr",
+        "input": "in_0",
+        "settings": {"quality": "best"},
+        "files": [{"slot": "in_0", "filename": "page-0.png", "size": len(png)}],
+    }
+    return _frame(header, [png])
+
+
 def _post_ocr(instance, header, blobs, **kwargs):
     files = [
         {"slot": f"in_{index}", "filename": f"page-{index}.png", "size": len(blob)}
@@ -796,6 +812,86 @@ def test_an_unforeseen_failure_is_a_500_and_not_a_dropped_connection(
     assert "No space left on device" not in body["message"]
     assert "No space left on device" in capsys.readouterr().err
     _ok(_ocr_image(server))
+
+
+def test_a_failure_early_in_a_large_upload_still_reaches_the_client(server, active, monkeypatch):
+    # Closing a socket with megabytes of upload unread resets the connection
+    # before the client reads any status, so the worker reads the rest first.
+    def full_disk(_self, _dest_path, _size):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=60)
+    try:
+        with monkeypatch.context() as patched:
+            patched.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", full_disk)
+            connection.request(
+                "POST", "/v1/ocr", body=_ocr_body(b"x" * (6 * 1024 * 1024)), headers=OCR_HEADERS
+            )
+            response = connection.getresponse()
+            assert response.status == 500
+            assert json.loads(response.read())["error"] == "ocr_internal"
+        # Read to its end, the upload leaves the connection ready for the next request.
+        kept = connection.sock
+        assert kept is not None
+        connection.request("GET", "/livez")
+        assert connection.getresponse().status == 200
+        assert connection.sock is kept
+    finally:
+        connection.close()
+
+
+def test_an_upload_that_stalls_is_a_408(server, active, monkeypatch):
+    monkeypatch.setattr(server, "read_timeout_s", 1.0)
+    body = _ocr_body(_png())
+    head = "".join(
+        f"{line}\r\n"
+        for line in (
+            "POST /v1/ocr HTTP/1.1",
+            "Host: worker",
+            *(f"{name}: {value}" for name, value in OCR_HEADERS.items()),
+            f"Content-Length: {len(body)}",
+            "",
+        )
+    ).encode()
+    address = ("127.0.0.1", server.server_address[1])
+    # The client's own timeout only bounds a failing run.
+    with socket.create_connection(address, timeout=10) as client:
+        client.sendall(head + body[:-3])
+        raw = b""
+        while piece := client.recv(65536):
+            raw += piece
+    status_line, _, rest = raw.partition(b"\r\n")
+    assert status_line.split(b" ")[1] == b"408", raw[:400]
+    assert json.loads(rest.partition(b"\r\n\r\n")[2])["error"] == "request_timeout"
+
+
+def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
+    server, active, monkeypatch, capsys
+):
+    def client_reset(_self, _dest_path, _size):
+        raise ConnectionResetError(errno.ECONNRESET, "Connection reset by peer")
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", client_reset)
+    # No status at all: the worker hangs up on a client it believes is gone.
+    with pytest.raises(ConnectionError):
+        _ocr_image(server)
+    assert capsys.readouterr().err == ""
+
+
+def test_the_read_timeout_is_off_by_the_time_ocr_answers(server, active, monkeypatch):
+    # It would otherwise count against the whole response on its way to a slow
+    # reader, and against the peek that looks for a client that hung up.
+    assert server.read_timeout_s > 0
+    timeouts_at_send = []
+    send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
+
+    def recording_send(handler, header_obj, blobs):
+        timeouts_at_send.append(handler.connection.gettimeout())
+        send_frame(handler, header_obj, blobs)
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send)
+    _ok(_ocr_image(server))
+    assert timeouts_at_send == [None]
 
 
 def test_a_runtime_that_cannot_be_inspected_leaves_the_rest_of_capabilities(
