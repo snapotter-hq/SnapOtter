@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 3688861e281b
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: d01854f5eec5
+i18n_output_hash: 87321881a8ba
 i18n_hash_version: 2
 ---
 
@@ -162,7 +162,7 @@ Vengono lette dal sidecar Python. Impostale nell'ambiente del container (o in `.
 
 ### Worker IA remoto {#remote-ai-worker}
 
-Un piccolo server, come un NAS o un mini PC, può affidare l'inferenza IA a una macchina separata dotata di GPU. Quella macchina esegue l'immagine di SnapOtter come worker IA: serve gli strumenti IA via HTTP e mantiene in memoria i modelli caricati tra una richiesta e l'altra. Non esegue interfaccia web, Postgres né Redis. I file lasciano il tuo server SnapOtter solo per la durata di un job e vengono eliminati sul worker prima che il risultato venga restituito. Gli strumenti per i documenti e il runtime OCR accurato vengono sempre eseguiti sul server SnapOtter stesso.
+Un piccolo server, come un NAS o un mini PC, può affidare l'inferenza IA a una macchina separata dotata di GPU. Quella macchina esegue l'immagine di SnapOtter come worker IA: serve gli strumenti IA via HTTP e mantiene in memoria i modelli caricati tra una richiesta e l'altra. Non esegue interfaccia web, Postgres né Redis. I file lasciano il tuo server SnapOtter solo per la durata di un job e vengono eliminati sul worker prima che il risultato venga restituito. Gli strumenti per i documenti vengono sempre eseguiti sul server SnapOtter stesso. L'OCR accurato viene eseguito anche sul worker quando questo ha un proprio runtime OCR accurato installato per la stessa versione di SnapOtter.
 
 Imposta queste variabili sul server SnapOtter che invia i job al worker:
 
@@ -182,7 +182,7 @@ Imposta queste variabili sul worker:
 | `AI_REMOTE_PORT` | `13590` | Porta su cui il worker è in ascolto. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Indirizzo su cui il worker è in ascolto all'interno del container. Imposta `127.0.0.1` per accettare solo connessioni dalla stessa macchina, il che elimina anche l'obbligo del token. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Dimensione massima di una richiesta, in byte, accettata dal worker, file di input inclusi. Le richieste più grandi ricevono un errore 413. |
-| `AI_PRELOAD_BUNDLES` | (vuoto) | Installa questi bundle di funzionalità IA sul worker prima che accetti richieste, senza database né accesso amministratore. Imposta `all` o un elenco di ID separati da virgole dalla [tabella dei bundle](/it/api/ai#feature-bundles). I bundle già installati vengono saltati. Il worker salta `ocr`, perché non serve il runtime OCR accurato. |
+| `AI_PRELOAD_BUNDLES` | (vuoto) | Installa questi bundle di funzionalità IA sul worker prima che accetti richieste, senza database né accesso amministratore. Imposta `all` o un elenco di ID separati da virgole dalla [tabella dei bundle](/it/api/ai#feature-bundles). I bundle già installati vengono saltati. Il worker salta `ocr`, perché il runtime OCR accurato ha un proprio programma di installazione, che questa impostazione non esegue. |
 
 Per avviare un worker su una macchina con GPU NVIDIA, scarica `docker/docker-compose-ai-worker.yml` dalla release che usi, inserisci `AI_REMOTE_TOKEN` e `AI_PRELOAD_BUNDLES` in un file `.env` accanto ad esso e avvialo con `docker compose -f docker-compose-ai-worker.yml up -d`. Poi imposta `AI_REMOTE_URL` e lo stesso `AI_REMOTE_TOKEN` sul tuo server SnapOtter e riavvialo. Il worker risponde a `GET /livez` senza token, ed è ciò che usa il suo health check.
 

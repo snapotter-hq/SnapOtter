@@ -36,7 +36,8 @@ services:
       - AI_REMOTE_TOKEN=${AI_REMOTE_TOKEN:?Set AI_REMOTE_TOKEN in .env (openssl rand -hex 32)}
       - AI_REMOTE_PORT=${AI_REMOTE_PORT:-13590}
       # Bundles to install before the worker accepts requests. Already installed
-      # bundles are skipped on the next boot. `ocr` is not served by a worker yet.
+      # bundles are skipped on the next boot. `ocr` is skipped: the accurate OCR
+      # runtime has its own installer, which this setting does not run.
       - AI_PRELOAD_BUNDLES=${AI_PRELOAD_BUNDLES:-}
       # Largest request (inputs plus framing) the worker accepts, in bytes.
       - AI_REMOTE_MAX_REQUEST_BYTES=${AI_REMOTE_MAX_REQUEST_BYTES:-536870912}

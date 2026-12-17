@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 3688861e281b
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: a4c8628a7e0f
+i18n_output_hash: 37335a2f0123
 i18n_hash_version: 2
 ---
 
@@ -162,7 +162,7 @@ Diese Variablen liest der Python-Sidecar. Setzen Sie sie in der Container-Umgebu
 
 ### Externer KI-Worker {#remote-ai-worker}
 
-Ein kleiner Server, etwa ein NAS oder ein Mini-PC, kann die KI-Berechnung an einen separaten Rechner mit GPU abgeben. Auf diesem Rechner läuft das SnapOtter-Image als KI-Worker: Er stellt die KI-Tools über HTTP bereit und hält geladene Modelle zwischen den Anfragen im Speicher. Er betreibt keine Weboberfläche, kein Postgres und kein Redis. Dateien verlassen Ihren SnapOtter-Server nur für die Dauer eines Jobs und werden auf dem Worker gelöscht, bevor das Ergebnis zurückgeschickt wird. Dokument-Tools und die präzise OCR-Laufzeit laufen immer auf dem SnapOtter-Server selbst.
+Ein kleiner Server, etwa ein NAS oder ein Mini-PC, kann die KI-Berechnung an einen separaten Rechner mit GPU abgeben. Auf diesem Rechner läuft das SnapOtter-Image als KI-Worker: Er stellt die KI-Tools über HTTP bereit und hält geladene Modelle zwischen den Anfragen im Speicher. Er betreibt keine Weboberfläche, kein Postgres und kein Redis. Dateien verlassen Ihren SnapOtter-Server nur für die Dauer eines Jobs und werden auf dem Worker gelöscht, bevor das Ergebnis zurückgeschickt wird. Dokument-Tools laufen immer auf dem SnapOtter-Server selbst. Präzises OCR läuft auch auf dem Worker, wenn dort eine eigene präzise OCR-Laufzeit für dieselbe SnapOtter-Version installiert ist.
 
 Setzen Sie diese Variablen auf dem SnapOtter-Server, der Jobs an den Worker schickt:
 
@@ -182,7 +182,7 @@ Setzen Sie diese Variablen auf dem Worker:
 | `AI_REMOTE_PORT` | `13590` | Port, auf dem der Worker lauscht. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Adresse, auf der der Worker im Container lauscht. Setzen Sie `127.0.0.1`, um nur Verbindungen vom selben Rechner anzunehmen; dann entfällt auch die Token-Pflicht. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Größte Anfrage in Bytes, die der Worker annimmt, Eingabedateien eingeschlossen. Größere Anfragen erhalten einen 413-Fehler. |
-| `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles auf dem Worker, bevor er Anfragen annimmt, ohne Datenbank und ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/de/api/ai#feature-bundles). Bereits installierte Bundles werden übersprungen. Der Worker überspringt `ocr`, weil er die präzise OCR-Laufzeit nicht bereitstellt. |
+| `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles auf dem Worker, bevor er Anfragen annimmt, ohne Datenbank und ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/de/api/ai#feature-bundles). Bereits installierte Bundles werden übersprungen. Der Worker überspringt `ocr`, weil die präzise OCR-Laufzeit ein eigenes Installationsprogramm hat, das diese Einstellung nicht ausführt. |
 
 Um einen Worker auf einem Rechner mit NVIDIA-GPU zu starten, laden Sie `docker/docker-compose-ai-worker.yml` aus dem Release herunter, das Sie betreiben, tragen Sie `AI_REMOTE_TOKEN` und `AI_PRELOAD_BUNDLES` in eine `.env`-Datei daneben ein und starten Sie ihn mit `docker compose -f docker-compose-ai-worker.yml up -d`. Setzen Sie dann `AI_REMOTE_URL` und dasselbe `AI_REMOTE_TOKEN` auf Ihrem SnapOtter-Server und starten Sie ihn neu. Der Worker beantwortet `GET /livez` ohne Token; darauf beruht sein Health-Check.
 

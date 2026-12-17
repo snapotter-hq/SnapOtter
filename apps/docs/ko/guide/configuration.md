@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: 3688861e281b
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: eda73dd14692
+i18n_output_hash: 20a1f649b4cd
 i18n_hash_version: 2
 ---
 
@@ -162,7 +162,7 @@ i18n_hash_version: 2
 
 ### 원격 AI 워커 {#remote-ai-worker}
 
-NAS나 미니 PC 같은 작은 서버는 AI 추론을 GPU가 있는 별도 머신에 넘길 수 있습니다. 그 머신은 SnapOtter 이미지를 AI 워커로 실행합니다. AI 도구를 HTTP로 제공하고, 로드한 모델을 요청 사이에 메모리에 유지합니다. 웹 인터페이스, Postgres, Redis는 실행하지 않습니다. 파일은 작업이 진행되는 동안에만 SnapOtter 서버를 벗어나며, 결과를 돌려보내기 전에 워커에서 삭제됩니다. 문서 도구와 정밀 OCR 런타임은 항상 SnapOtter 서버 자체에서 실행됩니다.
+NAS나 미니 PC 같은 작은 서버는 AI 추론을 GPU가 있는 별도 머신에 넘길 수 있습니다. 그 머신은 SnapOtter 이미지를 AI 워커로 실행합니다. AI 도구를 HTTP로 제공하고, 로드한 모델을 요청 사이에 메모리에 유지합니다. 웹 인터페이스, Postgres, Redis는 실행하지 않습니다. 파일은 작업이 진행되는 동안에만 SnapOtter 서버를 벗어나며, 결과를 돌려보내기 전에 워커에서 삭제됩니다. 문서 도구는 항상 SnapOtter 서버 자체에서 실행됩니다. 정밀 OCR은 같은 SnapOtter 버전용 정밀 OCR 런타임이 워커에 설치되어 있으면 워커에서도 실행됩니다.
 
 워커로 작업을 보내는 SnapOtter 서버에 설정합니다:
 
@@ -182,7 +182,7 @@ NAS나 미니 PC 같은 작은 서버는 AI 추론을 GPU가 있는 별도 머�
 | `AI_REMOTE_PORT` | `13590` | 워커가 수신하는 포트입니다. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | 컨테이너 안에서 워커가 수신하는 주소입니다. `127.0.0.1`로 설정하면 같은 머신의 연결만 받으며, 토큰도 필요하지 않습니다. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 워커가 받는 가장 큰 요청 크기(바이트)이며 입력 파일을 포함합니다. 더 큰 요청에는 413 오류를 반환합니다. |
-| `AI_PRELOAD_BUNDLES` | (비어 있음) | 워커가 요청을 받기 전에 이 AI 기능 번들을 설치합니다. 데이터베이스나 관리자 로그인은 필요 없습니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 ID를 쉼표로 구분한 목록을 지정하세요. 이미 설치된 번들은 건너뜁니다. 워커는 정밀 OCR 런타임을 제공하지 않으므로 `ocr`은 건너뜁니다. |
+| `AI_PRELOAD_BUNDLES` | (비어 있음) | 워커가 요청을 받기 전에 이 AI 기능 번들을 설치합니다. 데이터베이스나 관리자 로그인은 필요 없습니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 ID를 쉼표로 구분한 목록을 지정하세요. 이미 설치된 번들은 건너뜁니다. 정밀 OCR 런타임에는 이 설정이 실행하지 않는 자체 설치 프로그램이 있으므로 워커는 `ocr`을 건너뜁니다. |
 
 NVIDIA GPU가 있는 머신에서 워커를 시작하려면, 사용 중인 릴리스에서 `docker/docker-compose-ai-worker.yml`을 내려받고, 옆에 있는 `.env` 파일에 `AI_REMOTE_TOKEN`과 `AI_PRELOAD_BUNDLES`를 넣은 뒤 `docker compose -f docker-compose-ai-worker.yml up -d`로 시작합니다. 그런 다음 SnapOtter 서버에 `AI_REMOTE_URL`과 같은 `AI_REMOTE_TOKEN`을 설정하고 다시 시작하세요. 워커는 토큰 없이 `GET /livez`에 응답하며, 상태 확인이 이를 사용합니다.
 

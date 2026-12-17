@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 3688861e281b
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: 9ac8a2aa26ed
+i18n_output_hash: 2fb2d8806545
 i18n_hash_version: 2
 ---
 
@@ -162,7 +162,7 @@ Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di 
 
 ### Worker AI jarak jauh {#remote-ai-worker}
 
-Server kecil, seperti NAS atau mini PC, dapat menyerahkan inferensi AI ke mesin terpisah yang memiliki GPU. Mesin itu menjalankan image SnapOtter sebagai worker AI: ia menyajikan alat AI melalui HTTP dan menyimpan model yang dimuat di memori di antara permintaan. Ia tidak menjalankan antarmuka web, Postgres, maupun Redis. File hanya meninggalkan server SnapOtter Anda selama sebuah job berlangsung dan dihapus di worker sebelum hasilnya dikirim kembali. Alat dokumen dan runtime OCR akurat selalu berjalan di server SnapOtter itu sendiri.
+Server kecil, seperti NAS atau mini PC, dapat menyerahkan inferensi AI ke mesin terpisah yang memiliki GPU. Mesin itu menjalankan image SnapOtter sebagai worker AI: ia menyajikan alat AI melalui HTTP dan menyimpan model yang dimuat di memori di antara permintaan. Ia tidak menjalankan antarmuka web, Postgres, maupun Redis. File hanya meninggalkan server SnapOtter Anda selama sebuah job berlangsung dan dihapus di worker sebelum hasilnya dikirim kembali. Alat dokumen selalu berjalan di server SnapOtter itu sendiri. OCR akurat juga berjalan di worker jika worker memiliki runtime OCR akurat sendiri yang terpasang untuk versi SnapOtter yang sama.
 
 Atur variabel ini di server SnapOtter yang mengirim job ke worker:
 
@@ -182,7 +182,7 @@ Atur variabel ini di worker:
 | `AI_REMOTE_PORT` | `13590` | Port tempat worker mendengarkan. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Alamat tempat worker mendengarkan di dalam container. Atur `127.0.0.1` agar hanya menerima koneksi dari mesin yang sama, yang juga menghapus kewajiban token. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Ukuran permintaan terbesar, dalam byte, yang diterima worker, termasuk file masukan. Permintaan yang lebih besar mendapat galat 413. |
-| `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena tidak menyajikan runtime OCR akurat. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena runtime OCR akurat memiliki penginstal sendiri yang tidak dijalankan oleh pengaturan ini. |
 
 Untuk memulai worker di mesin dengan GPU NVIDIA, unduh `docker/docker-compose-ai-worker.yml` dari rilis yang Anda jalankan, isi `AI_REMOTE_TOKEN` dan `AI_PRELOAD_BUNDLES` di file `.env` di sebelahnya, lalu mulai dengan `docker compose -f docker-compose-ai-worker.yml up -d`. Setelah itu atur `AI_REMOTE_URL` dan `AI_REMOTE_TOKEN` yang sama di server SnapOtter Anda, lalu mulai ulang server tersebut. Worker menjawab `GET /livez` tanpa token, dan itulah yang dipakai pemeriksaan kesehatannya.
 

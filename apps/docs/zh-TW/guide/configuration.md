@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 3688861e281b
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: e12ba5ed863a
+i18n_output_hash: 1557d8f90a69
 i18n_hash_version: 2
 ---
 
@@ -162,7 +162,7 @@ i18n_hash_version: 2
 
 ### 遠端 AI 工作節點 {#remote-ai-worker}
 
-小型伺服器（例如 NAS 或迷你電腦）可以把 AI 推論交給另一台具備 GPU 的機器。那台機器以 AI 工作節點的身分執行 SnapOtter 映像：它透過 HTTP 提供 AI 工具，並在請求之間將已載入的模型保留在記憶體中。它不執行網頁介面、Postgres 或 Redis。檔案只會在工作執行期間離開你的 SnapOtter 伺服器，並會在結果傳回之前從工作節點上刪除。文件工具和高精度 OCR 執行環境一律在 SnapOtter 伺服器本身上執行。
+小型伺服器（例如 NAS 或迷你電腦）可以把 AI 推論交給另一台具備 GPU 的機器。那台機器以 AI 工作節點的身分執行 SnapOtter 映像：它透過 HTTP 提供 AI 工具，並在請求之間將已載入的模型保留在記憶體中。它不執行網頁介面、Postgres 或 Redis。檔案只會在工作執行期間離開你的 SnapOtter 伺服器，並會在結果傳回之前從工作節點上刪除。文件工具一律在 SnapOtter 伺服器本身上執行。如果工作節點上裝有適用於相同 SnapOtter 版本的高精度 OCR 執行環境，高精度 OCR 也會在工作節點上執行。
 
 在將工作送往工作節點的 SnapOtter 伺服器上設定：
 
@@ -182,7 +182,7 @@ i18n_hash_version: 2
 | `AI_REMOTE_PORT` | `13590` | 工作節點監聽的連接埠。 |
 | `AI_REMOTE_HOST` | `0.0.0.0` | 工作節點在容器內監聽的位址。設為 `127.0.0.1` 時只接受同一台機器的連線，此時也不再需要權杖。 |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 工作節點接受的最大請求大小（位元組），包含輸入檔案。更大的請求會收到 413 錯誤。 |
-| `AI_PRELOAD_BUNDLES` | (空) | 在工作節點開始接受請求之前安裝這些 AI 功能套件組合，不需要資料庫或管理員登入。設為 `all`，或從[套件組合表](/zh-TW/api/ai#feature-bundles)中選取 ID，以逗號分隔。已安裝的套件組合會被略過。工作節點會略過 `ocr`，因為它不提供高精度 OCR 執行環境。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在工作節點開始接受請求之前安裝這些 AI 功能套件組合，不需要資料庫或管理員登入。設為 `all`，或從[套件組合表](/zh-TW/api/ai#feature-bundles)中選取 ID，以逗號分隔。已安裝的套件組合會被略過。工作節點會略過 `ocr`，因為高精度 OCR 執行環境有自己的安裝程式，此設定不會執行它。 |
 
 若要在具備 NVIDIA GPU 的機器上啟動工作節點，請從你所執行的版本下載 `docker/docker-compose-ai-worker.yml`，在它旁邊的 `.env` 檔案中寫入 `AI_REMOTE_TOKEN` 與 `AI_PRELOAD_BUNDLES`，然後以 `docker compose -f docker-compose-ai-worker.yml up -d` 啟動。接著在 SnapOtter 伺服器上設定 `AI_REMOTE_URL` 與相同的 `AI_REMOTE_TOKEN`，並重新啟動伺服器。工作節點不需權杖即可回應 `GET /livez`，其健康檢查就是使用這個端點。
 
