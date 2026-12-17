@@ -156,6 +156,36 @@ These are read by the Python sidecar. Set them in the container environment (or 
 | `SD15_INPAINT_SEED` | `0` | Random seed. A fixed seed makes the same image and mask erase the same way every time. Change it to get a different result. |
 | `AI_PRELOAD_BUNDLES` | (empty) | Install these AI feature bundles at boot, without an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). An unknown id stops the boot, and a bundle that is already installed is a no-op on the next boot. For a one-off install on a running server, run `snapotter-features preload --bundles all` inside the container. |
 
+### Remote AI worker {#remote-ai-worker}
+
+A small server, such as a NAS or a mini PC, can hand AI inference to a separate machine with a GPU. That machine runs the SnapOtter image as an AI worker: it serves the AI tools over HTTP and keeps loaded models in memory between requests. It runs no web interface, Postgres, or Redis. Files leave your SnapOtter server only for the duration of a job and are deleted on the worker before the result is sent back. Document tools always run on the SnapOtter server itself. Accurate OCR runs on the worker too when the worker has its own accurate OCR runtime installed for the same SnapOtter version.
+
+Set these on the SnapOtter server that sends jobs to the worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AI_REMOTE_URL` | (empty) | Address of the AI worker, for example `http://gpu-box.lan:13590`. Empty runs every AI tool on this server. Only http and https URLs without credentials, a query string, or a fragment are accepted. AI tools whose bundles are installed on the worker show as installed here, so the bundles don't need to be on this server too. |
+| `AI_REMOTE_TOKEN` | (empty) | Shared secret sent to the worker with every request. Required when `AI_REMOTE_URL` points at anything other than the loopback address. Use the same value as the worker, for example from `openssl rand -hex 32`. Also accepted as `AI_REMOTE_TOKEN_FILE` for Docker and Kubernetes secrets. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | How long to wait, in milliseconds, for the worker to accept a connection before giving up on it for that job. The default leaves time for a worker that wakes from sleep through Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | What happens when the worker doesn't answer in time. `local` runs the job on this server if its bundle is installed here. `none` fails the job with a 503 error. With either setting, a job whose bundle is installed only on the worker fails while the worker is unreachable. |
+
+Set these on the worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (empty) | Set to `ai-worker` to start the container as an AI worker instead of the SnapOtter app. The worker skips the database setup, still applies `PUID` and `PGID` and prepares the AI environment, and then starts the worker server. Any other value stops the container with an error. |
+| `AI_REMOTE_TOKEN` | (empty) | The same shared secret as on the SnapOtter server. The worker refuses to start without it, because it listens on all network interfaces. |
+| `AI_REMOTE_PORT` | `13590` | Port the worker listens on. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Address the worker listens on inside the container. Set `127.0.0.1` to accept only connections from the same machine, which also lifts the token requirement. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Largest request the worker accepts, in bytes, input files included. Larger requests get a 413 error. |
+| `AI_PRELOAD_BUNDLES` | (empty) | Installs these AI feature bundles on the worker before it accepts requests, without a database or an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). Bundles that are already installed are skipped. The worker skips `ocr`, because the accurate OCR runtime has its own installer, which this setting does not run. |
+
+To start a worker on an NVIDIA GPU machine, download `docker/docker-compose-ai-worker.yml` from the release you run, put `AI_REMOTE_TOKEN` and `AI_PRELOAD_BUNDLES` in a `.env` file next to it, and start it with `docker compose -f docker-compose-ai-worker.yml up -d`. Then set `AI_REMOTE_URL` and the same `AI_REMOTE_TOKEN` on your SnapOtter server and restart it. The worker answers `GET /livez` without a token, which is what its health check uses.
+
+The worker speaks plain HTTP. Keep it on a trusted network or a VPN, or put a reverse proxy with TLS in front of it, and never publish its port to the internet.
+
+**Wake-on-LAN.** A worker that sleeps between jobs can be woken by the first request. Enable Wake-on-LAN in the worker's firmware and operating system, and have your router or a small helper send the magic packet when traffic for the worker's address arrives. SnapOtter waits up to `AI_REMOTE_CONNECT_TIMEOUT_MS` for the worker to answer. Raise it if your machine takes longer to wake, and keep `AI_REMOTE_FALLBACK` at `local` if jobs should still run while the worker is asleep or off.
+
 ### Engines {#engines}
 
 SnapOtter looks up each processing binary on `$PATH` inside the container, so these stay empty unless you mount a build of your own.
