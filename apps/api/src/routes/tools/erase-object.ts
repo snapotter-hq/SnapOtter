@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { gpuMayBeAvailable, inpaint } from "@snapotter/ai";
+import { assertInpaintInputWithinPixelLimit, gpuMayBeAvailable, inpaint } from "@snapotter/ai";
 import {
   FEATURE_BUNDLES,
   getBundleForTool,
   hasServerErrorStatus,
   isToolInputError,
   TOOL_BUNDLE_MAP,
+  toolInputErrorCode,
 } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { enqueueToolJob, insertToolJobAlias } from "../../jobs/enqueue.js";
 import {
   INVALID_CLIENT_JOB_ID_ERROR,
@@ -300,6 +302,23 @@ export function registerEraseObject(app: FastifyInstance) {
           });
         }
 
+        // Refuse an over-limit image or mask before writing decoded copies and
+        // queueing a job the LaMa sidecar would decode at full size (#6431).
+        try {
+          await assertInpaintInputWithinPixelLimit(
+            imageBuffer,
+            maskBuffer,
+            env.MAX_INPAINT_INPUT_PIXELS,
+          );
+        } catch (err) {
+          if (!isToolInputError(err)) throw err;
+          const code = toolInputErrorCode(err);
+          return reply.status(400).send({
+            error: err.message,
+            ...(code ? { code } : {}),
+          });
+        }
+
         if (disconnect.clientGone()) {
           await disconnect.settleAbandoned({
             jobId,
@@ -398,6 +417,8 @@ registerAiJobHandler(
       const format = settings.format;
       const quality = settings.quality;
 
+      await assertInpaintInputWithinPixelLimit(input, maskBuffer, env.MAX_INPAINT_INPUT_PIXELS);
+
       let resultBuffer: Buffer;
       try {
         resultBuffer = await inpaint(
@@ -406,7 +427,7 @@ registerAiJobHandler(
           ctx.scratchDir,
           (percent, stage) => ctx.report(percent, stage),
           settings.qualityMode,
-          { signal: ctx.signal },
+          { signal: ctx.signal, maxPixels: env.MAX_INPAINT_INPUT_PIXELS },
         );
       } catch (err) {
         const classifiedInput = await asInputErrorIfUndecodable(input, err);

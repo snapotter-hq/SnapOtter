@@ -80,7 +80,13 @@ export {
   sidecarMemoryRefusal,
   TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "./feature-gate.js";
-export { type InpaintQuality, inpaint } from "./inpainting.js";
+export {
+  assertInpaintInputWithinPixelLimit,
+  type InpaintOptions,
+  type InpaintQuality,
+  inpaint,
+  MAX_INPAINT_INPUT_PIXELS,
+} from "./inpainting.js";
 export { type AiLogger, setAiLogger } from "./log.js";
 export { noiseRemoval } from "./noise-removal.js";
 export type {

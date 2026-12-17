@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: 1b0bada24cc9
+i18n_source_hash: ea6c214f308e
 i18n_provenance: machine
-i18n_output_hash: 87321881a8ba
+i18n_output_hash: 63a343bd50ae
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `CONCURRENT_JOBS` | `0` (auto) | Numero di job batch eseguiti in parallelo. Imposti 0 per il rilevamento automatico in base ai core CPU disponibili. |
 | `MAX_MEGAPIXELS` | `0` (nessun limite dell'app) | Risoluzione massima consentita per le immagini, in megapixel. Imposti 0 per rimuovere il limite proprio di SnapOtter. Il decoder delle immagini rifiuta comunque qualsiasi immagine oltre circa 268 MP (16383 x 16383 pixel), quindi un valore superiore a 268 non ha alcun effetto aggiuntivo. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Immagine più grande, in pixel, accettata dall'OCR delle immagini. Un caricamento più grande riceve un `400` prima che il lavoro venga accodato, e l'errore indica il limite e le dimensioni dell'immagine. Imposti 0 per rimuovere il limite specifico dell'OCR; il decoder delle immagini rifiuta comunque qualsiasi immagine oltre circa 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Immagine o maschera più grande, in pixel, accettata da Object Eraser per l'inpainting. Un caricamento più grande riceve un `400` con `IMAGE_TOO_LARGE` prima che il lavoro venga accodato, e un lavoro in coda oltre il limite viene rifiutato dal worker. Imposta 0 per rimuovere il limite specifico dell'inpainting; il decoder delle immagini rifiuta comunque qualsiasi immagine oltre circa 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Numero massimo di pagine che una richiesta di OCR PDF può selezionare. Una selezione maggiore riceve un `400` che nomina il limite. Imposta a 0 per nessun limite di pagine; il tetto dei byte di output e la scadenza del lavoro si applicano comunque. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input più grande, in megapixel, che l'upscaling AI accetta su un host senza GPU. L'output ingrandito è inoltre limitato a 16 volte questo valore (64 MP per impostazione predefinita), quindi un fattore di scala alto riduce ulteriormente il limite di input. Un'immagine più grande viene ridotta per rientrare prima dell'upscaling; se ciò lasciasse il risultato non più grande dell'originale, la richiesta viene invece rifiutata. Lanczos salta il limite di input ma non quello di output. Imposti 0 per nessun limite, che richiede molta RAM: RealESRGAN costruisce sempre internamente un buffer 4x. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (illimitato) | Limite in GB sulla dimensione complessiva di upload e risultati memorizzati nel workspace. Una volta superato, upload e richieste agli strumenti ricevono un 503 finché i file non scadono dopo `FILE_MAX_AGE_HOURS`. Imposti 0 per nessun limite; l'archiviazione locale rifiuta comunque le scritture con un 503 quando il disco ha meno di 0,5 GB liberi. L'immagine pubblicata include `0`; una build da sorgente parte da 10. |

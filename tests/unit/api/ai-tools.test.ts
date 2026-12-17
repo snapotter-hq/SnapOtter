@@ -714,8 +714,8 @@ describe("inpaint", () => {
 
     await inpaint(INPUT_BUFFER, MASK_BUFFER, OUTPUT_DIR);
 
-    // sharp is called for both input and mask
-    expect(mockSharp).toHaveBeenCalledTimes(2);
+    // sharp checks both sizes and converts both buffers to PNG
+    expect(mockSharp).toHaveBeenCalledTimes(4);
   });
 
   it("writes both input and mask files", async () => {

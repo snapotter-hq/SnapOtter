@@ -5,6 +5,7 @@ vi.mock("sharp", () => {
   const mockSharp = vi.fn(() => ({
     png: vi.fn().mockReturnThis(),
     toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
+    metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
   }));
   return { default: mockSharp };
 });
@@ -49,6 +50,7 @@ beforeEach(() => {
       ({
         png: vi.fn().mockReturnThis(),
         toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
+        metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
       }) as unknown as ReturnType<typeof sharp>,
   );
 });
@@ -90,10 +92,30 @@ describe("inpaint", () => {
     it("converts both input and mask to PNG via sharp", async () => {
       await inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR);
 
-      // sharp called twice: once for input, once for mask
-      expect(sharp).toHaveBeenCalledTimes(2);
+      // sharp is called for each buffer's size check and PNG conversion.
+      expect(sharp).toHaveBeenCalledTimes(4);
       expect(sharp).toHaveBeenCalledWith(FAKE_INPUT);
       expect(sharp).toHaveBeenCalledWith(FAKE_MASK);
+      expect(sharp).toHaveBeenCalledWith(FAKE_INPUT, { limitInputPixels: false });
+      expect(sharp).toHaveBeenCalledWith(FAKE_MASK, { limitInputPixels: false });
+    });
+
+    it("refuses an image over the pixel cap before converting it", async () => {
+      vi.mocked(sharp).mockImplementationOnce(
+        () =>
+          ({
+            metadata: vi.fn().mockResolvedValue({ width: 200, height: 200 }),
+          }) as unknown as ReturnType<typeof sharp>,
+      );
+
+      await expect(
+        inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR, undefined, "fast", { maxPixels: 100 }),
+      ).rejects.toMatchObject({
+        isToolInputError: true,
+        code: "IMAGE_TOO_LARGE",
+        message: "Image exceeds the 100 pixel safety limit (200x200)",
+      });
+      expect(runPythonWithProgress).not.toHaveBeenCalled();
     });
 
     it("writes both input and mask files to disk", async () => {
@@ -184,13 +206,16 @@ describe("inpaint", () => {
       let callCount = 0;
       vi.mocked(sharp).mockImplementation(() => {
         callCount++;
-        if (callCount === 1) {
+        // Calls 1 and 2 read dimensions; call 3 converts the input.
+        if (callCount === 3) {
           return {
+            metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
             png: vi.fn().mockReturnThis(),
             toBuffer: vi.fn().mockRejectedValue(new Error("Corrupt input image")),
           } as unknown as ReturnType<typeof sharp>;
         }
         return {
+          metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
           png: vi.fn().mockReturnThis(),
           toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
         } as unknown as ReturnType<typeof sharp>;
@@ -227,15 +252,18 @@ describe("inpaint", () => {
       let callCount = 0;
       vi.mocked(sharp).mockImplementation(() => {
         callCount++;
-        if (callCount === 1) {
+        // Calls 1 and 2 read dimensions; call 4 converts the mask.
+        if (callCount === 4) {
           return {
+            metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
             png: vi.fn().mockReturnThis(),
-            toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
+            toBuffer: vi.fn().mockRejectedValue(new Error("Corrupt mask")),
           } as unknown as ReturnType<typeof sharp>;
         }
         return {
+          metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
           png: vi.fn().mockReturnThis(),
-          toBuffer: vi.fn().mockRejectedValue(new Error("Corrupt mask")),
+          toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
         } as unknown as ReturnType<typeof sharp>;
       });
 
