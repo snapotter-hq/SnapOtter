@@ -25,6 +25,7 @@ function parseCompose(relativePath: string): ComposeFile {
 
 const cpuCompose = parseCompose("docker/docker-compose.yml");
 const gpuCompose = parseCompose("docker/docker-compose-gpu.yml");
+const aiWorkerCompose = parseCompose("docker/docker-compose-ai-worker.yml");
 const qaComposeSource = read("tests/qa/docker-compose.qa.yml");
 const qaCompose = parseCompose("tests/qa/docker-compose.qa.yml");
 const dockerfile = read("docker/Dockerfile");
@@ -182,5 +183,9 @@ describe("release container policy", () => {
         ).toContain("no-new-privileges:true");
       }
     }
+    expect(
+      aiWorkerCompose.services["ai-worker"]?.security_opt,
+      "docker-compose-ai-worker.yml ai-worker must set no-new-privileges",
+    ).toContain("no-new-privileges:true");
   });
 });

@@ -1,0 +1,100 @@
+name: SnapOtter-ai-worker
+
+# Remote AI worker (#6352): runs only the AI sidecar (remote_server.py) on a
+# separate NVIDIA GPU machine, for a SnapOtter instance elsewhere. No Postgres,
+# Redis or web UI runs here. Requires nvidia-container-toolkit:
+# https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
+#
+# 1. Generate a shared secret:   openssl rand -hex 32
+# 2. On this machine, put it in `.env` next to this file:
+#      AI_REMOTE_TOKEN=<secret>
+#      AI_PRELOAD_BUNDLES=background-removal,upscale-enhance,transcription
+# 3. Start it:                   docker compose -f docker-compose-ai-worker.yml up -d
+# 4. On the SnapOtter instance, set AI_REMOTE_URL=http://<this-host>:13590 and
+#    the same AI_REMOTE_TOKEN, then restart it.
+#
+# Verify: curl -sf http://<this-host>:13590/livez
+#
+# The worker speaks plain HTTP. Keep it on a trusted LAN or VPN, or put a TLS
+# reverse proxy in front of it; never publish the port to the internet.
+
+services:
+  ai-worker:
+    image: snapotter/snapotter:latest
+    container_name: SnapOtter-ai-worker
+    ports:
+      - "${AI_REMOTE_PORT:-13590}:${AI_REMOTE_PORT:-13590}"
+    volumes:
+      # Bundles, models and the AI venv. Several GB once bundles are installed.
+      - SnapOtter-ai-worker-data:/data
+      - SnapOtter-ai-worker-workspace:/tmp/workspace
+    environment:
+      # Boots remote_server.py instead of the SnapOtter app and its databases.
+      - SNAPOTTER_ROLE=ai-worker
+      # Required: the worker listens on all interfaces, so it refuses to start
+      # without a token. Use the same value as the SnapOtter instance.
+      - AI_REMOTE_TOKEN=${AI_REMOTE_TOKEN:?Set AI_REMOTE_TOKEN in .env (openssl rand -hex 32)}
+      - AI_REMOTE_PORT=${AI_REMOTE_PORT:-13590}
+      # Bundles to install before the worker accepts requests. Already installed
+      # bundles are skipped on the next boot. `ocr` is skipped: the accurate OCR
+      # runtime has its own installer, which this setting does not run.
+      - AI_PRELOAD_BUNDLES=${AI_PRELOAD_BUNDLES:-}
+      # Largest request (inputs plus framing) the worker accepts, in bytes.
+      - AI_REMOTE_MAX_REQUEST_BYTES=${AI_REMOTE_MAX_REQUEST_BYTES:-536870912}
+      # Seconds an unused model stays loaded on the GPU (0 = auto, 600). Raise it
+      # to keep models warm across longer gaps between requests.
+      - AI_SESSION_IDLE_TIMEOUT=${AI_SESSION_IDLE_TIMEOUT:-0}
+      - SNAPOTTER_GPU=${SNAPOTTER_GPU:-}
+      # Match a host user for bind mounts (see the Docker permissions docs).
+      # - PUID=1000
+      # - PGID=1000
+      #
+      # Docker secrets (_FILE convention): mount the token as a file instead.
+      # Remove AI_REMOTE_TOKEN above when you use this.
+      # - AI_REMOTE_TOKEN_FILE=/run/secrets/ai_remote_token
+    restart: unless-stopped
+    # --- Security hardening (same as the app's Compose files) ---
+    mem_limit: 16g
+    memswap_limit: 16g
+    pids_limit: 1024
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+      # Lets tini (PID 1, root) forward SIGTERM to the dropped snapotter user.
+      - KILL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "--max-time", "5", "http://localhost:${AI_REMOTE_PORT:-13590}/livez"]
+      interval: 30s
+      timeout: 5s
+      # The first boot downloads AI_PRELOAD_BUNDLES before the port opens.
+      start_period: 30m
+      retries: 3
+    shm_size: "2gb"                # Required for PyTorch CUDA shared memory
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+# Uncomment to use Docker secrets (requires Docker Swarm or compose v2.23+):
+# secrets:
+#   ai_remote_token:
+#     file: ./secrets/ai_remote_token.txt
+
+volumes:
+  SnapOtter-ai-worker-data:
+  SnapOtter-ai-worker-workspace:

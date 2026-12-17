@@ -471,6 +471,41 @@ describe("ocrRuntimeUnavailable (#2214)", () => {
     expect(new Set(hints).size).toBe(reasons.length);
   });
 
+  it("gives a remote worker without a runtime its own hint (#6425)", () => {
+    const err = ocrRuntimeUnavailable("balanced", {
+      available: false,
+      status: "missing",
+      reason: "remote-runtime-missing",
+      qualities: [],
+      providers: [],
+    });
+
+    expect(err).toMatchObject({
+      statusCode: 503,
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR balanced runtime is unavailable (remote-runtime-missing)",
+    });
+    expect(err.details).toContain("AI_REMOTE_FALLBACK=none");
+    expect(err.details).not.toBe(ocrRuntimeUnavailable("balanced", missingCapability).details);
+  });
+
+  it("reports a remote worker outage under the dispatcher's code, not as a pack fault (#6425)", () => {
+    const err = ocrRuntimeUnavailable("best", {
+      available: false,
+      status: "missing",
+      reason: "remote-unreachable",
+      qualities: [],
+      providers: [],
+    });
+
+    expect(err).toMatchObject({
+      statusCode: 503,
+      code: "ai-remote-unreachable",
+      message: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+    });
+    expect(err.details).toMatch(/AI_REMOTE_URL/);
+  });
+
   it("distinguishes a missing pack from an artifact mismatch in the message", () => {
     const missing = ocrRuntimeUnavailable("best", missingCapability);
     const artifact = ocrRuntimeUnavailable("best", artifactIncompatibleCapability);

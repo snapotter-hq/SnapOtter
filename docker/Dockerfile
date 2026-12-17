@@ -909,8 +909,14 @@ WORKDIR /app/apps/api
 
 EXPOSE 1349
 
+# An AI worker (SNAPOTTER_ROLE=ai-worker, #6352) serves remote_server.py instead
+# of the API, so it is checked on its own unauthenticated liveness route.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
-    CMD curl -sf --max-time 5 "http://localhost:${PORT:-1349}/api/v1/health" || exit 1
+    CMD if [ "${SNAPOTTER_ROLE:-}" = "ai-worker" ]; then \
+          curl -sf --max-time 5 "http://localhost:${AI_REMOTE_PORT:-13590}/livez"; \
+        else \
+          curl -sf --max-time 5 "http://localhost:${PORT:-1349}/api/v1/health"; \
+        fi || exit 1
 
 # entrypoint.sh runs as PID 1 and re-execs the right init: `tini` for external
 # mode (zombie reaping + signal forwarding for the gosu-dropped app, same end

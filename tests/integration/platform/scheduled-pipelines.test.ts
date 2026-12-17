@@ -233,23 +233,42 @@ describe("schedule routes (#180)", () => {
     expect(noPipeline.statusCode).toBe(404);
   });
 
-  it("will not point one user's schedule at folders another user's schedule uses", async () => {
-    const mine = JSON.parse(
+  it("keeps a user's folders inside their own folder, and the admin outside every user's", async () => {
+    // The same words name different folders for different users.
+    const adminOwn = JSON.parse(
       (await createSchedule(adminToken, { inputDir: "team-a/in", outputDir: "team-a/out" })).body,
     ).schedule;
-    expect(mine.inputDir).toBe("team-a/in");
+    const userOwn = JSON.parse(
+      (
+        await createSchedule(userToken, {
+          pipelineId: userPipelineId,
+          inputDir: "team-a/in",
+          outputDir: "team-a/out",
+        })
+      ).body,
+    ).schedule;
+    expect(adminOwn.inputDir).toBe("team-a/in");
+    expect(userOwn.inputDir).toBe("team-a/in");
+    expect(existsSync(join(root, "team-a", "in"))).toBe(true);
+    expect(existsSync(join(root, "sched-user", "team-a", "in"))).toBe(true);
 
+    // A user can't write a path out of their folder.
+    for (const inputDir of ["../team-a/in", "/team-a/in", "a/../../b"]) {
+      const res = await createSchedule(userToken, { pipelineId: userPipelineId, inputDir });
+      expect(res.statusCode, inputDir).toBe(400);
+    }
+    expect(existsSync(join(root, "b"))).toBe(false);
+
+    // The admin can't point a schedule into a folder a user's schedule uses.
     for (const overrides of [
-      { inputDir: "team-a/in", outputDir: "elsewhere/out" },
-      { inputDir: "elsewhere/in", outputDir: "team-a/out" },
-      { inputDir: "team-a", outputDir: "elsewhere/out" },
-      { inputDir: "elsewhere/in", outputDir: "team-a/out/deeper" },
+      { inputDir: "sched-user/team-a/in", outputDir: "elsewhere/out" },
+      { inputDir: "elsewhere/in", outputDir: "sched-user/team-a/out/deeper" },
+      { inputDir: "sched-user", outputDir: "elsewhere/out" },
     ]) {
-      const res = await createSchedule(userToken, { pipelineId: userPipelineId, ...overrides });
+      const res = await createSchedule(adminToken, overrides);
       expect(res.statusCode, JSON.stringify(overrides)).toBe(400);
       expect(JSON.parse(res.body).code).toBe("WATCH_FOLDERS_OVERLAP");
     }
-    // A refused request creates no folder.
     expect(existsSync(join(root, "elsewhere"))).toBe(false);
 
     // The same user may still share their own folders between schedules.
@@ -258,6 +277,17 @@ describe("schedule routes (#180)", () => {
       outputDir: "team-a/out2",
     });
     expect(again.statusCode).toBe(201);
+  });
+
+  it("creates a user's folders under their own folder, not the root", async () => {
+    const created = JSON.parse(
+      (await createSchedule(userToken, { pipelineId: userPipelineId })).body,
+    ).schedule;
+    const inDir = join(root, "sched-user", created.inputDir);
+    const outDir = join(root, "sched-user", created.outputDir);
+    expect(existsSync(inDir)).toBe(true);
+    expect(existsSync(outDir)).toBe(true);
+    expect(existsSync(join(root, created.inputDir))).toBe(false);
   });
 
   it("creates no folders when the pipeline is not found", async () => {

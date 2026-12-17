@@ -1,4 +1,8 @@
-import type { RemoteAiCapabilities, RemoteOcrRuntimeCapability } from "@snapotter/ai";
+import type {
+  RemoteAiCapabilities,
+  RemoteAiFallbackMode,
+  RemoteOcrRuntimeCapability,
+} from "@snapotter/ai";
 import * as ai from "@snapotter/ai";
 
 const EMPTY_BUNDLES: ReadonlySet<string> = new Set();
@@ -57,4 +61,16 @@ export function safeGetRemoteOcrRuntime(): RemoteOcrRuntimeCapability | undefine
     return undefined;
   }
   return ai.getRemoteOcrRuntime();
+}
+
+/**
+ * Whether a job the worker cannot take may run on this host instead. Asked of
+ * the same resolver the dispatchers use, so a gate cannot read the mode
+ * differently from the job it admits.
+ */
+export function safeGetRemoteAiFallback(): RemoteAiFallbackMode {
+  if (!hasAiExport("resolveRemoteAiConfig") || typeof ai.resolveRemoteAiConfig !== "function") {
+    return "local";
+  }
+  return ai.resolveRemoteAiConfig()?.fallback ?? "local";
 }

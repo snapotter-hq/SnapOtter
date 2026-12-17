@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 1b0bada24cc9
 i18n_provenance: machine
-i18n_output_hash: b0d13d8be967
+i18n_output_hash: 1557d8f90a69
 i18n_hash_version: 2
 ---
 
@@ -159,6 +159,36 @@ i18n_hash_version: 2
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出現在被擦除區域的內容的文字。預設值會避免在空缺處繪製新物件。 |
 | `SD15_INPAINT_SEED` | `0` | 隨機種子。固定種子可使同一張圖片與遮罩每次都以相同方式擦除。變更它可得到不同的結果。 |
 | `AI_PRELOAD_BUNDLES` | (空) | 在啟動時安裝這些 AI 功能套件包，無需管理員登入。設為 `all`，或以逗號分隔的 id 清單，取值來自[功能套件包表](/zh-TW/api/ai#feature-bundles)。未知 id 會中止啟動，已安裝的功能套件包在下次啟動時略過。若要在執行中的伺服器上一次性安裝，請在容器內執行 `snapotter-features preload --bundles all`。 |
+
+### 遠端 AI 工作節點 {#remote-ai-worker}
+
+小型伺服器（例如 NAS 或迷你電腦）可以把 AI 推論交給另一台具備 GPU 的機器。那台機器以 AI 工作節點的身分執行 SnapOtter 映像：它透過 HTTP 提供 AI 工具，並在請求之間將已載入的模型保留在記憶體中。它不執行網頁介面、Postgres 或 Redis。檔案只會在工作執行期間離開你的 SnapOtter 伺服器，並會在結果傳回之前從工作節點上刪除。文件工具一律在 SnapOtter 伺服器本身上執行。如果工作節點上裝有適用於相同 SnapOtter 版本的高精度 OCR 執行環境，高精度 OCR 也會在工作節點上執行。
+
+在將工作送往工作節點的 SnapOtter 伺服器上設定：
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| `AI_REMOTE_URL` | (空) | AI 工作節點的位址，例如 `http://gpu-box.lan:13590`。留空則所有 AI 工具都在本伺服器上執行。只接受不含憑證、查詢字串或片段的 http 與 https URL。已在工作節點上安裝套件組合的 AI 工具，在這裡也會顯示為已安裝，因此不必再於本伺服器上安裝這些套件組合。 |
+| `AI_REMOTE_TOKEN` | (空) | 每次請求都會傳送給工作節點的共用密鑰。當 `AI_REMOTE_URL` 指向回送位址以外的位址時必須設定。請使用與工作節點相同的值，例如以 `openssl rand -hex 32` 產生。也可以透過 `AI_REMOTE_TOKEN_FILE` 提供，用於 Docker 與 Kubernetes secret。 |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | 等待工作節點接受連線的時間（毫秒），逾時後該工作便不再使用工作節點。預設值為透過 Wake-on-LAN 從睡眠中喚醒的工作節點保留了足夠時間。 |
+| `AI_REMOTE_FALLBACK` | `local` | 工作節點未及時回應時的處理方式。`local` 會在本伺服器已安裝對應套件組合時，於本機執行工作。`none` 會讓工作以 503 錯誤失敗。無論哪種設定，套件組合只安裝在工作節點上的工作，都會在工作節點無法連線期間失敗。 |
+
+在工作節點上設定：
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (空) | 設為 `ai-worker` 時，容器會以 AI 工作節點而非 SnapOtter 應用程式的身分啟動。工作節點會略過資料庫設定，但仍會套用 `PUID` 與 `PGID`，準備好 AI 環境後再啟動工作節點伺服器。設為其他任何值都會讓容器報錯並停止。 |
+| `AI_REMOTE_TOKEN` | (空) | 與 SnapOtter 伺服器相同的共用密鑰。由於工作節點會監聽所有網路介面，缺少它時會拒絕啟動。 |
+| `AI_REMOTE_PORT` | `13590` | 工作節點監聽的連接埠。 |
+| `AI_REMOTE_HOST` | `0.0.0.0` | 工作節點在容器內監聽的位址。設為 `127.0.0.1` 時只接受同一台機器的連線，此時也不再需要權杖。 |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 工作節點接受的最大請求大小（位元組），包含輸入檔案。更大的請求會收到 413 錯誤。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在工作節點開始接受請求之前安裝這些 AI 功能套件組合，不需要資料庫或管理員登入。設為 `all`，或從[套件組合表](/zh-TW/api/ai#feature-bundles)中選取 ID，以逗號分隔。已安裝的套件組合會被略過。工作節點會略過 `ocr`，因為高精度 OCR 執行環境有自己的安裝程式，此設定不會執行它。 |
+
+若要在具備 NVIDIA GPU 的機器上啟動工作節點，請從你所執行的版本下載 `docker/docker-compose-ai-worker.yml`，在它旁邊的 `.env` 檔案中寫入 `AI_REMOTE_TOKEN` 與 `AI_PRELOAD_BUNDLES`，然後以 `docker compose -f docker-compose-ai-worker.yml up -d` 啟動。接著在 SnapOtter 伺服器上設定 `AI_REMOTE_URL` 與相同的 `AI_REMOTE_TOKEN`，並重新啟動伺服器。工作節點不需權杖即可回應 `GET /livez`，其健康檢查就是使用這個端點。
+
+工作節點使用未加密的 HTTP 通訊。請將它放在受信任的網路或 VPN 中，或在前面放置支援 TLS 的反向代理，切勿將其連接埠公開到網際網路。
+
+**Wake-on-LAN.** 在工作空檔進入睡眠的工作節點，可以被第一個請求喚醒。請在工作節點的韌體與作業系統中啟用 Wake-on-LAN，並讓路由器或一個小工具在有流量送往工作節點位址時發送魔術封包。SnapOtter 最多會等待 `AI_REMOTE_CONNECT_TIMEOUT_MS` 讓工作節點回應。如果你的機器喚醒需要更久，請調高此值；若希望工作節點睡眠或關機時工作仍能執行，請將 `AI_REMOTE_FALLBACK` 保持為 `local`。
 
 ### 引擎 {#engines}
 

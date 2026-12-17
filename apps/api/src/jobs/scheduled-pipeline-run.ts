@@ -27,6 +27,7 @@ import {
   readWatchFile,
   resolveWatchFolders,
   scanWatchInputFiles,
+  userWatchBase,
   writeWatchOutputAtomically,
 } from "../lib/watch-folders.js";
 import { inputHandlerForInput } from "../modality/input-handler.js";
@@ -95,7 +96,9 @@ function truncate(message: string): string {
  * pipeline, so the owner losing a tool, the account being disabled, or a step
  * whose settings no longer parse all stop the run before any file is touched.
  */
-async function loadRunnableSteps(row: ScheduledPipelineRow): Promise<RunnableStep[]> {
+async function loadRunnableSteps(
+  row: ScheduledPipelineRow,
+): Promise<{ steps: RunnableStep[]; watchBase: string }> {
   const [pipeline] = await db
     .select()
     .from(schema.pipelines)
@@ -115,7 +118,7 @@ async function loadRunnableSteps(row: ScheduledPipelineRow): Promise<RunnableSte
     throw new Error(message);
   }
 
-  return pipeline.steps.map((step, i) => {
+  const steps = pipeline.steps.map((step, i) => {
     const resolvedToolId = resolvePipelineStepToolId(step);
     const config = getToolConfig(resolvedToolId);
     if (!config?.processV2 || hasAiPathJobHandler(resolvedToolId)) {
@@ -129,6 +132,7 @@ async function loadRunnableSteps(row: ScheduledPipelineRow): Promise<RunnableSte
       settings: config.settingsSchema.parse(step.settings),
     };
   });
+  return { steps, watchBase: userWatchBase(owner) };
 }
 
 /** Output name: the input's stem with the extension the last step produced. */
@@ -283,9 +287,11 @@ export async function runScheduledPipeline(
     let steps: RunnableStep[];
     let folders: Awaited<ReturnType<typeof resolveWatchFolders>>;
     try {
-      steps = await loadRunnableSteps(row);
+      const loaded = await loadRunnableSteps(row);
+      steps = loaded.steps;
       folders = await resolveWatchFolders(env.WATCH_FOLDERS_ROOT, row.inputDir, row.outputDir, {
         create: true,
+        base: loaded.watchBase,
       });
     } catch (err) {
       await recordOutcome(row, { status: "failed", processed: 0, error: errorMessage(err) });
