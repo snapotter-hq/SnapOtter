@@ -67,6 +67,24 @@ const settingsSchema = z.object({
 
 const HQ_BUNDLE_ID = "inpaint-hq";
 
+async function rejectOversizedInpaintInput(
+  imageBuffer: Buffer,
+  maskBuffer: Buffer,
+  reply: FastifyReply,
+): Promise<FastifyReply | null> {
+  try {
+    await assertInpaintInputWithinPixelLimit(imageBuffer, maskBuffer, env.MAX_INPAINT_INPUT_PIXELS);
+  } catch (err) {
+    if (!isToolInputError(err)) throw err;
+    const code = toolInputErrorCode(err);
+    return reply.status(400).send({
+      error: err.message,
+      ...(code ? { code } : {}),
+    });
+  }
+  return null;
+}
+
 /**
  * Object eraser / inpainting route.
  * Accepts an image and a mask image, erases masked areas using LaMa.
@@ -258,6 +276,12 @@ export function registerEraseObject(app: FastifyInstance) {
           quality = detected.quality ?? quality;
         }
 
+        // Refuse an over-limit upload before the decoders touch it (#6431).
+        const preRejected = await rejectOversizedInpaintInput(imageBuffer, maskBuffer, reply);
+        if (preRejected) return preRejected;
+
+        const maxPixels =
+          env.MAX_INPAINT_INPUT_PIXELS > 0 ? env.MAX_INPAINT_INPUT_PIXELS : undefined;
         try {
           const preparedImage = await prepareRouteImage(
             imageBuffer,
@@ -267,6 +291,7 @@ export function registerEraseObject(app: FastifyInstance) {
               log: request.log,
               signal: clientDisconnectSignal(reply),
               rewriteFilenameToPng: true,
+              maxPixels,
             },
           );
           imageBuffer = preparedImage.buffer;
@@ -283,6 +308,7 @@ export function registerEraseObject(app: FastifyInstance) {
             {
               log: request.log,
               signal: clientDisconnectSignal(reply),
+              maxPixels,
             },
           );
           maskBuffer = preparedMask.buffer;
@@ -291,6 +317,9 @@ export function registerEraseObject(app: FastifyInstance) {
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
+          }
+          if (isToolInputError(err) && toolInputErrorCode(err) === "IMAGE_TOO_LARGE") {
+            return reply.status(400).send({ error: err.message, code: "IMAGE_TOO_LARGE" });
           }
           if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
           if (!isToolInputError(err)) {
@@ -302,22 +331,10 @@ export function registerEraseObject(app: FastifyInstance) {
           });
         }
 
-        // Refuse an over-limit image or mask before writing decoded copies and
-        // queueing a job the LaMa sidecar would decode at full size (#6431).
-        try {
-          await assertInpaintInputWithinPixelLimit(
-            imageBuffer,
-            maskBuffer,
-            env.MAX_INPAINT_INPUT_PIXELS,
-          );
-        } catch (err) {
-          if (!isToolInputError(err)) throw err;
-          const code = toolInputErrorCode(err);
-          return reply.status(400).send({
-            error: err.message,
-            ...(code ? { code } : {}),
-          });
-        }
+        // Check the prepared dimensions too: SVG rasterization or orientation
+        // can change the pixel count the sidecar would receive.
+        const preparedRejected = await rejectOversizedInpaintInput(imageBuffer, maskBuffer, reply);
+        if (preparedRejected) return preparedRejected;
 
         if (disconnect.clientGone()) {
           await disconnect.settleAbandoned({

@@ -118,6 +118,64 @@ describe("inpaint", () => {
       expect(runPythonWithProgress).not.toHaveBeenCalled();
     });
 
+    it("enforces the default 40 MP cap when no caller limit is passed", async () => {
+      vi.mocked(sharp).mockImplementationOnce(
+        () =>
+          ({
+            metadata: vi.fn().mockResolvedValue({ width: 7_500, height: 6_000 }),
+          }) as unknown as ReturnType<typeof sharp>,
+      );
+
+      await expect(inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR)).rejects.toMatchObject({
+        isToolInputError: true,
+        code: "IMAGE_TOO_LARGE",
+        message: "Image exceeds the 40,000,000 pixel safety limit (7500x6000)",
+      });
+      expect(runPythonWithProgress).not.toHaveBeenCalled();
+    });
+
+    it("refuses an over-limit mask before converting either buffer", async () => {
+      vi.mocked(sharp)
+        .mockImplementationOnce(
+          () =>
+            ({
+              metadata: vi.fn().mockResolvedValue({ width: 10, height: 10 }),
+            }) as unknown as ReturnType<typeof sharp>,
+        )
+        .mockImplementationOnce(
+          () =>
+            ({
+              metadata: vi.fn().mockResolvedValue({ width: 20, height: 20 }),
+            }) as unknown as ReturnType<typeof sharp>,
+        );
+
+      await expect(
+        inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR, undefined, "fast", { maxPixels: 100 }),
+      ).rejects.toMatchObject({
+        isToolInputError: true,
+        code: "IMAGE_TOO_LARGE",
+        message: "Mask exceeds the 100 pixel safety limit (20x20)",
+      });
+      expect(runPythonWithProgress).not.toHaveBeenCalled();
+    });
+
+    it("honors a caller cap above the 40 MP default", async () => {
+      vi.mocked(sharp).mockImplementation(
+        () =>
+          ({
+            metadata: vi.fn().mockResolvedValue({ width: 7_500, height: 6_000 }),
+            png: vi.fn().mockReturnThis(),
+            toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
+          }) as unknown as ReturnType<typeof sharp>,
+      );
+
+      await inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR, undefined, "fast", {
+        maxPixels: 50_000_000,
+      });
+
+      expect(runPythonWithProgress).toHaveBeenCalledOnce();
+    });
+
     it("writes both input and mask files to disk", async () => {
       await inpaint(FAKE_INPUT, FAKE_MASK, FAKE_OUTPUT_DIR);
 

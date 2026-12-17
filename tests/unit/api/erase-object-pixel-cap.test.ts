@@ -58,8 +58,10 @@ vi.mock("../../../apps/api/src/plugins/auth.js", () => ({
 import { env } from "../../../apps/api/src/config.js";
 import { runAiToolJob } from "../../../apps/api/src/jobs/ai-handlers.js";
 import type { ToolJobData } from "../../../apps/api/src/jobs/types.js";
+import * as autoOrientModule from "../../../apps/api/src/lib/auto-orient.js";
 import type { ToolProcessCtx } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerEraseObject } from "../../../apps/api/src/routes/tools/erase-object.js";
+import { fixtures, readFixture } from "../../fixtures/index.js";
 
 type RouteHandler = (request: unknown, reply: unknown) => Promise<unknown>;
 let handler: RouteHandler | undefined;
@@ -249,6 +251,41 @@ describe("erase-object input pixel cap (#6431)", () => {
     );
   });
 
+  it("rejects an oversized rotated JPEG before autoOrient decodes it", async () => {
+    const rotated = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: "#000" },
+    })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    const orientSpy = vi.spyOn(autoOrientModule, "autoOrient");
+    try {
+      env.MAX_INPAINT_INPUT_PIXELS = 100;
+      const reply = makeReply();
+
+      await handler?.(makeRequest(rotated, tinyPng), reply);
+
+      expect(reply.statusCode).toBe(400);
+      expect(reply.payload).toMatchObject({ code: "IMAGE_TOO_LARGE" });
+      expect(orientSpy).not.toHaveBeenCalled();
+      expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+    } finally {
+      orientSpy.mockRestore();
+    }
+  });
+
+  it("rejects an over-limit HEIC during preparation without enqueueing", async () => {
+    const heic = readFixture(fixtures.image.base.heic200);
+    env.MAX_INPAINT_INPUT_PIXELS = 100;
+    const reply = makeReply();
+
+    await handler?.(makeRequest(heic, tinyPng), reply);
+
+    expect(reply.statusCode).toBe(400);
+    expect(reply.payload).toMatchObject({ code: "IMAGE_TOO_LARGE" });
+    expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+  });
+
   it("treats MAX_INPAINT_INPUT_PIXELS=0 as unlimited", async () => {
     env.MAX_INPAINT_INPUT_PIXELS = 0;
     const reply = makeReply();
@@ -274,6 +311,25 @@ describe("erase-object input pixel cap (#6431)", () => {
       isToolInputError: true,
       code: "IMAGE_TOO_LARGE",
       message: "Image exceeds the 100 pixel safety limit (16x16)",
+    });
+    expect(mocks.inpaint).not.toHaveBeenCalled();
+  });
+
+  it("worker handler rejects an over-limit queued mask without calling inpaint", async () => {
+    env.MAX_INPAINT_INPUT_PIXELS = 100;
+    mocks.objects.set("uploads/erase-job/photo.png", tinyPng);
+    mocks.objects.set("uploads/erase-job/mask.png", smallPng);
+
+    const err = await runAiToolJob(
+      eraseJob("uploads/erase-job/photo.png", "uploads/erase-job/mask.png"),
+      tinyPng,
+      ctx,
+    ).catch((e: unknown) => e);
+
+    expect(err).toMatchObject({
+      isToolInputError: true,
+      code: "IMAGE_TOO_LARGE",
+      message: "Mask exceeds the 100 pixel safety limit (16x16)",
     });
     expect(mocks.inpaint).not.toHaveBeenCalled();
   });
