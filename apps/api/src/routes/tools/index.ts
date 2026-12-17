@@ -140,6 +140,7 @@ import { registerRedactPdf } from "./redact-pdf.js";
 import { registerRemoveBackground } from "./remove-background.js";
 import { registerRemoveGifBackground } from "./remove-gif-background.js";
 import { registerRemovePages } from "./remove-pages.js";
+import { registerRemoveTextWatermark } from "./remove-text-watermark.js";
 import { registerRepairPdf } from "./repair-pdf.js";
 import { registerReplaceAudio } from "./replace-audio.js";
 import { registerReplaceColor } from "./replace-color.js";
@@ -424,6 +425,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "ocr-pdf", register: registerOcrPdf },
   { id: "blur-faces", register: registerBlurFaces },
   { id: "erase-object", register: registerEraseObject },
+  { id: "remove-text-watermark", register: registerRemoveTextWatermark },
   { id: "sign-pdf", register: registerSignPdf },
   { id: "smart-crop", register: registerSmartCrop },
   { id: "product-photo-finish", register: registerProductPhotoFinish },

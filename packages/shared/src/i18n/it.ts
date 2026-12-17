@@ -906,6 +906,11 @@ export const it: TranslationKeys = {
       name: "Ritaglio intelligente",
       description: "Ritaglio intelligente per soggetto, volto o bordi",
     },
+    "remove-text-watermark": {
+      name: "Rimuovi filigrana di testo",
+      description:
+        "Cancella automaticamente le filigrane di testo, da aree fisse o rilevando il testo",
+    },
     "product-photo-finish": {
       name: "Rifinitura foto prodotto",
       description:
@@ -2633,6 +2638,56 @@ export const it: TranslationKeys = {
       maxDimensionExceeded: "Usa una dimensione da 1 a {max} px.",
       cropAreaExceeded:
         "Questo ritaglio supera il limite di {max} pixel. Riduci larghezza, altezza o spaziatura.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Cancella il testo della filigrana e riempie il vuoto. Indica dove si trova la filigrana, lascia che il rilevamento trovi il testo, oppure usa entrambi.",
+      regions: "Aree",
+      regionsHint:
+        "Le posizioni sono percentuali dell'immagine, quindi un preset salvato si adatta a foto di qualsiasi dimensione.",
+      regionLabel: "Area {n}",
+      regionX: "Sinistra",
+      regionY: "Alto",
+      regionWidth: "Larghezza",
+      regionHeight: "Altezza",
+      addRegion: "Aggiungi area",
+      removeRegion: "Rimuovi area",
+      templateBottomStrip: "Striscia in basso",
+      templateTopStrip: "Striscia in alto",
+      templateCenterBand: "Fascia centrale",
+      templateBottomRight: "In basso a destra",
+      detect: "Rileva testo automaticamente",
+      detectHint:
+        "Trova il testo con OCR e cancella solo quello. Se sono impostate delle aree, viene cancellato solo il testo al loro interno.",
+      sensitivity: "Sensibilità",
+      sensitivityHint:
+        "Un valore più alto cancella anche il testo di cui il rilevatore è meno sicuro.",
+      padding: "Padding",
+      paddingHint:
+        "Spazio extra attorno a ogni porzione di testo, in percentuale della sua altezza.",
+      detector: "Rilevatore",
+      detectorFast: "Veloce",
+      detectorBalanced: "Bilanciato",
+      detectorBest: "Migliore",
+      detectorHint:
+        "Bilanciato e Migliore richiedono il pacchetto OCR da Impostazioni > Funzionalità AI.",
+      language: "Lingua del testo",
+      languages: {
+        auto: "Automatica",
+        en: "Inglese",
+        de: "Tedesco",
+        fr: "Francese",
+        es: "Spagnolo",
+        zh: "Cinese",
+        ja: "Giapponese",
+        ko: "Coreano",
+        ar: "Arabo",
+      },
+      outputFormat: "Formato di output",
+      needsRegionOrDetect: "Aggiungi un'area o attiva il rilevamento per continuare.",
+      submit: "Rimuovi filigrana",
+      submitBatch: "Rimuovi filigrane ({count} file)",
+      progressLabel: "Rimozione della filigrana",
     },
     "product-photo-finish": {
       margin: "Margine",
