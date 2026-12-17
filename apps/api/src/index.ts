@@ -100,6 +100,7 @@ import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
 import { registerSaml } from "./plugins/saml.js";
+import { sharedSurfaceAccessMiddleware } from "./plugins/shared-surface-access.js";
 import { toolAccessMiddleware } from "./plugins/tool-access.js";
 import { skipUnmatchedRequestBodies } from "./plugins/unmatched-body.js";
 import { registerUpload } from "./plugins/upload.js";
@@ -540,6 +541,9 @@ await authMiddleware(app);
 // per-tool endpoint including the hand-written routes, which each used to
 // have to remember the check themselves.
 await toolAccessMiddleware(app);
+
+// Shared-owner surfaces are refused on a restricted no-login instance (#6115).
+await sharedSurfaceAccessMiddleware(app);
 
 // Per-user rate limiting (after auth so request.user is populated)
 await registerPerUserRateLimit(app);

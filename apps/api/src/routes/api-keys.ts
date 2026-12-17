@@ -13,6 +13,7 @@ import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { auditFromRequest } from "../lib/audit.js";
 import { rateLimitMax } from "../lib/rate-limit-max.js";
+import { API_KEYS_DISABLED_CODE, isRestrictedNoLoginInstance } from "../lib/shared-surfaces.js";
 import { isStorableJson } from "../lib/storable-json.js";
 import {
   getEffectivePermissions,
@@ -74,6 +75,14 @@ async function requireApiKeyManagement(
 ): Promise<AuthUser | null> {
   const user = requireAuth(request, reply);
   if (!user) return null;
+
+  if (isRestrictedNoLoginInstance()) {
+    reply.status(403).send({
+      error: "API keys are disabled on this instance",
+      code: API_KEYS_DISABLED_CODE,
+    });
+    return null;
+  }
 
   if (
     !(await hasEffectivePermission(user, "apikeys:own")) &&

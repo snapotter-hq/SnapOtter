@@ -10902,6 +10902,8 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10918,6 +10920,10 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10949,6 +10955,8 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:

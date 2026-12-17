@@ -187,6 +187,8 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
         anonymousRole: "user",
         anonymousPermissions: ["tools:use", "files:own", "settings:read"],
         libraryEnabled: false,
+        pipelinesEnabled: false,
+        apiKeysEnabled: false,
       }),
     });
 
@@ -202,6 +204,8 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
     expect(result.current.hasPermission("settings:write")).toBe(false);
     expect(result.current.hasPermission("users:manage")).toBe(false);
     expect(result.current.libraryEnabled).toBe(false);
+    expect(result.current.pipelinesEnabled).toBe(false);
+    expect(result.current.apiKeysEnabled).toBe(false);
   });
 
   it("keeps the library flag on when the server omits it, matching older behavior", async () => {
@@ -218,6 +222,8 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
     await act(async () => {});
 
     expect(result.current.libraryEnabled).toBe(true);
+    expect(result.current.pipelinesEnabled).toBe(true);
+    expect(result.current.apiKeysEnabled).toBe(true);
   });
 
   it("hides the Settings entry when the role has no settings:read", async () => {

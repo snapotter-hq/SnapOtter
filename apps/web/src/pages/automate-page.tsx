@@ -231,7 +231,8 @@ function AutomatePageContent({
 
   const { processSingle, processAll, processing, error, progress } = usePipelineProcessor();
   const { allowIntake } = useIntakeGuard();
-  const { libraryEnabled } = useAuth();
+  const { libraryEnabled, pipelinesEnabled, loading: authLoading } = useAuth();
+  const canSavePipelines = authLoading !== true && pipelinesEnabled !== false;
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
   const isMobile = useMobile();
@@ -281,6 +282,9 @@ function AutomatePageContent({
       : null;
 
   useEffect(() => {
+    // Wait for the auth config before deciding: while it loads the controls are
+    // hidden, and a restricted no-login server must never see a list fetch.
+    if (!canSavePipelines) return;
     let cancelled = false;
     const seq = ++listFetchSeqRef.current;
     const recordInitialLoadError = (formatter: (tr: TranslationKeys) => string) => {
@@ -331,7 +335,7 @@ function AutomatePageContent({
     return () => {
       cancelled = true;
     };
-  }, [setSavedPipelines]);
+  }, [canSavePipelines, setSavedPipelines]);
 
   useEffect(() => {
     if (initialLoadErrorRef.current && importErrorSeqRef.current === 0) {
@@ -1403,148 +1407,150 @@ function AutomatePageContent({
           />
 
           {/* Saved pipelines */}
-          <div className="px-3 py-2 border-t border-border shrink-0">
-            <div className="flex items-center justify-between mb-1.5">
-              <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-                {t.automate.savedLabel}
-              </h3>
-              <button
-                type="button"
-                onClick={handleImportPipeline}
-                className="text-xs text-muted-foreground hover:text-primary-ink flex items-center gap-1 transition-colors"
-              >
-                <Upload className="h-3 w-3" />
-                {t.automate.importButton}
-              </button>
-            </div>
-            {importError && (
-              <div className="text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded px-2 py-1.5 mb-1.5 flex items-start gap-1.5">
+          {canSavePipelines && (
+            <div className="px-3 py-2 border-t border-border shrink-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+                  {t.automate.savedLabel}
+                </h3>
                 <button
                   type="button"
-                  onClick={() => {
-                    importErrorSeqRef.current += 1;
-                    initialLoadErrorRef.current = null;
-                    setImportError(null);
-                  }}
-                  aria-label={t.common.close}
-                  className="shrink-0 mt-0.5 hover:opacity-80"
+                  onClick={handleImportPipeline}
+                  className="text-xs text-muted-foreground hover:text-primary-ink flex items-center gap-1 transition-colors"
                 >
-                  <X className="h-3 w-3" />
+                  <Upload className="h-3 w-3" />
+                  {t.automate.importButton}
                 </button>
-                <span>{importError}</span>
               </div>
-            )}
-            {savedPipelines.length === 0 ? (
-              !listLoadFailed && (
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground italic">
-                    {t.automate.noSavedPipelines}
-                  </p>
+              {importError && (
+                <div className="text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded px-2 py-1.5 mb-1.5 flex items-start gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
-                      templatesRef.current?.scrollIntoView({
-                        behavior: "smooth",
-                        block: "nearest",
-                      });
-                      templatesRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                      importErrorSeqRef.current += 1;
+                      initialLoadErrorRef.current = null;
+                      setImportError(null);
                     }}
-                    className="text-xs text-primary-ink hover:underline font-medium"
+                    aria-label={t.common.close}
+                    className="shrink-0 mt-0.5 hover:opacity-80"
                   >
-                    {t.automate.browseTemplates}
+                    <X className="h-3 w-3" />
                   </button>
+                  <span>{importError}</span>
                 </div>
-              )
-            ) : showAllSaved && savedPipelines.length > 3 ? (
-              <div className="space-y-1 max-h-36 overflow-y-auto">
-                {savedPipelines.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 group">
+              )}
+              {savedPipelines.length === 0 ? (
+                !listLoadFailed && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground italic">
+                      {t.automate.noSavedPipelines}
+                    </p>
                     <button
                       type="button"
-                      onClick={() => handleLoadPipeline(p)}
-                      className="flex-1 text-start text-xs text-foreground hover:text-primary-ink truncate py-1 px-2 rounded hover:bg-muted"
+                      onClick={() => {
+                        templatesRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "nearest",
+                        });
+                        templatesRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                      }}
+                      className="text-xs text-primary-ink hover:underline font-medium"
                     >
-                      {p.name}
-                      <span className="text-muted-foreground ms-1">
-                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
-                          count: p.steps.length,
-                        })}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleExportPipeline(p)}
-                      className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary-ink transition-all shrink-0"
-                      title={t.automate.exportPipeline}
-                    >
-                      <Download className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePipeline(p)}
-                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
-                      title={t.automate.deletePipeline}
-                    >
-                      <Trash2 className="h-3 w-3" />
+                      {t.automate.browseTemplates}
                     </button>
                   </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setShowAllSaved(false)}
-                  className="text-xs text-muted-foreground hover:text-foreground mt-1"
-                >
-                  {t.common.showLess}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {savedPipelines.slice(0, 3).map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 group">
-                    <button
-                      type="button"
-                      onClick={() => handleLoadPipeline(p)}
-                      className="flex-1 text-start text-xs text-foreground hover:text-primary-ink truncate py-1 px-2 rounded hover:bg-muted"
-                    >
-                      {p.name}
-                      <span className="text-muted-foreground ms-1">
-                        {format(plural(p.steps.length, t.automate.stepCount, locale), {
-                          count: p.steps.length,
-                        })}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleExportPipeline(p)}
-                      className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary-ink transition-all shrink-0"
-                      title={t.automate.exportPipeline}
-                    >
-                      <Download className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePipeline(p)}
-                      className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
-                      title={t.automate.deletePipeline}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-                {savedPipelines.length > 3 && (
+                )
+              ) : showAllSaved && savedPipelines.length > 3 ? (
+                <div className="space-y-1 max-h-36 overflow-y-auto">
+                  {savedPipelines.map((p) => (
+                    <div key={p.id} className="flex items-center gap-1 group">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadPipeline(p)}
+                        className="flex-1 text-start text-xs text-foreground hover:text-primary-ink truncate py-1 px-2 rounded hover:bg-muted"
+                      >
+                        {p.name}
+                        <span className="text-muted-foreground ms-1">
+                          {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                            count: p.steps.length,
+                          })}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleExportPipeline(p)}
+                        className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary-ink transition-all shrink-0"
+                        title={t.automate.exportPipeline}
+                      >
+                        <Download className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePipeline(p)}
+                        className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
+                        title={t.automate.deletePipeline}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
                   <button
                     type="button"
-                    onClick={() => setShowAllSaved(true)}
-                    className="text-xs text-muted-foreground hover:text-foreground px-2 py-0.5"
+                    onClick={() => setShowAllSaved(false)}
+                    className="text-xs text-muted-foreground hover:text-foreground mt-1"
                   >
-                    {format(t.automate.moreCount, { count: savedPipelines.length - 3 })}
+                    {t.common.showLess}
                   </button>
-                )}
-              </div>
-            )}
-          </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {savedPipelines.slice(0, 3).map((p) => (
+                    <div key={p.id} className="flex items-center gap-1 group">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadPipeline(p)}
+                        className="flex-1 text-start text-xs text-foreground hover:text-primary-ink truncate py-1 px-2 rounded hover:bg-muted"
+                      >
+                        {p.name}
+                        <span className="text-muted-foreground ms-1">
+                          {format(plural(p.steps.length, t.automate.stepCount, locale), {
+                            count: p.steps.length,
+                          })}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleExportPipeline(p)}
+                        className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary-ink transition-all shrink-0"
+                        title={t.automate.exportPipeline}
+                      >
+                        <Download className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePipeline(p)}
+                        className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all shrink-0"
+                        title={t.automate.deletePipeline}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {savedPipelines.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllSaved(true)}
+                      className="text-xs text-muted-foreground hover:text-foreground px-2 py-0.5"
+                    >
+                      {format(t.automate.moreCount, { count: savedPipelines.length - 3 })}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
-          <SchedulesSection />
+          {canSavePipelines && <SchedulesSection />}
         </div>
 
         {/* RIGHT PANE: Pipeline Canvas + Preview */}
@@ -1719,7 +1725,7 @@ function AutomatePageContent({
 
               <span className="flex-1" />
 
-              {saveError && (
+              {canSavePipelines && saveError && (
                 <div className="text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded px-2 py-1.5 flex items-start gap-1.5">
                   <button
                     type="button"
@@ -1733,7 +1739,7 @@ function AutomatePageContent({
                 </div>
               )}
 
-              {steps.length > 0 && !showSaveForm && (
+              {canSavePipelines && steps.length > 0 && !showSaveForm && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1747,7 +1753,7 @@ function AutomatePageContent({
                 </button>
               )}
 
-              {steps.length > 0 && showSaveForm && (
+              {canSavePipelines && steps.length > 0 && showSaveForm && (
                 <div className="flex items-center gap-2">
                   <input
                     type="text"

@@ -67,6 +67,7 @@ import { oidcRoutes } from "../../apps/api/src/plugins/oidc.js";
 import { registerPerUserRateLimit } from "../../apps/api/src/plugins/per-user-rate-limit.js";
 import { registerPostHogProxy } from "../../apps/api/src/plugins/posthog-proxy.js";
 import { registerSaml } from "../../apps/api/src/plugins/saml.js";
+import { sharedSurfaceAccessMiddleware } from "../../apps/api/src/plugins/shared-surface-access.js";
 import { toolAccessMiddleware } from "../../apps/api/src/plugins/tool-access.js";
 import { registerUpload } from "../../apps/api/src/plugins/upload.js";
 import { adminOpsRoutes } from "../../apps/api/src/routes/admin-ops.js";
@@ -251,6 +252,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
 
   // Tool access gate (mirrors index.ts: after auth, before routes)
   await toolAccessMiddleware(app);
+
+  // Shared-owner surfaces are refused on a restricted no-login instance (#6115).
+  await sharedSurfaceAccessMiddleware(app);
 
   // Per-user rate limiting (after auth so request.user is populated)
   try {

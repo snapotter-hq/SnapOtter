@@ -37,6 +37,7 @@ import {
   normalizeS3ReadFault,
 } from "../lib/object-storage.js";
 import { jobRetentionDeadline } from "../lib/retention.js";
+import { isRestrictedNoLoginInstance, JOB_CONTROL_DISABLED_CODE } from "../lib/shared-surfaces.js";
 import { hasEffectivePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
 import { getContentType, guardedDownloadStream, isPathTraversal } from "./files.js";
@@ -389,6 +390,13 @@ export function registerJobRoutes(app: FastifyInstance): void {
       const user = requireAuth(request, reply);
       if (!user) return reply;
 
+      if (isRestrictedNoLoginInstance()) {
+        return reply.status(403).send({
+          error: "Job status and cancellation are disabled on this instance",
+          code: JOB_CONTROL_DISABLED_CODE,
+        });
+      }
+
       const { jobId } = request.params;
 
       const readJob = async (id: string) => {
@@ -455,6 +463,13 @@ export function registerJobRoutes(app: FastifyInstance): void {
     async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
       const user = requireAuth(request, reply);
       if (!user) return reply;
+
+      if (isRestrictedNoLoginInstance()) {
+        return reply.status(403).send({
+          error: "Job status and cancellation are disabled on this instance",
+          code: JOB_CONTROL_DISABLED_CODE,
+        });
+      }
 
       const { jobId } = request.params;
 
