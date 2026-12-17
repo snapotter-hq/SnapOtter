@@ -21,7 +21,11 @@ import {
 import { assertSingleFrameFor } from "../../lib/animated-image.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { stripInternalPaths } from "../../lib/errors.js";
-import { isFeatureInstalled, isToolInstalled } from "../../lib/feature-status.js";
+import {
+  featureGateErrorFields,
+  isFeatureInstalled,
+  isToolInstalled,
+} from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { createUniqueNamer } from "../../lib/filename.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
@@ -210,6 +214,7 @@ export function registerEraseObject(app: FastifyInstance) {
             feature: TOOL_BUNDLE_MAP[toolId],
             featureName: bundle?.name ?? toolId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
           });
         }
 
@@ -224,6 +229,7 @@ export function registerEraseObject(app: FastifyInstance) {
             feature: HQ_BUNDLE_ID,
             featureName: hqBundle?.name ?? "High-Quality Inpainting",
             estimatedSize: hqBundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(HQ_BUNDLE_ID),
           });
         }
 

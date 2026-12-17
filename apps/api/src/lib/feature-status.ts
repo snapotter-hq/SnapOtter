@@ -57,6 +57,7 @@ import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-m
 import { logger } from "./logger.js";
 import {
   safeGetRemoteAiCapabilities,
+  safeGetRemoteAiFallback,
   safeGetRemoteInstalledBundles,
   safeGetRemoteOcrRuntime,
 } from "./remote-ai.js";
@@ -302,13 +303,83 @@ export function isRemoteFeatureInstalled(bundleId: string): boolean {
   return safeGetRemoteInstalledBundles().has(bundleId);
 }
 
+export type FeatureGateReason = "not-installed" | "remote-bundle-missing" | "remote-unreachable";
+
+/**
+ * Why a bundle's work cannot run on this deployment, or null when it can.
+ * Follows the same table as runWithRemoteOffload so ingress and the bridge
+ * agree: a reachable worker without the bundle sends the job here only when
+ * AI_REMOTE_FALLBACK allows it, and a worker that does not answer is an outage
+ * rather than a missing local install. Reads the cached capabilities only, so
+ * callers refresh them before a decision that matters.
+ */
+export function getFeatureGateReason(
+  bundleId: string,
+  options?: { includeRemote?: boolean },
+): FeatureGateReason | null {
+  const local = isLocalFeatureInstalled(bundleId);
+  if (options?.includeRemote === false) return local ? null : "not-installed";
+  // Accurate OCR has its own remote runtime gate (#6425).
+  if (bundleId === "ocr") {
+    return local || isRemoteFeatureInstalled(bundleId) ? null : "not-installed";
+  }
+  const remoteCaps = safeGetRemoteAiCapabilities();
+  if (!remoteCaps) return local ? null : "not-installed";
+  if (remoteCaps.reachable) {
+    if (remoteCaps.installedBundles.has(bundleId)) return null;
+    if (safeGetRemoteAiFallback() === "none") return "remote-bundle-missing";
+    return local ? null : "not-installed";
+  }
+  if (local && safeGetRemoteAiFallback() !== "none") return null;
+  return "remote-unreachable";
+}
+
 export function isFeatureInstalled(
   bundleId: string,
   options?: { includeRemote?: boolean },
 ): boolean {
-  if (isLocalFeatureInstalled(bundleId)) return true;
-  if (options?.includeRemote === false) return false;
-  return isRemoteFeatureInstalled(bundleId);
+  return getFeatureGateReason(bundleId, options) === null;
+}
+
+/**
+ * The 409 FEATURE_NOT_INSTALLED fields that explain a remote refusal to an API
+ * client. Empty for an ordinary local install, so callers spread it into the
+ * standard body without changing that shape.
+ */
+export function featureGateErrorFields(bundleId: string): {
+  compatibilityReason?: FeatureGateReason;
+  guidance?: string;
+} {
+  const reason = getFeatureGateReason(bundleId);
+  if (reason === null || reason === "not-installed") return {};
+  const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
+  const local = isLocalFeatureInstalled(bundleId);
+  if (reason === "remote-bundle-missing") {
+    return {
+      compatibilityReason: reason,
+      guidance: local
+        ? `The remote AI worker does not have the ${name} bundle, and AI_REMOTE_FALLBACK=none keeps this job off this server. Install the bundle on the worker, or set AI_REMOTE_FALLBACK=local.`
+        : `The remote AI worker does not have the ${name} bundle, and it is not installed on this server either. Install the bundle on the worker, or install it here and set AI_REMOTE_FALLBACK=local.`,
+    };
+  }
+  return {
+    compatibilityReason: reason,
+    guidance: local
+      ? "The remote AI worker is unreachable and AI_REMOTE_FALLBACK=none keeps this job off this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again."
+      : `The remote AI worker is unreachable and the ${name} bundle is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.`,
+  };
+}
+
+function remoteFeatureStateError(bundleId: string): string | null {
+  const reason = getFeatureGateReason(bundleId);
+  if (reason === "remote-bundle-missing") {
+    const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
+    return `The remote AI worker does not have the ${name} bundle and AI_REMOTE_FALLBACK=none blocks local fallback`;
+  }
+  if (reason === "remote-unreachable") {
+    return "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN";
+  }
+  return null;
 }
 
 export function isToolInstalled(toolId: string): boolean {
@@ -1696,6 +1767,18 @@ export function getFeatureStates(): FeatureBundleState[] {
       error = installError;
     } else if (remoteBundle) {
       status = "installed";
+    }
+
+    // A worker that is down or lacks the bundle (with fallback off) is why
+    // this bundle cannot run, even when it is installed on this host. An
+    // installed bundle that still cannot run reports error so callers do not
+    // treat the tool as available.
+    if (bundle.id !== "ocr" && !error && (status === "not_installed" || status === "installed")) {
+      const remoteError = remoteFeatureStateError(bundle.id);
+      if (remoteError) {
+        error = remoteError;
+        if (status === "installed") status = "error";
+      }
     }
 
     const manifestBundle = manifest?.bundles[bundle.id];

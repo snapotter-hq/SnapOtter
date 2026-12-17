@@ -23,6 +23,7 @@ import { compactCase, deriveAxes } from "../../helpers/zod-pict.js";
 const mocks = vi.hoisted(() => ({
   removeBackground: vi.fn(),
   isToolInstalled: vi.fn(() => true),
+  featureGateErrorFields: vi.fn(() => ({}) as Record<string, string>),
   receiveUpload: vi.fn(),
   getObjectBuffer: vi.fn(),
   putObject: vi.fn(),
@@ -32,6 +33,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@snapotter/ai", () => ({ removeBackground: mocks.removeBackground }));
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: mocks.featureGateErrorFields,
   isToolInstalled: mocks.isToolInstalled,
 }));
 vi.mock("../../../apps/api/src/lib/upload-stream.js", () => ({
@@ -121,11 +123,36 @@ async function callPhase1Route(settings: Record<string, unknown>) {
   await phase1Handler(request, reply);
   return {
     statusCode: reply.statusCode,
-    body: reply.payload as { error?: string; details?: string; jobId?: string },
+    body: reply.payload as {
+      error?: string;
+      details?: string;
+      jobId?: string;
+      code?: string;
+      compatibilityReason?: string;
+      guidance?: string;
+    },
   };
 }
 
 describe("remove-background settings validation (#2075)", () => {
+  it("forwards the remote worker reason and guidance on a missing bundle 409", async () => {
+    mocks.isToolInstalled.mockReturnValue(false);
+    mocks.featureGateErrorFields.mockReturnValueOnce({
+      compatibilityReason: "remote-unreachable",
+      guidance: "The remote AI worker is unreachable.",
+    });
+
+    const result = await callPhase1Route({});
+
+    expect(result.statusCode).toBe(409);
+    expect(result.body).toMatchObject({
+      code: "FEATURE_NOT_INSTALLED",
+      feature: "background-removal",
+      compatibilityReason: "remote-unreachable",
+      guidance: "The remote AI worker is unreachable.",
+    });
+  });
+
   it.each(["#FF0000", "#ff0000", "#F00", "#f00", "ff0000", "f00"])("accepts the color %s", (c) => {
     expect(accepts({ backgroundType: "color", backgroundColor: c })).toBe(true);
     expect(accepts({ backgroundType: "gradient", gradientColor1: c, gradientColor2: "#000" })).toBe(

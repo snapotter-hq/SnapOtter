@@ -160,6 +160,7 @@ vi.mock("../../../apps/api/src/lib/svg-sanitize.js", async (importOriginal) => {
 });
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: vi.fn(() => true),
   getFirstMissingBundleForTool: vi.fn(() => null),
 }));

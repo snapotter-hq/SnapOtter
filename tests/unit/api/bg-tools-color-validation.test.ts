@@ -28,6 +28,7 @@ vi.mock("@snapotter/ai", async (importOriginal) => ({
   removeBackgroundAnimated: mocks.removeBackgroundAnimated,
 }));
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: mocks.isToolInstalled,
 }));
 vi.mock("../../../apps/api/src/lib/upload-stream.js", () => ({

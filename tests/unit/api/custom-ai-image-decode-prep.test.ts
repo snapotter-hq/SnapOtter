@@ -95,6 +95,7 @@ vi.mock("../../../apps/api/src/routes/progress.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   getFirstMissingBundleForTool: vi.fn(() => null),
   isFeatureInstalled: mocks.isFeatureInstalled,
   isToolInstalled: mocks.isToolInstalled,
