@@ -1,6 +1,5 @@
 import { env } from "../config.js";
-import { ANONYMOUS_USER_ID } from "./anonymous-user.js";
-import { isAuthOptional } from "./env.js";
+import { ANONYMOUS_USER_ID, isAnonymousRoleShared } from "./anonymous-user.js";
 
 export interface SurfaceIdentity {
   id: string;
@@ -16,10 +15,14 @@ export interface SurfaceIdentity {
  * A public route can leave `request.user` unset: in optional mode there is no
  * session, and in auth-off mode the hook may not have attached the synthetic
  * user yet. Both still mean the anonymous visitor.
+ *
+ * Reads AUTH_MODE through the shared helper rather than lib/env.js: worker
+ * tests partial-mock lib/env.js, and a missing export would break callers
+ * such as file-library in a module graph that never loads the auth plugin.
  */
 export function isRestrictedAnonymousUser(user: SurfaceIdentity | null | undefined): boolean {
   if (user) return user.id === ANONYMOUS_USER_ID && user.role !== "admin";
-  return (env.AUTH_ENABLED === false || isAuthOptional(env)) && env.ANONYMOUS_ROLE !== "admin";
+  return isAnonymousRoleShared() && env.ANONYMOUS_ROLE !== "admin";
 }
 
 export const PIPELINES_DISABLED_CODE = "PIPELINES_DISABLED";

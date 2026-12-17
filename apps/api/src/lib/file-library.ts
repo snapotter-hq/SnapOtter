@@ -1,16 +1,32 @@
 import { env } from "../config.js";
 import { isAnonymousRoleShared } from "./anonymous-user.js";
+import { isRestrictedAnonymousUser, type SurfaceIdentity } from "./shared-surfaces.js";
 
 /**
- * Whether the shared file library is available. A no-login instance runs every
- * visitor as the same synthetic user, so a library there would show one
- * visitor's files to the next. An optional-auth instance is the same while
- * nobody has signed in. Only the admin anonymous role keeps it, which is how
- * every existing AUTH_ENABLED=false install behaves (#778, #132).
+ * Whether the shared file library is available to this request. A signed-in
+ * session keeps the library on an optional-auth instance even when the
+ * anonymous role is restricted (#6469); only the restricted anonymous visitor
+ * has it withheld, so one visitor's files can never show to the next.
  *
- * This is separate from the file permissions on purpose: staging tool input
- * (`/api/v1/upload`) needs `files:own`, so the restricted role in the issue
- * example still has it. The library is a second surface on top of that grant.
+ * The library stays separate from file permissions on purpose: staging tool
+ * input (`/api/v1/upload`) needs `files:own`, so the restricted role in the
+ * issue example still has it. The library is a second surface on top of that
+ * grant.
+ */
+export function isFileLibraryEnabledFor(user: SurfaceIdentity | null | undefined): boolean {
+  return !isRestrictedAnonymousUser(user);
+}
+
+/**
+ * Instance-level check for background paths with no request identity (worker
+ * and postprocess auto-save). Request routes must use
+ * `isFileLibraryEnabledFor(user)` so a signed-in session keeps its library.
+ *
+ * A no-login instance runs every visitor as the same synthetic user, so a
+ * library there would show one visitor's files to the next. An optional-auth
+ * instance is the same while nobody has signed in. Only the admin anonymous
+ * role keeps it, which is how every existing AUTH_ENABLED=false install
+ * behaves (#778, #132).
  */
 export function isFileLibraryEnabled(): boolean {
   // `!== false` rather than `!env.AUTH_ENABLED`: the parsed env always carries a

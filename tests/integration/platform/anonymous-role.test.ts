@@ -119,6 +119,21 @@ describe("anonymous role from config", () => {
     const filesRes = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(filesRes.statusCode).toBe(200);
   });
+
+  it("refuses the file library for a restricted anonymous role when auth is off", async () => {
+    await becomeAnonymous("user");
+
+    const res = await app.inject({ method: "GET", url: "/api/v1/files" });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FILE_LIBRARY_DISABLED");
+
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${randomUUID()}/preview`,
+    });
+    expect(preview.statusCode).toBe(403);
+    expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
+  });
 });
 
 describe("settings API follows the anonymous role's permission", () => {

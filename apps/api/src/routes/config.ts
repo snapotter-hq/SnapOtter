@@ -5,7 +5,7 @@ import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { isAuthOptional, isSsoBreakGlassActive } from "../lib/env.js";
-import { isFileLibraryEnabled } from "../lib/file-library.js";
+import { isFileLibraryEnabledFor } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
 import { isRestrictedAnonymousUser } from "../lib/shared-surfaces.js";
 import { getPermissions } from "../permissions.js";
@@ -94,7 +94,8 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
   // Public config endpoint (for frontend to know if auth is required)
   app.get("/api/v1/config/auth", async (request, reply) => {
     const optional = isAuthOptional(env);
-    const restrictedAnonymous = isRestrictedAnonymousUser(getAuthUser(request));
+    const authUser = getAuthUser(request);
+    const restrictedAnonymous = isRestrictedAnonymousUser(authUser);
     // The surface flags depend on the caller's session, so a shared cache must
     // never reuse an anonymous response for a signed-in user or the reverse
     // (#6416).
@@ -113,10 +114,11 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
       // the local break-glass entry only then, so the escape hatch cannot be
       // presented as a normal login option.
       breakGlassActive: isSsoBreakGlassActive(env),
-      // A restricted no-login role has no shared library, so the web app hides
-      // every library surface and the API refuses them (#778). Optional auth
-      // shares the anonymous identity the same way while nobody signed in.
-      libraryEnabled: isFileLibraryEnabled(),
+      // A restricted anonymous visitor has no shared library, so the web app
+      // hides every library surface and the API refuses them (#778, #6469).
+      // Optional auth withholds it only while nobody has signed in; a signed-in
+      // session keeps its library.
+      libraryEnabled: isFileLibraryEnabledFor(authUser),
       // Saved pipelines, API keys, job history, and job cancellation are
       // per-user surfaces that a restricted anonymous identity cannot scope, so
       // the web app hides their controls instead of letting visitors hit 403s
