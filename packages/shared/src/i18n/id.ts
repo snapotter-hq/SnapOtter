@@ -6432,6 +6432,15 @@ export const id: TranslationKeys = {
       installed: "Terinstal",
       notInstalled: "Belum terinstal",
       notPublished: "Belum diterbitkan",
+      remoteOcrVersionMismatch:
+        "Runtime OCR akurat di worker AI dibuat untuk versi SnapOtter yang berbeda. Instal ulang OCR akurat di worker.",
+      remoteOcrNotInstalled:
+        "Worker AI belum memiliki OCR akurat yang terinstal. Instal di worker.",
+      remoteOcrInvalidRuntime:
+        "Runtime OCR akurat di worker AI tidak valid. Instal ulang OCR akurat di worker.",
+      remoteOcrUnsupportedHost: "OCR akurat memerlukan host Linux yang didukung.",
+      remoteOcrProbeFailed:
+        "Worker AI tidak dapat memeriksa runtime OCR akuratnya. Periksa worker dan coba lagi.",
       queued: "Dalam antrean",
       install: "Instal",
       repair: "Perbaiki",

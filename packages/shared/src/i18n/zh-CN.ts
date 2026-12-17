@@ -6029,6 +6029,13 @@ export const zhCN: TranslationKeys = {
       installed: "已安装",
       notInstalled: "未安装",
       notPublished: "尚未发布",
+      remoteOcrVersionMismatch:
+        "AI 工作进程的 Accurate OCR 运行时是为其他 SnapOtter 版本构建的。请在 AI 工作进程上重新安装 Accurate OCR。",
+      remoteOcrNotInstalled: "AI 工作进程未安装 Accurate OCR。请在 AI 工作进程上安装。",
+      remoteOcrInvalidRuntime:
+        "AI 工作进程的 Accurate OCR 运行时无效。请在 AI 工作进程上重新安装 Accurate OCR。",
+      remoteOcrUnsupportedHost: "Accurate OCR 需要受支持的 Linux 主机。",
+      remoteOcrProbeFailed: "AI 工作进程无法检查其 Accurate OCR 运行时。请检查工作进程后重试。",
       queued: "排队中",
       install: "安装",
       repair: "修复",

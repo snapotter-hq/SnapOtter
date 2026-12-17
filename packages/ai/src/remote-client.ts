@@ -49,6 +49,30 @@ export interface RemoteOcrRuntimeCapability {
   searchablePdf: boolean;
 }
 
+/**
+ * Why the worker advertised no usable Accurate OCR runtime. The worker reports
+ * its own reason when it has none, invalid or unsupported; a runtime this build
+ * cannot speak to is reported as a version mismatch.
+ */
+export type RemoteOcrRuntimeUnavailableReason =
+  | "not-installed"
+  | "invalid-runtime"
+  | "unsupported-host"
+  | "probe-failed"
+  | "remote-ocr-version-mismatch";
+
+export interface RemoteOcrRuntimeUnavailable {
+  usable: false;
+  reason: RemoteOcrRuntimeUnavailableReason;
+}
+
+const REMOTE_OCR_WORKER_REASONS: ReadonlySet<string> = new Set([
+  "not-installed",
+  "invalid-runtime",
+  "unsupported-host",
+  "probe-failed",
+]);
+
 export interface RemoteAiCapabilities {
   reachable: boolean;
   probedAt: number;
@@ -63,6 +87,8 @@ export interface RemoteAiCapabilities {
   };
   /** Present only when the worker's runtime is usable by this SnapOtter build. */
   ocrRuntime?: RemoteOcrRuntimeCapability;
+  /** Present when the worker advertised a runtime this build cannot use. */
+  ocrRuntimeUnavailable?: RemoteOcrRuntimeUnavailable;
 }
 
 export class RemoteAiUnreachableError extends Error {
@@ -246,13 +272,31 @@ function describeVersion(value: unknown): string {
     : "unknown";
 }
 
+type ParsedRemoteOcrRuntime =
+  | { usable: true; runtime: RemoteOcrRuntimeCapability }
+  | RemoteOcrRuntimeUnavailable;
+
+function remoteOcrWorkerReason(value: unknown): RemoteOcrRuntimeUnavailableReason {
+  return typeof value === "string" && REMOTE_OCR_WORKER_REASONS.has(value)
+    ? (value as RemoteOcrRuntimeUnavailableReason)
+    : "invalid-runtime";
+}
+
 function parseRemoteOcrRuntime(
   raw: unknown,
   config: RemoteAiConfig,
-): RemoteOcrRuntimeCapability | undefined {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+): ParsedRemoteOcrRuntime | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    return { usable: false, reason: "invalid-runtime" };
+  }
   const block = raw as Record<string, unknown>;
-  if (block.available !== true) return undefined;
+  if (block.available === false) {
+    return { usable: false, reason: remoteOcrWorkerReason(block.reason) };
+  }
+  if (block.available !== true) {
+    return { usable: false, reason: "invalid-runtime" };
+  }
 
   if (
     block.protocolVersion !== OCR_RUNTIME_PROTOCOL_VERSION ||
@@ -267,7 +311,7 @@ function parseRemoteOcrRuntime(
         `[bridge] Remote AI worker at ${config.origin} has an Accurate OCR runtime built for SnapOtter ${builtFor} (protocol ${protocol}); this is ${APP_VERSION} (protocol ${OCR_RUNTIME_PROTOCOL_VERSION}), so it will not be used. Reinstall Accurate OCR on the worker.`,
       );
     }
-    return undefined;
+    return { usable: false, reason: "remote-ocr-version-mismatch" };
   }
   // A worker that was fixed and then drifts again is worth a second warning.
   lastOcrRuntimeMismatch = "";
@@ -284,23 +328,26 @@ function parseRemoteOcrRuntime(
     !isStringArray(providers) ||
     !isStringArray(models)
   ) {
-    return undefined;
+    return { usable: false, reason: "invalid-runtime" };
   }
   const knownQualities = qualities.filter(
     (quality): quality is OcrRuntimeQuality => quality === "balanced" || quality === "best",
   );
-  if (knownQualities.length === 0) return undefined;
+  if (knownQualities.length === 0) return { usable: false, reason: "invalid-runtime" };
 
   return {
-    generation,
-    artifactVersion,
-    target,
-    qualities: knownQualities,
-    providers,
-    installedLanguages: installedOptionalLanguages(
-      Object.fromEntries(models.map((modelId) => [modelId, ""])),
-    ),
-    searchablePdf: block.searchablePdf === true,
+    usable: true,
+    runtime: {
+      generation,
+      artifactVersion,
+      target,
+      qualities: knownQualities,
+      providers,
+      installedLanguages: installedOptionalLanguages(
+        Object.fromEntries(models.map((modelId) => [modelId, ""])),
+      ),
+      searchablePdf: block.searchablePdf === true,
+    },
   };
 }
 
@@ -708,6 +755,7 @@ async function fetchCapabilitiesStrict(
       ? (parsed.memory as Record<string, unknown>)
       : undefined;
 
+  const parsedOcrRuntime = parseRemoteOcrRuntime(parsed.ocrRuntime, config);
   const caps: RemoteAiCapabilities = {
     reachable: true,
     probedAt: Date.now(),
@@ -722,7 +770,9 @@ async function fetchCapabilitiesStrict(
           availableBytes: typeof memObj.availableBytes === "number" ? memObj.availableBytes : null,
         }
       : undefined,
-    ocrRuntime: parseRemoteOcrRuntime(parsed.ocrRuntime, config),
+    ocrRuntime: parsedOcrRuntime?.usable ? parsedOcrRuntime.runtime : undefined,
+    ocrRuntimeUnavailable:
+      parsedOcrRuntime && !parsedOcrRuntime.usable ? parsedOcrRuntime : undefined,
   };
   cachedCapabilities = caps;
   return caps;

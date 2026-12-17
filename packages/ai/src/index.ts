@@ -30,6 +30,8 @@ export type {
   RemoteAiConfig,
   RemoteAiFallbackMode,
   RemoteOcrRuntimeCapability,
+  RemoteOcrRuntimeUnavailable,
+  RemoteOcrRuntimeUnavailableReason,
 } from "./bridge.js";
 export {
   BINARY_FRAME_CONTENT_TYPE,

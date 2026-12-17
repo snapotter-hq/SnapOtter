@@ -6480,6 +6480,15 @@ export const pl: TranslationKeys = {
       installed: "Zainstalowane",
       notInstalled: "Niezainstalowane",
       notPublished: "Jeszcze nie opublikowano",
+      remoteOcrVersionMismatch:
+        "Środowisko Accurate OCR na workerze AI zostało zbudowane dla innej wersji SnapOtter. Zainstaluj ponownie Accurate OCR na workerze.",
+      remoteOcrNotInstalled:
+        "Worker AI nie ma zainstalowanego Accurate OCR. Zainstaluj go na workerze.",
+      remoteOcrInvalidRuntime:
+        "Środowisko Accurate OCR na workerze AI jest nieprawidłowe. Zainstaluj ponownie Accurate OCR na workerze.",
+      remoteOcrUnsupportedHost: "Accurate OCR wymaga obsługiwanego hosta Linux.",
+      remoteOcrProbeFailed:
+        "Worker AI nie mógł sprawdzić swojego środowiska Accurate OCR. Sprawdź workera i spróbuj ponownie.",
       queued: "W kolejce",
       install: "Zainstaluj",
       repair: "Napraw",

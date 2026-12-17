@@ -6433,6 +6433,14 @@ export const ar: TranslationKeys = {
       installed: "مُثبَّت",
       notInstalled: "غير مُثبَّت",
       notPublished: "لم يُنشر بعد",
+      remoteOcrVersionMismatch:
+        "بُنيت بيئة Accurate OCR على عامل AI لإصدار مختلف من SnapOtter. أعد تثبيت Accurate OCR على العامل.",
+      remoteOcrNotInstalled: "لا يحتوي عامل AI على Accurate OCR مثبتًا. ثبّته على العامل.",
+      remoteOcrInvalidRuntime:
+        "بيئة Accurate OCR على عامل AI غير صالحة. أعد تثبيت Accurate OCR على العامل.",
+      remoteOcrUnsupportedHost: "يحتاج Accurate OCR إلى مضيف Linux مدعوم.",
+      remoteOcrProbeFailed:
+        "تعذّر على عامل AI فحص بيئة Accurate OCR الخاصة به. تحقّق من العامل وحاول مرة أخرى.",
       queued: "في قائمة الانتظار",
       install: "تثبيت",
       repair: "إصلاح",

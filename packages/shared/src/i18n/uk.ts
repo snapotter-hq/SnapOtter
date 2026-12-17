@@ -6476,6 +6476,14 @@ export const uk: TranslationKeys = {
       installed: "Встановлено",
       notInstalled: "Не встановлено",
       notPublished: "Ще не опубліковано",
+      remoteOcrVersionMismatch:
+        "Середовище виконання точного OCR на AI-воркері зібрано для іншої версії SnapOtter. Перевстановіть точний OCR на воркері.",
+      remoteOcrNotInstalled: "На AI-воркері не встановлено точний OCR. Встановіть його на воркері.",
+      remoteOcrInvalidRuntime:
+        "Середовище виконання точного OCR на AI-воркері недійсне. Перевстановіть точний OCR на воркері.",
+      remoteOcrUnsupportedHost: "Точному OCR потрібен підтримуваний хост Linux.",
+      remoteOcrProbeFailed:
+        "AI-воркер не зміг перевірити середовище виконання точного OCR. Перевірте воркер і спробуйте ще раз.",
       queued: "У черзі",
       install: "Встановити",
       repair: "Відновити",

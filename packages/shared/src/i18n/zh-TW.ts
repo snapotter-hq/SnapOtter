@@ -6029,6 +6029,13 @@ export const zhTW: TranslationKeys = {
       installed: "已安裝",
       notInstalled: "未安裝",
       notPublished: "尚未發佈",
+      remoteOcrVersionMismatch:
+        "AI 工作程序的 Accurate OCR 執行環境是為其他 SnapOtter 版本建置的。請在 AI 工作程序上重新安裝 Accurate OCR。",
+      remoteOcrNotInstalled: "AI 工作程序尚未安裝 Accurate OCR。請在 AI 工作程序上安裝。",
+      remoteOcrInvalidRuntime:
+        "AI 工作程序的 Accurate OCR 執行環境無效。請在 AI 工作程序上重新安裝 Accurate OCR。",
+      remoteOcrUnsupportedHost: "Accurate OCR 需要受支援的 Linux 主機。",
+      remoteOcrProbeFailed: "AI 工作程序無法檢查其 Accurate OCR 執行環境。請檢查工作程序後重試。",
       queued: "等待中",
       install: "安裝",
       repair: "修復",

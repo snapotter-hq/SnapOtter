@@ -6335,6 +6335,14 @@ export const ko: TranslationKeys = {
       installed: "설치됨",
       notInstalled: "설치되지 않음",
       notPublished: "아직 게시되지 않음",
+      remoteOcrVersionMismatch:
+        "AI 워커의 고정밀 OCR 런타임이 다른 SnapOtter 버전용으로 빌드되었습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrNotInstalled: "AI 워커에 고정밀 OCR이 설치되어 있지 않습니다. 워커에 설치하세요.",
+      remoteOcrInvalidRuntime:
+        "AI 워커의 고정밀 OCR 런타임이 유효하지 않습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrUnsupportedHost: "고정밀 OCR에는 지원되는 Linux 호스트가 필요합니다.",
+      remoteOcrProbeFailed:
+        "AI 워커가 고정밀 OCR 런타임을 검사하지 못했습니다. 워커를 확인한 후 다시 시도하세요.",
       queued: "대기 중",
       install: "설치",
       repair: "복구",

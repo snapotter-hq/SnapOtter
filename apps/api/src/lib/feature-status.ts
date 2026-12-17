@@ -1715,6 +1715,8 @@ export function getFeatureStates(): FeatureBundleState[] {
   // tiers: ingress and the dispatcher turn those jobs away.
   const ocrQualitiesHere =
     ocrCapability.available && ocrGateReason === null ? ocrCapability.qualities : [];
+  const remoteOcrUnavailable =
+    remoteCaps?.reachable && !remoteOcrRuntime ? remoteCaps.ocrRuntimeUnavailable : undefined;
 
   return Object.values(FEATURE_BUNDLES).map((bundle) => {
     // The legacy ledger is authoritative for legacy bundles only. OCR v3 is
@@ -1870,7 +1872,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       };
     }
 
-    const compatibility = !ocrCapability.available
+    const localCompatibility = !ocrCapability.available
       ? ocrCapability.status === "invalid"
         ? "invalid"
         : ocrUnavailableReason === "unsupported-host" ||
@@ -1880,11 +1882,17 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? "incompatible"
           : "compatible"
       : "compatible";
+    // A reachable worker whose OCR runtime this build can't use explains a
+    // missing local install better than this host's own missing-pack reason.
+    const remoteOcrIncompatible = !ocrCapability.available && remoteOcrUnavailable;
+    const compatibility = remoteOcrIncompatible ? "incompatible" : localCompatibility;
 
     return {
       ...baseState,
       compatibility,
-      compatibilityReason: ocrUnavailableReason,
+      compatibilityReason: remoteOcrIncompatible
+        ? remoteOcrIncompatible.reason
+        : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,

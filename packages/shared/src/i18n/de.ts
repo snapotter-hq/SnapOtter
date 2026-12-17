@@ -6485,6 +6485,15 @@ export const de: TranslationKeys = {
       installed: "Installiert",
       notInstalled: "Nicht installiert",
       notPublished: "Noch nicht veröffentlicht",
+      remoteOcrVersionMismatch:
+        "Die Laufzeit für präzises OCR des AI-Workers wurde für eine andere SnapOtter-Version erstellt. Installieren Sie präzises OCR auf dem Worker neu.",
+      remoteOcrNotInstalled:
+        "Der AI-Worker hat präzises OCR nicht installiert. Installieren Sie es auf dem Worker.",
+      remoteOcrInvalidRuntime:
+        "Die Laufzeit für präzises OCR des AI-Workers ist ungültig. Installieren Sie präzises OCR auf dem Worker neu.",
+      remoteOcrUnsupportedHost: "Präzises OCR benötigt einen unterstützten Linux-Host.",
+      remoteOcrProbeFailed:
+        "Der AI-Worker konnte seine Laufzeit für präzises OCR nicht prüfen. Prüfen Sie den Worker und versuchen Sie es erneut.",
       queued: "In Warteschlange",
       install: "Installieren",
       repair: "Reparieren",

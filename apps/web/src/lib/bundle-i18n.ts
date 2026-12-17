@@ -51,6 +51,30 @@ export function featureNotInstalledMessage(
 }
 
 /**
+ * Why an incompatible bundle can't be installed here, for reasons the remote
+ * AI worker owns. The reason token comes from the API's feature state.
+ */
+export function remoteOcrCompatibilityMessage(
+  t: TranslationKeys,
+  compatibilityReason: string | null | undefined,
+): string | null {
+  switch (compatibilityReason) {
+    case "remote-ocr-version-mismatch":
+      return t.settings.aiFeatures.remoteOcrVersionMismatch;
+    case "not-installed":
+      return t.settings.aiFeatures.remoteOcrNotInstalled;
+    case "invalid-runtime":
+      return t.settings.aiFeatures.remoteOcrInvalidRuntime;
+    case "unsupported-host":
+      return t.settings.aiFeatures.remoteOcrUnsupportedHost;
+    case "probe-failed":
+      return t.settings.aiFeatures.remoteOcrProbeFailed;
+    default:
+      return null;
+  }
+}
+
+/**
  * The message for a 501 FEATURE_INCOMPATIBLE answer (#1438). Fast OCR with
  * Korean and Arabic carry their own localized guidance; hardware and runtime
  * incompatibilities name the bundle in the active locale.

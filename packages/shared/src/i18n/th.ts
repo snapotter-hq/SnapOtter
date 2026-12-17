@@ -6300,6 +6300,14 @@ export const th: TranslationKeys = {
       installed: "ติดตั้งแล้ว",
       notInstalled: "ยังไม่ได้ติดตั้ง",
       notPublished: "ยังไม่ได้เผยแพร่",
+      remoteOcrVersionMismatch:
+        "รันไทม์ Accurate OCR ของเวิร์กเกอร์ AI ถูกสร้างสำหรับ SnapOtter เวอร์ชันอื่น ติดตั้ง Accurate OCR ใหม่บนเวิร์กเกอร์",
+      remoteOcrNotInstalled: "เวิร์กเกอร์ AI ยังไม่ได้ติดตั้ง Accurate OCR ติดตั้งบนเวิร์กเกอร์",
+      remoteOcrInvalidRuntime:
+        "รันไทม์ Accurate OCR ของเวิร์กเกอร์ AI ไม่ถูกต้อง ติดตั้ง Accurate OCR ใหม่บนเวิร์กเกอร์",
+      remoteOcrUnsupportedHost: "Accurate OCR ต้องใช้โฮสต์ Linux ที่รองรับ",
+      remoteOcrProbeFailed:
+        "เวิร์กเกอร์ AI ไม่สามารถตรวจสอบรันไทม์ Accurate OCR ของตนได้ ตรวจสอบเวิร์กเกอร์แล้วลองอีกครั้ง",
       queued: "อยู่ในคิว",
       install: "ติดตั้ง",
       repair: "ซ่อมแซม",

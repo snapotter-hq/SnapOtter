@@ -15,7 +15,7 @@ import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { bundleDescription, bundleName } from "@/lib/bundle-i18n";
+import { bundleDescription, bundleName, remoteOcrCompatibilityMessage } from "@/lib/bundle-i18n";
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
@@ -481,11 +481,19 @@ function BundleCard({
   const [confirming, setConfirming] = useState(false);
   const incompatible = bundle.compatibility === "incompatible";
   const cpuUnsupported = incompatible && bundle.compatibilityReason === "cpu-no-avx";
+  const remoteOcrReason = incompatible
+    ? remoteOcrCompatibilityMessage(t, bundle.compatibilityReason)
+    : null;
   const pendingPublication = bundle.pendingPublication === true;
   const cpuReasonId = `bundle-${bundle.id}-cpu-reason`;
+  const remoteOcrReasonId = `bundle-${bundle.id}-remote-ocr-reason`;
   const pendingReasonId = `bundle-${bundle.id}-pending-reason`;
   const disabledReasonIds =
-    [cpuUnsupported ? cpuReasonId : null, pendingPublication ? pendingReasonId : null]
+    [
+      cpuUnsupported ? cpuReasonId : null,
+      remoteOcrReason ? remoteOcrReasonId : null,
+      pendingPublication ? pendingReasonId : null,
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const displayedError = error ?? bundle.error;
@@ -529,6 +537,11 @@ function BundleCard({
           {cpuUnsupported && (
             <p id={cpuReasonId} className="text-xs text-muted-foreground mt-1">
               {t.errors.codes.FEATURE_CPU_UNSUPPORTED}
+            </p>
+          )}
+          {remoteOcrReason && (
+            <p id={remoteOcrReasonId} className="text-xs text-muted-foreground mt-1">
+              {remoteOcrReason}
             </p>
           )}
           {pendingPublication && (
@@ -581,7 +594,7 @@ function BundleCard({
 
           {status === "not_installed" &&
             !displayedError &&
-            (cpuUnsupported || pendingPublication) && (
+            (cpuUnsupported || remoteOcrReason || pendingPublication) && (
               <button
                 type="button"
                 disabled

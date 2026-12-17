@@ -6449,6 +6449,14 @@ export const ptBR: TranslationKeys = {
       installed: "Instalado",
       notInstalled: "Não instalado",
       notPublished: "Ainda não publicado",
+      remoteOcrVersionMismatch:
+        "O runtime de OCR preciso do worker de IA foi criado para outra versão do SnapOtter. Reinstale o OCR preciso no worker.",
+      remoteOcrNotInstalled: "O worker de IA não tem o OCR preciso instalado. Instale-o no worker.",
+      remoteOcrInvalidRuntime:
+        "O runtime de OCR preciso do worker de IA é inválido. Reinstale o OCR preciso no worker.",
+      remoteOcrUnsupportedHost: "O OCR preciso requer um host Linux compatível.",
+      remoteOcrProbeFailed:
+        "O worker de IA não conseguiu inspecionar o runtime de OCR preciso. Verifique o worker e tente novamente.",
       queued: "Na fila",
       install: "Instalar",
       repair: "Reparar",

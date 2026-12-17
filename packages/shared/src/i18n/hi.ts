@@ -6139,6 +6139,14 @@ export const hi: TranslationKeys = {
       installed: "इंस्टॉल किया गया",
       notInstalled: "इंस्टॉल नहीं है",
       notPublished: "अभी प्रकाशित नहीं हुआ",
+      remoteOcrVersionMismatch:
+        "AI वर्कर का Accurate OCR रनटाइम SnapOtter के किसी दूसरे संस्करण के लिए बनाया गया था। वर्कर पर Accurate OCR फिर से इंस्टॉल करें।",
+      remoteOcrNotInstalled: "AI वर्कर पर Accurate OCR इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें।",
+      remoteOcrInvalidRuntime:
+        "AI वर्कर का Accurate OCR रनटाइम अमान्य है। वर्कर पर Accurate OCR फिर से इंस्टॉल करें।",
+      remoteOcrUnsupportedHost: "Accurate OCR को समर्थित Linux होस्ट चाहिए।",
+      remoteOcrProbeFailed:
+        "AI वर्कर अपना Accurate OCR रनटाइम जाँच नहीं सका। वर्कर की जाँच करें और फिर प्रयास करें।",
       queued: "कतार में",
       install: "इंस्टॉल करें",
       repair: "मरम्मत करें",
