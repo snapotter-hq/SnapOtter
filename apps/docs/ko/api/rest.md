@@ -2,7 +2,7 @@
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
 i18n_source_hash: 41aab85ec9b1
 i18n_provenance: human
-i18n_output_hash: bb2e14e16670
+i18n_output_hash: f22fa2a29e39
 i18n_hash_version: 2
 ---
 

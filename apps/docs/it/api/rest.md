@@ -2,7 +2,7 @@
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
 i18n_source_hash: 41aab85ec9b1
 i18n_provenance: human
-i18n_output_hash: 54718f6ae0df
+i18n_output_hash: eb2da45ee000
 i18n_hash_version: 2
 ---
 
