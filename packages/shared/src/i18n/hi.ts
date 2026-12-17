@@ -6783,6 +6783,12 @@ export const hi: TranslationKeys = {
       MFA_EXPIRED: "आपका सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
       ENGINE_UNAVAILABLE:
         "यह प्रोसेसिंग इंजन अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर से कोशिश करें, या कोई दूसरा टूल चुनें।",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR इनपुट ने रिमोट AI वर्कर की पिक्सेल सीमा पार कर ली। वर्कर पर MAX_OCR_INPUT_PIXELS बढ़ाएं।",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR ने रिमोट AI वर्कर की पृष्ठ सीमा पार कर ली। वर्कर पर MAX_OCR_PDF_PAGES बढ़ाएं।",
+      "ai-remote-payload-too-large":
+        "Accurate OCR अनुरोध ने रिमोट AI वर्कर की पेलोड सीमा पार कर ली। वर्कर पर AI_REMOTE_MAX_REQUEST_BYTES बढ़ाएं।",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR रनटाइम उपलब्ध नहीं है। सेटिंग्स > AI सुविधाओं में Accurate OCR पैक इंस्टॉल या अपडेट करें। अगर यह सर्वर रिमोट AI वर्कर इस्तेमाल करता है, तो अपने सर्वर व्यवस्थापक से इसकी जाँच करने के लिए कहें, फिर दोबारा प्रयास करें।",
       "ai-remote-unreachable":

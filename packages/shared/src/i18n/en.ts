@@ -6997,6 +6997,12 @@ export const en = {
       MFA_EXPIRED: "Your verification expired. Start again.",
       ENGINE_UNAVAILABLE:
         "This processing engine isn't available right now. Try again in a moment, or choose a different tool.",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
+      "ai-remote-payload-too-large":
+        "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
       OCR_RUNTIME_UNAVAILABLE:
         "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features. If this server uses a remote AI worker, ask your server admin to check it, then try again.",
       "ai-remote-unreachable":

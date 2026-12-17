@@ -13,7 +13,7 @@ import {
 import { createServer, type RequestListener } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { APP_VERSION } from "@snapotter/shared";
+import { APP_VERSION, en } from "@snapotter/shared";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -481,6 +481,46 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       await expect(
         runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
       ).rejects.toMatchObject({ code: "OCR_RUNTIME_TIMEOUT", statusCode: 504 });
+    });
+
+    it.each([
+      ["ocr_too_many_pages", "ai-remote-ocr-too-many-pages", "MAX_OCR_PDF_PAGES"],
+      ["ocr_input_too_large", "ai-remote-ocr-input-too-large", "MAX_OCR_INPUT_PIXELS"],
+      ["payload_too_large", "ai-remote-payload-too-large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+    ])(
+      "names the worker's %s limit when local fallback cannot run",
+      async (workerCode, errorCode, variable) => {
+        await fakeWorker(ocrRuntimeBlock(), () => ({
+          status: 413,
+          json: { error: workerCode, message: "worker detail that may not be constant" },
+        }));
+        const input = await writePng("scan.png");
+
+        const failure = await runOcrRuntime(
+          "ocr",
+          [input.path, JSON.stringify({ quality: "best" })],
+          { aiDataDir },
+        ).catch((err: unknown) => err);
+
+        expect(failure).toMatchObject({ code: errorCode, statusCode: 413 });
+        expect((failure as Error).message).toContain(variable);
+        expect((failure as Error).message).not.toContain("worker detail that may not be constant");
+        expect((en.errors.codes as Record<string, string>)[errorCode]).toBe(
+          (failure as Error).message,
+        );
+      },
+    );
+
+    it("keeps an unrecognised worker 413 as the generic remote HTTP error", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        status: 413,
+        json: { error: "something_else", message: "custom refusal" },
+      }));
+      const input = await writePng("scan.png");
+
+      await expect(
+        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+      ).rejects.toMatchObject({ code: "ai-remote-http-413", statusCode: 413 });
     });
 
     it.each([

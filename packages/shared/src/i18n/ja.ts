@@ -7043,6 +7043,12 @@ export const ja: TranslationKeys = {
       MFA_EXPIRED: "認証の有効期限が切れました。最初からやり直してください。",
       ENGINE_UNAVAILABLE:
         "この処理エンジンは現在利用できません。しばらくしてからもう一度試すか、別のツールを選んでください。",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR の入力がリモート AI ワーカーのピクセル上限を超えました。ワーカーの MAX_OCR_INPUT_PIXELS を上げてください。",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR がリモート AI ワーカーのページ上限を超えました。ワーカーの MAX_OCR_PDF_PAGES を上げてください。",
+      "ai-remote-payload-too-large":
+        "Accurate OCR のリクエストがリモート AI ワーカーのペイロード上限を超えました。ワーカーの AI_REMOTE_MAX_REQUEST_BYTES を上げてください。",
       OCR_RUNTIME_UNAVAILABLE:
         "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してください。このサーバーがリモート AI ワーカーを使用している場合は、サーバー管理者に確認を依頼してから、もう一度お試しください。",
       "ai-remote-unreachable":

@@ -7134,6 +7134,12 @@ export const nl: TranslationKeys = {
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
       ENGINE_UNAVAILABLE:
         "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
+      "ai-remote-ocr-input-too-large":
+        "De invoer van Accurate OCR heeft de pixellimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_INPUT_PIXELS op de worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR heeft de paginalimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_PDF_PAGES op de worker.",
+      "ai-remote-payload-too-large":
+        "De aanvraag van Accurate OCR heeft de payloadlimiet van de externe AI-worker overschreden. Verhoog AI_REMOTE_MAX_REQUEST_BYTES op de worker.",
       OCR_RUNTIME_UNAVAILABLE:
         "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies. Als deze server een externe AI-worker gebruikt, vraag je serverbeheerder dan om hem te controleren en probeer het opnieuw.",
       "ai-remote-unreachable":
