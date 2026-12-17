@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 1b0bada24cc9
+i18n_source_hash: ea6c214f308e
 i18n_provenance: machine
-i18n_output_hash: 2fb2d8806545
+i18n_output_hash: b14728965caf
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Gambar terbesar, dalam piksel, yang diterima OCR gambar. Unggahan yang lebih besar mendapat `400` sebelum pekerjaan dimasukkan ke antrean, dan pesan galat menyebutkan batas serta dimensi gambar. Atur ke 0 untuk menghapus batas khusus OCR; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Gambar atau masker terbesar, dalam piksel, yang diterima Object Eraser untuk inpainting. Unggahan yang lebih besar mendapat `400` dengan `IMAGE_TOO_LARGE` sebelum pekerjaan dimasukkan ke antrean, dan pekerjaan dalam antrean yang melebihi batas ditolak oleh worker. Atur ke 0 untuk menghapus batas khusus inpainting; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Jumlah maksimum halaman yang dapat dipilih oleh permintaan OCR PDF. Pilihan yang lebih besar akan menerima `400` yang menyebutkan batasnya. Setel ke 0 untuk tanpa batas halaman; batas byte keluaran dan tenggat tugas tetap berlaku. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |

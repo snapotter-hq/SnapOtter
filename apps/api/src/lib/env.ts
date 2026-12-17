@@ -303,6 +303,10 @@ const validatedEnvSchema = z
     // Largest image the OCR tools accept, in pixels. 0 removes the OCR-specific
     // cap; the image decoder's own ceiling still applies.
     MAX_OCR_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
+    // Largest image or mask Object Eraser accepts for inpainting, in pixels.
+    // 0 removes the inpainting-specific cap; the image decoder's own ceiling
+    // still applies.
+    MAX_INPAINT_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
     // Most PDF pages one ocr-pdf request may select, across both the Fast
     // Tesseract path and the accurate runtime. 0 = unlimited; the aggregate
     // output byte cap and the job deadline still bound a run.

@@ -447,8 +447,12 @@ describe("custom AI image routes input decode, fileExt, SVG prep, and error logg
       await handlers["/api/v1/tools/image/erase-object"](req, reply);
 
       expect(reply.statusCode).toBe(202);
-      expect(cliSpy).toHaveBeenNthCalledWith(1, rawImage, "raw", "cr3");
-      expect(cliSpy).toHaveBeenNthCalledWith(2, rawMask, "raw", "raf");
+      expect(cliSpy).toHaveBeenNthCalledWith(1, rawImage, "raw", "cr3", {
+        maxPixels: 40_000_000,
+      });
+      expect(cliSpy).toHaveBeenNthCalledWith(2, rawMask, "raw", "raf", {
+        maxPixels: 40_000_000,
+      });
     } finally {
       cliSpy.mockRestore();
     }

@@ -96,7 +96,7 @@ describe("erase-object multipart contract", () => {
     // The main image here is a plain JPG, so a single decodeHeic call means
     // the mask (and only the mask) was decoded.
     expect(vi.mocked(decodeHeic)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(decodeHeic)).toHaveBeenCalledWith(HEIC);
+    expect(vi.mocked(decodeHeic)).toHaveBeenCalledWith(HEIC, { maxPixels: 40_000_000 });
   });
 
   it("keeps trailing parts across reused keep-alive connections", async () => {

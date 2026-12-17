@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 1b0bada24cc9
+i18n_source_hash: ea6c214f308e
 i18n_provenance: machine
-i18n_output_hash: 6a11d45930f8
+i18n_output_hash: 454f42d3c2ad
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `CONCURRENT_JOBS` | `0` (auto) | Antal batchjobb som körs parallellt. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
 | `MAX_MEGAPIXELS` | `0` (ingen appgräns) | Högsta tillåtna bildupplösning i megapixlar. Ange 0 för att ta bort SnapOtters egen gräns. Bildavkodaren nekar ändå allt över cirka 268 MP (16383 x 16383 pixlar), så ett värde över 268 ger ingen ytterligare effekt. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Största bild, i pixlar, som bild-OCR accepterar. En större uppladdning får en `400` innan jobbet köas, och felet anger gränsen och bildens mått. Ange 0 för att ta bort OCR-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Största bild eller mask, i pixlar, som Object Eraser accepterar för inpainting. En större uppladdning får en `400` med `IMAGE_TOO_LARGE` innan jobbet köas, och ett köat jobb över gränsen nekas av workern. Ange 0 för att ta bort inpainting-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Högsta antal sidor som en PDF-OCR-förfrågan får välja. Ett större urval får en `400` som anger gränsen. Ange 0 för ingen sidgräns; taket för utdatabyte och jobbets tidsgräns gäller fortfarande. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Största indata, i megapixlar, som AI-uppskalning tar emot på en värd utan GPU. Den uppskalade utdatan begränsas också till 16 gånger detta värde (64 MP som standard), så en hög skalfaktor sänker indatagränsen ytterligare. En större bild förminskas för att passa före uppskalning; om resultatet då inte skulle bli större än originalet nekas förfrågan i stället. Lanczos hoppar över indatagränsen men inte utdatataket. Ange 0 för ingen gräns, vilket kräver mycket RAM: RealESRGAN bygger alltid en 4x-buffert internt. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (obegränsat) | Tak i GB för den sammanlagda storleken på uppladdningar och lagrade resultat i arbetsytan. När det passerats får uppladdningar och verktygsförfrågningar 503 tills filerna löper ut efter `FILE_MAX_AGE_HOURS`. Ange 0 för obegränsat; lokal lagring nekar fortfarande skrivningar med 503 när disken har mindre än 0,5 GB ledigt. Den publicerade avbilden levereras med `0`; ett källbygge startar på 10. |
