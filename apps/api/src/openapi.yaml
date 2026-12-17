@@ -11696,9 +11696,10 @@ paths:
                 $ref: "#/components/schemas/Error"
         "409":
           description: >-
-            A bundle the tool needs can't be installed on this host: the OCR
-            runtime is unsupported, or the bundle needs AVX and this CPU lacks
-            it (code FEATURE_CPU_UNSUPPORTED). Nothing is queued.
+            A bundle the tool needs can't be installed: it is not published yet,
+            the OCR runtime is unsupported on this host, or the bundle needs AVX
+            and this CPU lacks it (code FEATURE_CPU_UNSUPPORTED). Nothing is
+            queued.
           content:
             application/json:
               schema:

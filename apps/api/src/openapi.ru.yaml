@@ -11755,7 +11755,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Пакет, нужный инструменту, нельзя установить на этом хосте: среда OCR не поддерживается, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
+          description: 'Пакет, нужный инструменту, нельзя установить: пакет ещё не опубликован, среда OCR не поддерживается на этом хосте, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
           content:
             application/json:
               schema:
@@ -43026,9 +43026,9 @@ x-i18n:
       provenance: machine
       outputHash: a8780e844cec
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 6ac326c9dd08
+      outputHash: ea74c01835c9
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

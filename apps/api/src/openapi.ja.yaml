@@ -11710,7 +11710,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ツールに必要なバンドルをこのホストにインストールできません。OCR ランタイムがサポートされていないか、バンドルが AVX を必要とし、この CPU に AVX がありません（コード FEATURE_CPU_UNSUPPORTED）。キューには何も追加されません。
+          description: ツールに必要なバンドルをインストールできません。バンドルがまだ公開されていないか、このホストで OCR ランタイムがサポートされていないか、バンドルが AVX を必要とし、この CPU に AVX がありません（コード FEATURE_CPU_UNSUPPORTED）。キューには何も追加されません。
           content:
             application/json:
               schema:
@@ -42950,9 +42950,9 @@ x-i18n:
       provenance: machine
       outputHash: cac1b840aafc
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: d445c37c7bb6
+      outputHash: 837dd66d18dd
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

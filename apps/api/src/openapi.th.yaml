@@ -11713,7 +11713,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ติดตั้งบันเดิลที่เครื่องมือต้องใช้บนโฮสต์นี้ไม่ได้ เพราะไม่รองรับรันไทม์ OCR หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) จะไม่มีสิ่งใดเข้าคิว
+          description: ติดตั้งบันเดิลที่เครื่องมือต้องใช้ไม่ได้ เพราะบันเดิลยังไม่ได้เผยแพร่ ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) จะไม่มีสิ่งใดเข้าคิว
           content:
             application/json:
               schema:
@@ -42952,9 +42952,9 @@ x-i18n:
       provenance: machine
       outputHash: 842aa8d8e7df
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 24d7bf291ccd
+      outputHash: 008d24516f94
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

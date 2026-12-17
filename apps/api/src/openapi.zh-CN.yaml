@@ -11709,7 +11709,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 工具所需的功能包无法在此主机上安装：OCR 运行时不受支持，或者功能包需要 AVX 而此 CPU 不支持（代码 FEATURE_CPU_UNSUPPORTED）。不会有任何内容进入队列。
+          description: 工具所需的功能包无法安装：功能包尚未发布，此主机不支持 OCR 运行时，或者功能包需要 AVX 而此 CPU 不支持（代码 FEATURE_CPU_UNSUPPORTED）。不会有任何内容进入队列。
           content:
             application/json:
               schema:
@@ -42944,9 +42944,9 @@ x-i18n:
       provenance: machine
       outputHash: 762479fb829c
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: d987f7128adc
+      outputHash: 5d271c70e593
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
