@@ -14,6 +14,7 @@ const hoisted = vi.hoisted(() => ({
   ),
   ocrPreflightMock: vi.fn(() => null as { statusCode: 409 | 503; error: string } | null),
   hostUnsupportedMock: vi.fn(() => null as string | null),
+  pendingPublicationMock: vi.fn((_id: string) => false),
   installedMock: vi.fn((_id: string) => false),
   statesMock: vi.fn(() => [] as Array<{ id: string; downloadBytes?: number | null }>),
   aiDir: "",
@@ -30,6 +31,7 @@ vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
   getAiDir: () => hoisted.aiDir,
   getBundleHostUnsupportedReason: hoisted.hostUnsupportedMock,
   getFeatureStates: hoisted.statesMock,
+  isBundlePendingPublication: hoisted.pendingPublicationMock,
   isFeatureInstalled: hoisted.installedMock,
 }));
 
@@ -49,6 +51,8 @@ beforeEach(() => {
   hoisted.ocrPreflightMock.mockReturnValue(null);
   hoisted.hostUnsupportedMock.mockReset();
   hoisted.hostUnsupportedMock.mockReturnValue(null);
+  hoisted.pendingPublicationMock.mockReset();
+  hoisted.pendingPublicationMock.mockReturnValue(false);
   hoisted.statesMock.mockReset();
   hoisted.statesMock.mockReturnValue([]);
   hoisted.installedMock.mockReset();
@@ -119,6 +123,29 @@ describe("preloadBundles", () => {
     ]);
     expect(hoisted.queueMock).not.toHaveBeenCalled();
     expect(hoisted.warnMock).toHaveBeenCalled();
+  });
+
+  it("skips a bundle pending publication, with a warning", async () => {
+    hoisted.pendingPublicationMock.mockImplementation((id) => id === "blip-image-captioning");
+
+    const results = await preloadBundles(["blip-image-captioning"]);
+
+    expect(results).toEqual([
+      { bundleId: "blip-image-captioning", outcome: "skipped", detail: "not published yet" },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
+    expect(hoisted.warnMock).toHaveBeenCalled();
+  });
+
+  it("reports a bundle pending publication as skipped in dry-run mode", async () => {
+    hoisted.pendingPublicationMock.mockImplementation((id) => id === "blip-image-captioning");
+
+    const results = await preloadBundles(["blip-image-captioning"], { dryRun: true });
+
+    expect(results).toEqual([
+      { bundleId: "blip-image-captioning", outcome: "skipped", detail: "not published yet" },
+    ]);
+    expect(hoisted.queueMock).not.toHaveBeenCalled();
   });
 
   it("skips OCR when the signed runtime preflight refuses the host", async () => {
