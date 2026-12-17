@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'da kullanıcıları, yerleşik ve özel rolleri, izinleri, API anahtarlarını, ekipleri, oturumları ve denetim günlüğünü yönetin."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 3f173226048e
+i18n_output_hash: af5af83924ee
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Kullanıcılar birkaç yöntemle kimlik doğrulaması yapabilir:
 
 ### Kimlik doğrulamayı devre dışı bırakma {#disabling-authentication}
 
-Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda her istek, rolü `ANONYMOUS_ROLE` değerinden gelen (varsayılan `admin`) yapay bir anonim kullanıcı olarak çalışır. Herkese açık bir örnek için `user` gibi kısıtlı bir rol ayarlayın: ziyaretçiler araçları çalıştırabilir, ancak paylaşılan dosya kitaplığı kapalıdır ve örnek ayarları rolün izinlerine bağlıdır. Her iki durumda da giriş gerekmez.
+Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda her istek, rolü `ANONYMOUS_ROLE` değerinden gelen (varsayılan `admin`) yapay bir anonim kullanıcı olarak çalışır. Oturumsuz bir örnek tek paylaşılan kullanıcıdır, bu yüzden ziyaretçiler birbirinden ayırt edilemez. Herkese açık bir örnek için `user` gibi kısıtlı bir rol ayarlayın: ziyaretçiler araçları çalıştırabilir ve kendi çalıştırmalarını geçerli sekmede izleyebilir, ancak paylaşılan dosya kitaplığı, kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi ve iş iptali geri tutulur ve örnek ayarları rolün izinlerine bağlıdır. Kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi veya iş iptali gerekenler kimlik doğrulamayı etkinleştirmelidir. Her iki durumda da giriş gerekmez.
 
 ::: warning 
-`ANONYMOUS_ROLE` değerini `admin` olarak bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir bir ağda kullanın. Kısıtlı bir rol yine tek bir kimliği paylaşır ve ziyaretçileri ayırt edemez; kitaplık bu yüzden kapalı kalır.
+`ANONYMOUS_ROLE` değerini `admin` olarak bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir bir ağda kullanın. Kısıtlı bir rol yine tek bir kimliği paylaşır ve ziyaretçileri ayırt edemez; bu yüzden bu yüzeyler kapalı kalır.
 :::
 
 ## Yerleşik roller {#built-in-roles}

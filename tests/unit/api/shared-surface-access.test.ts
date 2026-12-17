@@ -8,7 +8,7 @@ import { restrictedSurfaceForRoute } from "../../../apps/api/src/plugins/shared-
  * gate and the router on the same answer.
  */
 describe("restrictedSurfaceForRoute", () => {
-  it("maps the withheld pipeline, API key, schedule, and job-control patterns", () => {
+  it("maps the withheld pipeline, API key, schedule, and job-history/control patterns", () => {
     expect(restrictedSurfaceForRoute("GET", "/api/v1/pipeline/list")?.code).toBe(
       "PIPELINES_DISABLED",
     );
@@ -36,25 +36,37 @@ describe("restrictedSurfaceForRoute", () => {
     expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId", { jobId: "j1" })?.code).toBe(
       "JOB_CONTROL_DISABLED",
     );
+    expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs")?.code).toBe("JOB_CONTROL_DISABLED");
     expect(
       restrictedSurfaceForRoute("POST", "/api/v1/jobs/:jobId/cancel", { jobId: "j1" })?.code,
+    ).toBe("JOB_CONTROL_DISABLED");
+    expect(
+      restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/restore", { jobId: "j1" })?.code,
+    ).toBe("JOB_CONTROL_DISABLED");
+    expect(
+      restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/inputs/:index", {
+        jobId: "j1",
+        index: "0",
+      })?.code,
     ).toBe("JOB_CONTROL_DISABLED");
     expect(restrictedSurfaceForRoute("HEAD", "/api/v1/jobs/:jobId", { jobId: "j1" })?.code).toBe(
       "JOB_CONTROL_DISABLED",
     );
   });
 
-  it("leaves ad-hoc pipeline runs, progress streams, and unrelated routes alone", () => {
+  it("leaves ad-hoc pipeline runs, progress streams, downloads, and unrelated routes alone", () => {
     expect(restrictedSurfaceForRoute("POST", "/api/v1/pipeline/execute")).toBeNull();
     expect(restrictedSurfaceForRoute("POST", "/api/v1/pipeline/batch")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", "/api/v1/pipeline/tools")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/progress", { jobId: "j1" })).toBe(
       null,
     );
-    expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs")).toBeNull();
-    expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/restore", { jobId: "j1" })).toBe(
-      null,
-    );
+    expect(
+      restrictedSurfaceForRoute("GET", "/api/v1/download/:jobId/:filename", {
+        jobId: "j1",
+        filename: "result.png",
+      }),
+    ).toBeNull();
     expect(restrictedSurfaceForRoute("GET", "/api/v1/preferences")).toBeNull();
   });
 
@@ -63,6 +75,10 @@ describe("restrictedSurfaceForRoute", () => {
     expect(restrictedSurfaceForRoute("GET", "/api/v1/pipeline/:id")).toBeNull();
     expect(restrictedSurfaceForRoute("DELETE", "/api/v1/api-keys/:id")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId")).toBeNull();
+    expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/restore")).toBeNull();
+    expect(
+      restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/inputs/:index", { jobId: "j1" }),
+    ).toBeNull();
     expect(restrictedSurfaceForRoute("GET", undefined)).toBeNull();
   });
 });

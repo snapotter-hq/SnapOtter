@@ -105,7 +105,6 @@ import { resolveToolPool } from "../lib/pool.js";
 import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
-import { isRestrictedNoLoginInstance, PIPELINES_DISABLED_CODE } from "../lib/shared-surfaces.js";
 import { isStorableJson, toStorableJson } from "../lib/storable-json.js";
 import {
   decompressSvgz,
@@ -121,7 +120,7 @@ import {
 } from "../modality/image-input.js";
 import { inputHandlerForInput } from "../modality/input-handler.js";
 import { hasEffectivePermission, hasEffectiveToolAccess } from "../permissions.js";
-import { type AuthUser, getAuthUser, requireAuth } from "../plugins/auth.js";
+import { type AuthUser, requireAuth } from "../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "./async-response.js";
 import {
   clearTerminalReplayKey,
@@ -145,23 +144,12 @@ import { getRegisteredToolIds, getToolConfig, orientOutputFormat } from "./tool-
  *
  * See SEC-20260726-C01.
  */
-export async function requirePipelineAccess(
+async function requirePipelineAccess(
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<AuthUser | null> {
-  const user = getAuthUser(request);
-  if (!user) {
-    reply.status(401).send({ error: "Authentication required", code: "AUTH_REQUIRED" });
-    return null;
-  }
-
-  if (isRestrictedNoLoginInstance()) {
-    reply.status(403).send({
-      error: "Saved pipelines are disabled on this instance",
-      code: PIPELINES_DISABLED_CODE,
-    });
-    return null;
-  }
+  const user = requireAuth(request, reply);
+  if (!user) return null;
 
   if (
     !(await hasEffectivePermission(user, "pipelines:own")) &&

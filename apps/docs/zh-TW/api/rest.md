@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 1b86c19ef16b
-i18n_provenance: human
-i18n_output_hash: a6cd0462e171
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: dde05371557c
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Key 以 `si_` 為前綴並以 scrypt 雜湊儲存，原始 key 只會顯示一�
 
 當使用者啟用 MFA 時，`POST /api/auth/login` 會回傳 `{"requiresMfa":true,"mfaToken":"..."}` 而非 session token。將該 `mfaToken` 加上 TOTP 或復原代碼送至 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. 在僅 SSO 模式下，`authMode` 為 `sso`，`breakGlassActive` 表示限時的本機復原視窗是否開放。
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### 權限 {#permissions}
 
@@ -369,7 +369,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `flatten-pdf` | 平面化 PDF | - （將表單與註解烘焙進去） |
 | `fill-pdf-form` | 填寫 PDF 表單 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | 遮蔽 PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | PDF 註解 | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | PDF 註解 | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | 簽署 PDF | 自訂 multipart 路由，含 PDF `file`、簽名檔案 `sig0`、`sig1` 與 `placements` JSON 陣列 |
 | `pdf-to-text` | PDF 轉文字 | - |
 | `pdf-to-excel` | PDF 轉 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` 會回傳工作已儲存的狀態，不需保持連線開啟。可在收到 `202` 回應後輪詢，或在串流中斷時作為備援。其存取規則與進度串流相同。
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | Method | Path | 存取權限 | 說明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | 以 `jobId` 建立工作階段。以 `201` 回傳工作階段 ID、權杖、行動路徑與到期時間。 |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | 檢查工作階段。回傳 `pending` 狀態，或附帶簽章的 `ready`。只有檢查同一作業的建立者可以讀取。 |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 手機會檢查連結。回傳 `pending` 或 `used` 狀態與到期時間。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | 檢查工作階段。回傳 pending 狀態，或附帶簽章的 ready。只有檢查同一作業的建立者可以讀取。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 手機會檢查連結。回傳 pending 或 used 狀態與到期時間。 |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 上傳一個最大 1 MB 的 PNG 簽章。回傳 `{"ok":true}`。 |
 
 權杖就是手機取得的全部能力。它只能使用一次，五分鐘後到期，且不會觸及任何文件、作業資料列或使用者資料。每個連結只接受一次上傳；第一個找到簽章的檢查會取走它。`404` 表示連結從未存在，`409` 表示連結已使用，`410` 表示連結已到期。非 PNG 上傳會得到 `415`，缺少或無效的影像會得到 `400`，超過 1 MB 的上傳會得到 `413`。這些路由沒有設定個別速率限制；全域限制器仍然適用。

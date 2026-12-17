@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 1b86c19ef16b
-i18n_provenance: human
-i18n_output_hash: e02e0e569e5b
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 1b92992ff2b1
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 जब किसी उपयोगकर्ता के लिए MFA सक्षम होता है, तो `POST /api/auth/login` सेशन टोकन के बजाय `{"requiresMfa":true,"mfaToken":"..."}` लौटाता है। उस `mfaToken` के साथ एक TOTP या रिकवरी कोड `/api/auth/mfa/complete` को भेजें।
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. केवल-SSO मोड में `authMode` का मान `sso` होता है, और `breakGlassActive` बताता है कि समय-सीमित स्थानीय रिकवरी विंडो खुली है या नहीं।
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### अनुमतियाँ {#permissions}
 
@@ -369,7 +369,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `flatten-pdf` | PDF फ़्लैटन करें | - (फ़ॉर्म और एनोटेशन बेक करता है) |
 | `fill-pdf-form` | PDF फ़ॉर्म भरें | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF रीडैक्ट करें | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | PDF एनोटेट | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | PDF एनोटेट | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | PDF साइन करें | PDF `file`, सिग्नेचर फ़ाइलें `sig0`, `sig1`, और `placements` JSON ऐरे के साथ कस्टम मल्टीपार्ट रूट |
 | `pdf-to-text` | PDF से टेक्स्ट | - |
 | `pdf-to-excel` | PDF से Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` कनेक्शन खुला रखे बिना किसी जॉब की सहेजी गई स्थिति लौटाता है। `202` प्रतिक्रिया के बाद इसे पोल करें, या स्ट्रीम टूटने पर इसका सहारा लें। इस पर प्रगति स्ट्रीम वाले ही एक्सेस नियम लागू होते हैं।
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | मेथड | पथ | पहुँच | विवरण |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | प्रमाणित | `jobId` से एक सत्र बनाएं। `201` के साथ सत्र आईडी, टोकन, मोबाइल पथ और समाप्ति लौटाता है। |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | प्रमाणित | सत्र की जाँच करें. हस्ताक्षर के साथ `pending` स्थिति, या `ready` लौटाता है। केवल उसी कार्य की जाँच करने वाला निर्माता ही इसे पढ़ सकता है। |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है. `pending` या `used` स्थिति और समाप्ति लौटाता है। |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | प्रमाणित | सत्र की जाँच करें. हस्ताक्षर के साथ pending स्थिति, या ready लौटाता है। केवल उसी कार्य की जाँच करने वाला निर्माता ही इसे पढ़ सकता है। |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | सार्वजनिक | फ़ोन लिंक की जाँच करता है. pending या used स्थिति और समाप्ति लौटाता है। |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | सार्वजनिक | 1 एमबी तक एक पीएनजी हस्ताक्षर अपलोड करें। `{"ok":true}` लौटाता है। |
 
 टोकन फ़ोन को मिलने वाली संपूर्ण क्षमता है। यह एक बार वैध होता है, पांच मिनट के बाद समाप्त हो जाता है, और किसी दस्तावेज़, कार्य पंक्ति या उपयोगकर्ता डेटा तक नहीं पहुंचता है। एक लिंक एक अपलोड स्वीकार करता है; पहला मतदान जो हस्ताक्षर पाता है वह उसका उपभोग करता है। `404` का अर्थ है कि लिंक कभी अस्तित्व में नहीं था, `409` का अर्थ है कि यह पहले से ही उपयोग किया गया था, और `410` का अर्थ है कि यह समाप्त हो गया है। एक गैर-पीएनजी अपलोड को `415` मिलता है, एक गुम या अमान्य छवि को `400` मिलता है, और 1 एमबी से अधिक के अपलोड को `413` मिलता है। इन मार्गों पर प्रति मार्ग कोई दर सीमा निर्धारित नहीं है; वैश्विक सीमक अभी भी लागू है.

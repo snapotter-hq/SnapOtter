@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 0fe78216ad97
-i18n_provenance: human
-i18n_output_hash: 5db7a3bf8638
+i18n_source_hash: 55a91478e3ca
+i18n_provenance: machine
+i18n_output_hash: 7efe206980fd
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 
 ### Authentication {#authentication}
 
-Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
+Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`, `sso`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
 
 | Variable | Default | Description |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. Atur ke `optional` agar aplikasi tetap terbuka tanpa login sementara entri login di bilah atas tetap memungkinkan admin masuk dan keluar. Padukan dengan `ANONYMOUS_ROLE` terbatas, seperti user, agar pengunjung anonim tidak dapat mengubah pengaturan instans.  Setel `sso` untuk menonaktifkan login kata sandi lokal dan mengarahkan halaman login langsung ke penyedia OIDC atau SAML yang dikonfigurasi; ini memerlukan `OIDC_ENABLED` atau `SAML_ENABLED` bernilai true, dan variabel akses darurat berbatas waktu di bawah adalah satu-satunya jalan masuk kembali jika penyedia bermasalah. |
 | `SSO_BREAK_GLASS_UNTIL` | (kosong) | Jendela pemulihan untuk `AUTH_ENABLED=sso`. Setel ke stempel waktu ISO 8601 di masa depan dengan zona waktu, misalnya `2026-12-31T18:00:00Z`, agar akun admin dapat masuk dengan kata sandi lokal sampai saat itu di `/login?local=1`. Akun non-admin tetap diblokir. Jendela berakhir sendiri, perlu restart untuk mengubah, dan mencatat peringatan saat boot serta setiap penggunaan, jadi tidak bisa menjadi jalan pintas permanen yang senyap. Biarkan kosong setelah penyedia berfungsi. |
-| `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna, dan pustaka file bersama dimatikan agar pengunjung tidak pernah melihat file satu sama lain. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
+| `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna. Instans tanpa login adalah satu pengguna bersama, jadi pustaka file bersama, pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, dan pembatalan pekerjaan ditahan. Preferensi tetap satu baris bersama. Siapa pun yang membutuhkan pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, atau pembatalan pekerjaan harus mengaktifkan autentikasi. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
 | `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
 | `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |
 | `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |

@@ -1,8 +1,8 @@
 ---
 description: "Gestisci utenti, ruoli integrati e personalizzati, permessi, chiavi API, team, sessioni e il log di audit in SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: df5ceca78e82
+i18n_output_hash: 84b1d9cbe818
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Gli utenti possono autenticarsi tramite diversi metodi:
 
 ### Disabilitare l'autenticazione {#disabling-authentication}
 
-Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità ogni richiesta viene eseguita come utente anonimo sintetico il cui ruolo proviene da `ANONYMOUS_ROLE` (predefinito `admin`). Per un'istanza pubblica usa un ruolo limitato come `user`: i visitatori possono eseguire i tool, ma la libreria di file condivisa è disattivata e le impostazioni dell'istanza seguono i permessi del ruolo. In entrambi i casi non è richiesto alcun login.
+Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità ogni richiesta viene eseguita come utente anonimo sintetico il cui ruolo proviene da `ANONYMOUS_ROLE` (predefinito `admin`). Un'istanza senza login è un unico utente condiviso, quindi non c'è modo di distinguere i visitatori. Per un'istanza pubblica usa un ruolo limitato come `user`: i visitatori possono eseguire i tool e seguire la propria esecuzione nella scheda corrente, ma la libreria di file condivisa, le pipeline salvate, le pianificazioni, le chiavi API, la cronologia dei job e l'annullamento dei job vengono trattenuti, e le impostazioni dell'istanza seguono i permessi del ruolo. Chi ha bisogno di pipeline salvate, pianificazioni, chiavi API, cronologia dei job o annullamento dei job dovrebbe abilitare l'autenticazione. In entrambi i casi non è richiesto alcun login.
 
 ::: warning 
-Lasciare `ANONYMOUS_ROLE` su `admin` concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo su una rete attendibile. Un ruolo limitato condivide comunque una sola identità, quindi non può distinguere i visitatori; per questo la libreria resta disattivata.
+Lasciare `ANONYMOUS_ROLE` su `admin` concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo su una rete attendibile. Un ruolo limitato condivide comunque una sola identità, quindi non può distinguere i visitatori; per questo quelle superfici restano disattivate.
 :::
 
 ## Ruoli integrati {#built-in-roles}

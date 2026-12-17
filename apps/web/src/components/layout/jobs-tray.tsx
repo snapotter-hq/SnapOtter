@@ -2,6 +2,7 @@ import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { type JobsListRow, useJobsTray } from "@/hooks/use-jobs-tray";
 import { format } from "@/lib/format";
 import { jobOpenTarget, jobToolDisplayName } from "@/lib/job-navigation";
@@ -16,6 +17,12 @@ function hoursLeft(expiresAt: string | null): number | null {
 }
 
 export function JobsTray({ isDark }: { isDark: boolean }) {
+  const { jobHistoryEnabled } = useAuth();
+  if (jobHistoryEnabled === false) return null;
+  return <JobsTrayContent isDark={isDark} />;
+}
+
+function JobsTrayContent({ isDark }: { isDark: boolean }) {
   const { t } = useTranslation();
   const { jobs, hasMore, loadingMore, error, loadMore, refresh, cancelJob } = useJobsTray();
   const [open, setOpen] = useState(false);

@@ -1,8 +1,8 @@
 ---
 description: "Kelola pengguna, peran bawaan dan kustom, izin, kunci API, tim, sesi, dan log audit di SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 9b9484d8bd39
+i18n_output_hash: ee4b89028804
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Pengguna dapat terautentikasi melalui beberapa metode:
 
 ### Menonaktifkan autentikasi {#disabling-authentication}
 
-Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, setiap permintaan berjalan sebagai pengguna anonim sintetis yang perannya berasal dari `ANONYMOUS_ROLE` (default `admin`). Untuk instans publik, setel peran terbatas seperti `user`: pengunjung dapat menjalankan alat, tetapi pustaka file bersama dimatikan dan pengaturan instans mengikuti izin peran. Tidak ada login yang diperlukan dalam kedua kasus.
+Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, setiap permintaan berjalan sebagai pengguna anonim sintetis yang perannya berasal dari `ANONYMOUS_ROLE` (default `admin`). Instans tanpa login adalah satu pengguna bersama, sehingga pengunjung tidak dapat dibedakan. Untuk instans publik, setel peran terbatas seperti `user`: pengunjung dapat menjalankan alat dan mengikuti prosesnya sendiri di tab saat ini, tetapi pustaka file bersama, pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, dan pembatalan pekerjaan ditahan, dan pengaturan instans mengikuti izin peran. Siapa pun yang membutuhkan pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, atau pembatalan pekerjaan harus mengaktifkan autentikasi. Tidak ada login yang diperlukan dalam kedua kasus.
 
 ::: warning 
-Membiarkan `ANONYMOUS_ROLE` pada `admin` memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Gunakan itu hanya di jaringan tepercaya. Peran terbatas tetap berbagi satu identitas, sehingga tidak dapat membedakan pengunjung; karena itu pustaka tetap mati.
+Membiarkan `ANONYMOUS_ROLE` pada `admin` memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Gunakan itu hanya di jaringan tepercaya. Peran terbatas tetap berbagi satu identitas, sehingga tidak dapat membedakan pengunjung; karena itu permukaan tersebut tetap mati.
 :::
 
 ## Peran bawaan {#built-in-roles}

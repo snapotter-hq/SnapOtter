@@ -35,7 +35,6 @@ import {
   watchFoldersEnabled,
 } from "../jobs/scheduled-pipelines.js";
 import { isValidCronTimezone, normalizeCronExpression } from "../lib/cron.js";
-import { isRestrictedNoLoginInstance, PIPELINES_DISABLED_CODE } from "../lib/shared-surfaces.js";
 import { isStorableJson } from "../lib/storable-json.js";
 import {
   assertDisjointWatchDirs,
@@ -117,13 +116,6 @@ async function requireScheduleAccess(
 ): Promise<AuthUser | null> {
   const user = requireAuth(request, reply);
   if (!user) return null;
-  if (isRestrictedNoLoginInstance()) {
-    reply.status(403).send({
-      error: "Saved pipelines are disabled on this instance",
-      code: PIPELINES_DISABLED_CODE,
-    });
-    return null;
-  }
   const pipelineAccess =
     (await hasEffectivePermission(user, "pipelines:own")) ||
     (await hasEffectivePermission(user, "pipelines:all"));

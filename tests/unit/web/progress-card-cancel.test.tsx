@@ -10,6 +10,7 @@ vi.mock("@/lib/analytics", () => ({ captureHandledError }));
 
 import { ProgressCard } from "@/components/common/progress-card";
 import { CancelRefusedError } from "@/lib/cancel-refusal";
+import { setJobHistoryEnabled } from "@/lib/instance-capabilities";
 import { useFileStore } from "@/stores/file-store";
 
 function renderCard() {
@@ -36,6 +37,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   captureHandledError.mockClear();
+  setJobHistoryEnabled(true);
   useFileStore.getState().reset();
 });
 
@@ -102,6 +104,15 @@ describe("ProgressCard cancel (#1779)", () => {
     await waitFor(() => expect(cancelButton()).toBeDisabled());
     finish();
     await waitFor(() => expect(cancelButton()).toBeEnabled());
+  });
+
+  it("hides the cancel control when job control is withheld", () => {
+    setJobHistoryEnabled(false);
+    const cancel = vi.fn(() => Promise.resolve());
+    useFileStore.getState().setActiveJob("job-1", cancel);
+    renderCard();
+
+    expect(screen.queryByRole("button", { name: /cancel/i })).not.toBeInTheDocument();
   });
 });
 /**

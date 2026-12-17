@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: 1b86c19ef16b
-i18n_provenance: human
-i18n_output_hash: a2f7290a4532
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 34cefe34afb7
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Sleutels krijgen het voorvoegsel `si_` en worden opgeslagen als scrypt-hashes. D
 
 Wanneer MFA is ingeschakeld voor een gebruiker, retourneert `POST /api/auth/login` een `{"requiresMfa":true,"mfaToken":"..."}` in plaats van een sessietoken. Stuur die `mfaToken` samen met een TOTP- of herstelcode naar `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. In de SSO-modus is `authMode` gelijk aan `sso`, en `breakGlassActive` geeft aan of het tijdelijke lokale herstelvenster open is.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permissies {#permissions}
 
@@ -369,7 +369,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `flatten-pdf` | PDF plat maken | - (bakt formulieren en annotaties in) |
 | `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
-| `annotate-pdf` | PDF annoteren | `items` (`{kind,page,x,y,w,h}[]`) |
+| `annotate-pdf` | PDF annoteren | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
 | `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -569,6 +569,8 @@ Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak me
 
 `GET /api/v1/jobs/:jobId` geeft de opgeslagen toestand van een taak terug zonder een verbinding open te houden. Vraag hem op na een `202`-antwoord, of val erop terug als de stroom wegvalt. Hiervoor gelden dezelfde toegangsregels als voor de voortgangsstroom.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -584,8 +586,8 @@ De `sign-pdf`-tool kan een handtekening van een telefoon halen. Maak een overdra
 | Methode | Pad | Toegang | Beschrijving |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Creëer een sessie van een `jobId`. Retourneert de sessie-ID, het token, het mobiele pad en de vervaldatum met `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controleer de sessie. Geeft de status `pending` terug, of `ready` met de handtekening. Alleen de maker die dezelfde taak controleert, kan deze lezen. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiek | De telefoon controleert de verbinding. Retourneert de status `pending` of `used` en de vervaldatum. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controleer de sessie. Geeft de status pending terug, of ready met de handtekening. Alleen de maker die dezelfde taak controleert, kan deze lezen. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publiek | De telefoon controleert de verbinding. Retourneert de status pending of used en de vervaldatum. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publiek | Upload één PNG-handtekening, maximaal 1 MB. Retourneert `{"ok":true}`. |
 
 Het token is de volledige mogelijkheid die de telefoon krijgt. Het is één keer geldig, verloopt na vijf minuten en bereikt geen document-, taakrij- of gebruikersgegevens. Een link accepteert één upload; de eerste peiling die de handtekening vindt, verbruikt deze. `404` betekent dat de link nooit heeft bestaan, `409` betekent dat deze al is gebruikt en `410` betekent dat deze is verlopen. Een niet-PNG-upload krijgt `415`, een ontbrekende of ongeldige afbeelding krijgt `400` en een upload van meer dan 1 MB krijgt `413`. Voor deze routes geldt geen tarieflimiet per route; de globale limiter geldt nog steeds.

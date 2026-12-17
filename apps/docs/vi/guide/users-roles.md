@@ -1,8 +1,8 @@
 ---
 description: "Quản lý người dùng, vai trò tích hợp sẵn và tùy chỉnh, quyền, khóa API, nhóm, phiên và nhật ký kiểm toán trong SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: ae0c6a598f84
+i18n_output_hash: 2d06d26f515f
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Người dùng có thể xác thực qua nhiều phương thức:
 
 ### Tắt xác thực {#disabling-authentication}
 
-Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, mọi yêu cầu chạy dưới một người dùng ẩn danh giả lập có vai trò lấy từ `ANONYMOUS_ROLE` (mặc định `admin`). Với một phiên bản công khai, hãy đặt vai trò hạn chế như `user`: khách truy cập có thể chạy công cụ, nhưng thư viện tệp dùng chung bị tắt và cài đặt phiên bản tuân theo quyền của vai trò. Cả hai trường hợp đều không cần đăng nhập.
+Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, mọi yêu cầu chạy dưới một người dùng ẩn danh giả lập có vai trò lấy từ `ANONYMOUS_ROLE` (mặc định `admin`). Phiên bản không đăng nhập là một người dùng dùng chung duy nhất, nên không thể phân biệt khách truy cập. Với một phiên bản công khai, hãy đặt vai trò hạn chế như `user`: khách truy cập có thể chạy công cụ và theo dõi lần chạy của riêng mình trong tab hiện tại, nhưng thư viện tệp dùng chung, quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ và hủy tác vụ bị giữ lại, và cài đặt phiên bản tuân theo quyền của vai trò. Ai cần quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ hoặc hủy tác vụ nên bật xác thực. Cả hai trường hợp đều không cần đăng nhập.
 
 ::: warning 
-Để `ANONYMOUS_ROLE` là `admin` sẽ cấp toàn quyền quản trị cho bất kỳ ai tiếp cận được phiên bản. Chỉ dùng điều đó trên một mạng đáng tin cậy. Vai trò hạn chế vẫn dùng chung một danh tính nên không thể phân biệt khách truy cập; vì vậy thư viện vẫn tắt.
+Để `ANONYMOUS_ROLE` là `admin` sẽ cấp toàn quyền quản trị cho bất kỳ ai tiếp cận được phiên bản. Chỉ dùng điều đó trên một mạng đáng tin cậy. Vai trò hạn chế vẫn dùng chung một danh tính nên không thể phân biệt khách truy cập; vì vậy các bề mặt đó vẫn tắt.
 :::
 
 ## Vai trò tích hợp sẵn {#built-in-roles}

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 0fe78216ad97
-i18n_provenance: human
-i18n_output_hash: 343d3f220ad7
+i18n_source_hash: 55a91478e3ca
+i18n_provenance: machine
+i18n_output_hash: 7ff17bbec8e2
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ i18n_hash_version: 2
 
 ### 认证 {#authentication}
 
-下面这些布尔值只接受 `true` 和 `false`，但 `AUTH_ENABLED` 还接受 `optional`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
+下面这些布尔值只接受 `true` 和 `false`，但 `AUTH_ENABLED` 还接受 `optional`, `sso`。其他任何值，例如 `1`、`yes` 或 `on`，都无法通过验证，服务器会在开始监听之前退出。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | 是否要求登录。设为 `false` 时完全不使用账户运行。访客随后以配置的匿名角色运行，默认是 admin，因此请仅在受信任的网络中使用该默认值。设为 `optional` 时应用无需登录即可使用，同时顶部栏中的登录入口仍允许管理员登录和退出。请搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名访客更改实例设置。  设为 `sso` 可关闭本地密码登录，并把登录页直接交给已配置的 OIDC 或 SAML 提供方；需要将 `OIDC_ENABLED` 或 `SAML_ENABLED` 设为 true，而下方限时的应急访问变量是提供方故障时唯一的返回方式。 |
 | `SSO_BREAK_GLASS_UNTIL` | (空) | `AUTH_ENABLED=sso` 的恢复窗口。设为带时区的未来 ISO 8601 时间戳（例如 `2026-12-31T18:00:00Z`），管理员账户即可在该时刻之前通过 `/login?local=1` 使用本地密码登录。非管理员账户仍被阻止。窗口会自行到期，修改需要重启，并会在启动时和每次使用时记录警告，因此不会变成静默的永久绕过。提供方恢复后请留空。 |
-| `ANONYMOUS_ROLE` | `admin` | 关闭身份验证时授予合成匿名用户的角色。默认值 `admin` 保留对每个请求的完整访问权限，即原有行为。像 `user` 这样的受限角色可以运行工具，但无法更改实例设置或管理用户，共享文件库也会关闭，访客永远看不到彼此的文件。该角色必须存在并保留 `tools:use` 和 `files:own`，否则访客无法运行任何内容。 |
+| `ANONYMOUS_ROLE` | `admin` | 关闭身份验证时授予合成匿名用户的角色。默认值 `admin` 保留对每个请求的完整访问权限，即原有行为。像 `user` 这样的受限角色可以运行工具，但无法更改实例设置或管理用户。无登录实例是唯一的共享用户，因此共享文件库、已保存的流水线、计划任务、API 密钥、作业历史和作业取消都会被保留。偏好设置仍为共享的一行。需要已保存的流水线、计划任务、API 密钥、作业历史或作业取消的人应启用身份验证。该角色必须存在并保留 `tools:use` 和 `files:own`，否则访客无法运行任何内容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理员账户的用户名。仅在首次运行时使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理员账户的密码。请在首次登录后修改。 |
 | `MAX_USERS` | `0`（无限制） | 已注册用户账户的最大数量。设为 0 表示无限制。 |

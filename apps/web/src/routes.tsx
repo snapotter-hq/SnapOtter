@@ -112,6 +112,17 @@ function LibraryGuard({ children }: { children: ReactNode }) {
 }
 
 /**
+ * Job history is withheld on a restricted no-login instance (#6115), so the
+ * page is unreachable even from a bookmark.
+ */
+function JobHistoryGuard({ children }: { children: ReactNode }) {
+  const { loading, jobHistoryEnabled } = useAuth();
+  if (loading) return <PageLoader />;
+  if (jobHistoryEnabled === false) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+/**
  * Everything that wraps every page. A layout route rather than JSX nesting
  * because useBlocker (the navigation guard) requires a data router.
  */
@@ -186,9 +197,16 @@ export const routes: RouteObject[] = [
       },
       { path: "/privacy", element: <PrivacyPolicyPage /> },
       { path: "/s/:token", element: <SharePage /> },
-      // Per-user run history (#1058). Not behind LibraryGuard: it is the
-      // caller's own jobs, and AUTH_ENABLED=false still has a user row.
-      { path: "/jobs", element: <JobsPage /> },
+      // Per-user run history (#1058), withheld when the shared anonymous
+      // identity cannot scope it (#6115).
+      {
+        path: "/jobs",
+        element: (
+          <JobHistoryGuard>
+            <JobsPage />
+          </JobHistoryGuard>
+        ),
+      },
       { path: "/editor", element: <EditorPage /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section

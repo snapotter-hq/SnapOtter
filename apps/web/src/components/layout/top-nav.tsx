@@ -46,12 +46,15 @@ interface NavLinkItem {
 
 function useNavLinks(): NavLinkItem[] {
   const { t } = useTranslation();
-  const { libraryEnabled } = useAuth();
+  const { libraryEnabled, jobHistoryEnabled } = useAuth();
   return [
     { label: t.sidebar.tools, href: "/", icon: LayoutGrid },
     { label: t.sidebar.automate, href: "/automate", icon: Workflow },
     { label: t.sidebar.editor, href: "/editor", icon: ImageEditIcon, badge: t.sidebar.editorBadge },
-    { label: t.sidebar.jobs, href: "/jobs", icon: ListChecks },
+    // Job history is withheld on a restricted no-login instance (#6115).
+    ...(jobHistoryEnabled !== false
+      ? [{ label: t.sidebar.jobs, href: "/jobs", icon: ListChecks }]
+      : []),
     // A restricted no-login instance has no shared file library (#778).
     ...(libraryEnabled ? [{ label: t.sidebar.files, href: "/files", icon: FolderOpen }] : []),
   ];

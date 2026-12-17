@@ -231,7 +231,7 @@ function AutomatePageContent({
 
   const { processSingle, processAll, processing, error, progress } = usePipelineProcessor();
   const { allowIntake } = useIntakeGuard();
-  const { libraryEnabled, pipelinesEnabled, loading: authLoading } = useAuth();
+  const { libraryEnabled, pipelinesEnabled, jobHistoryEnabled, loading: authLoading } = useAuth();
   const canSavePipelines = authLoading !== true && pipelinesEnabled !== false;
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
@@ -412,6 +412,13 @@ function AutomatePageContent({
       handledJobIdRef.current = null;
       return;
     }
+    // Restore is part of job history, which a restricted no-login instance
+    // withholds (#6115). Drop a bookmarked jobId instead of fetching a 403.
+    if (jobHistoryEnabled === false) {
+      handledJobIdRef.current = requestedJobId;
+      navigate(location.pathname, { replace: true, state: null });
+      return;
+    }
     if (handledJobIdRef.current === requestedJobId) return;
     handledJobIdRef.current = requestedJobId;
     const seq = ++restoreSeqRef.current;
@@ -451,7 +458,7 @@ function AutomatePageContent({
         }
       }
     })();
-  }, [location.pathname, location.search, navigate, loadSteps, restoreAbortRef]);
+  }, [jobHistoryEnabled, location.pathname, location.search, navigate, loadSteps, restoreAbortRef]);
 
   // Arrive with a clean file store, the way tool-page does on every tool change.
   //

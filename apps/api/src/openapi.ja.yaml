@@ -10905,6 +10905,7 @@ paths:
                   - libraryEnabled
                   - pipelinesEnabled
                   - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10925,6 +10926,8 @@ paths:
                   pipelinesEnabled:
                     type: boolean
                   apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10958,6 +10961,7 @@ paths:
                 libraryEnabled: true
                 pipelinesEnabled: true
                 apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:

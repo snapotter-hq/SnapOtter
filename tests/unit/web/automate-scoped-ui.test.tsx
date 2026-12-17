@@ -62,6 +62,7 @@ beforeEach(() => {
             libraryEnabled: false,
             pipelinesEnabled: false,
             apiKeysEnabled: false,
+            jobHistoryEnabled: false,
           }),
         ),
       );

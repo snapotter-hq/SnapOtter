@@ -2,6 +2,7 @@ import type { Permission } from "@snapotter/shared";
 import { useEffect, useState } from "react";
 import { clearToken, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import { setJobHistoryEnabled } from "@/lib/instance-capabilities";
 import { useConnectionStore } from "@/stores/connection-store";
 
 interface AuthState {
@@ -26,6 +27,8 @@ interface AuthState {
   pipelinesEnabled: boolean;
   /** False when a restricted no-login instance withholds API keys (#6115). */
   apiKeysEnabled: boolean;
+  /** False when a restricted no-login instance withholds job history and control (#6115). */
+  jobHistoryEnabled: boolean;
   oidcEnabled: boolean;
   oidcProviderName: string | null;
   oidcLoginUrl: string | null;
@@ -77,6 +80,8 @@ interface AuthConfig {
   pipelinesEnabled?: boolean;
   /** False when a restricted no-login instance withholds API keys. */
   apiKeysEnabled?: boolean;
+  /** False when a restricted no-login instance withholds job history and control. */
+  jobHistoryEnabled?: boolean;
   oidcEnabled?: boolean;
   oidcProviderName?: string | null;
   oidcLoginUrl?: string | null;
@@ -149,6 +154,7 @@ export function useAuth() {
     libraryEnabled: true,
     pipelinesEnabled: true,
     apiKeysEnabled: true,
+    jobHistoryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
     oidcLoginUrl: null,
@@ -175,6 +181,7 @@ export function useAuth() {
       clearTimeout(retryTimer); // a reconnect re-check replaces a pending retry
       try {
         const config = await fetchAuthConfig();
+        setJobHistoryEnabled(config.jobHistoryEnabled !== false);
 
         if (!config.authEnabled) {
           if (!cancelled)
@@ -196,6 +203,7 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               pipelinesEnabled: config.pipelinesEnabled !== false,
               apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: false,
               oidcProviderName: null,
               oidcLoginUrl: null,
@@ -237,6 +245,7 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               pipelinesEnabled: config.pipelinesEnabled !== false,
               apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               oidcLoginUrl: config.oidcLoginUrl ?? null,
@@ -282,6 +291,7 @@ export function useAuth() {
               libraryEnabled: config.libraryEnabled !== false,
               pipelinesEnabled: config.pipelinesEnabled !== false,
               apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
               oidcLoginUrl: config.oidcLoginUrl ?? null,

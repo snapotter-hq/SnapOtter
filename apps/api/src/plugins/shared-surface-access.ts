@@ -23,7 +23,7 @@ const API_KEYS_DISABLED: RestrictedSurface = {
 
 const JOB_CONTROL_DISABLED: RestrictedSurface = {
   code: JOB_CONTROL_DISABLED_CODE,
-  error: "Job status and cancellation are disabled on this instance",
+  error: "Job history and cancellation are disabled on this instance",
 };
 
 // Explicit route patterns rather than a path prefix: /pipeline/execute and
@@ -43,7 +43,13 @@ const PIPELINE_ROUTES = new Set([
   "POST /api/v1/schedules/:id/run",
 ]);
 
-const JOB_ROUTES = new Set(["GET /api/v1/jobs/:jobId", "POST /api/v1/jobs/:jobId/cancel"]);
+const JOB_ROUTES = new Set([
+  "GET /api/v1/jobs",
+  "GET /api/v1/jobs/:jobId",
+  "POST /api/v1/jobs/:jobId/cancel",
+  "GET /api/v1/jobs/:jobId/restore",
+  "GET /api/v1/jobs/:jobId/inputs/:index",
+]);
 
 function methodOf(method: string): string {
   // Fastify exposes HEAD routes for GET handlers; they answer the same data.
@@ -78,7 +84,9 @@ export function restrictedSurfaceForRoute(
     return API_KEYS_DISABLED;
   }
   if (JOB_ROUTES.has(key)) {
+    if (routeUrl === "/api/v1/jobs") return JOB_CONTROL_DISABLED;
     if (typeof params?.jobId !== "string") return null;
+    if (routeUrl.includes(":index") && typeof params?.index !== "string") return null;
     return JOB_CONTROL_DISABLED;
   }
   return null;
@@ -95,7 +103,8 @@ export function sendRestrictedSurface(
  * Refuse the shared-owner surfaces on a restricted no-login instance before
  * any handler or resource lookup runs. Registered after auth so it sees the
  * matched route, and before routes so every stored-pipeline, API-key, schedule,
- * and job-control endpoint is covered without each handler opting in (#6115).
+ * and job-history/control endpoint is covered without each handler opting in
+ * (#6115).
  */
 export async function sharedSurfaceAccessMiddleware(app: FastifyInstance): Promise<void> {
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
