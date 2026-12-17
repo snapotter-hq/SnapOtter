@@ -925,9 +925,10 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             )
             # The refusal goes out before the upload is read, so a full queue
             # does not wait on the body. Discard what is left only after that,
-            # keeping the socket open until the client can read the answer
-            # instead of losing it to a TCP reset.
-            self._drain_unread_body(content_length, whole=True)
+            # keep the socket open until the client can read the answer instead
+            # of losing it to a TCP reset, and cap large uploads with the
+            # bounded lingering close rather than reading to Content-Length.
+            self._drain_unread_body(content_length)
             return
         try:
             self._serve_ocr(worker, content_length)
