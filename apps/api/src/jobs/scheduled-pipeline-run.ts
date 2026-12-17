@@ -44,9 +44,12 @@ import {
 import { timeoutMsFor } from "./worker-tool-job.js";
 
 /**
- * Files handled per run. The system pool runs one job at a time, so a huge
+ * Files processed per run. The system pool runs one job at a time, so a huge
  * backlog is worked through over several ticks instead of holding the pool
- * for hours; whatever is left is picked up next time.
+ * for hours; whatever is left is picked up next time. Only successes count:
+ * a file that fails stays eligible every tick, and if failures took slots a
+ * hundred of them would keep every file after them in the sort order from
+ * ever running. The run budget below still bounds the time they cost.
  */
 export const SCHEDULE_MAX_FILES_PER_RUN = 100;
 
@@ -133,6 +136,21 @@ function outputNameFor(inputName: string, producedName: string): string {
   const inputExt = extname(inputName);
   const stem = inputExt ? inputName.slice(0, -inputExt.length) : inputName;
   return `${stem}${extname(producedName)}`;
+}
+
+/**
+ * Keep two inputs from writing the same output file in one run: `photo.png`
+ * and `photo.jpg` both become `photo.webp`, and the second write would replace
+ * the first. The later one gets `-2`, `-3` and so on. Compared without case so
+ * a case-insensitive output volume can't merge them either.
+ */
+function uniqueOutputName(name: string, used: Set<string>): string {
+  const ext = extname(name);
+  const stem = ext ? name.slice(0, -ext.length) : name;
+  let candidate = name;
+  for (let n = 2; used.has(candidate.toLowerCase()); n++) candidate = `${stem}-${n}${ext}`;
+  used.add(candidate.toLowerCase());
+  return candidate;
 }
 
 async function runFileThroughSteps(
@@ -279,7 +297,6 @@ export async function runScheduledPipeline(
       row.processedAction,
       row.processedFiles,
     );
-    const batch = scan.eligible.slice(0, SCHEDULE_MAX_FILES_PER_RUN);
 
     // Keep a remembered fingerprint only while the file is still there and
     // unchanged; a deleted or edited file drops out and runs again if it
@@ -290,17 +307,18 @@ export async function runScheduledPipeline(
     }
 
     let processed = 0;
-    let deferred = 0;
+    let attempted = 0;
     const failures: string[] = [];
+    const usedOutputNames = new Set<string>();
     const startedAt = Date.now();
-    for (const file of batch) {
-      if (Date.now() - startedAt > SCHEDULE_RUN_BUDGET_MS) {
-        deferred++;
-        continue;
-      }
+    for (const file of scan.eligible) {
+      if (processed >= SCHEDULE_MAX_FILES_PER_RUN) break;
+      if (Date.now() - startedAt > SCHEDULE_RUN_BUDGET_MS) break;
+      attempted++;
       try {
         const result = await runFileThroughSteps(file, steps, row.id);
-        await writeWatchOutputAtomically(folders.outputReal, result.filename, result.buffer);
+        const outputName = uniqueOutputName(result.filename, usedOutputNames);
+        await writeWatchOutputAtomically(folders.outputReal, outputName, result.buffer);
         if (row.processedAction === "move") {
           await archiveProcessedWatchInput(folders.inputReal, file.name);
         } else {
@@ -320,7 +338,7 @@ export async function runScheduledPipeline(
     const error =
       failures.length === 0
         ? null
-        : `${failures.length} of ${batch.length - deferred} files failed. ${failures[0]}`;
+        : `${failures.length} of ${attempted} files failed. ${failures[0]}`;
     await recordOutcome(row, {
       status,
       processed,
@@ -331,7 +349,7 @@ export async function runScheduledPipeline(
       status,
       processed,
       failed: failures.length,
-      remaining: scan.eligible.length - batch.length + deferred,
+      remaining: scan.eligible.length - attempted,
     };
   } catch (err) {
     logger.error({ err, scheduleId: row.id }, "Scheduled pipeline run failed");

@@ -24,11 +24,15 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
+import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { getQueue } from "../../../apps/api/src/jobs/queues.js";
-import { runScheduledPipeline } from "../../../apps/api/src/jobs/scheduled-pipeline-run.js";
+import {
+  runScheduledPipeline,
+  SCHEDULE_MAX_FILES_PER_RUN,
+} from "../../../apps/api/src/jobs/scheduled-pipeline-run.js";
 import {
   INTERRUPTED_RUN_ERROR,
   SCHEDULE_RUN_LEASE_MS,
@@ -458,6 +462,46 @@ describe("scheduled runs over a watch folder (#180)", () => {
     expect(row.lastRunStatus).toBe("failed");
     expect(row.lastRunError).toContain("broken.png");
     expect(readdirSync(join(root, created.outputDir))).toEqual(["good.png"]);
+  });
+
+  it("keeps both results when two inputs would write the same output name (#6377)", async () => {
+    const saved = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/pipeline/save",
+      headers: auth(adminToken),
+      payload: { name: "to webp", steps: [{ toolId: "convert", settings: { format: "webp" } }] },
+    });
+    expect(saved.statusCode).toBe(201);
+    const created = JSON.parse(
+      (await createSchedule(adminToken, { pipelineId: JSON.parse(saved.body).id })).body,
+    ).schedule;
+    const inDir = join(root, created.inputDir);
+    put(inDir, "photo.png", PNG);
+    put(inDir, "photo.jpg", await sharp(PNG).jpeg().toBuffer());
+
+    const run = await runScheduledPipeline(created.id);
+    expect(run).toMatchObject({ status: "completed", processed: 2, failed: 0 });
+    expect(readdirSync(join(root, created.outputDir)).sort()).toEqual([
+      "photo-2.webp",
+      "photo.webp",
+    ]);
+  });
+
+  it("does not let files that always fail starve later files (#6377)", async () => {
+    const created = JSON.parse((await createSchedule(adminToken)).body).schedule;
+    const inDir = join(root, created.inputDir);
+    for (let i = 0; i < SCHEDULE_MAX_FILES_PER_RUN; i++) {
+      put(inDir, `bad-${String(i).padStart(3, "0")}.png`, Buffer.from("not an image at all"));
+    }
+    put(inDir, "zzz-good.png", PNG);
+
+    const run = await runScheduledPipeline(created.id);
+    expect(run).toMatchObject({
+      status: "failed",
+      processed: 1,
+      failed: SCHEDULE_MAX_FILES_PER_RUN,
+    });
+    expect(readdirSync(join(root, created.outputDir))).toEqual(["zzz-good.png"]);
   });
 
   it("leaves a file that is still being written for the next tick", async () => {
