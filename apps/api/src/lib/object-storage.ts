@@ -121,6 +121,46 @@ export function isBelowCapacity(freeBytes: number): boolean {
 let workspaceSizeCache: { bytes: number; at: number } | null = null;
 const WORKSPACE_SIZE_CACHE_MS = 30_000;
 
+// The TTL sweep lives in jobs/system-jobs.ts, which imports this module, so it
+// registers itself here instead of being imported. A tripped cap runs it once
+// before refusing, so expired results that the interval has not swept yet do
+// not hold a request hostage (#5926). Results still inside their retention
+// window are never touched.
+type WorkspaceReclaimer = () => Promise<unknown>;
+let workspaceReclaimer: WorkspaceReclaimer | null = null;
+let reclaimInFlight: Promise<void> | null = null;
+let lastReclaimAt = 0;
+// A full workspace of fresh results makes every sweep a no-op, so without a
+// floor each refused write would walk the tree and query Postgres again.
+const RECLAIM_MIN_INTERVAL_MS = 60_000;
+
+export function setWorkspaceReclaimer(fn: WorkspaceReclaimer | null): void {
+  workspaceReclaimer = fn;
+  reclaimInFlight = null;
+  lastReclaimAt = 0;
+}
+
+async function reclaimExpiredWorkspace(): Promise<void> {
+  if (!workspaceReclaimer) return;
+  if (reclaimInFlight) return reclaimInFlight;
+  if (Date.now() - lastReclaimAt < RECLAIM_MIN_INTERVAL_MS) return;
+  const reclaimer = workspaceReclaimer;
+  lastReclaimAt = Date.now();
+  reclaimInFlight = (async () => {
+    try {
+      await reclaimer();
+    } catch (err) {
+      // The caller is about to refuse the write anyway; a failed sweep must
+      // not replace the cap error with an unrelated one.
+      logger.warn({ err }, "On-demand storage sweep failed after the workspace cap tripped");
+    } finally {
+      workspaceSizeCache = null;
+      reclaimInFlight = null;
+    }
+  })();
+  return reclaimInFlight;
+}
+
 /**
  * Sum the sizes of every file under `<root>/uploads` and `<root>/outputs`. Keys
  * are always `<prefix>/<jobId>/<filename>` (two levels), so a shallow job-dir
@@ -198,7 +238,11 @@ export async function workspaceHeadroomBytes(): Promise<number | null> {
 async function assertWorkspaceSizeCap(root: string): Promise<void> {
   const maxGb = env.MAX_WORKSPACE_SIZE_GB;
   if (maxGb <= 0) return;
-  const used = await cachedWorkspaceUsedBytes(root);
+  let used = await cachedWorkspaceUsedBytes(root);
+  if (isOverWorkspaceCap(used, maxGb) && workspaceReclaimer) {
+    await reclaimExpiredWorkspace();
+    used = await cachedWorkspaceUsedBytes(root);
+  }
   if (isOverWorkspaceCap(used, maxGb)) {
     // "Disk full" is the canonical operational condition (error-report.ts);
     // as a plain Error this reported to Sentry as a bug (NODE-5Y). Stored

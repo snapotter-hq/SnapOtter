@@ -13,6 +13,7 @@ import {
   isOverWorkspaceCap,
   putObject,
   putObjectStream,
+  setWorkspaceReclaimer,
   workspaceHeadroomBytes,
 } from "../../../apps/api/src/lib/object-storage.js";
 
@@ -519,4 +520,101 @@ describe("workspaceHeadroomBytes", () => {
       expect(await workspaceHeadroomBytes()).toBe(0);
     },
   );
+});
+
+describe("on-demand reclaim when the cap trips (#5926)", () => {
+  const originalWorkspace = env.WORKSPACE_PATH;
+  const originalMaxGb = env.MAX_WORKSPACE_SIZE_GB;
+  let root = "";
+  let nowBase = 2_000_000_000_000;
+
+  async function fillWorkspace(): Promise<string> {
+    root = await mkdtemp(join(tmpdir(), "snapotter-cap-reclaim-"));
+    await mkdir(join(root, "outputs", "job1"), { recursive: true });
+    await writeFile(join(root, "outputs", "job1", "big.bin"), Buffer.alloc(2 * 1024 * 1024));
+    (env as { WORKSPACE_PATH: string }).WORKSPACE_PATH = root;
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = 0.001;
+    vi.spyOn(Date, "now").mockReturnValue(nowBase);
+    return join(root, "outputs", "job1");
+  }
+
+  afterEach(async () => {
+    setWorkspaceReclaimer(null);
+    vi.restoreAllMocks();
+    (env as { WORKSPACE_PATH: string }).WORKSPACE_PATH = originalWorkspace;
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = originalMaxGb;
+    if (root) await rm(root, { recursive: true, force: true });
+    root = "";
+    nowBase += 10 * 60_000;
+  });
+
+  it("lets the write through when the sweep frees enough space", async () => {
+    const jobDir = await fillWorkspace();
+    const reclaimer = vi.fn(async () => {
+      await rm(jobDir, { recursive: true, force: true });
+    });
+    setWorkspaceReclaimer(reclaimer);
+
+    await expect(assertLocalCapacity()).resolves.toBeUndefined();
+    expect(reclaimer).toHaveBeenCalledTimes(1);
+  });
+
+  it("still refuses with workspace-cap when the sweep frees nothing", async () => {
+    await fillWorkspace();
+    const reclaimer = vi.fn(async () => {});
+    setWorkspaceReclaimer(reclaimer);
+
+    await expect(assertLocalCapacity()).rejects.toMatchObject({
+      statusCode: 503,
+      code: "workspace-cap",
+    });
+    expect(reclaimer).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the cap error when the sweep itself throws", async () => {
+    await fillWorkspace();
+    setWorkspaceReclaimer(async () => {
+      throw new Error("db down");
+    });
+
+    await expect(assertLocalCapacity()).rejects.toMatchObject({ code: "workspace-cap" });
+  });
+
+  it("does not sweep again inside the cooldown, and sweeps once the cooldown has passed", async () => {
+    await fillWorkspace();
+    const reclaimer = vi.fn(async () => {});
+    setWorkspaceReclaimer(reclaimer);
+
+    await expect(assertLocalCapacity()).rejects.toMatchObject({ code: "workspace-cap" });
+    vi.spyOn(Date, "now").mockReturnValue(nowBase + 31_000);
+    await expect(assertLocalCapacity()).rejects.toMatchObject({ code: "workspace-cap" });
+    expect(reclaimer).toHaveBeenCalledTimes(1);
+
+    vi.spyOn(Date, "now").mockReturnValue(nowBase + 61_000);
+    await expect(assertLocalCapacity()).rejects.toMatchObject({ code: "workspace-cap" });
+    expect(reclaimer).toHaveBeenCalledTimes(2);
+  });
+
+  it("runs one sweep for concurrent writers that trip together", async () => {
+    await fillWorkspace();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const reclaimer = vi.fn(() => gate);
+    setWorkspaceReclaimer(reclaimer);
+
+    const writers = Promise.allSettled([
+      assertLocalCapacity(),
+      assertLocalCapacity(),
+      assertLocalCapacity(),
+    ]);
+    // Let all three reach the in-flight sweep before it finishes.
+    await vi.waitFor(() => expect(reclaimer).toHaveBeenCalled());
+    release();
+    const results = await writers;
+
+    expect(reclaimer).toHaveBeenCalledTimes(1);
+    expect(results.every((r) => r.status === "rejected")).toBe(true);
+  });
 });

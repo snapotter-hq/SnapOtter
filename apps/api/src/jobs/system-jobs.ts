@@ -557,7 +557,8 @@ async function clearUnbackedTeamRetentionDeadlines(): Promise<number> {
   return rows.length;
 }
 
-async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
+/** Also run on demand by a tripped workspace cap (setWorkspaceReclaimer, #5926). */
+export async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
   // Build set of user IDs under legal hold (direct or via team) once per sweep
   const heldUserRows = await db
     .select({ id: schema.users.id })

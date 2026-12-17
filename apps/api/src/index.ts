@@ -37,7 +37,12 @@ import {
 } from "./jobs/job-reconciliation.js";
 import { closeQueues, perPoolHealth, queueCounts } from "./jobs/queues.js";
 import { syncAllScheduledPipelines } from "./jobs/scheduled-pipelines.js";
-import { enqueueSystemJob, SYSTEM_JOBS, scheduleSystemJobs } from "./jobs/system-jobs.js";
+import {
+  enqueueSystemJob,
+  SYSTEM_JOBS,
+  scheduleSystemJobs,
+  storageTtlSweep,
+} from "./jobs/system-jobs.js";
 import { closeWorkers, startWorkers } from "./jobs/worker.js";
 import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
 import { initAnalytics, shutdownAnalytics } from "./lib/analytics.js";
@@ -75,6 +80,7 @@ import { trackInstanceStarted } from "./lib/instance-started.js";
 import { logger } from "./lib/logger.js";
 import { mediaHealth } from "./lib/media-health.js";
 import { requestDuration } from "./lib/metrics.js";
+import { setWorkspaceReclaimer } from "./lib/object-storage.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
 import { rateLimitMax } from "./lib/rate-limit-max.js";
@@ -793,6 +799,11 @@ if (process.env.NODE_ENV === "production") {
   const { registerStatic } = await import("./plugins/static.js");
   await registerStatic(app);
 }
+
+// A tripped MAX_WORKSPACE_SIZE_GB cap frees expired storage on demand before it
+// refuses a write (#5926). Workers run in this process, so one registration
+// covers uploads and job outputs.
+setWorkspaceReclaimer(storageTtlSweep);
 
 // Schedule repeatable system jobs (storage TTL, session purge, retention)
 await scheduleSystemJobs();
