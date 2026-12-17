@@ -307,8 +307,9 @@ describe("BullMQ connection teardown (#3284)", () => {
       // All 5 Queues share a single non-blocking ioredis connection (#2707).
       expect(new Set(qClients).size).toBe(1);
 
-      // 5 Queues (shared client) + 1 FlowProducer + 4 QueueEvents + 10 Worker connections (5 main + 5 blocking) = 20
-      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4);
+      // 5 Queues (shared client) + 1 FlowProducer + 4 QueueEvents + 12 Worker connections
+      // (6 workers: 5 pools + the scheduled-runs worker, #6378; main + blocking each) = 22
+      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4 + 2);
       const allClients = (await Promise.all(
         initSpy.mock.results.map((r: { value: unknown }) => r.value),
       )) as Array<{
@@ -373,8 +374,8 @@ describe("BullMQ connection teardown (#3284)", () => {
       initSpy.mockClear();
 
       startWorkers();
-      // 5 workers * 2 connections each (main + blocking) = 10 connections
-      expect(initSpy.mock.results).toHaveLength(POOLS.length * 2);
+      // 5 pool workers + the scheduled-runs worker (#6378), 2 connections each (main + blocking)
+      expect(initSpy.mock.results).toHaveLength((POOLS.length + 1) * 2);
       const workerClients = (await Promise.all(
         initSpy.mock.results.map((r: { value: unknown }) => r.value),
       )) as Array<{
@@ -383,9 +384,9 @@ describe("BullMQ connection teardown (#3284)", () => {
         once: (event: string, listener: () => void) => void;
       }>;
 
-      // Every odd-indexed client (1, 3, 5, 7, 9) is a worker's blockingConnection.
+      // Every odd-indexed client is a worker's blockingConnection.
       const blockingClients = workerClients.filter((_, idx) => idx % 2 === 1);
-      expect(blockingClients).toHaveLength(POOLS.length);
+      expect(blockingClients).toHaveLength(POOLS.length + 1);
 
       // Put every blocking connection into "reconnecting", mirroring BullMQ's
       // waitForJob watchdog firing bclient.disconnect(true) after a >6s stall.
