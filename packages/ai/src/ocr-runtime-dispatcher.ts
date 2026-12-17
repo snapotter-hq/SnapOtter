@@ -17,8 +17,15 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { SafeError } from "@snapotter/shared";
+import { isSafeMessageError, SafeError } from "@snapotter/shared";
 import { aiLog, describeUnexpectedExit } from "./log.js";
+import {
+  RemoteAiBundleMissingError,
+  type RemoteAiConfig,
+  RemoteAiUnreachableError,
+  resolveRemoteAiConfig,
+} from "./remote-client.js";
+import { executeRemoteOcr } from "./remote-ocr-client.js";
 import {
   type ActiveRuntimeDescriptor,
   OCR_RUNTIME_PROTOCOL_VERSION,
@@ -1298,6 +1305,63 @@ export async function probeOcrDispatcher(
   return result;
 }
 
+/**
+ * Runs the request on the AI_REMOTE_URL worker under the same fallback
+ * contract the feature bundles follow (AI_REMOTE_FALLBACK). Resolves with null
+ * when the request should run on this host's runtime instead.
+ */
+async function runOnRemoteWorker(
+  config: RemoteAiConfig,
+  script: OcrRuntimeScript,
+  args: readonly string[],
+  options: OcrRuntimeRunOptions,
+): Promise<OcrRuntimeRunResult | null> {
+  const timeoutMs = resolveTimeoutMs(options);
+  try {
+    const { result, runtime } = await executeRemoteOcr(config, script, args, {
+      timeoutMs,
+      signal: options.signal,
+    });
+    return { result, stderr: "", runtime };
+  } catch (err) {
+    if (err instanceof RemoteAiUnreachableError) {
+      if (config.fallback === "none") {
+        throw new SafeError(
+          `Remote AI worker at ${config.origin} is unreachable and local fallback is disabled (AI_REMOTE_FALLBACK=none).`,
+          { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+        );
+      }
+      if (!readActiveRuntime("ocr", options)) {
+        throw new SafeError(
+          `Remote AI worker at ${config.origin} is unreachable, and Accurate OCR is not installed locally.`,
+          { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+        );
+      }
+      aiLog.warn(
+        `[bridge] Remote AI worker at ${config.origin} unreachable for ${script} (${err.message}); falling back to the local Accurate OCR runtime`,
+      );
+      return null;
+    }
+    if (err instanceof RemoteAiBundleMissingError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} has no usable Accurate OCR runtime for ${script}; falling back to the local one`,
+        );
+        return null;
+      }
+      throw new SafeError("feature_not_installed", {
+        kind: "operational",
+        code: "feature_not_installed",
+      });
+    }
+    // The HTTP client words these for a generic sidecar script; callers of the
+    // OCR runtime match on its own abort and timeout errors.
+    if (err instanceof Error && err.name === "AbortError") throw abortError();
+    if (isSafeMessageError(err) && err.code === "timeout") throw timeoutError(timeoutMs);
+    throw err;
+  }
+}
+
 export async function runOcrRuntime(
   script: OcrRuntimeScript,
   args: readonly string[],
@@ -1305,6 +1369,14 @@ export async function runOcrRuntime(
 ): Promise<OcrRuntimeRunResult> {
   validateRequest(script, args);
   if (options.signal?.aborted) throw abortError();
+  // Without a remote worker nothing is awaited here, so admission is still
+  // decided in the caller's own tick.
+  const remoteConfig = resolveRemoteAiConfig();
+  if (remoteConfig) {
+    const remote = await runOnRemoteWorker(remoteConfig, script, args, options);
+    if (remote) return remote;
+    if (options.signal?.aborted) throw abortError();
+  }
   if (admissionState !== "open") {
     throw new Error(`Accurate OCR runtime dispatcher is ${admissionState}`);
   }

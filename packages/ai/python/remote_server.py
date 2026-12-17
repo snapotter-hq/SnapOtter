@@ -6,8 +6,10 @@ models stay cached across requests in-process.
 
 Endpoints:
     GET  /livez            - Minimal unauthenticated liveness check
-    GET  /v1/capabilities  - Installed AI bundles, GPU frameworks, and memory
+    GET  /v1/capabilities  - Installed AI bundles, GPU frameworks, memory, and
+                             the Accurate OCR runtime when one is active
     POST /v1/run           - Execute an allowed AI script on staged inputs
+    POST /v1/ocr           - Run Accurate OCR in this host's own runtime generation
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import hmac
 import ipaddress
 import json
 import os
+import select
 import signal
 import socket
 import struct
@@ -29,6 +32,7 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dispatcher  # noqa: E402
 import gpu  # noqa: E402
+import remote_ocr  # noqa: E402
 import session_cache  # noqa: E402
 
 BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
@@ -359,7 +363,13 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.expected_token = expected_token
         self.max_request_bytes = max_request_bytes
         self.installed_path = installed_path
+        # installed.json sits at the top of the AI data dir, beside v3/.
+        self.ocr_worker = remote_ocr.OcrWorker(os.path.dirname(os.path.abspath(installed_path)))
         super().__init__(server_address, handler_cls)
+
+    def server_close(self) -> None:
+        super().server_close()
+        self.ocr_worker.close()
 
 
 def _read_exact(rfile: Any, count: int) -> bytes:
@@ -454,6 +464,76 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         elif remaining > 0:
             self.close_connection = True
 
+    def _read_body(self, count: int) -> bytes:
+        data = _read_exact(self.rfile, count)
+        self._body_bytes_read += len(data)
+        return data
+
+    def _read_frame_header(self, content_length: int) -> tuple[dict[str, Any], int]:
+        if content_length < 4:
+            raise RemoteProtocolError(400, "malformed_frame", "Frame shorter than header prefix")
+        (header_len,) = struct.unpack(">I", self._read_body(4))
+        if header_len <= 0 or header_len > MAX_HEADER_BYTES or 4 + header_len > content_length:
+            raise RemoteProtocolError(400, "malformed_frame", "Invalid frame header length")
+
+        header_raw = self._read_body(header_len)
+        try:
+            header = json.loads(header_raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise RemoteProtocolError(400, "malformed_frame", "Invalid frame JSON") from exc
+
+        if not isinstance(header, dict):
+            raise RemoteProtocolError(400, "malformed_frame", "Frame header must be an object")
+        return header, header_len
+
+    def _parse_file_specs(
+        self, raw_files: list[Any], header_len: int, content_length: int
+    ) -> list[tuple[str, str, int]]:
+        file_specs: list[tuple[str, str, int]] = []
+        seen_slots: set[str] = set()
+        expected_blob_bytes = 0
+        for entry in raw_files:
+            if not isinstance(entry, dict):
+                raise RemoteProtocolError(400, "malformed_frame", "File entry must be an object")
+            slot = entry.get("slot")
+            if not isinstance(slot, str) or not dispatcher._SCRIPT_NAME_RE.match(slot):
+                raise RemoteProtocolError(400, "malformed_frame", "Invalid file slot identifier")
+            if slot in seen_slots:
+                raise RemoteProtocolError(400, "malformed_frame", f"Duplicate file slot: {slot}")
+            seen_slots.add(slot)
+            fname = sanitize_filename(entry.get("filename"))
+            size = entry.get("size")
+            if not isinstance(size, int) or size < 0:
+                raise RemoteProtocolError(400, "malformed_frame", "Invalid file byte size")
+            expected_blob_bytes += size
+            file_specs.append((slot, fname, size))
+
+        if 4 + header_len + expected_blob_bytes != content_length:
+            raise RemoteProtocolError(
+                400, "malformed_frame", "Frame file sizes do not match Content-Length"
+            )
+        return file_specs
+
+    def _stage_file(self, dest_path: str, size: int) -> None:
+        remaining = size
+        with open(dest_path, "wb") as out_f:
+            while remaining > 0:
+                chunk = self._read_body(min(remaining, 65536))
+                out_f.write(chunk)
+                remaining -= len(chunk)
+
+    def _client_gone(self) -> bool:
+        # The request body is fully read by the time OCR runs, so a readable
+        # socket that yields nothing means the peer closed it. Bytes of a
+        # pipelined next request are peeked at and left alone.
+        try:
+            readable, _, _ = select.select([self.connection], [], [], 0)
+            if not readable:
+                return False
+            return self.connection.recv(1, socket.MSG_PEEK) == b""
+        except (OSError, ValueError):
+            return True
+
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
         if path == "/livez":
@@ -476,6 +556,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     "gpu": gpu_avail,
                     "gpuFrameworks": gpu_frameworks,
                     "memory": _probe_host_memory(),
+                    "ocrRuntime": self._ai_server.ocr_worker.capability(),
                 },
             )
             return
@@ -484,7 +565,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path != "/v1/run":
+        if path not in ("/v1/run", "/v1/ocr"):
             self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
             return
 
@@ -530,25 +611,13 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
-        bytes_read = 0
+        self._body_bytes_read = 0
+        if path == "/v1/ocr":
+            self._handle_ocr(content_length)
+            return
+
         try:
-            if content_length < 4:
-                raise RemoteProtocolError(400, "malformed_frame", "Frame shorter than header prefix")
-            prefix = _read_exact(self.rfile, 4)
-            bytes_read += 4
-            (header_len,) = struct.unpack(">I", prefix)
-            if header_len <= 0 or header_len > MAX_HEADER_BYTES or 4 + header_len > content_length:
-                raise RemoteProtocolError(400, "malformed_frame", "Invalid frame header length")
-
-            header_raw = _read_exact(self.rfile, header_len)
-            bytes_read += header_len
-            try:
-                header = json.loads(header_raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                raise RemoteProtocolError(400, "malformed_frame", "Invalid frame JSON") from exc
-
-            if not isinstance(header, dict):
-                raise RemoteProtocolError(400, "malformed_frame", "Frame header must be an object")
+            header, header_len = self._read_frame_header(content_length)
 
             script_name = _validate_script_name(header.get("script"))
 
@@ -557,29 +626,8 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             if not isinstance(raw_args, list) or not isinstance(raw_files, list):
                 raise RemoteProtocolError(400, "malformed_frame", "args and files must be arrays")
 
-            file_specs: list[tuple[str, str, int]] = []
-            seen_slots: set[str] = set()
-            expected_blob_bytes = 0
-            for entry in raw_files:
-                if not isinstance(entry, dict):
-                    raise RemoteProtocolError(400, "malformed_frame", "File entry must be an object")
-                slot = entry.get("slot")
-                if not isinstance(slot, str) or not dispatcher._SCRIPT_NAME_RE.match(slot):
-                    raise RemoteProtocolError(400, "malformed_frame", "Invalid file slot identifier")
-                if slot in seen_slots:
-                    raise RemoteProtocolError(400, "malformed_frame", f"Duplicate file slot: {slot}")
-                seen_slots.add(slot)
-                fname = sanitize_filename(entry.get("filename"))
-                size = entry.get("size")
-                if not isinstance(size, int) or size < 0:
-                    raise RemoteProtocolError(400, "malformed_frame", "Invalid file byte size")
-                expected_blob_bytes += size
-                file_specs.append((slot, fname, size))
-
-            if 4 + header_len + expected_blob_bytes != content_length:
-                raise RemoteProtocolError(
-                    400, "malformed_frame", "Frame file sizes do not match Content-Length"
-                )
+            file_specs = self._parse_file_specs(raw_files, header_len, content_length)
+            seen_slots = {slot for slot, _, _ in file_specs}
 
             # Validate all arg descriptors BEFORE staging any files to disk.
             validated_args: list[dict[str, Any]] = []
@@ -640,13 +688,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     dest_path = _ensure_within_directory(
                         in_root, os.path.join(in_root, f"input_{idx}{safe_ext}")
                     )
-                    remaining = size
-                    with open(dest_path, "wb") as out_f:
-                        while remaining > 0:
-                            chunk = _read_exact(self.rfile, min(remaining, 65536))
-                            bytes_read += len(chunk)
-                            out_f.write(chunk)
-                            remaining -= len(chunk)
+                    self._stage_file(dest_path, size)
                     staged_inputs[slot] = dest_path
 
                 script_args: list[str] = []
@@ -721,11 +763,103 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 output_blobs,
             )
         except RemoteProtocolError as err:
-            self._drain_unread_body(max(0, content_length - bytes_read))
+            self._drain_unread_body(max(0, content_length - self._body_bytes_read))
             self._send_json(
                 err.status,
                 {"error": err.code, "message": err.message, **err.extra},
             )
+
+    def _handle_ocr(self, content_length: int) -> None:
+        worker = self._ai_server.ocr_worker
+        try:
+            header, header_len = self._read_frame_header(content_length)
+            raw_files = header.get("files", [])
+            if not isinstance(raw_files, list):
+                raise RemoteProtocolError(400, "malformed_frame", "files must be an array")
+            file_specs = self._parse_file_specs(raw_files, header_len, content_length)
+
+            # The same two limits the API enforces at ingress, read from this
+            # host's own environment: a worker is reachable by anything that
+            # holds its token, not only by an API that already checked.
+            plan = remote_ocr.plan_request(
+                header,
+                [slot for slot, _, _ in file_specs],
+                max_pages=dispatcher._env_non_negative_int(
+                    "MAX_OCR_PDF_PAGES", remote_ocr.DEFAULT_MAX_PDF_PAGES
+                ),
+            )
+            max_pixels = dispatcher._env_non_negative_int(
+                "MAX_OCR_INPUT_PIXELS", remote_ocr.DEFAULT_MAX_INPUT_PIXELS
+            )
+            worker.ensure_available()
+
+            with tempfile.TemporaryDirectory(prefix="snapotter-remote-ocr-") as temp_root:
+                in_root = os.path.join(temp_root, "in")
+                out_root = os.path.join(temp_root, "out")
+                os.makedirs(in_root, mode=0o700, exist_ok=True)
+                os.makedirs(out_root, mode=0o700, exist_ok=True)
+
+                staged_inputs: dict[str, str] = {}
+                for idx, (slot, _fname, size) in enumerate(file_specs):
+                    dest_path = os.path.join(in_root, f"input_{idx}.png")
+                    self._stage_file(dest_path, size)
+                    staged_inputs[slot] = dest_path
+                for dest_path in staged_inputs.values():
+                    remote_ocr.check_staged_png(dest_path, max_pixels=max_pixels)
+
+                run = worker.run(
+                    plan.script,
+                    remote_ocr.child_args(plan, staged_inputs, out_root),
+                    timeout_s=plan.timeout_s,
+                    cancelled=self._client_gone,
+                )
+                frame_header: dict[str, Any] = {
+                    "ok": run.envelope["ok"],
+                    "runtime": remote_ocr.runtime_summary(run.runtime),
+                }
+                blobs: list[bytes] = []
+                if run.envelope["ok"]:
+                    result_json, pdf_pages = remote_ocr.collect_result(
+                        plan, run.envelope["result"], out_root
+                    )
+                    frame_header["resultSize"] = len(result_json)
+                    frame_header["pdfPages"] = [
+                        {"page": page, "size": len(blob)} for page, blob in pdf_pages
+                    ]
+                    blobs = [result_json, *(blob for _, blob in pdf_pages)]
+                else:
+                    frame_header["error"] = {
+                        "code": run.envelope["error"]["code"],
+                        "message": run.envelope["error"]["message"],
+                    }
+
+            # Temp directory is already cleaned up before response bytes leave the server.
+            self._send_binary_frame(frame_header, blobs)
+        except (RemoteProtocolError, remote_ocr.OcrRequestError) as err:
+            self._drain_unread_body(max(0, content_length - self._body_bytes_read))
+            self._send_json(err.status, {"error": err.code, "message": err.message})
+        except remote_ocr.OcrRuntimeUnavailable as err:
+            self._drain_unread_body(max(0, content_length - self._body_bytes_read))
+            self._send_json(
+                409,
+                {
+                    "error": "ocr_runtime_unavailable",
+                    "reason": err.reason,
+                    "message": "Accurate OCR runtime is not available on this worker",
+                },
+            )
+        except remote_ocr.OcrRuntimeTimeout:
+            self._send_json(
+                504,
+                {
+                    "error": "ocr_runtime_timeout",
+                    "message": "Accurate OCR did not finish before the request deadline",
+                },
+            )
+        except remote_ocr.OcrRuntimeCrashed as err:
+            self._send_json(500, {"error": "ocr_runtime_crashed", "message": str(err)[:400]})
+        except remote_ocr.OcrRuntimeCanceled:
+            self.close_connection = True
 
 
 def create_remote_server(
@@ -784,6 +918,8 @@ def main(argv: list[str] | None = None) -> int:
     server = create_remote_server(host=parsed.host, port=parsed.port)
     bound_host, bound_port = server.server_address[:2]
     gpu_avail, gpu_frameworks = _probe_gpu_status()
+    # Validating the OCR runtime hashes its models once; do it before a client asks.
+    threading.Thread(target=server.ocr_worker.capability, name="ocr-warmup", daemon=True).start()
 
     print(
         json.dumps(

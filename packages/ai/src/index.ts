@@ -29,6 +29,7 @@ export type {
   RemoteAiCapabilities,
   RemoteAiConfig,
   RemoteAiFallbackMode,
+  RemoteOcrRuntimeCapability,
 } from "./bridge.js";
 export {
   BINARY_FRAME_CONTENT_TYPE,
@@ -42,6 +43,7 @@ export {
   getDocsDispatcher,
   getRemoteAiCapabilities,
   getRemoteInstalledBundles,
+  getRemoteOcrRuntime,
   gpuMayBeAvailable,
   initDispatcher,
   isGpuAvailable,

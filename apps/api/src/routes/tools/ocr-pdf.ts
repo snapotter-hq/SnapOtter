@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  extractPdfText,
-  getOcrRuntimeCapability,
-  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
-} from "@snapotter/ai";
+import { extractPdfText, SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK } from "@snapotter/ai";
 import {
   getOptionalBundleForTool,
   isToolInputError,
@@ -33,6 +29,7 @@ import { copyObjectToFile, deleteObject } from "../../lib/object-storage.js";
 import {
   ocrIngressStatus,
   ocrRuntimeUnavailable,
+  refreshOcrCapability,
   resolveOcrIngressSettings,
 } from "../../lib/ocr-capability.js";
 import {
@@ -65,23 +62,25 @@ const settingsSchema = z.object({
 
 type OcrPdfSettings = z.infer<typeof settingsSchema>;
 
-function resolveWorkerQuality(settings: OcrPdfSettings): "fast" | "balanced" | "best" {
+async function resolveWorkerQuality(
+  settings: OcrPdfSettings,
+): Promise<"fast" | "balanced" | "best"> {
   const quality =
     settings.quality ??
     (settings.engine ? (settings.engine === "tesseract" ? "fast" : "balanced") : undefined);
   if (quality) return quality;
-  const capability = getOcrRuntimeCapability();
+  const capability = await refreshOcrCapability();
   return capability.available && capability.qualities.includes("best") ? "best" : "fast";
 }
 
 // -- AI job handler (runs inside the BullMQ worker) --
 registerAiPathJobHandler("ocr-pdf", async (input, data, ctx) => {
   const settings = settingsSchema.parse(data.settings);
-  const quality = resolveWorkerQuality(settings);
+  const quality = await resolveWorkerQuality(settings);
   const wantsPdf = settings.outputFormat === "pdf";
 
   if (quality !== "fast") {
-    const capability = getOcrRuntimeCapability();
+    const capability = await refreshOcrCapability();
     if (!capability.available || !capability.qualities.includes(quality)) {
       throw ocrRuntimeUnavailable(quality, capability);
     }
