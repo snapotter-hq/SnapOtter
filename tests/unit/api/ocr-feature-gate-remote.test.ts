@@ -297,10 +297,52 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
       expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
       expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
       expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(true);
-      // Which runtime's version and tiers this state should describe is #6481.
-      expect(ocrState()).toMatchObject({ status: "installed", error: null });
+      expect(ocrState()).toMatchObject({
+        status: "installed",
+        error: null,
+        installedVersion: "1.2.3",
+        compatibility: "compatible",
+        compatibilityReason: null,
+        missingDownloadBytes: 0,
+        healthyGeneration: "gen-remote",
+        availableQualities: ["fast", "balanced"],
+      });
     },
   );
+
+  it("keeps a queued local install ahead of a usable worker runtime", async () => {
+    stubLocalRuntime(false);
+    const { featureStatus, ocrState } = await load("runtime");
+    const queue = await import("../../../apps/api/src/lib/feature-install-queue.js");
+    queue.enqueue({ bundleId: "ocr", jobId: "job-queued-ocr", mutationEpoch: "initial" });
+    try {
+      expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+      expect(ocrState()).toMatchObject({
+        status: "queued",
+        error: null,
+        installedVersion: "1.2.3",
+        healthyGeneration: "gen-remote",
+        availableQualities: ["fast", "balanced"],
+      });
+    } finally {
+      queue.resetQueueState();
+    }
+  });
+
+  it("keeps a failed local install ahead of a usable worker runtime", async () => {
+    stubLocalRuntime(false);
+    const { featureStatus, ocrState } = await load("runtime");
+    featureStatus.setInstallProgress("ocr", null, "pack download failed");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: "pack download failed",
+      installedVersion: "1.2.3",
+      healthyGeneration: "gen-remote",
+      availableQualities: ["fast", "balanced"],
+    });
+  });
 
   it("treats a worker runtime built for another SnapOtter version as no runtime", async () => {
     vi.stubEnv("AI_REMOTE_FALLBACK", "none");

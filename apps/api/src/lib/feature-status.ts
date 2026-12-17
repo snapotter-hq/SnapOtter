@@ -1747,8 +1747,10 @@ export function getFeatureStates(): FeatureBundleState[] {
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
     let progress: FeatureInstallProgress | null = null;
-    // Set when the remote worker's runtime is what makes Accurate OCR usable.
-    let remoteOcr: typeof remoteOcrRuntime;
+    // Set whenever the worker has a usable runtime, matching readOcrCapability()
+    // (#6481), even when a local install is queued or errored, so the version
+    // and tiers describe the runtime jobs actually use.
+    const remoteOcr = bundle.id === "ocr" ? remoteOcrRuntime : undefined;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {
@@ -1761,16 +1763,13 @@ export function getFeatureStates(): FeatureBundleState[] {
         error = installError;
       }
     } else if (bundle.id === "ocr") {
-      if (ocrCapability.available) {
-        status = "installed";
-      } else if (queuedIds.has(bundle.id)) {
+      if (queuedIds.has(bundle.id)) {
         status = "queued";
       } else if (installError) {
         status = "error";
         error = installError;
-      } else if (remoteOcrRuntime) {
+      } else if (remoteOcr || ocrCapability.available) {
         status = "installed";
-        remoteOcr = remoteOcrRuntime;
       } else if (ocrCapability.status !== "missing") {
         status = "error";
         error =
@@ -1853,9 +1852,8 @@ export function getFeatureStates(): FeatureBundleState[] {
       status,
       installedVersion:
         bundle.id === "ocr"
-          ? ocrCapability.available
-            ? ocrCapability.descriptor.artifact.version
-            : (remoteOcr?.artifactVersion ?? null)
+          ? (remoteOcr?.artifactVersion ??
+            (ocrCapability.available ? ocrCapability.descriptor.artifact.version : null))
           : (installedBundle?.version ??
             (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
       estimatedSize: bundle.estimatedSize,
