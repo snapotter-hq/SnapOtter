@@ -275,7 +275,6 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
   );
 
   it("keeps this host's own OCR incompatibility ahead of a worker outage", async () => {
-    stubLocalRuntime(false);
     vi.doMock("@snapotter/ai", async (importOriginal) => ({
       ...(await importOriginal<typeof import("@snapotter/ai")>()),
       getOcrRuntimeCapability: () => ({
