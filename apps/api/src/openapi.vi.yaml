@@ -11747,7 +11747,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Không thể cài đặt một gói mà công cụ cần trên máy chủ này: môi trường chạy OCR không được hỗ trợ, hoặc gói cần AVX mà CPU này không có (mã FEATURE_CPU_UNSUPPORTED). Không có gì được đưa vào hàng đợi.'
+          description: 'Không thể cài đặt một gói mà công cụ cần: gói chưa được phát hành, môi trường chạy OCR không được hỗ trợ trên máy chủ này, hoặc gói cần AVX mà CPU này không có (mã FEATURE_CPU_UNSUPPORTED). Không có gì được đưa vào hàng đợi.'
           content:
             application/json:
               schema:
@@ -43017,9 +43017,9 @@ x-i18n:
       provenance: machine
       outputHash: 9a42aece0e4e
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: ba7b161f6418
+      outputHash: 41aadc8ebb88
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

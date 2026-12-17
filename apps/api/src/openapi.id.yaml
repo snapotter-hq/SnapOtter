@@ -11749,7 +11749,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Bundle yang diperlukan alat tidak dapat dipasang di host ini: runtime OCR tidak didukung, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED). Tidak ada yang dimasukkan ke antrean.'
+          description: 'Bundle yang diperlukan alat tidak dapat dipasang: bundle belum diterbitkan, runtime OCR tidak didukung di host ini, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED). Tidak ada yang dimasukkan ke antrean.'
           content:
             application/json:
               schema:
@@ -43020,9 +43020,9 @@ x-i18n:
       provenance: machine
       outputHash: ca6f46db7e50
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 15e7435f92f6
+      outputHash: 65d94bdec748
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

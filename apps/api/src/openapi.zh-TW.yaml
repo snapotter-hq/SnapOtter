@@ -11709,7 +11709,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 工具所需的功能套件無法安裝在此主機上：不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。不會有任何項目加入佇列。
+          description: 工具所需的功能套件無法安裝：功能套件尚未發佈，此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。不會有任何項目加入佇列。
           content:
             application/json:
               schema:
@@ -42931,9 +42931,9 @@ x-i18n:
       provenance: machine
       outputHash: 7c4a628752d7
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 462dfaea1482
+      outputHash: 535bc141d4ba
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

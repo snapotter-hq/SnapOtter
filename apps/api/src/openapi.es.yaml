@@ -11755,7 +11755,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Un paquete que la herramienta necesita no se puede instalar en este host: el entorno de OCR no es compatible, o el paquete necesita AVX y esta CPU no lo tiene (código FEATURE_CPU_UNSUPPORTED). No se pone nada en cola.'
+          description: 'Un paquete que la herramienta necesita no se puede instalar: aún no se ha publicado, el entorno de OCR no es compatible con este host, o el paquete necesita AVX y esta CPU no lo tiene (código FEATURE_CPU_UNSUPPORTED). No se pone nada en cola.'
           content:
             application/json:
               schema:
@@ -43026,9 +43026,9 @@ x-i18n:
       provenance: machine
       outputHash: a18e89a9bec6
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 9cf7ae9d43e3
+      outputHash: 6cd033c03993
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

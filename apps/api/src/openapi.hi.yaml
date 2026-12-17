@@ -11751,7 +11751,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'टूल को जिस बंडल की ज़रूरत है, वह इस होस्ट पर इंस्टॉल नहीं हो सकता: OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED)। कुछ भी कतार में नहीं जाता।'
+          description: 'टूल को जिस बंडल की ज़रूरत है, वह इंस्टॉल नहीं हो सकता: वह अभी प्रकाशित नहीं हुआ है, इस होस्ट पर OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED)। कुछ भी कतार में नहीं जाता।'
           content:
             application/json:
               schema:
@@ -43019,9 +43019,9 @@ x-i18n:
       provenance: machine
       outputHash: 823bf92f235c
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: be3a40551a62
+      outputHash: dd275e1d51b2
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

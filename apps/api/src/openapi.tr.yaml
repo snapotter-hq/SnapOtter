@@ -11748,7 +11748,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Aracın ihtiyaç duyduğu bir paket bu ana makineye kurulamıyor: OCR çalışma ortamı desteklenmiyor veya paket AVX gerektiriyor ve bu işlemcide AVX yok (kod FEATURE_CPU_UNSUPPORTED). Hiçbir şey kuyruğa alınmaz.'
+          description: 'Aracın ihtiyaç duyduğu bir paket kurulamıyor: paket henüz yayımlanmadı, OCR çalışma ortamı bu ana makinede desteklenmiyor veya paket AVX gerektiriyor ve bu işlemcide AVX yok (kod FEATURE_CPU_UNSUPPORTED). Hiçbir şey kuyruğa alınmaz.'
           content:
             application/json:
               schema:
@@ -43018,9 +43018,9 @@ x-i18n:
       provenance: machine
       outputHash: df9565214459
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: e40c9936c09a
+      outputHash: 956eb1d96b02
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
