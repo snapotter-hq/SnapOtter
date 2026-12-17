@@ -18442,7 +18442,7 @@ paths:
       tags:
         - PDF
       summary: Redact PDF
-      description: Permanently remove text occurrences (verified true redaction).
+      description: Permanently remove text, or any area you mark, from a PDF (verified true redaction).
       security:
         - bearerAuth: []
       requestBody:
@@ -18461,12 +18461,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `terms` (string[], required) - Text strings to redact (1-50 terms, each up to 200 characters)
-                    - `caseSensitive` (boolean, default false) - Whether matching is case-sensitive
+                    JSON string with options (at least one of `terms` or `areas` is required):
+                    - `terms` (string[]) - Text strings to redact (up to 50 terms, each up to 200 characters)
+                    - `areas` (object[]) - Regions to redact, up to 200, each `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin)
+                    - `fill` (string, default black) - Colour of the box left behind: black or white
+                    - `caseSensitive` (boolean, default false) - Whether term matching is case-sensitive
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: Processed PDF
@@ -18480,6 +18482,9 @@ paths:
                       found:
                         type: integer
                         description: Number of redacted occurrences found
+                      areas:
+                        type: integer
+                        description: Number of areas redacted
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18488,6 +18493,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: Invalid input
           content:
@@ -21705,6 +21711,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Annotate PDF
+      description: Add text boxes, rectangles and lines to PDF pages.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to process (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `items` (object[], required) - 1-200 items. Each has `kind` (text, rect or line) and a placement `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin). Text items take `text`, `fontSize`, `font` (helv, tiro, cour), `bold` and `color`; rect items take `color`, `fill` and `strokeWidth`; line items take `color`, `strokeWidth` and `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: Processed PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 

@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: fe2d23566345
+i18n_source_hash: 3e6e937b32ac
 i18n_provenance: human
-i18n_output_hash: cfa75590a667
+i18n_output_hash: 569e4de763dc
 i18n_hash_version: 2
 ---
 
@@ -367,7 +367,8 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `pdf-page-numbers` | PDF-paginanummers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF plat maken | - (bakt formulieren en annotaties in) |
 | `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | PDF redigeren | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | PDF redigeren | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF annoteren | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
 | `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

@@ -27,6 +27,9 @@ export const TOOL_SETTINGS_OVERRIDES: Record<string, unknown> = {
   "unlock-pdf": { password: "test123" },
   "watermark-pdf": { text: "CONFIDENTIAL" },
   "redact-pdf": { terms: ["test"] },
+  "annotate-pdf": {
+    items: [{ kind: "rect", page: 0, x: 0.1, y: 0.1, w: 0.2, h: 0.1 }],
+  },
   "crop-video": { width: 32, height: 32 },
   "rotate-video": { transform: "cw90" },
   "resize-video": { preset: "720p" },

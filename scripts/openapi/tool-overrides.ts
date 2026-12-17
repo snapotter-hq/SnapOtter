@@ -3344,10 +3344,11 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     include422: false,
   },
   "redact-pdf": {
-    description: "Permanently remove text occurrences (verified true redaction).",
+    description:
+      "Permanently remove text, or any area you mark, from a PDF (verified true redaction).",
     fileDescription: "PDF file to process (.pdf)",
     settingsDescription:
-      "JSON string with options:\n- `terms` (string[], required) - Text strings to redact (1-50 terms, each up to 200 characters)\n- `caseSensitive` (boolean, default false) - Whether matching is case-sensitive\n",
+      "JSON string with options (at least one of `terms` or `areas` is required):\n- `terms` (string[]) - Text strings to redact (up to 50 terms, each up to 200 characters)\n- `areas` (object[]) - Regions to redact, up to 200, each `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin)\n- `fill` (string, default black) - Colour of the box left behind: black or white\n- `caseSensitive` (boolean, default false) - Whether term matching is case-sensitive\n",
     response200: {
       description: "Processed PDF",
       content: {
@@ -3364,6 +3365,10 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
                     type: "integer",
                     description: "Number of redacted occurrences found",
                   },
+                  areas: {
+                    type: "integer",
+                    description: "Number of areas redacted",
+                  },
                 },
               },
             ],
@@ -3376,10 +3381,18 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
             previewUrl: "example",
             savedFileId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
             found: 1,
+            areas: 0,
           },
         },
       },
     },
+    include422: false,
+  },
+  "annotate-pdf": {
+    description: "Add text boxes, rectangles and lines to PDF pages.",
+    fileDescription: "PDF file to process (.pdf)",
+    settingsDescription:
+      "JSON string with options:\n- `items` (object[], required) - 1-200 items. Each has `kind` (text, rect or line) and a placement `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin). Text items take `text`, `fontSize`, `font` (helv, tiro, cour), `bold` and `color`; rect items take `color`, `fill` and `strokeWidth`; line items take `color`, `strokeWidth` and `flip`\n",
     include422: false,
   },
   "sign-pdf": {

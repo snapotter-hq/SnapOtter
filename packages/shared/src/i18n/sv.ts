@@ -1443,7 +1443,12 @@ export const sv: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Maskera PDF",
-      description: "Ta bort textförekomster permanent (verifierad äkta maskering)",
+      description:
+        "Ta bort text, eller valfritt ritat område, permanent från en PDF (verifierad äkta maskering)",
+    },
+    "annotate-pdf": {
+      name: "Kommentera PDF",
+      description: "Lägg till textrutor, rektanglar och linjer var som helst i en PDF",
     },
     "pdf-to-text": {
       name: "PDF till text",
@@ -4807,6 +4812,54 @@ export const sv: TranslationKeys = {
       submit: "Maskera",
       submitBatch: "Maskera ({count} filer)",
       progressLabel: "Maskerar",
+      areas: "Områden att maskera",
+      areasHint:
+        "Rita rutor över text, bilder eller signaturer. Allt under varje ruta tas bort från filen, inte bara täcks över.",
+      areasOneFile: "Att rita områden fungerar för en fil i taget.",
+      drawAreas: "Rita områden",
+      areaCount: "Områden: {count}",
+      clearAreas: "Rensa",
+      fill: "Rutfärg",
+      fillBlack: "Svart",
+      fillWhite: "Vit",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Lägger bara till ny text och nya former. Det går inte att redigera text som redan finns i PDF:en.",
+      oneFileOnly: "Kommentering fungerar för en fil i taget.",
+      openEditor: "Lägg till text och former",
+      itemCount: "Objekt: {count}",
+      clearItems: "Rensa",
+      submit: "Lägg till i PDF",
+      progressLabel: "Lägger till i PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Markera områden att maskera",
+      annotateTitle: "Lägg till text och former",
+      hintRedact:
+        "Dra på sidan för att rita en ruta. Dra en ruta för att flytta den, eller dess hörn för att ändra storlek.",
+      hintAnnotate:
+        "Välj ett verktyg och dra sedan på sidan. Markera ett objekt för att redigera det.",
+      cancel: "Avbryt",
+      done: "Klar",
+      deleteSelected: "Radera markerade",
+      areaCount: "Områden: {count}",
+      toolText: "Text",
+      toolRect: "Ruta",
+      toolLine: "Linje",
+      textLabel: "Text",
+      latinOnly: "Text stöder bara latinska bokstäver, siffror och vanliga skiljetecken.",
+      fontSize: "Storlek (pt)",
+      font: "Teckensnitt",
+      fontSans: "Utan seriffer",
+      fontSerif: "Med seriffer",
+      fontMono: "Monospace",
+      bold: "Fet",
+      color: "Färg",
+      fillBox: "Fyll ruta",
+      strokeWidth: "Linjetjocklek (pt)",
+      flipLine: "Vänd riktning",
+      loadFailed: "Den här PDF:en kunde inte visas. Stäng fönstret och försök med en annan fil.",
     },
     "pdf-to-text": {
       submit: "Extrahera text",

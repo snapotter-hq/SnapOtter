@@ -1452,7 +1452,12 @@ export const de: TranslationKeys = {
     },
     "redact-pdf": {
       name: "PDF schwärzen",
-      description: "Textvorkommen dauerhaft entfernen (verifizierte Schwärzung)",
+      description:
+        "Text oder beliebige gezeichnete Bereiche dauerhaft aus einem PDF entfernen (verifizierte Schwärzung)",
+    },
+    "annotate-pdf": {
+      name: "PDF kommentieren",
+      description: "Textfelder, Rechtecke und Linien an beliebiger Stelle in einem PDF hinzufügen",
     },
     "pdf-to-text": {
       name: "PDF zu Text",
@@ -4849,6 +4854,55 @@ export const de: TranslationKeys = {
       submit: "Schwärzen",
       submitBatch: "Schwärzen ({count} Dateien)",
       progressLabel: "Wird geschwärzt",
+      areas: "Zu schwärzende Bereiche",
+      areasHint:
+        "Zeichnen Sie Rahmen über Text, Bilder oder Unterschriften. Was unter jedem Rahmen liegt, wird aus der Datei entfernt, nicht nur verdeckt.",
+      areasOneFile: "Das Zeichnen von Bereichen funktioniert nur mit einer Datei gleichzeitig.",
+      drawAreas: "Bereiche zeichnen",
+      areaCount: "Bereiche: {count}",
+      clearAreas: "Leeren",
+      fill: "Rahmenfarbe",
+      fillBlack: "Schwarz",
+      fillWhite: "Weiß",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Fügt nur neuen Text und neue Formen hinzu. Das Bearbeiten von vorhandenem Text im PDF wird nicht unterstützt.",
+      oneFileOnly: "Das Kommentieren funktioniert nur mit einer Datei gleichzeitig.",
+      openEditor: "Text und Formen hinzufügen",
+      itemCount: "Elemente: {count}",
+      clearItems: "Leeren",
+      submit: "Zum PDF hinzufügen",
+      progressLabel: "Wird zum PDF hinzugefügt",
+    },
+    "pdf-draw": {
+      redactTitle: "Zu schwärzende Bereiche markieren",
+      annotateTitle: "Text und Formen hinzufügen",
+      hintRedact:
+        "Ziehen Sie auf der Seite, um einen Rahmen zu zeichnen. Ziehen Sie einen Rahmen, um ihn zu verschieben, oder seine Ecke, um die Größe zu ändern.",
+      hintAnnotate:
+        "Wählen Sie ein Werkzeug und ziehen Sie dann auf der Seite. Wählen Sie ein Element aus, um es zu bearbeiten.",
+      cancel: "Abbrechen",
+      done: "Fertig",
+      deleteSelected: "Auswahl löschen",
+      areaCount: "Bereiche: {count}",
+      toolText: "Text",
+      toolRect: "Rahmen",
+      toolLine: "Linie",
+      textLabel: "Text",
+      latinOnly: "Text unterstützt nur lateinische Buchstaben, Ziffern und gängige Satzzeichen.",
+      fontSize: "Größe (pt)",
+      font: "Schriftart",
+      fontSans: "Serifenlos",
+      fontSerif: "Serif",
+      fontMono: "Monospace",
+      bold: "Fett",
+      color: "Farbe",
+      fillBox: "Rahmen füllen",
+      strokeWidth: "Linienbreite (pt)",
+      flipLine: "Richtung umkehren",
+      loadFailed:
+        "Dieses PDF konnte nicht angezeigt werden. Schließen Sie dieses Fenster und versuchen Sie eine andere Datei.",
     },
     "pdf-to-text": {
       submit: "Text extrahieren",

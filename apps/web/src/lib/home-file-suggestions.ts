@@ -259,6 +259,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   "nup-pdf": "edit",
   "booklet-pdf": "edit",
   "redact-pdf": "edit",
+  "annotate-pdf": "edit",
   "merge-csvs": "edit",
   "split-csv": "edit",
   "merge-text": "edit",

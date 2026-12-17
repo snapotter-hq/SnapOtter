@@ -1448,7 +1448,13 @@ export const tr: TranslationKeys = {
     },
     "redact-pdf": {
       name: "PDF Karala",
-      description: "Metin ifadelerini kalıcı olarak kaldır (doğrulanmış gerçek karalama)",
+      description:
+        "Metni veya çizdiğiniz herhangi bir alanı PDF'den kalıcı olarak kaldırın (doğrulanmış gerçek karalama)",
+    },
+    "annotate-pdf": {
+      name: "PDF Notları",
+      description:
+        "PDF üzerinde herhangi bir yere metin kutuları, dikdörtgenler ve çizgiler ekleyin",
     },
     "pdf-to-text": {
       name: "PDF'den Metne",
@@ -4820,6 +4826,54 @@ export const tr: TranslationKeys = {
       submit: "Karala",
       submitBatch: "Karala ({count} dosya)",
       progressLabel: "Karalanıyor",
+      areas: "Karalanacak alanlar",
+      areasHint:
+        "Metin, görsel veya imzaların üzerine kutular çizin. Her kutunun altındakiler yalnızca kapatılmaz, dosyadan kaldırılır.",
+      areasOneFile: "Alan çizme işlemi aynı anda tek dosyada çalışır.",
+      drawAreas: "Alan çiz",
+      areaCount: "Alanlar: {count}",
+      clearAreas: "Temizle",
+      fill: "Kutu rengi",
+      fillBlack: "Siyah",
+      fillWhite: "Beyaz",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Yalnızca yeni metin ve şekiller ekler. PDF'deki mevcut metni düzenleme desteklenmez.",
+      oneFileOnly: "Not ekleme işlemi aynı anda tek dosyada çalışır.",
+      openEditor: "Metin ve şekil ekle",
+      itemCount: "Öğeler: {count}",
+      clearItems: "Temizle",
+      submit: "PDF'ye ekle",
+      progressLabel: "PDF'ye ekleniyor",
+    },
+    "pdf-draw": {
+      redactTitle: "Karalanacak alanları işaretle",
+      annotateTitle: "Metin ve şekil ekle",
+      hintRedact:
+        "Kutu çizmek için sayfada sürükleyin. Kutuyu taşımak için sürükleyin, yeniden boyutlandırmak için köşesinden sürükleyin.",
+      hintAnnotate: "Bir araç seçin, ardından sayfada sürükleyin. Düzenlemek için bir öğe seçin.",
+      cancel: "İptal",
+      done: "Bitti",
+      deleteSelected: "Seçileni sil",
+      areaCount: "Alanlar: {count}",
+      toolText: "Metin",
+      toolRect: "Kutu",
+      toolLine: "Çizgi",
+      textLabel: "Metin",
+      latinOnly:
+        "Metin yalnızca Latin harflerini, rakamları ve yaygın noktalama işaretlerini destekler.",
+      fontSize: "Boyut (pt)",
+      font: "Yazı tipi",
+      fontSans: "Sans-serif",
+      fontSerif: "Serif",
+      fontMono: "Eş aralıklı",
+      bold: "Kalın",
+      color: "Renk",
+      fillBox: "Kutuyu doldur",
+      strokeWidth: "Çizgi kalınlığı (pt)",
+      flipLine: "Yönü çevir",
+      loadFailed: "Bu PDF görüntülenemedi. Bu pencereyi kapatıp başka bir dosya deneyin.",
     },
     "pdf-to-text": {
       submit: "Metni Çıkar",

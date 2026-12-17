@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: fe2d23566345
+i18n_source_hash: 3e6e937b32ac
 i18n_provenance: human
-i18n_output_hash: 084859da5e60
+i18n_output_hash: ecd4f5840bac
 i18n_hash_version: 2
 ---
 
@@ -367,7 +367,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | เลขหน้า PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (ทำให้ฟอร์มและคำอธิบายประกอบกลายเป็นภาพ) |
 | `fill-pdf-form` | กรอกแบบฟอร์ม PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | ใส่คำอธิบายประกอบ PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | ลงนาม PDF | เส้นทาง multipart กำหนดเองพร้อม PDF `file`, ไฟล์ลายเซ็น `sig0`, `sig1` และอาร์เรย์ JSON `placements` |
 | `pdf-to-text` | PDF เป็นข้อความ | - |
 | `pdf-to-excel` | PDF เป็น Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

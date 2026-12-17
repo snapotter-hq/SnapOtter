@@ -1,8 +1,8 @@
 ---
 description: "Vollständige REST-API-Referenz. Tool-Endpunkte, Stapelverarbeitung, Pipelines, Dateibibliothek, Authentifizierung, Teams und Admin-Operationen."
-i18n_source_hash: fe2d23566345
+i18n_source_hash: 3e6e937b32ac
 i18n_provenance: human
-i18n_output_hash: 1355cfcf5daa
+i18n_output_hash: 2824f2ba234b
 i18n_hash_version: 2
 ---
 
@@ -367,7 +367,8 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `pdf-page-numbers` | PDF-Seitenzahlen | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | PDF reduzieren (Flatten) | - (fixiert Formulare und Anmerkungen) |
 | `fill-pdf-form` | PDF-Formular ausfüllen | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | PDF schwärzen (Redact) | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | PDF schwärzen (Redact) | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF kommentieren | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | PDF signieren | Benutzerdefinierte multipart-Route mit PDF `file`, Signaturdateien `sig0`, `sig1` und `placements` JSON-Array |
 | `pdf-to-text` | PDF zu Text | - |
 | `pdf-to-excel` | PDF zu Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

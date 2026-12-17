@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: fe2d23566345
+i18n_source_hash: 3e6e937b32ac
 i18n_provenance: human
-i18n_output_hash: 07c09c55e711
+i18n_output_hash: f27dc2cff19a
 i18n_hash_version: 2
 ---
 
@@ -367,7 +367,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | أرقام صفحات PDF | `position` (bl/bc/br/tl/tc/tr)، `fontSize` |
 | `flatten-pdf` | تسطيح PDF | - (يدمج النماذج والتعليقات التوضيحية) |
 | `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | تنقيح PDF | `terms` (string[])، `caseSensitive` (منطقي) |
+| `redact-pdf` | تنقيح PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | التعليق على PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |
 | `pdf-to-excel` | PDF إلى Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

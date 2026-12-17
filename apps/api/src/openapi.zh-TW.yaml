@@ -18333,7 +18333,7 @@ paths:
       tags:
         - PDF
       summary: 遮蔽 PDF
-      description: 永久移除文字出現處（經驗證的真實遮蔽）。
+      description: 從 PDF 中永久移除文字或您標記的任何區域（經驗證的真實塗黑）。
       security:
         - bearerAuth: []
       requestBody:
@@ -18352,12 +18352,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    選項的 JSON 字串：
-                    - `terms`（string[]，必填）- 要遮蔽的文字字串（1-50 個詞，每個最多 200 字元）
-                    - `caseSensitive`（boolean，預設 false）- 比對時是否區分大小寫
+                    包含選項的 JSON 字串（`terms` 和 `areas` 至少需要提供其一）：
+                    - `terms` (string[]) - 要塗黑的文字字串（最多 50 個詞條，每個最多 200 個字元）
+                    - `areas` (object[]) - 要塗黑的區域，最多 200 個，每個為 `{page, x, y, w, h}`：`page` 從 0 開始，其餘為頁面依顯示效果計算的比例（原點在左上角）
+                    - `fill` (string, 預設 black) - 留下的色塊顏色：black 或 white
+                    - `caseSensitive` (boolean, 預設 false) - 詞條比對是否區分大小寫
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: 已處理的 PDF
@@ -18371,6 +18373,9 @@ paths:
                       found:
                         type: integer
                         description: 找到的遮蔽出現次數
+                      areas:
+                        type: integer
+                        description: 已塗黑的區域數量
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18379,6 +18384,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: 輸入無效
           content:
@@ -21528,6 +21534,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: 註解 PDF
+      description: 在 PDF 頁面上新增文字方塊、矩形和線條。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要處理的 PDF 檔案 (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    包含選項的 JSON 字串：
+                    - `items` (object[], 必填) - 1-200 個項目。每個項目包含 `kind`（text、rect 或 line）和放置資訊 `{page, x, y, w, h}`：`page` 從 0 開始，其餘為頁面依顯示效果計算的比例（原點在左上角）。文字項目接受 `text`、`fontSize`、`font`（helv、tiro、cour）、`bold` 和 `color`；矩形項目接受 `color`、`fill` 和 `strokeWidth`；線條項目接受 `color`、`strokeWidth` 和 `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: 已處理的 PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要身分驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -37004,9 +37070,9 @@ x-i18n:
       provenance: machine
       outputHash: 08ccb3bafbeb
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: 2fc20f352c00
+      outputHash: 90a49cce0e1b
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -37327,6 +37393,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 5e276b5424f9
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: cc7a42e3af7c
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 004499daa70b
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -44924,9 +44998,9 @@ x-i18n:
       provenance: machine
       outputHash: c7ce8550550e
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: c16a2841db0a
+      outputHash: 6325286fea53
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -44935,6 +45009,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: 5c3397a98fd7
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: a1266fda8653
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -46075,6 +46153,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 416c99115a04
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: e29298aac400
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: b6d77baa42ed
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: 13ad31838174
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 93c121c94500
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine

@@ -1440,7 +1440,12 @@ export const pl: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Zaciemnij PDF",
-      description: "Trwale usuń wystąpienia tekstu (zweryfikowana prawdziwa redakcja)",
+      description:
+        "Trwale usuń tekst lub dowolny zaznaczony obszar z pliku PDF (zweryfikowana prawdziwa redakcja)",
+    },
+    "annotate-pdf": {
+      name: "Dodaj adnotacje do PDF",
+      description: "Dodawaj pola tekstowe, prostokąty i linie w dowolnym miejscu pliku PDF",
     },
     "pdf-to-text": {
       name: "PDF na tekst",
@@ -4845,6 +4850,55 @@ export const pl: TranslationKeys = {
       submit: "Zredaguj",
       submitBatch: "Zredaguj ({count} plików)",
       progressLabel: "Redagowanie",
+      areas: "Obszary do zredagowania",
+      areasHint:
+        "Narysuj ramki na tekście, obrazach lub podpisach. Zawartość pod każdą ramką jest usuwana z pliku, a nie tylko zakryta.",
+      areasOneFile: "Rysowanie obszarów działa tylko dla jednego pliku naraz.",
+      drawAreas: "Rysuj obszary",
+      areaCount: "Obszary: {count}",
+      clearAreas: "Wyczyść",
+      fill: "Kolor ramki",
+      fillBlack: "Czarny",
+      fillWhite: "Biały",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Dodaje tylko nowy tekst i kształty. Edycja tekstu już istniejącego w pliku PDF nie jest obsługiwana.",
+      oneFileOnly: "Adnotacje działają tylko dla jednego pliku naraz.",
+      openEditor: "Dodaj tekst i kształty",
+      itemCount: "Elementy: {count}",
+      clearItems: "Wyczyść",
+      submit: "Dodaj do PDF",
+      progressLabel: "Dodawanie do PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Zaznacz obszary do zredagowania",
+      annotateTitle: "Dodaj tekst i kształty",
+      hintRedact:
+        "Przeciągnij po stronie, aby narysować ramkę. Przeciągnij ramkę, aby ją przesunąć, lub jej róg, aby zmienić rozmiar.",
+      hintAnnotate:
+        "Wybierz narzędzie, a potem przeciągnij po stronie. Zaznacz element, aby go edytować.",
+      cancel: "Anuluj",
+      done: "Gotowe",
+      deleteSelected: "Usuń zaznaczone",
+      areaCount: "Obszary: {count}",
+      toolText: "Tekst",
+      toolRect: "Ramka",
+      toolLine: "Linia",
+      textLabel: "Tekst",
+      latinOnly: "Tekst obsługuje tylko litery łacińskie, cyfry i typowe znaki interpunkcyjne.",
+      fontSize: "Rozmiar (pt)",
+      font: "Czcionka",
+      fontSans: "Bezszeryfowa",
+      fontSerif: "Szeryfowa",
+      fontMono: "Stałej szerokości",
+      bold: "Pogrubienie",
+      color: "Kolor",
+      fillBox: "Wypełnij ramkę",
+      strokeWidth: "Grubość linii (pt)",
+      flipLine: "Odwróć kierunek",
+      loadFailed:
+        "Nie udało się wyświetlić tego pliku PDF. Zamknij to okno i spróbuj innego pliku.",
     },
     "pdf-to-text": {
       submit: "Wyodrębnij tekst",

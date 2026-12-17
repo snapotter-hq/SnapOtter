@@ -363,7 +363,8 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (bakes forms and annotations) |
 | `fill-pdf-form` | Fill PDF Form | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Annotate PDF | `items` (text, rect and line objects with `{page,x,y,w,h}` placement) |
 | `sign-pdf` | Sign PDF | Custom multipart route with PDF `file`, signature files `sig0`, `sig1`, and `placements` JSON array |
 | `pdf-to-text` | PDF to Text | - |
 | `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

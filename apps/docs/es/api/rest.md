@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: fe2d23566345
+i18n_source_hash: 3e6e937b32ac
 i18n_provenance: human
-i18n_output_hash: 0cdb91bd49e1
+i18n_output_hash: 9f682193d434
 i18n_hash_version: 2
 ---
 
@@ -367,7 +367,8 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `pdf-page-numbers` | Números de página de PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Aplanar PDF | - (fija formularios y anotaciones) |
 | `fill-pdf-form` | Rellenar formulario PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Redactar PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Redactar PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Anotar PDF | `items` (`{kind,page,x,y,w,h}[]`) |
 | `sign-pdf` | Firmar PDF | Ruta multipart personalizada con PDF `file`, archivos de firma `sig0`, `sig1` y el array JSON `placements` |
 | `pdf-to-text` | PDF a texto | - |
 | `pdf-to-excel` | PDF a Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

@@ -142,7 +142,7 @@ pnpm dev
 | **Image** | 121 | Resize, Crop, Scan Document, Extract Photos, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Annotate, Watermark, Collage, Colorize, GIF Tools, format presets |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF & Documents** | 40 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Rotate, Protect, Repair |
+| **PDF & Documents** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Rotate, Protect, Repair |
 | **Other files** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, Word to PDF, Excel to PDF, format presets |
 
 ### Pipelines {#pipelines}

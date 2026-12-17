@@ -8,6 +8,7 @@ import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
 import { registerAltText } from "./alt-text.js";
 import { registerAnnotate } from "./annotate.js";
+import { registerAnnotatePdf } from "./annotate-pdf.js";
 import { registerAspectPad } from "./aspect-pad.js";
 import { registerAspectRatioCalculator } from "./aspect-ratio-calculator.js";
 import { registerAudioChannels } from "./audio-channels.js";
@@ -376,6 +377,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "flatten-pdf", register: registerFlattenPdf },
   { id: "fill-pdf-form", register: registerFillPdfForm },
   { id: "redact-pdf", register: registerRedactPdf },
+  { id: "annotate-pdf", register: registerAnnotatePdf },
   { id: "pdf-to-excel", register: registerPdfToExcel },
   { id: "pdf-to-text", register: registerPdfToText },
   { id: "pdf-to-markdown", register: registerPdfToMarkdown },

@@ -218,6 +218,8 @@
 /tools/redact-pdf.html /tools/pdf/redact-pdf 301
 /tools/sign-pdf /tools/pdf/sign-pdf 301
 /tools/sign-pdf.html /tools/pdf/sign-pdf 301
+/tools/annotate-pdf /tools/pdf/annotate-pdf 301
+/tools/annotate-pdf.html /tools/pdf/annotate-pdf 301
 /tools/remove-background /tools/image/remove-background 301
 /tools/remove-background.html /tools/image/remove-background 301
 /tools/remove-pages /tools/pdf/remove-pages 301

@@ -1448,7 +1448,12 @@ export const nl: TranslationKeys = {
     },
     "redact-pdf": {
       name: "PDF zwartlakken",
-      description: "Verwijder tekst permanent (geverifieerde echte redactie)",
+      description:
+        "Verwijder tekst of een getekend gebied permanent uit een pdf (geverifieerde echte redactie)",
+    },
+    "annotate-pdf": {
+      name: "PDF annoteren",
+      description: "Voeg tekstvakken, rechthoeken en lijnen overal in een pdf toe",
     },
     "pdf-to-text": {
       name: "PDF naar tekst",
@@ -4837,6 +4842,55 @@ export const nl: TranslationKeys = {
       submit: "Censureren",
       submitBatch: "Censureren ({count} bestanden)",
       progressLabel: "Censureren",
+      areas: "Te redigeren gebieden",
+      areasHint:
+        "Teken vakken over tekst, afbeeldingen of handtekeningen. Wat onder elk vak staat, wordt uit het bestand verwijderd, niet alleen bedekt.",
+      areasOneFile: "Gebieden tekenen werkt met één bestand tegelijk.",
+      drawAreas: "Gebieden tekenen",
+      areaCount: "Gebieden: {count}",
+      clearAreas: "Wissen",
+      fill: "Vakkleur",
+      fillBlack: "Zwart",
+      fillWhite: "Wit",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Voegt alleen nieuwe tekst en vormen toe. Bestaande tekst in de pdf bewerken wordt niet ondersteund.",
+      oneFileOnly: "Annoteren werkt met één bestand tegelijk.",
+      openEditor: "Tekst en vormen toevoegen",
+      itemCount: "Items: {count}",
+      clearItems: "Wissen",
+      submit: "Aan pdf toevoegen",
+      progressLabel: "Toevoegen aan pdf",
+    },
+    "pdf-draw": {
+      redactTitle: "Te redigeren gebieden markeren",
+      annotateTitle: "Tekst en vormen toevoegen",
+      hintRedact:
+        "Sleep op de pagina om een vak te tekenen. Sleep een vak om het te verplaatsen, of de hoek om het formaat te wijzigen.",
+      hintAnnotate:
+        "Kies een hulpmiddel en sleep dan op de pagina. Selecteer een item om het te bewerken.",
+      cancel: "Annuleren",
+      done: "Klaar",
+      deleteSelected: "Selectie verwijderen",
+      areaCount: "Gebieden: {count}",
+      toolText: "Tekst",
+      toolRect: "Vak",
+      toolLine: "Lijn",
+      textLabel: "Tekst",
+      latinOnly: "Tekst ondersteunt alleen Latijnse letters, cijfers en gangbare leestekens.",
+      fontSize: "Grootte (pt)",
+      font: "Lettertype",
+      fontSans: "Sans-serif",
+      fontSerif: "Serif",
+      fontMono: "Monospace",
+      bold: "Vet",
+      color: "Kleur",
+      fillBox: "Vak vullen",
+      strokeWidth: "Lijndikte (pt)",
+      flipLine: "Richting omkeren",
+      loadFailed:
+        "Deze pdf kon niet worden weergegeven. Sluit dit venster en probeer een ander bestand.",
     },
     "pdf-to-text": {
       submit: "Tekst extraheren",

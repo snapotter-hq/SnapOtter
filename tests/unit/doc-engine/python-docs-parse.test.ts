@@ -410,6 +410,8 @@ const EMPTY_EXCEPTION_DRIVER = `
 import contextlib, importlib.util, io, json, os, sys, tempfile, types
 
 PYTHON_DIR = sys.argv[1]
+# Scripts run from their own directory, so sibling modules (doc_place) import.
+sys.path.insert(0, PYTHON_DIR)
 
 pymupdf = types.ModuleType("pymupdf")
 pymupdf.set_messages = lambda **k: None
@@ -659,6 +661,7 @@ with tempfile.TemporaryDirectory() as scratch:
     redact_closed = []
 
     class RedactPage:
+        rotation = 0
         def __init__(self, fail_stage=None, text=""):
             self.fail_stage = fail_stage
             self._text = text
@@ -736,17 +739,20 @@ with tempfile.TemporaryDirectory() as scratch:
         "doc_redact.py",
         {"path": in_pdf, "out": out_pdf, "terms": ["secret"], "caseSensitive": True},
     )
-    check("doc_redact.py", code == 0 and json.loads(stdout) == {"found": 1, "verified": True} and redact_closed == ["doc", "check"], f"normal redact: {code} {stdout} {redact_closed}")
+    check("doc_redact.py", code == 0 and json.loads(stdout) == {"found": 1, "areas": 0, "verified": True} and redact_closed == ["doc", "check"], f"normal redact: {code} {stdout} {redact_closed}")
 
     # 4. doc_sign.py (including early sys.exit(1) on out-of-range page/signature index, missing sig file, insert_image, and save)
     sign_mod = load_script("doc_sign.py", "3765")
     sign_closed = []
 
     class SignPage:
+        rotation = 0
+        def set_rotation(self, _r):
+            pass
         def __init__(self, fail_stage=None):
             self.rect = types.SimpleNamespace(x0=0.0, y0=0.0, width=100.0, height=200.0)
             self.fail_stage = fail_stage
-        def insert_image(self, _rect, stream=None, keep_proportion=False):
+        def insert_image(self, _rect, stream=None, keep_proportion=False, rotate=0):
             if self.fail_stage == "insert_image":
                 raise RuntimeError("insert_image failed")
 

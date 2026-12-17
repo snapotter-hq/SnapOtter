@@ -94,6 +94,7 @@ const GENERATED_PYTHON_CAPABILITIES: GeneratedPythonCapabilities = {
 const GENERATED_TOOL_MODULES: Readonly<
   Record<string, readonly (keyof GeneratedPythonCapabilities)[]>
 > = {
+  "annotate-pdf": ["fitz"],
   "convert-font": ["fontTools"],
   "extract-pdf-images": ["fitz"],
   "fill-pdf-form": ["fitz"],

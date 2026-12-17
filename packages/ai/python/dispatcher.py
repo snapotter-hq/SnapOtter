@@ -105,6 +105,7 @@ DOCS_SCRIPTS = {
     "doc_metadata",
     "doc_html_pdf",
     "doc_sign",
+    "doc_annotate",
     "doc_scrub_meta",
     "doc_extract_images",
     "doc_unlock_office",
