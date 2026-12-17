@@ -2,11 +2,17 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { detectTextBoxes, getOcrRuntimeCapability, inpaint } from "@snapotter/ai";
+import {
+  detectTextBoxes,
+  fastLanguageUnsupportedReason,
+  getOcrRuntimeCapability,
+  inpaint,
+} from "@snapotter/ai";
 import { ToolInputError } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { assertSingleFrameFor } from "../../lib/animated-image.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
@@ -78,6 +84,10 @@ export async function removeTextWatermark(
       code: "INVALID_SETTINGS",
     });
   }
+  if (settings.detect && settings.detector === "fast") {
+    const unsupported = fastLanguageUnsupportedReason(settings.language);
+    if (unsupported) throw new ToolInputError(unsupported, { code: "FEATURE_INCOMPATIBLE" });
+  }
   if (settings.detect && settings.detector !== "fast") {
     // Fast reads boxes with the bundled Tesseract; the other tiers need the OCR pack.
     const capability = getOcrRuntimeCapability();
@@ -109,6 +119,7 @@ export async function removeTextWatermark(
         detected = await detectTextBoxes(oriented, scratchDir, {
           quality: settings.detector,
           language: settings.language,
+          maxPixels: env.MAX_OCR_INPUT_PIXELS,
           signal: ctx?.signal,
         });
       } catch (err) {

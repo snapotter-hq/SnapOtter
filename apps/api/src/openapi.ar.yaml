@@ -5661,6 +5661,107 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: إزالة العلامة المائية النصية
+      description: |
+        امحُ علامة مائية نصية. حدّد مناطق ثابتة (كسورًا من الصورة، فيناسب إعداد مسبق واحد أي حجم صورة)، أو فعّل الاكتشاف للعثور على النص عبر OCR، أو اجمع بينهما: عندها يبقى الاكتشاف داخل المناطق. يُطبَّق الطلاء التصحيحي LaMa على القناع. وعندما لا يعثر الاكتشاف على شيء تعود الصورة دون تغيير مع تحذير. يتطلب حزمة ميزات Object Eraser؛ كما يحتاج كاشفا Balanced وBest إلى حزمة OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ملف الصورة المراد معالجته
+                settings:
+                  type: string
+                  description: |
+                    سلسلة JSON بالخيارات:
+                    - `regions` (array، بحد أقصى 8، الافتراضي []) - مستطيلات `{x, y, width, height}` ككسور 0-1 من الصورة
+                    - `detect` (boolean، الافتراضي false) - العثور على النص عبر OCR بدل محو المناطق كما رُسمت
+                    - `sensitivity` (integer 0-100، الافتراضي 50) - كلما ارتفعت مُحي أيضًا النص الذي يقل يقين الكاشف منه
+                    - `padding` (integer 0-100، الافتراضي 20) - نسبة مئوية من ارتفاع كل مربع نص تُضاف على كل جانب
+                    - `detector` (string، الافتراضي "fast") - إحدى القيم: fast, balanced, best
+                    - `language` (string، الافتراضي "en") - إحدى القيم: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string، الافتراضي "png") - إحدى القيم: png, jpeg, webp, avif
+                    - `quality` (integer 1-100، اختياري) - جودة الإخراج لصيغ jpeg وwebp وavif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: معرّف مهمة يقدمه العميل لتتبع التقدم عبر SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: قُبل للمعالجة غير المتزامنة. تتبّع التقدم عبر SSE على /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: عنوان URL لحالة المهمة (القيمة نفسها لـ statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: إدخال غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: الميزة غير مثبتة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: فشلت المعالجة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35833,6 +35934,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: 1a4714ed2f6d
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 44e55d30b6e6
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 6bceb2f0edce
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -41070,6 +41179,42 @@ x-i18n:
       provenance: machine
       outputHash: 14b432244ee1
     ptr:/paths/~1api~1v1~1tools~1image~1erase-object/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: adc5cf023656
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: abaabab8c67f
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: 50fe0c05702d
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7ae022064ec2
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: f2df3a5dd82c
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b9eb9793323d
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: d9ea4a3bff3d
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 14b432244ee1
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: adc5cf023656

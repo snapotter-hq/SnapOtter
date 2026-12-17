@@ -2,9 +2,8 @@
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
 i18n_source_hash: 41ee5df22e69
 i18n_provenance: human
-i18n_output_hash: be73a6b5c5a7
+i18n_output_hash: 5e0de8d8bdac
 i18n_hash_version: 2
-i18n_stale: true
 ---
 
 # Başlangıç {#getting-started}

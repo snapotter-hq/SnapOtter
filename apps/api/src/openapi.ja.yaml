@@ -5634,6 +5634,107 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: テキストウォーターマーク除去
+      description: |
+        テキストウォーターマークを消去します。固定領域 (画像に対する割合で指定するため、1 つのプリセットがどの写真サイズにも合います) を指定するか、検出をオンにして OCR でテキストを見つけるか、その両方を使えます。両方の場合、検出は領域の内側に限られます。マスクは LaMa でインペインティングされます。検出で何も見つからない場合、画像は警告付きで変更されないまま返されます。オブジェクト消去の機能バンドルが必要です。Balanced と Best の検出器には OCR パックも必要です。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 処理する画像ファイル
+                settings:
+                  type: string
+                  description: |
+                    オプションを指定する JSON 文字列:
+                    - `regions` (array、最大 8、デフォルト []) - 画像に対する 0-1 の割合で指定する矩形 `{x, y, width, height}`
+                    - `detect` (boolean、デフォルト false) - 領域を指定どおりに消去する代わりに、OCR でテキストを検出する
+                    - `sensitivity` (integer 0-100、デフォルト 50) - 値が高いほど、検出器の確信度が低いテキストも消去する
+                    - `padding` (integer 0-100、デフォルト 20) - 各テキストボックスの高さに対する割合で四辺に加える余白
+                    - `detector` (string、デフォルト "fast") - fast、balanced、best のいずれか
+                    - `language` (string、デフォルト "en") - auto、en、de、fr、es、zh、ja、ko、ar のいずれか
+                    - `outputFormat` (string、デフォルト "png") - png、jpeg、webp、avif のいずれか
+                    - `quality` (integer 1-100、省略可) - jpeg、webp、avif の出力品質
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE による進捗追跡用の、クライアントが指定するジョブ ID
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 非同期処理として受け付けました。進捗は SSE の /api/v1/jobs/{jobId}/progress で追跡できます。
+          headers:
+            Location:
+              description: ジョブのステータス URL (statusUrl と同じ値)。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 機能がインストールされていません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 処理に失敗しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35758,6 +35859,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: f07a7851a38a
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 3a46fb4b2d10
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: eb75bd093348
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -40995,6 +41104,42 @@ x-i18n:
       provenance: machine
       outputHash: 9ccf1c4a21e2
     ptr:/paths/~1api~1v1~1tools~1image~1erase-object/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 7ba4aeef9ddf
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: dd6fb5b4a9b3
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: b28fcb254841
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: ea81a9bb49a7
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 9c6ce64a1d3e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 28b76317f8fd
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 9ccf1c4a21e2
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 7ba4aeef9ddf

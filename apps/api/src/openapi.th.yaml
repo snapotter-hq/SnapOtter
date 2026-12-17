@@ -5638,6 +5638,111 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: ลบลายน้ำข้อความ
+      description: |
+        ลบลายน้ำข้อความ ระบุบริเวณคงที่ (เป็นสัดส่วนของภาพ พรีเซ็ตอันเดียวจึงใช้ได้กับภาพทุกขนาด)
+        เปิดการตรวจจับเพื่อค้นหาข้อความด้วย OCR หรือใช้ทั้งสองอย่าง โดยการตรวจจับจะอยู่ภายใน
+        บริเวณที่กำหนด มาสก์จะถูกเติมภาพด้วย LaMa เมื่อการตรวจจับไม่พบสิ่งใด ภาพจะส่งกลับมา
+        โดยไม่เปลี่ยนแปลงพร้อมคำเตือน ต้องมีชุดฟีเจอร์ Object Eraser ตัวตรวจจับ Balanced และ Best
+        ต้องมีชุด OCR ด้วย
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ไฟล์ภาพที่จะประมวลผล
+                settings:
+                  type: string
+                  description: |
+                    สตริง JSON พร้อมตัวเลือก:
+                    - `regions` (array, สูงสุด 8, ค่าเริ่มต้น []) - สี่เหลี่ยม `{x, y, width, height}` เป็นสัดส่วน 0-1 ของภาพ
+                    - `detect` (boolean, ค่าเริ่มต้น false) - ค้นหาข้อความด้วย OCR แทนการลบบริเวณตามที่วาดไว้
+                    - `sensitivity` (integer 0-100, ค่าเริ่มต้น 50) - ยิ่งสูงยิ่งลบข้อความที่ตัวตรวจจับไม่แน่ใจด้วย
+                    - `padding` (integer 0-100, ค่าเริ่มต้น 20) - เปอร์เซ็นต์ของความสูงกล่องข้อความที่เพิ่มออกไปทุกด้าน
+                    - `detector` (string, ค่าเริ่มต้น "fast") - ค่าใดค่าหนึ่งจาก: fast, balanced, best
+                    - `language` (string, ค่าเริ่มต้น "en") - ค่าใดค่าหนึ่งจาก: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, ค่าเริ่มต้น "png") - ค่าใดค่าหนึ่งจาก: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, ไม่บังคับ) - คุณภาพเอาต์พุตสำหรับ jpeg, webp และ avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: รหัสงานที่ไคลเอนต์กำหนดสำหรับติดตามความคืบหน้าผ่าน SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: รับเข้าสู่การประมวลผลแบบอะซิงโครนัสแล้ว ติดตามความคืบหน้าผ่าน SSE ที่ /api/v1/jobs/{jobId}/progress
+          headers:
+            Location:
+              description: URL สถานะของงาน (ค่าเดียวกับ statusUrl)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: ข้อมูลนำเข้าไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: ต้องยืนยันตัวตน
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: ยังไม่ได้ติดตั้งฟีเจอร์
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: การประมวลผลล้มเหลว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35760,6 +35865,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: f7fef3ec6851
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: e2bdc6846a56
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 4b3a4bedc95e
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -41000,6 +41113,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: ab2a1e6d6b71
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: d013aa2dd57e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: b4dab0f406fa
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: e2d17ed88815
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 7395d0df0371
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 671573d01f3e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: e71c2360cabd
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: bcf955e0b1c9
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 797bc0c431a1
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 16419bc0ae31
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine

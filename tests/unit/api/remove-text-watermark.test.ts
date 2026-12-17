@@ -23,10 +23,12 @@ const mocks = vi.hoisted(() => ({
   detectTextBoxes: vi.fn(),
   inpaint: vi.fn(),
   capability: vi.fn(),
+  fastUnsupported: vi.fn(),
 }));
 vi.mock("@snapotter/ai", () => ({
   detectTextBoxes: mocks.detectTextBoxes,
   getOcrRuntimeCapability: mocks.capability,
+  fastLanguageUnsupportedReason: mocks.fastUnsupported,
   inpaint: mocks.inpaint,
 }));
 
@@ -47,6 +49,7 @@ beforeEach(() => {
   mocks.detectTextBoxes.mockReset();
   mocks.inpaint.mockReset();
   mocks.capability.mockReset();
+  mocks.fastUnsupported.mockReset();
   mocks.capability.mockReturnValue({ available: true, qualities: ["balanced", "best"] });
   // The sidecar hands back the image it was given, which is all these tests need.
   mocks.inpaint.mockImplementation(async (input: Buffer) => input);
@@ -181,6 +184,25 @@ describe("remove-text-watermark with detection", () => {
       statusCode: 503,
     });
     expect(mocks.detectTextBoxes).not.toHaveBeenCalled();
+  });
+
+  it("refuses a language the Fast detector can't read", async () => {
+    mocks.fastUnsupported.mockReturnValue("Fast OCR does not support Korean.");
+    await expect(run(await photo(), { detect: true, language: "ko" })).rejects.toMatchObject({
+      isToolInputError: true,
+      code: "FEATURE_INCOMPATIBLE",
+    });
+    expect(mocks.detectTextBoxes).not.toHaveBeenCalled();
+    // Balanced and Best read Korean, so the same language passes there.
+    mocks.detectTextBoxes.mockResolvedValue({ boxes: [], width: W, height: H });
+    await run(await photo(), { detect: true, language: "ko", detector: "balanced" });
+    expect(mocks.detectTextBoxes).toHaveBeenCalledTimes(1);
+  });
+
+  it("honors the OCR pixel limit setting", async () => {
+    mocks.detectTextBoxes.mockResolvedValue({ boxes: [], width: W, height: H });
+    await run(await photo(), { detect: true });
+    expect(mocks.detectTextBoxes.mock.calls[0][2]).toHaveProperty("maxPixels");
   });
 
   it("does not ask for the OCR pack on the fast tier", async () => {
