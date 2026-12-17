@@ -296,6 +296,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | หมุนวิดีโอ | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | เปลี่ยน FPS | `fps` (1-120) |
 | `interpolate-video` | แทรกเฟรมวิดีโอ | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | ขยายวิดีโอ | `scale` (2/4) |
 | `video-color` | สีวิดีโอ | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | ความเร็ววิดีโอ | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | ย้อนวิดีโอ | - (ค่าเริ่มต้นสูงสุด 5 นาที `REVERSE_VIDEO_MAX_DURATION_S`) |

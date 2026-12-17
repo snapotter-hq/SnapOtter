@@ -1156,6 +1156,10 @@ export const id: TranslationKeys = {
       name: "Interpolasi Video",
       description: "Tingkatkan laju bingkai dengan membuat bingkai perantara baru",
     },
+    "upscale-video": {
+      name: "Perbesar Video",
+      description: "Perbesar video 2x atau 4x dengan AI, frame demi frame",
+    },
     "video-color": {
       name: "Warna Video",
       description: "Atur kecerahan, kontras, saturasi, dan gamma",
@@ -4139,6 +4143,15 @@ export const id: TranslationKeys = {
       submitBatch: "Interpolasi ({count} file)",
       progressLabel: "Menginterpolasi bingkai",
     },
+    "upscale-video": {
+      scale: "Faktor perbesaran",
+      hint: "Menjalankan AI upscaler pada setiap frame, lalu menyusun ulang video dengan audio aslinya. Prosesnya lambat bahkan dengan GPU, dan durasi klip serta ukuran keluaran dibatasi.",
+      gpuRequired:
+        "Memperbesar video membutuhkan GPU, dan server ini tidak memilikinya. Proses dengan CPU tidak akan selesai dalam waktu yang wajar.",
+      submit: "Perbesar video",
+      submitBatch: "Perbesar video ({count} file)",
+      progressLabel: "Memperbesar frame",
+    },
     "video-color": {
       brightness: "Kecerahan",
       contrast: "Kontras",
@@ -7072,6 +7085,12 @@ export const id: TranslationKeys = {
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
       SOURCE_FPS_UNKNOWN:
         "Laju bingkai sumber tidak bisa dibaca. Pilih laju target daripada pengali.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Perbesar Video membutuhkan GPU, dan server ini tidak punya yang tersedia. Gunakan host dengan GPU NVIDIA, atau perbesar bingkai tunggal dengan alat Perbesar Gambar.",
+      UPSCALE_VIDEO_LIMIT:
+        "Klip ini melebihi batas Perbesar Video di server untuk durasi, jumlah bingkai, atau ukuran keluaran. Pangkas klip atau pilih 2x, atau minta administrator menaikkan batasnya.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Bingkai video tidak bisa dibaca, jadi video ini tidak bisa diperbesar. Silakan ekspor ulang klip, lalu coba lagi.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
       STAGED_DISCARD_FAILED:
         "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",

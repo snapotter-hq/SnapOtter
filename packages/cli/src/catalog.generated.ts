@@ -634,6 +634,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "upscale-video",
+    name: "Upscale Video",
+    section: "video",
+    modality: "video",
+    executionHint: "long",
+  },
+  {
     id: "video-color",
     name: "Video Color",
     section: "video",

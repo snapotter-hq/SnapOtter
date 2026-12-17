@@ -296,6 +296,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | Обертання відео | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Зміна FPS | `fps` (1-120) |
 | `interpolate-video` | Інтерполяція відео | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Збільшення відео | `scale` (2/4) |
 | `video-color` | Колір відео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Швидкість відео | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Реверс відео | - (типово макс. 5 хвилин; `REVERSE_VIDEO_MAX_DURATION_S`) |

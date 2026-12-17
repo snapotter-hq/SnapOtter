@@ -296,6 +296,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 旋转视频 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 更改帧率 | `fps`（1-120） |
 | `interpolate-video` | 视频补帧 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 视频放大 | `scale` (2/4) |
 | `video-color` | 视频调色 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 视频速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒放视频 | -（默认最长 5 分钟，`REVERSE_VIDEO_MAX_DURATION_S`） |

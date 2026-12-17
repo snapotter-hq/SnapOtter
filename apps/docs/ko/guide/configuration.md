@@ -133,6 +133,9 @@ i18n_hash_version: 2
 | `MAX_AUDIO_DURATION_S` | `0` (무제한) | 오디오 도구에 대한 같은 한도입니다. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (무제한) | 동영상 도구가 받아들이는 전체 비트레이트의 최댓값(킬로비트/초)입니다. 0으로 설정하면 무제한입니다. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 비디오 역재생이 받아들이는 가장 긴 클립 길이(초)입니다. 역재생 필터는 프레임을 쓰기 전에 클립 전체를 버퍼링하므로 긴 업로드는 파일 크기에 비해 훨씬 많은 메모리를 사용합니다. 더 긴 클립은 클립 길이와 설정된 한도를 알려 주는 `400`을 받습니다. 역재생 전용 한도를 없애려면 0으로 설정하세요. `MAX_VIDEO_DURATION_S`와 작업 기한은 계속 적용됩니다. |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | 비디오 업스케일이 받아들이는 가장 긴 클립 길이(초)입니다. 각 프레임이 AI 업스케일러를 거치므로 비용은 클립 길이에 따라 늘어납니다. 더 긴 클립은 클립 길이와 한도를 알려 주는 `400`을 받습니다. 한도를 없애려면 0으로 설정하세요. `MAX_VIDEO_DURATION_S`와 작업 기한은 계속 적용됩니다. |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | 비디오 업스케일이 한 클립에서 받아들이는 최대 프레임 수입니다(디코딩 후 계산). 작업이 실행되는 동안 프레임은 PNG 파일로 디스크에 저장됩니다. 한도를 없애려면 0으로 설정하세요. |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | 비디오 업스케일이 만드는 가장 큰 출력 프레임으로, 가로 곱하기 세로입니다(기본값은 약 4K). 이를 넘는 배율은 `400`을 받습니다. 한도를 없애려면 0으로 설정하세요. |
 | `PREVIEW_TIMEOUT_S` | `300` | 동영상 또는 오디오 파일의 브라우저 내 미리보기 클립 하나를 인코딩하는 제한 시간(초)입니다. 문서 미리보기는 대신 `LIBREOFFICE_TIMEOUT_S`를 사용합니다. 0으로 설정하면 제한이 없습니다. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | LibreOffice 변환 한 번(Word, Excel, PowerPoint에서 PDF로의 변환, 문서 변환기, 문서 미리보기)의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF, PDF/A Convert, Compress PDF에서 PDF를 변환할 때 Ghostscript 처리 한 번의 제한 시간(초)입니다. 제한을 없애려면 `0`으로 설정하세요. 작업 제한 시간도 적용됩니다(Grayscale PDF와 PDF/A Convert는 `JOB_TIMEOUT_FAST_S`). |

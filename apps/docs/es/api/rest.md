@@ -296,6 +296,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `rotate-video` | Girar vídeo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Cambiar FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolar vídeo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Escalar video | `scale` (2/4) |
 | `video-color` | Color de vídeo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Velocidad de vídeo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Invertir vídeo | - (máx. 5 minutos por defecto; `REVERSE_VIDEO_MAX_DURATION_S`) |

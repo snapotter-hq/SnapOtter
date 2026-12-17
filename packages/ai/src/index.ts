@@ -50,6 +50,7 @@ export {
   isLoopbackHost,
   isNvidiaDevicePresent,
   isRemoteAiConfigured,
+  localGpuMayBeAvailable,
   normalizeRemoteAiUrl,
   PythonDispatcher,
   refreshRemoteAiCapabilities,
@@ -200,3 +201,5 @@ export {
 } from "./upscaling.js";
 export { acquireVenvLock } from "./venv-lock.js";
 export { resolveAiVenvPath } from "./venv-path.js";
+export type { UpscaleFramesOptions, UpscaleFramesResult } from "./video-upscaling.js";
+export { upscaleFrames, upscaleFramesTimeoutMs } from "./video-upscaling.js";

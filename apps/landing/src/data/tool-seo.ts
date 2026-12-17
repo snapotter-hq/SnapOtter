@@ -6801,6 +6801,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "upscale-video": {
+    searchTitle: "AI Video Upscaler: Enlarge Video 2x or 4x with Real-ESRGAN",
+    longDescription:
+      "Enlarge a video to twice or four times its size with the same Real-ESRGAN model the image upscaler uses. Every frame goes through the model, then the video is rebuilt at its original frame rate with the original audio copied across untouched. It needs an NVIDIA GPU on your SnapOtter server: a CPU run would take hours per clip, so the tool says so up front instead of starting a job that can't finish. Clip length, frame count and output size are capped, and your server admin can raise the limits. Everything runs on your own hardware.",
+    useCases: [
+      "Lift an old 480p or 720p clip to 1080p or 1440p",
+      "Take a 1080p screen capture or game clip up to 4K",
+      "Sharpen low-resolution footage before editing it",
+      "Restore a family video digitized from tape",
+    ],
+    features: [
+      "Real-ESRGAN upscaling at 2x or 4x, one frame at a time",
+      "Original audio streams copied unchanged, so sync does not move",
+      "Keeps the source container and frame rate",
+      "Per-frame progress, so a long job never looks hung",
+      "Clear GPU check before any upload starts",
+    ],
+    faqs: [
+      {
+        q: "Does it work without a GPU?",
+        a: "No. Real-ESRGAN takes minutes per frame on a CPU, so a clip would never finish. Video Upscale refuses to start on a server with no GPU and tells you why. The image Upscale tool still works on a CPU.",
+      },
+      {
+        q: "How long can the clip be?",
+        a: "By default 30 seconds, 900 frames, and an output of about 4K per frame. Your server admin can change all three with the VIDEO_UPSCALE_MAX_* environment variables.",
+      },
+      {
+        q: "What happens to the audio?",
+        a: "Every audio stream is copied as is, without re-encoding. Subtitle and data streams are not carried over.",
+      },
+    ],
+  },
   "video-color": {
     searchTitle: "Adjust Video Brightness Contrast Saturation",
     longDescription:

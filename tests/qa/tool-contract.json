@@ -10458,6 +10458,60 @@
     ]
   },
   {
+    "id": "upscale-video",
+    "name": "Upscale Video",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [
+      ".mp4",
+      ".mov",
+      ".webm",
+      ".mkv",
+      ".avi",
+      ".m4v",
+      ".mts",
+      ".m2ts",
+      ".3gp",
+      ".flv",
+      ".wmv",
+      ".mpg",
+      ".mpeg",
+      ".ts",
+      ".ogv"
+    ],
+    "executionHint": "long",
+    "isAI": true,
+    "registered": true,
+    "axes": [
+      {
+        "key": "scale",
+        "values": [2, 4, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "scale",
+        "value": 1,
+        "why": "below declared min"
+      },
+      {
+        "key": "scale",
+        "value": 5,
+        "why": "above declared max"
+      },
+      {
+        "key": "scale",
+        "value": 3,
+        "why": "excluded midpoint"
+      },
+      {
+        "key": "scale",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "video-color",
     "name": "Video Color",
     "modality": "video",

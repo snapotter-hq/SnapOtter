@@ -296,6 +296,7 @@ Alle KI-Tools laufen auf Ihrer Hardware: standardmäßig auf der CPU oder auf NV
 | `rotate-video` | Video drehen | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS ändern | `fps` (1-120) |
 | `interpolate-video` | Video interpolieren | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Video hochskalieren | `scale` (2/4) |
 | `video-color` | Video-Farbe | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video-Geschwindigkeit | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Video umkehren | - (standardmäßig max. 5 Minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |

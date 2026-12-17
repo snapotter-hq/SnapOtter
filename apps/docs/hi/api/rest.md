@@ -296,6 +296,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | वीडियो रोटेट करें | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS बदलें | `fps` (1-120) |
 | `interpolate-video` | वीडियो इंटरपोलेशन | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | वीडियो अपस्केलिंग | `scale` (2/4) |
 | `video-color` | वीडियो रंग | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | वीडियो गति | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | वीडियो रिवर्स करें | - (डिफ़ॉल्ट रूप से अधिकतम 5 मिनट; `REVERSE_VIDEO_MAX_DURATION_S`) |

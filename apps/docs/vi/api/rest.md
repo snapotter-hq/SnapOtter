@@ -296,6 +296,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `rotate-video` | Xoay Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Đổi FPS | `fps` (1-120) |
 | `interpolate-video` | Nội suy video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Phóng to video | `scale` (2/4) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |

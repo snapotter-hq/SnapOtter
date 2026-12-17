@@ -296,6 +296,7 @@ Wszystkie narzędzia AI działają na Twoim sprzęcie: domyślnie na CPU lub na 
 | `rotate-video` | Obrót wideo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Zmiana FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolacja wideo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Powiększanie wideo | `scale` (2/4) |
 | `video-color` | Kolor wideo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Prędkość wideo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Odwracanie wideo | - (domyślnie maks. 5 minut; `REVERSE_VIDEO_MAX_DURATION_S`) |

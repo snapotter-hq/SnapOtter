@@ -135,6 +135,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "rotate-video": "media-player",
   "change-fps": "media-player",
   "interpolate-video": "media-player",
+  "upscale-video": "media-player",
   "video-color": "media-player",
   "video-speed": "media-player",
   "reverse-video": "media-player",

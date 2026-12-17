@@ -1166,6 +1166,10 @@ export const fr: TranslationKeys = {
       name: "Interpoler une vidéo",
       description: "Augmenter la fréquence d’images en générant de nouvelles images intermédiaires",
     },
+    "upscale-video": {
+      name: "Agrandir une vidéo",
+      description: "Agrandissez une vidéo en 2x ou 4x avec l'IA, image par image",
+    },
     "video-color": {
       name: "Couleur vidéo",
       description: "Ajustez la luminosité, le contraste, la saturation et le gamma",
@@ -4166,6 +4170,15 @@ export const fr: TranslationKeys = {
       submitBatch: "Interpoler ({count} fichiers)",
       progressLabel: "Interpolation des images",
     },
+    "upscale-video": {
+      scale: "Facteur d'agrandissement",
+      hint: "Lance l'agrandisseur IA sur chaque image, puis reconstruit la vidéo avec l'audio d'origine. Le traitement est lent même avec un GPU, et la durée des clips et la taille de sortie sont limitées.",
+      gpuRequired:
+        "L'agrandissement vidéo nécessite un GPU, et ce serveur n'en a aucun de disponible. Un traitement sur CPU ne se terminerait pas dans un délai raisonnable.",
+      submit: "Agrandir la vidéo",
+      submitBatch: "Agrandir la vidéo ({count} fichiers)",
+      progressLabel: "Agrandissement des images",
+    },
     "video-color": {
       brightness: "Luminosité",
       contrast: "Contraste",
@@ -7137,6 +7150,12 @@ export const fr: TranslationKeys = {
       SELF_LOCKOUT: "Cette modification vous verrouillerait l'accès.",
       SOURCE_FPS_UNKNOWN:
         "La cadence source n’a pas pu être lue. Choisissez une fréquence d’images cible au lieu d’un multiplicateur.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "L'agrandissement de vidéo nécessite un GPU, et ce serveur n'en a aucun de disponible. Utilisez un hôte équipé d'un GPU NVIDIA, ou agrandissez des images isolées avec l'outil Agrandissement d'image.",
+      UPSCALE_VIDEO_LIMIT:
+        "Cette vidéo dépasse la limite d'agrandissement de vidéo du serveur pour la durée, le nombre d'images ou la taille de sortie. Raccourcissez-la ou choisissez 2x, ou demandez à un administrateur de relever la limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Les images de la vidéo n'ont pas pu être lues, elle ne peut donc pas être agrandie. Réexportez le clip, puis réessayez.",
       SETTING_DECRYPTION_FAILED: "Ce paramètre n'a pas pu être lu. Saisissez-le à nouveau.",
       STAGED_DISCARD_FAILED:
         "Le fichier en attente n'a pas pu être supprimé. Actualisez la page et réessayez ; si le problème persiste, demandez à l'administrateur de votre serveur de consulter les journaux.",

@@ -682,6 +682,12 @@ export interface DispatcherStatus {
 }
 
 /**
+ * Scripts that never go to a remote AI worker: they read and write a whole
+ * directory of frames, which the remote wire format has no shape for.
+ */
+const LOCAL_ONLY_SCRIPTS: ReadonlySet<string> = new Set(["upscale_video.py", "upscale_video"]);
+
+/**
  * A single Python dispatcher instance parameterized by profile.
  * The "ai" profile loads heavy ML libraries at startup; the "docs"
  * profile starts lean with only document-processing scripts allowed.
@@ -1494,6 +1500,20 @@ export class PythonDispatcher {
       : isNvidiaDevicePresent(deviceExists);
   }
 
+  /**
+   * gpuMayBeAvailable for work that always runs on this host's own sidecar,
+   * whatever remote AI worker is configured (upscale_video, whose frames are
+   * too many to ship over the wire).
+   */
+  localGpuMayBeAvailable(
+    framework: GpuFramework,
+    deviceExists: (path: string) => boolean = existsSync,
+  ): boolean {
+    return this.gpuProbed
+      ? this.isLocalGpuAvailable(framework)
+      : isNvidiaDevicePresent(deviceExists);
+  }
+
   getStatus(): DispatcherStatus {
     return {
       running: this.child !== null && !this.child.killed,
@@ -1712,7 +1732,7 @@ export class PythonDispatcher {
       return this.waitForVenvThenRun(options, doRun);
     };
 
-    if (this.profile === "ai" && isRemoteAiConfigured()) {
+    if (this.profile === "ai" && isRemoteAiConfigured() && !LOCAL_ONLY_SCRIPTS.has(scriptName)) {
       return endSpan(this.runWithRemoteOffload(scriptName, args, options, runLocal));
     }
 
@@ -1885,6 +1905,14 @@ export function gpuMayBeAvailable(
   deviceExists?: (path: string) => boolean,
 ): boolean {
   return getAiDispatcher().gpuMayBeAvailable(framework, deviceExists);
+}
+
+/** Local-only counterpart of gpuMayBeAvailable; see PythonDispatcher.localGpuMayBeAvailable. */
+export function localGpuMayBeAvailable(
+  framework: GpuFramework,
+  deviceExists?: (path: string) => boolean,
+): boolean {
+  return getAiDispatcher().localGpuMayBeAvailable(framework, deviceExists);
 }
 
 /**

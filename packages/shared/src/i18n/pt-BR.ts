@@ -1158,6 +1158,10 @@ export const ptBR: TranslationKeys = {
       name: "Interpolar vídeo",
       description: "Aumente a taxa de quadros gerando novos quadros intermediários",
     },
+    "upscale-video": {
+      name: "Ampliar vídeo",
+      description: "Amplie um vídeo em 2x ou 4x com IA, quadro a quadro",
+    },
     "video-color": {
       name: "Cor do Vídeo",
       description: "Ajuste brilho, contraste, saturação e gama",
@@ -4145,6 +4149,15 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Interpolar ({count} arquivos)",
       progressLabel: "Interpolando quadros",
     },
+    "upscale-video": {
+      scale: "Fator de ampliação",
+      hint: "Executa o ampliador de IA em cada quadro e depois reconstrói o vídeo com o áudio original. É lento mesmo com GPU, e os clipes têm limite de duração e de tamanho de saída.",
+      gpuRequired:
+        "Ampliar vídeo exige uma GPU, e este servidor não tem nenhuma disponível. Uma execução na CPU não terminaria em tempo útil.",
+      submit: "Ampliar vídeo",
+      submitBatch: "Ampliar vídeo ({count} arquivos)",
+      progressLabel: "Ampliando quadros",
+    },
     "video-color": {
       brightness: "Brilho",
       contrast: "Contraste",
@@ -7099,6 +7112,12 @@ export const ptBR: TranslationKeys = {
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
       SOURCE_FPS_UNKNOWN:
         "Não foi possível ler a taxa de quadros de origem. Escolha uma taxa alvo em vez de um multiplicador.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "A ampliação de vídeo precisa de uma GPU, e este servidor não tem nenhuma disponível. Use um host com GPU NVIDIA ou amplie quadros avulsos com a ferramenta Ampliar imagem.",
+      UPSCALE_VIDEO_LIMIT:
+        "Este clipe passa do limite de ampliação de vídeo do servidor em duração, número de quadros ou tamanho de saída. Corte o clipe ou escolha 2x, ou peça a um administrador para aumentar o limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Não foi possível ler os quadros do vídeo, então ele não pode ser ampliado. Exporte o clipe novamente e tente novamente.",
       SETTING_DECRYPTION_FAILED: "Não foi possível ler esta configuração. Insira-a novamente.",
       STAGED_DISCARD_FAILED:
         "Não foi possível descartar o arquivo preparado. Atualize a página e tente de novo; se o problema continuar, peça ao administrador do servidor para verificar os registros.",

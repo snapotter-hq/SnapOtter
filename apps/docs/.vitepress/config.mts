@@ -561,6 +561,7 @@ function buildBaseTheme() {
               { text: "Rotate Video", link: "/tools/video/rotate-video" },
               { text: "Change FPS", link: "/tools/video/change-fps" },
               { text: "Interpolate Video", link: "/tools/video/interpolate-video" },
+              { text: "Upscale Video", link: "/tools/video/upscale-video" },
               { text: "Video Color", link: "/tools/video/video-color" },
               { text: "Video Speed", link: "/tools/video/video-speed" },
               { text: "Reverse Video", link: "/tools/video/reverse-video" },

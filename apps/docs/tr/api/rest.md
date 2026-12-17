@@ -296,6 +296,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `rotate-video` | Videoyu Döndür | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS'yi Değiştir | `fps` (1-120) |
 | `interpolate-video` | Video Ara Değerleme | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Videoyu Büyüt | `scale` (2/4) |
 | `video-color` | Video Rengi | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |

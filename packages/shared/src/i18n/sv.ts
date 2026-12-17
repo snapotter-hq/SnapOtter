@@ -1156,6 +1156,10 @@ export const sv: TranslationKeys = {
       name: "Interpolera video",
       description: "Höj bildfrekvensen genom att skapa nya mellanbilder",
     },
+    "upscale-video": {
+      name: "Uppskala video",
+      description: "Förstora en video 2x eller 4x med AI, bildruta för bildruta",
+    },
     "video-color": {
       name: "Videofärg",
       description: "Justera ljusstyrka, kontrast, mättnad och gamma",
@@ -4131,6 +4135,15 @@ export const sv: TranslationKeys = {
       submitBatch: "Interpolera ({count} filer)",
       progressLabel: "Interpolerar bilder",
     },
+    "upscale-video": {
+      scale: "Uppskalningsfaktor",
+      hint: "Kör AI-uppskalaren på varje bildruta och bygger sedan om videon med originalljudet. Det går långsamt även med GPU, och klipp har gränser för längd och utdatastorlek.",
+      gpuRequired:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. En körning på CPU skulle inte bli klar inom rimlig tid.",
+      submit: "Uppskala video",
+      submitBatch: "Uppskala video ({count} filer)",
+      progressLabel: "Uppskalar bildrutor",
+    },
     "video-color": {
       brightness: "Ljusstyrka",
       contrast: "Kontrast",
@@ -7068,6 +7081,12 @@ export const sv: TranslationKeys = {
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
       SOURCE_FPS_UNKNOWN:
         "Källans bildfrekvens kunde inte läsas. Välj en målbildfrekvens i stället för en multiplikator.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. Använd en värd med NVIDIA-GPU, eller uppskala enskilda bildrutor med verktyget Bilduppskalning.",
+      UPSCALE_VIDEO_LIMIT:
+        "Det här klippet överskrider serverns gräns för videouppskalning vad gäller längd, antal bildrutor eller utdatastorlek. Korta ned det eller välj 2x, eller be en administratör höja gränsen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videons bildrutor kunde inte läsas, så den kan inte uppskalas. Exportera klippet igen och försök igen.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
       STAGED_DISCARD_FAILED:
         "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",

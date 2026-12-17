@@ -435,6 +435,13 @@ const validatedEnvSchema = z
     // job deadline still apply on top of it.
     REVERSE_VIDEO_MAX_DURATION_S: z.coerce.number().min(0).default(300),
     MAX_VIDEO_BITRATE_KBPS: z.coerce.number().default(0),
+    // Video Upscale runs the image upscaler once per frame, so it is bounded by
+    // what a GPU can finish: clip length, total frames and output size. Frames
+    // sit on disk as PNGs while the job runs, which the output cap also bounds.
+    // 0 = unlimited for each; MAX_VIDEO_DURATION_S and the job deadline still apply.
+    VIDEO_UPSCALE_MAX_DURATION_S: z.coerce.number().min(0).default(30),
+    VIDEO_UPSCALE_MAX_FRAMES: z.coerce.number().int().min(0).default(900),
+    VIDEO_UPSCALE_MAX_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(8_847_360),
     // Per-pass deadline for Ghostscript PDF tools (grayscale, PDF/A, compress).
     // 0 lifts it, matching LIBREOFFICE_TIMEOUT_S.
     GS_TIMEOUT_S: z.coerce.number().default(120),

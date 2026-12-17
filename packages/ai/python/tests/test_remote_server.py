@@ -105,7 +105,9 @@ def _http_request(url, method="GET", body=None, headers=None):
 
 
 def test_canonical_ai_scripts_matches_dispatcher_allowlist():
-    assert frozenset(remote_server._CANONICAL_AI_SCRIPTS) == dispatcher.AI_ALLOWED_SCRIPTS
+    assert frozenset(remote_server._CANONICAL_AI_SCRIPTS) == (
+        dispatcher.AI_ALLOWED_SCRIPTS - dispatcher.AI_LOCAL_ONLY_SCRIPTS
+    )
 
 
 def test_refuses_non_loopback_bind_without_token():

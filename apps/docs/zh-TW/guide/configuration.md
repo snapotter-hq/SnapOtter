@@ -133,6 +133,9 @@ i18n_hash_version: 2
 | `MAX_AUDIO_DURATION_S` | `0`（無限制） | 同上，針對音訊工具。 |
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（無限制） | 影片工具接受的最高整體位元率，單位為千位元每秒。設為 0 表示無限制。 |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 倒轉影片接受的最長片段，單位為秒。倒轉濾鏡會在寫出影格之前緩衝整個片段，因此較長的上傳佔用的記憶體遠超其檔案大小。更長的片段會收到 `400`，其中包含片段時長與所設定的上限。設為 0 表示不設倒轉專用上限；`MAX_VIDEO_DURATION_S` 與工作期限仍然有效。 |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | 影片放大接受的最長片段，單位為秒。每一幀都要經過 AI 放大器，因此成本隨片段時長增長。更長的片段會收到 `400`，其中包含片段時長與上限。設為 0 表示不設上限；`MAX_VIDEO_DURATION_S` 與工作期限仍然有效。 |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | 影片放大在單一片段中接受的最大影格數，於解碼後計算。工作執行期間，這些影格會以 PNG 檔案的形式存放在磁碟上。設為 0 表示不設上限。 |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | 影片放大輸出的最大影格尺寸，以寬乘高計算（預設值約為 4K）。超出此值的放大倍率會收到 `400`。設為 0 表示不設上限。 |
 | `PREVIEW_TIMEOUT_S` | `300` | 為影片或音訊檔編碼一個瀏覽器內預覽片段的時間上限，單位為秒。文件預覽改用 `LIBREOFFICE_TIMEOUT_S`。設為 0 表示不設上限。 |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | 一次 LibreOffice 轉換（Word、Excel 與 PowerPoint 轉 PDF、文件轉換器以及文件預覽）的時間上限，單位為秒。設為 `0` 表示不設上限。 |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF、PDF/A Convert 與 Compress PDF 轉換 PDF 時一次 Ghostscript 處理的時間上限，單位為秒。設為 `0` 表示不設上限。工作的時間上限同樣適用（Grayscale PDF 與 PDF/A Convert 為 `JOB_TIMEOUT_FAST_S`）。 |

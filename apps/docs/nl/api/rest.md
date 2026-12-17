@@ -296,6 +296,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `rotate-video` | Video roteren | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS wijzigen | `fps` (1-120) |
 | `interpolate-video` | Video interpoleren | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Video opschalen | `scale` (2/4) |
 | `video-color` | Videokleur | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videosnelheid | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Video omkeren | - (standaard max 5 minuten; `REVERSE_VIDEO_MAX_DURATION_S`) |

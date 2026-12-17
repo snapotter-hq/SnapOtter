@@ -1114,6 +1114,10 @@ export const en = {
       name: "Interpolate Video",
       description: "Raise the frame rate by generating new in-between frames",
     },
+    "upscale-video": {
+      name: "Upscale Video",
+      description: "Enlarge a video 2x or 4x with AI, frame by frame",
+    },
     "video-color": {
       name: "Video Color",
       description: "Adjust brightness, contrast, saturation, and gamma",
@@ -4069,6 +4073,15 @@ export const en = {
       submitBatch: "Interpolate ({count} files)",
       progressLabel: "Interpolating frames",
     },
+    "upscale-video": {
+      scale: "Upscale factor",
+      hint: "Runs the AI upscaler on every frame, then rebuilds the video with the original audio. It's slow even on a GPU, and clips are limited in length and output size.",
+      gpuRequired:
+        "Video upscaling needs a GPU, and this server doesn't have one available. A CPU run wouldn't finish in any useful time.",
+      submit: "Upscale video",
+      submitBatch: "Upscale video ({count} files)",
+      progressLabel: "Upscaling frames",
+    },
     "video-color": {
       brightness: "Brightness",
       contrast: "Contrast",
@@ -6974,6 +6987,12 @@ export const en = {
       SELF_LOCKOUT: "This change would lock you out.",
       SOURCE_FPS_UNKNOWN:
         "The source frame rate couldn't be read. Choose a target frame rate instead of a multiplier.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video upscaling needs a GPU, and this server doesn't have one available. Use a host with an NVIDIA GPU, or upscale single frames with the Upscale tool.",
+      UPSCALE_VIDEO_LIMIT:
+        "This clip is over the server's Video Upscale limit for length, frame count, or output size. Trim it or choose 2x, or ask an administrator to raise the limit.",
+      VIDEO_FRAMES_UNREADABLE:
+        "The video's frames couldn't be read, so it can't be upscaled. Re-export the clip and try again.",
       SETTING_DECRYPTION_FAILED: "This setting couldn't be read. Enter it again.",
       STAGED_DISCARD_FAILED:
         "The staged file couldn't be discarded. Refresh the page and try again, and ask your server admin to check the logs if it keeps happening.",

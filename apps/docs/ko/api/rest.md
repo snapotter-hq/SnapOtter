@@ -296,6 +296,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 비디오 회전 | `transform`(cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS 변경 | `fps`(1-120) |
 | `interpolate-video` | 비디오 보간 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 비디오 업스케일 | `scale` (2/4) |
 | `video-color` | 비디오 색상 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
 | `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |

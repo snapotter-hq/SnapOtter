@@ -110,7 +110,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     name: "Upscale & Enhance",
     description: "AI upscaling, face enhancement, and noise removal",
     estimatedSize: "5-6 GB",
-    enablesTools: ["upscale", "enhance-faces", "noise-removal"],
+    enablesTools: ["upscale", "upscale-video", "enhance-faces", "noise-removal"],
     smokeImports: ["torch", "torchvision"],
   },
   "blip-image-captioning": {

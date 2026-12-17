@@ -1022,6 +1022,7 @@ export const PYTHON_SIDECAR_TOOLS = [
   "remove-background",
   "remove-gif-background",
   "upscale",
+  "upscale-video",
   "blur-faces",
   "erase-object",
   "ocr",

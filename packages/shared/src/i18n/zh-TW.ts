@@ -880,6 +880,10 @@ export const zhTW: TranslationKeys = {
       name: "影片補幀",
       description: "透過產生新的中間影格來提高影格率",
     },
+    "upscale-video": {
+      name: "影片放大",
+      description: "用 AI 將影片放大 2 倍或 4 倍，逐幀處理",
+    },
     "video-color": {
       name: "影片色彩",
       description: "調整亮度、對比度、飽和度與伽瑪值",
@@ -3785,6 +3789,15 @@ export const zhTW: TranslationKeys = {
       submitBatch: "補幀（{count} 個檔案）",
       progressLabel: "正在補幀",
     },
+    "upscale-video": {
+      scale: "放大倍數",
+      hint: "對每一幀執行 AI 放大器，再用原始音訊重新合成影片。即使有 GPU 也比較慢，而且對片段長度與輸出尺寸有限制。",
+      gpuRequired:
+        "影片放大需要 GPU，但此伺服器沒有可用的 GPU。使用 CPU 執行無法在合理時間內完成。",
+      submit: "放大影片",
+      submitBatch: "放大影片（{count} 個檔案）",
+      progressLabel: "正在放大幀",
+    },
     "video-color": {
       brightness: "亮度",
       contrast: "對比度",
@@ -6632,6 +6645,11 @@ export const zhTW: TranslationKeys = {
       SELF_DEMOTE: "您無法移除自己的管理員角色。",
       SELF_LOCKOUT: "此變更會讓您無法登入。",
       SOURCE_FPS_UNKNOWN: "無法讀取來源影格率。請改用目標影格率，而不是倍數。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "影片放大需要 GPU，而此伺服器沒有可用的 GPU。請使用配備 NVIDIA GPU 的主機，或用影像放大工具逐格放大。",
+      UPSCALE_VIDEO_LIMIT:
+        "此片段超出了伺服器的影片放大限制（長度、影格數或輸出尺寸）。請縮短片段或選擇 2x，或請管理員調高限制。",
+      VIDEO_FRAMES_UNREADABLE: "無法讀取影片的影格，因此無法放大。請重新匯出該片段後再試一次。",
       SETTING_DECRYPTION_FAILED: "無法讀取此設定。請重新輸入。",
       STAGED_DISCARD_FAILED:
         "無法捨棄暫存的檔案。請重新整理頁面後重試；如果仍然失敗，請伺服器管理員檢查記錄。",

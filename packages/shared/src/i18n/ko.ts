@@ -1105,6 +1105,10 @@ export const ko: TranslationKeys = {
       name: "비디오 보간",
       description: "새 중간 프레임을 생성해 프레임 레이트를 높입니다",
     },
+    "upscale-video": {
+      name: "비디오 업스케일",
+      description: "AI로 비디오를 2배 또는 4배로 확대(프레임 단위)",
+    },
     "video-color": {
       name: "동영상 색상",
       description: "밝기, 대비, 채도, 감마 조정",
@@ -4057,6 +4061,15 @@ export const ko: TranslationKeys = {
       submitBatch: "보간 ({count}개 파일)",
       progressLabel: "프레임 보간 중",
     },
+    "upscale-video": {
+      scale: "업스케일 배율",
+      hint: "모든 프레임에 AI 업스케일러를 실행한 다음 원본 오디오로 비디오를 다시 만듭니다. GPU에서도 느리며, 클립 길이와 출력 크기에 제한이 있습니다.",
+      gpuRequired:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 없습니다. CPU로는 실용적인 시간 안에 끝나지 않습니다.",
+      submit: "비디오 업스케일",
+      submitBatch: "비디오 업스케일 ({count}개 파일)",
+      progressLabel: "프레임 업스케일 중",
+    },
     "video-color": {
       brightness: "밝기",
       contrast: "대비",
@@ -6964,6 +6977,12 @@ export const ko: TranslationKeys = {
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
       SOURCE_FPS_UNKNOWN:
         "원본 프레임 레이트를 읽을 수 없습니다. 배율 대신 목표 프레임 레이트를 선택하세요.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 있는 GPU가 없습니다. NVIDIA GPU가 있는 호스트를 사용하거나, 이미지 업스케일로 프레임을 하나씩 업스케일하세요.",
+      UPSCALE_VIDEO_LIMIT:
+        "이 클립이 서버의 비디오 업스케일 제한(길이, 프레임 수, 출력 크기)을 초과했습니다. 클립을 줄이거나 2x를 선택하거나, 관리자에게 제한을 높여 달라고 요청하세요.",
+      VIDEO_FRAMES_UNREADABLE:
+        "비디오의 프레임을 읽을 수 없어 업스케일할 수 없습니다. 클립을 다시 내보내고 다시 시도하세요.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
       STAGED_DISCARD_FAILED:
         "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",

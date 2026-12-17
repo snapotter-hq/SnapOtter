@@ -156,6 +156,34 @@ def call_with_tile_errors(fn, *args, **kwargs):
         raise err.original from None
 
 
+def build_upsampler(use_gpu):
+    """Load RealESRGAN_x4plus onto the GPU or CPU, with tile errors propagated."""
+    import torch
+    from basicsr.archs.rrdbnet_arch import RRDBNet
+    from realesrgan import RealESRGANer
+
+    # RealESRGAN_x4plus is a 4x model internally
+    ai_model = RRDBNet(
+        num_in_ch=3,
+        num_out_ch=3,
+        num_feat=64,
+        num_block=23,
+        num_grow_ch=32,
+        scale=4,
+    )
+    upsampler = RealESRGANer(
+        scale=4,
+        model_path=REALESRGAN_MODEL_PATH,
+        model=ai_model,
+        tile=default_tile_size(use_gpu),
+        tile_pad=10,
+        half=use_gpu,
+        device=torch.device("cuda" if use_gpu else "cpu"),
+    )
+    upsampler.model = PropagatingModel(upsampler.model)
+    return upsampler
+
+
 def apply_denoise(img, strength):
     """Apply denoising to a PIL image. Uses OpenCV when available, falls back to PIL."""
     if strength <= 0:
@@ -232,8 +260,6 @@ def main():
                 sys.stdout = sys.stderr
 
                 try:
-                    from basicsr.archs.rrdbnet_arch import RRDBNet
-                    from realesrgan import RealESRGANer
                     from gpu import torch_gpu_available
                     import numpy as np
                     import torch
@@ -244,28 +270,7 @@ def main():
                         )
 
                     use_gpu = torch_gpu_available()
-                    device = torch.device("cuda" if use_gpu else "cpu")
-
-                    # RealESRGAN_x4plus is a 4x model internally
-                    ai_model = RRDBNet(
-                        num_in_ch=3,
-                        num_out_ch=3,
-                        num_feat=64,
-                        num_block=23,
-                        num_grow_ch=32,
-                        scale=4,
-                    )
-                    tile_size = default_tile_size(use_gpu)
-                    upsampler = RealESRGANer(
-                        scale=4,
-                        model_path=REALESRGAN_MODEL_PATH,
-                        model=ai_model,
-                        tile=tile_size,
-                        tile_pad=10,
-                        half=use_gpu,
-                        device=device,
-                    )
-                    upsampler.model = PropagatingModel(upsampler.model)
+                    upsampler = build_upsampler(use_gpu)
                     emit_progress(20, "AI model loaded")
 
                     img_array = np.array(img.convert("RGB"))

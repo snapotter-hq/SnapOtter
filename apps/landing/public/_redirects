@@ -179,6 +179,8 @@
 /tools/change-fps /tools/video/change-fps/ 301
 /tools/interpolate-video/ /tools/video/interpolate-video/ 301
 /tools/interpolate-video /tools/video/interpolate-video/ 301
+/tools/upscale-video/ /tools/video/upscale-video/ 301
+/tools/upscale-video /tools/video/upscale-video/ 301
 /tools/video-color/ /tools/video/video-color/ 301
 /tools/video-color /tools/video/video-color/ 301
 /tools/video-speed/ /tools/video/video-speed/ 301

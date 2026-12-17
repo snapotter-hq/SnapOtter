@@ -1161,6 +1161,10 @@ export const tr: TranslationKeys = {
       name: "Video Ara Değerleme",
       description: "Yeni ara kareler üreterek kare hızını yükseltin",
     },
+    "upscale-video": {
+      name: "Videoyu Büyüt",
+      description: "Videoyu yapay zekayla kare kare 2 veya 4 kat büyütün",
+    },
     "video-color": {
       name: "Video Renk",
       description: "Parlaklık, kontrast, doygunluk ve gamma ayarla",
@@ -4148,6 +4152,15 @@ export const tr: TranslationKeys = {
       submitBatch: "Ara değerle ({count} dosya)",
       progressLabel: "Kareler ara değerleniyor",
     },
+    "upscale-video": {
+      scale: "Büyütme oranı",
+      hint: "Yapay zeka büyütücüyü her karede çalıştırır, ardından videoyu özgün sesle yeniden oluşturur. GPU ile bile yavaştır ve klip uzunluğu ile çıktı boyutu sınırlıdır.",
+      gpuRequired:
+        "Video büyütme için GPU gerekir ve bu sunucuda kullanılabilir bir GPU yok. CPU ile çalıştırma makul bir sürede bitmez.",
+      submit: "Videoyu büyüt",
+      submitBatch: "Videoyu büyüt ({count} dosya)",
+      progressLabel: "Kareler büyütülüyor",
+    },
     "video-color": {
       brightness: "Parlaklık",
       contrast: "Kontrast",
@@ -7079,6 +7092,12 @@ export const tr: TranslationKeys = {
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
       SOURCE_FPS_UNKNOWN: "Kaynak kare hızı okunamadı. Çarpan yerine hedef kare hızı seçin.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video büyütme bir GPU gerektirir ve bu sunucuda kullanılabilir GPU yok. NVIDIA GPU'lu bir sunucu kullanın veya tek tek kareleri Görüntü Büyütme aracıyla büyütün.",
+      UPSCALE_VIDEO_LIMIT:
+        "Bu klip, sunucunun Video Büyütme sınırını süre, kare sayısı veya çıktı boyutu bakımından aşıyor. Klibi kısaltın ya da 2x seçin, veya bir yöneticiden sınırı yükseltmesini isteyin.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videonun kareleri okunamadı, bu yüzden büyütülemez. Klibi yeniden dışa aktar ve tekrar dene.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
       STAGED_DISCARD_FAILED:
         "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
