@@ -107,7 +107,7 @@ decide_run_mode() {
   return 0
 }
 
-# --- Remote AI worker (#6352) ---------------------------------------------
+# Remote AI worker (#6352).
 # A GPU box running only packages/ai/python/remote_server.py for a SnapOtter
 # instance elsewhere (AI_REMOTE_URL on that instance). It keeps the volume
 # setup, PUID/PGID and the AI venv bootstrap, and skips Postgres, Redis and the

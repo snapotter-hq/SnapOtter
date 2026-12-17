@@ -169,11 +169,15 @@ describe("embedded-lib.sh AI worker run mode (#6352)", () => {
     // the entrypoint go on to start the server during a docker stop.
     const r = runLib(
       [
-        "child=$(mktemp)",
-        "printf '%s\\n' \"trap 'exit 0' TERM\" 'while :; do sleep 0.1; done' > \"$child\"",
-        "( sleep 0.5; kill -TERM $$ ) &",
-        'ai_worker_preload sh "$child"',
+        "dir=$(mktemp -d)",
+        'mkfifo "$dir/ready"',
+        // The child opens the FIFO only after its trap is set, and the open
+        // blocks until the signaller reads it, so TERM cannot arrive early.
+        "printf '%s\\n' \"trap 'exit 0' TERM\" 'echo ready > \"$1\"' 'while :; do sleep 0.1; done' > \"$dir/child\"",
+        '( read -r _ < "$dir/ready"; kill -TERM $$ ) &',
+        'ai_worker_preload sh "$dir/child" "$dir/ready"',
         'echo "status=$?"',
+        'rm -rf "$dir"',
       ].join("\n"),
       { AI_PRELOAD_BUNDLES: "upscale-enhance" },
     );
