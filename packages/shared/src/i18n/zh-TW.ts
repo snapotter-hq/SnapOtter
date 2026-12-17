@@ -694,6 +694,10 @@ export const zhTW: TranslationKeys = {
       name: "音訊轉文字",
       description: "使用AI轉錄將語音轉換為文字",
     },
+    "stem-separation": {
+      name: "音軌分離",
+      description: "用 AI 將歌曲拆分為人聲、鼓、貝斯和其他音軌",
+    },
     "auto-subtitles": {
       name: "自動字幕",
       description: "從影片音軌產生字幕檔案",
@@ -2620,6 +2624,21 @@ export const zhTW: TranslationKeys = {
       submitBatch: "轉錄 ({count} 個檔案)",
       progressLabel: "正在轉錄音訊",
       noSpeechDetected: "此檔案中未偵測到語音。",
+    },
+    "stem-separation": {
+      modeLabel: "音軌",
+      modeTwoStem: "人聲 + 伴奏",
+      modeFourStem: "人聲、鼓、貝斯 + 其他",
+      modeHint: "兩軌模式會得到一份清唱和一份伴奏。四軌模式會把伴奏進一步拆成鼓、貝斯和其他。",
+      modelLabel: "品質",
+      modelStandard: "標準",
+      modelHigh: "高品質",
+      modelHint:
+        "高品質會執行四個模型，耗時約為標準的四倍。在 CPU 上，一首歌可能需要其長度的數倍。",
+      formatLabel: "音軌格式",
+      submit: "分離音軌",
+      submitBatch: "分離音軌（{count} 個檔案）",
+      progressLabel: "正在分離音軌",
     },
     "auto-subtitles": {
       language: "語言",
@@ -6949,6 +6968,10 @@ export const zhTW: TranslationKeys = {
     transcription: {
       name: "語音轉文字",
       description: "將音訊和影片中的語音轉為文字（字幕）",
+    },
+    "stem-separation": {
+      name: "音軌分離",
+      description: "將音樂拆分為人聲、鼓、貝斯和其他音軌",
     },
   },
   commonUi: {

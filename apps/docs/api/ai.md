@@ -10,7 +10,7 @@ NVIDIA CUDA is auto-detected and used by runtimes that support it. OCR uses CPU 
 
 Intel/AMD iGPU acceleration through VA-API, Quick Sync, or OpenCL is not supported for AI inference today. Mapping `/dev/dri` into a container does not accelerate these Python sidecar tools unless a CUDA-capable NVIDIA GPU is available.
 
-20 Python sidecar AI tools across four modalities (image, audio, video, document), plus 2 tools with optional AI capabilities. All models run locally - no internet required after initial model download.
+21 Python sidecar AI tools across four modalities (image, audio, video, document), plus 2 tools with optional AI capabilities. All models run locally - no internet required after initial model download.
 
 ## Architecture {#architecture}
 
@@ -41,6 +41,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -67,6 +68,7 @@ Most AI tools require one or more feature bundles before they can run. The admin
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB free) | scratch repair and restoration pipeline | restore-photo |
 | `ocr` | ~208-234 MiB download / ~409-488 MiB installed | 4 GiB configured effective memory (`fast` runs on 2 GB) | Optional RapidOCR 3.9.1, ONNX Runtime 1.20.1, and pinned PP-OCR models | ocr, ocr-pdf (`balanced` and `best` only) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB free) | faster-whisper speech-to-text models | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB free) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Tools with cross-bundle dependencies:
 
@@ -85,14 +87,15 @@ Bundle archives and the accurate OCR runtime download from huggingface.co. Where
 
 Settings, AI Features has an **Install All** button that queues every bundle the host can run. It skips anything already installed, skips bundles reported incompatible with the host, and retries a failed bundle once before moving on. For a normal instance that button is the whole answer, and nothing below is needed.
 
-Budget the disk first. Together the bundles are roughly 22-27 GB installed, and they land in `/data/ai` on the data volume rather than in the image, so they survive `docker compose down` and container recreation. You install them once per host, not once per upgrade.
+Budget the disk first. Together the bundles are roughly 24-30 GB installed, and they land in `/data/ai` on the data volume rather than in the image, so they survive `docker compose down` and container recreation. You install them once per host, not once per upgrade.
 
-For unattended provisioning where nobody is going to click anything, POST each bundle to the install endpoint with an admin API key. The server queues them, so send all nine without waiting:
+For unattended provisioning where nobody is going to click anything, POST each bundle to the install endpoint with an admin API key. The server queues them, so send all ten without waiting:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

@@ -40,7 +40,14 @@ DEFAULT_PORT = 13590
 DEFAULT_MAX_REQUEST_BYTES = 512 * 1024 * 1024
 MAX_HEADER_BYTES = 1024 * 1024
 
-_AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
+# Scripts that only ever run on the host that owns the request: they write more
+# than one output file, which the remote wire cannot carry. Their bundles are
+# not advertised, so the main server never counts them as installed remotely.
+LOCAL_ONLY_SCRIPTS = frozenset({"stem_separation"})
+
+_AI_BUNDLE_IDS = frozenset(
+    bundle for script, bundle in dispatcher.TOOL_BUNDLE_MAP.items() if script not in LOCAL_ONLY_SCRIPTS
+)
 _EXEC_LOCK = threading.Lock()
 
 # Literal allowlists ensure neither script names nor staged file extensions carry

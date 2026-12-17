@@ -37,6 +37,7 @@ const SAVE_MODE_ROUTES = [
   "remove-gif-background",
   "restore-photo",
   "sign-pdf",
+  "stem-separation",
   "transcribe-audio",
   "transparency-fixer",
   "upscale",

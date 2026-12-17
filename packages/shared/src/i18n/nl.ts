@@ -948,6 +948,10 @@ export const nl: TranslationKeys = {
       name: "Audio transcriberen",
       description: "Spraak naar tekst omzetten met AI-aangedreven transcriptie",
     },
+    "stem-separation": {
+      name: "Stems scheiden",
+      description: "Splits een nummer met AI in zang, drums, bas en overige stems",
+    },
     "auto-subtitles": {
       name: "Automatische ondertiteling",
       description: "Ondertitelingsbestanden genereren uit video-audiotracks",
@@ -2977,6 +2981,22 @@ export const nl: TranslationKeys = {
       submitBatch: "Transcriberen ({count} bestanden)",
       progressLabel: "Audio transcriberen",
       noSpeechDetected: "Geen spraak gedetecteerd in dit bestand.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Zang + begeleiding",
+      modeFourStem: "Zang, drums, bas + overig",
+      modeHint:
+        "Met twee stems krijg je een a capella en een instrumentale versie. Met vier stems wordt de begeleiding ook gesplitst in drums, bas en overig.",
+      modelLabel: "Kwaliteit",
+      modelStandard: "Standaard",
+      modelHigh: "Hoge kwaliteit",
+      modelHint:
+        "Hoge kwaliteit draait vier modellen en duurt ongeveer vier keer zo lang. Op een CPU kan een nummer meerdere keren zijn eigen lengte duren.",
+      formatLabel: "Stemformaat",
+      submit: "Stems scheiden",
+      submitBatch: "Stems scheiden ({count} bestanden)",
+      progressLabel: "Stems worden gescheiden",
     },
     "auto-subtitles": {
       language: "Taal",
@@ -7473,6 +7493,10 @@ export const nl: TranslationKeys = {
     transcription: {
       name: "Transcriptie",
       description: "Spraak naar tekst voor audio en video (ondertitels)",
+    },
+    "stem-separation": {
+      name: "Stems scheiden",
+      description: "Splits muziek in zang, drums, bas en overige stems",
     },
   },
   commonUi: {

@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 9b4d350e72d8
+i18n_output_hash: 2fc3775d95d3
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA 會自動偵測，並由支援它的執行環境使用。OCR 在所�
 
 目前不支援透過 VA-API、Quick Sync 或 OpenCL 加速 Intel/AMD iGPU 的 AI 推論。除非有支援 CUDA 的 NVIDIA GPU，否則將 `/dev/dri` 對映進容器並不會加速這些 Python sidecar 工具。
 
-20 個 Python sidecar AI 工具，涵蓋四種模態（影像、音訊、影片、文件），另有 2 個具備選用 AI 功能的工具。所有模型都在本機執行，初次下載模型後即不需要網際網路。
+21 個 Python sidecar AI 工具，涵蓋四種模態（影像、音訊、影片、文件），另有 2 個具備選用 AI 功能的工具。所有模型都在本機執行，初次下載模型後即不需要網際網路。
 
 ## 架構 {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 | `photo-restoration` | 4-5 GB | 4 GB RAM（約 3 GB 可用） | 刮痕修復與修復流程 | restore-photo |
 | `ocr` | ~208-234 MiB 下載 / ~409-488 MiB 安裝 | 4 GiB 已設定的有效記憶體（`fast` 可在 2 GB 上執行） | 選配 RapidOCR 3.9.1、ONNX Runtime 1.20.1 和固定 PP-OCR 模型 | ocr、ocr-pdf（僅限 `balanced` 和 `best`） |
 | `transcription` | 800-900 MB | 4 GB RAM（約 2 GB 可用） | faster-whisper 語音轉文字模型 | transcribe-audio、auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM（約 3 GB 可用） | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 具有跨套件包相依性的工具：
 
@@ -89,15 +91,16 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 
 **設定 → AI 功能**頁面有一個 **全部安裝** 按鈕，會把所有主機可執行的套件包排入佇列。它會略過已安裝的項目、略過回報與主機不相容的套件包，並在繼續之前將失敗的套件包重試一次。對一般執行個體來說，這個按鈕就能解決一切，以下內容都不需要。
 
-請先規劃磁碟空間。所有套件包合計安裝後約為 20-25 GB，而且會存放在資料磁碟區的 `/data/ai`，而不是映像檔中，因此能在 `docker compose down` 與容器重建後保留下來。每台主機只需安裝一次，而不是每次升級都安裝一次。
+請先規劃磁碟空間。所有套件包合計安裝後約為 24-30 GB，而且會存放在資料磁碟區的 `/data/ai`，而不是映像檔中，因此能在 `docker compose down` 與容器重建後保留下來。每台主機只需安裝一次，而不是每次升級都安裝一次。
 
-若需要在無人看管的情況下佈建，沒有人會去點任何按鈕，請使用管理員 API 金鑰將每個套件包 POST 到安裝端點。伺服器會將它們排入佇列，因此可以一次送出全部九個，不必等待：
+若需要在無人看管的情況下佈建，沒有人會去點任何按鈕，請使用管理員 API 金鑰將每個套件包 POST 到安裝端點。伺服器會將它們排入佇列，因此可以一次送出全部十個，不必等待：
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

@@ -720,6 +720,10 @@ export const hi: TranslationKeys = {
       name: "ऑडियो ट्रांसक्राइब करें",
       description: "AI-संचालित ट्रांसक्रिप्शन से भाषण को टेक्स्ट में बदलें",
     },
+    "stem-separation": {
+      name: "स्टेम अलग करना",
+      description: "AI से किसी गाने को वोकल, ड्रम, बास और अन्य स्टेम में बाँटें",
+    },
     "auto-subtitles": {
       name: "स्वचालित उपशीर्षक",
       description: "वीडियो ऑडियो ट्रैक से उपशीर्षक फ़ाइलें बनाएं",
@@ -2698,6 +2702,22 @@ export const hi: TranslationKeys = {
       submitBatch: "ट्रांसक्राइब करें ({count} फ़ाइलें)",
       progressLabel: "ऑडियो ट्रांसक्राइब हो रहा है",
       noSpeechDetected: "इस फ़ाइल में कोई बोली गई आवाज़ नहीं मिली।",
+    },
+    "stem-separation": {
+      modeLabel: "स्टेम",
+      modeTwoStem: "वोकल + संगत",
+      modeFourStem: "वोकल, ड्रम, बास + अन्य",
+      modeHint:
+        "दो स्टेम से आपको अकापेला और इंस्ट्रुमेंटल मिलता है। चार स्टेम में संगत को ड्रम, बास और अन्य में भी बाँटा जाता है।",
+      modelLabel: "गुणवत्ता",
+      modelStandard: "मानक",
+      modelHigh: "उच्च गुणवत्ता",
+      modelHint:
+        "उच्च गुणवत्ता में चार मॉडल चलते हैं और लगभग चार गुना समय लगता है। CPU पर एक गाने में उसकी अवधि से कई गुना समय लग सकता है।",
+      formatLabel: "स्टेम फ़ॉर्मैट",
+      submit: "स्टेम अलग करें",
+      submitBatch: "स्टेम अलग करें ({count} फ़ाइलें)",
+      progressLabel: "स्टेम अलग किए जा रहे हैं",
     },
     "auto-subtitles": {
       language: "भाषा",
@@ -7103,6 +7123,10 @@ export const hi: TranslationKeys = {
     transcription: {
       name: "ट्रांसक्रिप्शन",
       description: "ऑडियो और वीडियो के लिए स्पीच से टेक्स्ट (सबटाइटल)",
+    },
+    "stem-separation": {
+      name: "स्टेम अलग करना",
+      description: "संगीत को वोकल, ड्रम, बास और अन्य स्टेम में बाँटें",
     },
   },
   commonUi: {

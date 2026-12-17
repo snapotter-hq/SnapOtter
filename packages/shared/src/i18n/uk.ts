@@ -946,6 +946,10 @@ export const uk: TranslationKeys = {
       name: "Транскрипцiя аудiо",
       description: "Перетворення мовлення на текст за допомогою ШI",
     },
+    "stem-separation": {
+      name: "Розділення на стеми",
+      description: "Розділіть пісню на вокал, ударні, бас та інші стеми за допомогою ШІ",
+    },
     "auto-subtitles": {
       name: "Автоматичнi субтитри",
       description: "Генерацiя файлiв субтитрiв з аудiодорiжок вiдео",
@@ -2994,6 +2998,22 @@ export const uk: TranslationKeys = {
       submitBatch: "Транскрибувати ({count} файлiв)",
       progressLabel: "Транскрипцiя аудiо",
       noSpeechDetected: "Мовлення в цьому файлі не виявлено.",
+    },
+    "stem-separation": {
+      modeLabel: "Стеми",
+      modeTwoStem: "Вокал + акомпанемент",
+      modeFourStem: "Вокал, ударні, бас + решта",
+      modeHint:
+        "Два стеми дають акапелу та інструментал. Чотири стеми додатково ділять акомпанемент на ударні, бас і решту.",
+      modelLabel: "Якість",
+      modelStandard: "Стандартна",
+      modelHigh: "Висока якість",
+      modelHint:
+        "Висока якість запускає чотири моделі й триває приблизно вчетверо довше. На процесорі обробка пісні може тривати в кілька разів довше, ніж сама пісня.",
+      formatLabel: "Формат стемів",
+      submit: "Розділити на стеми",
+      submitBatch: "Розділити на стеми (файлів: {count})",
+      progressLabel: "Розділення на стеми",
     },
     "auto-subtitles": {
       language: "Мова",
@@ -7493,6 +7513,10 @@ export const uk: TranslationKeys = {
     transcription: {
       name: "Транскрипція",
       description: "Мовлення в текст для аудіо та відео (субтитри)",
+    },
+    "stem-separation": {
+      name: "Розділення на стеми",
+      description: "Розділіть музику на вокал, ударні, бас та інші стеми",
     },
   },
   commonUi: {

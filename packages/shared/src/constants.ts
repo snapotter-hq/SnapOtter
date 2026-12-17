@@ -1041,6 +1041,7 @@ export const PYTHON_SIDECAR_TOOLS = [
   "background-replace",
   "blur-background",
   "alt-text",
+  "stem-separation",
 ] as const;
 
 /**

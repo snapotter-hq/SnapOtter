@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 1a90c8bc8040
+i18n_output_hash: 4e66fcf360f8
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA terdeteksi secara otomatis dan digunakan oleh runtime yang mendukung
 
 Akselerasi iGPU Intel/AMD melalui VA-API, Quick Sync, atau OpenCL saat ini tidak didukung untuk inferensi AI. Memetakan `/dev/dri` ke dalam sebuah kontainer tidak mempercepat alat sidecar Python ini kecuali tersedia GPU NVIDIA yang mendukung CUDA.
 
-20 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
+21 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
 
 ## Arsitektur {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Sebagian besar alat AI memerlukan satu atau lebih paket fitur sebelum dapat dija
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB bebas) | pipeline perbaikan goresan dan restorasi | restore-photo |
 | `ocr` | ~208-234 MiB unduhan / ~409-488 MiB terpasang | 4 GiB memori efektif yang dikonfigurasi (`fast` berjalan pada 2 GB) | Opsional RapidOCR 3.9.1, ONNX Runtime 1.20.1, dan model PP-OCR yang disematkan | ocr, ocr-pdf (hanya `balanced` dan `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB bebas) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Alat dengan dependensi lintas bundel:
 
@@ -89,14 +91,15 @@ Arsip bundel dan runtime OCR yang akurat diunduh dari huggingface.co. Jika host 
 
 Di Settings, AI Features terdapat tombol **Install All** yang mengantrekan setiap bundel yang dapat dijalankan host. Tombol ini melewati apa pun yang sudah terpasang, melewati bundel yang dilaporkan tidak kompatibel dengan host, dan mencoba ulang sekali bundel yang gagal sebelum melanjutkan. Untuk instance biasa, tombol itu sudah menjadi jawaban lengkap, dan tidak ada yang perlu dilakukan dari bagian berikutnya.
 
-Perhitungkan disk terlebih dahulu. Secara keseluruhan, bundel-bundel ini berukuran sekitar 20-25 GB setelah terpasang, dan disimpan di `/data/ai` pada volume data, bukan di dalam image, sehingga tetap ada setelah `docker compose down` dan pembuatan ulang kontainer. Anda memasangnya sekali per host, bukan sekali per upgrade.
+Perhitungkan disk terlebih dahulu. Secara keseluruhan, bundel-bundel ini berukuran sekitar 24-30 GB setelah terpasang, dan disimpan di `/data/ai` pada volume data, bukan di dalam image, sehingga tetap ada setelah `docker compose down` dan pembuatan ulang kontainer. Anda memasangnya sekali per host, bukan sekali per upgrade.
 
-Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kesembilan bundel tanpa menunggu:
+Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kesepuluh bundel tanpa menunggu:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

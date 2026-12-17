@@ -15676,6 +15676,102 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/audio/stem-separation:
+    post:
+      operationId: stemSeparation
+      tags:
+        - Audio
+      summary: Stems trennen
+      description: |
+        Teilt einen Song mit Demucs in Stems auf. Der Zwei-Stem-Modus liefert Gesang und Begleitung, der Vier-Stem-Modus Schlagzeug, Bass, Sonstiges und Gesang. Jeder Stem ist eine eigene Datei im zurückgegebenen ZIP. Erfordert das installierte `stem-separation`-Feature-Bundle.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Audiodatei zur Trennung
+                settings:
+                  type: string
+                  description: |
+                    JSON-Zeichenkette mit Optionen:
+                    - `mode` (Zeichenkette, Standard "two-stem") - Eines von: two-stem, four-stem
+                    - `model` (Zeichenkette, Standard "htdemucs") - Eines von: htdemucs, htdemucs_ft (vier Modelle, langsamer, höhere Qualität)
+                    - `outputFormat` (Zeichenkette, Standard "mp3") - Eines von: mp3, wav, flac
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Vom Client vergebene Job-ID für die SSE-Fortschrittsverfolgung
+            example:
+              file: song.mp3
+              settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Zur asynchronen Verarbeitung angenommen. Den Fortschritt über SSE unter /api/v1/jobs/{jobId}/progress verfolgen.
+          headers:
+            Location:
+              description: Status-URL des Jobs (gleicher Wert wie statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Ungültige Eingabe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentifizierung erforderlich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Feature nicht installiert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Verarbeitung fehlgeschlagen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/audio/transcribe-audio:
     post:
       operationId: transcribeAudio
@@ -36940,6 +37036,14 @@ x-i18n:
       sourceHash: 5c799135421c
       provenance: machine
       outputHash: 91a7e99273fe
+    paths./api/v1/tools/audio/stem-separation.post.summary:
+      sourceHash: d6e9d5f9e90f
+      provenance: machine
+      outputHash: 442315adb9c0
+    paths./api/v1/tools/audio/stem-separation.post.description:
+      sourceHash: e4fc65387e45
+      provenance: machine
+      outputHash: f24554522a3c
     paths./api/v1/tools/audio/transcribe-audio.post.summary:
       sourceHash: a723c84c3ab0
       provenance: machine
@@ -44324,6 +44428,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5a0c23671c40
+      provenance: machine
+      outputHash: 7e9b0d62895b
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 24ce3a837c7a
+      provenance: machine
+      outputHash: a49a399b1a81
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 9cb13ec6950f
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 33dcda7625cc
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: ba2a8c017b7e
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 5933f12cbf78
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: aebd3f1702dc
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 230dd4bf5182
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 6ae58fc99dfc
     ptr:/paths/~1api~1v1~1tools~1audio~1transcribe-audio/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 33ec1048fd7f
       provenance: machine

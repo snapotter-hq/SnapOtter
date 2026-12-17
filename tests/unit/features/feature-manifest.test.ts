@@ -45,8 +45,8 @@ describe("Feature manifest structure", () => {
     expect(manifest.basePackages).toBeInstanceOf(Array);
   });
 
-  it("all 9 bundles are defined", () => {
-    expect(Object.keys(bundles)).toHaveLength(9);
+  it("all 10 bundles are defined", () => {
+    expect(Object.keys(bundles)).toHaveLength(10);
     expect(bundles["background-removal"]).toBeDefined();
     expect(bundles["face-detection"]).toBeDefined();
     expect(bundles["object-eraser-colorize"]).toBeDefined();
@@ -56,6 +56,7 @@ describe("Feature manifest structure", () => {
     expect(bundles["photo-restoration"]).toBeDefined();
     expect(bundles.ocr).toBeDefined();
     expect(bundles.transcription).toBeDefined();
+    expect(bundles["stem-separation"]).toBeDefined();
   });
 
   it("every bundle has required fields", () => {
@@ -580,8 +581,42 @@ describe("Manifest v2 archive fields", () => {
     const pending = Object.entries<Record<string, unknown>>(bundles).filter(
       ([, bundle]) => bundle.pendingPublication,
     );
-    expect(pending.map(([id]) => id)).toEqual(["blip-image-captioning"]);
-    expect(pending[0][1].archives).toEqual({});
+    expect(pending.map(([id]) => id)).toEqual(["blip-image-captioning", "stem-separation"]);
+    for (const [, bundle] of pending) expect(bundle.archives).toEqual({});
+  });
+
+  describe("stem-separation licence and egress guards (#1088)", () => {
+    const stem = bundles["stem-separation"];
+    const allPackages = [
+      ...stem.packages.common,
+      ...stem.packages.amd64,
+      ...stem.packages.arm64,
+      ...stem.postInstall,
+    ].join(" ");
+
+    it("never installs diffq (CC BY-NC) or lameenc (LGPL), and uses no quantized model", () => {
+      expect(allPackages).not.toMatch(/diffq|lameenc/i);
+      const ids = stem.models.map((m: { id: string }) => m.id).join(" ");
+      expect(ids).not.toMatch(/_q\b|mdx/);
+    });
+
+    it("pins the maintained adefossez fork release and skips its dependency resolution", () => {
+      expect(stem.packages.common).toContain("demucs==4.1.0");
+      // Without --no-deps pip pulls lameenc and sphn, which the sidecar never imports.
+      expect(stem.pipFlags["demucs==4.1.0"]).toBe("--no-deps");
+    });
+
+    it("bakes both weight sets into the bundle from the adefossez Hugging Face repos", () => {
+      const byId = Object.fromEntries(
+        stem.models.map((m: { id: string; args: string[] }) => [m.id, m.args]),
+      );
+      expect(byId["demucs-htdemucs"]).toEqual(["adefossez/HTDemucs", "demucs-htdemucs"]);
+      expect(byId["demucs-htdemucs-ft"]).toEqual(["adefossez/HTDemucs-ft", "demucs-htdemucs-ft"]);
+    });
+
+    it("enables only the stem-separation tool", () => {
+      expect(stem.enablesTools).toEqual(["stem-separation"]);
+    });
   });
 
   it("each legacy v2 archive entry has file, sha256, compressedSize, extractedSize", () => {

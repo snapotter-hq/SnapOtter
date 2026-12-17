@@ -276,7 +276,7 @@ Running at the small end of these tiers (a Pi, an old laptop, a 2 GB VPS)? [Low-
 | Tier | Use Case | CPU | RAM | GPU | Storage |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Non-AI tools (image, files, light PDF) plus built-in Fast OCR and face detection; single user; small batches | 2 cores | 2 GB | None | ~7 GB |
-| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~27 GB |
+| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~30 GB |
 | Full | Everything at speed incl. GPU AI; large batches; many users | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortable) | ~35 GB |
 
 **Architecture: 64-bit only** (`linux/amd64` or `linux/arm64`). SnapOtter runs natively on Intel/AMD servers, Apple Silicon Macs, and 64-bit ARM boards including the **Raspberry Pi 4 and 5** (4-8 GB). It does **not** run on 32-bit ARM (`armv7`/`armhf`; no image is built for it), nor on 512 MB-class boards such as the Pi Zero, which are below the memory floor (see below).
@@ -343,9 +343,10 @@ Optional AI pack storage and CPU memory floors (SnapOtter checks available memor
 | Background removal | 4-5 GB | 4 GB host RAM (~2.5 GB free) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB host RAM (~2.5 GB free) |
 | AI alt text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
+| Stem separation (`stem-separation`) | 2-3 GB | 4 GB host RAM (~4 GB free) |
 | Photo restoration | 4-5 GB | 4 GB host RAM (~3 GB free) |
 | High-Quality Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB host RAM (~6 GB free) |
-| **All bundles** | **~27 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
+| **All bundles** | **~30 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
 
 Fast OCR is built into the image through Tesseract, adds about 25 MiB, and does not require the optional OCR pack or its 4 GiB memory requirement. Fast supports `auto`, `en`, `de`, `es`, `fr`, `zh`, and `ja`, but not Korean (`ko`) or Arabic (`ar`). Both use `balanced` or `best` and therefore require the accurate pack. The accurate pack is available in the official Linux amd64 and arm64 containers and runs ONNX Runtime on CPU. NVIDIA hosts use that same CPU OCR runtime, so OCR does not depend on the CUDA version or GPU architecture. The accurate runtime requires at least 4 GiB of effective memory: the configured container cgroup limit, otherwise host memory. SnapOtter rejects systems below that signed compatibility minimum before downloading the pack. Accurate-pack installation is also rejected on bare-metal/prebuilt archives whose libc and Python ABI cannot be guaranteed. On those unsupported hosts, Korean and Arabic OCR return an explicit incompatibility error and never silently fall back to Fast. An explicit Fast request for Korean returns `FEATURE_INCOMPATIBLE` with the `fast-korean-unsupported` reason before the job is queued.
 

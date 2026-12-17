@@ -935,6 +935,10 @@ export const es: TranslationKeys = {
       name: "Transcribir audio",
       description: "Convierte voz a texto con transcripción impulsada por IA",
     },
+    "stem-separation": {
+      name: "Separación de stems",
+      description: "Divide una canción en voz, batería, bajo y otros stems con IA",
+    },
     "auto-subtitles": {
       name: "Subtítulos automáticos",
       description: "Genera archivos de subtítulos a partir de pistas de audio de video",
@@ -2956,6 +2960,22 @@ export const es: TranslationKeys = {
       submitBatch: "Transcribir ({count} archivos)",
       progressLabel: "Transcribiendo audio",
       noSpeechDetected: "No se detectó voz en este archivo.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Voz + acompañamiento",
+      modeFourStem: "Voz, batería, bajo + otros",
+      modeHint:
+        "Con dos stems obtienes un a cappella y un instrumental. Con cuatro stems, el acompañamiento también se divide en batería, bajo y otros.",
+      modelLabel: "Calidad",
+      modelStandard: "Estándar",
+      modelHigh: "Alta calidad",
+      modelHint:
+        "La alta calidad ejecuta cuatro modelos y tarda unas cuatro veces más. En una CPU, una canción puede tardar varias veces su duración.",
+      formatLabel: "Formato de los stems",
+      submit: "Separar stems",
+      submitBatch: "Separar stems ({count} archivos)",
+      progressLabel: "Separando stems",
     },
     "auto-subtitles": {
       language: "Idioma",
@@ -7466,6 +7486,10 @@ export const es: TranslationKeys = {
     transcription: {
       name: "Transcripción",
       description: "Voz a texto para audio y video (subtítulos)",
+    },
+    "stem-separation": {
+      name: "Separación de stems",
+      description: "Divide la música en voz, batería, bajo y otros stems",
     },
   },
   commonUi: {

@@ -918,6 +918,10 @@ export const ko: TranslationKeys = {
       name: "오디오 전사",
       description: "AI 기반 전사로 음성을 텍스트로 변환",
     },
+    "stem-separation": {
+      name: "스템 분리",
+      description: "AI로 곡을 보컬, 드럼, 베이스, 기타 스템으로 나눕니다",
+    },
     "auto-subtitles": {
       name: "자동 자막",
       description: "비디오 오디오 트랙에서 자막 파일 생성",
@@ -2883,6 +2887,22 @@ export const ko: TranslationKeys = {
       submitBatch: "전사 ({count}개 파일)",
       progressLabel: "오디오 전사 중",
       noSpeechDetected: "이 파일에서 음성이 감지되지 않았습니다.",
+    },
+    "stem-separation": {
+      modeLabel: "스템",
+      modeTwoStem: "보컬 + 반주",
+      modeFourStem: "보컬, 드럼, 베이스 + 기타",
+      modeHint:
+        "2스템은 아카펠라와 인스트루멘탈을 만들어 줍니다. 4스템은 반주를 드럼, 베이스, 기타로 한 번 더 나눕니다.",
+      modelLabel: "품질",
+      modelStandard: "표준",
+      modelHigh: "고품질",
+      modelHint:
+        "고품질은 모델 네 개를 실행하므로 약 네 배 더 오래 걸립니다. CPU에서는 곡 길이의 몇 배가 걸릴 수 있습니다.",
+      formatLabel: "스템 형식",
+      submit: "스템 분리",
+      submitBatch: "스템 분리 ({count}개 파일)",
+      progressLabel: "스템을 분리하는 중",
     },
     "auto-subtitles": {
       language: "언어",
@@ -7316,6 +7336,10 @@ export const ko: TranslationKeys = {
     transcription: {
       name: "음성 인식",
       description: "오디오와 동영상의 음성을 텍스트로 변환합니다(자막)",
+    },
+    "stem-separation": {
+      name: "스템 분리",
+      description: "음악을 보컬, 드럼, 베이스, 기타 스템으로 나눕니다",
     },
   },
   commonUi: {

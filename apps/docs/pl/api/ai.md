@@ -1,8 +1,8 @@
 ---
 description: "Dokumentacja silnika AI ze wszystkimi lokalnymi narzędziami ML. Usuwanie tła, powiększanie, OCR, wykrywanie twarzy, renowacja zdjęć i więcej."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 18ae60a88f5f
+i18n_output_hash: c21cc87b462b
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA jest automatycznie wykrywany i używany przez środowiska wykonawcze
 
 Przyspieszenie iGPU Intel/AMD za pośrednictwem VA-API, Quick Sync lub OpenCL nie jest obecnie obsługiwane dla wnioskowania AI. Mapowanie `/dev/dri` do kontenera nie przyspiesza tych narzędzi procesu pomocniczego Pythona, chyba że dostępny jest GPU NVIDIA obsługujący CUDA.
 
-20 narzędzi AI procesu pomocniczego Pythona w czterech modalnościach (obraz, dźwięk, wideo, dokument), plus 2 narzędzia z opcjonalnymi funkcjami AI. Wszystkie modele działają lokalnie - po początkowym pobraniu modeli internet nie jest wymagany.
+21 narzędzi AI procesu pomocniczego Pythona w czterech modalnościach (obraz, dźwięk, wideo, dokument), plus 2 narzędzia z opcjonalnymi funkcjami AI. Wszystkie modele działają lokalnie - po początkowym pobraniu modeli internet nie jest wymagany.
 
 ## Architektura {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Większość narzędzi AI wymaga jednego lub więcej pakietów funkcji, zanim b�
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB wolne) | naprawa rys i potok renowacji | restore-photo |
 | `ocr` | ~208-234 MiB pobierane / ~409-488 MiB po instalacji | 4 GiB skonfigurowanej efektywnej pamięci (`fast` działa na 2 GB) | Opcjonalne modele RapidOCR 3.9.1, ONNX Runtime 1.20.1 i przypięte modele PP-OCR | ocr, ocr-pdf (tylko `balanced` i `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB wolne) | modele mowy na tekst faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB wolne) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Narzędzia z zależnościami międzypakietowymi:
 
@@ -89,14 +91,15 @@ Archiwa pakietów i dokładne środowisko wykonawcze OCR są pobierane z hugging
 
 W Ustawieniach, w sekcji Funkcje AI, znajduje się przycisk **Zainstaluj wszystkie**, który kolejkuje każdy pakiet, jaki host może uruchomić. Pomija wszystko, co jest już zainstalowane, pomija pakiety zgłoszone jako niezgodne z hostem i ponawia raz nieudaną instalację pakietu, zanim przejdzie dalej. W typowej instancji ten przycisk wystarcza i nic z poniższych kroków nie jest potrzebne.
 
-Najpierw zaplanuj miejsce na dysku. Razem pakiety zajmują po instalacji około 20-25 GB i trafiają do `/data/ai` na woluminie danych, a nie do obrazu, więc przetrwają `docker compose down` i odtworzenie kontenera. Instalujesz je raz na host, a nie raz na aktualizację.
+Najpierw zaplanuj miejsce na dysku. Razem pakiety zajmują po instalacji około 24-30 GB i trafiają do `/data/ai` na woluminie danych, a nie do obrazu, więc przetrwają `docker compose down` i odtworzenie kontenera. Instalujesz je raz na host, a nie raz na aktualizację.
 
-Do bezobsługowego wdrożenia, w którym nikt nie będzie nic klikał, wyślij każdy pakiet do punktu końcowego instalacji z kluczem API administratora. Serwer kolejkuje je, więc wyślij wszystkie dziewięć bez czekania:
+Do bezobsługowego wdrożenia, w którym nikt nie będzie nic klikał, wyślij każdy pakiet do punktu końcowego instalacji z kluczem API administratora. Serwer kolejkuje je, więc wyślij wszystkie dziesięć bez czekania:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

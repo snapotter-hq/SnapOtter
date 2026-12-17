@@ -919,6 +919,10 @@ export const en = {
       name: "Transcribe Audio",
       description: "Convert speech to text with AI-powered transcription",
     },
+    "stem-separation": {
+      name: "Stem Separation",
+      description: "Split a song into vocals, drums, bass and other stems with AI",
+    },
     "auto-subtitles": {
       name: "Auto Subtitles",
       description: "Generate subtitle files from video audio tracks",
@@ -2874,6 +2878,22 @@ export const en = {
       submitBatch: "Transcribe ({count} files)",
       progressLabel: "Transcribing audio",
       noSpeechDetected: "No speech was detected in this file.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Vocals + accompaniment",
+      modeFourStem: "Vocals, drums, bass + other",
+      modeHint:
+        "Two stems give you an acapella and an instrumental. Four stems also split the backing track into drums, bass, and other.",
+      modelLabel: "Quality",
+      modelStandard: "Standard",
+      modelHigh: "High quality",
+      modelHint:
+        "High quality runs four models and takes about four times as long. On a CPU, a song can take several times its length.",
+      formatLabel: "Stem Format",
+      submit: "Separate Stems",
+      submitBatch: "Separate Stems ({count} files)",
+      progressLabel: "Separating stems",
     },
     "auto-subtitles": {
       language: "Language",
@@ -7324,6 +7344,10 @@ export const en = {
     transcription: {
       name: "Transcription",
       description: "Speech to text for audio and video (subtitles)",
+    },
+    "stem-separation": {
+      name: "Stem Separation",
+      description: "Split music into vocals, drums, bass and other stems",
     },
   },
   commonUi: {

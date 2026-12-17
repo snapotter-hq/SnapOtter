@@ -160,6 +160,18 @@ export {
   selectOcrRuntimeTarget,
 } from "./runtime-state.js";
 export { seamCarve } from "./seam-carving.js";
+export {
+  type SeparatedStem,
+  STEM_CHANNELS,
+  STEM_MODELS,
+  STEM_MODES,
+  STEM_SAMPLE_RATE,
+  type StemMode,
+  type StemModel,
+  type StemSeparationOptions,
+  type StemSeparationResult,
+  separateStems,
+} from "./stem-separation.js";
 export type {
   RunTesseractOptions,
   TesseractLanguage,

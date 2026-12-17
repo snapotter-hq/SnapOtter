@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: 0cfd71abd7b2
+i18n_source_hash: 5242552da36d
 i18n_provenance: human
-i18n_output_hash: 92f12b215c4b
+i18n_output_hash: 2d42d1bba07f
 i18n_hash_version: 2
 ---
 
@@ -280,7 +280,7 @@ Các con số này đến từ các bài đo trên nhiều hệ thống, từ m�
 | Cấp | Trường hợp sử dụng | CPU | RAM | GPU | Lưu trữ |
 |------|----------|-----|-----|-----|---------|
 | Tối thiểu | Công cụ không dùng AI (ảnh, tệp, PDF nhẹ) cùng Fast OCR và nhận diện khuôn mặt tích hợp sẵn; một người dùng; lô nhỏ | 2 nhân | 2 GB | Không | ~7 GB |
-| Khuyến nghị | Cả năm nhóm, gồm video, PDF và các gói AI tiêu chuẩn trên CPU; xử lý theo lô; vài người dùng | 4 nhân | 4 GB (8 GB cho inpainting HQ) | Không | ~27 GB |
+| Khuyến nghị | Cả năm nhóm, gồm video, PDF và các gói AI tiêu chuẩn trên CPU; xử lý theo lô; vài người dùng | 4 nhân | 4 GB (8 GB cho inpainting HQ) | Không | ~30 GB |
 | Đầy đủ | Mọi thứ ở tốc độ cao, gồm AI trên GPU; lô lớn; nhiều người dùng | 6-8 nhân | 8 GB | NVIDIA 8 GB+ VRAM (12 GB là thoải mái) | ~35 GB |
 
 **Kiến trúc: chỉ 64-bit** (`linux/amd64` hoặc `linux/arm64`). SnapOtter chạy native trên máy chủ Intel/AMD, máy Mac Apple Silicon và các bo mạch ARM 64-bit, gồm cả **Raspberry Pi 4 và 5** (4-8 GB). Nó **không** chạy trên ARM 32-bit (`armv7`/`armhf`), vì không có image nào được build cho kiến trúc đó, cũng không chạy trên các bo mạch cỡ 512 MB như Pi Zero, vốn thấp hơn ngưỡng bộ nhớ (xem bên dưới).
@@ -348,8 +348,9 @@ Dung lượng lưu trữ gói AI tùy chọn và ngưỡng bộ nhớ CPU (SnapO
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB RAM máy chủ (~2.5 GB trống) |
 | Khôi phục ảnh | 4-5 GB | 4 GB RAM máy chủ (~3 GB trống) |
 | AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
+| Stem separation (`stem-separation`) | 2-3 GB | 4 GB host RAM (~4 GB free) |
 | Inpainting chất lượng cao (`inpaint-hq`) | 5-7 GB | 8 GB RAM máy chủ (~6 GB trống) |
-| **Tất cả các gói** | **~27 GB sau khi cài** | **4 GB (8 GB với `inpaint-hq`)** |
+| **Tất cả các gói** | **~30 GB sau khi cài** | **4 GB (8 GB với `inpaint-hq`)** |
 
 Fast OCR được tích hợp sẵn trong image thông qua Tesseract, thêm khoảng 25 MiB và không yêu cầu gói OCR tùy chọn hay yêu cầu bộ nhớ 4 GiB của nó. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`) hay tiếng Ả Rập (`ar`). Cả hai dùng `balanced` hoặc `best` nên yêu cầu gói chính xác. Gói chính xác có trong các container Linux amd64 và arm64 chính thức và chạy ONNX Runtime trên CPU. Máy chủ NVIDIA dùng cùng runtime OCR trên CPU đó, nên OCR không phụ thuộc vào phiên bản CUDA hay kiến trúc GPU. Runtime chính xác yêu cầu tối thiểu 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của container được cấu hình, nếu không thì là bộ nhớ máy chủ. SnapOtter từ chối các hệ thống dưới mức tối thiểu tương thích đã ký đó trước khi tải gói. Việc cài gói chính xác cũng bị từ chối trên các bản lưu trữ bare-metal/dựng sẵn mà libc và Python ABI không thể được đảm bảo. Trên các máy chủ không được hỗ trợ này, OCR tiếng Hàn và tiếng Ả Rập trả về lỗi không tương thích rõ ràng và không bao giờ âm thầm quay về Fast. Một yêu cầu Fast tường minh cho tiếng Hàn trả về `FEATURE_INCOMPATIBLE` với lý do `fast-korean-unsupported` trước khi tác vụ được đưa vào hàng đợi.
 

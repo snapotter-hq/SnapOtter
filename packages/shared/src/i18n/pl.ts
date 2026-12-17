@@ -941,6 +941,10 @@ export const pl: TranslationKeys = {
       name: "Transkrypcja audio",
       description: "Zamień mowę na tekst za pomocą transkrypcji opartej na AI",
     },
+    "stem-separation": {
+      name: "Rozdzielanie stemów",
+      description: "Podziel utwór na wokal, perkusję, bas i pozostałe stemy za pomocą AI",
+    },
     "auto-subtitles": {
       name: "Automatyczne napisy",
       description: "Generuj pliki napisów ze ścieżek dźwiękowych wideo",
@@ -2987,6 +2991,22 @@ export const pl: TranslationKeys = {
       submitBatch: "Transkrybuj ({count} plików)",
       progressLabel: "Transkrypcja audio",
       noSpeechDetected: "Nie wykryto mowy w tym pliku.",
+    },
+    "stem-separation": {
+      modeLabel: "Stemy",
+      modeTwoStem: "Wokal + podkład",
+      modeFourStem: "Wokal, perkusja, bas + reszta",
+      modeHint:
+        "Dwa stemy dają a cappella i wersję instrumentalną. Cztery stemy dodatkowo dzielą podkład na perkusję, bas i resztę.",
+      modelLabel: "Jakość",
+      modelStandard: "Standardowa",
+      modelHigh: "Wysoka jakość",
+      modelHint:
+        "Wysoka jakość uruchamia cztery modele i trwa około czterokrotnie dłużej. Na procesorze CPU utwór może zająć kilkukrotnie więcej czasu, niż trwa.",
+      formatLabel: "Format stemów",
+      submit: "Rozdziel stemy",
+      submitBatch: "Rozdziel stemy (pliki: {count})",
+      progressLabel: "Rozdzielanie stemów",
     },
     "auto-subtitles": {
       language: "Język",
@@ -7504,6 +7524,10 @@ export const pl: TranslationKeys = {
     transcription: {
       name: "Transkrypcja",
       description: "Mowa na tekst dla audio i wideo (napisy)",
+    },
+    "stem-separation": {
+      name: "Rozdzielanie stemów",
+      description: "Podziel muzykę na wokal, perkusję, bas i pozostałe stemy",
     },
   },
   commonUi: {

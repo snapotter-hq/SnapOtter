@@ -74,6 +74,7 @@ ALLOWED_SCRIPTS = {
     "red_eye_removal",
     "remove_bg",
     "restore",
+    "stem_separation",
     "transcribe",
     "upscale",
 }
@@ -135,6 +136,7 @@ TOOL_BUNDLE_MAP = {
     "noise_removal": "upscale-enhance",
     "restore": "photo-restoration",
     "transcribe": "transcription",
+    "stem_separation": "stem-separation",
 }
 
 

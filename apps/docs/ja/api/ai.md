@@ -1,8 +1,8 @@
 ---
 description: "すべてのローカル ML ツールを網羅した AI エンジンリファレンス。背景除去、アップスケーリング、OCR、顔検出、写真復元など。"
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 45ecf0c5faa6
+i18n_output_hash: a75e5da23543
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA は自動検出され、それをサポートするランタイム�
 
 VA-API、Quick Sync、OpenCL を介した Intel/AMD の iGPU アクセラレーションは、現時点では AI 推論に対応していません。`/dev/dri` をコンテナにマッピングしても、CUDA 対応の NVIDIA GPU が利用できない限り、これらの Python サイドカーツールは高速化されません。
 
-4 つのモダリティ（画像、音声、動画、ドキュメント）にわたる 20 個の Python サイドカー AI ツールに加え、AI 機能をオプションで備えた 2 個のツールがあります。すべてのモデルはローカルで動作します。初回のモデルダウンロード後はインターネットは不要です。
+4 つのモダリティ（画像、音声、動画、ドキュメント）にわたる 21 個の Python サイドカー AI ツールに加え、AI 機能をオプションで備えた 2 個のツールがあります。すべてのモデルはローカルで動作します。初回のモデルダウンロード後はインターネットは不要です。
 
 ## アーキテクチャ {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 | `photo-restoration` | 4-5 GB | 4 GB RAM（空き約 3 GB） | 傷の修復と復元パイプライン | restore-photo |
 | `ocr` | ~208-234 MiB ダウンロード / ~409-488 MiB インストール済み | 4 GiB の構成済み有効メモリ（`fast` は 2 GB で動作） | オプションの RapidOCR 3.9.1、ONNX Runtime 1.20.1、および固定された PP-OCR モデル | ocr、ocr-pdf (`balanced` および `best` のみ) |
 | `transcription` | 800-900 MB | 4 GB RAM（空き約 2 GB） | faster-whisper 音声認識モデル | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM（空き約 3 GB） | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 複数バンドルにまたがる依存関係を持つツール:
 
@@ -89,15 +91,16 @@ Docker イメージには、アプリケーションと共通ランタイムが�
 
 設定 → AI 機能には **すべてインストール** ボタンがあり、そのホストで実行できるすべてのバンドルをキューに追加します。インストール済みのものはスキップし、ホストと互換性がないと報告されたバンドルもスキップし、失敗したバンドルは一度だけ再試行してから次へ進みます。通常のインスタンスではこのボタンだけで完了し、以下の手順は必要ありません。
 
-まずディスク容量を見積もってください。バンドルをすべて合わせるとインストール後はおよそ 20〜25 GB になり、イメージ内ではなくデータボリュームの `/data/ai` に配置されるため、`docker compose down` やコンテナの再作成後も残ります。インストールはホストごとに一度だけ行えばよく、アップグレードのたびにやり直す必要はありません。
+まずディスク容量を見積もってください。バンドルをすべて合わせるとインストール後はおよそ 24〜30 GB になり、イメージ内ではなくデータボリュームの `/data/ai` に配置されるため、`docker compose down` やコンテナの再作成後も残ります。インストールはホストごとに一度だけ行えばよく、アップグレードのたびにやり直す必要はありません。
 
-誰も操作しない無人プロビジョニングでは、管理者 API キーを使って各バンドルをインストール エンドポイントに POST します。サーバー側でキューに入るため、9 つすべてを待たずに送信できます:
+誰も操作しない無人プロビジョニングでは、管理者 API キーを使って各バンドルをインストール エンドポイントに POST します。サーバー側でキューに入るため、10 個すべてを待たずに送信できます:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

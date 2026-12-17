@@ -1296,6 +1296,7 @@ const AI_GATED_TOOLS = new Set([
   "blur-background",
   "background-replace",
   "auto-subtitles",
+  "stem-separation",
   "transcribe-audio",
   "ocr",
   "ocr-pdf",

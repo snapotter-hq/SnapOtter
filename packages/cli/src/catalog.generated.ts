@@ -900,6 +900,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "fast",
   },
   {
+    id: "stem-separation",
+    name: "Stem Separation",
+    section: "audio",
+    modality: "audio",
+    executionHint: "long",
+  },
+  {
     id: "merge-pdf",
     name: "Merge PDFs",
     section: "pdf",

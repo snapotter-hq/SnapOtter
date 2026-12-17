@@ -30,6 +30,7 @@ import {
   getRemoteOcrRuntime,
   isLoopbackHost,
   isRemoteAiConfigured,
+  LOCAL_ONLY_AI_SCRIPTS,
   normalizeRemoteAiUrl,
   RemoteAiBundleMissingError,
   type RemoteAiCapabilities,
@@ -1712,7 +1713,11 @@ export class PythonDispatcher {
       return this.waitForVenvThenRun(options, doRun);
     };
 
-    if (this.profile === "ai" && isRemoteAiConfigured()) {
+    if (
+      this.profile === "ai" &&
+      isRemoteAiConfigured() &&
+      !LOCAL_ONLY_AI_SCRIPTS.has(scriptName.replace(/\.py$/, ""))
+    ) {
       return endSpan(this.runWithRemoteOffload(scriptName, args, options, runLocal));
     }
 

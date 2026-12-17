@@ -950,6 +950,10 @@ export const de: TranslationKeys = {
       name: "Audio transkribieren",
       description: "Sprache mit KI-gestützter Transkription in Text umwandeln",
     },
+    "stem-separation": {
+      name: "Stem-Trennung",
+      description: "Einen Song mit KI in Gesang, Schlagzeug, Bass und weitere Stems aufteilen",
+    },
     "auto-subtitles": {
       name: "Automatische Untertitel",
       description: "Untertiteldateien aus Video-Audiospuren generieren",
@@ -2985,6 +2989,22 @@ export const de: TranslationKeys = {
       submitBatch: "Transkribieren ({count} Dateien)",
       progressLabel: "Audio wird transkribiert",
       noSpeechDetected: "In dieser Datei wurde keine Sprache erkannt.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Gesang + Begleitung",
+      modeFourStem: "Gesang, Schlagzeug, Bass + Sonstiges",
+      modeHint:
+        "Bei zwei Stems erhalten Sie ein A-cappella und ein Instrumental. Vier Stems teilen die Begleitung zusätzlich in Schlagzeug, Bass und Sonstiges.",
+      modelLabel: "Qualität",
+      modelStandard: "Standard",
+      modelHigh: "Hohe Qualität",
+      modelHint:
+        "Hohe Qualität nutzt vier Modelle und dauert etwa viermal so lange. Auf einer CPU kann ein Song ein Vielfaches seiner Länge brauchen.",
+      formatLabel: "Stem-Format",
+      submit: "Stems trennen",
+      submitBatch: "Stems trennen ({count} Dateien)",
+      progressLabel: "Stems werden getrennt",
     },
     "auto-subtitles": {
       language: "Sprache",
@@ -7522,6 +7542,10 @@ export const de: TranslationKeys = {
     transcription: {
       name: "Transkription",
       description: "Sprache zu Text für Audio und Video (Untertitel)",
+    },
+    "stem-separation": {
+      name: "Stem-Trennung",
+      description: "Musik in Gesang, Schlagzeug, Bass und weitere Stems aufteilen",
     },
   },
   commonUi: {

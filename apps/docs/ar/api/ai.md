@@ -1,8 +1,8 @@
 ---
 description: "مرجع محرك الذكاء الاصطناعي مع جميع أدوات التعلم الآلي المحلية. إزالة الخلفية، وتحسين الدقة، وقراءة النصوص (OCR)، واكتشاف الوجوه، وترميم الصور، والمزيد."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 60b3868e650a
+i18n_output_hash: d5832d614b12
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 تسريع وحدة معالجة الرسومات المدمجة من Intel/AMD عبر VA-API أو Quick Sync أو OpenCL غير مدعوم لاستدلال الذكاء الاصطناعي حاليًا. تعيين `/dev/dri` داخل حاوية لا يسرّع أدوات Python الجانبية هذه ما لم تتوفر وحدة معالجة رسومات NVIDIA قادرة على تشغيل CUDA.
 
-20 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
+21 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
 
 ## البنية المعمارية {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Node.js Tool Route
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB متاحة) | مسار إصلاح الخدوش والترميم | restore-photo |
 | `ocr` | ~208-234 MiB تنزيل / ~409-488 MiB مثبتة | 4 GiB ذاكرة فعلية مهيأة (`fast` يعمل على 2 GB) | اختياري RapidOCR 3.9.1، ONNX Runtime 1.20.1، ونماذج PP-OCR المثبتة | ocr وocr-pdf (`balanced` و`best` فقط) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB متاحة) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 أدوات ذات تبعيات عبر عدة حزم:
 
@@ -89,14 +91,15 @@ Node.js Tool Route
 
 تضم صفحة الإعدادات، ميزات الذكاء الاصطناعي زر **تثبيت الكل** الذي يضع في قائمة الانتظار كل حزمة يستطيع المضيف تشغيلها. يتخطى كل ما هو مثبّت بالفعل، ويتخطى الحزم التي يُبلَّغ عن عدم توافقها مع المضيف، ويعيد محاولة الحزمة الفاشلة مرة واحدة قبل المتابعة. في نسخة عادية، هذا الزر هو الحل الكامل، ولا حاجة إلى أي مما يلي.
 
-خصّص مساحة القرص أولًا. تبلغ الحزم مجتمعةً نحو 20-25 غيغابايت مثبَّتة، وتحطّ في `/data/ai` على وحدة البيانات لا داخل الصورة، لذا تصمد أمام `docker compose down` وإعادة إنشاء الحاوية. تُثبَّت مرة واحدة لكل مضيف، لا مرة لكل ترقية.
+خصّص مساحة القرص أولًا. تبلغ الحزم مجتمعةً نحو 24-30 غيغابايت مثبَّتة، وتحطّ في `/data/ai` على وحدة البيانات لا داخل الصورة، لذا تصمد أمام `docker compose down` وإعادة إنشاء الحاوية. تُثبَّت مرة واحدة لكل مضيف، لا مرة لكل ترقية.
 
-للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم التسع دون انتظار:
+للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم العشر دون انتظار:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

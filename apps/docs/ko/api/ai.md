@@ -1,8 +1,8 @@
 ---
 description: "모든 로컬 ML 도구를 다루는 AI 엔진 레퍼런스. 배경 제거, 업스케일링, OCR, 얼굴 감지, 사진 복원 등."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: f5e6a904f8dd
+i18n_output_hash: 2403a388f5bf
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA 는 이를 지원하는 런타임에서 자동 감지되고 사용�
 
 VA-API, Quick Sync, OpenCL을 통한 Intel/AMD iGPU 가속은 현재 AI 추론에 지원되지 않는다. CUDA를 지원하는 NVIDIA GPU가 없는 한, 컨테이너에 `/dev/dri`를 매핑해도 이러한 Python 사이드카 도구는 가속되지 않는다.
 
-네 가지 모달리티(이미지, 오디오, 비디오, 문서)에 걸쳐 20개의 Python 사이드카 AI 도구가 있으며, 여기에 선택적 AI 기능을 갖춘 2개의 도구가 추가된다. 모든 모델은 로컬에서 실행되며, 최초 모델 다운로드 이후에는 인터넷이 필요하지 않다.
+네 가지 모달리티(이미지, 오디오, 비디오, 문서)에 걸쳐 21개의 Python 사이드카 AI 도구가 있으며, 여기에 선택적 AI 기능을 갖춘 2개의 도구가 추가된다. 모든 모델은 로컬에서 실행되며, 최초 모델 다운로드 이후에는 인터넷이 필요하지 않다.
 
 ## 아키텍처 {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 | `photo-restoration` | 4-5 GB | 4 GB RAM (여유 메모리 ~3 GB) | 스크래치 복구 및 복원 파이프라인 | restore-photo |
 | `ocr` | ~208-234 MiB 다운로드 / ~409-488 MiB 설치됨 | 구성된 유효 메모리 4 GiB (`fast`는 2 GB에서 실행) | 옵션 RapidOCR 3.9.1, ONNX Runtime 1.20.1 및 고정형 PP-OCR 모델 | ocr, ocr-pdf(`balanced` 및 `best`에만 해당) |
 | `transcription` | 800-900 MB | 4 GB RAM (여유 메모리 ~2 GB) | faster-whisper 음성-텍스트 변환 모델 | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (여유 메모리 ~4 GB) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 교차 번들 의존성을 갖는 도구:
 
@@ -89,15 +91,16 @@ Docker 이미지는 애플리케이션과 공통 런타임을 함께 제공한�
 
 **설정 → AI 기능**에는 호스트가 실행할 수 있는 모든 번들을 대기열에 추가하는 **모두 설치** 버튼이 있습니다. 이미 설치된 번들은 건너뛰고, 호스트와 호환되지 않는다고 보고된 번들도 건너뛰며, 실패한 번들은 다음으로 넘어가기 전에 한 번 재시도합니다. 일반적인 인스턴스에서는 이 버튼 하나로 충분하며, 아래 내용은 필요하지 않습니다.
 
-디스크 공간을 먼저 확보하세요. 번들을 모두 합치면 설치 후 대략 20-25 GB이며, 이미지가 아닌 데이터 볼륨의 `/data/ai`에 저장되므로 `docker compose down`과 컨테이너 재생성 후에도 유지됩니다. 업그레이드할 때마다가 아니라 호스트당 한 번만 설치하면 됩니다.
+디스크 공간을 먼저 확보하세요. 번들을 모두 합치면 설치 후 대략 24-30 GB이며, 이미지가 아닌 데이터 볼륨의 `/data/ai`에 저장되므로 `docker compose down`과 컨테이너 재생성 후에도 유지됩니다. 업그레이드할 때마다가 아니라 호스트당 한 번만 설치하면 됩니다.
 
-아무도 클릭하지 않는 무인 프로비저닝 환경이라면 관리자 API 키와 함께 각 번들을 설치 엔드포인트로 POST하세요. 서버가 대기열에 추가하므로 아홉 개를 기다리지 않고 모두 보내면 됩니다:
+아무도 클릭하지 않는 무인 프로비저닝 환경이라면 관리자 API 키와 함께 각 번들을 설치 엔드포인트로 POST하세요. 서버가 대기열에 추가하므로 열 개를 기다리지 않고 모두 보내면 됩니다:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

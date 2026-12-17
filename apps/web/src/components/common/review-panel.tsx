@@ -97,6 +97,7 @@ const MULTI_OUTPUT_TOOLS = new Set([
   "video-to-frames",
   "split-audio",
   "split-csv",
+  "stem-separation",
 ]);
 
 /**

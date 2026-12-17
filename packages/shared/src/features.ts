@@ -145,6 +145,14 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     enablesTools: ["transcribe-audio", "auto-subtitles"],
     smokeImports: ["faster_whisper", "ctranslate2"],
   },
+  "stem-separation": {
+    id: "stem-separation",
+    name: "Stem Separation",
+    description: "Split music into vocals, drums, bass and other stems",
+    estimatedSize: "2-3 GB",
+    enablesTools: ["stem-separation"],
+    smokeImports: ["torch", "demucs"],
+  },
 };
 
 /**

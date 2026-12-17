@@ -167,6 +167,13 @@ export function resolveRemoteAiConfig(
   };
 }
 
+/**
+ * Scripts that always run on the local sidecar. The remote wire carries one
+ * output file per run, and stem separation writes several, so offloading it
+ * would marshal the options JSON as the output path.
+ */
+export const LOCAL_ONLY_AI_SCRIPTS: ReadonlySet<string> = new Set(["stem_separation"]);
+
 export function isRemoteAiConfigured(rawEnv: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(rawEnv.AI_REMOTE_URL?.trim());
 }

@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: 0cfd71abd7b2
+i18n_source_hash: 5242552da36d
 i18n_provenance: human
-i18n_output_hash: bc5f3aa56af3
+i18n_output_hash: 2ed603e41c56
 i18n_hash_version: 2
 ---
 
@@ -280,7 +280,7 @@ Menjalankan di ujung bawah tier ini (Pi, laptop lama, VPS 2 GB)? [Pengaturan Sum
 | Tier | Kasus Penggunaan | CPU | RAM | GPU | Penyimpanan |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Alat non-AI (gambar, file, PDF ringan) ditambah Fast OCR bawaan dan deteksi wajah; satu pengguna; batch kecil | 2 core | 2 GB | Tidak ada | ~7 GB |
-| Direkomendasikan | Kelima modalitas termasuk video, PDF, dan bundel AI standar di CPU; batch; beberapa pengguna | 4 core | 4 GB (8 GB untuk inpainting HQ) | Tidak ada | ~27 GB |
+| Direkomendasikan | Kelima modalitas termasuk video, PDF, dan bundel AI standar di CPU; batch; beberapa pengguna | 4 core | 4 GB (8 GB untuk inpainting HQ) | Tidak ada | ~30 GB |
 | Penuh | Semuanya dengan cepat termasuk AI GPU; batch besar; banyak pengguna | 6-8 core | 8 GB | NVIDIA VRAM 8 GB+ (12 GB nyaman) | ~35 GB |
 
 **Arsitektur: hanya 64-bit** (`linux/amd64` atau `linux/arm64`). SnapOtter berjalan secara native di server Intel/AMD, Mac Apple Silicon, dan board ARM 64-bit termasuk **Raspberry Pi 4 dan 5** (4-8 GB). SnapOtter **tidak** berjalan di ARM 32-bit (`armv7`/`armhf`), karena tidak ada image yang dibuat untuknya, dan juga tidak di board kelas 512 MB seperti Pi Zero, yang berada di bawah batas memori (lihat di bawah).
@@ -348,8 +348,9 @@ Penyimpanan paket AI opsional dan batas bawah memori CPU (SnapOtter memeriksa me
 | Upscale + Peningkatan wajah + Penghilangan noise | 5-6 GB | RAM host 4 GB (~2,5 GB bebas) |
 | Restorasi foto | 4-5 GB | RAM host 4 GB (~3 GB bebas) |
 | AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
+| Stem separation (`stem-separation`) | 2-3 GB | 4 GB host RAM (~4 GB free) |
 | Inpainting Kualitas Tinggi (`inpaint-hq`) | 5-7 GB | RAM host 8 GB (~6 GB bebas) |
-| **Semua bundel** | **~27 GB terpasang** | **4 GB (8 GB dengan `inpaint-hq`)** |
+| **Semua bundel** | **~30 GB terpasang** | **4 GB (8 GB dengan `inpaint-hq`)** |
 
 Fast OCR sudah tertanam di image melalui Tesseract, menambah sekitar 25 MiB, dan tidak memerlukan paket OCR opsional maupun kebutuhan memori 4 GiB-nya. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`) atau Arab (`ar`). Keduanya menggunakan `balanced` atau `best` sehingga memerlukan paket akurat. Paket akurat tersedia di kontainer Linux amd64 dan arm64 resmi dan menjalankan ONNX Runtime di CPU. Host NVIDIA menggunakan runtime OCR CPU yang sama, sehingga OCR tidak bergantung pada versi CUDA atau arsitektur GPU. Runtime akurat membutuhkan memori efektif minimal 4 GiB: batas cgroup kontainer yang dikonfigurasi, atau jika tidak ada, memori host. SnapOtter menolak sistem di bawah minimum kompatibilitas bertanda tangan tersebut sebelum mengunduh paket. Instalasi paket akurat juga ditolak pada arsip bare-metal/prebuilt yang libc dan ABI Python-nya tidak dapat dijamin. Pada host yang tidak didukung itu, OCR Korea dan Arab mengembalikan error inkompatibilitas yang eksplisit dan tidak pernah diam-diam beralih ke Fast. Permintaan Fast eksplisit untuk bahasa Korea mengembalikan `FEATURE_INCOMPATIBLE` dengan alasan `fast-korean-unsupported` sebelum job diantrekan.
 

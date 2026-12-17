@@ -105,7 +105,14 @@ def _http_request(url, method="GET", body=None, headers=None):
 
 
 def test_canonical_ai_scripts_matches_dispatcher_allowlist():
-    assert frozenset(remote_server._CANONICAL_AI_SCRIPTS) == dispatcher.AI_ALLOWED_SCRIPTS
+    assert (
+        frozenset(remote_server._CANONICAL_AI_SCRIPTS)
+        == dispatcher.AI_ALLOWED_SCRIPTS - remote_server.LOCAL_ONLY_SCRIPTS
+    )
+
+
+def test_local_only_scripts_bundles_are_not_advertised_remotely():
+    assert "stem-separation" not in remote_server._AI_BUNDLE_IDS
 
 
 def test_refuses_non_loopback_bind_without_token():

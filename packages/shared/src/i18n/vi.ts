@@ -945,6 +945,10 @@ export const vi: TranslationKeys = {
       name: "Phiên âm thanh",
       description: "Chuyển đổi giọng nói thành văn bản với phiên âm bằng AI",
     },
+    "stem-separation": {
+      name: "Tách stem",
+      description: "Tách một bài hát thành giọng hát, trống, bass và các stem khác bằng AI",
+    },
     "auto-subtitles": {
       name: "Phụ đề tự động",
       description: "Tạo tệp phụ đề từ bản âm thanh video",
@@ -2949,6 +2953,22 @@ export const vi: TranslationKeys = {
       submitBatch: "Phiên âm ({count} tệp)",
       progressLabel: "Đang phiên âm",
       noSpeechDetected: "Không phát hiện giọng nói trong tệp này.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem",
+      modeTwoStem: "Giọng hát + phần đệm",
+      modeFourStem: "Giọng hát, trống, bass + khác",
+      modeHint:
+        "Hai stem cho bạn bản acapella và bản instrumental. Bốn stem còn tách phần đệm thành trống, bass và khác.",
+      modelLabel: "Chất lượng",
+      modelStandard: "Tiêu chuẩn",
+      modelHigh: "Chất lượng cao",
+      modelHint:
+        "Chất lượng cao chạy bốn mô hình và mất khoảng gấp bốn lần thời gian. Trên CPU, một bài hát có thể mất gấp nhiều lần độ dài của nó.",
+      formatLabel: "Định dạng stem",
+      submit: "Tách stem",
+      submitBatch: "Tách stem ({count} tệp)",
+      progressLabel: "Đang tách stem",
     },
     "auto-subtitles": {
       language: "Ngôn ngữ",
@@ -7387,6 +7407,10 @@ export const vi: TranslationKeys = {
     transcription: {
       name: "Phiên âm",
       description: "Chuyển giọng nói thành văn bản cho âm thanh và video (phụ đề)",
+    },
+    "stem-separation": {
+      name: "Tách stem",
+      description: "Tách nhạc thành giọng hát, trống, bass và các stem khác",
     },
   },
   commonUi: {
