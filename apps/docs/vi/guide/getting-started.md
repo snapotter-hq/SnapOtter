@@ -144,7 +144,7 @@ pnpm dev
 
 | Phương thức | Số lượng | Công cụ ví dụ |
 |----------|-------|---------------|
-| **Ảnh** | 121 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, Chú thích ảnh |
+| **Ảnh** | 122 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, Chú thích ảnh |
 | **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Âm thanh** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF và tài liệu** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |

@@ -144,7 +144,7 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 121 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları, Açıklama Ekle |
+| **Görsel** | 122 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları, Açıklama Ekle |
 | **Video** | 64 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
 | **Ses** | 58 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
 | **PDF ve belgeler** | 41 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Döndür, Koru, Onar |

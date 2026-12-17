@@ -150,7 +150,7 @@ pnpm dev
 
 | Modalidad | Cantidad | Herramientas de ejemplo |
 |----------|-------|---------------|
-| **Imagen** | 121 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
+| **Imagen** | 122 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
 | **Vídeo** | 64 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
 | **Audio** | 58 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
 | **PDF y documentos** | 41 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |

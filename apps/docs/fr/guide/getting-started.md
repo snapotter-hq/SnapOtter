@@ -150,7 +150,7 @@ pnpm dev
 
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
-| **Image** | 121 | Extraire les photos, Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format, Annoter une image |
+| **Image** | 122 | Extraire les photos, Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format, Annoter une image |
 | **Vidéo** | 64 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 58 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF et documents** | 41 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Pivoter, Protéger, Réparer |
