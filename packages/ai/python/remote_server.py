@@ -27,6 +27,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -35,6 +36,7 @@ import dispatcher  # noqa: E402
 import gpu  # noqa: E402
 import remote_ocr  # noqa: E402
 import session_cache  # noqa: E402
+import worker_log  # noqa: E402
 
 BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
 DEFAULT_PORT = 13590
@@ -247,11 +249,7 @@ def _probe_host_memory() -> dict[str, int | None]:
 
 
 def _warn(message: str) -> None:
-    print(
-        json.dumps({"warning": f"[remote_server] {message}"}),
-        file=sys.stderr,
-        flush=True,
-    )
+    worker_log.write(json.dumps({"warning": f"[remote_server] {message}"}) + "\n")
 
 
 def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
@@ -399,6 +397,14 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         super().server_close()
         self.ocr_worker.close()
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        # The base class traceback goes to sys.stderr, which is a running
+        # tool's capture pipe while one is held. Keep it on the worker log.
+        worker_log.write(
+            f"Exception occurred during processing of request from {client_address}\n"
+            + traceback.format_exc()
+        )
+
 
 def _socket_readable(sock: socket.socket, timeout_s: float = 0.0) -> bool:
     # select() refuses any descriptor numbered 1024 or above, which a worker
@@ -448,7 +454,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Suppress default per-request stderr access log spam (including headers/paths);
-        # structured errors and warnings go through stderr JSON lines instead.
+        # structured errors and warnings go through the worker's private log instead.
         return
 
     @property
@@ -1110,7 +1116,7 @@ def main(argv: list[str] | None = None) -> int:
     # Validating the OCR runtime hashes its models once; do it before a client asks.
     threading.Thread(target=server.ocr_worker.capability, name="ocr-warmup", daemon=True).start()
 
-    print(
+    worker_log.write(
         json.dumps(
             {
                 "ready": True,
@@ -1119,9 +1125,8 @@ def main(argv: list[str] | None = None) -> int:
                 "gpu": gpu_avail,
                 "gpuFrameworks": gpu_frameworks,
             }
-        ),
-        file=sys.stderr,
-        flush=True,
+        )
+        + "\n"
     )
 
     def _handle_stop(_signum: int, _frame: Any) -> None:

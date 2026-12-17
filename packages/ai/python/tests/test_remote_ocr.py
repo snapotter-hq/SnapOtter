@@ -11,6 +11,7 @@ import errno
 import fcntl
 import hashlib
 import http.client
+import io
 import json
 import os
 import resource
@@ -30,6 +31,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import gpu  # noqa: E402
 import remote_ocr  # noqa: E402
 import remote_server  # noqa: E402
+import worker_log  # noqa: E402
 
 TARGET = "linux-amd64-cpu-py312"
 GENERATION = "gen-a"
@@ -262,6 +264,13 @@ def _running_server(runtime, monkeypatch):
 def server(runtime, monkeypatch):
     with _running_server(runtime, monkeypatch) as instance:
         yield instance
+
+
+@pytest.fixture
+def worker_log_output(monkeypatch):
+    stream = io.StringIO()
+    monkeypatch.setattr(worker_log, "_log_stream", stream)
+    return stream
 
 
 def _png(width=4, height=4):
@@ -948,7 +957,7 @@ def test_holds_the_generation_lock_while_the_child_lives(server, active):
         os.close(fd)
 
 
-def test_does_not_start_in_a_generation_being_collected(server, active, capsys):
+def test_does_not_start_in_a_generation_being_collected(server, active, worker_log_output):
     path = _lock_path(active)
     path.parent.mkdir(parents=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o660)
@@ -959,7 +968,7 @@ def test_does_not_start_in_a_generation_being_collected(server, active, capsys):
     finally:
         os.close(fd)
     _ok(_ocr_image(server))
-    assert "Accurate OCR request refused (invalid-runtime)" in capsys.readouterr().err
+    assert "Accurate OCR request refused (invalid-runtime)" in worker_log_output.getvalue()
 
 
 @pytest.mark.parametrize(
@@ -974,7 +983,7 @@ def test_a_frame_header_json_cannot_parse_is_a_400(server, active, raw):
 
 
 def test_an_unforeseen_failure_is_a_500_and_not_a_dropped_connection(
-    server, active, monkeypatch, capsys
+    server, active, monkeypatch, worker_log_output
 ):
     def full_disk(_self, _dest_path, _size):
         raise OSError(errno.ENOSPC, "No space left on device")
@@ -984,7 +993,7 @@ def test_an_unforeseen_failure_is_a_500_and_not_a_dropped_connection(
         body = _error(_ocr_image(server), 500)
     assert body["error"] == "ocr_internal"
     assert "No space left on device" not in body["message"]
-    assert "No space left on device" in capsys.readouterr().err
+    assert "No space left on device" in worker_log_output.getvalue()
     _ok(_ocr_image(server))
 
 
@@ -1067,7 +1076,7 @@ def test_an_upload_that_stalls_is_a_408(server, active, monkeypatch):
 
 
 def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
-    server, active, monkeypatch, capsys
+    server, active, monkeypatch, worker_log_output
 ):
     def client_reset(_self, _dest_path, _size):
         raise ConnectionResetError(errno.ECONNRESET, "Connection reset by peer")
@@ -1076,7 +1085,7 @@ def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
     # No status at all: the worker hangs up on a client it believes is gone.
     with pytest.raises(ConnectionError):
         _ocr_image(server)
-    assert capsys.readouterr().err == ""
+    assert worker_log_output.getvalue() == ""
 
 
 def test_the_read_timeout_is_off_by_the_time_ocr_answers(server, active, monkeypatch):
