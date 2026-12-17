@@ -79,9 +79,19 @@ async function uploadTestFile(page: import("@playwright/test").Page) {
 // Empty state tests
 // ---------------------------------------------------------------------------
 test.describe("Pipeline Builder - Empty state", () => {
-  test("navigate to /automate shows empty state message", async ({ loggedInPage: page }) => {
+  test("navigate to /automate shows the template gallery", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
 
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+    await expect(page.getByTestId("automate-start-from-scratch")).toBeVisible();
+    await expect(page.getByText("No steps yet")).not.toBeVisible();
+  });
+
+  test("start from scratch shows the empty builder state", async ({ loggedInPage: page }) => {
+    await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
+
+    await expect(page.getByTestId("templates-gallery")).not.toBeVisible();
     await expect(page.getByText("No steps yet")).toBeVisible();
     // The prompt renders in two places (canvas header + builder empty state),
     // so scope to the first match to avoid a strict-mode violation.
@@ -125,6 +135,7 @@ test.describe("Pipeline Builder - Empty state", () => {
 
   test("process button is disabled when no steps or file", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
 
     const processBtn = page.getByRole("button", { name: "Process", exact: true });
     await expect(processBtn).toBeVisible();
@@ -133,6 +144,7 @@ test.describe("Pipeline Builder - Empty state", () => {
 
   test("dropzone is visible when no file uploaded", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
 
     await expect(page.locator("section[aria-label='File drop zone']")).toBeVisible();
     await expect(page.getByRole("button", { name: /upload from computer/i })).toBeVisible();

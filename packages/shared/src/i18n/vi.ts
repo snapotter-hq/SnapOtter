@@ -6641,6 +6641,10 @@ export const vi: TranslationKeys = {
     clickToAdd: "Nhấp để thêm vào Pipeline",
     savedLabel: "Đã lưu",
     templatesLabel: "Mẫu",
+    templatesGalleryHeading: "Bắt đầu từ mẫu",
+    templatesGalleryIntro:
+      "Chọn một chuỗi công cụ có sẵn hoặc bắt đầu từ đầu và tự tạo chuỗi của bạn.",
+    startFromScratch: "Bắt đầu từ đầu",
     importButton: "Nhập",
     noSavedPipelines: "Không có Pipeline đã lưu",
     browseTemplates: "Duyệt mẫu",

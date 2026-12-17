@@ -5,6 +5,13 @@ import { TemplateCard } from "./template-card";
 
 const MODALITY_ORDER: Modality[] = ["image", "document", "audio", "video", "file"];
 
+export function groupTemplatesByModality() {
+  return MODALITY_ORDER.map((modality) => ({
+    modality,
+    templates: PIPELINE_TEMPLATES.filter((tpl) => tpl.modality === modality),
+  })).filter((g) => g.templates.length > 0);
+}
+
 interface TemplatesSectionProps {
   onUse: (template: PipelineTemplate) => void;
   emphasized: boolean;
@@ -14,10 +21,7 @@ interface TemplatesSectionProps {
 export function TemplatesSection({ onUse, emphasized, sectionRef }: TemplatesSectionProps) {
   const { t } = useTranslation();
 
-  const groups = MODALITY_ORDER.map((modality) => ({
-    modality,
-    templates: PIPELINE_TEMPLATES.filter((tpl) => tpl.modality === modality),
-  })).filter((g) => g.templates.length > 0);
+  const groups = groupTemplatesByModality();
 
   return (
     <div

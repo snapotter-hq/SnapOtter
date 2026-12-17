@@ -32,6 +32,7 @@ import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useStat
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { SchedulesSection } from "@/components/automate/schedules-section";
+import { TemplatesGallery } from "@/components/automate/templates-gallery";
 import { TemplatesSection } from "@/components/automate/templates-section";
 import { BeforeAfterSlider } from "@/components/common/before-after-slider";
 import { Dropzone } from "@/components/common/dropzone";
@@ -245,6 +246,15 @@ function AutomatePageContent({
   const isMobile = useMobile();
   const location = useLocation();
   const navigate = useNavigate();
+  const arrivalState = location.state as AutomateArrivalState | null;
+  const initialView: "gallery" | "editor" =
+    steps.length > 0 ||
+    arrivalState?.libraryFileIds?.length ||
+    chainStepsFromState(arrivalState).length > 0 ||
+    new URLSearchParams(location.search).has("jobId")
+      ? "editor"
+      : "gallery";
+  const [view, setView] = useState<"gallery" | "editor">(initialView);
   const libraryImportHandled = useRef(false);
   const chainImportHandled = useRef(false);
 
@@ -488,6 +498,12 @@ function AutomatePageContent({
       resetFiles();
     }
   }, []);
+
+  useEffect(() => {
+    if (steps.length > 0) {
+      setView((current) => (current === "gallery" ? "editor" : current));
+    }
+  }, [steps.length]);
 
   useEffect(() => {
     if (steps.length === 0) {
@@ -789,19 +805,25 @@ function AutomatePageContent({
   const handleLoadPipeline = useCallback(
     (pipeline: SavedPipeline) => {
       loadSteps(pipeline.steps);
+      setView("editor");
     },
     [loadSteps],
   );
 
   const handleUseTemplate = useCallback(
     (template: PipelineTemplate) => {
-      loadSteps(template.steps);
       withAnalytics(({ track }) =>
         track(ANALYTICS_EVENTS.PIPELINE_TEMPLATE_SELECTED, { template_id: template.id }),
       );
+      loadSteps(template.steps);
+      setView("editor");
     },
     [loadSteps],
   );
+
+  const handleStartFromScratch = useCallback(() => {
+    setView("editor");
+  }, []);
 
   const handleExportPipeline = useCallback((pipeline: SavedPipeline) => {
     const exportData = {
@@ -975,6 +997,7 @@ function AutomatePageContent({
   const handleAddStep = useCallback(
     (toolId: string) => {
       addStep(toolId);
+      setView("editor");
       withAnalytics(({ track }) =>
         track(ANALYTICS_EVENTS.PIPELINE_STEP_ADDED, { tool_id: toolId }),
       );
@@ -1154,6 +1177,17 @@ function AutomatePageContent({
   /*  Mobile Layout                                                      */
   /* ------------------------------------------------------------------ */
   if (isMobile) {
+    if (view === "gallery") {
+      return (
+        <AppLayout>
+          <TemplatesGallery
+            sectionRef={templatesRef}
+            onUse={handleUseTemplate}
+            onStartFromScratch={handleStartFromScratch}
+          />
+        </AppLayout>
+      );
+    }
     return (
       <AppLayout>
         <div className="flex flex-col h-full w-full overflow-hidden">
@@ -1415,11 +1449,13 @@ function AutomatePageContent({
           <ToolPalette onAddStep={handleAddStep} className="flex-1 min-h-0" />
 
           {/* Pipeline templates */}
-          <TemplatesSection
-            sectionRef={templatesRef}
-            onUse={handleUseTemplate}
-            emphasized={steps.length === 0}
-          />
+          {view === "editor" && (
+            <TemplatesSection
+              sectionRef={templatesRef}
+              onUse={handleUseTemplate}
+              emphasized={steps.length === 0}
+            />
+          )}
 
           {/* Saved pipelines */}
           {canSavePipelines && (
@@ -1569,381 +1605,392 @@ function AutomatePageContent({
         </div>
 
         {/* RIGHT PANE: Pipeline Canvas + Preview */}
-        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-          {/* Canvas header */}
-          <div className="flex items-center gap-3 px-5 py-3 border-b border-border shrink-0">
-            <Workflow className="h-5 w-5 text-primary" />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-lg font-semibold text-foreground">
-                {t.automate.pipelineBuilder}
-              </h1>
-              <p className="text-xs text-muted-foreground">
-                {steps.length === 0
-                  ? t.automate.addToolsPrompt
-                  : format(plural(steps.length, t.automate.stepsConfigured, locale), {
-                      count: steps.length,
-                    })}
-              </p>
+        {view === "gallery" ? (
+          <TemplatesGallery
+            sectionRef={templatesRef}
+            onUse={handleUseTemplate}
+            onStartFromScratch={handleStartFromScratch}
+          />
+        ) : (
+          <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+            {/* Canvas header */}
+            <div className="flex items-center gap-3 px-5 py-3 border-b border-border shrink-0">
+              <Workflow className="h-5 w-5 text-primary" />
+              <div className="flex-1 min-w-0">
+                <h1 className="text-lg font-semibold text-foreground">
+                  {t.automate.pipelineBuilder}
+                </h1>
+                <p className="text-xs text-muted-foreground">
+                  {steps.length === 0
+                    ? t.automate.addToolsPrompt
+                    : format(plural(steps.length, t.automate.stepsConfigured, locale), {
+                        count: steps.length,
+                      })}
+                </p>
+              </div>
+
+              {/* File badge */}
+              {hasFile && !restoredWithoutInput ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 text-xs bg-muted rounded-full px-3 py-1">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
+                    <span className="text-foreground max-w-[120px] truncate">
+                      {files.length > 1
+                        ? format(plural(files.length, t.automate.fileCount, locale), {
+                            count: files.length,
+                          })
+                        : (selectedFileName ?? files[0].name)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {formatFileSize(selectedFileSize ?? files[0].size)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddMore}
+                    className="text-xs text-primary-ink hover:text-primary-ink-strong"
+                  >
+                    {t.automate.addButton}
+                  </button>
+                  {libraryEnabled && (
+                    <button
+                      type="button"
+                      onClick={handleOpenLibrary}
+                      className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                    >
+                      <FolderOpen className="h-3 w-3" />
+                      {t.automate.libraryButton}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleClearFiles}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    {t.automate.clearButton}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs text-muted-foreground italic">
+                    {restoredWithoutInput
+                      ? t.jobsTray.restoredWithoutInput
+                      : t.automate.noFilesLoaded}
+                  </span>
+                  {libraryEnabled && (
+                    <button
+                      type="button"
+                      onClick={handleOpenLibrary}
+                      className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
+                    >
+                      <FolderOpen className="h-3 w-3" />
+                      {t.automate.importFromLibrary}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
-
-            {/* File badge */}
-            {hasFile && !restoredWithoutInput ? (
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 text-xs bg-muted rounded-full px-3 py-1">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
-                  <span className="text-foreground max-w-[120px] truncate">
-                    {files.length > 1
-                      ? format(plural(files.length, t.automate.fileCount, locale), {
-                          count: files.length,
-                        })
-                      : (selectedFileName ?? files[0].name)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {formatFileSize(selectedFileSize ?? files[0].size)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddMore}
-                  className="text-xs text-primary-ink hover:text-primary-ink-strong"
-                >
-                  {t.automate.addButton}
-                </button>
-                {libraryEnabled && (
-                  <button
-                    type="button"
-                    onClick={handleOpenLibrary}
-                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                  >
-                    <FolderOpen className="h-3 w-3" />
-                    {t.automate.libraryButton}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleClearFiles}
-                  className="text-xs text-muted-foreground hover:text-foreground"
-                >
-                  {t.automate.clearButton}
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs text-muted-foreground italic">
-                  {restoredWithoutInput
-                    ? t.jobsTray.restoredWithoutInput
-                    : t.automate.noFilesLoaded}
-                </span>
-                {libraryEnabled && (
-                  <button
-                    type="button"
-                    onClick={handleOpenLibrary}
-                    className="text-xs text-primary-ink hover:text-primary-ink-strong flex items-center gap-1"
-                  >
-                    <FolderOpen className="h-3 w-3" />
-                    {t.automate.importFromLibrary}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Canvas body */}
-          <div className="flex-1 flex flex-col overflow-hidden min-h-0">
-            {/* Pipeline steps area */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">
-              {libraryImportFailed && (
-                <div
-                  role="alert"
-                  className="mb-3 text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded-lg px-3 py-2 flex items-start gap-1.5"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLibraryImportFailed(null)}
-                    aria-label={t.common.close}
-                    className="shrink-0 mt-0.5 hover:opacity-80"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                  <span>{format(t.commonUi.fileLibrary.importFailed, libraryImportFailed)}</span>
-                </div>
-              )}
-              {error && (
-                <div className="mb-3 text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
-                  <X className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              <PipelineBuilder
-                steps={steps}
-                expandedStepId={expandedStepId}
-                uploadedModality={uploadedModality}
-                toolPresetsEnabled={canUseToolPresets}
-                onRemoveStep={removeStep}
-                onReorderSteps={reorderSteps}
-                onUpdateSettings={updateStepSettings}
-                onToggleStep={setExpandedStep}
-              />
-
-              {processing && (
-                <div className="mt-4">
-                  <ProgressCard
-                    active={progress.phase !== "idle"}
-                    phase={progress.phase === "idle" ? "processing" : progress.phase}
-                    label={
-                      files.length > 1
-                        ? format(t.automate.processingMultiple, { count: files.length })
-                        : t.automate.processingPipeline
-                    }
-                    stage={progress.stage}
-                    percent={progress.percent}
-                    elapsed={progress.elapsed}
-                  />
                 </div>
               )}
             </div>
 
-            {/* Action bar */}
-            <div className="px-5 py-3 border-t border-border shrink-0 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleProcess}
-                disabled={!canProcess}
-                className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Play className="h-4 w-4" />
-                {files.length <= 1
-                  ? t.common.process
-                  : format(t.automate.processAllButton, { count: files.length })}
-              </button>
+            {/* Canvas body */}
+            <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+              {/* Pipeline steps area */}
+              <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">
+                {libraryImportFailed && (
+                  <div
+                    role="alert"
+                    className="mb-3 text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded-lg px-3 py-2 flex items-start gap-1.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLibraryImportFailed(null)}
+                      aria-label={t.common.close}
+                      className="shrink-0 mt-0.5 hover:opacity-80"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                    <span>{format(t.commonUi.fileLibrary.importFailed, libraryImportFailed)}</span>
+                  </div>
+                )}
+                {error && (
+                  <div className="mb-3 text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded-lg px-3 py-2 flex items-start gap-1.5">
+                    <X className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
-              {hasProcessed && batchZipBlob && (
+                <PipelineBuilder
+                  steps={steps}
+                  expandedStepId={expandedStepId}
+                  uploadedModality={uploadedModality}
+                  toolPresetsEnabled={canUseToolPresets}
+                  onRemoveStep={removeStep}
+                  onReorderSteps={reorderSteps}
+                  onUpdateSettings={updateStepSettings}
+                  onToggleStep={setExpandedStep}
+                />
+
+                {processing && (
+                  <div className="mt-4">
+                    <ProgressCard
+                      active={progress.phase !== "idle"}
+                      phase={progress.phase === "idle" ? "processing" : progress.phase}
+                      label={
+                        files.length > 1
+                          ? format(t.automate.processingMultiple, { count: files.length })
+                          : t.automate.processingPipeline
+                      }
+                      stage={progress.stage}
+                      percent={progress.percent}
+                      elapsed={progress.elapsed}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Action bar */}
+              <div className="px-5 py-3 border-t border-border shrink-0 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleDownloadAll}
-                  className="px-4 py-2.5 rounded-lg border border-primary text-primary-ink font-medium flex items-center gap-2 hover:bg-primary/5"
+                  onClick={handleProcess}
+                  disabled={!canProcess}
+                  className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Download className="h-4 w-4" />
-                  {t.automate.downloadZip}
+                  <Play className="h-4 w-4" />
+                  {files.length <= 1
+                    ? t.common.process
+                    : format(t.automate.processAllButton, { count: files.length })}
                 </button>
-              )}
-              {hasProcessed && !batchZipBlob && processedUrl && (
-                <button
-                  type="button"
-                  onClick={handleDownloadSingle}
-                  className="px-4 py-2.5 rounded-lg border border-primary text-primary-ink font-medium flex items-center gap-2 hover:bg-primary/5"
-                >
-                  <Download className="h-4 w-4" />
-                  {t.common.download}
-                </button>
-              )}
 
-              <span className="flex-1" />
-
-              {canSavePipelines && saveError && (
-                <div className="text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded px-2 py-1.5 flex items-start gap-1.5">
+                {hasProcessed && batchZipBlob && (
                   <button
                     type="button"
-                    onClick={() => setSaveError(null)}
-                    aria-label={t.common.close}
-                    className="shrink-0 mt-0.5 hover:opacity-80"
+                    onClick={handleDownloadAll}
+                    className="px-4 py-2.5 rounded-lg border border-primary text-primary-ink font-medium flex items-center gap-2 hover:bg-primary/5"
                   >
-                    <X className="h-3 w-3" />
+                    <Download className="h-4 w-4" />
+                    {t.automate.downloadZip}
                   </button>
-                  <span>{saveError}</span>
-                </div>
-              )}
-
-              {canSavePipelines && steps.length > 0 && !showSaveForm && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSaveError(null);
-                    setShowSaveForm(true);
-                  }}
-                  className="px-4 py-2 rounded-lg border border-border text-muted-foreground font-medium flex items-center gap-2 hover:bg-muted hover:text-foreground text-sm"
-                >
-                  <Save className="h-4 w-4" />
-                  {t.automate.saveButton}
-                </button>
-              )}
-
-              {canSavePipelines && steps.length > 0 && showSaveForm && (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={saveName}
-                    onChange={(e) => {
-                      setSaveName(e.target.value);
-                      setSaveError(null);
-                    }}
-                    placeholder={t.automate.pipelineName}
-                    className="text-sm px-2.5 py-1.5 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground w-36"
-                  />
-                  <input
-                    type="text"
-                    value={saveDescription}
-                    onChange={(e) => {
-                      setSaveDescription(e.target.value);
-                      setSaveError(null);
-                    }}
-                    placeholder={t.automate.descriptionPlaceholder}
-                    className="text-sm px-2.5 py-1.5 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground w-36"
-                  />
+                )}
+                {hasProcessed && !batchZipBlob && processedUrl && (
                   <button
                     type="button"
-                    onClick={handleSave}
-                    disabled={!saveName.trim() || saving}
-                    className="px-3 py-1.5 rounded bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+                    onClick={handleDownloadSingle}
+                    className="px-4 py-2.5 rounded-lg border border-primary text-primary-ink font-medium flex items-center gap-2 hover:bg-primary/5"
                   >
-                    {saving ? "..." : t.common.save}
+                    <Download className="h-4 w-4" />
+                    {t.common.download}
                   </button>
+                )}
+
+                <span className="flex-1" />
+
+                {canSavePipelines && saveError && (
+                  <div className="text-xs text-destructive-ink bg-red-50 dark:bg-red-950/30 rounded px-2 py-1.5 flex items-start gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSaveError(null)}
+                      aria-label={t.common.close}
+                      className="shrink-0 mt-0.5 hover:opacity-80"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                    <span>{saveError}</span>
+                  </div>
+                )}
+
+                {canSavePipelines && steps.length > 0 && !showSaveForm && (
                   <button
                     type="button"
                     onClick={() => {
-                      setShowSaveForm(false);
-                      setSaveName("");
-                      setSaveDescription("");
                       setSaveError(null);
+                      setShowSaveForm(true);
                     }}
-                    className="px-2 py-1.5 rounded text-sm text-muted-foreground hover:bg-muted"
+                    className="px-4 py-2 rounded-lg border border-border text-muted-foreground font-medium flex items-center gap-2 hover:bg-muted hover:text-foreground text-sm"
                   >
-                    {t.common.cancel}
+                    <Save className="h-4 w-4" />
+                    {t.automate.saveButton}
                   </button>
-                </div>
-              )}
-            </div>
-
-            {/* Preview panel (collapsible) */}
-            <div
-              className={cn(
-                "border-t border-border shrink-0 flex flex-col transition-all",
-                previewCollapsed ? "h-10" : "h-[38%] min-h-[200px]",
-              )}
-            >
-              {/* Preview header with toggle */}
-              <button
-                type="button"
-                onClick={() => setPreviewCollapsed(!previewCollapsed)}
-                className="flex items-center gap-2 px-5 py-2 shrink-0 hover:bg-muted/50 transition-colors"
-              >
-                {previewCollapsed ? (
-                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
                 )}
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {t.automate.preview}
-                </span>
-                {hasFile && hasProcessed && processedSize != null && (
-                  <span className="flex items-center gap-3 ms-auto">
-                    <ResultWarning notes={currentEntry?.resultNotes} />
-                    <span className="text-xs text-muted-foreground">
-                      {formatFileSize(originalSize ?? 0)} &rarr; {formatFileSize(processedSize)}
-                    </span>
-                  </span>
-                )}
-              </button>
 
-              {/* Preview content */}
-              {!previewCollapsed && (
-                <section
-                  aria-label={t.a11y.imageArea}
-                  className="flex-1 flex flex-col overflow-hidden min-h-0"
-                  onKeyDown={hasMultiple ? handleNavKeyDown : undefined}
-                  tabIndex={hasMultiple ? 0 : undefined}
-                >
-                  <div className="flex-1 relative flex items-center justify-center px-6 py-2 min-h-0">
-                    {hasMultiple && hasPrev && (
-                      <button
-                        type="button"
-                        onClick={navigatePrev}
-                        className="absolute left-3 z-10 w-8 h-8 rounded-full bg-background/80 border border-border shadow-sm flex items-center justify-center hover:bg-background transition-colors"
-                        aria-label={t.a11y.previousImage}
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                    )}
-                    {hasMultiple && hasNext && (
-                      <button
-                        type="button"
-                        onClick={navigateNext}
-                        className="absolute right-3 z-10 w-8 h-8 rounded-full bg-background/80 border border-border shadow-sm flex items-center justify-center hover:bg-background transition-colors"
-                        aria-label={t.a11y.nextImage}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    )}
-                    {hasMultiple && (
-                      <div className="absolute top-2 right-3 z-10 bg-background/80 border border-border px-2 py-0.5 rounded-full text-xs text-muted-foreground tabular-nums">
-                        {selectedIndex + 1} / {entries.length}
-                      </div>
-                    )}
-
-                    {!hasFile && restoringJob && (
-                      <div className="flex items-center justify-center text-sm text-muted-foreground">
-                        {t.common.loading}
-                      </div>
-                    )}
-
-                    {!hasFile && !restoringJob && (
-                      <div className="flex flex-col items-center gap-2 w-full max-w-sm mx-auto py-2 min-h-0 overflow-hidden">
-                        <div className="w-full max-h-[120px] overflow-hidden">
-                          <Dropzone
-                            onFiles={handleFiles}
-                            multiple
-                            currentFiles={files}
-                            compact
-                            fileFilter={() => true}
-                          />
-                        </div>
-                        {libraryEnabled && (
-                          <button
-                            type="button"
-                            onClick={handleOpenLibrary}
-                            className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
-                          >
-                            <FolderOpen className="h-4 w-4" />
-                            {t.automate.importFromLibrary}
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {hasFile && !hasProcessed && currentEntry?.status === "failed" && (
-                      <div className="flex flex-col items-center justify-center gap-2 h-full text-center px-4">
-                        <p className="text-sm text-destructive-ink">
-                          {displayStoredError(currentEntry.error, t.tools.processing.canceled) ??
-                            t.toolPage.processingFailed}
-                        </p>
-                      </div>
-                    )}
-
-                    {hasFile &&
-                      hasProcessed &&
-                      (originalBlobUrl || restoredWithoutInput) &&
-                      renderPipelinePreview("result")}
-
-                    {hasFile &&
-                      !hasProcessed &&
-                      originalBlobUrl &&
-                      currentEntry?.status !== "failed" &&
-                      renderPipelinePreview("original")}
-                  </div>
-
-                  {hasMultiple && (
-                    <ThumbnailStrip
-                      entries={entries}
-                      selectedIndex={selectedIndex}
-                      onSelect={setSelectedIndex}
+                {canSavePipelines && steps.length > 0 && showSaveForm && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={saveName}
+                      onChange={(e) => {
+                        setSaveName(e.target.value);
+                        setSaveError(null);
+                      }}
+                      placeholder={t.automate.pipelineName}
+                      className="text-sm px-2.5 py-1.5 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground w-36"
                     />
+                    <input
+                      type="text"
+                      value={saveDescription}
+                      onChange={(e) => {
+                        setSaveDescription(e.target.value);
+                        setSaveError(null);
+                      }}
+                      placeholder={t.automate.descriptionPlaceholder}
+                      className="text-sm px-2.5 py-1.5 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground w-36"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={!saveName.trim() || saving}
+                      className="px-3 py-1.5 rounded bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+                    >
+                      {saving ? "..." : t.common.save}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSaveForm(false);
+                        setSaveName("");
+                        setSaveDescription("");
+                        setSaveError(null);
+                      }}
+                      className="px-2 py-1.5 rounded text-sm text-muted-foreground hover:bg-muted"
+                    >
+                      {t.common.cancel}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Preview panel (collapsible) */}
+              <div
+                className={cn(
+                  "border-t border-border shrink-0 flex flex-col transition-all",
+                  previewCollapsed ? "h-10" : "h-[38%] min-h-[200px]",
+                )}
+              >
+                {/* Preview header with toggle */}
+                <button
+                  type="button"
+                  onClick={() => setPreviewCollapsed(!previewCollapsed)}
+                  className="flex items-center gap-2 px-5 py-2 shrink-0 hover:bg-muted/50 transition-colors"
+                >
+                  {previewCollapsed ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   )}
-                </section>
-              )}
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    {t.automate.preview}
+                  </span>
+                  {hasFile && hasProcessed && processedSize != null && (
+                    <span className="flex items-center gap-3 ms-auto">
+                      <ResultWarning notes={currentEntry?.resultNotes} />
+                      <span className="text-xs text-muted-foreground">
+                        {formatFileSize(originalSize ?? 0)} &rarr; {formatFileSize(processedSize)}
+                      </span>
+                    </span>
+                  )}
+                </button>
+
+                {/* Preview content */}
+                {!previewCollapsed && (
+                  <section
+                    aria-label={t.a11y.imageArea}
+                    className="flex-1 flex flex-col overflow-hidden min-h-0"
+                    onKeyDown={hasMultiple ? handleNavKeyDown : undefined}
+                    tabIndex={hasMultiple ? 0 : undefined}
+                  >
+                    <div className="flex-1 relative flex items-center justify-center px-6 py-2 min-h-0">
+                      {hasMultiple && hasPrev && (
+                        <button
+                          type="button"
+                          onClick={navigatePrev}
+                          className="absolute left-3 z-10 w-8 h-8 rounded-full bg-background/80 border border-border shadow-sm flex items-center justify-center hover:bg-background transition-colors"
+                          aria-label={t.a11y.previousImage}
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                      )}
+                      {hasMultiple && hasNext && (
+                        <button
+                          type="button"
+                          onClick={navigateNext}
+                          className="absolute right-3 z-10 w-8 h-8 rounded-full bg-background/80 border border-border shadow-sm flex items-center justify-center hover:bg-background transition-colors"
+                          aria-label={t.a11y.nextImage}
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      )}
+                      {hasMultiple && (
+                        <div className="absolute top-2 right-3 z-10 bg-background/80 border border-border px-2 py-0.5 rounded-full text-xs text-muted-foreground tabular-nums">
+                          {selectedIndex + 1} / {entries.length}
+                        </div>
+                      )}
+
+                      {!hasFile && restoringJob && (
+                        <div className="flex items-center justify-center text-sm text-muted-foreground">
+                          {t.common.loading}
+                        </div>
+                      )}
+
+                      {!hasFile && !restoringJob && (
+                        <div className="flex flex-col items-center gap-2 w-full max-w-sm mx-auto py-2 min-h-0 overflow-hidden">
+                          <div className="w-full max-h-[120px] overflow-hidden">
+                            <Dropzone
+                              onFiles={handleFiles}
+                              multiple
+                              currentFiles={files}
+                              compact
+                              fileFilter={() => true}
+                            />
+                          </div>
+                          {libraryEnabled && (
+                            <button
+                              type="button"
+                              onClick={handleOpenLibrary}
+                              className="flex items-center gap-2 px-4 py-1.5 text-sm text-primary-ink border border-dashed border-primary/40 rounded-lg hover:bg-primary/5 transition-colors"
+                            >
+                              <FolderOpen className="h-4 w-4" />
+                              {t.automate.importFromLibrary}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {hasFile && !hasProcessed && currentEntry?.status === "failed" && (
+                        <div className="flex flex-col items-center justify-center gap-2 h-full text-center px-4">
+                          <p className="text-sm text-destructive-ink">
+                            {displayStoredError(currentEntry.error, t.tools.processing.canceled) ??
+                              t.toolPage.processingFailed}
+                          </p>
+                        </div>
+                      )}
+
+                      {hasFile &&
+                        hasProcessed &&
+                        (originalBlobUrl || restoredWithoutInput) &&
+                        renderPipelinePreview("result")}
+
+                      {hasFile &&
+                        !hasProcessed &&
+                        originalBlobUrl &&
+                        currentEntry?.status !== "failed" &&
+                        renderPipelinePreview("original")}
+                    </div>
+
+                    {hasMultiple && (
+                      <ThumbnailStrip
+                        entries={entries}
+                        selectedIndex={selectedIndex}
+                        onSelect={setSelectedIndex}
+                      />
+                    )}
+                  </section>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
       <FileLibraryModal
         open={libraryModalOpen}

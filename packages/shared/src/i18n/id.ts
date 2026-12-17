@@ -6674,6 +6674,10 @@ export const id: TranslationKeys = {
     clickToAdd: "Klik untuk menambahkan ke Pipeline",
     savedLabel: "Tersimpan",
     templatesLabel: "Templat",
+    templatesGalleryHeading: "Mulai dari templat",
+    templatesGalleryIntro:
+      "Pilih rangkaian alat yang siap pakai, atau mulai dari awal dan susun milik Anda sendiri.",
+    startFromScratch: "Mulai dari awal",
     importButton: "Impor",
     noSavedPipelines: "Tidak ada Pipeline tersimpan",
     browseTemplates: "Jelajahi templat",
