@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fixtures, readFixture } from "../../../fixtures/index.js";
 import {
   buildPdf,
   inkBox,
@@ -185,8 +186,30 @@ describe.skipIf(!hasFitz)("annotate-pdf (requires PyMuPDF)", () => {
       { items: [{ kind: "rect", page: 4, x: 0.1, y: 0.1, w: 0.2, h: 0.1 }] },
       buildPdf([{}]),
     );
-    expect(res.statusCode).toBeGreaterThanOrEqual(400);
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
     expect(res.body).toMatch(/page index 4 out of range/);
+  }, 60_000);
+
+  it("rejects text that cannot fit even at the minimum font size as a 400", async () => {
+    const res = await runTool(
+      {
+        items: [
+          {
+            kind: "text",
+            page: 0,
+            x: 0.1,
+            y: 0.1,
+            w: 0.01,
+            h: 0.002,
+            text: "This sentence cannot possibly fit in such a tiny box",
+          },
+        ],
+      },
+      buildPdf([{}]),
+    );
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({ code: "INVALID_SETTINGS" });
   }, 60_000);
 });
 
@@ -195,6 +218,23 @@ describe("annotate-pdf validation (ungated)", () => {
 
   it("rejects an empty item list with 400", async () => {
     expect((await runTool({ items: [] }, PDF)).statusCode).toBe(400);
+  }, 30_000);
+
+  it("rejects a text item with a zero-size box with 400", async () => {
+    const res = await runTool(
+      {
+        items: [
+          { kind: "text", page: 0, x: 0.1, y: 0.1, w: 0, h: 0.1, text: "Hello" },
+          { kind: "text", page: 0, x: 0.1, y: 0.1, w: 0.1, h: 0, text: "Hello" },
+        ],
+      },
+      readFixture(fixtures.document.pdf3),
+    );
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body) as { error?: string; details?: string };
+    expect(body.error).toBe("Invalid settings");
+    expect(body.details).toMatch(/items\.0\.w: Number must be greater than 0/);
+    expect(body.details).toMatch(/items\.1\.h: Number must be greater than 0/);
   }, 30_000);
 
   it("rejects text outside the Latin range with 400", async () => {
