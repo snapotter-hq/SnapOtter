@@ -25,7 +25,11 @@ import {
   RemoteAiUnreachableError,
   resolveRemoteAiConfig,
 } from "./remote-client.js";
-import { executeRemoteOcr } from "./remote-ocr-client.js";
+import {
+  executeRemoteOcr,
+  type RemoteOcrLimitCode,
+  RemoteOcrLimitExceededError,
+} from "./remote-ocr-client.js";
 import {
   type ActiveRuntimeDescriptor,
   OCR_RUNTIME_PROTOCOL_VERSION,
@@ -1305,6 +1309,15 @@ export async function probeOcrDispatcher(
   return result;
 }
 
+const REMOTE_OCR_LIMIT_MESSAGES: Readonly<Record<RemoteOcrLimitCode, string>> = {
+  ocr_too_many_pages:
+    "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
+  ocr_input_too_large:
+    "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
+  payload_too_large:
+    "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
+};
+
 /**
  * Runs the request on the AI_REMOTE_URL worker under the same fallback
  * contract the feature bundles follow (AI_REMOTE_FALLBACK). Resolves with null
@@ -1352,6 +1365,20 @@ async function runOnRemoteWorker(
       throw new SafeError("feature_not_installed", {
         kind: "operational",
         code: "feature_not_installed",
+      });
+    }
+    if (err instanceof RemoteOcrLimitExceededError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} refused Accurate OCR for ${script} (${err.workerCode}); falling back to the local runtime`,
+        );
+        return null;
+      }
+      throw new SafeError(REMOTE_OCR_LIMIT_MESSAGES[err.workerCode], {
+        kind: "operational",
+        code: "ai-remote-ocr-limit",
+        statusCode: 413,
+        cause: err,
       });
     }
     // The HTTP client words these for a generic sidecar script; callers of the

@@ -21,6 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { PassThrough, Writable } from "node:stream";
+import { APP_VERSION } from "@snapotter/shared";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { ActiveRuntimeDescriptor } from "../../../packages/ai/src/runtime-state.js";
 
@@ -1083,6 +1084,58 @@ describe("runOcrRuntime", () => {
 });
 
 describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
+  /** Serves /v1/capabilities for a worker whose Accurate OCR endpoint answers a status. */
+  async function listenWorkerWithOcrError(
+    errorCode: string,
+  ): Promise<{ url: string; posts: string[] }> {
+    const posts: string[] = [];
+    const server = createServer((req, res) => {
+      if (req.method === "POST") posts.push(String(req.url));
+      if (req.url === "/v1/capabilities") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            protocolVersion: 1,
+            profile: "ai",
+            bundles: {},
+            installedBundles: [],
+            gpu: false,
+            gpuFrameworks: { torch: false, onnx: false, ctranslate2: false },
+            ocrRuntime: {
+              available: true,
+              protocolVersion: 1,
+              snapotterVersion: APP_VERSION,
+              generation: "gen-remote",
+              artifactVersion: "1.0.0",
+              target: "linux-amd64-cpu-py312",
+              qualities: ["balanced", "best"],
+              providers: ["CPUExecutionProvider"],
+              models: ["pp-ocrv5-server-det"],
+              searchablePdf: true,
+            },
+          }),
+        );
+        return;
+      }
+      req.resume();
+      req.on("end", () => {
+        res.writeHead(413, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: errorCode, message: "worker's own detail" }));
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    onTestFinished(
+      () =>
+        new Promise<void>((done) => {
+          server.closeAllConnections();
+          server.close(() => done());
+        }),
+    );
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    return { url: `http://127.0.0.1:${port}`, posts };
+  }
+
   /** Serves /v1/capabilities for a worker with no Accurate OCR runtime. */
   async function listenWorkerWithoutRuntime(): Promise<{ url: string; posts: string[] }> {
     const posts: string[] = [];
@@ -1134,8 +1187,11 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
     resetRemoteAiStateForTests();
   }
 
-  async function expectLocalRun(child: MockChild): Promise<void> {
-    const run = runOcrRuntime("ocr", ["/tmp/first.png", "{}"], { aiDataDir });
+  async function expectLocalRun(
+    child: MockChild,
+    args: string[] = ["/tmp/first.png", "{}"],
+  ): Promise<void> {
+    const run = runOcrRuntime("ocr", args, { aiDataDir });
     await vi.waitFor(() => expect(parsedRequests(child)).toHaveLength(2));
     respondLine(child, 1, { text: "local" });
     await expect(run).resolves.toMatchObject({
@@ -1143,6 +1199,45 @@ describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
       runtime: { generation: "generation-a" },
     });
   }
+
+  it.each([
+    ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
+    ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
+    ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+  ])("runs locally when the worker refuses the %s limit", async (workerCode, _variable) => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError(workerCode);
+    stubRemote(worker.url, "local");
+
+    await expectLocalRun(child, [inputPath, "{}"]);
+    expect(worker.posts).toEqual(["/v1/ocr"]);
+  });
+
+  it.each([
+    ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
+    ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
+    ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+  ])("names the %s worker limit when fallback is disabled", async (workerCode, variable) => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError(workerCode);
+    stubRemote(worker.url, "none");
+
+    const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
+      (err: unknown) => err,
+    );
+    expect(failure).toMatchObject({ code: "ai-remote-ocr-limit", statusCode: 413 });
+    expect((failure as Error).message).toContain(variable);
+    expect((failure as Error).message).not.toContain("worker's own detail");
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
 
   it("runs on the local runtime when the worker is unreachable", async () => {
     const child = createMockChild();

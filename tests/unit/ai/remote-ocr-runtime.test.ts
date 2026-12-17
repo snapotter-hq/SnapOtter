@@ -484,6 +484,43 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
     });
 
     it.each([
+      ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
+      ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
+      ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+    ])(
+      "names the worker's %s limit when local fallback cannot run",
+      async (workerCode, variable) => {
+        await fakeWorker(ocrRuntimeBlock(), () => ({
+          status: 413,
+          json: { error: workerCode, message: "worker detail that may not be constant" },
+        }));
+        const input = await writePng("scan.png");
+
+        const failure = await runOcrRuntime(
+          "ocr",
+          [input.path, JSON.stringify({ quality: "best" })],
+          { aiDataDir },
+        ).catch((err: unknown) => err);
+
+        expect(failure).toMatchObject({ code: "ai-remote-ocr-limit", statusCode: 413 });
+        expect((failure as Error).message).toContain(variable);
+        expect((failure as Error).message).not.toContain("worker detail that may not be constant");
+      },
+    );
+
+    it("keeps an unrecognised worker 413 as the generic remote HTTP error", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        status: 413,
+        json: { error: "something_else", message: "custom refusal" },
+      }));
+      const input = await writePng("scan.png");
+
+      await expect(
+        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+      ).rejects.toMatchObject({ code: "ai-remote-http-413", statusCode: 413 });
+    });
+
+    it.each([
       ["invalid-runtime", "invalid-runtime"],
       ["gone\n[bridge] forged line", "no reason given"],
       [undefined, "no reason given"],

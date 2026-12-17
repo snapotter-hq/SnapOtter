@@ -26,6 +26,28 @@ export interface RemoteOcrRunResult {
   };
 }
 
+export type RemoteOcrLimitCode = "ocr_too_many_pages" | "ocr_input_too_large" | "payload_too_large";
+
+function isRemoteOcrLimitCode(code: string | undefined): code is RemoteOcrLimitCode {
+  return (
+    code === "ocr_too_many_pages" || code === "ocr_input_too_large" || code === "payload_too_large"
+  );
+}
+
+/**
+ * The worker refused an Accurate OCR request because of one of its own hard
+ * limits. Callers decide whether that should fall back to the local runtime.
+ */
+export class RemoteOcrLimitExceededError extends Error {
+  readonly workerCode: RemoteOcrLimitCode;
+
+  constructor(workerCode: RemoteOcrLimitCode) {
+    super(`Remote AI worker refused the Accurate OCR request (${workerCode})`);
+    this.name = "RemoteOcrLimitExceededError";
+    this.workerCode = workerCode;
+  }
+}
+
 interface RemoteOcrRequest {
   header: Record<string, unknown>;
   inputPaths: string[];
@@ -169,9 +191,11 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
  * with what the local runtime would have returned for the same argv, with
  * any searchable-PDF pages written under the caller's own output directory.
  *
- * Throws RemoteAiUnreachableError when the worker cannot be reached and
- * RemoteAiBundleMissingError("ocr") when it has no usable runtime, the same
- * two signals the feature-bundle path uses to decide on local fallback.
+ * Throws RemoteAiUnreachableError when the worker cannot be reached,
+ * RemoteAiBundleMissingError("ocr") when it has no usable runtime, and
+ * RemoteOcrLimitExceededError when one of the worker's own OCR limits refused
+ * the request. All three are signals the feature-bundle path uses to decide on
+ * local fallback.
  */
 export async function executeRemoteOcr(
   config: RemoteAiConfig,
@@ -190,7 +214,10 @@ export async function executeRemoteOcr(
     signal: options.signal,
   });
 
-  const refusal = resp.statusCode === 409 || resp.statusCode === 504 ? workerError(resp) : {};
+  const refusal =
+    resp.statusCode === 409 || resp.statusCode === 413 || resp.statusCode === 504
+      ? workerError(resp)
+      : {};
   // The runtime can be removed, replaced or found broken between the probe and
   // the run. The caller reports that as "not installed", so the worker's own
   // reason is logged here, where an operator can find it.
@@ -204,6 +231,9 @@ export async function executeRemoteOcr(
   // proxy in front of it carries no such code and means the worker is down.
   if (resp.statusCode === 504 && refusal.code === "ocr_runtime_timeout") {
     throw new SafeError("Python script timed out", { kind: "operational", code: "timeout" });
+  }
+  if (resp.statusCode === 413 && isRemoteOcrLimitCode(refusal.code)) {
+    throw new RemoteOcrLimitExceededError(refusal.code);
   }
   assertRemoteResponseOk(config, resp);
 
