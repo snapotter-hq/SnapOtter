@@ -6495,6 +6495,8 @@ export const nl: TranslationKeys = {
       importBusy:
         "Er loopt al een andere installatie of import. Probeer het opnieuw als die klaar is.",
       importNoSpace: "De server heeft niet genoeg schijfruimte voor deze bundel.",
+      disabledByEnv:
+        "AI-tools zijn op deze server uitgeschakeld door de instelling DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Over",

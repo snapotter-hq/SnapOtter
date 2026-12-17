@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: ccbb6ed89c04
+i18n_output_hash: 343d3f220ad7
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ SnapOtter 会在容器内的 `$PATH` 上查找每个处理用的二进制文件�
 | `DEFAULT_LOCALE` | `en` | 默认界面语言。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 默认工具布局。`sidebar` 或 `fullscreen`。 |
 | `DISABLED_TOOLS` | （空） | 首次启动时要隐藏的工具 ID 列表，用逗号分隔，例如 `resize,crop,convert`。仅在首次启动时设置“设置 > 工具”的值，因此管理员之后的更改优先；留空则不隐藏任何工具。未知 ID 会被忽略并在启动时发出警告。禁用基础工具也会禁用其转换和压缩预设。 |
+| `DISABLE_AI_TOOLS` | `false` | 设为 `true` 可从网格和搜索中隐藏所有 AI 工具，拒绝其 API 路由，并在流水线和批处理运行中跳过它们。启动时读取，因此更改后请重启。开启期间，“设置 > AI 功能”不再提供安装，管理员无法从“设置 > 工具”中覆盖。 |
 
 ### Docker 权限 {#docker-permissions}
 

@@ -6407,6 +6407,7 @@ export const ja: TranslationKeys = {
         "別のインストールまたはインポートが実行中です。完了してからもう一度お試しください。",
       importNoSpace:
         "サーバーのディスク容量が不足しているため、このバンドルをインポートできません。",
+      disabledByEnv: "このサーバーでは DISABLE_AI_TOOLS 設定により AI ツールが無効になっています。",
     },
     about: {
       heading: "SnapOtterについて",

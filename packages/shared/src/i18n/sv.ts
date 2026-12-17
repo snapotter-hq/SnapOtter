@@ -6459,6 +6459,8 @@ export const sv: TranslationKeys = {
         "Den delade Python-miljön lämnades orörd: den här installationen har ingen medföljande bas att bygga om den från. Modeller, nedladdningscachen och installationsposterna rensades. Skapa om miljön själv om ett föråldrat paket i den är problemet.",
       importBusy: "En annan installation eller import pågår redan. Försök igen när den är klar.",
       importNoSpace: "Servern har inte tillräckligt med diskutrymme för det här paketet.",
+      disabledByEnv:
+        "AI-verktyg är inaktiverade på den här servern av inställningen DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Om",

@@ -6477,6 +6477,8 @@ export const es: TranslationKeys = {
       importBusy:
         "Ya hay otra instalación o importación en curso. Vuelve a intentarlo cuando termine.",
       importNoSpace: "El servidor no tiene suficiente espacio en disco para este paquete.",
+      disabledByEnv:
+        "Las herramientas de AI están desactivadas en este servidor por la configuración DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Acerca de",

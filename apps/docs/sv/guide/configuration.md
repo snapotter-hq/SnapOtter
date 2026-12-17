@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 0ac67c5b7715
+i18n_output_hash: 178c037b198b
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ De publicerade Compose-filerna skickar vidare alla dessa från `.env`, så det r
 | `DEFAULT_LOCALE` | `en` | Standardspråk för gränssnittet. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standardlayout för verktyg. `sidebar` eller `fullscreen`. |
 | `DISABLED_TOOLS` | (tom) | Kommaseparerade verktygs-ID:n som döljs vid första starten, till exempel `resize,crop,convert`. Anger värdet för Inställningar > Verktyg endast vid första starten, så en senare ändring av en administratör gäller; tomt inaktiverar inget. Okända ID:n ignoreras med en varning vid start. Att inaktivera ett basverktyg inaktiverar även dess konverterings- och komprimeringsförval. |
+| `DISABLE_AI_TOOLS` | `false` | Sätt till `true` för att dölja alla AI-verktyg från rutnätet och sökningen, neka deras API-väg och hoppa över dem i pipelines och batchkörningar. Läses vid start, så starta om efter ändring. Inställningar > AI-funktioner slutar erbjuda installationer medan den är på; en administratör kan inte åsidosätta den under Inställningar > Verktyg. |
 
 ### Docker-behörigheter {#docker-permissions}
 

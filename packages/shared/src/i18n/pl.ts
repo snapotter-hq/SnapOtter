@@ -6512,6 +6512,7 @@ export const pl: TranslationKeys = {
         "Współdzielone środowisko Python pozostało nietknięte: ta instalacja nie zawiera dołączonej bazy, z której można je odtworzyć. Modele, pamięć podręczna pobierania i wpisy instalacji zostały wyczyszczone. Odtwórz to środowisko samodzielnie, jeśli problemem jest nieaktualny pakiet w środku.",
       importBusy: "Trwa już inna instalacja lub import. Spróbuj ponownie po ich zakończeniu.",
       importNoSpace: "Na serwerze brakuje miejsca na dysku na ten pakiet.",
+      disabledByEnv: "Narzędzia AI są wyłączone na tym serwerze przez ustawienie DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Informacje",

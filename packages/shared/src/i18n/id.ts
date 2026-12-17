@@ -6464,6 +6464,7 @@ export const id: TranslationKeys = {
         "Lingkungan Python bersama dibiarkan apa adanya: instalasi ini tidak memiliki basis bawaan untuk membangunnya kembali. Model, cache unduhan, dan catatan instalasi sudah dihapus. Buat ulang lingkungan tersebut sendiri jika paket usang di dalamnya adalah penyebab masalahnya.",
       importBusy: "Instalasi atau impor lain sedang berjalan. Coba lagi setelah selesai.",
       importNoSpace: "Ruang disk server tidak cukup untuk bundel ini.",
+      disabledByEnv: "Alat AI dinonaktifkan di server ini oleh pengaturan DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Tentang",

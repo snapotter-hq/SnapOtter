@@ -111,6 +111,12 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
       settings[row.key] = decrypted;
     }
 
+    // A synthetic flag read by the web UI, never stored or writable. Omitted
+    // when off so the settings map stays equal to the stored rows.
+    if (env.DISABLE_AI_TOOLS) {
+      settings.disableAiTools = "true";
+    }
+
     return reply.send({ settings });
   });
 

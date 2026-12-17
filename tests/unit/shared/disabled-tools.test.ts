@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { COMPRESS_PRESETS } from "../../../packages/shared/src/compress-presets.js";
+import { PYTHON_SIDECAR_TOOLS } from "../../../packages/shared/src/constants.js";
 import { CONVERSION_PRESETS } from "../../../packages/shared/src/conversion-presets.js";
-import { isToolDisabled, presetBaseOf } from "../../../packages/shared/src/disabled-tools.js";
+import {
+  effectiveDisabledTools,
+  isToolDisabled,
+  presetBaseOf,
+} from "../../../packages/shared/src/disabled-tools.js";
 
 // #4462: the API closes a preset's route when its base is disabled (#4288), so
 // every client filter has to hide the preset by the same rule.
@@ -44,6 +49,21 @@ describe("isToolDisabled", () => {
     expect(presetBaseOf("constructor")).toBeUndefined();
     expect(presetBaseOf("toString")).toBeUndefined();
     expect(isToolDisabled("constructor", ["convert"])).toBe(false);
+  });
+});
+
+describe("effectiveDisabledTools", () => {
+  it("returns the stored list unchanged when DISABLE_AI_TOOLS is off", () => {
+    expect(effectiveDisabledTools(["resize"], false)).toEqual(["resize"]);
+  });
+
+  it("adds every Python sidecar tool and keeps the stored ones when DISABLE_AI_TOOLS is on", () => {
+    const effective = effectiveDisabledTools(["resize", "upscale"], true);
+    expect(effective).toContain("resize");
+    for (const toolId of PYTHON_SIDECAR_TOOLS) {
+      expect(effective).toContain(toolId);
+    }
+    expect(new Set(effective).size).toBe(effective.length);
   });
 });
 

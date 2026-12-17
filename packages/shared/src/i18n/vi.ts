@@ -6433,6 +6433,7 @@ export const vi: TranslationKeys = {
         "Môi trường Python dùng chung được giữ nguyên: bản cài đặt này không có nền tảng đi kèm để dựng lại nó. Các mô hình, bộ nhớ đệm tải xuống và bản ghi cài đặt đã được xóa. Hãy tự tạo lại môi trường đó nếu một gói cũ bên trong là nguyên nhân.",
       importBusy: "Một lượt cài đặt hoặc nhập khác đang chạy. Hãy thử lại khi nó hoàn tất.",
       importNoSpace: "Máy chủ không đủ dung lượng đĩa cho gói này.",
+      disabledByEnv: "Các công cụ AI bị tắt trên máy chủ này bởi cài đặt DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Giới thiệu",

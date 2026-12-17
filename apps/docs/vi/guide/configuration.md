@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 6f3b1ff0e2e9
+i18n_output_hash: 8c079c2acc11
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ Các tệp Compose được phát hành truyền tất cả các biến này t�
 | `DEFAULT_LOCALE` | `en` | Ngôn ngữ giao diện mặc định. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Bố cục công cụ mặc định. `sidebar` hoặc `fullscreen`. |
 | `DISABLED_TOOLS` | (trống) | ID công cụ phân tách bằng dấu phẩy sẽ bị ẩn ở lần khởi động đầu tiên, ví dụ `resize,crop,convert`. Chỉ đặt giá trị Cài đặt > Công cụ ở lần khởi động đầu tiên, nên thay đổi sau đó của quản trị viên sẽ được ưu tiên; để trống không vô hiệu hóa gì. ID không xác định bị bỏ qua kèm cảnh báo khi khởi động. Vô hiệu hóa một công cụ cơ sở cũng vô hiệu hóa các cài đặt trước chuyển đổi và nén của nó. |
+| `DISABLE_AI_TOOLS` | `false` | Đặt thành `true` để ẩn mọi công cụ AI khỏi lưới và tìm kiếm, từ chối tuyến API của chúng và bỏ qua chúng trong pipeline và lượt chạy hàng loạt. Được đọc khi khởi động, vì vậy hãy khởi động lại sau khi thay đổi. Khi bật, Cài đặt > Tính năng AI ngừng cung cấp cài đặt; quản trị viên không thể ghi đè từ Cài đặt > Công cụ. |
 
 ### Quyền Docker {#docker-permissions}
 

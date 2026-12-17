@@ -835,6 +835,19 @@ describe("DISABLED_TOOLS (#123)", () => {
   });
 });
 
+describe("DISABLE_AI_TOOLS", () => {
+  it.each([
+    [undefined, false],
+    ["false", false],
+    ["true", true],
+  ])("parses %j as %s", (configured, expected) => {
+    const env: NodeJS.ProcessEnv = { ...originalEnv };
+    if (configured === undefined) delete env.DISABLE_AI_TOOLS;
+    else env.DISABLE_AI_TOOLS = configured;
+    expect(loadEnv(env).DISABLE_AI_TOOLS).toBe(expected);
+  });
+});
+
 describe("warnIfDisabledToolsUnknown (#123)", () => {
   it("warns with the ids it dropped", () => {
     const warn = vi.fn();

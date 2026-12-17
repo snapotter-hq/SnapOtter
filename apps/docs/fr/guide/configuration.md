@@ -1,8 +1,8 @@
 ---
 description: "Toutes les variables d'environnement de SnapOtter avec leurs valeurs par défaut. Configurez l'authentification, le stockage, les modèles d'IA, l'analytique et plus encore."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 9098c36ba4de
+i18n_output_hash: 8f187a180c18
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ Les fichiers Compose publiés les transmettent toutes depuis `.env`, il suffit d
 | `DEFAULT_LOCALE` | `en` | Langue d'interface par défaut. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Disposition d'outil par défaut. `sidebar` ou `fullscreen`. |
 | `DISABLED_TOOLS` | (vide) | ID d'outils séparés par des virgules à masquer au premier démarrage, par exemple `resize,crop,convert`. Ne définit la valeur de Paramètres > Outils qu'au premier démarrage, donc une modification ultérieure de l'administrateur l'emporte ; vide ne désactive rien. Les ID inconnus sont ignorés avec un avertissement au démarrage. Désactiver un outil de base désactive aussi ses préréglages de conversion et de compression. |
+| `DISABLE_AI_TOOLS` | `false` | Définir sur `true` pour masquer tous les outils d'AI de la grille et de la recherche, refuser leur route API et les ignorer dans les pipelines et les traitements par lots. Lu au démarrage, redémarrez après modification. Paramètres > Fonctionnalités AI ne propose plus d'installations tant qu'elle est active ; un administrateur ne peut pas la contourner dans Paramètres > Outils. |
 
 ### Permissions Docker {#docker-permissions}
 
