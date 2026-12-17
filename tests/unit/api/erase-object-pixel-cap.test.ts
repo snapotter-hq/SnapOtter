@@ -36,6 +36,7 @@ vi.mock("../../../apps/api/src/jobs/enqueue.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isFeatureInstalled: mocks.isFeatureInstalled,
   isToolInstalled: mocks.isToolInstalled,
 }));
