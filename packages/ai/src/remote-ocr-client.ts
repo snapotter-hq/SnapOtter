@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SafeError } from "@snapotter/shared";
 import { aiLog } from "./log.js";
@@ -10,6 +10,7 @@ import {
   type RawHttpResponse,
   RemoteAiBundleMissingError,
   type RemoteAiConfig,
+  type RemoteFrameBody,
   splitRemoteFrame,
 } from "./remote-client.js";
 import type { OcrRuntimeTarget } from "./runtime-state.js";
@@ -99,23 +100,29 @@ function planRequest(script: "ocr" | "ocr_pdf", args: readonly string[]): Remote
   };
 }
 
-async function buildFrame(request: RemoteOcrRequest, timeoutMs: number): Promise<Buffer> {
-  const blobs = await Promise.all(request.inputPaths.map((path) => readFile(path)));
+async function buildFrame(request: RemoteOcrRequest, timeoutMs: number): Promise<RemoteFrameBody> {
+  const stats = await Promise.all(request.inputPaths.map((path) => stat(path)));
   const headerBytes = Buffer.from(
     JSON.stringify({
       ...request.header,
       timeoutMs,
-      files: blobs.map((blob, index) => ({
+      files: stats.map((info, index) => ({
         slot: `in_${index}`,
         filename: `input_${index}.png`,
-        size: blob.byteLength,
+        size: info.size,
       })),
     }),
     "utf-8",
   );
   const prefix = Buffer.alloc(4);
   prefix.writeUInt32BE(headerBytes.byteLength, 0);
-  return Buffer.concat([prefix, headerBytes, ...blobs]);
+  const fileParts = stats.map((info, index) => ({
+    path: request.inputPaths[index] ?? "",
+    size: info.size,
+  }));
+  return {
+    parts: [prefix, headerBytes, ...fileParts],
+  };
 }
 
 function workerError(resp: RawHttpResponse): { code?: string; reason?: string } {

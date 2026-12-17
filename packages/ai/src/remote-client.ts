@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { createReadStream, type ReadStream } from "node:fs";
+import { stat, writeFile } from "node:fs/promises";
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
@@ -321,11 +322,33 @@ export interface RawHttpResponse {
   body: Buffer;
 }
 
+export type RemoteFramePart = Buffer | { path: string; size: number };
+
+export interface RemoteFrameBody {
+  parts: readonly RemoteFramePart[];
+}
+
+function remoteFrameByteLength(frame: Buffer | RemoteFrameBody): number {
+  if (Buffer.isBuffer(frame)) return frame.byteLength;
+  return frame.parts.reduce(
+    (total, part) => total + (Buffer.isBuffer(part) ? part.byteLength : part.size),
+    0,
+  );
+}
+
+function inputSizeChangedError(): SafeError {
+  return new SafeError("Input file changed size while sending to the remote AI worker", {
+    kind: "operational",
+    code: "ai-remote-input-changed",
+    statusCode: 500,
+  });
+}
+
 function performHttpRequest(opts: {
   url: string;
   method: "GET" | "POST";
   headers: Record<string, string>;
-  body?: Buffer;
+  body?: Buffer | RemoteFrameBody;
   connectTimeoutMs: number;
   totalTimeoutMs?: number;
   maxResponseBytes?: number;
@@ -348,11 +371,18 @@ function performHttpRequest(opts: {
     let connected = false;
     let connectTimer: ReturnType<typeof setTimeout> | undefined;
     let totalTimer: ReturnType<typeof setTimeout> | undefined;
+    const activeStreams = new Set<ReadStream>();
+
+    const destroyActiveStreams = () => {
+      for (const stream of activeStreams) stream.destroy();
+      activeStreams.clear();
+    };
 
     const cleanup = () => {
       if (connectTimer) clearTimeout(connectTimer);
       if (totalTimer) clearTimeout(totalTimer);
       if (onAbort) opts.signal?.removeEventListener("abort", onAbort);
+      destroyActiveStreams();
     };
 
     const settleReject = (err: Error) => {
@@ -366,6 +396,10 @@ function performHttpRequest(opts: {
       if (settled) return;
       settled = true;
       cleanup();
+      // A worker can answer early (for example 401 or 413) before reading the
+      // frame. The response is complete at this point, so close the unfinished
+      // upload instead of leaving its request and socket open.
+      if (!req.writableEnded) req.destroy();
       resolvePromise(res);
     };
 
@@ -493,11 +527,106 @@ function performHttpRequest(opts: {
       );
     });
 
-    if (opts.body) {
-      req.end(opts.body);
-    } else {
-      req.end();
-    }
+    req.on("close", () => {
+      destroyActiveStreams();
+    });
+
+    const writeWithBackpressure = (chunk: Buffer): Promise<void> =>
+      new Promise((resolveWrite, rejectWrite) => {
+        if (settled) {
+          rejectWrite(new Error("Remote AI request closed while sending frame"));
+          return;
+        }
+        if (req.destroyed) {
+          rejectWrite(
+            new RemoteAiUnreachableError(
+              parsedUrl.origin,
+              "Remote AI connection closed while sending frame",
+            ),
+          );
+          return;
+        }
+        if (req.write(chunk)) {
+          resolveWrite();
+          return;
+        }
+        const finish = (err?: Error) => {
+          req.off("drain", onDrain);
+          req.off("close", onClose);
+          req.off("error", onError);
+          if (err) rejectWrite(err);
+          else resolveWrite();
+        };
+        const onDrain = () => finish();
+        const onClose = () =>
+          finish(
+            new RemoteAiUnreachableError(
+              parsedUrl.origin,
+              "Remote AI connection closed while sending frame",
+            ),
+          );
+        const onError = (err: Error) => finish(err);
+        req.once("drain", onDrain);
+        req.once("close", onClose);
+        req.once("error", onError);
+      });
+
+    const writeFilePart = async (part: { path: string; size: number }): Promise<void> => {
+      const stream = createReadStream(part.path);
+      activeStreams.add(stream);
+      let sent = 0;
+      try {
+        for await (const chunk of stream) {
+          if (settled) return;
+          const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          sent += bytes.byteLength;
+          if (sent > part.size) throw inputSizeChangedError();
+          if (bytes.byteLength > 0) await writeWithBackpressure(bytes);
+        }
+      } catch (err) {
+        if (settled) return;
+        if (err instanceof SafeError || err instanceof RemoteAiUnreachableError) throw err;
+        throw new SafeError("Could not read input file for the remote AI worker", {
+          kind: "operational",
+          code: "ai-remote-input-unreadable",
+          statusCode: 500,
+          cause: err,
+        });
+      } finally {
+        activeStreams.delete(stream);
+        stream.destroy();
+      }
+      if (settled) return;
+      if (sent !== part.size) throw inputSizeChangedError();
+    };
+
+    const sendBody = async () => {
+      try {
+        if (!opts.body) {
+          if (!settled) req.end();
+          return;
+        }
+        if (Buffer.isBuffer(opts.body)) {
+          if (!settled) req.end(opts.body);
+          return;
+        }
+        for (const part of opts.body.parts) {
+          if (settled) return;
+          if (Buffer.isBuffer(part)) {
+            if (part.byteLength > 0) await writeWithBackpressure(part);
+          } else {
+            await writeFilePart(part);
+          }
+        }
+        if (!settled) req.end();
+      } catch (err) {
+        if (settled) return;
+        settleReject(err instanceof Error ? err : new Error(String(err)));
+        req.destroy();
+      }
+    };
+
+    void sendBody();
   });
 }
 
@@ -627,7 +756,7 @@ export async function preflightRemoteCapabilities(
 export async function postRemoteFrame(
   config: RemoteAiConfig,
   path: "/v1/run" | "/v1/ocr",
-  frame: Buffer,
+  frame: Buffer | RemoteFrameBody,
   options: { timeoutMs?: number; maxResponseBytes?: number; signal?: AbortSignal },
 ): Promise<RawHttpResponse> {
   try {
@@ -636,7 +765,7 @@ export async function postRemoteFrame(
       method: "POST",
       headers: buildHeaders(config, {
         "Content-Type": BINARY_FRAME_CONTENT_TYPE,
-        "Content-Length": String(frame.byteLength),
+        "Content-Length": String(remoteFrameByteLength(frame)),
       }),
       body: frame,
       connectTimeoutMs: config.connectTimeoutMs,
@@ -812,7 +941,7 @@ function validateReturnedBasename(name: unknown): string {
 }
 
 interface MarshaledRemoteRequest {
-  frame: Buffer;
+  frame: RemoteFrameBody;
   expectedLocalOutputPath: string | null;
 }
 
@@ -822,14 +951,14 @@ async function marshalRemoteScriptRequest(
 ): Promise<MarshaledRemoteRequest> {
   const wireArgs: WireArgDescriptor[] = [];
   const wireFiles: WireFileDescriptor[] = [];
-  const blobs: Buffer[] = [];
+  const fileParts: Array<{ path: string; size: number }> = [];
   let expectedLocalOutputPath: string | null = null;
 
   const stageInput = async (localPath: string, slot: string, fallback: string): Promise<string> => {
-    const data = await readFile(localPath);
+    const info = await stat(localPath);
     const filename = toSafeWireBasename(localPath, fallback);
-    wireFiles.push({ slot, filename, size: data.byteLength });
-    blobs.push(data);
+    wireFiles.push({ slot, filename, size: info.size });
+    fileParts.push({ path: localPath, size: info.size });
     return filename;
   };
 
@@ -954,7 +1083,9 @@ async function marshalRemoteScriptRequest(
   const prefix = Buffer.alloc(4);
   prefix.writeUInt32BE(headerBytes.byteLength, 0);
   return {
-    frame: Buffer.concat([prefix, headerBytes, ...blobs]),
+    frame: {
+      parts: [prefix, headerBytes, ...fileParts],
+    },
     expectedLocalOutputPath,
   };
 }
