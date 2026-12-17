@@ -171,6 +171,13 @@ describe("release container policy", () => {
     expect(dockerfile).toMatch(/echo "[a-f0-9]{64} \*redis\.tar\.gz" \\?\s*\| sha256sum -c -/);
   });
 
+  it("probes an AI worker on the port the entrypoint recorded (#6436)", () => {
+    const healthcheck = dockerfile.slice(dockerfile.indexOf("HEALTHCHECK"));
+    expect(healthcheck).toContain("/usr/local/bin/embedded-lib.sh");
+    expect(healthcheck).toContain("ai_worker_healthcheck_url");
+    expect(healthcheck).not.toContain("AI_REMOTE_PORT");
+  });
+
   it("prevents privilege gains in every canonical runtime service", () => {
     for (const [name, compose] of [
       ["docker-compose.yml", cpuCompose],

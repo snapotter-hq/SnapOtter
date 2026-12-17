@@ -81,6 +81,7 @@ if [ "$RUN_MODE" = "ai-worker" ]; then
   if ai_worker_command_requested "$@"; then
     ai_worker_check_token "$@" || exit 1
   fi
+  ai_worker_state_write "$AI_WORKER_STATE_FILE" "$(ai_worker_bind_port "$@")"
 fi
 if [ "$RUN_MODE" = "embedded" ]; then
   embedded_requires_root "$(id -u)" || exit 1
@@ -155,7 +156,7 @@ print_banner() {
     printf '  \033[2m────────────────────────────────────────%b\n' "$RST"
     printf '\n'
     printf '  \033[32m➜%b  Listen  \033[1m%s:%s%b\n' "$RST" \
-      "$(ai_worker_bind_host "$@")" "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}" "$RST"
+      "$(ai_worker_bind_host "$@")" "$(ai_worker_bind_port "$@")" "$RST"
     printf '  \033[33m➜%b  Point AI_REMOTE_URL on your SnapOtter instance at this host.%b\n' "$RST" "$RST"
     printf '\n'
     return 0

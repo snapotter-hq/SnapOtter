@@ -140,6 +140,21 @@ describe("embedded-lib.sh AI worker run mode (#6352)", () => {
     expect(runLib(`ai_worker_bind_host ${command}`, env).stdout).toBe(expected);
   });
 
+  it.each([
+    ["the --port argument", `${workerCommand}`, {}, "13590"],
+    ["--port=", "python3 remote_server.py --port=9000", {}, "9000"],
+    ["AI_REMOTE_PORT", "python3 remote_server.py", { AI_REMOTE_PORT: "9100" }, "9100"],
+    ["the script default", "python3 remote_server.py", {}, "13590"],
+    [
+      "--port over AI_REMOTE_PORT",
+      "python3 remote_server.py --port 9000",
+      { AI_REMOTE_PORT: "9100" },
+      "9000",
+    ],
+  ])("reads the bind port from %s", (_label, command, env, expected) => {
+    expect(runLib(`ai_worker_bind_port ${command}`, env).stdout).toBe(expected);
+  });
+
   it("fails cleanly when a reachable bind has no token", () => {
     const r = runLib(`ai_worker_check_token ${workerCommand}`, { AI_REMOTE_TOKEN: "  " });
     expect(r.status).toBe(1);
@@ -182,6 +197,80 @@ describe("embedded-lib.sh AI worker run mode (#6352)", () => {
       { AI_PRELOAD_BUNDLES: "upscale-enhance" },
     );
     expect(r.stdout).toBe("status=143");
+  });
+});
+
+describe("embedded-lib.sh AI worker state and health check (#6436)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "ai-worker-state-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const state = () => join(dir, "ai-worker");
+
+  it("uses a state file under /run", () => {
+    expect(runLib('printf "%s" "$AI_WORKER_STATE_FILE"').stdout).toBe("/run/snapotter-ai-worker");
+  });
+
+  it("records the worker mode and bound port, and reads the port back", () => {
+    expect(runLib(`ai_worker_state_write "${state()}" 9000`).status).toBe(0);
+    expect(readFileSync(state(), "utf8")).toBe("ai-worker 9000\n");
+    const r = runLib(`read_ai_worker_state "${state()}"`);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("9000");
+  });
+
+  it("refuses a missing or malformed worker record", () => {
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+    writeFileSync(state(), "ai-worker not-a-port\n");
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+    writeFileSync(state(), "app 1349\n");
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+  });
+
+  it("warns but does not fail the boot when the record cannot be written", () => {
+    const r = runLib(`ai_worker_state_write "${join(dir, "missing", "ai-worker")}" 9000`);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain("WARNING: could not record the AI worker port");
+  });
+
+  const healthCases: Array<[string, string | null, Record<string, string>, string]> = [
+    ["a recorded worker", "ai-worker 9000\n", {}, "http://localhost:9000/livez"],
+    [
+      "the worker role and AI_REMOTE_PORT when no record exists",
+      null,
+      { SNAPOTTER_ROLE: "ai-worker", AI_REMOTE_PORT: "9100" },
+      "http://localhost:9100/livez",
+    ],
+    [
+      "the default worker port when no record or env port exists",
+      null,
+      { SNAPOTTER_ROLE: "ai-worker" },
+      "http://localhost:13590/livez",
+    ],
+    ["the default app URL", null, {}, "http://localhost:1349/api/v1/health"],
+    [
+      "the app PORT when no record exists",
+      null,
+      { PORT: "4321" },
+      "http://localhost:4321/api/v1/health",
+    ],
+    [
+      "the env fallback when the record is malformed",
+      "garbage\n",
+      { SNAPOTTER_ROLE: "ai-worker", AI_REMOTE_PORT: "9100" },
+      "http://localhost:9100/livez",
+    ],
+  ];
+
+  it.each(healthCases)("builds the health check URL for %s", (_label, content, env, expected) => {
+    if (content !== null) writeFileSync(state(), content);
+    const r = runLib(`AI_WORKER_STATE_FILE="${state()}"\nai_worker_healthcheck_url`, env);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(expected);
   });
 });
 
@@ -1490,6 +1579,18 @@ describe("entrypoint.sh uses the shared boot steps", () => {
     expect(venv).toBeGreaterThan(tokenCheck);
     expect(preload).toBeGreaterThan(venv);
     expect(exec).toBeGreaterThan(preload);
+  });
+
+  it("records the worker's bound port and prints it in the banner (#6436)", () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion
+    const swap = entrypoint.indexOf('--port "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"');
+    const record = entrypoint.indexOf(
+      'ai_worker_state_write "$AI_WORKER_STATE_FILE" "$(ai_worker_bind_port "$@")"',
+    );
+    expect(swap).toBeGreaterThanOrEqual(0);
+    // Parsed after the default command is swapped in, so its --port flag counts.
+    expect(record).toBeGreaterThan(swap);
+    expect(entrypoint).toContain('"$(ai_worker_bind_host "$@")" "$(ai_worker_bind_port "$@")"');
   });
 
   it("creates /data/redis only when Redis actually runs here", () => {

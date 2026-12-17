@@ -118,6 +118,12 @@ AI_WORKER_SCRIPT=/app/packages/ai/python/remote_server.py
 AI_WORKER_PRELOAD_SCRIPT=/app/packages/ai/python/worker_preload.py
 # shellcheck disable=SC2034 # read by the scripts that source this file
 AI_WORKER_DEFAULT_PORT=13590
+# Where the entrypoint records a worker's run mode and bound port for the image
+# HEALTHCHECK, which runs in a fresh shell and cannot see the command arguments.
+# /run is wiped on every container start; a non-root container may not be able to
+# write it, and the health check then falls back to the environment.
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_STATE_FILE=/run/snapotter-ai-worker
 
 # ai_worker_command_requested [command...]
 # Returns 0 when the command runs remote_server.py, so an operator who overrides
@@ -162,6 +168,26 @@ ai_worker_bind_host() {
     esac
   done
   printf '%s\n' "$_awbh_host"
+}
+
+# ai_worker_bind_port [command...]
+# Echoes the port remote_server.py will bind: the --port argument when the
+# command has one, otherwise AI_REMOTE_PORT, otherwise the script's own default.
+ai_worker_bind_port() {
+  _awbp_port="${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  _awbp_next=0
+  for _awbp_arg in "$@"; do
+    if [ "$_awbp_next" = 1 ]; then
+      _awbp_port="$_awbp_arg"
+      _awbp_next=0
+      continue
+    fi
+    case "$_awbp_arg" in
+      --port) _awbp_next=1 ;;
+      --port=*) _awbp_port="${_awbp_arg#--port=}" ;;
+    esac
+  done
+  printf '%s\n' "$_awbp_port"
 }
 
 # ai_worker_host_is_loopback <host>
@@ -223,6 +249,64 @@ ai_worker_preload() {
     _awp_status=143
   fi
   return "$_awp_status"
+}
+
+# ai_worker_state_write <file> <port>
+# Records the AI worker's bound port for readers outside this process. Best
+# effort like embedded_service_state_write: a non-root container cannot always
+# write /run, and the health check falls back to the environment when the record
+# is missing, so a failed write warns instead of failing the boot.
+ai_worker_state_write() {
+  if [ -z "$1" ]; then
+    printf 'WARNING: ai_worker_state_write needs a path; skipping the worker record.\n' >&2
+    return 0
+  fi
+  if ! printf 'ai-worker %s\n' "${2:-}" > "$1" 2>/dev/null; then
+    printf 'WARNING: could not record the AI worker port in %s.\n' "$1" >&2
+  fi
+  return 0
+}
+
+# read_ai_worker_state <file>
+# Echoes the recorded worker port, or returns 1 when the file is missing or is
+# not an "ai-worker <port>" record.
+read_ai_worker_state() {
+  if [ ! -r "$1" ]; then
+    return 1
+  fi
+  _raws_mode=""
+  _raws_port=""
+  _raws_extra=""
+  IFS=' ' read -r _raws_mode _raws_port _raws_extra < "$1" || true
+  if [ "$_raws_mode" != "ai-worker" ] || [ -n "$_raws_extra" ]; then
+    return 1
+  fi
+  case "$_raws_port" in
+    "" | *[!0-9]* | 0*) return 1 ;;
+  esac
+  if [ "${#_raws_port}" -gt 5 ] || [ "$_raws_port" -gt 65535 ]; then
+    return 1
+  fi
+  printf '%s\n' "$_raws_port"
+}
+
+# ai_worker_healthcheck_url
+# Echoes the URL the image HEALTHCHECK probes: a worker booted by the entrypoint
+# uses the port it bound (from the state file, or the environment when the
+# record is missing); anything else uses the app health route.
+ai_worker_healthcheck_url() {
+  _ahcu_port=""
+  if [ -r "$AI_WORKER_STATE_FILE" ]; then
+    _ahcu_port="$(read_ai_worker_state "$AI_WORKER_STATE_FILE")" || _ahcu_port=""
+  fi
+  if [ -z "$_ahcu_port" ] && [ "${SNAPOTTER_ROLE:-}" = "ai-worker" ]; then
+    _ahcu_port="${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  fi
+  if [ -n "$_ahcu_port" ]; then
+    printf 'http://localhost:%s/livez\n' "$_ahcu_port"
+  else
+    printf 'http://localhost:%s/api/v1/health\n' "${PORT:-1349}"
+  fi
 }
 
 # Which services this boot runs in the container, for tools that run outside the
