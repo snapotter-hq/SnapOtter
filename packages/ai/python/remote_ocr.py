@@ -36,13 +36,15 @@ from typing import Any, Callable, Sequence
 
 try:
     import fcntl
-
-    import install_runtime
 except ImportError:
     # Windows has no fcntl. The v3 runtime is Linux-only, so the worker still
     # starts there and reports Accurate OCR as unavailable.
     fcntl = None  # type: ignore[assignment]
     install_runtime = None  # type: ignore[assignment]
+else:
+    # install_runtime needs fcntl itself. Where fcntl exists, a failure to
+    # import it is a broken worker install and must not pass for "no runtime".
+    import install_runtime
 
 FAMILY = "ocr"
 PROTOCOL_VERSION = 1
@@ -723,6 +725,14 @@ class OcrWorker:
                 self._last_warning = error.detail
                 _warn(f"Accurate OCR runtime is not usable: {error.detail}")
             return {"available": False, "reason": error.reason}
+        except Exception as error:
+            # This block rides along in /v1/capabilities. Letting an unforeseen
+            # failure out would take the feature bundles' answer down with it.
+            detail = f"{type(error).__name__}: {error}"
+            if detail != self._last_warning:
+                self._last_warning = detail
+                _warn(f"Accurate OCR runtime could not be inspected: {detail}")
+            return {"available": False, "reason": "probe-failed"}
         self._last_warning = None
         return capability_block(runtime)
 
@@ -846,9 +856,13 @@ class OcrWorker:
                 os.close(lock_fd)
                 raise
             assert process.stdin and process.stdout and process.stderr
-            os.set_blocking(process.stdin.fileno(), False)
-            os.set_blocking(process.stdout.fileno(), False)
             self._child = _Child(runtime, process, lock_fd, _StderrTail(process.stderr))
+            try:
+                os.set_blocking(process.stdin.fileno(), False)
+                os.set_blocking(process.stdout.fileno(), False)
+            except BaseException:
+                self._stop_child()
+                raise
             return self._child, True
         raise _invalid("the active OCR runtime changed while it was being locked")
 
@@ -969,10 +983,20 @@ def _bad_request(message: str) -> OcrRequestError:
     return OcrRequestError(400, "malformed_frame", message)
 
 
+def _is_finite_number(raw: Any) -> bool:
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return False
+    try:
+        return math.isfinite(raw)
+    except OverflowError:
+        # JSON allows an integer too large for a float.
+        return False
+
+
 def _timeout_s(raw: Any) -> float:
     if raw is None:
         return DEFAULT_TIMEOUT_S
-    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
+    if not _is_finite_number(raw):
         raise _bad_request("timeoutMs must be a number")
     return min(MAX_TIMEOUT_S, max(MIN_TIMEOUT_S, raw / 1000))
 
@@ -1028,12 +1052,7 @@ def plan_request(header: dict[str, Any], slots: Sequence[str], *, max_pages: int
             raise _bad_request("Page numbers must be unique positive integers")
         if not isinstance(slot, str) or slot not in slots or slot in seen_slots:
             raise _bad_request("Each page must name its own uploaded file")
-        if dpi is not None and (
-            isinstance(dpi, bool)
-            or not isinstance(dpi, (int, float))
-            or not math.isfinite(dpi)
-            or dpi <= 0
-        ):
+        if dpi is not None and (not _is_finite_number(dpi) or dpi <= 0):
             raise _bad_request("Page dpi must be a positive number")
         seen_pages.add(page)
         seen_slots.add(slot)

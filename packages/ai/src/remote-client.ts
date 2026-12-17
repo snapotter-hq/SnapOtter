@@ -238,6 +238,13 @@ function isStringArray(value: unknown): value is string[] {
  * the local descriptor has to pass. Anything else is treated as no runtime,
  * so OCR falls back or reports "not installed" instead of failing mid-job.
  */
+// Worker-supplied, and it ends up in a log line.
+function describeVersion(value: unknown): string {
+  return typeof value === "string" || typeof value === "number"
+    ? String(value).slice(0, 40)
+    : "unknown";
+}
+
 function parseRemoteOcrRuntime(
   raw: unknown,
   config: RemoteAiConfig,
@@ -250,15 +257,19 @@ function parseRemoteOcrRuntime(
     block.protocolVersion !== OCR_RUNTIME_PROTOCOL_VERSION ||
     block.snapotterVersion !== APP_VERSION
   ) {
-    const mismatch = `${config.url}|${String(block.protocolVersion)}|${String(block.snapotterVersion)}`;
+    const builtFor = describeVersion(block.snapotterVersion);
+    const protocol = describeVersion(block.protocolVersion);
+    const mismatch = `${config.url}|${protocol}|${builtFor}`;
     if (mismatch !== lastOcrRuntimeMismatch) {
       lastOcrRuntimeMismatch = mismatch;
       aiLog.warn(
-        `[bridge] Remote AI worker at ${config.origin} has an Accurate OCR runtime built for SnapOtter ${String(block.snapotterVersion)} (protocol ${String(block.protocolVersion)}); this is ${APP_VERSION} (protocol ${OCR_RUNTIME_PROTOCOL_VERSION}), so it will not be used. Reinstall Accurate OCR on the worker.`,
+        `[bridge] Remote AI worker at ${config.origin} has an Accurate OCR runtime built for SnapOtter ${builtFor} (protocol ${protocol}); this is ${APP_VERSION} (protocol ${OCR_RUNTIME_PROTOCOL_VERSION}), so it will not be used. Reinstall Accurate OCR on the worker.`,
       );
     }
     return undefined;
   }
+  // A worker that was fixed and then drifts again is worth a second warning.
+  lastOcrRuntimeMismatch = "";
 
   const { generation, artifactVersion, target, qualities, providers, models } = block;
   if (

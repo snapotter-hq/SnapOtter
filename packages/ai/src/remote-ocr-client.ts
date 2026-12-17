@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SafeError } from "@snapotter/shared";
+import { aiLog } from "./log.js";
 import {
   assertRemoteResponseOk,
   malformedRemoteResponse,
@@ -117,12 +118,20 @@ async function buildFrame(request: RemoteOcrRequest, timeoutMs: number): Promise
   return Buffer.concat([prefix, headerBytes, ...blobs]);
 }
 
-function workerErrorCode(resp: RawHttpResponse): string | undefined {
+function workerError(resp: RawHttpResponse): { code?: string; reason?: string } {
   try {
     const parsed: unknown = JSON.parse(resp.body.toString("utf-8"));
-    return isRecord(parsed) && typeof parsed.error === "string" ? parsed.error : undefined;
+    if (!isRecord(parsed)) return {};
+    return {
+      code: typeof parsed.error === "string" ? parsed.error : undefined,
+      // One of the worker's reason tokens; anything else is not worth logging.
+      reason:
+        typeof parsed.reason === "string" && /^[a-z-]{1,40}$/.test(parsed.reason)
+          ? parsed.reason
+          : undefined,
+    };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -174,13 +183,19 @@ export async function executeRemoteOcr(
     signal: options.signal,
   });
 
-  // The runtime can be removed or replaced between the probe and the run.
-  if (resp.statusCode === 409 && workerErrorCode(resp) === "ocr_runtime_unavailable") {
+  const refusal = resp.statusCode === 409 || resp.statusCode === 504 ? workerError(resp) : {};
+  // The runtime can be removed, replaced or found broken between the probe and
+  // the run. The caller reports that as "not installed", so the worker's own
+  // reason is logged here, where an operator can find it.
+  if (resp.statusCode === 409 && refusal.code === "ocr_runtime_unavailable") {
+    aiLog.warn(
+      `[bridge] Remote AI worker at ${config.origin} advertised an Accurate OCR runtime and then refused to run it (${refusal.reason ?? "no reason given"}); the worker's log has the detail`,
+    );
     throw new RemoteAiBundleMissingError("ocr");
   }
   // A 504 the worker wrote itself is its child running out of time. One from a
   // proxy in front of it carries no such code and means the worker is down.
-  if (resp.statusCode === 504 && workerErrorCode(resp) === "ocr_runtime_timeout") {
+  if (resp.statusCode === 504 && refusal.code === "ocr_runtime_timeout") {
     throw new SafeError("Python script timed out", { kind: "operational", code: "timeout" });
   }
   assertRemoteResponseOk(config, resp);
@@ -189,14 +204,15 @@ export async function executeRemoteOcr(
   if (!isRecord(header) || typeof header.ok !== "boolean") {
     throw malformedRemoteResponse("Remote AI worker returned an invalid OCR frame header");
   }
-  const runtime = parseRuntime(header.runtime);
-
+  // The child's own error comes first: a summary that fails to parse must
+  // not hide what actually went wrong.
   if (!header.ok) {
     const error = isRecord(header.error) ? header.error : {};
-    throw new Error(
-      `Accurate OCR runtime failed (${String(error.code ?? "unknown")}): ${String(error.message ?? "")}`,
-    );
+    const code = typeof error.code === "string" ? error.code : "unknown";
+    const message = typeof error.message === "string" ? error.message : "";
+    throw new Error(`Accurate OCR runtime failed (${code}): ${message}`);
   }
+  const runtime = parseRuntime(header.runtime);
 
   const resultSize = header.resultSize;
   if (

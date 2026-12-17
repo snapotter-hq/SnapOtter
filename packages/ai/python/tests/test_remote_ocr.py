@@ -6,6 +6,7 @@ that speaks the JSON-lines worker protocol. Everything else is the real
 remote_ocr and remote_server code.
 """
 
+import errno
 import fcntl
 import hashlib
 import http.client
@@ -17,6 +18,7 @@ import struct
 import sys
 import threading
 import time
+import types
 import zlib
 
 import pytest
@@ -755,7 +757,7 @@ def test_holds_the_generation_lock_while_the_child_lives(server, active):
         os.close(fd)
 
 
-def test_does_not_start_in_a_generation_being_collected(server, active):
+def test_does_not_start_in_a_generation_being_collected(server, active, capsys):
     path = _lock_path(active)
     path.parent.mkdir(parents=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o660)
@@ -766,6 +768,72 @@ def test_does_not_start_in_a_generation_being_collected(server, active):
     finally:
         os.close(fd)
     _ok(_ocr_image(server))
+    assert "Accurate OCR request refused (invalid-runtime)" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [b"[" * 200_000, b'{"timeoutMs": ' + b"9" * 5_000 + b"}", b"\xff"],
+    ids=["nesting past the recursion limit", "integer past the digit limit", "bad UTF-8"],
+)
+def test_a_frame_header_json_cannot_parse_is_a_400(server, active, raw):
+    body = _error(_request(server, "POST", "/v1/ocr", struct.pack(">I", len(raw)) + raw), 400)
+    assert body["error"] == "malformed_frame"
+    _ok(_ocr_image(server))
+
+
+def test_an_unforeseen_failure_is_a_500_and_not_a_dropped_connection(
+    server, active, monkeypatch, capsys
+):
+    def full_disk(_self, _dest_path, _size):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", full_disk)
+        body = _error(_ocr_image(server), 500)
+    assert body["error"] == "ocr_internal"
+    assert "No space left on device" not in body["message"]
+    assert "No space left on device" in capsys.readouterr().err
+    _ok(_ocr_image(server))
+
+
+def test_a_runtime_that_cannot_be_inspected_leaves_the_rest_of_capabilities(
+    server, active, monkeypatch
+):
+    def unreadable(_ai_dir):
+        raise OSError(errno.EIO, "Input/output error")
+
+    monkeypatch.setattr(remote_ocr, "read_active_ocr_runtime", unreadable)
+    status, raw = _request(server, "GET", "/v1/capabilities")
+    assert status == 200
+    capabilities = json.loads(raw)
+    assert capabilities["ocrRuntime"] == {"available": False, "reason": "probe-failed"}
+    assert capabilities["protocolVersion"] == 1
+
+
+def test_a_live_client_on_a_high_descriptor_is_not_taken_for_gone():
+    # select() cannot watch a descriptor numbered 1024 or above, and a worker
+    # with many connections open gets there without any help.
+    resource = pytest.importorskip("resource")
+    high = 1500
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if hard != resource.RLIM_INFINITY and hard <= high:
+        pytest.skip("the descriptor limit is too low to open a high descriptor")
+    near, far = socket.socketpair()
+    lifted = None
+    try:
+        if soft <= high:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (high + 1, hard))
+        lifted = socket.socket(fileno=os.dup2(near.fileno(), high))
+        handler = types.SimpleNamespace(connection=lifted)
+        assert remote_server.RemoteAiRequestHandler._client_gone(handler) is False
+        far.close()
+        assert remote_server.RemoteAiRequestHandler._client_gone(handler) is True
+    finally:
+        for sock in (lifted, near, far):
+            if sock is not None:
+                sock.close()
+        resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
 
 
 def _plan(header, slots=("in_0",), max_pages=50):
@@ -780,12 +848,14 @@ def _plan(header, slots=("in_0",), max_pages=50):
         {"script": "ocr", "input": "in_1"},
         {"script": "ocr", "input": "in_0", "settings": []},
         {"script": "ocr", "input": "in_0", "timeoutMs": "soon"},
+        {"script": "ocr", "input": "in_0", "timeoutMs": 10**400},
         {"script": "ocr_pdf"},
         {"script": "ocr_pdf", "pages": []},
         {"script": "ocr_pdf", "pages": [{"page": 0, "slot": "in_0"}]},
         {"script": "ocr_pdf", "pages": [{"page": True, "slot": "in_0"}]},
         {"script": "ocr_pdf", "pages": [{"page": 1, "slot": "in_9"}]},
         {"script": "ocr_pdf", "pages": [{"page": 1, "slot": "in_0", "dpi": 0}]},
+        {"script": "ocr_pdf", "pages": [{"page": 1, "slot": "in_0", "dpi": 10**400}]},
         {"script": "ocr_pdf", "pages": [{"page": 1, "slot": "in_0"}], "pdfOutput": "yes"},
         {
             "script": "ocr_pdf",

@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
@@ -117,8 +117,15 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
     await shutdownOcrDispatcher();
     resetRemoteAiStateForTests();
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
     rmSync(tempDir, { recursive: true, force: true });
   });
+
+  /** What packages/ai logged as a warning; its logger defaults to the console. */
+  function captureWarnings(): () => string[] {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mock.calls.map(([message]) => String(message));
+  }
 
   async function listen(handler: RequestListener): Promise<string> {
     const server = createServer(handler);
@@ -241,6 +248,42 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       expect(caps?.reachable).toBe(true);
       expect(caps?.ocrRuntime).toBeUndefined();
       expect(getRemoteOcrRuntime()).toBeUndefined();
+    });
+
+    it("warns once about a mismatch, and again when a fixed worker drifts back", async () => {
+      const warnings = captureWarnings();
+      const mismatches = () => warnings().filter((line) => line.includes("will not be used"));
+      const block = ocrRuntimeBlock({ snapotterVersion: "0.0.1-other" });
+      await fakeWorker(block);
+
+      await refreshRemoteAiCapabilities({ force: true });
+      await refreshRemoteAiCapabilities({ force: true });
+      expect(mismatches()).toHaveLength(1);
+      expect(mismatches()[0]).toContain("built for SnapOtter 0.0.1-other (protocol 1)");
+
+      block.snapotterVersion = APP_VERSION;
+      await refreshRemoteAiCapabilities({ force: true });
+      expect(getRemoteOcrRuntime()).toBeDefined();
+
+      block.snapotterVersion = "0.0.1-other";
+      await refreshRemoteAiCapabilities({ force: true });
+      expect(mismatches()).toHaveLength(2);
+    });
+
+    it("keeps a worker's odd version fields out of the log", async () => {
+      const warnings = captureWarnings();
+      await fakeWorker(
+        ocrRuntimeBlock({
+          snapotterVersion: { nested: "x".repeat(5_000) },
+          protocolVersion: "9".repeat(5_000),
+        }),
+      );
+
+      await refreshRemoteAiCapabilities({ force: true });
+
+      const [mismatch] = warnings().filter((line) => line.includes("will not be used"));
+      expect(mismatch).toContain(`built for SnapOtter unknown (protocol ${"9".repeat(40)})`);
+      expect(mismatch.length).toBeLessThan(500);
     });
 
     it("forgets the runtime once the worker stops answering", async () => {
@@ -413,6 +456,21 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       ).rejects.toThrow("Accurate OCR runtime failed (invalid-request): quality is not supported");
     });
 
+    it("reports a runtime failure even when the worker's summary is unusable", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        frame: packFrame({
+          ok: false,
+          runtime: null,
+          error: { code: "model-load-failed", message: "model digest mismatch" },
+        }),
+      }));
+      const input = await writePng("scan.png");
+
+      await expect(
+        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+      ).rejects.toThrow("Accurate OCR runtime failed (model-load-failed): model digest mismatch");
+    });
+
     it("turns the worker's own deadline into the Accurate OCR timeout", async () => {
       await fakeWorker(ocrRuntimeBlock(), () => ({
         status: 504,
@@ -425,18 +483,29 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       ).rejects.toMatchObject({ code: "OCR_RUNTIME_TIMEOUT", statusCode: 504 });
     });
 
-    it("says the feature is not installed when the runtime vanished and there is none here", async () => {
-      const { requests } = await fakeWorker(ocrRuntimeBlock(), () => ({
-        status: 409,
-        json: { error: "ocr_runtime_unavailable", reason: "not-installed" },
-      }));
-      const input = await writePng("scan.png");
+    it.each([
+      ["invalid-runtime", "invalid-runtime"],
+      ["gone\n[bridge] forged line", "no reason given"],
+      [undefined, "no reason given"],
+    ])(
+      "says the feature is not installed when the worker refuses (reason %j), and logs why",
+      async (reason, logged) => {
+        const warnings = captureWarnings();
+        const { url, requests } = await fakeWorker(ocrRuntimeBlock(), () => ({
+          status: 409,
+          json: { error: "ocr_runtime_unavailable", reason },
+        }));
+        const input = await writePng("scan.png");
 
-      await expect(
-        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
-      ).rejects.toMatchObject({ code: "feature_not_installed" });
-      expect(requests).toHaveLength(1);
-    });
+        await expect(
+          runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+        ).rejects.toMatchObject({ code: "feature_not_installed" });
+        expect(requests).toHaveLength(1);
+        expect(warnings()).toEqual([
+          `[bridge] Remote AI worker at ${url} advertised an Accurate OCR runtime and then refused to run it (${logged}); the worker's log has the detail`,
+        ]);
+      },
+    );
 
     it("never posts to a worker that advertises no runtime", async () => {
       const { requests } = await fakeWorker({ available: false, reason: "not-installed" });
@@ -502,14 +571,23 @@ for line in iter(sys.stdin.readline, ""):
     function installRuntime(workerAiDir: string): void {
       const v3 = join(workerAiDir, "v3");
       const prefix = `runtimes/ocr/${TARGET}/${GENERATION}`;
-      // The child gets an environment with no PATH, and its python has to be a
-      // regular file inside the generation, so this is a wrapper around ours.
+      // The child gets an environment with no PATH or HOME, and its python has
+      // to be a regular file inside the generation, so this is a wrapper around
+      // ours. pythonBin can itself be a wrapper that leans on HOME (the test
+      // fleet's is), so the interpreter it resolves to is the one to exec.
+      const interpreter = spawnSync(
+        pythonBin as string,
+        ["-c", "import sys; print(sys.executable)"],
+        {
+          encoding: "utf8",
+        },
+      ).stdout.trim();
       const loaderPaths = ["LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"]
         .filter((name) => process.env[name])
         .map((name) => `${name}='${process.env[name]}'; export ${name}`);
       const files: Record<string, Buffer> = {
         "venv/bin/python": Buffer.from(
-          ["#!/bin/sh", ...loaderPaths, `exec '${pythonBin}' "$@"`, ""].join("\n"),
+          ["#!/bin/sh", ...loaderPaths, `exec '${interpreter}' "$@"`, ""].join("\n"),
         ),
         "ocr_runtime_entrypoint.py": Buffer.from(ENTRYPOINT),
         "ocr_runtime.py": Buffer.from("# adapter\n"),

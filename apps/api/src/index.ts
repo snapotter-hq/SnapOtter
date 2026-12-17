@@ -382,7 +382,9 @@ startInterruptedInstallRecovery({
     const reconciliation = (async () => {
       try {
         await runOcrRuntimeMaintenance("reconcile", { aiDataDir: getAiDir(), installLockFd });
-        if (isFeatureInstalled("ocr")) {
+        // A runtime on the remote worker says nothing about this host's
+        // own download cache.
+        if (isFeatureInstalled("ocr", { includeRemote: false })) {
           await purgeOcrRuntimeDownloads(getAiDir(), installLockFd);
         }
         return true;

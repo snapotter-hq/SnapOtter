@@ -372,6 +372,17 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.ocr_worker.close()
 
 
+def _socket_readable(sock: socket.socket) -> bool:
+    # select() refuses any descriptor numbered 1024 or above, which a worker
+    # holding many connections reaches on its own; poll() has no such limit.
+    if hasattr(select, "poll"):
+        poller = select.poll()
+        poller.register(sock, select.POLLIN)
+        return bool(poller.poll(0))
+    readable, _, _ = select.select([sock], [], [], 0)
+    return bool(readable)
+
+
 def _read_exact(rfile: Any, count: int) -> bytes:
     chunks: list[bytes] = []
     remaining = count
@@ -479,7 +490,9 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         header_raw = self._read_body(header_len)
         try:
             header = json.loads(header_raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        except (ValueError, RecursionError) as exc:
+            # ValueError covers bad UTF-8, bad JSON and an integer literal past
+            # the interpreter's digit limit; deep nesting raises RecursionError.
             raise RemoteProtocolError(400, "malformed_frame", "Invalid frame JSON") from exc
 
         if not isinstance(header, dict):
@@ -527,8 +540,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # socket that yields nothing means the peer closed it. Bytes of a
         # pipelined next request are peeked at and left alone.
         try:
-            readable, _, _ = select.select([self.connection], [], [], 0)
-            if not readable:
+            if not _socket_readable(self.connection):
                 return False
             return self.connection.recv(1, socket.MSG_PEEK) == b""
         except (OSError, ValueError):
@@ -771,6 +783,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def _handle_ocr(self, content_length: int) -> None:
         worker = self._ai_server.ocr_worker
+        responding = False
         try:
             header, header_len = self._read_frame_header(content_length)
             raw_files = header.get("files", [])
@@ -834,11 +847,15 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     }
 
             # Temp directory is already cleaned up before response bytes leave the server.
+            responding = True
             self._send_binary_frame(frame_header, blobs)
         except (RemoteProtocolError, remote_ocr.OcrRequestError) as err:
             self._drain_unread_body(max(0, content_length - self._body_bytes_read))
             self._send_json(err.status, {"error": err.code, "message": err.message})
         except remote_ocr.OcrRuntimeUnavailable as err:
+            # The caller only learns the reason token, so the detail (a file
+            # that no longer matches its pin, a held generation lock) goes here.
+            remote_ocr._warn(f"Accurate OCR request refused ({err.reason}): {err.detail}")
             self._drain_unread_body(max(0, content_length - self._body_bytes_read))
             self._send_json(
                 409,
@@ -849,6 +866,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 },
             )
         except remote_ocr.OcrRuntimeTimeout:
+            remote_ocr._warn("Accurate OCR request did not finish before its deadline")
             self._send_json(
                 504,
                 {
@@ -857,9 +875,22 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 },
             )
         except remote_ocr.OcrRuntimeCrashed as err:
+            remote_ocr._warn(f"Accurate OCR request failed: {err}")
             self._send_json(500, {"error": "ocr_runtime_crashed", "message": str(err)[:400]})
         except remote_ocr.OcrRuntimeCanceled:
             self.close_connection = True
+        except Exception as err:
+            if responding:
+                raise
+            # A full disk while staging, or a bug, would otherwise drop the
+            # connection with no status, and the API reads that as the whole
+            # worker being unreachable.
+            remote_ocr._warn(f"Accurate OCR request failed: {type(err).__name__}: {err}")
+            self._drain_unread_body(max(0, content_length - self._body_bytes_read))
+            self._send_json(
+                500,
+                {"error": "ocr_internal", "message": "Accurate OCR request failed on the worker"},
+            )
 
 
 def create_remote_server(
