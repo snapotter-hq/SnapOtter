@@ -124,13 +124,20 @@ def models_dir() -> str:
     return os.path.join(ai_dir(), "models")
 
 
-def load_manifest_bundle_ids(path: str) -> list[str]:
+def load_manifest(path: str) -> dict:
     try:
         with open(path, encoding="utf-8") as f:
             manifest = json.load(f)
     except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
         raise PreloadUsageError(f"Could not read the feature manifest at {path}: {err}") from err
-    bundles = manifest.get("bundles") if isinstance(manifest, dict) else None
+    if not isinstance(manifest, dict):
+        raise PreloadUsageError(f"The feature manifest at {path} lists no bundles")
+    return manifest
+
+
+def load_manifest_bundle_ids(path: str) -> list[str]:
+    manifest = load_manifest(path)
+    bundles = manifest.get("bundles")
     if not isinstance(bundles, dict) or not bundles:
         raise PreloadUsageError(f"The feature manifest at {path} lists no bundles")
     return list(bundles.keys())
@@ -167,6 +174,93 @@ def installed_bundle_ids(directory: str) -> set[str]:
         return set()
     bundles = data.get("bundles") if isinstance(data, dict) else None
     return set(bundles.keys()) if isinstance(bundles, dict) else set()
+
+
+def join_under(base: str, relative: str) -> str:
+    """Join like Node's path.join, which keeps an absolute child under base."""
+    return os.path.join(base, relative.lstrip("/"))
+
+
+def verify_bundle_models(bundle_id: str, models_directory: str) -> str | None:
+    """Mirror verifyBundleModels in apps/api/src/lib/feature-status.ts.
+
+    Returns None when the manifest cannot be read, does not describe the bundle,
+    or every model it lists for the bundle is present and meets its minSize.
+    Otherwise returns the first problem found.
+    """
+    try:
+        manifest = load_manifest(manifest_path())
+    except PreloadUsageError:
+        return None
+    bundles = manifest.get("bundles")
+    if not isinstance(bundles, dict):
+        return None
+    manifest_bundle = bundles.get(bundle_id)
+    if not isinstance(manifest_bundle, dict):
+        return None
+    models = manifest_bundle.get("models")
+    if not isinstance(models, list):
+        return None
+
+    for model in models:
+        if not isinstance(model, dict):
+            continue
+        path = model.get("path")
+        if isinstance(path, str) and path:
+            model_path = join_under(models_directory, path)
+            if not os.path.exists(model_path):
+                return f"Missing model file: {path}"
+            min_size = model.get("minSize")
+            if (
+                isinstance(min_size, (int, float))
+                and not isinstance(min_size, bool)
+                and min_size > 0
+            ):
+                try:
+                    size = os.stat(model_path).st_size
+                except OSError:
+                    return f"Cannot read model file: {path}"
+                if size < min_size:
+                    return f'Model "{path}" is undersized ({size} < {min_size})'
+            continue
+        args = model.get("args")
+        if (
+            model.get("downloadFn") == "rembg_session"
+            and isinstance(args, list)
+            and args
+            and isinstance(args[0], str)
+            and args[0]
+        ):
+            model_name = args[0]
+            file_path = join_under(models_directory, f"rembg/{model_name.lstrip('/')}.onnx")
+            if not os.path.exists(file_path):
+                return f"Missing rembg model: {model_name}"
+        elif (
+            model.get("downloadFn") == "hf_snapshot"
+            and isinstance(args, list)
+            and len(args) > 1
+            and isinstance(args[1], str)
+            and args[1]
+        ):
+            directory_name = args[1]
+            if not os.path.exists(join_under(models_directory, directory_name)):
+                return f"Missing model directory: {directory_name}"
+    return None
+
+
+def installed_bundle_health(
+    bundle_id: str, installed: set[str], models_directory: str
+) -> tuple[bool, str | None]:
+    """Check installed.json and the bundle's model files on disk.
+
+    install_feature.py does not skip a bundle already listed in installed.json:
+    it installs again and overwrites the entry, so a stale entry only needs to
+    be treated as uninstalled here, not removed first.
+    """
+    if bundle_id not in installed:
+        return False, None
+    model_error = verify_bundle_models(bundle_id, models_directory)
+    return model_error is None, model_error
 
 
 @contextlib.contextmanager
@@ -311,12 +405,19 @@ def preload(
 
     to_install: list[str] = []
     installed = installed_bundle_ids(directory)
+    models_directory = os.path.join(directory, "models")
+    logged_model_errors: set[str] = set()
     for bundle_id in requested:
         if bundle_id in WORKER_UNSUPPORTED:
             log(f"{bundle_id}: skipped, {WORKER_UNSUPPORTED[bundle_id]}.")
-        elif bundle_id in installed:
+            continue
+        healthy, model_error = installed_bundle_health(bundle_id, installed, models_directory)
+        if healthy:
             log(f"{bundle_id}: already installed.")
         else:
+            if model_error:
+                log(f"{bundle_id}: {model_error}; reinstalling.")
+                logged_model_errors.add(bundle_id)
             to_install.append(bundle_id)
 
     if dry_run:
@@ -331,9 +432,12 @@ def preload(
         # Re-read under the lock: another installer may have finished one meanwhile.
         installed = installed_bundle_ids(directory)
         for bundle_id in to_install:
-            if bundle_id in installed:
+            healthy, model_error = installed_bundle_health(bundle_id, installed, models_directory)
+            if healthy:
                 log(f"{bundle_id}: already installed.")
                 continue
+            if model_error and bundle_id not in logged_model_errors:
+                log(f"{bundle_id}: {model_error}; reinstalling.")
             log(f"{bundle_id}: installing. Large bundles can take a while.")
             code, error = runner(bundle_id)
             if code == 0:
