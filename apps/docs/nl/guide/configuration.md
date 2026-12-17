@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: 72478c5f18c9
+i18n_output_hash: 9c1713a7418d
 i18n_hash_version: 2
 ---
 

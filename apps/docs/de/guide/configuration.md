@@ -2,7 +2,7 @@
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: 96d5afe3a313
+i18n_output_hash: e8e3dcbf9954
 i18n_hash_version: 2
 ---
 

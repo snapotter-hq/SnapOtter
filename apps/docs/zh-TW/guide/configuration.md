@@ -2,7 +2,7 @@
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: b0d13d8be967
+i18n_output_hash: 7f505f182388
 i18n_hash_version: 2
 ---
 

@@ -2,7 +2,7 @@
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: 6da40fdbadf3
+i18n_output_hash: 6edffbc8c370
 i18n_hash_version: 2
 ---
 

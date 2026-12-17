@@ -2,7 +2,7 @@
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: fddbfc69dd8b
+i18n_output_hash: 7bd1213a8e16
 i18n_hash_version: 2
 ---
 

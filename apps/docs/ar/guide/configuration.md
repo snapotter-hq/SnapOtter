@@ -2,7 +2,7 @@
 description: "جميع متغيرات البيئة في SnapOtter مع قيمها الافتراضية. اضبط المصادقة والتخزين ونماذج الذكاء الاصطناعي والتحليلات وغيرها."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: 137d9ede9f70
+i18n_output_hash: 97a461c84e81
 i18n_hash_version: 2
 ---
 

@@ -2,7 +2,7 @@
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: cc4b43f726e9
+i18n_output_hash: 8a3f508fa81c
 i18n_hash_version: 2
 ---
 

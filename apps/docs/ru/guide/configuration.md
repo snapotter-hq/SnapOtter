@@ -2,7 +2,7 @@
 description: "Все переменные окружения SnapOtter со значениями по умолчанию. Настройка аутентификации, хранилища, моделей ИИ, аналитики и многого другого."
 i18n_source_hash: 8b7848526fba
 i18n_provenance: human
-i18n_output_hash: b2f54a68924c
+i18n_output_hash: dad0ef092bdb
 i18n_hash_version: 2
 ---
 
