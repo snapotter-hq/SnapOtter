@@ -7125,7 +7125,9 @@ export const es: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Este motor de procesamiento no está disponible en este momento. Vuelve a intentarlo en un momento o elige otra herramienta.",
       OCR_RUNTIME_UNAVAILABLE:
-        "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA y vuelve a intentarlo.",
+        "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA. Si este servidor usa un worker de IA remoto, pide al administrador de tu servidor que lo revise y vuelve a intentarlo.",
+      "ai-remote-unreachable":
+        "El worker de IA no responde. Vuelve a intentarlo en un momento o pide al administrador de tu servidor que lo revise.",
       STORAGE_QUOTA_EXCEEDED:
         "Te has quedado sin espacio de almacenamiento. Elimina algunos archivos guardados o pide a un administrador que aumente tu cuota.",
       TARGET_SIZE_EXCEEDED:
@@ -7212,6 +7214,8 @@ export const es: TranslationKeys = {
       'La función "{feature}" no está instalada. Actívala en Configuración → Funciones de AI.',
     featureIncompatible:
       'La función "{feature}" no puede ejecutarse en el hardware de este servidor.',
+    aiWorkerRuntimeMissing:
+      "El worker de IA no puede ejecutar {feature}. Pide al administrador de tu servidor que revise el worker.",
     passwordTooShort: "La contraseña debe tener al menos {minLength} caracteres.",
     passwordNeedsUppercase: "La contraseña debe contener una letra mayúscula.",
     passwordNeedsLowercase: "La contraseña debe contener una letra minúscula.",

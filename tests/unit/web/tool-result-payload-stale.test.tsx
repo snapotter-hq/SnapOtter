@@ -17,6 +17,7 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/lib/api", () => ({
   formatHeaders: () => new Map<string, string>(),
   parseApiError: () => "error",
+  translatedCodeMessage: () => undefined,
 }));
 
 import { BlurFacesSettings } from "@/components/tools/blur-faces-settings";

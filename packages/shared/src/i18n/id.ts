@@ -7095,7 +7095,9 @@ export const id: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
+        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI. Jika server ini menggunakan worker AI jarak jauh, minta admin server memeriksanya, lalu coba lagi.",
+      "ai-remote-unreachable":
+        "Worker AI tidak merespons. Coba lagi sebentar lagi, atau minta admin server memeriksanya.",
       STORAGE_QUOTA_EXCEEDED:
         "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
       TARGET_SIZE_EXCEEDED:
@@ -7178,6 +7180,8 @@ export const id: TranslationKeys = {
     featureNotInstalled: 'Fitur "{feature}" belum terpasang. Aktifkan di Pengaturan → Fitur AI.',
     featureIncompatible:
       'Fitur "{feature}" tidak dapat dijalankan pada perangkat keras server ini.',
+    aiWorkerRuntimeMissing:
+      "Worker AI tidak dapat menjalankan {feature}. Minta admin server memeriksa worker.",
     passwordTooShort: "Kata sandi minimal {minLength} karakter.",
     passwordNeedsUppercase: "Kata sandi harus mengandung huruf besar.",
     passwordNeedsLowercase: "Kata sandi harus mengandung huruf kecil.",

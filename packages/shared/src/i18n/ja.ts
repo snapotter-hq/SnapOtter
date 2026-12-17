@@ -7043,7 +7043,9 @@ export const ja: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "この処理エンジンは現在利用できません。しばらくしてからもう一度試すか、別のツールを選んでください。",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してから、もう一度お試しください。",
+        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してください。このサーバーがリモート AI ワーカーを使用している場合は、サーバー管理者に確認を依頼してから、もう一度お試しください。",
+      "ai-remote-unreachable":
+        "AI ワーカーが応答していません。しばらくしてからもう一度試すか、サーバー管理者に確認を依頼してください。",
       STORAGE_QUOTA_EXCEEDED:
         "ストレージの空き容量がありません。保存済みのファイルをいくつか削除するか、管理者に容量の上限を増やしてもらってください。",
       TARGET_SIZE_EXCEEDED:
@@ -7130,6 +7132,8 @@ export const ja: TranslationKeys = {
     featureNotInstalled:
       "「{feature}」機能がインストールされていません。設定 → AI機能で有効にしてください。",
     featureIncompatible: "「{feature}」機能はこのサーバーのハードウェアでは実行できません。",
+    aiWorkerRuntimeMissing:
+      "AI ワーカーは {feature} を実行できません。サーバー管理者にワーカーの確認を依頼してください。",
     passwordTooShort: "パスワードは{minLength}文字以上にしてください。",
     passwordNeedsUppercase: "パスワードには大文字を含める必要があります。",
     passwordNeedsLowercase: "パスワードには小文字を含める必要があります。",

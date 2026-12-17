@@ -30,13 +30,21 @@ export function bundleDescription(
  * bundle by id (`feature`) and in English (`featureName`); the id wins so the
  * user reads the bundle in their own language. Pass the already-translated
  * tool name when the failure belongs to one tool rather than a pipeline.
+ * Remote AI worker reasons (#6441) name the worker instead of an install the
+ * user can't fix from Settings.
  */
 export function featureNotInstalledMessage(
   t: TranslationKeys,
-  error: { feature: string; featureName: string },
+  error: { feature: string; featureName: string; compatibilityReason?: string },
   toolName?: string,
 ): string {
+  if (error.compatibilityReason === "remote-unreachable") {
+    return t.errors.codes["ai-remote-unreachable"];
+  }
   const feature = bundleName(t, { id: error.feature, name: error.featureName });
+  if (error.compatibilityReason === "remote-runtime-missing") {
+    return format(t.errors.aiWorkerRuntimeMissing, { feature });
+  }
   return toolName === undefined
     ? format(t.errors.featureNotInstalled, { feature })
     : format(t.errors.featureNotInstalledForTool, { tool: toolName, feature });

@@ -11,7 +11,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { formatHeaders, parseApiError } from "@/lib/api";
+import { formatHeaders, parseApiError, translatedCodeMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
 import { asFileErrors, type BatchFileError, parseFileErrorsHeader } from "@/lib/batch-file-errors";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
@@ -1686,7 +1686,9 @@ export function useToolProcessor(toolId: string) {
                 } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                   message = featureIncompatibleMessage(t, parsed);
                 } else {
-                  message = parsed as string;
+                  // A coded 5xx from a finished job carries server English;
+                  // translate it like the SSE path does (#6441).
+                  message = translatedCodeMessage(t, code, xhr.status) ?? (parsed as string);
                 }
               }
             } catch {
@@ -2593,7 +2595,7 @@ export function useToolProcessor(toolId: string) {
               } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                 errorMsg = featureIncompatibleMessage(t, parsed);
               } else {
-                errorMsg = parsed as string;
+                errorMsg = translatedCodeMessage(t, serverCode, xhr.status) ?? (parsed as string);
               }
             }
             // Our API's 413 names the limit in `details`; a reverse proxy's does
