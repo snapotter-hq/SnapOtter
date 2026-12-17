@@ -73,12 +73,12 @@ async function encode(
   return { buffer, extension: format.extension, contentType: format.contentType };
 }
 
-export async function removeTextWatermark(
-  inputBuffer: Buffer,
-  settings: Settings,
-  filename: string,
-  ctx?: { scratchDir?: string; signal?: AbortSignal; report?: (p: number, s?: string) => void },
-) {
+/**
+ * What can be refused from the settings alone. Runs before enqueue on the
+ * route and again in the process function, which batch and pipeline runs reach
+ * without the route.
+ */
+function assertRequestable(settings: Settings): void {
   if (settings.regions.length === 0 && !settings.detect) {
     throw new ToolInputError("Give at least one region to erase, or turn on text detection.", {
       code: "INVALID_SETTINGS",
@@ -95,6 +95,29 @@ export async function removeTextWatermark(
       throw ocrRuntimeUnavailable(settings.detector, capability);
     }
   }
+}
+
+async function restoreAlpha(erased: Buffer, source: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(source)
+    .ensureAlpha()
+    .extractChannel(3)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  // Sharp applies removeAlpha after joinChannel in one pipeline, so strip first.
+  const rgb = await sharp(erased).removeAlpha().toBuffer();
+  return sharp(rgb)
+    .joinChannel(data, { raw: { width: info.width, height: info.height, channels: 1 } })
+    .png()
+    .toBuffer();
+}
+
+export async function removeTextWatermark(
+  inputBuffer: Buffer,
+  settings: Settings,
+  filename: string,
+  ctx?: { scratchDir?: string; signal?: AbortSignal; report?: (p: number, s?: string) => void },
+) {
+  assertRequestable(settings);
   // One mask covers the whole file, so a GIF, animated WebP, APNG or multi-page
   // TIFF would be erased on its first frame and the rest dropped.
   for (const container of ["webp", "png", "tiff"]) {
@@ -162,6 +185,8 @@ export async function removeTextWatermark(
       throw await asInputErrorIfUndecodable(oriented, err);
     }
 
+    // LaMa reads and writes RGB, so put the source's transparency back.
+    if (meta.hasAlpha) erased = await restoreAlpha(erased, oriented);
     const result = await encode(erased, settings);
     return {
       buffer: result.buffer,
@@ -177,6 +202,7 @@ export function registerRemoveTextWatermark(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "remove-text-watermark",
     settingsSchema,
+    preValidate: ({ settings }) => assertRequestable(settings),
     process: withImageEncodeContext<Settings>(
       "Text watermark removal failed",
       (s) => s?.outputFormat ?? "png",

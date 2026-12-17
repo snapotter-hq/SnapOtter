@@ -233,6 +233,28 @@ describe("remove-text-watermark output", () => {
     expect((await sharp(out.buffer).metadata()).format).toBe("jpeg");
   });
 
+  it("keeps the transparency of the source", async () => {
+    const rgba = await sharp({
+      create: {
+        width: W,
+        height: H,
+        channels: 4,
+        background: { r: 128, g: 128, b: 128, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+    // The sidecar returns opaque RGB.
+    mocks.inpaint.mockImplementation(async (input: Buffer) =>
+      sharp(input).removeAlpha().png().toBuffer(),
+    );
+    const out = await run(rgba, { regions: [{ x: 0, y: 0, width: 0.5, height: 0.5 }] });
+    const meta = await sharp(out.buffer).metadata();
+    expect(meta.hasAlpha).toBe(true);
+    const { data } = await sharp(out.buffer).raw().toBuffer({ resolveWithObject: true });
+    expect(data[3]).toBe(0);
+  });
+
   it("refuses an animated input instead of erasing its first frame", async () => {
     const frames = await sharp(
       Buffer.concat([
@@ -251,6 +273,21 @@ describe("remove-text-watermark output", () => {
       run(frames, { regions: [{ x: 0, y: 0, width: 1, height: 1 }] }, "a.gif"),
     ).rejects.toMatchObject({ isToolInputError: true });
     expect(mocks.inpaint).not.toHaveBeenCalled();
+  });
+});
+
+describe("remove-text-watermark pre-enqueue validation", () => {
+  it("refuses an empty request before any job is enqueued", () => {
+    const parsed = parse({});
+    expect(() => config.preValidate?.({ inputs: [], settings: parsed })).toThrow(/region/);
+  });
+
+  it("refuses an unavailable detector before any job is enqueued", () => {
+    mocks.capability.mockReturnValue({ available: false, reason: "not-installed" });
+    const parsed = parse({ detect: true, detector: "best" });
+    expect(() => config.preValidate?.({ inputs: [], settings: parsed })).toThrow(
+      expect.objectContaining({ statusCode: 503 }),
+    );
   });
 });
 

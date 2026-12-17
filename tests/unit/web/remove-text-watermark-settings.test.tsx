@@ -134,6 +134,35 @@ describe("RemoveTextWatermarkSettings", () => {
     });
   });
 
+  it("drops saved regions the API would reject and clamps saved sliders", () => {
+    render(<RemoveTextWatermarkSettings />);
+    act(() => {
+      mocks.bridge.apply({
+        regions: [
+          { x: 0.9, y: 0, width: 0.5, height: 0.1 },
+          { x: 0, y: 0, width: 0, height: 0.1 },
+          { x: -0.1, y: 0, width: 0.2, height: 0.1 },
+          { x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+        ],
+        sensitivity: 140.6,
+        padding: -5,
+      });
+    });
+    expect(mocks.bridge.settings).toMatchObject({
+      regions: [{ x: 0.5, y: 0.5, width: 0.5, height: 0.5 }],
+      sensitivity: 100,
+      padding: 0,
+    });
+  });
+
+  it("offers the sensitivity slider only for the Fast detector", () => {
+    render(<RemoveTextWatermarkSettings />);
+    fireEvent.click(screen.getByTestId("rtw-detect"));
+    expect(screen.getByTestId("rtw-sensitivity")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("rtw-detector-best"));
+    expect(screen.queryByTestId("rtw-sensitivity")).not.toBeInTheDocument();
+  });
+
   it("runs the whole selection as a batch", () => {
     useFileStore.getState().setFiles([png("a.png"), png("b.png")]);
     render(<RemoveTextWatermarkSettings />);

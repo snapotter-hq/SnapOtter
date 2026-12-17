@@ -39,9 +39,24 @@ function clampFraction(value: number): number {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 }
 
+/** A saved region the API would accept: finite, inside the image, at least 1% on a side. */
 function isRegion(value: unknown): value is Region {
   if (typeof value !== "object" || value === null) return false;
-  return REGION_FIELDS.every((field) => typeof (value as Region)[field] === "number");
+  const region = value as Region;
+  if (!REGION_FIELDS.every((field) => Number.isFinite(region[field]))) return false;
+  return (
+    region.x >= 0 &&
+    region.y >= 0 &&
+    region.width >= MIN_SIDE &&
+    region.height >= MIN_SIDE &&
+    region.x + region.width <= 1 + 1e-6 &&
+    region.y + region.height <= 1 + 1e-6
+  );
+}
+
+function percent(value: unknown, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
 }
 
 export function RemoveTextWatermarkSettings() {
@@ -80,8 +95,8 @@ export function RemoveTextWatermarkSettings() {
       setRegions(next.regions.filter(isRegion).slice(0, MAX_REGIONS));
     }
     if (typeof next.detect === "boolean") setDetect(next.detect);
-    if (next.sensitivity != null) setSensitivity(Number(next.sensitivity));
-    if (next.padding != null) setPadding(Number(next.padding));
+    if (next.sensitivity != null) setSensitivity((current) => percent(next.sensitivity, current));
+    if (next.padding != null) setPadding((current) => percent(next.padding, current));
     if (DETECTORS.includes(next.detector as Detector)) setDetector(next.detector as Detector);
     if (LANGUAGES.includes(next.language as (typeof LANGUAGES)[number])) {
       setLanguage(next.language as (typeof LANGUAGES)[number]);
@@ -234,22 +249,24 @@ export function RemoveTextWatermarkSettings() {
 
       {detect && (
         <>
-          <div>
-            <label htmlFor="rtw-sensitivity" className="mb-1.5 block text-sm font-medium">
-              {ts.sensitivity}: {sensitivity}
-            </label>
-            <input
-              id="rtw-sensitivity"
-              data-testid="rtw-sensitivity"
-              type="range"
-              min={0}
-              max={100}
-              value={sensitivity}
-              onChange={(e) => setSensitivity(Number(e.target.value))}
-              className="w-full"
-            />
-            <p className="mt-0.5 text-xs text-muted-foreground">{ts.sensitivityHint}</p>
-          </div>
+          {detector === "fast" && (
+            <div>
+              <label htmlFor="rtw-sensitivity" className="mb-1.5 block text-sm font-medium">
+                {ts.sensitivity}: {sensitivity}
+              </label>
+              <input
+                id="rtw-sensitivity"
+                data-testid="rtw-sensitivity"
+                type="range"
+                min={0}
+                max={100}
+                value={sensitivity}
+                onChange={(e) => setSensitivity(Number(e.target.value))}
+                className="w-full"
+              />
+              <p className="mt-0.5 text-xs text-muted-foreground">{ts.sensitivityHint}</p>
+            </div>
+          )}
 
           <div>
             <label htmlFor="rtw-padding" className="mb-1.5 block text-sm font-medium">
