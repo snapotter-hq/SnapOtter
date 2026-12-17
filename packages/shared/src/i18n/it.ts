@@ -906,6 +906,11 @@ export const it: TranslationKeys = {
       name: "Ritaglio intelligente",
       description: "Ritaglio intelligente per soggetto, volto o bordi",
     },
+    "product-photo-finish": {
+      name: "Rifinitura foto prodotto",
+      description:
+        "Ritaglia le foto di prodotto da studio attorno all'oggetto e alza l'esposizione",
+    },
     "image-enhancement": {
       name: "Miglioramento immagine",
       description: "Miglioramento automatico con un clic grazie all'analisi intelligente",
@@ -2628,6 +2633,23 @@ export const it: TranslationKeys = {
       maxDimensionExceeded: "Usa una dimensione da 1 a {max} px.",
       cropAreaExceeded:
         "Questo ritaglio supera il limite di {max} pixel. Riduci larghezza, altezza o spaziatura.",
+    },
+    "product-photo-finish": {
+      margin: "Margine",
+      marginHint: "Spazio lasciato attorno all'oggetto, in percentuale delle sue dimensioni",
+      liftStrength: "Aumento dell'esposizione",
+      liftStrengthHint:
+        "Quanto viene schiarito l'oggetto. 0 lascia l'esposizione invariata e 1 è il valore predefinito calibrato. Gli sfondi neri non vengono mai schiariti.",
+      backdrop: "Sfondo",
+      keepBackdrop: "Mantieni",
+      flatColor: "Tinta unita",
+      backgroundColor: "Colore di sfondo",
+      outputFormat: "Formato di output",
+      finishDescription:
+        "Trova l'oggetto, ritaglia attorno ad esso e alza l'esposizione di ogni immagine. Pensato per foto da studio su sfondo neutro.",
+      submit: "Rifinisci foto",
+      submitBatch: "Rifinisci foto ({count} file)",
+      progressLabel: "Rifinitura della foto",
     },
     imageEnhancement: {
       enhancementMode: "Modalità di miglioramento",

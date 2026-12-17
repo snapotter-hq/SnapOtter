@@ -193,6 +193,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "product-photo-finish",
+    name: "Product Photo Finish",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "image-enhancement",
     name: "Image Enhancement",
     section: "image",

@@ -905,6 +905,10 @@ export const id: TranslationKeys = {
       name: "Potong Cerdas",
       description: "Pemotongan cerdas berdasarkan subjek, wajah, atau trim",
     },
+    "product-photo-finish": {
+      name: "Penyelesaian Foto Produk",
+      description: "Potong foto produk studio di sekitar objek dan naikkan eksposur",
+    },
     "image-enhancement": {
       name: "Peningkatan Gambar",
       description: "Perbaikan otomatis sekali klik dengan analisis cerdas",
@@ -2620,6 +2624,23 @@ export const id: TranslationKeys = {
       maxDimensionExceeded: "Gunakan ukuran 1 hingga {max} px.",
       cropAreaExceeded:
         "Potongan ini melebihi batas {max} piksel. Kurangi lebar, tinggi, atau padding.",
+    },
+    "product-photo-finish": {
+      margin: "Margin",
+      marginHint: "Ruang yang disisakan di sekitar objek, sebagai persen dari ukurannya",
+      liftStrength: "Peningkatan eksposur",
+      liftStrengthHint:
+        "Seberapa terang objek dibuat. 0 membiarkan eksposur apa adanya dan 1 adalah nilai bawaan yang sudah dikalibrasi. Latar hitam tidak pernah dicerahkan.",
+      backdrop: "Latar belakang",
+      keepBackdrop: "Pertahankan",
+      flatColor: "Warna solid",
+      backgroundColor: "Warna latar belakang",
+      outputFormat: "Format Output",
+      finishDescription:
+        "Menemukan objek, memotong di sekitarnya, dan menaikkan eksposur setiap gambar. Dibuat untuk foto studio dengan latar polos.",
+      submit: "Selesaikan Foto",
+      submitBatch: "Selesaikan Foto ({count} file)",
+      progressLabel: "Menyelesaikan foto",
     },
     imageEnhancement: {
       enhancementMode: "Mode Peningkatan",

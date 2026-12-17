@@ -355,6 +355,11 @@ const SmartCropSettings = lazy(() =>
     default: m.SmartCropSettings,
   })),
 );
+const ProductPhotoFinishSettings = lazy(() =>
+  import("@/components/tools/product-photo-finish-settings").then((m) => ({
+    default: m.ProductPhotoFinishSettings,
+  })),
+);
 const ImageEnhancementSettings = lazy(() =>
   import("@/components/tools/image-enhancement-settings").then((m) => ({
     default: m.ImageEnhancementSettings,
@@ -1199,6 +1204,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["enhance-faces", { Settings: EnhanceFacesSettings }],
   ["erase-object", { Settings: EraseObjectSettingsWrapper as never }],
   ["smart-crop", { Settings: SmartCropSettings }],
+  ["product-photo-finish", { Settings: ProductPhotoFinishSettings }],
   ["image-enhancement", { livePreview: true, Settings: ImageEnhancementSettings as never }],
   ["colorize", { Settings: ColorizeSettings }],
   ["noise-removal", { Settings: NoiseRemovalSettings }],

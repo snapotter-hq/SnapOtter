@@ -3498,6 +3498,160 @@
     ]
   },
   {
+    "id": "product-photo-finish",
+    "name": "Product Photo Finish",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "long",
+    "isAI": true,
+    "registered": true,
+    "axes": [
+      {
+        "key": "margin",
+        "values": [0, 25, 50, null]
+      },
+      {
+        "key": "liftStrength",
+        "values": [0, 1, 2, null]
+      },
+      {
+        "key": "backdrop",
+        "values": ["keep", "color", null]
+      },
+      {
+        "key": "outputFormat",
+        "values": ["png", "jpeg", "webp", "avif", null]
+      },
+      {
+        "key": "quality",
+        "values": [1, 51, 100, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "margin",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "margin",
+        "value": 51,
+        "why": "above declared max"
+      },
+      {
+        "key": "margin",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "liftStrength",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "liftStrength",
+        "value": 3,
+        "why": "above declared max"
+      },
+      {
+        "key": "liftStrength",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "backdrop",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "backdrop",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "quality",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "quality",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "quality",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "image-enhancement",
     "name": "Image Enhancement",
     "modality": "image",

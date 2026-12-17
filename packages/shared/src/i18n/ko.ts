@@ -878,6 +878,10 @@ export const ko: TranslationKeys = {
       name: "스마트 크롭",
       description: "피사체, 얼굴 또는 트림 기반 스마트 크롭",
     },
+    "product-photo-finish": {
+      name: "제품 사진 마무리",
+      description: "스튜디오 제품 사진을 피사체 주변으로 자르고 노출을 올립니다",
+    },
     "image-enhancement": {
       name: "이미지 향상",
       description: "스마트 분석으로 원클릭 자동 보정",
@@ -2547,6 +2551,23 @@ export const ko: TranslationKeys = {
       maxDimensionExceeded: "1~{max} px 사이의 크기를 사용하세요.",
       cropAreaExceeded:
         "이 자르기는 {max} 픽셀 한도를 초과합니다. 너비, 높이 또는 패딩을 줄이세요.",
+    },
+    "product-photo-finish": {
+      margin: "여백",
+      marginHint: "피사체 주변에 남길 공간으로, 피사체 크기에 대한 비율입니다",
+      liftStrength: "노출 올리기",
+      liftStrengthHint:
+        "피사체를 얼마나 밝게 할지 정합니다. 0은 노출을 그대로 두고 1은 보정된 기본값입니다. 검은 배경은 밝아지지 않습니다.",
+      backdrop: "배경",
+      keepBackdrop: "유지",
+      flatColor: "단색",
+      backgroundColor: "배경 색상",
+      outputFormat: "출력 포맷",
+      finishDescription:
+        "피사체를 찾아 주변을 자르고 이미지마다 노출을 올립니다. 단색 배경에서 찍은 스튜디오 사진용입니다.",
+      submit: "사진 마무리",
+      submitBatch: "사진 마무리 ({count}개 파일)",
+      progressLabel: "사진 마무리 중",
     },
     imageEnhancement: {
       enhancementMode: "향상 모드",

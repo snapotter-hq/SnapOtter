@@ -653,6 +653,10 @@ export const zhCN: TranslationKeys = {
       name: "智能裁剪",
       description: "基于主体、人脸或裁切的智能裁剪",
     },
+    "product-photo-finish": {
+      name: "商品图精修",
+      description: "围绕物体裁剪影棚商品图并提升曝光",
+    },
     "image-enhancement": {
       name: "图片增强",
       description: "通过智能分析一键自动优化",
@@ -2292,6 +2296,21 @@ export const zhCN: TranslationKeys = {
       submitTrim: "裁切边框",
       maxDimensionExceeded: "请使用 1 到 {max} px 之间的尺寸。",
       cropAreaExceeded: "此裁剪区域超出 {max} 像素的上限。请减小宽度、高度或内边距。",
+    },
+    "product-photo-finish": {
+      margin: "边距",
+      marginHint: "物体周围保留的空白，按物体大小的百分比计算",
+      liftStrength: "曝光提升",
+      liftStrengthHint: "物体提亮的程度。0 保持曝光不变，1 是校准后的默认值。黑色背景不会被提亮。",
+      backdrop: "背景",
+      keepBackdrop: "保留",
+      flatColor: "纯色",
+      backgroundColor: "背景颜色",
+      outputFormat: "输出格式",
+      finishDescription: "找到物体，围绕它裁剪，并为每张图片提升曝光。适用于纯色背景的影棚拍摄。",
+      submit: "精修图片",
+      submitBatch: "精修图片（{count} 个文件）",
+      progressLabel: "正在精修图片",
     },
     imageEnhancement: {
       enhancementMode: "增强模式",

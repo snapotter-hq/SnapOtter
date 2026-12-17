@@ -108,6 +108,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "enhance-faces": "before-after",
   "erase-object": "interactive-eraser",
   "smart-crop": "before-after",
+  "product-photo-finish": "before-after",
   "image-enhancement": "before-after",
   colorize: "before-after",
   "noise-removal": "before-after",

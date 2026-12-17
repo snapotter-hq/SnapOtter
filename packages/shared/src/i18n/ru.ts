@@ -908,6 +908,10 @@ export const ru: TranslationKeys = {
       name: "Умная обрезка",
       description: "Умная обрезка по объекту, лицу или обрезке полей",
     },
+    "product-photo-finish": {
+      name: "Доводка фото товара",
+      description: "Обрезает студийные фото товаров вокруг предмета и поднимает экспозицию",
+    },
     "image-enhancement": {
       name: "Улучшение изображения",
       description: "Автоулучшение в один клик с помощью умного анализа",
@@ -2652,6 +2656,23 @@ export const ru: TranslationKeys = {
       maxDimensionExceeded: "Используйте размер от 1 до {max} px.",
       cropAreaExceeded:
         "Этот фрагмент превышает лимит в {max} пикселей. Уменьшите ширину, высоту или отступ.",
+    },
+    "product-photo-finish": {
+      margin: "Поля",
+      marginHint: "Отступ вокруг предмета в процентах от его размера",
+      liftStrength: "Подъём экспозиции",
+      liftStrengthHint:
+        "Насколько осветляется предмет. 0 оставляет экспозицию как есть, а 1 это откалиброванное значение по умолчанию. Чёрный фон никогда не осветляется.",
+      backdrop: "Фон",
+      keepBackdrop: "Оставить",
+      flatColor: "Однотонный",
+      backgroundColor: "Цвет фона",
+      outputFormat: "Формат вывода",
+      finishDescription:
+        "Находит предмет, обрезает вокруг него и поднимает экспозицию каждого снимка. Подходит для студийных кадров на ровном фоне.",
+      submit: "Довести фото",
+      submitBatch: "Довести фото ({count} файлов)",
+      progressLabel: "Фото дорабатывается",
     },
     imageEnhancement: {
       enhancementMode: "Режим улучшения",

@@ -906,6 +906,10 @@ export const ptBR: TranslationKeys = {
       name: "Corte inteligente",
       description: "Corte inteligente por assunto, rosto ou bordas",
     },
+    "product-photo-finish": {
+      name: "Acabamento de foto de produto",
+      description: "Recorta fotos de produto de estúdio ao redor do objeto e aumenta a exposição",
+    },
     "image-enhancement": {
       name: "Melhoria de imagem",
       description: "Melhoria automática com um clique usando análise inteligente",
@@ -2625,6 +2629,23 @@ export const ptBR: TranslationKeys = {
       maxDimensionExceeded: "Use um tamanho de 1 a {max} px.",
       cropAreaExceeded:
         "Este recorte ultrapassa o limite de {max} pixels. Reduza a largura, a altura ou o preenchimento.",
+    },
+    "product-photo-finish": {
+      margin: "Margem",
+      marginHint: "Espaço deixado ao redor do objeto, em porcentagem do tamanho dele",
+      liftStrength: "Aumento de exposição",
+      liftStrengthHint:
+        "Quanto o objeto é clareado. 0 deixa a exposição como está e 1 é o padrão calibrado. Fundos pretos nunca são clareados.",
+      backdrop: "Fundo",
+      keepBackdrop: "Manter",
+      flatColor: "Cor sólida",
+      backgroundColor: "Cor de fundo",
+      outputFormat: "Formato de saída",
+      finishDescription:
+        "Encontra o objeto, recorta ao redor dele e aumenta a exposição de cada imagem. Feito para fotos de estúdio com fundo liso.",
+      submit: "Finalizar foto",
+      submitBatch: "Finalizar fotos ({count} arquivos)",
+      progressLabel: "Finalizando foto",
     },
     imageEnhancement: {
       enhancementMode: "Modo de melhoria",

@@ -905,6 +905,10 @@ export const vi: TranslationKeys = {
       name: "Cắt thông minh",
       description: "Cắt thông minh theo chủ thể, khuôn mặt hoặc viền",
     },
+    "product-photo-finish": {
+      name: "Hoàn thiện ảnh sản phẩm",
+      description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và tăng độ phơi sáng",
+    },
     "image-enhancement": {
       name: "Nâng cao hình ảnh",
       description: "Tự động cải thiện chỉ với một lần nhấp nhờ phân tích thông minh",
@@ -2610,6 +2614,23 @@ export const vi: TranslationKeys = {
       maxDimensionExceeded: "Dùng kích thước từ 1 đến {max} px.",
       cropAreaExceeded:
         "Vùng cắt này vượt giới hạn {max} pixel. Giảm chiều rộng, chiều cao hoặc khoảng đệm.",
+    },
+    "product-photo-finish": {
+      margin: "Lề",
+      marginHint: "Khoảng trống giữ lại quanh vật thể, tính theo phần trăm kích thước của nó",
+      liftStrength: "Tăng phơi sáng",
+      liftStrengthHint:
+        "Mức làm sáng vật thể. 0 giữ nguyên độ phơi sáng và 1 là mặc định đã được hiệu chỉnh. Nền đen không bao giờ bị làm sáng.",
+      backdrop: "Nền",
+      keepBackdrop: "Giữ nguyên",
+      flatColor: "Màu đơn sắc",
+      backgroundColor: "Màu nền",
+      outputFormat: "Định dạng đầu ra",
+      finishDescription:
+        "Tìm vật thể, cắt quanh nó và tăng độ phơi sáng cho từng ảnh. Dành cho ảnh studio chụp trên nền trơn.",
+      submit: "Hoàn thiện ảnh",
+      submitBatch: "Hoàn thiện ảnh ({count} tệp)",
+      progressLabel: "Đang hoàn thiện ảnh",
     },
     imageEnhancement: {
       enhancementMode: "Chế độ nâng cao",

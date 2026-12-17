@@ -908,6 +908,10 @@ export const tr: TranslationKeys = {
       name: "Akıllı Kırpma",
       description: "Konu, yüz veya kenarlık tabanlı akıllı kırpma",
     },
+    "product-photo-finish": {
+      name: "Ürün Fotoğrafı Cilası",
+      description: "Stüdyo ürün fotoğraflarını nesnenin etrafından kırpar ve pozlamayı yükseltir",
+    },
     "image-enhancement": {
       name: "Görüntü İyileştirme",
       description: "Akıllı analizle tek tıkla otomatik iyileştirme",
@@ -2630,6 +2634,23 @@ export const tr: TranslationKeys = {
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       cropAreaExceeded:
         "Bu kırpma {max} piksel sınırını aşıyor. Genişliği, yüksekliği veya dolguyu azaltın.",
+    },
+    "product-photo-finish": {
+      margin: "Kenar boşluğu",
+      marginHint: "Nesnenin etrafında bırakılan boşluk, nesnenin boyutunun yüzdesi olarak",
+      liftStrength: "Pozlama artışı",
+      liftStrengthHint:
+        "Nesnenin ne kadar aydınlatılacağı. 0 pozlamayı olduğu gibi bırakır, 1 kalibre edilmiş varsayılandır. Siyah arka planlar hiçbir zaman aydınlatılmaz.",
+      backdrop: "Arka plan",
+      keepBackdrop: "Koru",
+      flatColor: "Düz renk",
+      backgroundColor: "Arka plan rengi",
+      outputFormat: "Çıktı Biçimi",
+      finishDescription:
+        "Nesneyi bulur, etrafından kırpar ve her görüntünün pozlamasını yükseltir. Düz arka plana çekilmiş stüdyo fotoğrafları için hazırlandı.",
+      submit: "Fotoğrafı bitir",
+      submitBatch: "Fotoğrafları bitir ({count} dosya)",
+      progressLabel: "Fotoğraf bitiriliyor",
     },
     imageEnhancement: {
       enhancementMode: "İyileştirme Modu",

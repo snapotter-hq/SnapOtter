@@ -885,6 +885,10 @@ export const ja: TranslationKeys = {
       name: "スマートクロップ",
       description: "被写体、顔、トリミングベースのスマートクロップ",
     },
+    "product-photo-finish": {
+      name: "商品写真の仕上げ",
+      description: "スタジオで撮った商品写真を被写体の周りでトリミングし、露出を持ち上げます",
+    },
     "image-enhancement": {
       name: "画像エンハンスメント",
       description: "スマート分析でワンクリック自動補正",
@@ -2573,6 +2577,23 @@ export const ja: TranslationKeys = {
       maxDimensionExceeded: "1〜{max} px のサイズを指定してください。",
       cropAreaExceeded:
         "この切り抜きは {max} ピクセルの上限を超えています。幅、高さ、パディングを小さくしてください。",
+    },
+    "product-photo-finish": {
+      margin: "マージン",
+      marginHint: "被写体の周りに残す余白。被写体サイズに対する割合です",
+      liftStrength: "露出の持ち上げ",
+      liftStrengthHint:
+        "被写体をどれだけ明るくするか。0 は露出をそのままにし、1 は調整済みの初期値です。黒い背景は明るくしません。",
+      backdrop: "背景",
+      keepBackdrop: "そのまま",
+      flatColor: "単色",
+      backgroundColor: "背景色",
+      outputFormat: "出力フォーマット",
+      finishDescription:
+        "被写体を見つけて周りをトリミングし、画像ごとに露出を持ち上げます。無地の背景で撮ったスタジオ写真向けです。",
+      submit: "写真を仕上げる",
+      submitBatch: "写真を仕上げる ({count} ファイル)",
+      progressLabel: "写真を仕上げています",
     },
     imageEnhancement: {
       enhancementMode: "エンハンスモード",

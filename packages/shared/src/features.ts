@@ -76,6 +76,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
       "transparency-fixer",
       "background-replace",
       "blur-background",
+      "product-photo-finish",
     ],
     smokeImports: ["rembg", "onnxruntime"],
   },

@@ -910,6 +910,10 @@ export const de: TranslationKeys = {
       name: "Intelligenter Zuschnitt",
       description: "Intelligenter Motiv-, Gesichts- oder Randzuschnitt",
     },
+    "product-photo-finish": {
+      name: "Produktfoto-Feinschliff",
+      description: "Studio-Produktfotos um das Objekt zuschneiden und die Belichtung anheben",
+    },
     "image-enhancement": {
       name: "Bildverbesserung",
       description: "Automatische Verbesserung mit einem Klick durch intelligente Analyse",
@@ -2641,6 +2645,23 @@ export const de: TranslationKeys = {
       maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       cropAreaExceeded:
         "Dieser Zuschnitt überschreitet das Limit von {max} Pixeln. Verringern Sie Breite, Höhe oder Abstand.",
+    },
+    "product-photo-finish": {
+      margin: "Rand",
+      marginHint: "Abstand um das Objekt, in Prozent seiner Größe",
+      liftStrength: "Belichtungsanhebung",
+      liftStrengthHint:
+        "Wie stark das Objekt aufgehellt wird. 0 lässt die Belichtung unverändert, 1 ist der kalibrierte Standard. Schwarze Hintergründe werden nie aufgehellt.",
+      backdrop: "Hintergrund",
+      keepBackdrop: "Beibehalten",
+      flatColor: "Einfarbig",
+      backgroundColor: "Hintergrundfarbe",
+      outputFormat: "Ausgabeformat",
+      finishDescription:
+        "Findet das Objekt, schneidet darum herum zu und hebt die Belichtung für jedes Bild an. Gedacht für Studioaufnahmen auf schlichtem Hintergrund.",
+      submit: "Foto veredeln",
+      submitBatch: "Fotos veredeln ({count} Dateien)",
+      progressLabel: "Foto wird veredelt",
     },
     imageEnhancement: {
       enhancementMode: "Verbesserungsmodus",

@@ -907,6 +907,10 @@ export const fr: TranslationKeys = {
       name: "Recadrage intelligent",
       description: "Recadrage intelligent par sujet, visage ou rognage automatique",
     },
+    "product-photo-finish": {
+      name: "Finition photo produit",
+      description: "Recadre les photos produit de studio autour de l'objet et relève l'exposition",
+    },
     "image-enhancement": {
       name: "Amélioration d'image",
       description: "Amélioration automatique en un clic grâce à une analyse intelligente",
@@ -2642,6 +2646,23 @@ export const fr: TranslationKeys = {
       maxDimensionExceeded: "Utilisez une taille comprise entre 1 et {max} px.",
       cropAreaExceeded:
         "Ce recadrage dépasse la limite de {max} pixels. Réduisez la largeur, la hauteur ou la marge intérieure.",
+    },
+    "product-photo-finish": {
+      margin: "Marge",
+      marginHint: "Espace conservé autour de l'objet, en pourcentage de sa taille",
+      liftStrength: "Relèvement de l'exposition",
+      liftStrengthHint:
+        "Intensité de l'éclaircissement de l'objet. 0 laisse l'exposition telle quelle et 1 est la valeur calibrée par défaut. Les fonds noirs ne sont jamais éclaircis.",
+      backdrop: "Arrière-plan",
+      keepBackdrop: "Conserver",
+      flatColor: "Couleur unie",
+      backgroundColor: "Couleur d'arrière-plan",
+      outputFormat: "Format de sortie",
+      finishDescription:
+        "Repère l'objet, recadre autour de lui et relève l'exposition de chaque image. Conçu pour les prises de vue en studio sur fond uni.",
+      submit: "Finaliser la photo",
+      submitBatch: "Finaliser les photos ({count} fichiers)",
+      progressLabel: "Finalisation de la photo",
     },
     imageEnhancement: {
       enhancementMode: "Mode d'amélioration",

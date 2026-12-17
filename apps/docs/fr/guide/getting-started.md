@@ -1,6 +1,6 @@
 ---
 description: "Installez SnapOtter avec Docker en une seule commande, connectez-vous et ouvrez votre premier outil. Couvre l'accélération GPU, les petites machines, Docker Compose et la compilation depuis les sources."
-i18n_source_hash: 83904ca2a31e
+i18n_source_hash: d21479c8962e
 i18n_provenance: human
 i18n_output_hash: b3b160b1bcdd
 i18n_hash_version: 2
@@ -16,6 +16,7 @@ Explorez l'interface complète sur [demo.snapotter.com](https://demo.snapotter.c
 ## Démarrage rapide {#quick-start}
 
 Exécutez une seule commande :
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -47,6 +48,7 @@ Pour savoir précisément ce qui est collecté, consultez [Ce que SnapOtter coll
 
 Un GPU NVIDIA accélère nettement les outils d'IA les plus lourds : agrandissement (environ 47 fois), amélioration des visages (environ 12 fois), transcription et suppression d'arrière-plan (environ 4 fois chacune). L'OCR, la détection de visages et la restauration de photos restent basés sur le CPU, donc un GPU ne les aide pas. La même image couvre les deux cas ; ajoutez `--gpus all` :
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -62,6 +64,7 @@ Nécessite le [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/clou
 ### Conteneur unique avec Compose {#single-container-compose}
 
 Le même conteneur en mode embarqué que dans le démarrage rapide, écrit sous forme de fichier Compose pour être plus facile à suivre et à modifier. Enregistrez-le sous `docker-compose.yml` et exécutez `docker compose up -d` :
+
 
 ```yaml
 services:
@@ -93,6 +96,7 @@ Sous Podman avec SELinux, consultez [Podman et SELinux](/fr/guide/deployment#pod
 
 Utilisez le fichier de production maintenu et testé à chaque version plutôt que de copier un exemple Compose abrégé depuis cette page :
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -119,6 +123,7 @@ Consultez [Configuration](/fr/guide/configuration) pour toutes les variables d'e
 
 Docker Hub et GHCR publient la même image à chaque version. Pour télécharger depuis GHCR, changez le nom de l'image :
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -126,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Compiler depuis les sources {#build-from-source}
 
 **Prérequis :** Node.js 22.22+, pnpm 9+, Docker (pour Postgres + Redis), Python 3.11+ (pour les fonctionnalités d'IA), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -144,7 +150,7 @@ pnpm dev
 
 | Modalité | Nombre | Exemples d'outils |
 |----------|-------|---------------|
-| **Image** | 121 | Extraire les photos, Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format, Annoter une image |
+| **Image** | 122 | Extraire les photos, Redimensionner, Recadrer, Compresser, Convertir, Supprimer l'arrière-plan, Agrandir, OCR, Filigrane, Collage, Coloriser, Outils GIF, préréglages de format, Annoter une image |
 | **Vidéo** | 64 | Couper, Recadrer, Compresser, Convertir, Fusionner, Extraire l'audio, Sous-titres automatiques, Vidéo vers GIF, Redimensionner, Stabiliser, préréglages de format |
 | **Audio** | 58 | Couper, Fusionner, Convertir, Normaliser, Réduction du bruit, Transcrire, Changement de hauteur, Fondu, Créateur de sonneries, préréglages de format |
 | **PDF et documents** | 41 | Fusionner, Diviser, Compresser, OCR, Filigrane, Caviarder, Pivoter, Protéger, Réparer |
@@ -170,6 +176,7 @@ L'enregistrement est explicite : les résultats que vous enregistrez dans la bib
 ### API REST et clés d'API {#rest-api-api-keys}
 
 Chaque outil est accessible via HTTP :
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

@@ -393,6 +393,17 @@ export const IMAGE_TOOLS: Tool[] = [
     executionHint: "long",
   },
   {
+    id: "product-photo-finish",
+    name: "Product Photo Finish",
+    description: "Crop studio product photos around the object and lift the exposure",
+    category: "enhance",
+    icon: "Aperture",
+    route: "/product-photo-finish",
+    modality: "image",
+    acceptedInputs: IMAGE_INPUTS,
+    executionHint: "long",
+  },
+  {
     id: "image-enhancement",
     name: "Image Enhancement",
     description: "One-click auto-improve with smart analysis",

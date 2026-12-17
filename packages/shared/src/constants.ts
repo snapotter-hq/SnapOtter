@@ -1030,6 +1030,7 @@ export const PYTHON_SIDECAR_TOOLS = [
   "enhance-faces",
   "noise-removal",
   "smart-crop",
+  "product-photo-finish",
   "red-eye-removal",
   "restore-photo",
   "passport-photo",

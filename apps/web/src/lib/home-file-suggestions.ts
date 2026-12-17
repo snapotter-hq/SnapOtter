@@ -166,6 +166,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   upscale: "edit",
   "erase-object": "edit",
   "smart-crop": "edit",
+  "product-photo-finish": "edit",
   "image-enhancement": "edit",
   sharpening: "edit",
   "blur-faces": "edit",
