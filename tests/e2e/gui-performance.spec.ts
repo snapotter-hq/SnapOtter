@@ -1483,9 +1483,11 @@ test.describe("Network Request Budget", () => {
 
     // Tool page should not make excessive API calls on load. Naming the paths in
     // the message makes a real regression (a duplicate/unnecessary fetch) visible
-    // rather than an opaque count bump.
+    // rather than an opaque count bump. The budget is 11 because the dropzone
+    // asks /api/v1/remote-sources for configured remote stores (#6369), which is
+    // a deliberate call on every tool page.
     const paths = apiRequests.map((u) => new URL(u).pathname).sort();
-    expect(apiRequests.length, `API calls on load: ${paths.join(", ")}`).toBeLessThanOrEqual(10);
+    expect(apiRequests.length, `API calls on load: ${paths.join(", ")}`).toBeLessThanOrEqual(11);
   });
 });
 
