@@ -433,7 +433,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         });
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(stream);
       }
 
@@ -444,7 +444,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         if (await fileExists(cachedPath)) {
           return reply
             .header("Content-Type", "application/pdf")
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(createReadStream(cachedPath));
         }
 
@@ -526,7 +526,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -539,7 +539,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
       if (await fileExists(cachedPath)) {
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -656,7 +656,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
       return reply
         .header("Content-Type", contentType)
-        .header("Cache-Control", "public, max-age=86400, immutable")
+        .header("Cache-Control", "private, max-age=86400, immutable")
         .send(createReadStream(cachedPath));
     },
   );
