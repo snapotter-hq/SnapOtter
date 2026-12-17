@@ -476,6 +476,7 @@ function buildBaseTheme() {
                   { text: "Text Watermark", link: "/tools/image/watermark-text" },
                   { text: "Image Watermark", link: "/tools/image/watermark-image" },
                   { text: "Text Overlay", link: "/tools/image/text-overlay" },
+                  { text: "Annotate Image", link: "/tools/image/annotate" },
                   { text: "Image Composition", link: "/tools/image/compose" },
                   { text: "Meme Generator", link: "/tools/image/meme-generator" },
                 ],
