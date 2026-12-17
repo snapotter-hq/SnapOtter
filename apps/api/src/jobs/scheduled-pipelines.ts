@@ -1,7 +1,7 @@
 /**
  * BullMQ wiring for scheduled pipelines (#180).
  *
- * Each enabled schedule owns one job scheduler on the system queue, keyed
+ * Each enabled schedule owns one job scheduler on the scheduled-runs queue, keyed
  * `scheduled-pipeline:<id>`, whose ticks carry `{ scheduleId }` to the
  * `system:scheduled-pipeline` dispatcher case. The database row is the source
  * of truth: boot re-syncs every scheduler from the table, and every write in
@@ -18,7 +18,7 @@ import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { computeNextCronRun } from "../lib/cron.js";
 import { logger } from "../lib/logger.js";
-import { getQueue } from "./queues.js";
+import { getQueue, getScheduledRunsQueue } from "./queues.js";
 import { SYSTEM_JOBS } from "./system-jobs.js";
 
 export type ScheduledPipelineRow = typeof schema.scheduledPipelines.$inferSelect;
@@ -95,7 +95,7 @@ export function nextRunFor(
 export async function syncScheduleJob(
   row: Pick<ScheduledPipelineRow, "id" | "enabled" | "cronExpression" | "timezone">,
 ): Promise<void> {
-  const q = getQueue("system");
+  const q = getScheduledRunsQueue();
   const id = schedulerIdFor(row.id);
   if (!row.enabled || !watchFoldersEnabled()) {
     await q.removeJobScheduler(id);
@@ -107,8 +107,7 @@ export async function syncScheduleJob(
     { pattern: row.cronExpression, tz: row.timezone },
     {
       name: SYSTEM_JOBS.scheduledPipeline,
-      // System jobs carry no tool payload; the dispatcher routes on job.name.
-      data: data as never,
+      data,
       // The runner records its own outcome on the row and never throws for a
       // per-file fault; a retry would only re-run the folder scan.
       opts: { attempts: 1 },
@@ -117,6 +116,8 @@ export async function syncScheduleJob(
 }
 
 export async function removeScheduleJob(scheduleId: string): Promise<void> {
+  await getScheduledRunsQueue().removeJobScheduler(schedulerIdFor(scheduleId));
+  // A scheduler registered on the system queue before runs moved off it.
   await getQueue("system").removeJobScheduler(schedulerIdFor(scheduleId));
 }
 
@@ -126,7 +127,7 @@ export async function removeScheduleJob(scheduleId: string): Promise<void> {
  * process was down, or for every row when the root has been unset.
  */
 export async function syncAllScheduledPipelines(): Promise<void> {
-  const q = getQueue("system");
+  const q = getScheduledRunsQueue();
   // A process that died mid-run left its row `running`; a disabled schedule
   // would never get a tick to reclaim it, so settle those rows now.
   await db
@@ -153,21 +154,28 @@ export async function syncAllScheduledPipelines(): Promise<void> {
     }
   }
 
-  const existing = await q.getJobSchedulers(0, -1);
-  for (const scheduler of existing) {
-    const key = scheduler.key;
-    if (!key.startsWith(SCHEDULER_ID_PREFIX)) continue;
-    if (wanted.has(key)) continue;
-    await q.removeJobScheduler(key).catch((err) => {
-      logger.warn({ err, scheduler: key }, "Failed to remove an orphaned schedule from Redis");
-    });
+  // The system queue held these before runs moved to their own queue, so it
+  // is swept for every key: none of its schedulers is wanted there any more.
+  for (const [queue, keep] of [
+    [q, wanted],
+    [getQueue("system"), new Set<string>()],
+  ] as const) {
+    const existing = await queue.getJobSchedulers(0, -1);
+    for (const scheduler of existing) {
+      const key = scheduler.key;
+      if (!key.startsWith(SCHEDULER_ID_PREFIX)) continue;
+      if (keep.has(key)) continue;
+      await queue.removeJobScheduler(key).catch((err) => {
+        logger.warn({ err, scheduler: key }, "Failed to remove an orphaned schedule from Redis");
+      });
+    }
   }
 }
 
-/** Queue a one-off run of a schedule on the system pool. */
+/** Queue a one-off run of a schedule on the scheduled-runs queue. */
 export async function enqueueScheduledRunNow(scheduleId: string): Promise<void> {
   const data: ScheduledPipelineJobData = { scheduleId, manual: true };
-  await getQueue("system").add(SYSTEM_JOBS.scheduledPipeline, data as never, { attempts: 1 });
+  await getScheduledRunsQueue().add(SYSTEM_JOBS.scheduledPipeline, data, { attempts: 1 });
 }
 
 /**

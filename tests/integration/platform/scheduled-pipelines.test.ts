@@ -28,7 +28,7 @@ import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
-import { getQueue } from "../../../apps/api/src/jobs/queues.js";
+import { getQueue, getScheduledRunsQueue } from "../../../apps/api/src/jobs/queues.js";
 import {
   runScheduledPipeline,
   SCHEDULE_MAX_FILES_PER_RUN,
@@ -143,7 +143,7 @@ describe("schedule routes (#180)", () => {
     // Both folders exist under the root now.
     expect(existsSync(join(root, schedule.inputDir))).toBe(true);
     expect(existsSync(join(root, schedule.outputDir))).toBe(true);
-    expect(await getQueue("system").getJobScheduler(schedulerIdFor(schedule.id))).toBeTruthy();
+    expect(await getScheduledRunsQueue().getJobScheduler(schedulerIdFor(schedule.id))).toBeTruthy();
 
     const list = await testApp.app.inject({
       method: "GET",
@@ -165,7 +165,7 @@ describe("schedule routes (#180)", () => {
       cronExpression: "*/15 * * * *",
       processedAction: "move",
     });
-    const scheduler = await getQueue("system").getJobScheduler(schedulerIdFor(schedule.id));
+    const scheduler = await getScheduledRunsQueue().getJobScheduler(schedulerIdFor(schedule.id));
     expect(scheduler?.pattern).toBe("*/15 * * * *");
 
     const paused = await testApp.app.inject({
@@ -176,7 +176,7 @@ describe("schedule routes (#180)", () => {
     });
     expect(JSON.parse(paused.body).schedule).toMatchObject({ enabled: false, nextRunAt: null });
     // BullMQ answers a removed scheduler with an empty record, not undefined.
-    const removed = await getQueue("system").getJobScheduler(schedulerIdFor(schedule.id));
+    const removed = await getScheduledRunsQueue().getJobScheduler(schedulerIdFor(schedule.id));
     expect(removed?.pattern ?? null).toBeNull();
 
     const del = await testApp.app.inject({
@@ -292,6 +292,24 @@ describe("schedule routes (#180)", () => {
     const row = await scheduleRow(created.id);
     expect(row.lastRunStatus).toBe("failed");
     expect(row.lastRunError).toBe(INTERRUPTED_RUN_ERROR);
+  });
+
+  it("moves a scheduler left on the system queue to the scheduled-runs queue at boot (#6378)", async () => {
+    const created = JSON.parse((await createSchedule(adminToken)).body).schedule;
+    const id = schedulerIdFor(created.id);
+    await getQueue("system").upsertJobScheduler(
+      id,
+      { pattern: "* * * * *" },
+      { name: "system:scheduled-pipeline", data: { scheduleId: created.id } as never },
+    );
+
+    await syncAllScheduledPipelines();
+
+    // BullMQ answers a removed scheduler with an empty record, not undefined.
+    expect((await getQueue("system").getJobScheduler(id))?.pattern ?? null).toBeNull();
+    expect((await getScheduledRunsQueue().getJobScheduler(id))?.pattern).toBe(
+      created.cronExpression,
+    );
   });
 
   it("requires authentication", async () => {

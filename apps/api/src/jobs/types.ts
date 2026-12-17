@@ -25,6 +25,17 @@ export function queueName(pool: Pool): string {
   return `${bullPrefix()}-${pool}`;
 }
 
+/**
+ * Queue for scheduled pipeline runs (#6378). Not a Pool: a run is a long
+ * pipeline over a watch folder, so on the single-concurrency system queue it
+ * held back batch finalizing, job reconciliation and the GDPR export.
+ */
+export const SCHEDULED_RUNS_QUEUE = "scheduled-runs";
+
+export function scheduledRunsQueueName(): string {
+  return `${bullPrefix()}-${SCHEDULED_RUNS_QUEUE}`;
+}
+
 /** Payload stored in each BullMQ job. */
 export interface ToolJobData {
   jobId: string;
