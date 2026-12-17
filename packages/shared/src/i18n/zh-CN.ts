@@ -6060,6 +6060,7 @@ export const zhCN: TranslationKeys = {
         "共享的 Python 环境已原样保留：此安装没有可用于重建它的内置基础包。模型、下载缓存和安装记录已清除。如果问题出在其中某个过时的包上，请你自行重建该环境。",
       importBusy: "另一个安装或导入正在进行。请在其完成后重试。",
       importNoSpace: "服务器磁盘空间不足，无法导入此包。",
+      disabledByEnv: "此服务器上的 AI 工具已通过 DISABLE_AI_TOOLS 设置禁用。",
     },
     about: {
       heading: "关于",

@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-omgevingsvariabelen met standaardwaarden. Configureer authenticatie, opslag, AI-modellen, analytics en meer."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 6c6ff50ed8d8
+i18n_output_hash: 272317ba1202
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ De gepubliceerde Compose-bestanden geven ze allemaal door vanuit `.env`, dus ins
 | `DEFAULT_LOCALE` | `en` | Standaardtaal van de interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standaardindeling van de tools. `sidebar` of `fullscreen`. |
 | `DISABLED_TOOLS` | (leeg) | Door komma's gescheiden tool-ID's die bij de eerste start worden verborgen, bijvoorbeeld `resize,crop,convert`. Stelt de waarde van Instellingen > Tools alleen bij de eerste start in, dus een latere wijziging door een beheerder wint; leeg schakelt niets uit. Onbekende ID's worden genegeerd met een waarschuwing bij het opstarten. Een basistool uitschakelen schakelt ook de bijbehorende conversie- en compressievoorinstellingen uit. |
+| `DISABLE_AI_TOOLS` | `false` | Stel in op `true` om elk AI-hulpmiddel uit het raster en de zoekfunctie te verbergen, de API-route te weigeren en het over te slaan in pipelines en batchuitvoeringen. Wordt bij het opstarten gelezen, dus herstart na wijziging. Instellingen > AI-functies biedt geen installaties meer aan terwijl dit actief is; een beheerder kan dit niet overschrijven via Instellingen > Tools. |
 
 ### Docker-rechten {#docker-permissions}
 

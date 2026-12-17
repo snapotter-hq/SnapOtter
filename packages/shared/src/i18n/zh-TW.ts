@@ -6060,6 +6060,7 @@ export const zhTW: TranslationKeys = {
         "共用的 Python 環境已原樣保留：此安裝沒有可用於重建它的內建基礎套件。模型、下載快取與安裝記錄已清除。若問題出在其中某個過時的套件，請你自行重建該環境。",
       importBusy: "另一個安裝或匯入正在進行中。請在完成後再試一次。",
       importNoSpace: "伺服器磁碟空間不足，無法匯入此套件。",
+      disabledByEnv: "此伺服器上的 AI 工具已透過 DISABLE_AI_TOOLS 設定停用。",
     },
     about: {
       heading: "關於",

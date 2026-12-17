@@ -6518,6 +6518,8 @@ export const de: TranslationKeys = {
       importBusy:
         "Eine andere Installation oder ein anderer Import läuft bereits. Versuchen Sie es erneut, sobald dieser Vorgang abgeschlossen ist.",
       importNoSpace: "Auf dem Server ist nicht genug Speicherplatz für dieses Paket frei.",
+      disabledByEnv:
+        "AI-Werkzeuge sind auf diesem Server durch die Einstellung DISABLE_AI_TOOLS deaktiviert.",
     },
     about: {
       heading: "Info",

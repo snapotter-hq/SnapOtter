@@ -6359,6 +6359,7 @@ export const en = {
         "The shared Python environment was left in place: this install has no packaged base to rebuild it from. Models, the download cache and the install records were cleared. Recreate that environment yourself if a stale package in it is the problem.",
       importBusy: "Another install or import is already running. Try again when it finishes.",
       importNoSpace: "The server doesn't have enough disk space for this bundle.",
+      disabledByEnv: "AI tools are disabled on this server by the DISABLE_AI_TOOLS setting.",
     },
     fileManagement: {
       title: "File Management",

@@ -965,7 +965,7 @@ describe("useThemeStore", () => {
 // PdfToImageStore (synchronous state operations only)
 // ==========================================================================
 
-import { en, type TranslationKeys } from "@snapotter/shared";
+import { en, PYTHON_SIDECAR_TOOLS, type TranslationKeys } from "@snapotter/shared";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 
 describe("usePdfToImageStore", () => {
@@ -2726,6 +2726,23 @@ describe("useSettingsStore", () => {
 
     expect(useSettingsStore.getState().loadError).toBe(false);
     expect(useSettingsStore.getState().disabledTools).toEqual(["resize"]);
+  });
+
+  it("fetch adds every AI tool to disabledTools when DISABLE_AI_TOOLS is reported", async () => {
+    mockApiGet.mockResolvedValueOnce({
+      settings: {
+        disabledTools: JSON.stringify(["resize"]),
+        disableAiTools: "true",
+      },
+    });
+
+    await useSettingsStore.getState().fetch();
+
+    const disabled = useSettingsStore.getState().disabledTools;
+    expect(disabled).toContain("resize");
+    for (const toolId of PYTHON_SIDECAR_TOOLS) {
+      expect(disabled).toContain(toolId);
+    }
   });
 
   it.each(["{corrupt", "{}", "null", "42", '"resize"', "[null]", "[42]"])(

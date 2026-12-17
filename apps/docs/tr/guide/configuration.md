@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 4ab47bf9c9b5
+i18n_output_hash: 2eaa8359bbbd
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ Yayımlanan Compose dosyaları bunların hepsini `.env` dosyasından aktarır, b
 | `DEFAULT_LOCALE` | `en` | Varsayılan arayüz dili. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Varsayılan araç düzeni. `sidebar` veya `fullscreen`. |
 | `DISABLED_TOOLS` | (boş) | İlk açılışta gizlenecek, virgülle ayrılmış araç kimlikleri, örneğin `resize,crop,convert`. Ayarlar > Araçlar değerini yalnızca ilk açılışta ayarlar, bu yüzden yöneticinin sonraki değişikliği geçerlidir; boş değer hiçbir şeyi devre dışı bırakmaz. Bilinmeyen kimlikler açılışta bir uyarıyla yok sayılır. Bir temel aracı devre dışı bırakmak, dönüştürme ve sıkıştırma ön ayarlarını da devre dışı bırakır. |
+| `DISABLE_AI_TOOLS` | `false` | Tüm AI araçlarını ızgaradan ve aramadan gizlemek, API rotasını reddetmek ve işlem hatları ile toplu çalıştırmalarda atlamak için `true` yapın. Başlangıçta okunur, değiştirdikten sonra yeniden başlatın. Açıkken Ayarlar > AI Özellikleri yükleme sunmayı bırakır; bir yönetici bunu Ayarlar > Araçlar bölümünden geçersiz kılamaz. |
 
 ### Docker izinleri {#docker-permissions}
 

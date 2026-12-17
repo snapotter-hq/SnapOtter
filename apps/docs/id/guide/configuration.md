@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: 9fa27585a389
+i18n_output_hash: 5db7a3bf8638
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 | `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Tata letak tool default. `sidebar` atau `fullscreen`. |
 | `DISABLED_TOOLS` | (kosong) | ID alat yang dipisahkan koma untuk disembunyikan saat boot pertama, misalnya `resize,crop,convert`. Hanya menetapkan nilai Pengaturan > Alat saat boot pertama, jadi perubahan Administrator di kemudian hari tetap menang; kosong tidak menonaktifkan apa pun. ID yang tidak dikenal diabaikan dengan peringatan saat startup. Menonaktifkan alat dasar juga menonaktifkan preset konversi dan kompresinya. |
+| `DISABLE_AI_TOOLS` | `false` | Atur ke `true` untuk menyembunyikan setiap alat AI dari kisi dan pencarian, menolak rute API-nya, dan melewatinya di pipeline serta eksekusi batch. Dibaca saat startup, jadi mulai ulang setelah mengubahnya. Pengaturan > Fitur AI berhenti menawarkan pemasangan selama aktif; administrator tidak dapat menimpanya dari Pengaturan > Alat. |
 
 ### Docker permissions {#docker-permissions}
 

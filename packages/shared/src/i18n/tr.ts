@@ -6474,6 +6474,7 @@ export const tr: TranslationKeys = {
         "Paylaşılan Python ortamı olduğu gibi bırakıldı: bu kurulumda ortamı yeniden oluşturacak paketlenmiş bir temel yok. Modeller, indirme önbelleği ve kurulum kayıtları temizlendi. Sorun ortamdaki eski bir paketse, o ortamı kendiniz yeniden oluşturun.",
       importBusy: "Başka bir kurulum veya içe aktarma zaten sürüyor. Bittiğinde tekrar deneyin.",
       importNoSpace: "Sunucuda bu paket için yeterli disk alanı yok.",
+      disabledByEnv: "AI araçları bu sunucuda DISABLE_AI_TOOLS ayarıyla devre dışı bırakıldı.",
     },
     about: {
       heading: "Hakkında",

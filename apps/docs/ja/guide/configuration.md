@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: b7a6f02cdc76
+i18n_output_hash: af9a26640c49
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ SnapOtter は各処理バイナリをコンテナ内の `$PATH` から探すた�
 | `DEFAULT_LOCALE` | `en` | デフォルトのインターフェース言語。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | デフォルトのツールレイアウト。`sidebar` または `fullscreen`。 |
 | `DISABLED_TOOLS` | (空) | 初回起動時に非表示にするツール ID のカンマ区切りリスト（例: `resize,crop,convert`）。設定 > ツールの値を設定するのは初回起動時のみで、その後に管理者が変更した内容が優先されます。空の場合、何も無効になりません。不明な ID は起動時の警告とともに無視されます。基本ツールを無効にすると、その変換および圧縮プリセットも無効になります。 |
+| `DISABLE_AI_TOOLS` | `false` | グリッドと検索からすべての AI ツールを隠し、API ルートを拒否し、パイプラインとバッチ実行でスキップするには `true` に設定します。起動時に読み込むため、変更後は再起動してください。有効な間、設定 > AI 機能 はインストールの提供を停止します。管理者は 設定 > ツール から上書きできません。 |
 
 ### Docker 権限 {#docker-permissions}
 

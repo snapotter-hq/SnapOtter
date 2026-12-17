@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: f5803c1e05d0
+i18n_output_hash: 80f15f95a308
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ I file Compose pubblicati passano tutte queste variabili da `.env`, quindi è su
 | `DEFAULT_LOCALE` | `en` | Lingua predefinita dell'interfaccia. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout predefinito degli strumenti. `sidebar` oppure `fullscreen`. |
 | `DISABLED_TOOLS` | (vuoto) | ID degli strumenti separati da virgole da nascondere al primo avvio, ad esempio `resize,crop,convert`. Imposta il valore di Impostazioni > Strumenti solo al primo avvio, quindi una modifica successiva dell'amministratore prevale; vuoto non disattiva nulla. Gli ID sconosciuti vengono ignorati con un avviso all'avvio. Disattivare uno strumento di base disattiva anche i relativi preset di conversione e compressione. |
+| `DISABLE_AI_TOOLS` | `false` | Imposta su `true` per nascondere ogni strumento IA dalla griglia e dalla ricerca, rifiutarne la rotta API e saltarlo in pipeline ed esecuzioni batch. Viene letto all'avvio, quindi riavvia dopo averlo cambiato. Impostazioni > Funzionalità IA smette di offrire installazioni mentre è attivo; un amministratore non può sovrascriverlo da Impostazioni > Strumenti. |
 
 ### Permessi Docker {#docker-permissions}
 

@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: dbb1f98a89b7
+i18n_output_hash: 206121e781ec
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ Opublikowane pliki Compose przekazują wszystkie te zmienne z `.env`, więc wyst
 | `DEFAULT_LOCALE` | `en` | Domyślny język interfejsu. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Domyślny układ narzędzi. `sidebar` lub `fullscreen`. |
 | `DISABLED_TOOLS` | (puste) | Identyfikatory narzędzi oddzielone przecinkami, które mają być ukryte przy pierwszym uruchomieniu, na przykład `resize,crop,convert`. Ustawia wartość Ustawienia > Narzędzia tylko przy pierwszym uruchomieniu, więc późniejsza zmiana administratora ma pierwszeństwo; puste niczego nie wyłącza. Nieznane identyfikatory są ignorowane z ostrzeżeniem przy starcie. Wyłączenie narzędzia bazowego wyłącza także jego presety konwersji i kompresji. |
+| `DISABLE_AI_TOOLS` | `false` | Ustaw na `true`, aby ukryć każde narzędzie AI z siatki i wyszukiwania, odrzucić jego trasę API i pomijać je w potokach oraz uruchomieniach wsadowych. Wartość jest czytana przy starcie, więc po zmianie uruchom ponownie. Gdy jest włączona, Ustawienia > Funkcje AI przestają oferować instalacje; administrator nie może jej nadpisać w Ustawienia > Narzędzia. |
 
 ### Uprawnienia Docker {#docker-permissions}
 

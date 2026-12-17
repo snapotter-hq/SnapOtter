@@ -6482,6 +6482,8 @@ export const ptBR: TranslationKeys = {
       importBusy:
         "Outra instalação ou importação já está em andamento. Tente novamente quando terminar.",
       importNoSpace: "O servidor não tem espaço em disco suficiente para este pacote.",
+      disabledByEnv:
+        "As ferramentas de IA estão desativadas neste servidor pela configuração DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "Sobre",

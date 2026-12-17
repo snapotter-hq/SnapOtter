@@ -202,6 +202,7 @@ The published Compose files pass all of them through from `.env`, so setting the
 | `DEFAULT_LOCALE` | `en` | Default interface language. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Default tool layout. `sidebar` or `fullscreen`. |
 | `DISABLED_TOOLS` | (empty) | Comma-separated tool ids to hide at first boot, for example `resize,crop,convert`. Seeds the Settings > Tools value on first boot only, so an admin's later change wins; empty disables nothing. Unknown ids are ignored with a startup warning. Disabling a base tool also disables its conversion and compress presets. |
+| `DISABLE_AI_TOOLS` | `false` | Set to `true` to hide every AI tool from the grid and search, refuse its API route, and skip it in pipelines and batch runs. Read at startup, so restart after changing it. Settings > AI Features stops offering installs while it is on; an admin cannot override it from Settings > Tools. |
 
 ### Docker permissions {#docker-permissions}
 

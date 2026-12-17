@@ -2,6 +2,7 @@
 // return some of them to a full administrator for status display, so strip them from
 // every generic bulk save along with redacted secret masks.
 const READONLY_SETTING_KEYS = new Set([
+  "disableAiTools",
   "instance_id",
   "cookie_secret",
   "sqlite_import",

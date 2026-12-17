@@ -6510,6 +6510,8 @@ export const fr: TranslationKeys = {
       importBusy:
         "Une autre installation ou importation est déjà en cours. Réessayez une fois qu'elle sera terminée.",
       importNoSpace: "Le serveur n'a pas assez d'espace disque pour ce bundle.",
+      disabledByEnv:
+        "Les outils d'AI sont désactivés sur ce serveur par le paramètre DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "À propos",

@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: ed3a5cb56414
+i18n_source_hash: 0fe78216ad97
 i18n_provenance: human
-i18n_output_hash: d134bf97e737
+i18n_output_hash: 54170b5304c6
 i18n_hash_version: 2
 ---
 
@@ -206,6 +206,7 @@ Os arquivos Compose publicados repassam todas elas a partir de `.env`, então de
 | `DEFAULT_LOCALE` | `en` | Idioma padrão da interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout padrão das ferramentas. `sidebar` ou `fullscreen`. |
 | `DISABLED_TOOLS` | (vazio) | IDs de ferramentas separados por vírgulas para ocultar no primeiro início, por exemplo `resize,crop,convert`. Define o valor de Configurações > Ferramentas apenas no primeiro início, então uma alteração posterior do administrador prevalece; vazio não desativa nada. IDs desconhecidos são ignorados com um aviso na inicialização. Desativar uma ferramenta base também desativa os presets de conversão e compressão dela. |
+| `DISABLE_AI_TOOLS` | `false` | Defina como `true` para ocultar todas as ferramentas de IA da grade e da busca, recusar sua rota de API e ignorá-la em pipelines e execuções em lote. Lido na inicialização, então reinicie após alterar. Configurações > Recursos de AI deixam de oferecer instalações enquanto estiver ativo; um administrador não pode substituí-lo em Configurações > Ferramentas. |
 
 ### Permissões do Docker {#docker-permissions}
 

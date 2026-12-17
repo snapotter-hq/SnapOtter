@@ -6366,6 +6366,8 @@ export const ko: TranslationKeys = {
         "공유 Python 환경은 그대로 두었습니다. 이 설치본에는 환경을 다시 만들 기본 패키지가 포함되어 있지 않습니다. 모델, 다운로드 캐시, 설치 기록은 삭제되었습니다. 환경 안의 오래된 패키지가 문제라면 해당 환경을 직접 다시 만드세요.",
       importBusy: "다른 설치나 가져오기가 이미 진행 중입니다. 완료된 후 다시 시도하세요.",
       importNoSpace: "서버에 이 번들을 위한 디스크 공간이 부족합니다.",
+      disabledByEnv:
+        "이 서버에서는 DISABLE_AI_TOOLS 설정으로 인해 AI 도구가 비활성화되어 있습니다.",
     },
     about: {
       heading: "정보",

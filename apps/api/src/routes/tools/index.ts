@@ -1,9 +1,11 @@
-import { PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
+import { effectiveDisabledTools, PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { logger } from "../../lib/logger.js";
 import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../../lib/remote-ai.js";
+import { unregisterToolProcessFn } from "../tool-factory.js";
 import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
 import { registerAltText } from "./alt-text.js";
@@ -469,6 +471,9 @@ export function registerToolSet(
   let skipped = 0;
   for (const { id, register } of TOOL_REGISTRATIONS) {
     if (skipTools.has(id)) {
+      // Some route modules register their pipeline/batch config at import time,
+      // so clear it here as well as skipping the HTTP route.
+      unregisterToolProcessFn(id);
       app.log.info(`Skipping disabled/experimental tool: ${id}`);
       skipped++;
       continue;
@@ -522,7 +527,10 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
   const experimentalToolIds = TOOLS.filter((t) => t.experimental).map((t) => t.id);
 
   // Build skip set
-  const skipTools = new Set([...disabledTools, ...(enableExperimental ? [] : experimentalToolIds)]);
+  const skipTools = new Set([
+    ...effectiveDisabledTools(disabledTools, env.DISABLE_AI_TOOLS),
+    ...(enableExperimental ? [] : experimentalToolIds),
+  ]);
 
   const { registered, skipped, total } = registerToolSet(app, skipTools);
   app.log.info(`Tool routes: ${registered} active, ${skipped} skipped (${total} total)`);
