@@ -7153,6 +7153,8 @@ export const nl: TranslationKeys = {
         "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies. Als deze server een externe AI-worker gebruikt, vraag je serverbeheerder dan om hem te controleren en probeer het opnieuw.",
       "ai-remote-unreachable":
         "De AI-worker reageert niet. Probeer het zo opnieuw of vraag je serverbeheerder om hem te controleren.",
+      "ai-remote-unauthorized":
+        "De AI-worker heeft het token van deze server geweigerd. Vraag je serverbeheerder om AI_REMOTE_TOKEN te controleren.",
       STORAGE_QUOTA_EXCEEDED:
         "Je opslag is vol. Verwijder een paar opgeslagen bestanden of vraag een beheerder je quotum te verhogen.",
       TARGET_SIZE_EXCEEDED:
@@ -7240,6 +7242,8 @@ export const nl: TranslationKeys = {
       'De functie "{feature}" kan niet worden uitgevoerd op de hardware van deze server.',
     aiWorkerRuntimeMissing:
       "De AI-worker kan {feature} niet uitvoeren. Vraag je serverbeheerder om de worker te controleren.",
+    aiWorkerBundleMissing:
+      "De AI-worker heeft {feature} niet. Vraag je serverbeheerder om het daar te installeren.",
     passwordTooShort: "Het wachtwoord moet minimaal {minLength} tekens lang zijn.",
     passwordNeedsUppercase: "Het wachtwoord moet een hoofdletter bevatten.",
     passwordNeedsLowercase: "Het wachtwoord moet een kleine letter bevatten.",

@@ -6661,6 +6661,8 @@ export const zhCN: TranslationKeys = {
       OCR_RUNTIME_UNAVAILABLE:
         "OCR 运行时不可用。请在“设置”>“AI 功能”中安装或更新 Accurate OCR 包。如果此服务器使用远程 AI 工作进程，请服务器管理员检查后再试。",
       "ai-remote-unreachable": "AI 工作进程没有响应。请稍后重试，或请服务器管理员检查。",
+      "ai-remote-unauthorized":
+        "AI 工作进程拒绝了此服务器的令牌。请服务器管理员检查 AI_REMOTE_TOKEN。",
       STORAGE_QUOTA_EXCEEDED: "存储空间已用完。请删除一些已保存的文件，或请管理员提高您的配额。",
       TARGET_SIZE_EXCEEDED: "结果无法达到目标大小。请选择更大的目标或更低的质量。",
       TOO_MANY_FRAMES: "此文件的帧数过多，无法处理。请减少帧数或使用更短的动画，然后重试。",
@@ -6719,6 +6721,7 @@ export const zhCN: TranslationKeys = {
     featureNotInstalled: "「{feature}」功能未安装。请在 设置 → AI 功能 中启用。",
     featureIncompatible: "「{feature}」功能无法在此服务器的硬件上运行。",
     aiWorkerRuntimeMissing: "AI 工作进程无法运行「{feature}」功能。请服务器管理员检查该工作进程。",
+    aiWorkerBundleMissing: "AI 工作进程上没有「{feature}」功能。请服务器管理员在该工作进程上安装。",
     passwordTooShort: "密码长度至少为 {minLength} 个字符。",
     passwordNeedsUppercase: "密码必须包含一个大写字母。",
     passwordNeedsLowercase: "密码必须包含一个小写字母。",

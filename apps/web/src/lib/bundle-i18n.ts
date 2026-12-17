@@ -41,9 +41,15 @@ export function featureNotInstalledMessage(
   if (error.compatibilityReason === "remote-unreachable") {
     return t.errors.codes["ai-remote-unreachable"];
   }
+  if (error.compatibilityReason === "remote-unauthorized") {
+    return t.errors.codes["ai-remote-unauthorized"];
+  }
   const feature = bundleName(t, { id: error.feature, name: error.featureName });
   if (error.compatibilityReason === "remote-runtime-missing") {
     return format(t.errors.aiWorkerRuntimeMissing, { feature });
+  }
+  if (error.compatibilityReason === "remote-bundle-missing") {
+    return format(t.errors.aiWorkerBundleMissing, { feature });
   }
   return toolName === undefined
     ? format(t.errors.featureNotInstalled, { feature })

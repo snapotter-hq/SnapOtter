@@ -7121,6 +7121,8 @@ export const tr: TranslationKeys = {
         "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin. Bu sunucu uzak bir AI çalışanı kullanıyorsa sunucu yöneticinizden onu kontrol etmesini isteyin, sonra tekrar deneyin.",
       "ai-remote-unreachable":
         "AI çalışanı yanıt vermiyor. Birazdan tekrar deneyin veya sunucu yöneticinizden onu kontrol etmesini isteyin.",
+      "ai-remote-unauthorized":
+        "AI çalışanı bu sunucunun belirtecini reddetti. Sunucu yöneticinizden AI_REMOTE_TOKEN değerini kontrol etmesini isteyin.",
       STORAGE_QUOTA_EXCEEDED:
         "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
       TARGET_SIZE_EXCEEDED:
@@ -7202,6 +7204,8 @@ export const tr: TranslationKeys = {
     featureIncompatible: '"{feature}" özelliği bu sunucunun donanımında çalıştırılamıyor.',
     aiWorkerRuntimeMissing:
       "AI çalışanı {feature} özelliğini çalıştıramıyor. Sunucu yöneticinizden çalışanı kontrol etmesini isteyin.",
+    aiWorkerBundleMissing:
+      "AI çalışanında {feature} özelliği yok. Sunucu yöneticinizden onu orada yüklemesini isteyin.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

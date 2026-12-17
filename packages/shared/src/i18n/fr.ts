@@ -7180,6 +7180,8 @@ export const fr: TranslationKeys = {
         "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA. Si ce serveur utilise un worker IA distant, demandez à l'administrateur de votre serveur de le vérifier, puis réessayez.",
       "ai-remote-unreachable":
         "Le worker IA ne répond pas. Réessayez dans un instant ou demandez à l'administrateur de votre serveur de le vérifier.",
+      "ai-remote-unauthorized":
+        "Le worker IA a refusé le jeton de ce serveur. Demandez à l'administrateur de votre serveur de vérifier AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7268,6 +7270,8 @@ export const fr: TranslationKeys = {
       "La fonctionnalité « {feature} » ne peut pas s'exécuter sur le matériel de ce serveur.",
     aiWorkerRuntimeMissing:
       "Le worker IA ne peut pas exécuter {feature}. Demandez à l'administrateur de votre serveur de vérifier le worker.",
+    aiWorkerBundleMissing:
+      "Le worker IA ne dispose pas de {feature}. Demandez à l'administrateur de votre serveur de l'y installer.",
     passwordTooShort: "Le mot de passe doit contenir au moins {minLength} caractères.",
     passwordNeedsUppercase: "Le mot de passe doit contenir une lettre majuscule.",
     passwordNeedsLowercase: "Le mot de passe doit contenir une lettre minuscule.",

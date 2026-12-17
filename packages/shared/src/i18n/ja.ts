@@ -7062,6 +7062,8 @@ export const ja: TranslationKeys = {
         "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してください。このサーバーがリモート AI ワーカーを使用している場合は、サーバー管理者に確認を依頼してから、もう一度お試しください。",
       "ai-remote-unreachable":
         "AI ワーカーが応答していません。しばらくしてからもう一度試すか、サーバー管理者に確認を依頼してください。",
+      "ai-remote-unauthorized":
+        "AI ワーカーがこのサーバーのトークンを拒否しました。サーバー管理者に AI_REMOTE_TOKEN の確認を依頼してください。",
       STORAGE_QUOTA_EXCEEDED:
         "ストレージの空き容量がありません。保存済みのファイルをいくつか削除するか、管理者に容量の上限を増やしてもらってください。",
       TARGET_SIZE_EXCEEDED:
@@ -7150,6 +7152,8 @@ export const ja: TranslationKeys = {
     featureIncompatible: "「{feature}」機能はこのサーバーのハードウェアでは実行できません。",
     aiWorkerRuntimeMissing:
       "AI ワーカーは {feature} を実行できません。サーバー管理者にワーカーの確認を依頼してください。",
+    aiWorkerBundleMissing:
+      "AI ワーカーには {feature} がありません。サーバー管理者にワーカーへのインストールを依頼してください。",
     passwordTooShort: "パスワードは{minLength}文字以上にしてください。",
     passwordNeedsUppercase: "パスワードには大文字を含める必要があります。",
     passwordNeedsLowercase: "パスワードには小文字を含める必要があります。",

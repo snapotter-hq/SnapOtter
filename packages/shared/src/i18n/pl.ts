@@ -7184,6 +7184,8 @@ export const pl: TranslationKeys = {
         "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI. Jeśli ten serwer korzysta ze zdalnego workera AI, poproś administratora serwera o jego sprawdzenie, a następnie spróbuj ponownie.",
       "ai-remote-unreachable":
         "Worker AI nie odpowiada. Spróbuj ponownie za chwilę lub poproś administratora serwera o sprawdzenie go.",
+      "ai-remote-unauthorized":
+        "Worker AI odrzucił token tego serwera. Poproś administratora serwera o sprawdzenie AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Skończyło się miejsce na dane. Usuń kilka zapisanych plików lub poproś administratora o zwiększenie limitu.",
       TARGET_SIZE_EXCEEDED:
@@ -7269,6 +7271,8 @@ export const pl: TranslationKeys = {
     featureIncompatible: 'Funkcja "{feature}" nie może działać na sprzęcie tego serwera.',
     aiWorkerRuntimeMissing:
       "Worker AI nie może uruchomić funkcji {feature}. Poproś administratora serwera o sprawdzenie workera.",
+    aiWorkerBundleMissing:
+      "Worker AI nie ma funkcji {feature}. Poproś administratora serwera o zainstalowanie jej na workerze.",
     passwordTooShort: "Hasło jest za krótkie (minimum: {minLength}).",
     passwordNeedsUppercase: "Hasło musi zawierać wielką literę.",
     passwordNeedsLowercase: "Hasło musi zawierać małą literę.",

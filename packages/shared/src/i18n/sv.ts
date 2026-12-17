@@ -7111,6 +7111,8 @@ export const sv: TranslationKeys = {
         "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner. Om servern använder en fjärransluten AI-worker ber du serveradministratören att kontrollera den och försöker sedan igen.",
       "ai-remote-unreachable":
         "AI-workern svarar inte. Försök igen om en stund, eller be serveradministratören att kontrollera den.",
+      "ai-remote-unauthorized":
+        "AI-workern avvisade den här serverns token. Be serveradministratören att kontrollera AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Lagringsutrymmet är fullt. Ta bort några sparade filer eller be en administratör höja din kvot.",
       TARGET_SIZE_EXCEEDED:
@@ -7196,6 +7198,8 @@ export const sv: TranslationKeys = {
     featureIncompatible: 'Funktionen "{feature}" kan inte köras på den här serverns hårdvara.',
     aiWorkerRuntimeMissing:
       "AI-workern kan inte köra {feature}. Be serveradministratören att kontrollera workern.",
+    aiWorkerBundleMissing:
+      "AI-workern har inte {feature}. Be serveradministratören att installera det där.",
     passwordTooShort: "Lösenordet måste vara minst {minLength} tecken långt.",
     passwordNeedsUppercase: "Lösenordet måste innehålla en stor bokstav.",
     passwordNeedsLowercase: "Lösenordet måste innehålla en liten bokstav.",

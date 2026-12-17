@@ -7117,6 +7117,8 @@ export const ar: TranslationKeys = {
         "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي. إذا كان هذا الخادم يستخدم عامل ذكاء اصطناعي بعيدًا، فاطلب من مسؤول الخادم التحقق منه، ثم أعد المحاولة.",
       "ai-remote-unreachable":
         "عامل الذكاء الاصطناعي لا يستجيب. أعد المحاولة بعد قليل، أو اطلب من مسؤول الخادم التحقق منه.",
+      "ai-remote-unauthorized":
+        "رفض عامل الذكاء الاصطناعي رمز هذا الخادم. اطلب من مسؤول الخادم التحقق من AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "نفدت مساحة التخزين لديك. احذف بعض الملفات المحفوظة أو اطلب من المسؤول رفع حصتك.",
       TARGET_SIZE_EXCEEDED:
@@ -7195,6 +7197,8 @@ export const ar: TranslationKeys = {
     featureIncompatible: 'لا يمكن تشغيل ميزة "{feature}" على عتاد هذا الخادم.',
     aiWorkerRuntimeMissing:
       "لا يستطيع عامل الذكاء الاصطناعي تشغيل {feature}. اطلب من مسؤول الخادم التحقق من العامل.",
+    aiWorkerBundleMissing:
+      "لا يتوفر {feature} على عامل الذكاء الاصطناعي. اطلب من مسؤول الخادم تثبيته هناك.",
     passwordTooShort: "يجب ألا يقل عدد أحرف كلمة المرور عن {minLength}.",
     passwordNeedsUppercase: "يجب أن تحتوي كلمة المرور على حرف كبير.",
     passwordNeedsLowercase: "يجب أن تحتوي كلمة المرور على حرف صغير.",

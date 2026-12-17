@@ -7148,6 +7148,8 @@ export const it: TranslationKeys = {
         "Il runtime OCR non è disponibile. Installa o aggiorna il pacchetto OCR Accurate in Impostazioni > Funzioni IA. Se questo server usa un worker AI remoto, chiedi all'amministratore del tuo server di controllarlo, poi riprova.",
       "ai-remote-unreachable":
         "Il worker AI non risponde. Riprova tra poco oppure chiedi all'amministratore del tuo server di controllarlo.",
+      "ai-remote-unauthorized":
+        "Il worker AI ha rifiutato il token di questo server. Chiedi all'amministratore del tuo server di controllare AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Hai esaurito lo spazio di archiviazione. Elimina alcuni file salvati o chiedi a un amministratore di aumentare la tua quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7233,6 +7235,8 @@ export const it: TranslationKeys = {
       'La funzionalità "{feature}" non può essere eseguita sull\'hardware di questo server.',
     aiWorkerRuntimeMissing:
       "Il worker AI non può eseguire {feature}. Chiedi all'amministratore del tuo server di controllare il worker.",
+    aiWorkerBundleMissing:
+      "Il worker AI non dispone di {feature}. Chiedi all'amministratore del tuo server di installarlo lì.",
     passwordTooShort: "La password deve contenere almeno {minLength} caratteri.",
     passwordNeedsUppercase: "La password deve contenere una lettera maiuscola.",
     passwordNeedsLowercase: "La password deve contenere una lettera minuscola.",

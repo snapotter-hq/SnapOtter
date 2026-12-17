@@ -7077,6 +7077,8 @@ export const vi: TranslationKeys = {
         "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI. Nếu máy chủ này dùng worker AI từ xa, hãy nhờ quản trị viên máy chủ kiểm tra rồi thử lại.",
       "ai-remote-unreachable":
         "Worker AI không phản hồi. Hãy thử lại sau giây lát hoặc nhờ quản trị viên máy chủ kiểm tra.",
+      "ai-remote-unauthorized":
+        "Worker AI đã từ chối token của máy chủ này. Hãy nhờ quản trị viên máy chủ kiểm tra AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Bạn đã hết dung lượng lưu trữ. Hãy xóa một số tệp đã lưu hoặc nhờ quản trị viên tăng hạn mức của bạn.",
       TARGET_SIZE_EXCEEDED:
@@ -7160,6 +7162,8 @@ export const vi: TranslationKeys = {
     featureIncompatible: 'Tính năng "{feature}" không thể chạy trên phần cứng của máy chủ này.',
     aiWorkerRuntimeMissing:
       "Worker AI không thể chạy {feature}. Hãy nhờ quản trị viên máy chủ kiểm tra worker.",
+    aiWorkerBundleMissing:
+      "Worker AI không có {feature}. Hãy nhờ quản trị viên máy chủ cài đặt nó ở đó.",
     passwordTooShort: "Mật khẩu phải có ít nhất {minLength} ký tự.",
     passwordNeedsUppercase: "Mật khẩu phải chứa một chữ cái viết hoa.",
     passwordNeedsLowercase: "Mật khẩu phải chứa một chữ cái viết thường.",

@@ -7114,6 +7114,8 @@ export const id: TranslationKeys = {
         "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI. Jika server ini menggunakan worker AI jarak jauh, minta admin server memeriksanya, lalu coba lagi.",
       "ai-remote-unreachable":
         "Worker AI tidak merespons. Coba lagi sebentar lagi, atau minta admin server memeriksanya.",
+      "ai-remote-unauthorized":
+        "Worker AI menolak token server ini. Minta admin server memeriksa AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
       TARGET_SIZE_EXCEEDED:
@@ -7198,6 +7200,8 @@ export const id: TranslationKeys = {
       'Fitur "{feature}" tidak dapat dijalankan pada perangkat keras server ini.',
     aiWorkerRuntimeMissing:
       "Worker AI tidak dapat menjalankan {feature}. Minta admin server memeriksa worker.",
+    aiWorkerBundleMissing:
+      "Worker AI tidak memiliki {feature}. Minta admin server memasangnya di sana.",
     passwordTooShort: "Kata sandi minimal {minLength} karakter.",
     passwordNeedsUppercase: "Kata sandi harus mengandung huruf besar.",
     passwordNeedsLowercase: "Kata sandi harus mengandung huruf kecil.",

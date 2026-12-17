@@ -7016,6 +7016,8 @@ export const en = {
         "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features. If this server uses a remote AI worker, ask your server admin to check it, then try again.",
       "ai-remote-unreachable":
         "The AI worker isn't responding. Try again in a moment, or ask your server admin to check it.",
+      "ai-remote-unauthorized":
+        "The AI worker rejected this server's token. Ask your server admin to check AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "You're out of storage space. Delete some saved files, or ask an admin to raise your quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7097,6 +7099,8 @@ export const en = {
     featureIncompatible: "{feature} can't run on this server's hardware.",
     aiWorkerRuntimeMissing:
       "The AI worker can't run {feature}. Ask your server admin to check the worker.",
+    aiWorkerBundleMissing:
+      "The AI worker doesn't have {feature}. Ask your server admin to install it there.",
     passwordTooShort: "Password must be at least {minLength} characters.",
     passwordNeedsUppercase: "Password must contain an uppercase letter.",
     passwordNeedsLowercase: "Password must contain a lowercase letter.",

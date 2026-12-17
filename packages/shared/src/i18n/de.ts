@@ -7194,6 +7194,8 @@ export const de: TranslationKeys = {
         "Die OCR-Laufzeit ist nicht verfügbar. Installieren oder aktualisieren Sie das Accurate-OCR-Paket unter Einstellungen > KI-Funktionen. Wenn dieser Server einen externen AI-Worker verwendet, bitten Sie Ihren Server-Administrator, ihn zu prüfen, und versuchen Sie es erneut.",
       "ai-remote-unreachable":
         "Der AI-Worker antwortet nicht. Versuchen Sie es gleich noch einmal oder bitten Sie Ihren Server-Administrator, ihn zu prüfen.",
+      "ai-remote-unauthorized":
+        "Der AI-Worker hat das Token dieses Servers abgelehnt. Bitten Sie Ihren Server-Administrator, AI_REMOTE_TOKEN zu prüfen.",
       STORAGE_QUOTA_EXCEEDED:
         "Der Speicherplatz ist voll. Löschen Sie einige gespeicherte Dateien oder bitten Sie einen Administrator, Ihr Kontingent zu erhöhen.",
       TARGET_SIZE_EXCEEDED:
@@ -7284,6 +7286,8 @@ export const de: TranslationKeys = {
       "Die Funktion „{feature}“ kann auf der Hardware dieses Servers nicht ausgeführt werden.",
     aiWorkerRuntimeMissing:
       "Der AI-Worker kann {feature} nicht ausführen. Bitten Sie Ihren Server-Administrator, den Worker zu prüfen.",
+    aiWorkerBundleMissing:
+      "Auf dem AI-Worker ist {feature} nicht installiert. Bitten Sie Ihren Server-Administrator, es dort zu installieren.",
     passwordTooShort: "Das Passwort muss mindestens {minLength} Zeichen lang sein.",
     passwordNeedsUppercase: "Das Passwort muss einen Großbuchstaben enthalten.",
     passwordNeedsLowercase: "Das Passwort muss einen Kleinbuchstaben enthalten.",
