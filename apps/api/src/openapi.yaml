@@ -11347,6 +11347,12 @@ paths:
                           type: [string, "null"]
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: >-
+                            True when the bundle is defined ahead of its first
+                            published archive. Install requests are refused with
+                            409 until it is published.
                         downloadBytes:
                           type: [integer, "null"]
                           description: >-
@@ -11784,9 +11790,10 @@ paths:
                 $ref: "#/components/schemas/Error"
         "409":
           description: >-
-            Bundle already installed, OCR runtime unsupported on this host, or
-            the bundle needs AVX and this CPU lacks it (code
-            FEATURE_CPU_UNSUPPORTED, refused before any download)
+            Bundle already installed, the bundle is not published yet, OCR
+            runtime unsupported on this host, or the bundle needs AVX and this
+            CPU lacks it (code FEATURE_CPU_UNSUPPORTED). Unpublished and
+            AVX-unsupported installs are refused before any download
           content:
             application/json:
               schema:

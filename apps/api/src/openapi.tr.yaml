@@ -11386,6 +11386,9 @@ paths:
                             - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: Paket ilk yayımlanan arşivinden önce tanımlandığında true olur. Yayımlanana kadar kurulum istekleri 409 ile reddedilir.
                         downloadBytes:
                           type:
                             - integer
@@ -11834,7 +11837,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Paket zaten kurulu, OCR çalışma ortamı bu ana makinede desteklenmiyor veya paket AVX gerektiriyor ve bu işlemcide AVX yok (kod FEATURE_CPU_UNSUPPORTED, herhangi bir indirmeden önce reddedilir)
+          description: Paket zaten kurulu, paket henüz yayımlanmadı, OCR çalışma ortamı bu ana makinede desteklenmiyor veya paket AVX gerektiriyor ve bu işlemcide AVX yok (kod FEATURE_CPU_UNSUPPORTED). Yayımlanmamış ve AVX desteklemeyen kurulumlar herhangi bir indirmeden önce reddedilir
           content:
             application/json:
               schema:
@@ -42890,6 +42893,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 271902f4d34e
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: a08470a3a418
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -43043,9 +43050,9 @@ x-i18n:
       provenance: machine
       outputHash: 8581e6b5175f
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 1bdbdf580d9f
+      outputHash: a0e75e8b875f
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine
