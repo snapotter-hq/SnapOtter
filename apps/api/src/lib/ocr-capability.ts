@@ -8,6 +8,8 @@ import {
 } from "@snapotter/ai";
 import { InputValidationError } from "../modality/contract.js";
 import {
+  safeGetRemoteAiCapabilities,
+  safeGetRemoteAiFallback,
   safeGetRemoteOcrRuntime,
   safeIsRemoteAiConfigured,
   safeRefreshRemoteAiCapabilities,
@@ -50,31 +52,64 @@ export function ocrIngressStatus(
   return code === "FEATURE_NOT_INSTALLED" ? 409 : 501;
 }
 
+/** Why Accurate OCR cannot run that only an AI_REMOTE_URL setup can produce. */
+type RemoteOcrUnavailableReason = "remote-runtime-missing" | "remote-unreachable";
+
+interface RemoteOcrUnavailable {
+  available: false;
+  status: "missing";
+  reason: RemoteOcrUnavailableReason;
+  qualities: readonly [];
+  providers: readonly [];
+}
+
 /**
  * What the OCR gates need to know about a runtime. The local capability also
  * carries its descriptor, which a remote worker's runtime has no equivalent of.
  */
 export type OcrCapabilityView =
   | Omit<Extract<OcrRuntimeCapability, { available: true }>, "descriptor">
-  | Extract<OcrRuntimeCapability, { available: false }>;
+  | Extract<OcrRuntimeCapability, { available: false }>
+  | RemoteOcrUnavailable;
+
+function remoteOcrUnavailable(reason: RemoteOcrUnavailableReason): RemoteOcrUnavailable {
+  return { available: false, status: "missing", reason, qualities: [], providers: [] };
+}
 
 /**
- * The runtime an Accurate OCR job would run on. The AI_REMOTE_URL worker's
- * comes first because the job goes there first; this host's own is next, and
- * is also what explains an unavailable answer. Reads the cached remote
- * capabilities only, so the caller refreshes them before a decision that matters.
+ * The runtime an Accurate OCR job would run on, decided the way runOcrRuntime
+ * decides it so ingress never admits a job the dispatcher then refuses (#6425).
+ * The AI_REMOTE_URL worker's runtime comes first because the job goes there
+ * first. A worker that answers without one hands the job to this host only when
+ * AI_REMOTE_FALLBACK allows it. A worker that does not answer leaves the job to
+ * this host's runtime, and without one the outage is the reason, not a missing
+ * pack. Reads the cached remote capabilities only, so the caller refreshes them
+ * before a decision that matters.
  */
 export function readOcrCapability(): OcrCapabilityView {
   const remote = safeGetRemoteOcrRuntime();
-  if (!remote) return getOcrRuntimeCapability();
-  return {
-    available: true,
-    status: "ready",
-    qualities: remote.qualities,
-    providers: remote.providers,
-    installedLanguages: remote.installedLanguages,
-    searchablePdf: remote.searchablePdf,
-  };
+  if (remote) {
+    return {
+      available: true,
+      status: "ready",
+      qualities: remote.qualities,
+      providers: remote.providers,
+      installedLanguages: remote.installedLanguages,
+      searchablePdf: remote.searchablePdf,
+    };
+  }
+
+  const local = getOcrRuntimeCapability();
+  const worker = safeGetRemoteAiCapabilities();
+  if (!worker) return local;
+  if (worker.reachable) {
+    return safeGetRemoteAiFallback() === "none"
+      ? remoteOcrUnavailable("remote-runtime-missing")
+      : local;
+  }
+  // With a runtime here the job still starts: it runs locally, or runOcrRuntime
+  // raises the worker outage itself when fallback is off.
+  return local.available ? local : remoteOcrUnavailable("remote-unreachable");
 }
 
 /**
@@ -227,12 +262,26 @@ export function resolveOcrIngressSettings(
         : "FEATURE_NOT_INSTALLED",
     reason: capability.reason,
     requestedQuality: quality,
+    // The install prompt a missing pack gets would point at the wrong machine.
+    ...(isRemoteOcrReason(capability.reason) && { guidance: OCR_RUNTIME_HINTS[capability.reason] }),
   };
 }
 
 export const OCR_RUNTIME_UNAVAILABLE = "OCR_RUNTIME_UNAVAILABLE";
 
-type OcrRuntimeUnavailableCause = OcrRuntimeUnavailableReason | "quality-not-supported";
+/** The code runOnRemoteWorker and the AI bridge give a worker outage. */
+const AI_REMOTE_UNREACHABLE = "ai-remote-unreachable";
+
+type OcrRuntimeUnavailableCause =
+  | OcrRuntimeUnavailableReason
+  | RemoteOcrUnavailableReason
+  | "quality-not-supported";
+
+function isRemoteOcrReason(
+  reason: OcrRuntimeUnavailableCause,
+): reason is RemoteOcrUnavailableReason {
+  return reason === "remote-runtime-missing" || reason === "remote-unreachable";
+}
 
 const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = {
   "descriptor-missing":
@@ -248,6 +297,10 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
     "Accurate OCR needs a supported Linux host. Use Fast OCR here, or move this instance.",
   "quality-not-supported":
     "Update the Accurate OCR pack in Settings > AI Features, then choose a tier it provides.",
+  "remote-runtime-missing":
+    "The remote AI worker has no Accurate OCR runtime, and AI_REMOTE_FALLBACK=none keeps the job off this server. Install Accurate OCR on the worker, or set AI_REMOTE_FALLBACK=local.",
+  "remote-unreachable":
+    "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker and AI_REMOTE_URL, then run it again.",
 };
 
 /**
@@ -261,6 +314,9 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
  * differently in the log and in Sentry (#2214). It also gets its own code:
  * ENGINE_UNAVAILABLE grouped an OCR outage with unrelated ffmpeg, qpdf and
  * decoder faults.
+ *
+ * A remote worker that stopped answering is not a pack problem, so it keeps
+ * the code and wording the dispatcher uses for the same outage (#6425).
  */
 export function ocrRuntimeUnavailable(
   quality: OcrRuntimeQuality,
@@ -270,6 +326,14 @@ export function ocrRuntimeUnavailable(
   const reason: OcrRuntimeUnavailableCause = capability.available
     ? "quality-not-supported"
     : capability.reason;
+  if (reason === "remote-unreachable") {
+    return new InputValidationError(
+      "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+      503,
+      OCR_RUNTIME_HINTS[reason],
+      AI_REMOTE_UNREACHABLE,
+    );
+  }
   return new InputValidationError(
     `OCR ${quality} runtime is unavailable (${reason})`,
     503,

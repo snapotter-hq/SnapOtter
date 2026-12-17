@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FastifyBaseLogger } from "fastify";
@@ -83,6 +84,7 @@ vi.mock("../../../apps/api/src/permissions.js", () => ({
   requireToolAccess: vi.fn(async () => ({ id: "user-1" })),
 }));
 
+import { resetRemoteAiStateForTests } from "@snapotter/ai";
 import { env } from "../../../apps/api/src/config.js";
 import { runAiPathToolJob, runAiToolJob } from "../../../apps/api/src/jobs/ai-handlers.js";
 import {
@@ -1809,6 +1811,59 @@ describe("OCR worker: the runtime vanished after the upload", () => {
 
     await expect(runAiToolJob(job(), INPUT, ctx())).resolves.toMatchObject({
       filename: "scan_ocr.txt",
+    });
+  });
+
+  describe("with a remote AI worker that stopped answering (#6425)", () => {
+    /** A loopback port nothing listens on, so the probe is refused at once. */
+    async function closedPort(): Promise<number> {
+      const server = createServer();
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      await new Promise<void>((done) => server.close(() => done()));
+      return port;
+    }
+
+    beforeEach(async () => {
+      resetRemoteAiStateForTests();
+      vi.stubEnv("AI_REMOTE_URL", `http://127.0.0.1:${await closedPort()}`);
+      vi.stubEnv("AI_REMOTE_CONNECT_TIMEOUT_MS", "2000");
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      resetRemoteAiStateForTests();
+    });
+
+    const outage = {
+      name: "InputValidationError",
+      statusCode: 503,
+      code: "ai-remote-unreachable",
+      message: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+      details:
+        "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker and AI_REMOTE_URL, then run it again.",
+    };
+
+    it("answers an image OCR with the worker outage, not a missing pack", async () => {
+      const data = job();
+      data.settings = { quality: "best", language: "en" };
+
+      await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject(outage);
+      expect(mocks.extractText).not.toHaveBeenCalled();
+    });
+
+    it("answers a PDF OCR with the worker outage, not a missing pack", async () => {
+      const data = {
+        ...job(),
+        toolId: "ocr-pdf",
+        settings: { quality: "balanced", language: "en" },
+      };
+
+      await expect(
+        runAiPathToolJob(data, { path: "/tmp/in.pdf", size: 10 }, ctx()),
+      ).rejects.toMatchObject(outage);
+      expect(mocks.extractPdfText).not.toHaveBeenCalled();
     });
   });
 });

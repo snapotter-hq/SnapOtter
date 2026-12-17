@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Issue #6351: an API that offloads AI to AI_REMOTE_URL has to gate and report
 // Accurate OCR from the worker's runtime, since that is where the job runs.
+// Issue #6425: the gate also has to follow the dispatcher when the worker has
+// no runtime or does not answer, or ingress accepts a job that cannot run.
 
 function ocrRuntimeBlock(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -23,6 +25,24 @@ function ocrRuntimeBlock(overrides: Record<string, unknown> = {}): Record<string
     snapotterVersion: APP_VERSION,
     ...overrides,
   };
+}
+
+const LOCAL_RUNTIME = {
+  available: true,
+  status: "ready",
+  qualities: ["balanced", "best"],
+  providers: ["CPUExecutionProvider"],
+  installedLanguages: [],
+  searchablePdf: true,
+  descriptor: {},
+};
+
+/** No test host has an Accurate OCR pack, so the local answer is stubbed in. */
+function installLocalRuntime(): void {
+  vi.doMock("@snapotter/ai", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@snapotter/ai")>()),
+    getOcrRuntimeCapability: () => LOCAL_RUNTIME,
+  }));
 }
 
 describe("Accurate OCR capability with a remote AI worker", () => {
@@ -77,6 +97,7 @@ describe("Accurate OCR capability with a remote AI worker", () => {
 
   afterEach(async () => {
     for (const close of closers.splice(0)) await close();
+    vi.doUnmock("@snapotter/ai");
     vi.unstubAllEnvs();
     vi.resetModules();
     rmSync(tempDir, { recursive: true, force: true });
@@ -153,6 +174,104 @@ describe("Accurate OCR capability with a remote AI worker", () => {
       requestedQuality: "balanced",
     });
   });
+
+  it("refuses up front when the worker has no runtime and local fallback is off (#6425)", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    ocrRuntime = { available: false, reason: "not-installed" };
+    installLocalRuntime();
+    const { capability } = await load();
+
+    const view = await capability.refreshOcrCapability();
+    expect(view).toEqual({
+      available: false,
+      status: "missing",
+      reason: "remote-runtime-missing",
+      qualities: [],
+      providers: [],
+    });
+    expect(capability.resolveOcrIngressSettings("ocr", { quality: "best" })).toEqual({
+      ok: false,
+      code: "FEATURE_NOT_INSTALLED",
+      reason: "remote-runtime-missing",
+      requestedQuality: "best",
+      guidance: expect.stringContaining("AI_REMOTE_FALLBACK"),
+    });
+    // With no tier asked for, the request settles on the one that still runs.
+    expect(capability.resolveOcrIngressSettings("ocr", {})).toEqual({
+      ok: true,
+      settings: { quality: "fast" },
+    });
+
+    const err = capability.ocrRuntimeUnavailable("best", view);
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_RUNTIME_UNAVAILABLE" });
+    expect(err.message).toContain("remote-runtime-missing");
+    expect(err.details).toContain("AI_REMOTE_FALLBACK");
+  });
+
+  it("runs on this host when the worker has no runtime and local fallback is on", async () => {
+    ocrRuntime = { available: false, reason: "not-installed" };
+    installLocalRuntime();
+    const { capability } = await load();
+
+    await expect(capability.refreshOcrCapability()).resolves.toMatchObject({
+      available: true,
+      providers: ["CPUExecutionProvider"],
+    });
+    expect(capability.resolveOcrIngressSettings("ocr", { quality: "best" })).toEqual({
+      ok: true,
+      settings: { quality: "best" },
+    });
+  });
+
+  it("names the worker, not a missing pack, when it stops answering (#6425)", async () => {
+    const { bridge, capability } = await load();
+    await expect(capability.refreshOcrCapability()).resolves.toMatchObject({ available: true });
+
+    for (const close of closers.splice(0)) await close();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const view = await capability.refreshOcrCapability();
+    expect(view).toEqual({
+      available: false,
+      status: "missing",
+      reason: "remote-unreachable",
+      qualities: [],
+      providers: [],
+    });
+
+    const err = capability.ocrRuntimeUnavailable("best", view);
+    expect(err).toMatchObject({ statusCode: 503, code: "ai-remote-unreachable" });
+    expect(err.message).toMatch(/remote AI worker is unreachable/i);
+    expect(err.message).not.toMatch(/descriptor-missing|unsupported-host/);
+    expect(err.details).toBeTruthy();
+
+    expect(capability.resolveOcrIngressSettings("ocr", { quality: "best" })).toEqual({
+      ok: false,
+      code: "FEATURE_NOT_INSTALLED",
+      reason: "remote-unreachable",
+      requestedQuality: "best",
+      guidance: expect.stringMatching(/unreachable/i),
+    });
+  });
+
+  it.each(["local", "none"])(
+    "leaves an unreachable worker to the dispatcher when this host has a runtime (fallback %s)",
+    async (fallback) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      installLocalRuntime();
+      const { bridge, capability } = await load();
+
+      for (const close of closers.splice(0)) await close();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      // Fallback "local" runs the job here. Fallback "none" has runOcrRuntime
+      // raise its own 503 for the worker, which already reads correctly.
+      await expect(capability.refreshOcrCapability()).resolves.toMatchObject({
+        available: true,
+        providers: ["CPUExecutionProvider"],
+      });
+    },
+  );
 
   it("does not probe when no worker is configured", async () => {
     vi.stubEnv("AI_REMOTE_URL", "");
