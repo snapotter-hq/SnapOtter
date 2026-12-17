@@ -875,6 +875,12 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Settings are validated above, before any feature state is read, so
+            // an unavailable feature never masks malformed step input. The OCR
+            // check reads the remote worker's runtime, so the probe comes first.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
@@ -893,11 +899,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Validate settings before reporting unavailable mandatory bundles, so
-            // feature state never masks malformed step input.
-            if (safeIsRemoteAiConfigured()) {
-              await safeRefreshRemoteAiCapabilities();
-            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
@@ -1719,6 +1720,10 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Keep the validation order identical to single-file pipelines.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
@@ -1737,10 +1742,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Keep the validation order identical to single-file pipelines.
-            if (safeIsRemoteAiConfigured()) {
-              await safeRefreshRemoteAiCapabilities();
-            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];

@@ -55,7 +55,11 @@ import { hostLacksAvx } from "./cpu-features.js";
 import { getQueuedBundleIds } from "./feature-install-queue.js";
 import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-memory-gate.js";
 import { logger } from "./logger.js";
-import { safeGetRemoteAiCapabilities, safeGetRemoteInstalledBundles } from "./remote-ai.js";
+import {
+  safeGetRemoteAiCapabilities,
+  safeGetRemoteInstalledBundles,
+  safeGetRemoteOcrRuntime,
+} from "./remote-ai.js";
 
 // ── Paths ───────────────────────────────────────────────────────────────
 
@@ -293,7 +297,8 @@ export function isLocalFeatureInstalled(bundleId: string): boolean {
 }
 
 export function isRemoteFeatureInstalled(bundleId: string): boolean {
-  if (bundleId === "ocr") return false;
+  // Accurate OCR is a signed runtime, not a bundle in the worker's ledger.
+  if (bundleId === "ocr") return safeGetRemoteOcrRuntime() !== undefined;
   return safeGetRemoteInstalledBundles().has(bundleId);
 }
 
@@ -1620,6 +1625,7 @@ export function getFeatureStates(): FeatureBundleState[] {
 
   const remoteCaps = safeGetRemoteAiCapabilities();
   const remoteBundles = remoteCaps?.reachable ? remoteCaps.bundles : null;
+  const remoteOcrRuntime = safeGetRemoteOcrRuntime();
 
   return Object.values(FEATURE_BUNDLES).map((bundle) => {
     // The legacy ledger is authoritative for legacy bundles only. OCR v3 is
@@ -1631,6 +1637,8 @@ export function getFeatureStates(): FeatureBundleState[] {
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
     let progress: FeatureInstallProgress | null = null;
+    // Set when the remote worker's runtime is what makes Accurate OCR usable.
+    let remoteOcr: typeof remoteOcrRuntime;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {
@@ -1650,6 +1658,9 @@ export function getFeatureStates(): FeatureBundleState[] {
       } else if (installError) {
         status = "error";
         error = installError;
+      } else if (remoteOcrRuntime) {
+        status = "installed";
+        remoteOcr = remoteOcrRuntime;
       } else if (ocrCapability.status !== "missing") {
         status = "error";
         error =
@@ -1719,7 +1730,7 @@ export function getFeatureStates(): FeatureBundleState[] {
         bundle.id === "ocr"
           ? ocrCapability.available
             ? ocrCapability.descriptor.artifact.version
-            : null
+            : (remoteOcr?.artifactVersion ?? null)
           : (installedBundle?.version ??
             (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
       estimatedSize: bundle.estimatedSize,
@@ -1730,14 +1741,29 @@ export function getFeatureStates(): FeatureBundleState[] {
       error,
     };
 
-    const hostUnsupportedReason = remoteBundle
-      ? null
-      : getBundleHostUnsupportedReason(bundle.id, manifest);
+    const hostUnsupportedReason =
+      remoteBundle || remoteOcr ? null : getBundleHostUnsupportedReason(bundle.id, manifest);
     const hostUnsupported = hostUnsupportedReason
       ? { compatibility: "incompatible" as const, compatibilityReason: hostUnsupportedReason }
       : {};
 
     if (bundle.id !== "ocr") return { ...baseState, ...hostUnsupported };
+
+    // This host's memory, target and missing pack stop mattering once the
+    // worker runs the job; they are still reported for the local install.
+    if (remoteOcr) {
+      return {
+        ...baseState,
+        compatibility: "compatible",
+        compatibilityReason: null,
+        selectedTarget: selectedOcrTarget,
+        missingDownloadBytes: 0,
+        healthyGeneration: remoteOcr.generation,
+        availableQualities: ["fast", ...remoteOcr.qualities],
+        requiredMemoryBytes: requiredOcrMemoryBytes,
+        effectiveMemoryBytes: effectiveOcrMemoryBytes,
+      };
+    }
 
     const compatibility = !ocrCapability.available
       ? ocrCapability.status === "invalid"

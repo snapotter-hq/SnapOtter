@@ -387,6 +387,12 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             settingsList = files.map(() => result.data);
           }
 
+          // Settings errors take precedence over feature availability. This keeps
+          // unavailable installations from masking invalid client input. The OCR
+          // check reads the remote worker's runtime, so the probe comes first.
+          if (safeIsRemoteAiConfigured()) {
+            await safeRefreshRemoteAiCapabilities();
+          }
           const resolvedSettingsList: unknown[] = [];
           for (let i = 0; i < settingsList.length; i++) {
             const ocrResolution = resolveOcrIngressSettings(toolId, settingsList[i], {
@@ -411,11 +417,6 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
             resolvedSettingsList.push(ocrResolution.settings);
           }
 
-          // Settings errors take precedence over feature availability. This keeps
-          // unavailable installations from masking invalid client input.
-          if (safeIsRemoteAiConfigured()) {
-            await safeRefreshRemoteAiCapabilities();
-          }
           const missingBundleId = getFirstMissingBundleForTool(toolId);
           if (missingBundleId) {
             const bundle = FEATURE_BUNDLES[missingBundleId];
