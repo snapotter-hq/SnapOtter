@@ -53,7 +53,10 @@ export function ocrIngressStatus(
 }
 
 /** Why Accurate OCR cannot run that only an AI_REMOTE_URL setup can produce. */
-type RemoteOcrUnavailableReason = "remote-runtime-missing" | "remote-unreachable";
+type RemoteOcrUnavailableReason =
+  | "remote-runtime-missing"
+  | "remote-unauthorized"
+  | "remote-unreachable";
 
 interface RemoteOcrUnavailable {
   available: false;
@@ -82,7 +85,9 @@ function remoteOcrUnavailable(reason: RemoteOcrUnavailableReason): RemoteOcrUnav
  * the job goes there first. A worker that answers without one hands the job to
  * this host only when AI_REMOTE_FALLBACK allows it. A worker that does not
  * answer leaves the job to this host's runtime, and without one the outage is
- * the reason, not a missing pack. Reads the cached remote capabilities only,
+ * the reason, not a missing pack. A worker that rejects AI_REMOTE_TOKEN fails
+ * the job whatever is installed here, so that is refused up front (#6466).
+ * Reads the cached remote capabilities only,
  * so the caller refreshes them before a decision that matters.
  */
 export function readOcrCapability(): OcrCapabilityView {
@@ -106,6 +111,7 @@ export function readOcrCapability(): OcrCapabilityView {
       ? remoteOcrUnavailable("remote-runtime-missing")
       : local;
   }
+  if (worker.failure === "unauthorized") return remoteOcrUnavailable("remote-unauthorized");
   // With a runtime here the job still starts: it runs locally, or runOcrRuntime
   // raises the worker outage itself when fallback is off.
   return local.available ? local : remoteOcrUnavailable("remote-unreachable");
@@ -270,6 +276,8 @@ export const OCR_RUNTIME_UNAVAILABLE = "OCR_RUNTIME_UNAVAILABLE";
 
 /** The code runOnRemoteWorker and the AI bridge give a worker outage. */
 const AI_REMOTE_UNREACHABLE = "ai-remote-unreachable";
+/** The code they give a worker that rejects AI_REMOTE_TOKEN. */
+const AI_REMOTE_UNAUTHORIZED = "ai-remote-unauthorized";
 
 type OcrRuntimeUnavailableCause =
   | OcrRuntimeUnavailableReason
@@ -279,7 +287,11 @@ type OcrRuntimeUnavailableCause =
 function isRemoteOcrReason(
   reason: OcrRuntimeUnavailableCause,
 ): reason is RemoteOcrUnavailableReason {
-  return reason === "remote-runtime-missing" || reason === "remote-unreachable";
+  return (
+    reason === "remote-runtime-missing" ||
+    reason === "remote-unauthorized" ||
+    reason === "remote-unreachable"
+  );
 }
 
 const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = {
@@ -298,6 +310,8 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
     "Update the Accurate OCR pack in Settings > AI Features, then choose a tier it provides.",
   "remote-runtime-missing":
     "The remote AI worker has no Accurate OCR runtime, and AI_REMOTE_FALLBACK=none keeps the job off this server. Install Accurate OCR on the worker, or set AI_REMOTE_FALLBACK=local.",
+  "remote-unauthorized":
+    "The remote AI worker rejected AI_REMOTE_TOKEN, so Accurate OCR cannot run. Set the token the worker expects, then run it again. Fast OCR still works.",
   "remote-unreachable":
     "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.",
 };
@@ -315,7 +329,8 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
  * decoder faults.
  *
  * A remote worker that stopped answering is not a pack problem, so it keeps
- * the code and wording the dispatcher uses for the same outage (#6425).
+ * the code and wording the dispatcher uses for the same outage (#6425). So
+ * does one that rejects the token (#6466).
  */
 export function ocrRuntimeUnavailable(
   quality: OcrRuntimeQuality,
@@ -325,6 +340,14 @@ export function ocrRuntimeUnavailable(
   const reason: OcrRuntimeUnavailableCause = capability.available
     ? "quality-not-supported"
     : capability.reason;
+  if (reason === "remote-unauthorized") {
+    return new InputValidationError(
+      "Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)",
+      502,
+      OCR_RUNTIME_HINTS[reason],
+      AI_REMOTE_UNAUTHORIZED,
+    );
+  }
   if (reason === "remote-unreachable") {
     return new InputValidationError(
       "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",

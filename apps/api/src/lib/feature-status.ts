@@ -303,14 +303,20 @@ export function isRemoteFeatureInstalled(bundleId: string): boolean {
   return safeGetRemoteInstalledBundles().has(bundleId);
 }
 
-export type FeatureGateReason = "not-installed" | "remote-bundle-missing" | "remote-unreachable";
+export type FeatureGateReason =
+  | "not-installed"
+  | "remote-bundle-missing"
+  | "remote-unauthorized"
+  | "remote-unreachable";
 
 /**
  * Why a bundle's work cannot run on this deployment, or null when it can.
  * Follows the same table as runWithRemoteOffload so ingress and the bridge
  * agree: a reachable worker without the bundle sends the job here only when
  * AI_REMOTE_FALLBACK allows it, and a worker that does not answer is an outage
- * rather than a missing local install. Accurate OCR walks the same table with
+ * rather than a missing local install. A worker that rejects AI_REMOTE_TOKEN
+ * is neither: the bridge fails that job instead of running it here, so a local
+ * install does not pass the gate (#6466). Accurate OCR walks the same table with
  * the worker's runtime in place of a bundle, which is how runOcrRuntime
  * decides (#6465). Reads the cached capabilities only, so callers refresh them
  * before a decision that matters.
@@ -328,6 +334,7 @@ export function getFeatureGateReason(
     if (safeGetRemoteAiFallback() === "none") return "remote-bundle-missing";
     return local ? null : "not-installed";
   }
+  if (remoteCaps.failure === "unauthorized") return "remote-unauthorized";
   if (local && safeGetRemoteAiFallback() !== "none") return null;
   return "remote-unreachable";
 }
@@ -360,6 +367,13 @@ export function featureGateErrorFields(bundleId: string): {
         : `The remote AI worker does not have the ${name} bundle, and it is not installed on this server either. Install the bundle on the worker, or install it here and set AI_REMOTE_FALLBACK=local.`,
     };
   }
+  if (reason === "remote-unauthorized") {
+    return {
+      compatibilityReason: reason,
+      guidance:
+        "The remote AI worker rejected AI_REMOTE_TOKEN, and no AI job runs on this server while it does. Set the token the worker expects, then run it again.",
+    };
+  }
   return {
     compatibilityReason: reason,
     guidance: local
@@ -378,6 +392,11 @@ function remoteFeatureStateError(
     }
     const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
     return `The remote AI worker does not have the ${name} bundle and AI_REMOTE_FALLBACK=none blocks local fallback`;
+  }
+  if (reason === "remote-unauthorized") {
+    return bundleId === "ocr"
+      ? "The remote AI worker rejected AI_REMOTE_TOKEN; Fast OCR remains available"
+      : "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects";
   }
   if (reason === "remote-unreachable") {
     return "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN";

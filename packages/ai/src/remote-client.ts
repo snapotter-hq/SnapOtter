@@ -73,8 +73,16 @@ const REMOTE_OCR_WORKER_REASONS: ReadonlySet<string> = new Set([
   "probe-failed",
 ]);
 
+/**
+ * Why the worker is not usable. A rejected token is not an outage: the bridge
+ * never falls back to this host for it, so the gates must not either (#6466).
+ */
+export type RemoteAiFailure = "unauthorized" | "unreachable";
+
 export interface RemoteAiCapabilities {
   reachable: boolean;
+  /** Set exactly when `reachable` is false. */
+  failure?: RemoteAiFailure;
   probedAt: number;
   url: string;
   bundles: Record<string, { version?: string; models?: string[] }>;
@@ -232,9 +240,13 @@ export function getRemoteOcrRuntime(): RemoteOcrRuntimeCapability | undefined {
   return caps?.reachable ? caps.ocrRuntime : undefined;
 }
 
-export function markRemoteUnreachable(url: string): RemoteAiCapabilities {
+export function markRemoteUnreachable(
+  url: string,
+  failure: RemoteAiFailure = "unreachable",
+): RemoteAiCapabilities {
   const unreachable: RemoteAiCapabilities = {
     reachable: false,
+    failure,
     probedAt: Date.now(),
     url,
     bundles: {},
@@ -677,6 +689,23 @@ function performHttpRequest(opts: {
   });
 }
 
+const AI_REMOTE_UNAUTHORIZED = "ai-remote-unauthorized";
+
+function remoteUnauthorizedError(): SafeError {
+  return new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
+    kind: "operational",
+    code: AI_REMOTE_UNAUTHORIZED,
+    statusCode: 502,
+  });
+}
+
+/** How a failed /v1/capabilities probe is cached, or null when it is not a verdict on the worker. */
+function probeFailure(err: unknown): RemoteAiFailure | null {
+  if (err instanceof RemoteAiUnreachableError) return "unreachable";
+  if (err instanceof SafeError && err.code === AI_REMOTE_UNAUTHORIZED) return "unauthorized";
+  return null;
+}
+
 async function fetchCapabilitiesStrict(
   config: RemoteAiConfig,
   timeoutMs: number,
@@ -693,11 +722,7 @@ async function fetchCapabilitiesStrict(
   });
 
   if (resp.statusCode === 401 || resp.statusCode === 403) {
-    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
-      kind: "operational",
-      code: "ai-remote-unauthorized",
-      statusCode: 502,
-    });
+    throw remoteUnauthorizedError();
   }
   if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
     throw new RemoteAiUnreachableError(
@@ -796,9 +821,8 @@ export async function preflightRemoteCapabilities(
   try {
     return await fetchCapabilitiesStrict(config, config.connectTimeoutMs, signal);
   } catch (err) {
-    if (err instanceof RemoteAiUnreachableError) {
-      markRemoteUnreachable(config.url);
-    }
+    const failure = probeFailure(err);
+    if (failure) markRemoteUnreachable(config.url, failure);
     throw err;
   }
 }
@@ -834,11 +858,8 @@ export async function postRemoteFrame(
 /** Throws for every status but 200; a gateway status also marks the worker down. */
 export function assertRemoteResponseOk(config: RemoteAiConfig, resp: RawHttpResponse): void {
   if (resp.statusCode === 401 || resp.statusCode === 403) {
-    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
-      kind: "operational",
-      code: "ai-remote-unauthorized",
-      statusCode: 502,
-    });
+    markRemoteUnreachable(config.url, "unauthorized");
+    throw remoteUnauthorizedError();
   }
   if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
     markRemoteUnreachable(config.url);
@@ -928,7 +949,7 @@ export async function refreshRemoteAiCapabilities(
       aiLog.warn(
         `[bridge] Remote AI capabilities probe failed (${config.origin}): ${err instanceof Error ? err.message : String(err)}`,
       );
-      return markRemoteUnreachable(config.url);
+      return markRemoteUnreachable(config.url, probeFailure(err) ?? "unreachable");
     }
   };
 

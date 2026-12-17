@@ -14,7 +14,7 @@ export interface FeatureNotInstalledError {
   feature: string;
   featureName: string;
   estimatedSize: string;
-  /** "remote-unreachable" or "remote-runtime-missing" when the AI worker is the cause. */
+  /** "remote-unreachable", "remote-unauthorized" or "remote-runtime-missing" when the AI worker is the cause. */
   compatibilityReason: string;
 }
 
