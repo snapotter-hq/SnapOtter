@@ -237,7 +237,7 @@ A tool or upload route answers 503 when the server cannot store the upload or th
 
 | `code` | Status | Meaning | What to do |
 |--------|--------|---------|------------|
-| `workspace-cap` | 503 | Stored uploads and results have reached `MAX_WORKSPACE_SIZE_GB`. They count against the cap until they expire after `FILE_MAX_AGE_HOURS`, so finishing a job does not return the space. | Delete stored files, or ask an administrator to raise `MAX_WORKSPACE_SIZE_GB`. Setting it to `0` removes the cap. |
+| `workspace-cap` | 503 | The write does not fit under `MAX_WORKSPACE_SIZE_GB`. When `CLEANUP_INTERVAL_MINUTES` is above 0, an on-demand sweep of eligible expired results may run before the server checks again; results still within their retention period are not deleted. With the interval at 0, no on-demand sweep runs. Finishing a job does not return the space. | Delete stored files, or ask an administrator to raise `MAX_WORKSPACE_SIZE_GB`. Setting it to `0` removes the cap. |
 | `disk-free-floor` | 503 | The server's disk has less free space than its floor, so it refuses new writes before trying them. | Free space on the server's storage volume, then retry. |
 | `storage-full` | 503 | The local write failed because the storage reported it is out of space: `ENOSPC` or `EDQUOT`. | Free space on the server's storage volume, then retry. |
 | `storage-not-writable` | 503 | The local write failed because the storage is read-only or the server may not write there: `EROFS`, `EACCES`, or `EPERM`. | Ask an administrator to fix the volume's mount or permissions, then retry. |
