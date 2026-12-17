@@ -252,6 +252,33 @@ describe("finishPixels", () => {
   });
 });
 
+describe("finishPixels at 16 bits", () => {
+  async function sixteenBit(value: number) {
+    const pixels = new Uint16Array(8 * 8 * 3).fill(value);
+    return sharp(pixels, { raw: { width: 8, height: 8, channels: 3 } })
+      .toColourspace("rgb16")
+      .png()
+      .toBuffer();
+  }
+
+  it("keeps a 16-bit source 16-bit instead of squeezing it to 8", async () => {
+    const out = await finishPixels(await sixteenBit(20000), { kind: "lift", gamma: 0.742 });
+    expect((await sharp(out).metadata()).depth).toBe("ushort");
+  });
+
+  it("maps the full 16-bit range through the same curve", async () => {
+    const out = await finishPixels(await sixteenBit(20000), { kind: "lift", gamma: 0.742 });
+    const { data } = await sharp(out)
+      .toColourspace("rgb16")
+      .raw({ depth: "ushort" })
+      .toBuffer({ resolveWithObject: true });
+    const expected = Math.round(65535 * (20000 / 65535) ** 0.742);
+    expect(Math.abs(data.readUInt16LE(0) - expected)).toBeLessThanOrEqual(1);
+    // An 8-bit round trip could only land on a multiple of 257.
+    expect(data.readUInt16LE(0) % 257).not.toBe(0);
+  });
+});
+
 describe("withAlpha", () => {
   it("keeps the image's colour and takes only the alpha plane", async () => {
     const image = await sharp({

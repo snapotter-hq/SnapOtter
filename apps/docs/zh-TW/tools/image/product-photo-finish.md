@@ -1,8 +1,8 @@
 ---
 description: "圍繞主體裁切攝影棚拍攝的產品照片並逐張提升曝光,裁切使用 AI 背景移除。"
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 018e15d9558a
+i18n_output_hash: f806c848e2b0
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - 需要 **background-removal** 功能套件。若未安裝,則回傳 `409`,代碼為 `FEATURE_NOT_INSTALLED`。
 - 影像中找不到主體時,工作會因輸入錯誤而失敗。
-- 動畫和多頁輸入會以其第一個影格或第一頁進行處理。
+- 動畫 GIF、WebP、APNG 以及多頁 TIFF 會被拒絕,回傳 `400` 和代碼 `MULTI_FRAME_UNSUPPORTED`,因為此工具一次只處理一張影像。請先把檔案拆成單獨的影像。
+- 當輸出格式為 PNG 且 `backdrop` 為 `keep` 時,16 位元 PNG 或 TIFF 會維持 16 位元。使用純色背景,或輸出 JPEG、WebP、AVIF 時,結果為 8 位元。
 - 除邊距、提升強度、背景和輸出格式之外,其他參數都依每張影像推導。預設值是依據一組手工修圖的攝影棚照片校準的,因此請透過 `liftStrength` 視需要調整。

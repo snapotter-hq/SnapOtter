@@ -1,8 +1,8 @@
 ---
 description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và nâng độ phơi sáng cho từng ảnh, dùng tính năng xóa nền bằng AI để cắt."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 3ae7461777c8
+i18n_output_hash: 461b20c6447a
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Yêu cầu gói tính năng **background-removal**. Trả về `409` với mã `FEATURE_NOT_INSTALLED` nếu chưa được cài đặt.
 - Tác vụ thất bại với lỗi đầu vào khi không tìm thấy vật thể nào trong ảnh.
-- Đầu vào ảnh động và nhiều trang được hoàn thiện từ khung hình hoặc trang đầu tiên.
+- Tệp GIF, WebP và APNG động cùng TIFF nhiều trang bị từ chối với mã `400` và mã lỗi `MULTI_FRAME_UNSUPPORTED`, vì công cụ hoàn thiện từng ảnh một. Hãy tách tệp thành các ảnh riêng trước.
+- PNG hoặc TIFF 16 bit vẫn giữ 16 bit khi định dạng đầu ra là PNG và `backdrop` là `keep`. Với nền màu, hoặc với đầu ra JPEG, WebP hay AVIF, kết quả là 8 bit.
 - Mọi thứ trừ margin, mức nâng, nền và định dạng đầu ra đều được tính riêng cho từng ảnh. Các giá trị mặc định được hiệu chuẩn trên một bộ ảnh studio chỉnh sửa thủ công, nên hãy tinh chỉnh `liftStrength` theo ý bạn.

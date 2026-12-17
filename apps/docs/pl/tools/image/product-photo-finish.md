@@ -1,8 +1,8 @@
 ---
 description: "Kadruj studyjne zdjęcia produktów wokół obiektu i podbijaj ekspozycję dla każdego obrazu, używając usuwania tła AI do kadrowania."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: a99bded34f28
+i18n_output_hash: 35dfbed39662
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Wymaga pakietu funkcji **background-removal**. Jeśli nie jest zainstalowany, zwraca `409` z kodem `FEATURE_NOT_INSTALLED`.
 - Zadanie kończy się błędem danych wejściowych, gdy na obrazie nie znaleziono obiektu.
-- Dane animowane i wielostronicowe są wykańczane na podstawie pierwszej klatki lub strony.
+- Animowane pliki GIF, WebP i APNG oraz wielostronicowe TIFF-y są odrzucane z kodem `400` i kodem błędu `MULTI_FRAME_UNSUPPORTED`, ponieważ narzędzie wykańcza jeden obraz naraz. Najpierw podziel plik na osobne obrazy.
+- 16-bitowy PNG lub TIFF pozostaje 16-bitowy, gdy format wyjściowy to PNG, a `backdrop` ma wartość `keep`. Przy kolorowym tle lub wyjściu JPEG, WebP albo AVIF wynik jest 8-bitowy.
 - Wszystko poza marginesem, siłą podbicia, tłem i formatem wyjściowym jest wyznaczane dla każdego obrazu osobno. Wartości domyślne skalibrowano na jednym zestawie ręcznie edytowanych zdjęć studyjnych, więc dostosuj `liftStrength` według uznania.

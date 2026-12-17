@@ -1,8 +1,8 @@
 ---
 description: "围绕主体裁剪棚拍产品照片并逐图提升曝光,裁剪使用 AI 背景移除。"
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 99abd60aedc1
+i18n_output_hash: 4ba08b929e1f
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - 需要 **background-removal** 功能包。如果未安装,则返回 `409`,代码为 `FEATURE_NOT_INSTALLED`。
 - 图像中找不到主体时,任务会因输入错误而失败。
-- 动画和多页输入以其第一帧或第一页进行处理。
+- 动画 GIF、WebP、APNG 以及多页 TIFF 会被拒绝,返回 `400` 和代码 `MULTI_FRAME_UNSUPPORTED`,因为该工具一次只处理一张图像。请先把文件拆分成单独的图像。
+- 当输出格式为 PNG 且 `backdrop` 为 `keep` 时,16 位 PNG 或 TIFF 会保持 16 位。使用纯色背景,或输出 JPEG、WebP、AVIF 时,结果为 8 位。
 - 除边距、提升强度、背景和输出格式之外,其他参数都按每张图像推导。默认值是依据一组手工修图的棚拍照片校准的,因此请通过 `liftStrength` 按需调整。

@@ -73,5 +73,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Requires the **background-removal** feature bundle. Returns `409` with code `FEATURE_NOT_INSTALLED` if it is not installed.
 - The job fails with an input error when no object is found in the image.
-- Animated and multi-page inputs are finished from their first frame or page.
+- Animated GIF, WebP, and APNG files and multi-page TIFFs are refused with a `400` and the code `MULTI_FRAME_UNSUPPORTED`, because the tool finishes one image at a time. Split the file into separate images first.
+- A 16-bit PNG or TIFF stays 16-bit when the output format is PNG and `backdrop` is `keep`. With a color backdrop, or with JPEG, WebP, or AVIF output, the result is 8-bit.
 - Everything except margin, lift strength, backdrop, and output format is derived per image. The defaults were calibrated against one set of hand-edited studio photos, so use `liftStrength` to taste.

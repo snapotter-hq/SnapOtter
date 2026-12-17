@@ -1,8 +1,8 @@
 ---
 description: "Ritaglia le foto di prodotto da studio attorno all'oggetto e alza l'esposizione immagine per immagine, usando la rimozione dello sfondo con IA per il ritaglio."
-i18n_source_hash: 53ff3c33c700
+i18n_source_hash: b14198dcf003
 i18n_provenance: machine
-i18n_output_hash: 46de45bfabac
+i18n_output_hash: 9ab84d8804f1
 i18n_hash_version: 2
 ---
 
@@ -77,5 +77,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/product-photo-finish \
 
 - Richiede il bundle di funzionalità **background-removal**. Restituisce `409` con il codice `FEATURE_NOT_INSTALLED` se non è installato.
 - Il job fallisce con un errore di input quando nell'immagine non viene trovato alcun oggetto.
-- Gli input animati e multipagina vengono rifiniti a partire dal primo fotogramma o dalla prima pagina.
+- I file GIF, WebP e APNG animati e i TIFF multipagina vengono rifiutati con un `400` e il codice `MULTI_FRAME_UNSUPPORTED`, perché lo strumento rifinisce un'immagine alla volta. Dividi prima il file in immagini separate.
+- Un PNG o TIFF a 16 bit resta a 16 bit quando il formato di output è PNG e `backdrop` è `keep`. Con uno sfondo a tinta unita, o con output JPEG, WebP o AVIF, il risultato è a 8 bit.
 - Tutto tranne margine, intensità del sollevamento, sfondo e formato di output viene ricavato per ogni immagine. I valori predefiniti sono stati calibrati su un solo insieme di foto da studio ritoccate a mano, quindi usa `liftStrength` a piacere.
