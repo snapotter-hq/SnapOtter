@@ -3,7 +3,9 @@
 import fcntl
 import json
 import os
+import signal
 import sys
+import threading
 
 import pytest
 
@@ -135,6 +137,50 @@ class TestInstallerEnv:
         assert "SNAPOTTER_VENV_LOCK_HANDSHAKE" not in env
         assert env["BUNDLE_ID"] == "upscale-enhance"
         assert env["PIP_CACHE_DIR"] == os.path.join(str(tmp_path), "ai", "pip-cache")
+        assert env["PYTHON_VENV_PATH"] == os.path.join(str(tmp_path), "ai", "venv")
+
+    def test_keeps_the_worker_secrets_away_from_the_installer(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("AI_REMOTE_TOKEN", "worker-secret")
+        monkeypatch.setenv("AI_REMOTE_TOKEN_FILE", "/run/secrets/token")
+        monkeypatch.setenv("HF_TOKEN", "hf-secret")
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_HEADERS", "authorization=Bearer otel-secret")
+        monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@db/app")
+        monkeypatch.setenv("SOME_OPERATOR_VARIABLE", "anything")
+
+        env = worker_preload.installer_env("upscale-enhance")
+
+        for name in (
+            "AI_REMOTE_TOKEN",
+            "AI_REMOTE_TOKEN_FILE",
+            "HF_TOKEN",
+            "OTEL_EXPORTER_OTLP_HEADERS",
+            "DATABASE_URL",
+            "SOME_OPERATOR_VARIABLE",
+        ):
+            assert name not in env
+        assert "worker-secret" not in env.values()
+
+    def test_passes_what_the_installer_needs_to_reach_the_network(self, monkeypatch, tmp_path):
+        wanted = {
+            "DATA_DIR": str(tmp_path),
+            "HTTPS_PROXY": "http://proxy.internal:3128",
+            "no_proxy": "localhost",
+            "SSL_CERT_FILE": "/etc/ssl/corp.pem",
+            "PIP_INDEX_URL": "https://pypi.internal/simple",
+            "HF_ENDPOINT": "https://hf.internal",
+            "TMPDIR": str(tmp_path / "tmp"),
+            "PIP_CACHE_DIR": str(tmp_path / "pip"),
+            "PYTHON_VENV_PATH": str(tmp_path / "venv"),
+            "SNAPOTTER_BUNDLE_LOCAL_PATH": str(tmp_path / "bundles"),
+        }
+        for name, value in wanted.items():
+            monkeypatch.setenv(name, value)
+
+        env = worker_preload.installer_env("upscale-enhance")
+
+        assert {name: env.get(name) for name in wanted} == wanted
+        assert env["PYTHONUNBUFFERED"] == "1"
 
 
 class TestProgressLogger:
@@ -165,29 +211,108 @@ class TestMain:
         assert "transcription" in ids
 
 
+# Stands in for install_feature.py: records each call under DATA_DIR, which
+# is one of the few variables the installer is handed.
+FAKE_INSTALLER_RECORD = (
+    "import json, os, signal, sys\n"
+    "data_dir = os.environ['DATA_DIR']\n"
+    "with open(os.path.join(data_dir, 'calls.jsonl'), 'a') as f:\n"
+    "    f.write(json.dumps({'argv': sys.argv[1:], 'env': dict(os.environ)}) + '\\n')\n"
+)
+
+FAKE_INSTALLER_FAILS = (
+    FAKE_INSTALLER_RECORD
+    + "sys.stderr.write(json.dumps({'progress': 5, 'stage': 'Downloading'}) + '\\n')\n"
+    "sys.stderr.write(json.dumps({'error': 'boom'}) + '\\n')\n"
+    "sys.exit(1)\n"
+)
+
+# install_feature.py turns SIGINT into a cleanup and exit 1. The alarm ends a
+# child nobody signals, so a broken forward fails the test instead of hanging it.
+FAKE_INSTALLER_WAITS_FOR_SIGINT = (
+    FAKE_INSTALLER_RECORD
+    + "signal.signal(signal.SIGINT, lambda *_: sys.exit(1))\n"
+    "signal.alarm(60)\n"
+    "with open(os.path.join(data_dir, 'ready.fifo'), 'w') as f:\n"
+    "    f.write('ready')\n"
+    "while True:\n"
+    "    signal.pause()\n"
+)
+
+
+def _recorded_calls(data_dir):
+    with open(os.path.join(str(data_dir), "calls.jsonl"), encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def _interrupt_once_the_installer_is_ready(data_dir):
+    """SIGINT this process as soon as the fake installer says it is running."""
+    fifo = os.path.join(str(data_dir), "ready.fifo")
+    os.mkfifo(fifo)
+
+    def wait_then_interrupt():
+        # Blocks until the child opens the FIFO, which it does after its own
+        # SIGINT handler is in place.
+        with open(fifo, encoding="utf-8") as f:
+            f.read()
+        os.kill(os.getpid(), signal.SIGINT)
+
+    thread = threading.Thread(target=wait_then_interrupt, daemon=True)
+    thread.start()
+    return thread
+
+
 class TestRunInstaller:
     def test_passes_the_api_arguments_and_reports_the_error(self, monkeypatch, tmp_path):
         script = tmp_path / "fake_install.py"
-        script.write_text(
-            "import json, os, sys\n"
-            "sys.stderr.write(json.dumps({'progress': 5, 'stage': 'Downloading'}) + '\\n')\n"
-            "with open(os.environ['FAKE_ARGS_OUT'], 'w') as f:\n"
-            "    json.dump({'argv': sys.argv[1:], 'bundle': os.environ['BUNDLE_ID']}, f)\n"
-            "sys.stderr.write(json.dumps({'error': 'boom'}) + '\\n')\n"
-            "sys.exit(1)\n"
-        )
-        args_out = tmp_path / "args.json"
+        script.write_text(FAKE_INSTALLER_FAILS)
         manifest = tmp_path / "manifest.json"
         monkeypatch.setattr(worker_preload, "INSTALL_SCRIPT", str(script))
-        monkeypatch.setenv("FAKE_ARGS_OUT", str(args_out))
         monkeypatch.setenv("FEATURE_MANIFEST_PATH", str(manifest))
         monkeypatch.setenv("DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("AI_REMOTE_TOKEN", "worker-secret")
 
         code, error = worker_preload.run_installer("transcription")
 
         assert (code, error) == (1, "boom")
-        recorded = json.loads(args_out.read_text())
-        assert recorded == {
-            "argv": ["transcription", str(manifest), os.path.join(str(tmp_path), "ai", "models")],
-            "bundle": "transcription",
-        }
+        (call,) = _recorded_calls(tmp_path)
+        assert call["argv"] == [
+            "transcription",
+            str(manifest),
+            os.path.join(str(tmp_path), "ai", "models"),
+        ]
+        assert call["env"]["BUNDLE_ID"] == "transcription"
+        assert "AI_REMOTE_TOKEN" not in call["env"]
+
+    @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFOs are POSIX-only")
+    def test_a_forwarded_sigint_is_reported_as_a_stop(self, monkeypatch, tmp_path):
+        script = tmp_path / "fake_install.py"
+        script.write_text(FAKE_INSTALLER_WAITS_FOR_SIGINT)
+        monkeypatch.setattr(worker_preload, "INSTALL_SCRIPT", str(script))
+        monkeypatch.setenv("DATA_DIR", str(tmp_path))
+        before = signal.getsignal(signal.SIGINT)
+        thread = _interrupt_once_the_installer_is_ready(tmp_path)
+
+        code, error = worker_preload.run_installer("transcription")
+
+        thread.join()
+        assert (code, error) == (130, "stopped by SIGINT")
+        assert signal.getsignal(signal.SIGINT) is before
+
+    @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFOs are POSIX-only")
+    def test_a_sigint_during_an_install_ends_the_preload(self, monkeypatch, tmp_path):
+        script = tmp_path / "fake_install.py"
+        script.write_text(FAKE_INSTALLER_WAITS_FOR_SIGINT)
+        monkeypatch.setattr(worker_preload, "INSTALL_SCRIPT", str(script))
+        monkeypatch.setenv("DATA_DIR", str(tmp_path))
+        thread = _interrupt_once_the_installer_is_ready(tmp_path)
+
+        code = worker_preload.preload(
+            ["upscale-enhance", "transcription"],
+            directory=str(tmp_path / "ai"),
+            runner=worker_preload.run_installer,
+        )
+
+        thread.join()
+        assert code == 1
+        assert [call["argv"][0] for call in _recorded_calls(tmp_path)] == ["upscale-enhance"]

@@ -37,11 +37,61 @@ DEFAULT_MANIFEST_PATH = os.path.normpath(
 )
 INSTALL_SCRIPT = os.path.join(HERE, "install_feature.py")
 
-# The accurate OCR runtime has its own signed installer in the API, and the
-# remote worker does not serve OCR yet (#6351). Skip it rather than fail the boot.
+# The accurate OCR runtime has its own signed installer in the API, which
+# install_feature.py cannot stand in for: the manifest's `ocr` entry carries no
+# archives. Skip it rather than fail the boot. A worker serves accurate OCR once
+# that runtime is on its data volume (#6351); this script does not put it there.
 WORKER_UNSUPPORTED = {
-    "ocr": "the accurate OCR runtime is not served by the remote AI worker yet",
+    "ocr": "the accurate OCR runtime has its own installer, which this preload does not run",
 }
+
+# What install_feature.py is handed: a subset of what buildInstallerEnv in
+# packages/ai/src/bridge.ts passes. The installer runs third-party wheel code,
+# so it gets an allowlist and never the worker's own environment:
+# AI_REMOTE_TOKEN in particular must not reach it.
+INSTALLER_ENV_PASSTHROUGH = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "VIRTUAL_ENV",
+    "PYTHONPATH",
+    "CUDA_VISIBLE_DEVICES",
+    "LD_LIBRARY_PATH",
+    "DATA_DIR",
+    "MODELS_PATH",
+    "U2NET_HOME",
+    "PYTHON_VENV_PATH",
+    "SNAPOTTER_GPU",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "no_proxy",
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "REQUESTS_CA_BUNDLE",
+    "CURL_CA_BUNDLE",
+    "PIP_INDEX_URL",
+    "PIP_EXTRA_INDEX_URL",
+    "PIP_CERT",
+    "PIP_TRUSTED_HOST",
+    "PIP_CONFIG_FILE",
+    "HF_ENDPOINT",
+    "HF_HOME",
+    "HF_HUB_CACHE",
+    "HF_HUB_DOWNLOAD_TIMEOUT",
+    "HF_HUB_ETAG_TIMEOUT",
+    "HF_HUB_DISABLE_XET",
+    "XDG_CACHE_HOME",
+    "TMPDIR",
+    "TMP",
+    "TEMP",
+    "SNAPOTTER_BUNDLE_LOCAL_PATH",
+    "SNAPOTTER_SKIP_INSTALL_SMOKE",
+)
 
 # Log a download only every this many percent, so a 5 GB bundle does not print
 # thousands of lines into `docker logs`.
@@ -142,13 +192,15 @@ def install_lock(directory: str):
 
 
 def installer_env(bundle_id: str) -> dict[str, str]:
-    env = dict(os.environ)
+    env = {key: os.environ[key] for key in INSTALLER_ENV_PASSTHROUGH if key in os.environ}
+    env["PYTHONUNBUFFERED"] = "1"
+    env.setdefault("LANG", "C.UTF-8")
     env["BUNDLE_ID"] = bundle_id
-    env.setdefault("PIP_CACHE_DIR", os.path.join(ai_dir(), "pip-cache"))
+    env["PIP_CACHE_DIR"] = os.environ.get("PIP_CACHE_DIR") or os.path.join(ai_dir(), "pip-cache")
     env.setdefault("PYTHON_VENV_PATH", os.path.join(ai_dir(), "venv"))
-    # No API to answer the venv writer-lock handshake: nothing else loads the
-    # venv while the worker preloads, because the server is not up yet.
-    env.pop("SNAPOTTER_VENV_LOCK_HANDSHAKE", None)
+    # SNAPOTTER_VENV_LOCK_HANDSHAKE stays out: there is no API to answer the
+    # venv writer-lock handshake, and nothing else loads the venv while the
+    # worker preloads, because the server is not up yet.
     return env
 
 
@@ -194,24 +246,42 @@ def run_installer(bundle_id: str) -> tuple[int, str | None]:
 
     SIGTERM and SIGINT are forwarded so the installer's own handling applies:
     SIGINT cancels and removes the partial download, SIGTERM keeps it for a
-    resume on the next boot.
+    resume on the next boot. A forwarded signal is reported as 128 + its number
+    whatever the installer exited with, because the installer turns SIGINT into
+    a cleanup and exit 1, which reads like an ordinary failed install.
     """
-    proc = subprocess.Popen(
-        [sys.executable, INSTALL_SCRIPT, bundle_id, manifest_path(), models_dir()],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        env=installer_env(bundle_id),
-        text=True,
-    )
+    children: list[subprocess.Popen] = []
+    forwarded: list[int] = []
+    undelivered: list[int] = []
+
+    def send(signum: int) -> None:
+        with contextlib.suppress(ProcessLookupError):
+            children[0].send_signal(signum)
 
     def forward(signum, _frame) -> None:
-        with contextlib.suppress(ProcessLookupError):
-            proc.send_signal(signum)
+        forwarded.append(signum)
+        if children:
+            send(signum)
+        else:
+            undelivered.append(signum)
 
+    # Handlers go in before the spawn, so a signal can never land on the
+    # default action between the two and kill this script over a live installer.
     previous = {sig: signal.signal(sig, forward) for sig in (signal.SIGTERM, signal.SIGINT)}
     progress = ProgressLogger(bundle_id)
     try:
+        proc = subprocess.Popen(
+            [sys.executable, INSTALL_SCRIPT, bundle_id, manifest_path(), models_dir()],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=installer_env(bundle_id),
+            text=True,
+        )
+        children.append(proc)
+        # Anything that arrived while the child was still being spawned.
+        while undelivered:
+            send(undelivered.pop(0))
         assert proc.stderr is not None
         for line in proc.stderr:
             progress.feed(line)
@@ -222,6 +292,9 @@ def run_installer(bundle_id: str) -> tuple[int, str | None]:
     if proc.stdout is not None:
         proc.stdout.read()
         proc.stdout.close()
+    if forwarded:
+        stopped_by = signal.Signals(forwarded[0]).name
+        return 128 + forwarded[0], progress.error or f"stopped by {stopped_by}"
     return proc.returncode, progress.error
 
 
