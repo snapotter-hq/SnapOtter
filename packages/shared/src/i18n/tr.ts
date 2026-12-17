@@ -7204,6 +7204,10 @@ export const tr: TranslationKeys = {
     featureIncompatible: '"{feature}" özelliği bu sunucunun donanımında çalıştırılamıyor.',
     aiWorkerRuntimeMissing:
       "AI çalışanı {feature} özelliğini çalıştıramıyor. Sunucu yöneticinizden çalışanı kontrol etmesini isteyin.",
+    remoteWorkerUnreachable:
+      "Uzak AI çalışanına ulaşılamıyor. Çalışanı başlatın veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerBundleMissing:
+      "{feature} uzak AI çalışanında yüklü değil. Çalışana yükleyin veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

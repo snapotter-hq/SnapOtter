@@ -7271,6 +7271,10 @@ export const pl: TranslationKeys = {
     featureIncompatible: 'Funkcja "{feature}" nie może działać na sprzęcie tego serwera.',
     aiWorkerRuntimeMissing:
       "Worker AI nie może uruchomić funkcji {feature}. Poproś administratora serwera o sprawdzenie workera.",
+    remoteWorkerUnreachable:
+      "Zdalny worker AI jest nieosiągalny. Uruchom workera lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić to na tym serwerze.",
+    remoteWorkerBundleMissing:
+      "{feature} nie jest zainstalowany na zdalnym workerze AI. Zainstaluj go na workerze lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić go na tym serwerze.",
     passwordTooShort: "Hasło jest za krótkie (minimum: {minLength}).",
     passwordNeedsUppercase: "Hasło musi zawierać wielką literę.",
     passwordNeedsLowercase: "Hasło musi zawierać małą literę.",

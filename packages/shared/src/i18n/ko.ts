@@ -7090,6 +7090,10 @@ export const ko: TranslationKeys = {
     featureIncompatible: '"{feature}" 기능은 이 서버의 하드웨어에서 실행할 수 없습니다.',
     aiWorkerRuntimeMissing:
       'AI 워커가 "{feature}" 기능을 실행할 수 없습니다. 서버 관리자에게 워커 확인을 요청하세요.',
+    remoteWorkerUnreachable:
+      "원격 AI 워커에 연결할 수 없습니다. 워커를 시작하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.",
+    remoteWorkerBundleMissing:
+      '원격 AI 워커에 "{feature}" 기능이 설치되어 있지 않습니다. 워커에 설치하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.',
     passwordTooShort: "비밀번호는 {minLength}자 이상이어야 합니다.",
     passwordNeedsUppercase: "비밀번호에 대문자를 포함해야 합니다.",
     passwordNeedsLowercase: "비밀번호에 소문자를 포함해야 합니다.",

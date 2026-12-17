@@ -15,7 +15,13 @@ import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { bundleDescription, bundleName, remoteOcrCompatibilityMessage } from "@/lib/bundle-i18n";
+import {
+  bundleDescription,
+  bundleName,
+  isRemoteGateReason,
+  remoteOcrCompatibilityMessage,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
@@ -484,19 +490,27 @@ function BundleCard({
   const remoteOcrReason = incompatible
     ? remoteOcrCompatibilityMessage(t, bundle.compatibilityReason)
     : null;
+  const remoteGateReason = isRemoteGateReason(bundle.compatibilityReason)
+    ? bundle.compatibilityReason
+    : null;
+  const remoteGateMessage = remoteGateReason
+    ? remoteWorkerGateMessage(t, remoteGateReason, bundle)
+    : null;
   const pendingPublication = bundle.pendingPublication === true;
   const cpuReasonId = `bundle-${bundle.id}-cpu-reason`;
   const remoteOcrReasonId = `bundle-${bundle.id}-remote-ocr-reason`;
+  const remoteGateReasonId = `bundle-${bundle.id}-remote-gate-reason`;
   const pendingReasonId = `bundle-${bundle.id}-pending-reason`;
   const disabledReasonIds =
     [
       cpuUnsupported ? cpuReasonId : null,
       remoteOcrReason ? remoteOcrReasonId : null,
+      remoteGateMessage ? remoteGateReasonId : null,
       pendingPublication ? pendingReasonId : null,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const displayedError = error ?? bundle.error;
+  const displayedError = error ?? (remoteGateReason ? null : bundle.error);
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );
@@ -544,6 +558,11 @@ function BundleCard({
               {remoteOcrReason}
             </p>
           )}
+          {remoteGateMessage && (
+            <p id={remoteGateReasonId} className="text-xs text-muted-foreground mt-1">
+              {remoteGateMessage}
+            </p>
+          )}
           {pendingPublication && (
             <p id={pendingReasonId} className="text-xs text-muted-foreground mt-1">
               {t.settings.aiFeatures.notPublished}
@@ -585,16 +604,18 @@ function BundleCard({
             {(status === "error" || displayedError) && (
               <>
                 <span className="bg-destructive rounded-full h-2 w-2" />
-                <span className="text-xs text-destructive truncate max-w-[120px]">
-                  {displayedError}
-                </span>
+                {displayedError && (
+                  <span className="text-xs text-destructive truncate max-w-[120px]">
+                    {displayedError}
+                  </span>
+                )}
               </>
             )}
           </div>
 
           {status === "not_installed" &&
             !displayedError &&
-            (cpuUnsupported || remoteOcrReason || pendingPublication) && (
+            (cpuUnsupported || remoteOcrReason || remoteGateMessage || pendingPublication) && (
               <button
                 type="button"
                 disabled
@@ -608,6 +629,7 @@ function BundleCard({
           {status === "not_installed" &&
             !displayedError &&
             !incompatible &&
+            !remoteGateMessage &&
             !pendingPublication && (
               <button
                 type="button"
@@ -622,7 +644,7 @@ function BundleCard({
             <div className="flex items-center gap-2">
               {/* Repair reinstalls, and the server refuses that install here,
                   so it would only leave the bundle uninstalled (#4680). */}
-              {!cpuUnsupported && !pendingPublication && (
+              {!cpuUnsupported && !remoteGateReason && !pendingPublication && (
                 <button
                   type="button"
                   onClick={onReinstall}
@@ -693,6 +715,7 @@ function BundleCard({
             !isInstalling &&
             !isQueued &&
             !incompatible &&
+            !remoteGateReason &&
             !pendingPublication && (
               <button
                 type="button"

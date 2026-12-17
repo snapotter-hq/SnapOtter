@@ -7099,6 +7099,10 @@ export const en = {
     featureIncompatible: "{feature} can't run on this server's hardware.",
     aiWorkerRuntimeMissing:
       "The AI worker can't run {feature}. Ask your server admin to check the worker.",
+    remoteWorkerUnreachable:
+      "The remote AI worker is unreachable. Start the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerBundleMissing:
+      "{feature} isn't installed on the remote AI worker. Install it on the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
     passwordTooShort: "Password must be at least {minLength} characters.",
     passwordNeedsUppercase: "Password must contain an uppercase letter.",
     passwordNeedsLowercase: "Password must contain a lowercase letter.",

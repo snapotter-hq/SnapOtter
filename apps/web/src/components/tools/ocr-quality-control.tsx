@@ -3,7 +3,12 @@ import { Download, Loader2 } from "lucide-react";
 import { useCallback, useId, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
-import { bundleName, featureIncompatibleMessage } from "@/lib/bundle-i18n";
+import {
+  bundleName,
+  featureIncompatibleMessage,
+  isRemoteGateReason,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { format, formatFileSize } from "@/lib/format";
 import { useFeaturesStore } from "@/stores/features-store";
 
@@ -78,7 +83,13 @@ export function OcrQualityControl({
   const needsPack = accurateSelected && !accurateAvailable;
   const isAdmin = hasPermission("features:manage");
   const incompatible = bundle?.compatibility === "incompatible";
-  const displayedError = installError ?? (!incompatible ? bundle?.error : null);
+  const remoteGateReason = isRemoteGateReason(bundle?.compatibilityReason)
+    ? bundle.compatibilityReason
+    : null;
+  const remoteGateMessage =
+    bundle && remoteGateReason ? remoteWorkerGateMessage(t, remoteGateReason, bundle) : null;
+  const displayedError =
+    installError ?? (!incompatible && !remoteGateReason ? bundle?.error : null);
   const bytes = bundle?.missingDownloadBytes ?? bundle?.downloadBytes;
   const size = bytes
     ? formatFileSize(bytes)
@@ -128,16 +139,17 @@ export function OcrQualityControl({
       {needsPack && (
         <div className="rounded-lg border border-border bg-muted/40 p-3 text-start">
           <p className="text-xs text-muted-foreground">
-            {incompatible
-              ? (bundle?.error ??
-                featureIncompatibleMessage(t, {
-                  feature: bundle?.id ?? "ocr",
-                  featureName: bundle?.name ?? t.tools.ocr.name,
-                  compatibilityReason: bundle?.compatibilityReason ?? undefined,
-                }))
-              : format(t.features.requiresDownload, { size })}
+            {remoteGateMessage ??
+              (incompatible
+                ? (bundle?.error ??
+                  featureIncompatibleMessage(t, {
+                    feature: bundle?.id ?? "ocr",
+                    featureName: bundle?.name ?? t.tools.ocr.name,
+                    compatibilityReason: bundle?.compatibilityReason ?? undefined,
+                  }))
+                : format(t.features.requiresDownload, { size }))}
           </p>
-          {!incompatible && isAdmin && (
+          {!incompatible && !remoteGateMessage && isAdmin && (
             <button
               type="button"
               onClick={() => installBundle("ocr")}
@@ -156,7 +168,7 @@ export function OcrQualityControl({
                   })}
             </button>
           )}
-          {!incompatible && !isAdmin && (
+          {!incompatible && !remoteGateMessage && !isAdmin && (
             <p className="mt-1 text-xs text-muted-foreground">{t.features.notEnabledDescription}</p>
           )}
           {displayedError && <p className="mt-1 text-xs text-destructive">{displayedError}</p>}

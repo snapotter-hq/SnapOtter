@@ -3,6 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { en, type FeatureBundleState } from "@snapotter/shared";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // AiFeaturesSection polls disk usage on mount; keep it off the network.
@@ -14,6 +15,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 import { FeatureInstallPrompt } from "@/components/features/feature-install-prompt";
 import { AiFeaturesSection } from "@/components/settings/ai-features-section";
 import { I18nProvider } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
 import { useFeaturesStore } from "@/stores/features-store";
 
 function bundle(id: string, name: string, extra: Partial<FeatureBundleState> = {}) {
@@ -191,6 +193,151 @@ describe("FeatureInstallPrompt with a remote worker's unusable OCR runtime", () 
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription(en.settings.aiFeatures.remoteOcrVersionMismatch);
     expect(screen.getByText(en.settings.aiFeatures.remoteOcrVersionMismatch)).toBeInTheDocument();
+    fireEvent.click(button);
+    expect(installTool).not.toHaveBeenCalled();
+  });
+});
+
+describe("remote AI worker gate refusals (#6482)", () => {
+  function card(name: string): HTMLElement {
+    const title = screen.getAllByText(name)[0];
+    const el = title.closest(".rounded-lg");
+    if (!(el instanceof HTMLElement)) throw new Error(`no card for ${name}`);
+    return el;
+  }
+
+  it("shows worker guidance and drops the retry action on the settings card for OCR", () => {
+    const ocr = bundle("ocr", "OCR", {
+      status: "error",
+      installedVersion: "3.0.0",
+      compatibility: "compatible",
+      compatibilityReason: "remote-unreachable",
+      error: "The remote AI worker is unreachable; check the worker",
+    });
+    useFeaturesStore.setState({ bundles: [ocr], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const ocrCard = card("OCR");
+    expect(within(ocrCard).getByText(en.errors.remoteWorkerUnreachable)).toBeInTheDocument();
+    expect(within(ocrCard).queryByText(/remote AI worker is unreachable; check/)).toBeNull();
+    expect(within(ocrCard).queryByRole("button", { name: en.common.retry })).toBeNull();
+    expect(
+      within(ocrCard).queryByRole("button", { name: en.settings.aiFeatures.repair }),
+    ).toBeNull();
+    expect(
+      within(ocrCard).queryByRole("button", { name: en.settings.aiFeatures.install }),
+    ).toBeNull();
+  });
+
+  it("shows worker guidance and drops the retry action for every bundle, not only OCR", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "error",
+      installedVersion: "1.0.0",
+      compatibilityReason: "remote-bundle-missing",
+      error: "The remote AI worker does not have the Background Removal bundle",
+    });
+    useFeaturesStore.setState({ bundles: [background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const backgroundCard = card("Background Removal");
+    expect(
+      within(backgroundCard).getByText(
+        format(en.errors.remoteWorkerBundleMissing, {
+          feature: en.featureBundles["background-removal"].name,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(within(backgroundCard).queryByRole("button", { name: en.common.retry })).toBeNull();
+  });
+
+  it("disables Install when a bundle is missing on the worker and fallback is off", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "not_installed",
+      compatibilityReason: "remote-bundle-missing",
+      error: "The remote AI worker does not have the Background Removal bundle",
+    });
+    useFeaturesStore.setState({ bundles: [background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const backgroundCard = card("Background Removal");
+    const message = format(en.errors.remoteWorkerBundleMissing, {
+      feature: en.featureBundles["background-removal"].name,
+    });
+    const button = within(backgroundCard).getByRole("button", {
+      name: en.settings.aiFeatures.install,
+    });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(message);
+    fireEvent.click(button);
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("drops Repair for an installed bundle whose worker is unreachable but keeps Uninstall", () => {
+    const ocr = bundle("ocr", "OCR", {
+      status: "installed",
+      installedVersion: "3.0.0",
+      compatibility: "compatible",
+      compatibilityReason: "remote-unreachable",
+      error: "The remote AI worker is unreachable; check the worker",
+    });
+    useFeaturesStore.setState({ bundles: [ocr], installBundle });
+
+    render(
+      <MemoryRouter>
+        <I18nProvider>
+          <AiFeaturesSection />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+
+    const ocrCard = card("OCR");
+    expect(within(ocrCard).getByText(en.errors.remoteWorkerUnreachable)).toBeInTheDocument();
+    expect(
+      within(ocrCard).queryByRole("button", { name: en.settings.aiFeatures.repair }),
+    ).toBeNull();
+    expect(
+      within(ocrCard).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeEnabled();
+  });
+
+  it("drops Repair from the tool install prompt when the worker refuses the bundle", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "error",
+      installedVersion: "1.0.0",
+      compatibilityReason: "remote-bundle-missing",
+      error: "The remote AI worker does not have the Background Removal bundle",
+    });
+    useFeaturesStore.setState({ bundles: [background], installTool });
+    render(
+      <I18nProvider>
+        <FeatureInstallPrompt bundle={background} isAdmin toolName="Background Removal" />
+      </I18nProvider>,
+    );
+
+    const message = format(en.errors.remoteWorkerBundleMissing, {
+      feature: en.featureBundles["background-removal"].name,
+    });
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.queryByText(en.features.repairRequired)).toBeNull();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    const button = screen.getByRole("button", { name: "Enable Background Removal" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(message);
     fireEvent.click(button);
     expect(installTool).not.toHaveBeenCalled();
   });

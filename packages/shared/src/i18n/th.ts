@@ -6998,6 +6998,10 @@ export const th: TranslationKeys = {
     featureNotInstalled: 'ยังไม่ได้ติดตั้งฟีเจอร์ "{feature}" เปิดใช้ได้ที่ ตั้งค่า → ฟีเจอร์ AI',
     featureIncompatible: 'ฟีเจอร์ "{feature}" ไม่สามารถทำงานบนฮาร์ดแวร์ของเซิร์ฟเวอร์นี้ได้',
     aiWorkerRuntimeMissing: "เวิร์กเกอร์ AI ไม่สามารถรัน {feature} ได้ ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบเวิร์กเกอร์",
+    remoteWorkerUnreachable:
+      "เวิร์กเกอร์ AI ระยะไกลไม่สามารถเข้าถึงได้ เริ่มเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
+    remoteWorkerBundleMissing:
+      "{feature} ยังไม่ได้ติดตั้งบนเวิร์กเกอร์ AI ระยะไกล ติดตั้งบนเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
     passwordTooShort: "รหัสผ่านต้องมีอย่างน้อย {minLength} ตัวอักษร",
     passwordNeedsUppercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์ใหญ่",
     passwordNeedsLowercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์เล็ก",

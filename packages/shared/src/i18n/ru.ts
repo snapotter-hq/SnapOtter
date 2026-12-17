@@ -7269,6 +7269,10 @@ export const ru: TranslationKeys = {
     featureIncompatible: "Функция «{feature}» не может работать на оборудовании этого сервера.",
     aiWorkerRuntimeMissing:
       "AI-воркер не может выполнить {feature}. Попросите администратора сервера проверить воркер.",
+    remoteWorkerUnreachable:
+      "Удалённый AI-воркер недоступен. Запустите воркер или задайте AI_REMOTE_FALLBACK=local, чтобы выполнить это на этом сервере.",
+    remoteWorkerBundleMissing:
+      "Функция «{feature}» не установлена на удалённом AI-воркере. Установите её на воркере или задайте AI_REMOTE_FALLBACK=local, чтобы выполнить её на этом сервере.",
     passwordTooShort: "Пароль слишком короткий (минимум: {minLength}).",
     passwordNeedsUppercase: "Пароль должен содержать заглавную букву.",
     passwordNeedsLowercase: "Пароль должен содержать строчную букву.",

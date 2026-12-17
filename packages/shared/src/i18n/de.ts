@@ -7286,6 +7286,10 @@ export const de: TranslationKeys = {
       "Die Funktion „{feature}“ kann auf der Hardware dieses Servers nicht ausgeführt werden.",
     aiWorkerRuntimeMissing:
       "Der AI-Worker kann {feature} nicht ausführen. Bitten Sie Ihren Server-Administrator, den Worker zu prüfen.",
+    remoteWorkerUnreachable:
+      "Der AI-Worker ist nicht erreichbar. Starten Sie den Worker oder setzen Sie AI_REMOTE_FALLBACK=local, um es auf diesem Server auszuführen.",
+    remoteWorkerBundleMissing:
+      "{feature} ist auf dem AI-Worker nicht installiert. Installieren Sie es auf dem Worker oder setzen Sie AI_REMOTE_FALLBACK=local, um es auf diesem Server auszuführen.",
     passwordTooShort: "Das Passwort muss mindestens {minLength} Zeichen lang sein.",
     passwordNeedsUppercase: "Das Passwort muss einen Großbuchstaben enthalten.",
     passwordNeedsLowercase: "Das Passwort muss einen Kleinbuchstaben enthalten.",

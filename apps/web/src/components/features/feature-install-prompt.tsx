@@ -7,7 +7,13 @@ import {
 import { AlertCircle, Clock, Download, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { bundleDescription, bundleName, remoteOcrCompatibilityMessage } from "@/lib/bundle-i18n";
+import {
+  bundleDescription,
+  bundleName,
+  isRemoteGateReason,
+  remoteOcrCompatibilityMessage,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { withAnalytics } from "@/lib/lazy-analytics";
@@ -63,7 +69,6 @@ export function FeatureInstallPrompt({
   const isQueued = queued.includes(bundle.id);
   const displayName = toolName || bundleName(t, bundle);
   const displayDescription = toolDescription || bundleDescription(t, bundle);
-  const isRepair = bundle.status === "error";
   const requiredBundleIds = toolId ? getRequiredBundlesForTool(toolId) : [bundle.id];
   const requiredBundles = requiredBundleIds
     .map(
@@ -88,16 +93,29 @@ export function FeatureInstallPrompt({
           : null,
       )
       .find((message) => message !== null) ?? null;
+  const remoteGate = bundlesNeedingDownload
+    .map((candidate) =>
+      isRemoteGateReason(candidate.compatibilityReason)
+        ? { candidate, reason: candidate.compatibilityReason }
+        : null,
+    )
+    .find((entry) => entry !== null);
+  const remoteGateMessage = remoteGate
+    ? remoteWorkerGateMessage(t, remoteGate.reason, remoteGate.candidate)
+    : null;
+  const isRepair = bundle.status === "error" && remoteGateMessage === null;
   const pendingPublication = bundlesNeedingDownload.some(
     (candidate) => candidate.pendingPublication === true,
   );
   const cpuReasonId = `feature-install-${bundle.id}-cpu-reason`;
   const remoteOcrReasonId = `feature-install-${bundle.id}-remote-ocr-reason`;
+  const remoteGateReasonId = `feature-install-${bundle.id}-remote-gate-reason`;
   const pendingReasonId = `feature-install-${bundle.id}-pending-reason`;
   const disabledReasonIds =
     [
       cpuUnsupported ? cpuReasonId : null,
       remoteOcrReason ? remoteOcrReasonId : null,
+      remoteGateMessage ? remoteGateReasonId : null,
       pendingPublication ? pendingReasonId : null,
     ]
       .filter(Boolean)
@@ -171,7 +189,7 @@ export function FeatureInstallPrompt({
       : progress?.stage || t.features.progressMessages[messageIndex];
 
   function handleInstall() {
-    if (pendingPublication || remoteOcrReason) return;
+    if (pendingPublication || remoteOcrReason || remoteGateMessage) return;
     clearError(bundle.id);
     if (toolId) {
       installTool(toolId);
@@ -197,7 +215,10 @@ export function FeatureInstallPrompt({
           <p className="text-muted-foreground max-w-md">
             {pendingPublication ? t.settings.aiFeatures.notPublished : t.features.adminCanInstall}
           </p>
-          {!pendingPublication && downloadSizeLabel && (
+          {remoteGateMessage && (
+            <p className="text-sm text-muted-foreground max-w-md">{remoteGateMessage}</p>
+          )}
+          {!pendingPublication && !remoteGateMessage && downloadSizeLabel && (
             <p className="text-sm text-muted-foreground">
               {format(t.features.requiresDownload, { size: downloadSizeLabel })}
             </p>
@@ -217,7 +238,7 @@ export function FeatureInstallPrompt({
         <p className="text-muted-foreground max-w-md">
           {isRepair ? t.features.repairDescription : displayDescription}
         </p>
-        {!isRepair && !pendingPublication && (
+        {!isRepair && !pendingPublication && !remoteGateMessage && (
           <p className="text-sm text-muted-foreground">
             {format(t.features.requiresDownload, {
               size: downloadSizeLabel,
@@ -282,20 +303,30 @@ export function FeatureInstallPrompt({
         </p>
       )}
 
+      {remoteGateMessage && (
+        <p id={remoteGateReasonId} className="text-sm text-muted-foreground max-w-md">
+          {remoteGateMessage}
+        </p>
+      )}
+
       {(error || (isRepair && bundle.error)) && (
         <div className="flex items-center gap-2 bg-destructive/10 text-destructive rounded-lg px-4 py-3 max-w-md w-full">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span className="text-sm flex-1 text-start">{error || bundle.error}</span>
-          {error && !cpuUnsupported && !remoteOcrReason && !pendingPublication && (
-            <button
-              type="button"
-              onClick={handleInstall}
-              className="flex items-center gap-1 text-sm font-medium hover:opacity-80"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              {t.features.retryButton}
-            </button>
-          )}
+          {error &&
+            !cpuUnsupported &&
+            !remoteOcrReason &&
+            !remoteGateMessage &&
+            !pendingPublication && (
+              <button
+                type="button"
+                onClick={handleInstall}
+                className="flex items-center gap-1 text-sm font-medium hover:opacity-80"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t.features.retryButton}
+              </button>
+            )}
         </div>
       )}
 
@@ -328,7 +359,12 @@ export function FeatureInstallPrompt({
         <button
           type="button"
           onClick={handleInstall}
-          disabled={cpuUnsupported || remoteOcrReason !== null || pendingPublication}
+          disabled={
+            cpuUnsupported ||
+            remoteOcrReason !== null ||
+            remoteGateMessage !== null ||
+            pendingPublication
+          }
           aria-describedby={disabledReasonIds}
           className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
         >

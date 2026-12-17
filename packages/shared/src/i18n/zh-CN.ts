@@ -6721,6 +6721,10 @@ export const zhCN: TranslationKeys = {
     featureNotInstalled: "「{feature}」功能未安装。请在 设置 → AI 功能 中启用。",
     featureIncompatible: "「{feature}」功能无法在此服务器的硬件上运行。",
     aiWorkerRuntimeMissing: "AI 工作进程无法运行「{feature}」功能。请服务器管理员检查该工作进程。",
+    remoteWorkerUnreachable:
+      "远程 AI 工作进程无法连接。请启动工作进程，或设置 AI_REMOTE_FALLBACK=local 以在此服务器上运行。",
+    remoteWorkerBundleMissing:
+      "远程 AI 工作进程未安装「{feature}」。请在工作进程上安装，或设置 AI_REMOTE_FALLBACK=local 以在此服务器上运行。",
     passwordTooShort: "密码长度至少为 {minLength} 个字符。",
     passwordNeedsUppercase: "密码必须包含一个大写字母。",
     passwordNeedsLowercase: "密码必须包含一个小写字母。",

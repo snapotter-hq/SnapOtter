@@ -152,6 +152,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     expect(ocrState()).toMatchObject({
       status: "error",
       error: expect.stringMatching(/remote AI worker.*Accurate OCR.*AI_REMOTE_FALLBACK=none/),
+      compatibility: "compatible",
+      compatibilityReason: "remote-bundle-missing",
       installedVersion: "9.9.9",
       availableQualities: ["fast"],
     });
@@ -242,6 +244,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     expect(ocrState()).toMatchObject({
       status: "error",
       error: expect.stringMatching(/remote AI worker is unreachable/),
+      compatibility: "compatible",
+      compatibilityReason: "remote-unreachable",
       availableQualities: ["fast"],
     });
   });

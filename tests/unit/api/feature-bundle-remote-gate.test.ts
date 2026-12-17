@@ -115,6 +115,7 @@ describe("feature bundle gate with a remote AI worker", () => {
       .find((bundle) => bundle.id === "background-removal");
     expect(state?.status).toBe("error");
     expect(state?.error).toMatch(/remote AI worker/i);
+    expect(state?.compatibilityReason).toBe("remote-bundle-missing");
   });
 
   it("reports a worker outage instead of a missing bundle", async () => {
@@ -140,6 +141,7 @@ describe("feature bundle gate with a remote AI worker", () => {
       .find((bundle) => bundle.id === "upscale-enhance");
     expect(state?.status).toBe("not_installed");
     expect(state?.error).toMatch(/worker.*unreachable/i);
+    expect(state?.compatibilityReason).toBe("remote-unreachable");
   });
 
   it("keeps using a local bundle during an outage when fallback is local", async () => {

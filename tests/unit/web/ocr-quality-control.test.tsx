@@ -289,6 +289,66 @@ describe("OCR optional accurate pack control", () => {
     expect(screen.getByText("OCR runtime descriptor is invalid")).toBeInTheDocument();
   });
 
+  it("names the worker and offers no download when the remote AI worker is unreachable", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN",
+        }),
+      ],
+      installBundle,
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnreachable)).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.queryByText(/remote AI worker is unreachable; check/)).toBeNull();
+    expect(screen.getByTestId("can-run")).toHaveTextContent("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Fast" }));
+    expect(screen.getByTestId("quality")).toHaveTextContent("fast");
+    expect(screen.getByTestId("can-run")).toHaveTextContent("true");
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("names the worker and offers no download when the worker lacks the OCR runtime", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker has no Accurate OCR runtime and AI_REMOTE_FALLBACK=none blocks local fallback; Fast OCR remains available",
+        }),
+      ],
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Best" }));
+
+    expect(
+      screen.getByText(
+        format(en.errors.remoteWorkerBundleMissing, {
+          feature: en.settings.aiFeatures.importOcr,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Fast" })).toBeEnabled();
+  });
+
   it("prefers local installError over server bundle.error and avoids duplicating bundle.error when incompatible (#3997)", () => {
     useFeaturesStore.setState({
       bundles: [
